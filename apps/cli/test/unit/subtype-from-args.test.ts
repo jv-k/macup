@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   pluginHasSubtypes,
   resolveSubtypeOrExit,
@@ -147,7 +147,7 @@ describe('resolveSubtypeOrExit', () => {
   const brew = mkPlugin('brew', [entry('formulas', 'formula'), entry('casks', 'cask')]);
   const npm = mkPlugin('npm');
 
-  let errSpy: ReturnType<typeof vi.spyOn>;
+  let errSpy: MockInstance<typeof console.error>;
   let originalExitCode: typeof process.exitCode;
 
   beforeEach(() => {

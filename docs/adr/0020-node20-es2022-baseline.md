@@ -1,6 +1,6 @@
 # ADR 0020: Node 20 and ES2022 as the baseline
 
-> Status: accepted · Date: 2026-06-19 · Deciders: John Valai
+> Status: superseded by ADR-0065 · Date: 2026-06-19 · Deciders: John Valai
 
 ## Context
 

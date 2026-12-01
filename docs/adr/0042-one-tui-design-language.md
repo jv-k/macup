@@ -1,6 +1,6 @@
 # ADR 0042: One TUI design language, with wizard output joining clack's gutter
 
-> Status: accepted · Date: 2026-07-18 · Deciders: John Valai
+> Status: superseded by ADR-0064 · Date: 2026-07-18 · Deciders: John Valai
 
 ## Context
 

@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import { fanOutComposite, planComposite } from '../../../src/commands/composite-mutate';
 import type { MutationMode } from '../../../src/commands/mutation-report';
@@ -457,8 +457,8 @@ function mutatedNames(verb: MutationMode, plugin: Plugin): string[] {
 
 // The command blocks read the report off console and the exit code off
 // process, so each block calls this once to spy on both for its tests.
-let logSpy: ReturnType<typeof vi.spyOn>;
-let errSpy: ReturnType<typeof vi.spyOn>;
+let logSpy: MockInstance<typeof console.log>;
+let errSpy: MockInstance<typeof console.error>;
 const savedExitCode = process.exitCode;
 const stdout = () => logSpy.mock.calls.map((c) => c.join(' ')).join('\n');
 const stderr = () => errSpy.mock.calls.map((c) => c.join(' ')).join('\n');

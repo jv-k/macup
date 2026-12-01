@@ -13,7 +13,8 @@
       "**/.worktrees/**",
       "**/node_modules/**",
       "pnpm-lock.yaml",
-      "apps/docs/**"
+      "apps/docs/**",
+      "apps/cli/prototypes/**"
     ]
   },
   "formatter": {

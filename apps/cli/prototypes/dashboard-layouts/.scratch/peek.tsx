@@ -1,0 +1,11 @@
+import { testRender } from '@opentui/react/test-utils';
+import { App } from '../index';
+const t = await testRender(<App variant0={0} />, { width: 110, height: 30 });
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = false;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+await wait(5500);
+t.mockInput.pressKey('U');
+await wait(6000);
+await t.renderOnce();
+console.log(t.captureCharFrame());
+process.exit(0);

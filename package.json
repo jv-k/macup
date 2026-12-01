@@ -18,6 +18,7 @@
     "screenshots:help": "./apps/cli/dev/screenshots.sh help",
     "screenshots:demo": "./apps/cli/dev/screenshots.sh demo",
     "screenshots:wizard": "./apps/cli/dev/screenshots.sh wizard",
+    "proto:dashboard": "cd apps/cli/prototypes/dashboard-layouts && bun install --silent && bun index.tsx",
     "shellcheck": "git ls-files '*.sh' | xargs shellcheck --severity=warning",
     "deslop:lint": "uvx --from git+https://github.com/jv-k/deslopper@038e6b5170b4d5d97eff143a17475181d73aea99 deslopper lint",
     "prepare": "simple-git-hooks || true"

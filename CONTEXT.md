@@ -159,3 +159,13 @@ _Avoid_: leftovers, orphans, failures
 **Fully realized**:
 A bundle is fully realized when every package it resolves to is `installed` or `already-present`. The predicate behind the exit code: `bundle install` exits zero iff the bundle is fully realized, and non-zero on any shortfall: a failed package, or one stranded under an unavailable target.
 _Avoid_: complete, successful
+
+### Surfaces
+
+**Dashboard**:
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It replaces the wizard.
+_Avoid_: wizard, TUI, app
+
+**Command line**:
+The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
+_Avoid_: non-interactive mode, plain mode

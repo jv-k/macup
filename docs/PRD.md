@@ -149,6 +149,8 @@ Running `macup` with no args drops into a TTY-aware `@clack/prompts` flow:
 
 Falls back to `--help` in non-TTY contexts.
 
+**Planned replacement (ADR 0064).** A full-screen dashboard on OpenTUI replaces the wizard as what bare `macup` opens at a terminal. It shows every tracked package across every backend in tabs, runs the same verbs, and streams their output into an activity drawer. The wizard stays until the dashboard covers the same actions, then it is deleted in the same release. Invocations that name a verb keep the append-only output of section 5.6.
+
 ### 5.5 Selective updates
 
 - **Pins**: `macup npm pin typescript 5.3.3` prevents upgrade past that version
@@ -354,14 +356,14 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 ### 6.2 Stack
 
 - **Language:** TypeScript strict, ESM, `target: es2022`
-- **Runtime:** Node ≥ 20 primary; Bun ≥ 1.1 for dev + `--compile`
+- **Runtime:** Node ≥ 20 primary; Bun ≥ 1.1 for dev + `--compile`. ADR 0065 makes the Bun-compiled binary the only artefact, installed from npm through a launcher, and retires the Node floor.
 - **CLI dispatch:** citty
-- **Interactive prompts:** @clack/prompts
-- **Live UI:** gutter-streamed activity feedback through the `ui/log.ts` print seam (ADR 0043) + @clack/prompts inline spinner + picocolors (no third-party screen library, no reserved-row chrome)
+- **Interactive prompts:** @clack/prompts, until the dashboard of ADR 0064 (`@opentui/core` + `@opentui/react`) replaces the wizard
+- **Live UI:** gutter-streamed activity feedback through the `ui/log.ts` print seam (ADR 0043) + @clack/prompts inline spinner + picocolors (no third-party screen library, no reserved-row chrome). This holds for the command line. The dashboard is the one surface that uses a screen library (ADR 0064)
 - **Subprocess:** execa (funnelled through `src/exec/run.ts`, decorated by streaming/tracing runners). `node-pty` is a `devDependency` used only by the pty integration tests in `test/integration/`.
 - **YAML:** `yaml` (CST for comment preservation)
 - **Schema:** zod
-- **Testing:** vitest (407 tests: unit, integration, regression, conformance)
+- **Testing:** vitest (407 tests: unit, integration, regression, conformance); dashboard render tests run under `bun test` (ADR 0066)
 - **Lint/format:** biome
 
 ### 6.3 Testing strategy

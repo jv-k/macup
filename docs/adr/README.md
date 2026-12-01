@@ -42,12 +42,12 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0012](0012-hermetic-deterministic-testing.md) | Hermetic, deterministic testing via injected fakes | accepted |
 | [0013](0013-biome-lint-format.md) | biome for lint and format | accepted |
 | [0014](0014-vitest-test-runner.md) | vitest as the test runner | accepted |
-| [0015](0015-tsup-npm-bundle.md) | tsup for the npm bundle | accepted |
+| [0015](0015-tsup-npm-bundle.md) | tsup for the npm bundle | superseded by ADR-0065 |
 | [0016](0016-conventional-commits-ci-gate.md) | Conventional Commits enforced in CI | accepted |
 | [0017](0017-deslop-prose-gate.md) | De-slop prose gate | accepted |
 | [0018](0018-release-and-distribution.md) | Release through npm with provenance and a Homebrew tap | accepted |
 | [0019](0019-pinned-playwright-visual-snapshots.md) | Pinned Playwright container for docs visual snapshots | accepted |
-| [0020](0020-node20-es2022-baseline.md) | Node 20 and ES2022 as the baseline | accepted |
+| [0020](0020-node20-es2022-baseline.md) | Node 20 and ES2022 as the baseline | superseded by ADR-0065 |
 | [0021](0021-config-path-resolution.md) | Config path resolution with XDG and legacy migration | accepted |
 | [0022](0022-durable-comment-preserving-config-writes.md) | Durable, comment-preserving config writes | accepted |
 | [0023](0023-semver-first-version-comparison.md) | Semver-first version comparison with a permissive fallback | accepted |
@@ -69,7 +69,7 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0039](0039-uninstall-is-back-out-plumbing.md) | Uninstall is bundle back-out plumbing, not a user-facing verb | accepted |
 | [0040](0040-operation-scoped-elevation.md) | macup never runs as root, and elevates one declared operation at a time | accepted |
 | [0041](0041-bundle-schema.md) | A bundle shares the applist's package block and derives its target keys | accepted |
-| [0042](0042-one-tui-design-language.md) | One TUI design language, with wizard output joining clack's gutter | accepted |
+| [0042](0042-one-tui-design-language.md) | One TUI design language, with wizard output joining clack's gutter | superseded by ADR-0064 |
 | [0043](0043-fold-live-output-into-the-gutter.md) | Fold live subprocess output into the gutter; retire the DECSTBM status bar | accepted |
 | [0044](0044-selecting-an-alternate-applist.md) | Selecting an alternate applist with `--applist` | accepted |
 | [0045](0045-subprocess-log-is-json-lines.md) | The subprocess log is JSON lines, written synchronously | accepted |
@@ -91,3 +91,6 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0061](0061-bundle-create-captures-intent-by-name.md) | `bundle create` captures intent, composes by name, and adopts nothing | accepted |
 | [0062](0062-bundle-name-resolves-nearest-first.md) | A bare bundle name resolves nearest-first, and the applist beats the bundles directory | accepted |
 | [0063](0063-bundle-update-reconciles-up.md) | `bundle update` reconciles up, and removal is an opt-in prune | accepted |
+| [0064](0064-opentui-dashboard-replaces-the-wizard.md) | An OpenTUI dashboard replaces the wizard, and the command line stays append-only | accepted |
+| [0065](0065-compiled-binary-is-the-only-artefact.md) | The compiled binary is the only artefact, and npm installs it through a launcher | accepted |
+| [0066](0066-dashboard-tests-run-under-bun-test.md) | Dashboard render tests run under bun test, and everything else stays on vitest | accepted |

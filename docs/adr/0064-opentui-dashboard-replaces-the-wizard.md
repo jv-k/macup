@@ -1,0 +1,111 @@
+# ADR 0064: An OpenTUI dashboard replaces the wizard, and the command line stays append-only
+
+> Status: accepted · Date: 2026-12-01 · Deciders: John Valai
+
+## Context
+
+Bare `macup` at a terminal runs a wizard built from `@clack/prompts`: a chain of select and
+multiselect prompts, one question at a time. It cannot show state and act on it in one place. To
+get paging and a grid in the picker, macup subclasses `@clack/core`'s `AutocompletePrompt` and pins
+core to the version prompts pins (ADR 0028). The wizard and its picker are about 1,300 lines.
+
+The goal is a dashboard: a full-screen view of every tracked package across every backend, with
+the verbs one key away. ADR 0005 turned a full-screen library down for a one-row status bar, and
+ADR 0042, ADR 0043 and PRD section 6.2 then fixed the stack as clack plus `ui/log.ts` with "no third-party
+screen library". Those decisions were right for prompts and a stream of lines. They do not fit a
+surface that redraws tables in place.
+
+OpenTUI (`@opentui/core` and `@opentui/react`, 0.9.12 on the decision date) is a terminal
+renderer with a Zig core and Yoga flexbox layout. The facts that shaped this decision:
+
+- It runs under Bun, and under Node only from 26.4 with the experimental `--experimental-ffi`
+  flag. ADR 0065 settles the runtime.
+- It is pre-1.0, ships a release every few days, and broke its API in 0.7, 0.8 and 0.9.
+- It has Box, Text, Input, Select and ScrollBox. It has no multi-select, filter input or spinner.
+- Its docs describe no plain-text fallback for a pipe, and its default screen disappears on exit.
+- `renderer.suspend()` and `renderer.resume()` hand the terminal back and take it again.
+- Since 0.8.1 its native packages statically link FFmpeg and carry `LGPL-2.1-or-later`.
+
+A throwaway prototype (branch `prototype/dashboard-layouts`) built three layouts on fixture data,
+and the owner used them before choosing.
+
+## Decision
+
+The dashboard is a full-screen OpenTUI surface written with `@opentui/react`. Bare `macup` at a
+terminal opens it, and it replaces the wizard. `CONTEXT.md` defines **Dashboard** and
+**Command line** as the two surfaces.
+
+**OpenTUI is for the dashboard only.** Every invocation that names a verb, and every run under a
+pipe or in CI, keeps the append-only output of ADR 0043 and ADR 0060. The dashboard is loaded with
+a dynamic `import()` on its own path, so no verb loads the renderer or its native library. The
+dashboard runs the same verbs through the operations module (ADR 0054) and renders the data they
+return.
+
+**Layout.** A tab bar holds an ALL tab, one tab for each backend, and a doctor tab. Below it is
+one full-width package table, a detail strip for the package at the cursor, and an activity line.
+A rounded frame surrounds the whole. Tab moves between backends. The dashboard keeps a working
+view at any terminal size by dropping columns, then the detail strip, then the tab badges.
+
+**Behaviour.**
+
+- Tracked packages show at once from the applist. Every available backend is checked in parallel,
+  and each shows a checking state until it answers.
+- When a verb runs, the activity line opens into a scrolling drawer fed by a dashboard sink for
+  `StreamSink` lines. The table moves its cursor to the package being changed, on the ALL tab
+  when the open tab does not hold it. The JSON-lines log (ADR 0045) keeps the full record.
+- An elevating operation suspends the renderer, runs `sudo -v` on the normal screen as ADR 0040
+  requires, and resumes. macup never reads the password.
+- On exit, the mutation report (ADR 0056) for the session prints to scrollback through
+  `ui/log.ts`. A session that changed nothing prints nothing.
+- Search and track is an overlay on a backend tab: an input, then results in place of the table.
+
+**Look.** Colours and glyphs move out of `ui/log.ts` into one theme tokens module that both
+surfaces read. The look follows `jv-k/claude-gauge`: inverted pills in capitals, status icons,
+green values, dim hints, and no middle dot as a separator. Monokai is the default of a selectable
+theme set, where a theme sets colours only. Pills have rounded powerline caps only in terminals
+known to draw them, and square ends elsewhere. A `ui` block in the applist sets the theme and the
+pill style, beside a `--theme` flag and `NO_COLOR`.
+
+**Scope and order.** The first release covers the wizard's actions plus doctor. Bundles join when
+the bundle core lands. The work runs in four stages: the distribution change of ADR 0065, the
+theme tokens, the dashboard behind a hidden flag until it reaches parity, then one release that
+makes bare `macup` open the dashboard and deletes the wizard, the picker and the clack
+dependencies nothing else uses. ADR 0028 lapses with that deletion.
+
+**Licence.** macup accepts the LGPL obligation of OpenTUI's native library and ships the licence
+text and a source pointer with the binary and the npm package.
+
+This supersedes ADR 0042. One design language still holds, but its source is the theme tokens
+module and not clack's gutter. It narrows ADR 0043 to the command line, and it amends PRD sections 5.4 and
+6.2. It diverges from the house stack of ADR 0026, which names clack for interactive work.
+
+## Alternatives
+
+- **Keep clack and extend the picker.** No new runtime and no native code. But clack draws one
+  prompt at a time, so a view that shows state and takes actions together is out of reach, and
+  each extension is more subclassing of an internal class.
+- **Ink.** React for the terminal, pure JavaScript, runs on Node 20. It redraws by rewriting
+  lines, with no cell buffer, no scroll regions and a weaker layout story for a table that fills
+  the screen. `claude-gauge` uses it for a question flow, which is a smaller job.
+- **OpenTUI for every terminal run.** A split-footer progress view during `update` is possible.
+  It is the pinned bar ADR 0043 retired, it strips colour from captured lines, and it would load
+  a native library for `macup brew list`.
+- **A sidebar layout, or overview tiles above one table.** Both were built in the prototype. The
+  sidebar spends a fifth of the width on seven labels. The tiles repeat the tab badges and leave
+  the table short. Tabs give the table the full width.
+- **`@opentui/solid` or the core API.** Solid is what OpenCode uses and updates more finely. The
+  core API has no framework dependency. React won on familiarity.
+
+## Consequences
+
+- macup depends on a pre-1.0 library with frequent breaking releases. The versions are pinned
+  exactly, and an upgrade is a deliberate change with the frame snapshots as its check.
+- The binary is an LGPL distribution until upstream separates FFmpeg (their issue #2088). The
+  notice is dropped when that lands.
+- macup must build and own a multi-select, a filter input and a spinner for OpenTUI.
+- There are two rendering paths, one per surface. The theme tokens module is the only thing that
+  keeps them looking like one product, so a colour or glyph outside it is a defect.
+- The `ui` block puts presentation in the applist, so a shared applist carries its author's
+  theme to another machine.
+- The dashboard needs its own tests on the runtime it ships with. ADR 0066 settles that.
+- Until the last stage ships, the wizard and the dashboard both exist, and ADR 0028 still binds.

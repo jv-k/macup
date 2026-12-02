@@ -52,7 +52,7 @@ Closed with no successor: #94 to #98, #92, #93 and #38 (ADR 0067), #169, #227, #
 | 5 Bundles | #32, #80, #234, #27, #29 |
 | 6 Features | #12, #88, #252, #254 |
 
-Waves 1 and 2 have no dependency on each other. Wave 4 needs #247 from Wave 3. Wave 5 needs #249 from Wave 4 for the bundle pane only. Wave 6 can run at any time after Wave 1.
+Waves 1 and 2 have no dependency on each other. Wave 4 needs #247 from Wave 3. Wave 5 needs #249 from Wave 4 for the bundle pane only, and #119 from Wave 4 for the App Store `uninstall`. Wave 6 can run at any time after Wave 1.
 
 ## Wave 1: hardening
 
@@ -115,7 +115,7 @@ kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
 - [ ] Merge `integration/247-binary-release` into `main`.
 - [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_DISPATCH_TOKEN`, set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
-- [ ] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
+- [ ] #34: `macup self-update`. PR #257 is open for it from the worktree `.claude/worktrees/feat-self-update`, which another session holds. Do not queue it: a pass reads the worktree and the open PR as another run's lock. Merge PR #257 when its own session finishes.
 
 ## Wave 4: dashboard
 
@@ -131,16 +131,21 @@ kryso shift --issues "248 119" --base "$BASE"
   - Files: `plugins/types.ts`, `exec/run.ts`, `plugins/system.ts`, the host confirmation step.
   - Accept: the fixture tests cover a declined elevation and a run with no terminal.
 - [ ] You: run `macup system update` once against a real pending update. This is the check that #108 asked for.
-- [ ] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
+- [ ] #249: the dashboard behind a hidden flag, with the system information box. It is built in six passes with no sub-issues. The slice plan is a comment on the issue, and each pass gets a note that names its slice. The issue stays open until slice 6 lands.
 
 ```sh
-kryso shift --epic 249 --sweeps 3 --base integration/246-dashboard
+for n in 1 2 3 4 5 6; do
+  kryso shift --issues "249" --base integration/246-dashboard \
+    --note "Build slice $n of the slice plan on #249 and nothing else. Report the other slices as unmet criteria."
+done
 ```
 
-- [ ] #250: bare `macup` opens the dashboard and the wizard is deleted. It needs your decision on the `confirm` and `select` calls that use clack.
+  - Slices: 1 shell, 2 state and table, 3 system information box and doctor tab, 4 verbs and live output, 5 search and track, 6 elevation and the last check.
+  - Read each `summary.json` before the next slice matters to you. A pass that parks leaves its worktree as a lock, and the later iterations then take nothing and spend almost nothing.
+- [ ] #250: bare `macup` opens the dashboard, the wizard is deleted, and every clack prompt is replaced with macup's own prompts in the look of `jv-k/claude-gauge`. Both clack packages go.
 
 ```sh
-kryso shift --issues "250" --base integration/246-dashboard
+kryso shift --issues "250" --base integration/246-dashboard --budget 40
 ```
 
 - [ ] Merge `integration/246-dashboard` into `main`, then close #246.
@@ -149,12 +154,18 @@ kryso shift --issues "250" --base integration/246-dashboard
 
 - [ ] #234: decide the `state.yaml` schema and what `doctor` reports for drift. This is a `/wayfinder` session with you, not a pass.
 - [ ] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057 and 0061 to 0063. That pass is the last act of the map. Then close #80.
-- [ ] #27: the bundle core: schema, loader, inline definitions, remote fetch and cache, installer, `uninstall`, `state.yaml`. It is too large for one pass. Split it into sub-issues from the ADRs, then run:
+- [ ] #27: the bundle core. It is built in six passes with no sub-issues. The slice plan is a comment on the issue. Slices 1 to 3 do not need #234, so they can run before the decision session.
 
 ```sh
-kryso shift --epic 27 --sweeps 3 --base "$(kryso integration 32 bundles)"
+BASE="$(kryso integration 32 bundles)"
+for n in 1 2 3; do
+  kryso shift --issues "27" --base "$BASE" \
+    --note "Build slice $n of the slice plan on #27 and nothing else. Report the other slices as unmet criteria."
+done
 ```
 
+  - Slices: 1 schema, local loader and `extends`, 2 remote fetch and cache, 3 the `uninstall` method, 4 the state file, 5 install and the computed tracked set, 6 back-out, update and prune.
+  - After #234 closes, run the same loop with `for n in 4 5 6`.
 - [ ] #29: the bundle surface: commands, `--zap`, completions, docs, and the dashboard pane.
 
 ```sh
@@ -165,14 +176,14 @@ kryso shift --issues "29" --base integration/32-bundles --budget 40
 
 ## Wave 6: features
 
-Each issue carries a brief with the decisions I recommend. Read the brief and correct it before you queue the issue, because a pass cannot ask you a question.
+Each issue carries a brief. The decisions in the briefs of #252, #254 and #88 are confirmed. The brief of #12 holds three smaller decisions that I made: a `--changes` flag on `outdated`, a link and not rendered release notes, and an optional plugin method.
 
 ```sh
 kryso shift --issues "12 254 252 88" --base "$(kryso integration 88 features)"
 ```
 
 - [ ] #12: `outdated --changes` shows a release-notes link for each outdated package.
-- [ ] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
+- [ ] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`. `--no-defer` offers to quit the open apps first.
 - [ ] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
 - [ ] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
 - [ ] Merge `integration/88-features` into `main`.

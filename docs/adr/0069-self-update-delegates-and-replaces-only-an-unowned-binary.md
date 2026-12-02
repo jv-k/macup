@@ -29,7 +29,9 @@ manager owns it.
 
 - Detection reads the path macup runs from. The entry script and the executable are resolved
   through symlinks and matched against each manager's global layout: `Cellar/macup` for Homebrew,
-  `lib/node_modules` for npm, and the global directories of bun, yarn and pnpm. The rules are a
+  `lib/node_modules` for npm, and the global directories of bun, yarn and pnpm. The entry script
+  is also matched as it was given, unresolved, because pnpm 11 and later link a global package
+  into the shared store and the resolved path no longer says "global". The rules are a
   table in `apps/cli/src/commands/self-update.ts`. A path under `node_modules` that matches no
   global layout is a project-local install and gets no channel.
 - The upgrade is the manager's command. `brew upgrade macup`, `npm install -g macup@latest`,

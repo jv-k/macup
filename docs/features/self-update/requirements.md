@@ -6,7 +6,7 @@
 
 ### Install channel
 
-1. macup reads the install channel from the path it runs from: the entry script first, then the executable, each resolved through symlinks.
+1. macup reads the install channel from the path it runs from: the entry script resolved through symlinks, then the entry script as it was given, then the executable resolved through symlinks. The unresolved script path is what names pnpm 11 and later, which link a global package into the shared store.
 2. The channels are Homebrew (`Cellar/macup`), npm (`lib/node_modules`), and the global directories of pnpm, bun and yarn. A Homebrew-installed `node` that runs an npm-installed macup resolves to npm.
 3. A copy with no channel is a release binary when macup is the compiled binary, which it knows from its entry script sitting in bun's embedded filesystem. Requirements 9 to 14 apply to it.
 4. Any other copy with no channel (a project-local install, a source checkout) is refused: `self-update` exits 1 with a message that names the path and lists what is supported. No subprocess starts.

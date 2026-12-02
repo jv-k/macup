@@ -17,6 +17,7 @@
  */
 
 import { realpathSync } from 'node:fs';
+import { resolve } from 'node:path';
 import semver from 'semver';
 import { z } from 'zod';
 import { SELF_UPDATE_ARGS } from '../cli/surface';
@@ -85,6 +86,7 @@ const CHANNELS: Readonly<Record<InstallChannel, ChannelSpec>> = {
 // of them is a project-local install, which no global upgrade should touch.
 // pnpm moved its global directory between major versions, so its rule asks
 // only for a `pnpm` (or `.pnpm`) segment with a `global` segment after it.
+// From pnpm 11 that segment survives only in the unresolved script path.
 const CHANNEL_RULES: readonly (readonly [InstallChannel, RegExp])[] = [
   ['brew', /\/Cellar\/macup\//],
   ['bun', /\/\.bun\/install\/global\/node_modules\//],
@@ -94,8 +96,8 @@ const CHANNEL_RULES: readonly (readonly [InstallChannel, RegExp])[] = [
 ];
 
 /**
- * Name the package manager that owns this copy of macup, from the resolved
- * paths it runs from. Pure, so the layouts are testable without an install.
+ * Name the package manager that owns this copy of macup, from the paths it
+ * runs from. Pure, so the layouts are testable without an install.
  * @returns the channel of the first path a rule matches, or undefined when no manager owns any of them.
  */
 export function detectChannel(paths: readonly string[]): InstallChannel | undefined {
@@ -108,25 +110,32 @@ export function detectChannel(paths: readonly string[]): InstallChannel | undefi
 }
 
 /**
- * The paths this process runs from, symlinks resolved: the entry script, then
- * the executable. The script comes first because under Node the executable is
- * `node` itself. In the compiled binary the script path is virtual and does not
- * resolve, so the executable is the one that counts.
+ * The paths this process runs from: the entry script with symlinks resolved,
+ * the entry script as it was given, then the executable with symlinks
+ * resolved. The script comes first because under Node the executable is `node`
+ * itself. Its unresolved form is kept because pnpm 11 and later link a global
+ * package into the shared store, so only the path the bin shim named still
+ * says "global". In the compiled binary the script path is virtual and does
+ * not resolve, so the executable is the one that counts.
  */
 export function runningPaths(
   argv: readonly string[] = process.argv,
   execPath: string = process.execPath,
 ): string[] {
-  const resolved: string[] = [];
-  for (const candidate of [argv[1], execPath]) {
+  const paths: string[] = [];
+  const script = argv[1];
+  for (const candidate of [script, execPath]) {
     if (!candidate) continue;
     try {
-      resolved.push(realpathSync(candidate));
+      const resolved = realpathSync(candidate);
+      paths.push(resolved);
+      const given = resolve(candidate);
+      if (candidate === script && given !== resolved) paths.push(given);
     } catch {
       // Not on disk (the compiled binary's virtual entry): nothing to classify.
     }
   }
-  return resolved;
+  return paths;
 }
 
 /**

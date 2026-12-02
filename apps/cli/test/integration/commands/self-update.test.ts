@@ -115,6 +115,15 @@ describe('detectChannel', () => {
     expect(detectChannel([PATHS.npm, '/opt/homebrew/Cellar/node/23.1.0/bin/node'])).toBe('npm');
   });
 
+  it('names pnpm from the path its shim gave, when the resolved path is in the store', () => {
+    // pnpm 11 and later: the global package is a link into the shared store,
+    // so the resolved path has no `global` segment. Found by e2e-npm.sh.
+    const resolved =
+      '/Users/u/.pnpm/store/v11/links/@/macup/1.0.0/770973f9b2ff/node_modules/macup/dist/cli.mjs';
+    expect(detectChannel([resolved])).toBeUndefined();
+    expect(detectChannel([resolved, PATHS.pnpmNew, '/opt/homebrew/bin/node'])).toBe('pnpm');
+  });
+
   it('does not take a Homebrew node for a Homebrew macup', () => {
     expect(detectChannel(['/opt/homebrew/Cellar/node/23.1.0/bin/node'])).toBeUndefined();
   });
@@ -129,12 +138,18 @@ describe('runningPaths', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it('resolves symlinks, so a bin shim leads to the install', async () => {
+  it('resolves symlinks, so a bin shim leads to the install, and keeps the script path as given', async () => {
     const target = join(dir, 'cli.mjs');
     const shim = join(dir, 'macup');
     await writeFile(target, '');
     await symlink(target, shim);
-    expect(runningPaths(['node', shim], target)).toEqual([target, target]);
+    expect(runningPaths(['node', shim], target)).toEqual([target, shim, target]);
+  });
+
+  it('lists a script path once when it has no symlink in it', async () => {
+    const script = join(dir, 'cli.mjs');
+    await writeFile(script, '');
+    expect(runningPaths(['node', script], script)).toEqual([script, script]);
   });
 
   it("drops a path that is not on disk, like the compiled binary's virtual entry", async () => {

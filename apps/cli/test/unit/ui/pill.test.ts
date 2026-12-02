@@ -44,6 +44,13 @@ describe('pill ends', () => {
     expect(stripAnsi(outdatedHeader('Outdated', 3, true))).toBe(`${LEFT}OUTDATED (3)${RIGHT}`);
   });
 
+  it('gives the caps and the body of a dimmed pill one colour, never the dim attribute', () => {
+    vi.stubEnv('MACUP_PILLS', 'round');
+    const out = dimmedHeader('Examples', undefined, true);
+    expect(out).not.toContain('\x1b[2m');
+    expect(out.split('\x1b[90m')).toHaveLength(4);
+  });
+
   it('pads a pill with spaces when pills are square', () => {
     vi.stubEnv('MACUP_PILLS', 'square');
     expect(stripAnsi(header('usage', undefined, true))).toBe(' USAGE ');

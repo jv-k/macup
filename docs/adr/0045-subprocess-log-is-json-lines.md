@@ -39,3 +39,19 @@ Interleaving between concurrent writers is mitigated, not solved. `O_APPEND` mak
 The record shape is now a compatibility surface: anything parsing the log depends on those field names. Adding fields is safe, renaming them is not.
 
 What the log still does not carry: the macup version, the macup invocation itself, and any failure that happens before the first subprocess. A run that dies on a bad applist or a usage error leaves an empty log, which is the least helpful moment for it to be empty. Worth adding, and out of scope here.
+
+## Amendment: a run record and a `kind` discriminator (2026-12-02, #123 / #124)
+
+The deferred consequence above is closed. Three format decisions:
+
+1. **The run record carries the resolved applist path.** Useful for cron forensics, and it is not a secret.
+2. **Every record gains a `kind` discriminator:** `"run"` for the new start-up record, `"exec"` for the existing subprocess records. Adding a field is compatible under this ADR; renaming one is not.
+3. **There is no closing record.** It cannot be written on `SIGKILL`, so its absence would mean nothing.
+
+The run record is written once at start-up, before any subprocess, so a run that fails early still leaves a line:
+
+```json
+{"ts":"…","pid":4242,"kind":"run","version":"1.0.0","argv":["all","update"],"applist":"/Users/x/.config/macup/applist.yaml"}
+```
+
+Its `argv` goes through the same `redactArgs` the subprocess records use. `--debug` reuses that redaction for its trace header too (#123): a redirected debug trace is a file people attach to issues, so the two surfaces agree that credential-shaped argv is sensitive.

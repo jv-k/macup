@@ -46,6 +46,23 @@ describe("TracingExecRunner — fallback (inner runner doesn't honor stream call
     expect(out[2]).toMatch(/^ {2}↳ exit=1 · \d+ms$/);
   });
 
+  it('redacts credential-shaped argv in the header the way --log does (#123)', async () => {
+    const out: string[] = [];
+    const inner = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'brew',
+          args: ['install', '--token', 'SEKRET', 'ripgrep'],
+          result: { stdout: '', stderr: '', exitCode: 0 },
+        },
+      ],
+    });
+    const t = new TracingExecRunner(inner, { print: (l) => out.push(l), color: false });
+    await t.run('brew', ['install', '--token', 'SEKRET', 'ripgrep']);
+    expect(out[0]).toBe('$ brew install --token *** ripgrep');
+    expect(out.join('\n')).not.toContain('SEKRET');
+  });
+
   it('clips long output lines with a "+N chars" suffix', async () => {
     const out: string[] = [];
     const t = new TracingExecRunner(makeInner(), {

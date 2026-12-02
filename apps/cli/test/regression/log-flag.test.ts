@@ -42,13 +42,15 @@ async function run(env: NodeJS.ProcessEnv, args: string, cwd = ROOT): Promise<Ru
 }
 
 interface Record {
-  cmd: string;
-  args: string[];
-  exitCode: number;
-  durationMs: number;
+  kind?: 'run' | 'exec';
+  cmd?: string;
+  args?: string[];
+  argv?: string[];
+  exitCode?: number;
+  durationMs?: number;
   ts: string;
-  stdout: string;
-  stderr: string;
+  stdout?: string;
+  stderr?: string;
 }
 
 const records = (path: string): Record[] =>
@@ -56,6 +58,8 @@ const records = (path: string): Record[] =>
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l) as Record);
+
+const execRecords = (path: string): Record[] => records(path).filter((r) => r.kind !== 'run');
 
 // A read-only command that does shell out, so it produces log records without
 // mutating anything. `doctor` would do too but probes every backend and costs
@@ -68,9 +72,14 @@ describe('--log writes a subprocess log (#16)', () => {
     const { env, log } = sandbox();
     await run(env, `--log "${log}" ${PROBE}`);
     expect(existsSync(log)).toBe(true);
-    const rs = records(log);
-    expect(rs.length).toBeGreaterThan(0);
-    for (const r of rs) {
+    const all = records(log);
+    // The run record lands at start-up even when no subprocess follows
+    // (#123 / #124) — e.g. when the brew plugin is filtered out off darwin.
+    expect(all[0]?.kind).toBe('run');
+    expect(Array.isArray(all[0]?.argv)).toBe(true);
+    expect(all[0]?.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    for (const r of execRecords(log)) {
+      expect(r.kind).toBe('exec');
       expect(typeof r.cmd).toBe('string');
       expect(Array.isArray(r.args)).toBe(true);
       expect(typeof r.exitCode).toBe('number');

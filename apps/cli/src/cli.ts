@@ -96,7 +96,14 @@ const trackablePluginIds = new Set(
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-const deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag });
+const deps = bootstrap({
+  ...flags,
+  applist: applistFlag,
+  log: logFlag,
+  // Remaining argv after the strippers above; the log's run record needs it
+  // (#123 / #124) and must not see the already-consumed global flags.
+  argv: process.argv.slice(2),
+});
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
 // then exit. Registered here (vs at module import) so importing any of

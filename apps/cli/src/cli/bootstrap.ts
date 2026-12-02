@@ -18,13 +18,14 @@ import { homedir } from 'node:os';
 import { expandUserPath, resolveConfigPaths } from '../config/paths';
 import { ConfigStore } from '../config/store';
 import { buildExecRunner } from '../exec/build';
-import { fileLogSink } from '../exec/logging';
+import { fileLogSink, writeRunRecord } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
 import { defaultRegistry } from '../plugins/registry';
 import type { PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as logui from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
+import { getVersion } from '../version';
 import type { CliDeps } from './types';
 
 /**
@@ -42,6 +43,11 @@ export interface BootstrapInput {
   readonly applist?: string;
   /** `--log <path>`, already stripped from argv (#16). */
   readonly log?: string;
+  /**
+   * Remaining user argv after global-flag stripping, for the log's run record
+   * (#123 / #124). Defaults to `process.argv.slice(2)`.
+   */
+  readonly argv?: readonly string[];
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
@@ -82,6 +88,26 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     ? fileLogSink(expandUserPath(logPath, home, input.cwd ?? process.cwd()))
     : undefined;
 
+  const resolvePaths = () =>
+    resolveConfigPaths({
+      env: env as Partial<Record<string, string>>,
+      home,
+      exists,
+      applist: input.applist,
+      cwd: input.cwd,
+    });
+
+  // Run record (#123 absorbing #124): one line before any subprocess so a
+  // usage error or a missing applist still names the invocation. argv is
+  // already stripped of --log / --applist / --debug by the entry point.
+  if (logSink) {
+    writeRunRecord(logSink, {
+      version: getVersion(),
+      argv: input.argv ?? process.argv.slice(2),
+      applist: resolvePaths().applistPath,
+    });
+  }
+
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
 
   // Frame-aware (ADR 0033): plugin warnings emitted mid-wizard must join
@@ -98,15 +124,6 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // Built once, here, so every command/wizard call site hands a plugin this
   // same object instead of re-assembling the triple by hand (#136).
   const pluginContext: PluginContext = { exec, log, signal: sigintController.signal };
-
-  const resolvePaths = () =>
-    resolveConfigPaths({
-      env: env as Partial<Record<string, string>>,
-      home,
-      exists,
-      applist: input.applist,
-      cwd: input.cwd,
-    });
 
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR

@@ -6,7 +6,13 @@
 // filesystem; the file-backed sink has its own integration test.
 
 import { describe, expect, it } from 'vitest';
-import { type LogRecord, LoggingExecRunner, redactArgs } from '../../../src/exec/logging';
+import {
+  type LogRecord,
+  LoggingExecRunner,
+  type RunRecord,
+  redactArgs,
+  writeRunRecord,
+} from '../../../src/exec/logging';
 import type { ExecResult } from '../../../src/plugins/types';
 import { StubRunner } from './support';
 
@@ -35,6 +41,7 @@ describe('LoggingExecRunner — the record', () => {
     const { runner, records } = harness({ exitCode: 3, stdout: 'o', stderr: 'e' });
     await runner.run('brew', ['upgrade', 'ripgrep']);
     expect(records()[0]).toMatchObject({
+      kind: 'exec',
       cmd: 'brew',
       args: ['upgrade', 'ripgrep'],
       exitCode: 3,
@@ -200,6 +207,52 @@ describe('LoggingExecRunner — run identity', () => {
     const { runner, records } = harness();
     await runner.run('brew', ['list']);
     expect(records()[0]?.pid).toBe(process.pid);
+  });
+
+  it('marks subprocess records as kind exec (#123 / #124)', async () => {
+    const { runner, records } = harness();
+    await runner.run('brew', ['list']);
+    expect(records()[0]?.kind).toBe('exec');
+  });
+});
+
+describe('writeRunRecord (#123 / #124)', () => {
+  it('writes one kind:run line with version, redacted argv, and applist', () => {
+    const lines: string[] = [];
+    writeRunRecord((line) => lines.push(line), {
+      version: '1.2.3',
+      argv: ['all', 'update', '--token', 'SEKRET'],
+      applist: '/Users/x/.config/macup/applist.yaml',
+      now: () => new Date(Date.UTC(2026, 11, 2, 12, 0, 0)),
+    });
+    expect(lines).toHaveLength(1);
+    const record = JSON.parse(lines[0] as string) as RunRecord;
+    expect(record).toEqual({
+      ts: '2026-12-02T12:00:00.000Z',
+      pid: process.pid,
+      kind: 'run',
+      version: '1.2.3',
+      argv: ['all', 'update', '--token', '***'],
+      applist: '/Users/x/.config/macup/applist.yaml',
+    });
+  });
+
+  it('reports a sink failure once and does not throw', () => {
+    const seen: unknown[] = [];
+    expect(() =>
+      writeRunRecord(
+        () => {
+          throw new Error('EACCES');
+        },
+        {
+          version: '1.0.0',
+          argv: ['doctor'],
+          applist: '/tmp/a.yaml',
+          onSinkError: (err) => seen.push(err),
+        },
+      ),
+    ).not.toThrow();
+    expect(seen).toHaveLength(1);
   });
 });
 

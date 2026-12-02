@@ -10,6 +10,7 @@
 
 import pc from 'picocolors';
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../plugins/types';
+import { redactArgs } from './logging';
 
 /** @see {@link TracingExecRunner} */
 export interface TracingOptions {
@@ -50,7 +51,11 @@ export class TracingExecRunner implements ExecRunner {
     const red = (s: string) => (this.color ? pc.red(s) : s);
     const green = (s: string) => (this.color ? pc.green(s) : s);
     const cyan = (s: string) => (this.color ? pc.cyan(s) : s);
-    const cmdLine = args.length > 0 ? `${cmd} ${args.join(' ')}` : cmd;
+    // Same redaction as --log (ADR 0045): a redirected --debug trace is a
+    // file people attach to bug reports, so credential-shaped argv must not
+    // appear verbatim (#123).
+    const safeArgs = redactArgs(args);
+    const cmdLine = safeArgs.length > 0 ? `${cmd} ${safeArgs.join(' ')}` : cmd;
     const cap = Math.max(20, this.maxLineWidth - 2);
 
     // Pre-trace: announce the command before invoking inner. Long-running

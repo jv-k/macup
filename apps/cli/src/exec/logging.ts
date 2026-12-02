@@ -28,6 +28,8 @@ export interface LogRecord {
    * from another's, or de-interleave two concurrent runs (found in review).
    */
   pid: number;
+  /** Discriminator for readers that also see {@link RunRecord} (#123 / #124). */
+  kind: 'exec';
   cmd: string;
   /** Arguments after redaction; see redactArgs. */
   args: string[];
@@ -35,6 +37,36 @@ export interface LogRecord {
   durationMs: number;
   stdout: string;
   stderr: string;
+}
+
+/**
+ * One macup invocation, written once at start-up before any subprocess.
+ *
+ * Exists so a run that fails on a bad applist or a usage error still leaves a
+ * line naming what was asked for, which version asked, and which applist it
+ * resolved (#123 absorbing #124; ADR 0045 amendment).
+ */
+export interface RunRecord {
+  /** ISO-8601, when the run started. */
+  ts: string;
+  /** The macup process. Same field as {@link LogRecord} so concurrent runs de-interleave. */
+  pid: number;
+  kind: 'run';
+  /** The running macup version. */
+  version: string;
+  /** User argv after global-flag stripping, post-redaction; see redactArgs. */
+  argv: string[];
+  /** Absolute path of the applist this run resolved. Not a secret. */
+  applist: string;
+}
+
+/** Inputs for {@link writeRunRecord}. */
+export interface WriteRunRecordInput {
+  readonly version: string;
+  readonly argv: readonly string[];
+  readonly applist: string;
+  readonly now?: () => Date;
+  readonly onSinkError?: (err: unknown) => void;
 }
 
 /** @see {@link LoggingExecRunner} */
@@ -145,6 +177,7 @@ export class LoggingExecRunner implements ExecRunner {
     this.write({
       ts: started.toISOString(),
       pid: process.pid,
+      kind: 'exec',
       cmd,
       args: redactArgs(args),
       exitCode: result.exitCode,
@@ -179,6 +212,30 @@ export class LoggingExecRunner implements ExecRunner {
 function defaultSinkError(err: unknown): void {
   const reason = err instanceof Error ? err.message : String(err);
   console.warn(logui.warning(`could not write the log file, continuing without it (${reason})`));
+}
+
+/**
+ * Append the per-run record once, before any subprocess.
+ *
+ * Lives beside {@link LoggingExecRunner} rather than inside it so a run that
+ * never reaches a shell-out (usage error, missing applist) still leaves a
+ * line, and so the decorator stays a pure per-command side channel.
+ */
+export function writeRunRecord(append: (line: string) => void, input: WriteRunRecordInput): void {
+  const record: RunRecord = {
+    ts: (input.now ?? (() => new Date()))().toISOString(),
+    pid: process.pid,
+    kind: 'run',
+    version: input.version,
+    argv: redactArgs(input.argv),
+    applist: input.applist,
+  };
+  try {
+    append(`${JSON.stringify(record)}\n`);
+  } catch (err) {
+    const report = input.onSinkError ?? defaultSinkError;
+    report(err);
+  }
 }
 
 /**

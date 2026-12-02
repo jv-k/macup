@@ -168,10 +168,11 @@ export function errorHeader(text: string, count?: number, color: boolean = useCo
 /** Section pill for a group that is present but not the point. Dim. `count` renders as a parenthesised suffix. */
 export function dimmedHeader(text: string, count?: number, color: boolean = useColorFn()): string {
   // Terminals dim the text of an inverted cell but not its fill, so a dim cap
-  // does not match a dim pill body. The round style takes gray, a real colour
-  // that the caps and the body share. The square style has no caps and keeps
-  // dim, which stays visible in themes that map gray onto the background.
-  const tone = useRoundPills() ? forced.gray : forced.dim;
+  // does not match a dim pill body. The round style takes white, a real colour
+  // that the caps and the body share. Normal white is a light gray in most
+  // themes, close to the fill that dim gave; bright black was too dark. The
+  // square style has no caps and keeps dim.
+  const tone = useRoundPills() ? forced.white : forced.dim;
   return invertedLabel(text, count, tone, color);
 }
 

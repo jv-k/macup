@@ -48,7 +48,7 @@ describe('pill ends', () => {
     vi.stubEnv('MACUP_PILLS', 'round');
     const out = dimmedHeader('Examples', undefined, true);
     expect(out).not.toContain('\x1b[2m');
-    expect(out.split('\x1b[90m')).toHaveLength(4);
+    expect(out.split('\x1b[37m')).toHaveLength(4);
   });
 
   it('pads a pill with spaces when pills are square', () => {

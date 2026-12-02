@@ -1,0 +1,65 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useRoundPills } from '../../../src/runtime';
+import { badge, dimmedHeader, header, outdatedHeader } from '../../../src/ui/log';
+import { stripAnsi, visualWidth } from '../../../src/ui/width';
+
+const LEFT = '';
+const RIGHT = '';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('useRoundPills', () => {
+  it('is false for a terminal that is not known to draw powerline glyphs', () => {
+    expect(useRoundPills({ TERM_PROGRAM: 'Apple_Terminal', TERM: 'xterm-256color' })).toBe(false);
+    expect(useRoundPills({})).toBe(false);
+  });
+
+  it.each([
+    ['iTerm2', { TERM_PROGRAM: 'iTerm.app' }],
+    ['Ghostty', { TERM_PROGRAM: 'ghostty' }],
+    ['WezTerm', { TERM_PROGRAM: 'WezTerm' }],
+    ['the VS Code terminal', { TERM_PROGRAM: 'vscode' }],
+    ['kitty', { TERM: 'xterm-kitty' }],
+    ['iTerm2 behind tmux', { TERM_PROGRAM: 'tmux', LC_TERMINAL: 'iTerm2' }],
+  ])('is true for %s', (_name, env) => {
+    expect(useRoundPills(env)).toBe(true);
+  });
+
+  it('lets MACUP_PILLS override the terminal check in both directions', () => {
+    expect(useRoundPills({ TERM_PROGRAM: 'iTerm.app', MACUP_PILLS: 'square' })).toBe(false);
+    expect(useRoundPills({ TERM_PROGRAM: 'Apple_Terminal', MACUP_PILLS: 'round' })).toBe(true);
+  });
+});
+
+describe('pill ends', () => {
+  it('closes a pill with powerline caps when pills are round', () => {
+    vi.stubEnv('MACUP_PILLS', 'round');
+    for (const out of [header('usage', undefined, true), badge('macup', true)]) {
+      const plain = stripAnsi(out);
+      expect(plain.startsWith(LEFT)).toBe(true);
+      expect(plain.endsWith(RIGHT)).toBe(true);
+    }
+    expect(stripAnsi(outdatedHeader('Outdated', 3, true))).toBe(`${LEFT}OUTDATED (3)${RIGHT}`);
+  });
+
+  it('pads a pill with spaces when pills are square', () => {
+    vi.stubEnv('MACUP_PILLS', 'square');
+    expect(stripAnsi(header('usage', undefined, true))).toBe(' USAGE ');
+    expect(stripAnsi(badge('macup', true))).toBe(' macup ');
+  });
+
+  it('keeps the same width in both styles, so columns do not shift', () => {
+    vi.stubEnv('MACUP_PILLS', 'round');
+    const round = visualWidth(dimmedHeader('Examples', 2, true));
+    vi.stubEnv('MACUP_PILLS', 'square');
+    expect(visualWidth(dimmedHeader('Examples', 2, true))).toBe(round);
+  });
+
+  it('prints the bare label without colour, whatever the pill style', () => {
+    vi.stubEnv('MACUP_PILLS', 'round');
+    expect(header('usage', 2, false)).toBe('USAGE (2)');
+    expect(badge('macup', false)).toBe('macup');
+  });
+});

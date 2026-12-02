@@ -133,6 +133,11 @@ const EXIT_CODES: ExitCodeDoc[] = [
 const ENV_VARS: EnvVarDoc[] = [
   { name: 'NO_COLOR', description: 'When set to any value, disables colored output.' },
   {
+    name: 'MACUP_PILLS',
+    description:
+      '`round` or `square`. Sets the ends of the heading pills. Without it, macup rounds them in terminals known to draw powerline glyphs (iTerm2, Ghostty, WezTerm, kitty, the VS Code terminal) and keeps them square elsewhere.',
+  },
+  {
     name: 'MACUP_LOG',
     description:
       'Path to a subprocess log file, equivalent to `--log`. Useful for launchd and cron runs; the flag wins when both are set.',

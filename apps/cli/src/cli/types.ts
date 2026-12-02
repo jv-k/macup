@@ -10,7 +10,7 @@
  *
  * `ActionCommand` covers the stand-alone commands: `macup cleanup`,
  * `restore`, `logo`, `plugins`, `config`, `completions`,
- * `install-completions`, `undo`, `doctor`. Each carries its own `args`
+ * `install-completions`, `undo`, `doctor`, `self-update`. Each carries its own `args`
  * schema and a `run()`; cli.ts adapts them into citty subcommands
  * (ADR 0029). They were `FlagAction`s — flag-triggered actions on the
  * main command with a `matches()` predicate — back when they were

@@ -96,3 +96,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0066](0066-dashboard-tests-run-under-bun-test.md) | Dashboard render tests run under bun test, and everything else stays on vitest | accepted |
 | [0067](0067-no-ai-surface-json-is-the-agent-interface.md) | macup carries no AI surface, and `--json` is the interface for agents | accepted |
 | [0068](0068-applist-writes-return-the-save-outcome.md) | Applist writes return the save outcome as data, and reads still throw | accepted |
+| [0069](0069-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |

@@ -125,7 +125,7 @@ A valid bundle definition that shares a bare name with a nearer source and there
 _Avoid_: duplicate, overridden
 
 **Bundle target**:
-A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `appstore`). The self-updaters (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
+A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
 _Avoid_: bundle plugin, bundle key (the key is a target's in-file form)
 
 **Provenance**:
@@ -169,3 +169,13 @@ _Avoid_: wizard, TUI, app
 **Command line**:
 The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
 _Avoid_: non-interactive mode, plain mode
+
+### macup itself
+
+**Install channel**:
+The package manager that owns a copy of macup: Homebrew, or a global install by npm, pnpm, bun or yarn. Read from the path macup runs from, never recorded. A copy no manager owns (a downloaded release binary, a project-local install, a source checkout) has no install channel (ADR 0069).
+_Avoid_: install method, distribution, source
+
+**Self-update**:
+macup upgrading itself, by running its install channel's own upgrade command. macup replaces its own file in one case only: a downloaded release binary, which has no install channel (ADR 0069). The word is not used for the `xcode` and `system` plugins, which update software that is not macup.
+_Avoid_: auto-update (nothing runs unasked), upgrade (the per-plugin verb is `update`)

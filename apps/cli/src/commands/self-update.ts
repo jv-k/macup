@@ -1,0 +1,335 @@
+/**
+ * `macup self-update` — upgrade macup through the channel that installed it
+ * (issue #34, ADR 0067).
+ *
+ * macup does not replace its own files. It reads where it runs from, names the
+ * package manager that owns that path, and hands the upgrade to that manager,
+ * so the manager's record of what is installed stays true. A copy that no
+ * manager owns (a downloaded binary, a project-local install, a source
+ * checkout) gets a message that says so and where the releases are.
+ *
+ * The core ({@link runSelfUpdate}) returns data and prints nothing (ADR 0054),
+ * and takes the paths, the version and the environment as inputs, so the tests
+ * drive every branch against a fixture runner. {@link runSelfUpdateAction}
+ * wires it to the live process and renders the result.
+ *
+ * @module
+ */
+
+import { realpathSync } from 'node:fs';
+import semver from 'semver';
+import { z } from 'zod';
+import { SELF_UPDATE_ARGS } from '../cli/surface';
+import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { ErrSelfUpdate, ErrUsage } from '../errors';
+import { boundedFailureMessage, safeParseJson } from '../plugins/helpers';
+import type { ExecResult, ExecRunner } from '../plugins/types';
+import * as logui from '../ui/log';
+import { getVersion } from '../version';
+
+/** The package managers that can own a macup install, and so can upgrade it. */
+export type InstallChannel = 'brew' | 'npm' | 'pnpm' | 'bun' | 'yarn';
+
+/** Where the newest published version of a channel is read from. */
+type LatestSource = 'brew' | 'registry';
+
+interface ChannelSpec {
+  /** The manager's name as prose. */
+  readonly label: string;
+  /** The binary the upgrade runs, which must be on PATH. */
+  readonly bin: string;
+  /** Arguments of the upgrade command. */
+  readonly upgrade: readonly string[];
+  readonly latest: LatestSource;
+}
+
+// The package name is the same on every channel: the npm package, and the
+// formula in the tap (and in homebrew-core, should #23 land).
+const PACKAGE = 'macup';
+const RELEASES_URL = 'https://github.com/jv-k/macup/releases/latest';
+const DEFAULT_REGISTRY = 'https://registry.npmjs.org';
+
+const CHANNELS: Readonly<Record<InstallChannel, ChannelSpec>> = {
+  brew: { label: 'Homebrew', bin: 'brew', upgrade: ['upgrade', PACKAGE], latest: 'brew' },
+  npm: {
+    label: 'npm',
+    bin: 'npm',
+    upgrade: ['install', '-g', `${PACKAGE}@latest`],
+    latest: 'registry',
+  },
+  pnpm: {
+    label: 'pnpm',
+    bin: 'pnpm',
+    upgrade: ['add', '-g', `${PACKAGE}@latest`],
+    latest: 'registry',
+  },
+  bun: {
+    label: 'bun',
+    bin: 'bun',
+    upgrade: ['add', '-g', `${PACKAGE}@latest`],
+    latest: 'registry',
+  },
+  yarn: {
+    label: 'yarn',
+    bin: 'yarn',
+    upgrade: ['global', 'add', `${PACKAGE}@latest`],
+    latest: 'registry',
+  },
+};
+
+// Each rule reads one resolved path. Order matters: the specific global
+// layouts come before npm's, and a path under `node_modules` that matches none
+// of them is a project-local install, which no global upgrade should touch.
+// pnpm moved its global directory between major versions, so its rule asks
+// only for a `pnpm` (or `.pnpm`) segment with a `global` segment after it.
+const CHANNEL_RULES: readonly (readonly [InstallChannel, RegExp])[] = [
+  ['brew', /\/Cellar\/macup\//],
+  ['bun', /\/\.bun\/install\/global\/node_modules\//],
+  ['yarn', /\/yarn\/global\/node_modules\//],
+  ['pnpm', /\/\.?pnpm\/(?:.*\/)?global\/.*\/node_modules\//],
+  ['npm', /\/lib\/node_modules\//],
+];
+
+/**
+ * Name the package manager that owns this copy of macup, from the resolved
+ * paths it runs from. Pure, so the layouts are testable without an install.
+ * @returns the channel of the first path a rule matches, or undefined when no manager owns any of them.
+ */
+export function detectChannel(paths: readonly string[]): InstallChannel | undefined {
+  for (const path of paths) {
+    for (const [channel, rule] of CHANNEL_RULES) {
+      if (rule.test(path)) return channel;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The paths this process runs from, symlinks resolved: the entry script, then
+ * the executable. The script comes first because under Node the executable is
+ * `node` itself. In the compiled binary the script path is virtual and does not
+ * resolve, so the executable is the one that counts.
+ */
+export function runningPaths(
+  argv: readonly string[] = process.argv,
+  execPath: string = process.execPath,
+): string[] {
+  const resolved: string[] = [];
+  for (const candidate of [argv[1], execPath]) {
+    if (!candidate) continue;
+    try {
+      resolved.push(realpathSync(candidate));
+    } catch {
+      // Not on disk (the compiled binary's virtual entry): nothing to classify.
+    }
+  }
+  return resolved;
+}
+
+/** Everything {@link runSelfUpdate} reads, injected so no branch needs a real install. */
+export interface SelfUpdateDeps {
+  readonly exec: ExecRunner;
+  readonly signal: AbortSignal;
+  /** Resolved paths this process runs from. @see {@link runningPaths} */
+  readonly paths: readonly string[];
+  /** The running version. */
+  readonly currentVersion: string;
+  /** Read for `npm_config_registry`, so a mirror or a test registry is honoured. */
+  readonly env: NodeJS.ProcessEnv;
+}
+
+/** The flags of `macup self-update`. */
+export interface SelfUpdateOptions {
+  /** Report whether a newer version exists, and install nothing. */
+  readonly check?: boolean;
+  /** Return the commands a real run would start, and start none. */
+  readonly dryRun?: boolean;
+}
+
+/** What a run found or did. `available` is the `--check` answer when a newer version exists. */
+export type SelfUpdateResult =
+  | {
+      readonly status: 'current' | 'available' | 'updated';
+      readonly channel: InstallChannel;
+      readonly current: string;
+      readonly latest: string;
+    }
+  | {
+      readonly status: 'dry-run';
+      readonly channel: InstallChannel;
+      /** Each command a real run would start, in order, as one line. */
+      readonly commands: readonly string[];
+    };
+
+const RegistryLatest = z.object({ version: z.string() });
+const BrewInfo = z.object({
+  formulae: z.array(z.object({ versions: z.object({ stable: z.string() }) })).min(1),
+});
+
+function registryUrl(env: NodeJS.ProcessEnv): string {
+  const base = env.npm_config_registry || env.NPM_CONFIG_REGISTRY || DEFAULT_REGISTRY;
+  return `${base.replace(/\/+$/, '')}/${PACKAGE}/latest`;
+}
+
+// The commands that read the newest version, per source. Homebrew answers from
+// its local copy of the tap, so that copy is refreshed first.
+function lookupCommands(
+  source: LatestSource,
+  env: NodeJS.ProcessEnv,
+): readonly (readonly [string, readonly string[]])[] {
+  if (source === 'brew') {
+    return [
+      ['brew', ['update']],
+      ['brew', ['info', '--json=v2', PACKAGE]],
+    ];
+  }
+  // curl ships with macOS, where every channel's own `view` command does not
+  // exist on every machine (and bun's needs a project directory).
+  return [['curl', ['-fsSL', '--max-time', '20', registryUrl(env)]]];
+}
+
+function parseLatest(source: LatestSource, stdout: string): string | undefined {
+  const json = safeParseJson<unknown>(stdout);
+  if (source === 'brew') {
+    const parsed = BrewInfo.safeParse(json);
+    return parsed.success ? parsed.data.formulae[0]?.versions.stable : undefined;
+  }
+  const parsed = RegistryLatest.safeParse(json);
+  return parsed.success ? parsed.data.version : undefined;
+}
+
+async function latestVersion(deps: SelfUpdateDeps, spec: ChannelSpec): Promise<string> {
+  let last: ExecResult = { stdout: '', stderr: '', exitCode: 0 };
+  for (const [cmd, args] of lookupCommands(spec.latest, deps.env)) {
+    last = await deps.exec.run(cmd, args, { signal: deps.signal, kind: 'query' });
+    if (last.exitCode !== 0) {
+      throw new ErrSelfUpdate(
+        `Could not read the latest macup version from ${spec.label}: \`${cmd} ${args.join(' ')}\` failed.\n${boundedFailureMessage(last)}`,
+      );
+    }
+  }
+  const latest = parseLatest(spec.latest, last.stdout);
+  if (!latest || !semver.valid(latest)) {
+    throw new ErrSelfUpdate(
+      `Could not read the latest macup version from ${spec.label}: the answer held no version.`,
+    );
+  }
+  return latest;
+}
+
+function commandLine(cmd: string, args: readonly string[]): string {
+  return `${cmd} ${args.join(' ')}`;
+}
+
+/**
+ * Upgrade macup through the package manager that installed it.
+ *
+ * A dry run starts nothing at all, the version lookup included, because the
+ * lookup is a network call and Homebrew's refreshes its taps. `--check` is the
+ * read-only way to ask whether a newer version exists.
+ * @throws {@link ErrUsage} when `check` and `dryRun` are both set.
+ * @throws {@link ErrSelfUpdate} when no package manager owns this copy, the manager is not on PATH, the latest version cannot be read, or the upgrade command fails.
+ */
+export async function runSelfUpdate(
+  deps: SelfUpdateDeps,
+  opts: SelfUpdateOptions = {},
+): Promise<SelfUpdateResult> {
+  if (opts.check && opts.dryRun) {
+    throw new ErrUsage('`--check` and `--dry-run` cannot be used together: pick one.');
+  }
+
+  const channel = detectChannel(deps.paths);
+  if (!channel) {
+    const where = deps.paths[0] ?? 'an unknown location';
+    throw new ErrSelfUpdate(
+      `macup cannot update this copy: it runs from ${where}, which no package manager owns.\nSelf-update supports Homebrew and a global install by npm, pnpm, bun or yarn.\nFor a downloaded binary, get the latest release from ${RELEASES_URL}`,
+    );
+  }
+  const spec = CHANNELS[channel];
+  if (!deps.exec.onPath(spec.bin)) {
+    throw new ErrSelfUpdate(
+      `macup was installed with ${spec.label}, but \`${spec.bin}\` is not on PATH.`,
+    );
+  }
+
+  if (opts.dryRun) {
+    const lookups = spec.latest === 'brew' ? [commandLine('brew', ['update'])] : [];
+    return {
+      status: 'dry-run',
+      channel,
+      commands: [...lookups, commandLine(spec.bin, spec.upgrade)],
+    };
+  }
+
+  const current = deps.currentVersion;
+  const latest = await latestVersion(deps, spec);
+  if (!semver.gt(latest, current)) return { status: 'current', channel, current, latest };
+  if (opts.check) return { status: 'available', channel, current, latest };
+
+  const result = await deps.exec.run(spec.bin, spec.upgrade, {
+    signal: deps.signal,
+    kind: 'user-action',
+  });
+  if (result.exitCode !== 0) {
+    throw new ErrSelfUpdate(
+      `\`${commandLine(spec.bin, spec.upgrade)}\` failed, so macup is still ${current}.\n${boundedFailureMessage(result)}`,
+    );
+  }
+  return { status: 'updated', channel, current, latest };
+}
+
+/** The lines the user reads for a result, without colour so they are assertable. */
+export function describeSelfUpdate(result: SelfUpdateResult): string[] {
+  const via = CHANNELS[result.channel].label;
+  switch (result.status) {
+    case 'dry-run':
+      return result.commands.map((c) => `[dry-run] ${c}`);
+    case 'current':
+      return [`macup ${result.current} is the latest version (${via}).`];
+    case 'available':
+      return [
+        `macup ${result.latest} is available (installed: ${result.current}). Run \`macup self-update\` to install it with ${via}.`,
+      ];
+    case 'updated':
+      return [`Updated macup ${result.current} → ${result.latest} with ${via}.`];
+  }
+}
+
+/**
+ * Wires {@link runSelfUpdate} to the live process and prints the result.
+ * `--check` exits 1 when a newer version exists, the same convention as
+ * `macup check`, so a script can branch on it.
+ */
+export async function runSelfUpdateAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
+  const result = await runSelfUpdate(
+    {
+      exec: deps.exec,
+      signal: deps.signal,
+      paths: runningPaths(),
+      currentVersion: getVersion(),
+      env: deps.env,
+    },
+    { check: args.check === true, dryRun: args['dry-run'] === true },
+  );
+  const lines = describeSelfUpdate(result);
+  for (const line of lines) {
+    if (result.status === 'updated') logui.print(logui.success(line));
+    else if (result.status === 'available') logui.print(logui.info(line));
+    else logui.print(line);
+  }
+  if (result.status === 'available') process.exitCode = 1;
+}
+
+const DESCRIPTION = 'Update macup itself through the package manager that installed it.';
+
+/** `macup self-update`. */
+export class SelfUpdateAction implements ActionCommand {
+  readonly name = 'self-update';
+  readonly description = DESCRIPTION;
+  readonly args = {
+    'self-update': { type: 'boolean' as const, description: DESCRIPTION },
+    ...SELF_UPDATE_ARGS,
+  };
+
+  run = runSelfUpdateAction;
+}

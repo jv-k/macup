@@ -52,6 +52,7 @@ import { LogoAction } from './commands/logo';
 import { buildOutdatedCommand } from './commands/outdated';
 import { PluginsAction } from './commands/plugins';
 import { RestoreAction } from './commands/restore';
+import { SelfUpdateAction } from './commands/self-update';
 import { UndoAction } from './commands/undo';
 import { MacupError } from './errors';
 import { BUILTIN_PLUGINS } from './plugins/registry';
@@ -147,6 +148,7 @@ const NOUN_ACTIONS: readonly ActionCommand[] = [
   new RestoreAction(),
   new UndoAction(),
   new DoctorAction(),
+  new SelfUpdateAction(),
 ];
 
 /**

@@ -12,5 +12,6 @@ One directory per shipped feature, each holding a single `requirements.md` of te
 | [Per-plugin package commands](package-commands/requirements.md) | Manifest-generated list, install, update, add, and remove with tracked-by-default scoping, `--all`, `--only-outdated`, and brew `--cask`/`--formula`. |
 | [Scripting surface](scripting/requirements.md) | Clean `--json` on stdout, stable exit codes 0/1/130, non-TTY fallbacks, env-var switches, and bare-word flag aliases. |
 | [Dry run](dry-run/requirements.md) | `--dry-run` prints every command that would run, per package, and executes none of them. |
+| [Self-update](self-update/requirements.md) | `macup self-update` upgrades macup through the package manager that installed it, with `--check` and `--dry-run`. |
 | [Shell completions](shell-completions/requirements.md) | zsh, bash, and fish completions generated from the plugin manifests, emitted to stdout or installed to the XDG path. |
 | [Terminal UI](terminal-ui/requirements.md) | Splash, pinned DECSTBM status bar with a live box pane, kind-based output routing, and `--verbose`/`--debug` escalation. |

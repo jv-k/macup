@@ -159,6 +159,11 @@ const ENV_VARS: EnvVarDoc[] = [
     name: 'XDG_DATA_HOME',
     description: 'Base data directory. Sets where `--install-completions` writes completion files.',
   },
+  {
+    name: 'npm_config_registry',
+    description:
+      'The npm registry `macup self-update` asks for the latest macup version, for an npm, pnpm, bun or yarn install. Defaults to the public registry.',
+  },
 ];
 
 // Prose per applist key. The LIST of list-keys comes from ApplistKeySchema

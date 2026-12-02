@@ -101,6 +101,16 @@ export class ErrBackupNotFound extends MacupError {
   }
 }
 
+/**
+ * `macup self-update` could not upgrade macup: no package manager owns this
+ * copy, the manager is missing, the latest version could not be read, or the
+ * upgrade command failed. The message says which, and what to do instead.
+ */
+export class ErrSelfUpdate extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'self-update';
+}
+
 /** One failed ref inside an install/update batch, and its bounded failure text. */
 export interface MutateFailure {
   /**

@@ -67,5 +67,22 @@ A Homebrew tap (`brew install jv-k/tap/macup`) is planned but not live yet. Use
 npm, pnpm, or npx for now.
 </Callout>
 
+## Updating macup
+
+macup updates itself through the package manager that installed it:
+
+```bash
+macup self-update
+```
+
+It finds out whether Homebrew, npm, pnpm, bun or yarn owns this copy, and runs
+that manager's own upgrade command. `macup self-update --check` reports whether
+a newer version exists and installs nothing. It exits 1 when one does.
+`macup self-update --dry-run` prints the command and runs nothing.
+
+A binary you downloaded by hand has no package manager behind it, so macup
+cannot update it. Download the new one from the
+[releases page](https://github.com/jv-k/macup/releases/latest).
+
 Then set up [shell completions](/docs/guides/shell-completions) so commands,
 plugins, and flags tab-complete.

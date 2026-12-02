@@ -24,6 +24,8 @@ npx macup
 bun add -g macup
 ```
 
+To update macup later, run `macup self-update`. It runs the upgrade command of the package manager that installed it. `macup self-update --check` reports whether a newer version exists and installs nothing.
+
 ## Quick start
 
 ```bash

@@ -145,6 +145,18 @@ export const DOCTOR_ARGS = {
   },
 } as const;
 
+/** `macup self-update`'s args beyond its trigger, spread into its subcommand by cli.ts. */
+export const SELF_UPDATE_ARGS = {
+  check: {
+    type: 'boolean',
+    description: 'Report whether a newer macup exists, and install nothing. Exits 1 when one does.',
+  },
+  'dry-run': {
+    type: 'boolean',
+    description: 'Print the commands that would run, and run none of them.',
+  },
+} as const;
+
 /** One command that sits where a plugin id would go: `macup restore`, not `macup --restore` (ADR 0029). */
 export interface TopLevelCommand {
   readonly name: string;
@@ -186,6 +198,11 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     args: INIT_ARGS,
   },
   { name: 'doctor', description: 'Run a self-diagnostic report', args: DOCTOR_ARGS },
+  {
+    name: 'self-update',
+    description: 'Update macup itself through the package manager that installed it',
+    args: SELF_UPDATE_ARGS,
+  },
   { name: 'config', description: 'Show config path, schema, and pin/skip counts' },
   { name: 'plugins', description: 'List built-in plugins and their availability' },
   { name: 'cleanup', description: 'Delete all backup files' },

@@ -6,8 +6,9 @@
 # macup 1.0.0 and a copy stamped 1.0.1, installs 1.0.0 with `npm install -g`
 # into a throwaway prefix, and then lets the installed macup upgrade itself.
 # It then repeats the install and the upgrade with bun, pnpm and yarn, each in
-# its own throwaway global directory. Nothing outside `.work/` is written, and
-# a manager whose global directory cannot be moved there is skipped.
+# its own throwaway global directory in a temp folder outside the repo, which
+# is removed on exit. Nothing else outside `.work/` is written, and a manager
+# whose global directory cannot be moved is skipped.
 #
 # Run from anywhere, after `pnpm build`:
 #   bash docs/qa/self-update/e2e-npm.sh
@@ -119,11 +120,19 @@ if [ "$INSTALLED" != "1.0.1" ]; then
 fi
 printf '\nPASS: macup upgraded itself from 1.0.0 to 1.0.1 through npm.\n'
 
+# The other managers install into a folder outside this repo. A global
+# directory inside a project is not safe: bun found the repo's package.json
+# above its throwaway global directory and installed into the repo. A real
+# ~/.bun has no project above it. The folder is removed on exit.
+OUT="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/macup-self-update-qa.XXXXXX")" && pwd -P)"
+trap 'status=$?; kill "$REGISTRY_PID" 2>/dev/null || true; rm -rf "$OUT"; [ "$status" -eq 0 ] || echo "FAILED (exit $status). Registry log: $WORK/verdaccio.log"' EXIT
+cd "$OUT"
+
 # The bun channel, when bun is installed. BUN_INSTALL moves bun's whole global
 # directory, so the real one is never touched.
 if command -v bun >/dev/null 2>&1; then
-  export BUN_INSTALL="$WORK/.bun"
-  export BUN_INSTALL_CACHE_DIR="$WORK/bun-cache"
+  export BUN_INSTALL="$OUT/.bun"
+  export BUN_INSTALL_CACHE_DIR="$OUT/bun-cache"
   export BUN_CONFIG_REGISTRY="$REGISTRY"
   BUN_MACUP="$BUN_INSTALL/bin/macup"
 
@@ -144,37 +153,37 @@ fi
 
 # pnpm and yarn keep their global directories outside any prefix, so each
 # section below first asks the manager where it would install. It runs only
-# when that answer is inside the work folder. A real global install is never
-# written to.
+# when that answer is inside the throwaway folder. A real global install is
+# never written to.
 under_work() {
-  case "$1" in "$WORK"/*) return 0 ;; *) return 1 ;; esac
+  case "$1" in "$OUT"/*) return 0 ;; *) return 1 ;; esac
 }
 
 if command -v pnpm >/dev/null 2>&1; then
-  export PNPM_HOME="$WORK/pnpm-home"
+  export PNPM_HOME="$OUT/pnpm-home"
   mkdir -p "$PNPM_HOME"
   # pnpm reads `npm_config_*` up to v10 and `pnpm_config_*` after it.
   for prefix in npm_config pnpm_config; do
-    export "${prefix}_global_dir=$WORK/pnpm/global"
+    export "${prefix}_global_dir=$OUT/pnpm/global"
     export "${prefix}_global_bin_dir=$PNPM_HOME"
-    export "${prefix}_store_dir=$WORK/pnpm/store"
+    export "${prefix}_store_dir=$OUT/pnpm/store"
     # A version published a minute ago is exactly what this proof installs.
     export "${prefix}_minimum_release_age=0"
   done
   export pnpm_config_registry="$REGISTRY"
   export PATH="$PNPM_HOME:$PATH"
-  PNPM_ROOT="$(cd "$WORK" && pnpm root -g 2>/dev/null || true)"
+  PNPM_ROOT="$(cd "$OUT" && pnpm root -g 2>/dev/null || true)"
 
   if ! under_work "$PNPM_ROOT"; then
-    step "pnpm: SKIPPED, its global directory is '$PNPM_ROOT', outside the work folder"
+    step "pnpm: SKIPPED, its global directory is '$PNPM_ROOT', outside the throwaway folder"
   else
     step "pnpm: install 1.0.0 globally into $PNPM_ROOT"
-    (cd "$WORK" && pnpm add -g macup@1.0.0)
+    (cd "$OUT" && pnpm add -g macup@1.0.0)
 
     step "pnpm: self-update (expect: Updated macup 1.0.0 → 1.0.1 with pnpm)"
-    (cd "$WORK" && "$PNPM_HOME/macup" self-update)
+    (cd "$OUT" && "$PNPM_HOME/macup" self-update)
 
-    PNPM_INSTALLED="$(cd "$WORK" && "$PNPM_HOME/macup" version | grep -o '1\.0\.[0-9]*' | head -1)"
+    PNPM_INSTALLED="$(cd "$OUT" && "$PNPM_HOME/macup" version | grep -o '1\.0\.[0-9]*' | head -1)"
     echo "the pnpm-installed macup now reports: $PNPM_INSTALLED"
     if [ "$PNPM_INSTALLED" != "1.0.1" ]; then
       echo "pnpm: expected 1.0.1, found $PNPM_INSTALLED"
@@ -185,24 +194,24 @@ if command -v pnpm >/dev/null 2>&1; then
 fi
 
 # yarn classic only: `yarn global` does not exist in yarn 2 and later.
-if command -v yarn >/dev/null 2>&1 && [ "$(cd "$WORK" && yarn --version | cut -d. -f1)" = "1" ]; then
-  export YARN_GLOBAL_FOLDER="$WORK/yarn/global"
-  export YARN_PREFIX="$WORK/yarn-prefix"
-  export YARN_CACHE_FOLDER="$WORK/yarn-cache"
+if command -v yarn >/dev/null 2>&1 && [ "$(cd "$OUT" && yarn --version | cut -d. -f1)" = "1" ]; then
+  export YARN_GLOBAL_FOLDER="$OUT/yarn/global"
+  export YARN_PREFIX="$OUT/yarn-prefix"
+  export YARN_CACHE_FOLDER="$OUT/yarn-cache"
   export YARN_REGISTRY="$REGISTRY"
-  YARN_DIR="$(cd "$WORK" && yarn global dir 2>/dev/null || true)"
-  YARN_BIN="$(cd "$WORK" && yarn global bin 2>/dev/null || true)"
+  YARN_DIR="$(cd "$OUT" && yarn global dir 2>/dev/null || true)"
+  YARN_BIN="$(cd "$OUT" && yarn global bin 2>/dev/null || true)"
 
   if ! under_work "$YARN_DIR" || ! under_work "$YARN_BIN"; then
-    step "yarn: SKIPPED, its global directory is '$YARN_DIR' and its bin is '$YARN_BIN', outside the work folder"
+    step "yarn: SKIPPED, its global directory is '$YARN_DIR' and its bin is '$YARN_BIN', outside the throwaway folder"
   else
     step "yarn: install 1.0.0 globally into $YARN_DIR"
-    (cd "$WORK" && yarn global add macup@1.0.0 --silent)
+    (cd "$OUT" && yarn global add macup@1.0.0 --silent)
 
     step "yarn: self-update (expect: Updated macup 1.0.0 → 1.0.1 with yarn)"
-    (cd "$WORK" && "$YARN_BIN/macup" self-update)
+    (cd "$OUT" && "$YARN_BIN/macup" self-update)
 
-    YARN_INSTALLED="$(cd "$WORK" && "$YARN_BIN/macup" version | grep -o '1\.0\.[0-9]*' | head -1)"
+    YARN_INSTALLED="$(cd "$OUT" && "$YARN_BIN/macup" version | grep -o '1\.0\.[0-9]*' | head -1)"
     echo "the yarn-installed macup now reports: $YARN_INSTALLED"
     if [ "$YARN_INSTALLED" != "1.0.1" ]; then
       echo "yarn: expected 1.0.1, found $YARN_INSTALLED"

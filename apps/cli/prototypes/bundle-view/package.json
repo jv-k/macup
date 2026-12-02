@@ -1,0 +1,19 @@
+{
+  "name": "macup-prototype-bundle-view",
+  "private": true,
+  "type": "module",
+  "description": "PROTOTYPE, throw away: three bundle views for the dashboard, and the bundle command-line output. Not part of the macup build.",
+  "scripts": {
+    "start": "bun index.tsx",
+    "cli": "bun cli.ts"
+  },
+  "dependencies": {
+    "@opentui/core": "0.9.12",
+    "@opentui/react": "0.9.12",
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3"
+  }
+}

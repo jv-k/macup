@@ -10,7 +10,7 @@
 
 import { S_BAR } from '@clack/prompts';
 import pc from 'picocolors';
-import { useColor as useColorFn } from '../runtime';
+import { useColor as useColorFn, useRoundPills } from '../runtime';
 import { renderAppleLogo } from './logo';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 
@@ -112,8 +112,24 @@ const SYM = {
 
 // ── Section headers ─────────────────────────────────────────────
 // Ink-inspired inverted-video titles: the label renders with fg/bg
-// swapped, with a single-space pad on each side so it reads as a
-// solid pill rather than just tinted text.
+// swapped so it reads as a solid pill rather than just tinted text.
+// The pill ends are rounded powerline caps where the terminal is known
+// to draw them, and a single-space pad elsewhere (ADR 0064). Both ends
+// take one cell, so a pill is the same width in either style.
+
+/** Powerline half-circles, drawn in the pill's tone so they close its ends. */
+const PILL_CAP = { left: '\ue0b6', right: '\ue0b4' } as const;
+
+/**
+ * One inverted pill around `label`. `tone` sets the pill colour; pass the
+ * identity function for a pill in the terminal's default foreground.
+ */
+function pill(label: string, tone: (s: string) => string, color: boolean): string {
+  if (!color) return label;
+  if (!useRoundPills()) return tone(forced.inverse(forced.bold(` ${label} `)));
+  const body = tone(forced.inverse(forced.bold(label)));
+  return `${tone(PILL_CAP.left)}${body}${tone(PILL_CAP.right)}`;
+}
 
 function invertedLabel(
   text: string,
@@ -122,8 +138,7 @@ function invertedLabel(
   color: boolean,
 ): string {
   const countStr = count !== undefined ? ` (${count})` : '';
-  const label = ` ${text.toUpperCase()}${countStr} `;
-  return color ? tone(forced.inverse(forced.bold(label))) : label.trim();
+  return pill(`${text.toUpperCase()}${countStr}`, tone, color);
 }
 
 /** Section pill for what the command is about. Cyan. `count` renders as a parenthesised suffix. */
@@ -152,7 +167,13 @@ export function errorHeader(text: string, count?: number, color: boolean = useCo
 
 /** Section pill for a group that is present but not the point. Dim. `count` renders as a parenthesised suffix. */
 export function dimmedHeader(text: string, count?: number, color: boolean = useColorFn()): string {
-  return invertedLabel(text, count, forced.dim, color);
+  // Terminals dim the text of an inverted cell but not its fill, so a dim cap
+  // does not match a dim pill body. The round style takes white, a real colour
+  // that the caps and the body share. Normal white is a light gray in most
+  // themes, close to the fill that dim gave; bright black was too dark. The
+  // square style has no caps and keeps dim.
+  const tone = useRoundPills() ? forced.white : forced.dim;
+  return invertedLabel(text, count, tone, color);
 }
 
 /**
@@ -162,8 +183,7 @@ export function dimmedHeader(text: string, count?: number, color: boolean = useC
  * looks the same.
  */
 export function badge(text: string, color: boolean = useColorFn()): string {
-  const label = ` ${text} `;
-  return color ? forced.inverse(forced.bold(forced.green(label))) : label.trim();
+  return pill(text, forced.green, color);
 }
 
 // ── Wizard frame (ADR 0042) ─────────────────────────────────────

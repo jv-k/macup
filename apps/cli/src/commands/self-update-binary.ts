@@ -1,6 +1,6 @@
 /**
  * The half of `macup self-update` that replaces a release binary in place
- * (issue #34, ADR 0067).
+ * (issue #34, ADR 0069).
  *
  * It applies only to the compiled binary when no package manager owns it: a
  * file someone downloaded from the releases page. Every other copy is upgraded

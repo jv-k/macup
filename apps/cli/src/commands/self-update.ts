@@ -1,6 +1,6 @@
 /**
  * `macup self-update` — upgrade macup through the channel that installed it
- * (issue #34, ADR 0067).
+ * (issue #34, ADR 0069).
  *
  * macup reads where it runs from, names the package manager that owns that
  * path, and hands the upgrade to that manager, so the manager's record of what

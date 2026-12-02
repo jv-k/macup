@@ -1,4 +1,4 @@
-# ADR 0067: `self-update` delegates to the install channel, and replaces only a release binary no manager owns
+# ADR 0069: `self-update` delegates to the install channel, and replaces only a release binary no manager owns
 
 > Status: accepted · Date: 2026-12-02 · Deciders: John Valai
 

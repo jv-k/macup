@@ -1,6 +1,6 @@
 # Self-update
 
-`macup self-update` upgrades macup itself (issue #34, ADR 0067). It runs the upgrade command of the package manager that installed it. It replaces its own file in one case only: a downloaded release binary that no package manager owns.
+`macup self-update` upgrades macup itself (issue #34, ADR 0069). It runs the upgrade command of the package manager that installed it. It replaces its own file in one case only: a downloaded release binary that no package manager owns.
 
 ## Requirements
 
@@ -44,5 +44,5 @@
 
 ## Out of scope
 
-- A signature check on the release binary. The releases are not signed, and ADR 0067 records the gap.
+- A signature check on the release binary. The releases are not signed, and ADR 0069 records the gap.
 - A notice at startup that a newer version exists. Nothing checks unless the user runs the command.

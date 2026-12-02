@@ -28,6 +28,13 @@ class MockOut extends Writable {
   get text(): string {
     return this.chunks.join('');
   }
+  /** Each redraw of the viewport, in order. A frame starts at cursor home. */
+  get frames(): string[] {
+    return this.chunks.filter((c) => c.startsWith('\x1b[H'));
+  }
+  get lastFrame(): string {
+    return this.frames.at(-1) ?? '';
+  }
 }
 
 // Emit what readline actually emits, not what's convenient. readline reports
@@ -52,7 +59,7 @@ describe('page: output that fits, or is not a terminal', () => {
     await page(lines(100), { input: new MockIn(), output: out });
 
     // `macup --help | grep` must not learn this module exists: every line,
-    // no status bar, no cursor or screen control codes.
+    // no status line, no cursor or screen control codes.
     expect(out.text).toBe(`${lines(100)}\n`);
     expect(out.text).not.toContain('\x1b[');
   });
@@ -80,7 +87,7 @@ describe('page: output that fits, or is not a terminal', () => {
 });
 
 describe('page: output taller than the terminal', () => {
-  it('shows a first page with a status line, not the whole text', async () => {
+  it('opens at the top with a status line, not the whole text', async () => {
     const input = new MockIn();
     const out = new MockOut();
 
@@ -88,34 +95,80 @@ describe('page: output taller than the terminal', () => {
     press(input, 'q');
     await done;
 
-    expect(out.text).toContain('line-1');
-    // rows=10 → 9 lines of viewport, so line-10 belongs to page two.
-    expect(out.text).not.toContain('line-10');
-    expect(out.text).toContain('q quit');
+    const [first = ''] = out.frames;
+    expect(first).toContain('line-1');
+    // rows=10 → 9 rows of viewport, so line-10 is below the first frame.
+    expect(first).toContain('line-9');
+    expect(first).not.toContain('line-10');
+    expect(first).toContain('q quit');
   });
 
-  it('advances a page on space', async () => {
+  it('scrolls one row on down, j and the wheel, which arrives as an arrow', async () => {
+    const input = new MockIn();
+    const out = new MockOut();
+
+    const done = page(lines(100), { input, output: out, color: false });
+    press(input, 'down');
+    // One row moved: the top row left and one new row came in below.
+    expect(out.lastFrame).not.toContain('line-1\x1b');
+    expect(out.lastFrame).toContain('line-2\x1b');
+    expect(out.lastFrame).toContain('line-10');
+    expect(out.lastFrame).not.toContain('line-11');
+
+    press(input, 'j');
+    expect(out.lastFrame).toContain('line-11');
+    press(input, 'up');
+    press(input, 'k');
+    expect(out.lastFrame).toContain('line-1\x1b');
+    press(input, 'q');
+    await done;
+  });
+
+  it('moves a full screen on space and back on b', async () => {
     const input = new MockIn();
     const out = new MockOut();
 
     const done = page(lines(100), { input, output: out, color: false });
     press(input, ' ');
+    expect(out.lastFrame).toContain('line-10\x1b');
+    expect(out.lastFrame).toContain('line-18');
+    expect(out.lastFrame).not.toContain('line-9\x1b');
+
+    press(input, 'b');
+    expect(out.lastFrame).toContain('line-1\x1b');
     press(input, 'q');
     await done;
-
-    expect(out.text).toContain('line-10');
   });
 
-  it('goes back on b, and jumps with g / G', async () => {
+  it('jumps to the bottom on G and to the top on g', async () => {
     const input = new MockIn();
     const out = new MockOut();
 
     const done = page(lines(100), { input, output: out, color: false });
     press(input, 'G');
+    expect(out.lastFrame).toContain('line-100');
+    expect(out.lastFrame).toContain('line-92');
+    expect(out.lastFrame).not.toContain('line-91');
+    expect(out.lastFrame).toContain('END');
+
+    press(input, 'g');
+    expect(out.lastFrame).toContain('line-1\x1b');
     press(input, 'q');
     await done;
+  });
 
-    expect(out.text).toContain('line-100');
+  it('stops at the top and the bottom without a redraw', async () => {
+    const input = new MockIn();
+    const out = new MockOut();
+
+    const done = page(lines(100), { input, output: out, color: false });
+    press(input, 'up');
+    expect(out.frames).toHaveLength(1);
+    press(input, 'G');
+    press(input, 'down');
+    expect(out.frames).toHaveLength(2);
+    press(input, 'q');
+    await done;
   });
 
   it('resolves on q, so the caller can exit', async () => {
@@ -130,15 +183,57 @@ describe('page: output taller than the terminal', () => {
     await expect(done).resolves.toBeUndefined();
   });
 
-  it('quits on a space past the last page, the way every pager does', async () => {
+  it('quits on a space at the bottom, the way every pager does', async () => {
     const input = new MockIn();
     const out = new MockOut();
 
     const done = page(lines(12), { input, output: out, color: false });
-    press(input, ' '); // page 2 of 2
+    press(input, ' '); // to the bottom
     press(input, ' '); // past the end → leave
 
     await expect(done).resolves.toBeUndefined();
+  });
+
+  it('follows a resize of the terminal', async () => {
+    const input = new MockIn();
+    const out = new MockOut();
+
+    const done = page(lines(100), { input, output: out, color: false });
+    out.rows = 5;
+    out.emit('resize');
+    expect(out.lastFrame).toContain('line-4');
+    expect(out.lastFrame).not.toContain('line-5');
+    press(input, 'q');
+    await done;
+  });
+});
+
+describe('page: the terminal it borrows', () => {
+  it('scrolls on the alternate screen and leaves it on quit', async () => {
+    const input = new MockIn();
+    const out = new MockOut();
+
+    const done = page(lines(100), { input, output: out, color: false });
+    press(input, 'q');
+    await done;
+
+    expect(out.text.indexOf('\x1b[?1049h')).toBeGreaterThanOrEqual(0);
+    expect(out.text.indexOf('\x1b[?1049l')).toBeGreaterThan(out.text.indexOf('\x1b[?1049h'));
+    // The wheel-as-arrows mode is turned off again, or it leaks into the shell.
+    expect(out.text).toContain('\x1b[?1007h');
+    expect(out.text).toContain('\x1b[?1007l');
+  });
+
+  it('writes the whole text to the normal screen on quit, for scrollback', async () => {
+    const input = new MockIn();
+    const out = new MockOut();
+
+    const done = page(lines(100), { input, output: out, color: false });
+    press(input, 'q');
+    await done;
+
+    const afterAltScreen = out.text.slice(out.text.indexOf('\x1b[?1049l'));
+    expect(afterAltScreen).toContain(`${lines(100)}\n`);
   });
 
   it('restores the cursor it hid', async () => {
@@ -163,12 +258,14 @@ describe('page: wrapped lines', () => {
     // Each line is 3 terminal rows wide, so only 3 fit in a 9-row viewport.
     const wide = Array.from({ length: 10 }, (_, i) => `${'x'.repeat(110)}-${i + 1}`).join('\n');
     const done = page(wide, { input, output: out, color: false });
+    const [first = ''] = out.frames;
     press(input, 'q');
     await done;
 
-    expect(out.text).toContain('-1');
-    // Paging as if a long line were one row would have fit 9 of them and
-    // scrolled the page's own top away.
-    expect(out.text).not.toContain('-4');
+    expect(first).toContain('-1');
+    expect(first).toContain('-3');
+    // Scrolling as if a long line were one row would have drawn 9 of them
+    // and pushed the frame's own top off the screen.
+    expect(first).not.toContain('-4');
   });
 });

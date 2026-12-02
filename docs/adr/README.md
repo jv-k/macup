@@ -94,4 +94,6 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0064](0064-opentui-dashboard-replaces-the-wizard.md) | An OpenTUI dashboard replaces the wizard, and the command line stays append-only | accepted |
 | [0065](0065-compiled-binary-is-the-only-artefact.md) | The compiled binary is the only artefact, and npm installs it through a launcher | accepted |
 | [0066](0066-dashboard-tests-run-under-bun-test.md) | Dashboard render tests run under bun test, and everything else stays on vitest | accepted |
-| [0067](0067-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |
+| [0067](0067-no-ai-surface-json-is-the-agent-interface.md) | macup carries no AI surface, and `--json` is the interface for agents | accepted |
+| [0068](0068-applist-writes-return-the-save-outcome.md) | Applist writes return the save outcome as data, and reads still throw | accepted |
+| [0069](0069-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |

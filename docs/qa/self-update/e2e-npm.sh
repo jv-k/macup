@@ -167,6 +167,9 @@ if command -v pnpm >/dev/null 2>&1; then
     export "${prefix}_global_dir=$OUT/pnpm/global"
     export "${prefix}_global_bin_dir=$PNPM_HOME"
     export "${prefix}_store_dir=$OUT/pnpm/store"
+    # pnpm caches registry answers by URL. Without this the next run reads the
+    # last run's tarball checksum for the same localhost URL and fails.
+    export "${prefix}_cache_dir=$OUT/pnpm/cache"
     # A version published a minute ago is exactly what this proof installs.
     export "${prefix}_minimum_release_age=0"
   done

@@ -435,7 +435,7 @@ v1.0.x polish:
 
 ### 8.3 Mid-term (v1.1, scriptability + bundles)
 
-- **Bundles**: the headline v1.1 feature (see section 5.8), tracked as epic #32, split into #27, #28, #29, #30, and #31
+- **Bundles**: the headline v1.1 feature (see section 5.8), tracked as epic #32, split into #27 (core) and #29 (surface)
 - **#9** `macup check` for shell prompts / cron (feeds #24's prompt integration)
 - **#12** Changelog / diff view before updates
 
@@ -443,8 +443,8 @@ v1.0.x polish:
 
 - **#10** Python/pip plugin
 - **#20, #21** cargo, go plugins
-- **#18** `macup schedule`: launchd integration
-- **#38** MCP server: expose macup as an AI-accessible tool server
+- **#88** Unattended operation: `macup schedule` (launchd), with a log and a notification
+- **No AI surface.** macup embeds no LLM and ships no MCP server. `--json`, `--dry-run` and the exit codes are the interface for agents (ADR 0067).
 
 ### 8.5 Speculative (post-1.2)
 

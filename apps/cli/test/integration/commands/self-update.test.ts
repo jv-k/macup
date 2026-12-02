@@ -81,6 +81,8 @@ function harness(
       paths: [path],
       currentVersion: '1.0.0',
       env: {},
+      compiled: false,
+      arch: 'arm64',
       ...rest,
     },
   };
@@ -281,7 +283,7 @@ describe('runSelfUpdate', () => {
         const { err, exec } = await failure(path, []);
 
         expect(err.message).toContain(path);
-        expect(err.message).toContain('https://github.com/jv-k/macup/releases/latest');
+        expect(err.message).toContain('no package manager owns');
         expect(exec.calls).toEqual([]);
       },
     );

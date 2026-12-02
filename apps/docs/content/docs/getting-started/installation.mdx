@@ -81,8 +81,10 @@ a newer version exists and installs nothing. It exits 1 when one does.
 `macup self-update --dry-run` prints the command and runs nothing.
 
 A binary you downloaded by hand has no package manager behind it, so macup
-cannot update it. Download the new one from the
-[releases page](https://github.com/jv-k/macup/releases/latest).
+replaces it itself. It downloads the newest release binary for your CPU, checks
+it against the release's `checksums.txt`, runs it once, and only then swaps it
+in. When any of those steps fails, the old binary stays where it was. The
+binary must sit in a directory you can write to.
 
 Then set up [shell completions](/docs/guides/shell-completions) so commands,
 plugins, and flags tab-complete.

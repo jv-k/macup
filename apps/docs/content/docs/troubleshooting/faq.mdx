@@ -92,7 +92,7 @@ Run:
 macup self-update
 ```
 
-macup finds the package manager that installed it (Homebrew, npm, pnpm, bun or yarn) and runs that manager's own upgrade command. Use `--check` to see whether a newer version exists, or `--dry-run` to print the command and run nothing. A binary you downloaded by hand has no package manager behind it, so download the new one from the [releases page](https://github.com/jv-k/macup/releases/latest). See [Installation](/docs/getting-started/installation#updating-macup).
+macup finds the package manager that installed it (Homebrew, npm, pnpm, bun or yarn) and runs that manager's own upgrade command. Use `--check` to see whether a newer version exists, or `--dry-run` to print the command and run nothing. A binary you downloaded by hand has no package manager behind it, so macup replaces it in place after a checksum check, and keeps the old one when anything fails. See [Installation](/docs/getting-started/installation#updating-macup).
 
 </Accordion>
 

@@ -2,11 +2,11 @@
  * `macup self-update` — upgrade macup through the channel that installed it
  * (issue #34, ADR 0067).
  *
- * macup does not replace its own files. It reads where it runs from, names the
- * package manager that owns that path, and hands the upgrade to that manager,
- * so the manager's record of what is installed stays true. A copy that no
- * manager owns (a downloaded binary, a project-local install, a source
- * checkout) gets a message that says so and where the releases are.
+ * macup reads where it runs from, names the package manager that owns that
+ * path, and hands the upgrade to that manager, so the manager's record of what
+ * is installed stays true. The one copy macup replaces itself is a release
+ * binary that no manager owns (`self-update-binary.ts`). A project-local
+ * install or a source checkout gets a message that says why nothing ran.
  *
  * The core ({@link runSelfUpdate}) returns data and prints nothing (ADR 0054),
  * and takes the paths, the version and the environment as inputs, so the tests
@@ -26,9 +26,13 @@ import { boundedFailureMessage, safeParseJson } from '../plugins/helpers';
 import type { ExecResult, ExecRunner } from '../plugins/types';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
+import { binaryDryRun, updateBinary } from './self-update-binary';
 
 /** The package managers that can own a macup install, and so can upgrade it. */
 export type InstallChannel = 'brew' | 'npm' | 'pnpm' | 'bun' | 'yarn';
+
+/** What upgrades a copy: its install channel, or macup itself for a release binary no manager owns. */
+export type UpdateRoute = InstallChannel | 'binary';
 
 /** Where the newest published version of a channel is read from. */
 type LatestSource = 'brew' | 'registry';
@@ -46,7 +50,6 @@ interface ChannelSpec {
 // The package name is the same on every channel: the npm package, and the
 // formula in the tap (and in homebrew-core, should #23 land).
 const PACKAGE = 'macup';
-const RELEASES_URL = 'https://github.com/jv-k/macup/releases/latest';
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org';
 
 const CHANNELS: Readonly<Record<InstallChannel, ChannelSpec>> = {
@@ -126,6 +129,15 @@ export function runningPaths(
   return resolved;
 }
 
+/**
+ * Whether this process is the `bun build --compile` binary. Its entry script
+ * lives in the virtual filesystem bun embeds, which no other way of running
+ * macup produces.
+ */
+export function isCompiledBinary(argv: readonly string[] = process.argv): boolean {
+  return argv[1]?.startsWith('/$bunfs/') === true;
+}
+
 /** Everything {@link runSelfUpdate} reads, injected so no branch needs a real install. */
 export interface SelfUpdateDeps {
   readonly exec: ExecRunner;
@@ -134,8 +146,12 @@ export interface SelfUpdateDeps {
   readonly paths: readonly string[];
   /** The running version. */
   readonly currentVersion: string;
-  /** Read for `npm_config_registry`, so a mirror or a test registry is honoured. */
+  /** Read for `npm_config_registry` and `MACUP_RELEASES_URL`, so a mirror or a test source is honoured. */
   readonly env: NodeJS.ProcessEnv;
+  /** Whether this process is the compiled binary. @see {@link isCompiledBinary} */
+  readonly compiled: boolean;
+  /** `process.arch`, which names the release binary to download. */
+  readonly arch: string;
 }
 
 /** The flags of `macup self-update`. */
@@ -150,13 +166,13 @@ export interface SelfUpdateOptions {
 export type SelfUpdateResult =
   | {
       readonly status: 'current' | 'available' | 'updated';
-      readonly channel: InstallChannel;
+      readonly channel: UpdateRoute;
       readonly current: string;
       readonly latest: string;
     }
   | {
       readonly status: 'dry-run';
-      readonly channel: InstallChannel;
+      readonly channel: UpdateRoute;
       /** Each command a real run would start, in order, as one line. */
       readonly commands: readonly string[];
     };
@@ -221,14 +237,36 @@ function commandLine(cmd: string, args: readonly string[]): string {
   return `${cmd} ${args.join(' ')}`;
 }
 
+// A copy no package manager owns. The compiled binary is a file someone
+// downloaded, and macup replaces it. Anything else is a project-local install
+// or a source checkout, where the project's own tooling decides the version.
+async function updateUnowned(
+  deps: SelfUpdateDeps,
+  opts: SelfUpdateOptions,
+): Promise<SelfUpdateResult> {
+  const target = deps.paths[0];
+  if (!deps.compiled || !target) {
+    throw new ErrSelfUpdate(
+      `macup cannot update this copy: it runs from ${target ?? 'an unknown location'}, which no package manager owns.\nSelf-update supports Homebrew, a global install by npm, pnpm, bun or yarn, and a downloaded release binary.\nA project-local install is updated by that project's package manager.`,
+    );
+  }
+  if (!deps.exec.onPath('curl')) {
+    throw new ErrSelfUpdate('macup downloads a release binary with `curl`, which is not on PATH.');
+  }
+  const binary = { ...deps, target };
+  if (opts.dryRun) return { status: 'dry-run', channel: 'binary', commands: binaryDryRun(binary) };
+  return { channel: 'binary', ...(await updateBinary(binary, { check: opts.check })) };
+}
+
 /**
- * Upgrade macup through the package manager that installed it.
+ * Upgrade macup through the package manager that installed it, or replace a
+ * release binary that no manager owns.
  *
  * A dry run starts nothing at all, the version lookup included, because the
  * lookup is a network call and Homebrew's refreshes its taps. `--check` is the
  * read-only way to ask whether a newer version exists.
  * @throws {@link ErrUsage} when `check` and `dryRun` are both set.
- * @throws {@link ErrSelfUpdate} when no package manager owns this copy, the manager is not on PATH, the latest version cannot be read, or the upgrade command fails.
+ * @throws {@link ErrSelfUpdate} when nothing can update this copy, the manager is not on PATH, the latest version cannot be read, or the upgrade fails.
  */
 export async function runSelfUpdate(
   deps: SelfUpdateDeps,
@@ -239,12 +277,7 @@ export async function runSelfUpdate(
   }
 
   const channel = detectChannel(deps.paths);
-  if (!channel) {
-    const where = deps.paths[0] ?? 'an unknown location';
-    throw new ErrSelfUpdate(
-      `macup cannot update this copy: it runs from ${where}, which no package manager owns.\nSelf-update supports Homebrew and a global install by npm, pnpm, bun or yarn.\nFor a downloaded binary, get the latest release from ${RELEASES_URL}`,
-    );
-  }
+  if (!channel) return updateUnowned(deps, opts);
   const spec = CHANNELS[channel];
   if (!deps.exec.onPath(spec.bin)) {
     throw new ErrSelfUpdate(
@@ -280,7 +313,8 @@ export async function runSelfUpdate(
 
 /** The lines the user reads for a result, without colour so they are assertable. */
 export function describeSelfUpdate(result: SelfUpdateResult): string[] {
-  const via = CHANNELS[result.channel].label;
+  const binary = result.channel === 'binary';
+  const via = binary ? 'release binary' : CHANNELS[result.channel].label;
   switch (result.status) {
     case 'dry-run':
       return result.commands.map((c) => `[dry-run] ${c}`);
@@ -288,10 +322,12 @@ export function describeSelfUpdate(result: SelfUpdateResult): string[] {
       return [`macup ${result.current} is the latest version (${via}).`];
     case 'available':
       return [
-        `macup ${result.latest} is available (installed: ${result.current}). Run \`macup self-update\` to install it with ${via}.`,
+        `macup ${result.latest} is available (installed: ${result.current}). Run \`macup self-update\` to install it ${binary ? 'in place of this binary' : `with ${via}`}.`,
       ];
     case 'updated':
-      return [`Updated macup ${result.current} → ${result.latest} with ${via}.`];
+      return [
+        `Updated macup ${result.current} → ${result.latest} ${binary ? 'in place' : `with ${via}`}.`,
+      ];
   }
 }
 
@@ -308,6 +344,8 @@ export async function runSelfUpdateAction(args: ParsedArgs, deps: CliDeps): Prom
       paths: runningPaths(),
       currentVersion: getVersion(),
       env: deps.env,
+      compiled: isCompiledBinary(),
+      arch: process.arch,
     },
     { check: args.check === true, dryRun: args['dry-run'] === true },
   );

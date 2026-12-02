@@ -164,6 +164,11 @@ const ENV_VARS: EnvVarDoc[] = [
     description:
       'The npm registry `macup self-update` asks for the latest macup version, for an npm, pnpm, bun or yarn install. Defaults to the public registry.',
   },
+  {
+    name: 'MACUP_RELEASES_URL',
+    description:
+      'Where `macup self-update` reads the latest release when it replaces a downloaded binary, in the shape of the GitHub "latest release" API answer. Defaults to the GitHub API for `jv-k/macup`. For a mirror or a test.',
+  },
 ];
 
 // Prose per applist key. The LIST of list-keys comes from ApplistKeySchema

@@ -47,7 +47,8 @@ required, since an unattended prompt would hang the run behind the output pane. 
 qualifies, as does `sudo -n` (ADR 0040). Where a backend refuses, as `brew uninstall` does when
 another installed formula depends on the one being removed, macup respects the refusal and reports
 it rather than overriding it. That refusal is a free second refcount, computed over a dependency
-graph macup cannot see. An opt-in escape hatch for deep cask removal is #104.
+graph macup cannot see. The opt-in escape hatch for deep cask removal is `--zap`: see the amendment
+below (#104).
 
 **A back-out proceeds and reports. It never refuses wholesale.** A package left in place because the
 refcount still claims it, or because provenance says macup did not install it, is the rule working
@@ -107,7 +108,7 @@ the moment the hand-written, committed applist is edited.
 - **Zap casks by default.** Deletes preferences and Application Support that the app created and
   macup never touched, and Homebrew warns the flag "may remove files which are shared between
   applications", a hazard refcounting cannot see because it protects packages rather than files.
-  Deferred to #104 as an opt-in flag.
+  Rejected as the default. The amendment below offers it as an opt-in flag (#104).
 - **`macup bundle untrack`.** The obvious spelling, and it directly contradicts the glossary entry
   stating that untracking never uninstalls.
 
@@ -126,3 +127,32 @@ the moment the hand-written, committed applist is edited.
   symmetry is a separate question.
 - The App Store plugin's participation depends on ADR 0040. Without elevation it declares no
   `uninstall`, and every App Store app in a bundle becomes permanent residue.
+
+## Amendment: `--zap` is the opt-in deep removal for casks (2026-12-02, #104)
+
+The rule above stands: a back-out passes no blast-radius-widening flag by default. The argument
+for that rule is about the default. A flag that the person at the keyboard gives for one run is a
+different case, provided that it cannot arrive by any other route.
+
+**`macup bundle uninstall <name> --zap` removes each cask with `brew uninstall --zap`.** The rules
+that bound it:
+
+- It is per invocation and off by default. `applist.yaml` is backed up before every mutation, and
+  nothing backs up `~/Library/Application Support/<app>`. A wrong back-out costs one command to
+  fix, and a wrong deep removal cannot be undone.
+- It is never a bundle property. A bundle file cannot declare it, so a bundle author cannot delete
+  data on a consumer's machine. The bundle schema (ADR 0041) rejects a `zap` key.
+- It applies to casks only. Homebrew rejects `--zap` with `--formula`, and npm, pnpm, pip and the
+  App Store have no deeper removal. `PackageRef.subtype` and the `formulas` / `casks` split
+  (ADR 0035) already route the flag to casks alone. The help text says "casks only".
+- The confirmation states that deep removal will happen and that it deletes files macup did not
+  put there. Under `--yes` the same line is printed before the run.
+- Refcounting still decides which packages come off. It cannot see files that two casks share,
+  which is the hazard Homebrew's own warning names. That is the reason the flag is opt-in.
+
+The name is `--zap`, not `--purge`. It matches Homebrew's flag, so a brew user knows the effect
+without the docs. A generic name would suggest an effect on the other four targets that does not
+exist.
+
+The flag reaches the help text, the shell completions and the confirmation copy. Those land with
+the bundle surface (#29).

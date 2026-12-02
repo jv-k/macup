@@ -63,7 +63,8 @@ than the citty tree.
 
 Failure stays a throw. `listPackages` rethrows what `check()` or `list()`
 threw, so a consumer's error boundary sees exactly what it saw when the
-command called the plugin itself.
+command called the plugin itself. ADR 0068 amends this for the applist
+write verbs, which return their save outcome as data.
 
 ## Alternatives
 

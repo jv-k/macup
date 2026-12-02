@@ -230,7 +230,9 @@ describe('JSDoc coverage across src/ (#43)', () => {
     // anything, and 28 files had none.
     const missing: string[] = [];
     for (const file of files) {
-      const text = readFileSync(file, 'utf8');
+      // The entry point opens with a shebang, which npm's bin link needs; the
+      // header is the first thing after it.
+      const text = readFileSync(file, 'utf8').replace(/^#!.*\n/, '');
       // The tag, not merely a leading block: `errors.ts` opens with
       // MacupError's own docstring, which a "starts with /**" check accepted as
       // a file summary.

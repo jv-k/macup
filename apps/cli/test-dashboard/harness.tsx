@@ -37,7 +37,7 @@ import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
-import { THEMES } from '../src/ui/theme';
+import { THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
 /**
@@ -181,8 +181,18 @@ class GatedRunner implements ExecRunner {
   }
 }
 
+/** How a render test may vary the dashboard: the theme, the pill style and the applist. */
+export interface RenderOptions {
+  /** The theme the dashboard draws in. Monokai, the default theme, when absent. */
+  readonly theme?: ThemeName;
+  /** Whether pills get round caps. Round when absent. */
+  readonly roundPills?: boolean;
+  /** The applist the dashboard reads. {@link APPLIST} when absent. */
+  readonly applist?: string;
+}
+
 /** The dashboard at `width` by `height`, after its first frame. Dispose it when done. */
-export async function renderDashboard(width: number, height: number) {
+export async function renderDashboard(width: number, height: number, options: RenderOptions = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'macup-dashboard-'));
   const recordings = await Promise.all(
     RECORDINGS.map((name) =>
@@ -200,7 +210,7 @@ export async function renderDashboard(width: number, height: number) {
     platform: 'darwin',
     onPath: (bin) => runner.onPath(bin),
   });
-  const store = await writeApplistStore(dir, APPLIST);
+  const store = await writeApplistStore(dir, options.applist ?? APPLIST);
   const inFlight: Promise<unknown>[] = [];
   const signal = new AbortController().signal;
   const check = (plugin: Plugin) => {
@@ -231,8 +241,8 @@ export async function renderDashboard(width: number, height: number) {
       tracked={trackedPackages(registry, store)}
       check={check}
       session={session}
-      colors={THEMES.monokai.colors}
-      roundPills
+      colors={THEMES[options.theme ?? 'monokai'].colors}
+      roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
     />,
     { width, height, clock },

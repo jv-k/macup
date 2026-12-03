@@ -10,9 +10,9 @@ exports[`the key hints fits the hint line to 200 columns, ending with ? help and
 
 exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖  …       │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   …            │
 │ ──────────────────────────────────────────────────────────────────────────── │
-│      HELP Every key the dashboard answers to                               │
+│       HELP  Every key the dashboard answers to                             │
 │      Navigate                          Act                                   │
 │      tab        Next tab               u    Update                           │
 │      shift+tab  Previous tab           U    Update all outdated              │

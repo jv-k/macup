@@ -35,14 +35,31 @@ export const PANEL_GAP = 1;
 /** Rows the rule along the top of a panel takes. */
 export const RULE_ROWS = 1;
 
-/** Cells between two tabs in the tab bar. */
-export const TAB_GAP = 1;
+/**
+ * Cells between two tabs in the tab bar, past the blank ends every tab
+ * keeps where a pill's cap and padding go. Those ends already part the
+ * tabs, so the bar adds none of its own.
+ */
+export const TAB_GAP = 0;
 
-/** Cells of padding either side of a pill's text, or of an unselected tab's. */
+/** Cells of padding either side of a pill's text, inside its caps, or of an unselected tab's. */
 export const PILL_PADDING = 1;
 
+/** Cells each end of a pill takes: a round cap, or a square pill's blank end. */
+export const PILL_CAP = 1;
+
+/** Cells a pill takes around text `cells` wide: its padding and its ends. */
+export const pillCells = (cells: number): number => cells + 2 * (PILL_PADDING + PILL_CAP);
+
+/**
+ * Cells between a clipped tab bar's ellipsis and the tab beside it. The bar
+ * keeps no gap of its own, and a selected pill's cap has no blank end, so the
+ * mark keeps its own.
+ */
+export const CLIP_GAP = 1;
+
 /** Cells the ellipsis and its gap take on each cut side of a clipped tab bar. */
-export const CLIP_MARK = 1 + TAB_GAP;
+export const CLIP_MARK = 1 + CLIP_GAP;
 
 /** Cells between two table columns. */
 export const COLUMN_GAP = 1;

@@ -14,6 +14,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
@@ -207,10 +208,12 @@ function ListRow({
   colors: Palette;
 }): ReactNode {
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
-  const line = `${name}${note === '' ? '' : `${spaces(NOTE_GAP)}${note}`}`;
-  const cut = Math.max(0, width - ROW_MARKER);
-  const nameText = name.slice(0, cut);
-  const noteText = line.slice(name.length, cut);
+  // Cut in terminal cells, on a cell boundary: the name first, then the note
+  // in what the name leaves.
+  const nameText = clipToWidth(name, width - ROW_MARKER);
+  const room = width - ROW_MARKER - visualWidth(nameText);
+  const noteText =
+    note === '' || nameText !== name ? '' : clipToWidth(`${spaces(NOTE_GAP)}${note}`, room);
   return (
     <text wrapMode="none">
       <span fg={colors.selection}>{marker}</span>

@@ -2,7 +2,7 @@
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐   DOCTOR                     │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                         Backend   Installed Latest    Pin     State            │
 │  ❯   git                                                                          brew      …         …                 ◐ Checking       │
@@ -36,7 +36,7 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 
 exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                     Backend   Installed Latest    Pin     State            │
 │  ❯   git                                                      brew      …         …                 ◐ Checking       │
@@ -80,7 +80,7 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐  …   │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name             Backend   Installed Latest    Pin     State            │
 │  ❯   git              brew      …         …                 ◐ Checking       │
@@ -108,7 +108,7 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 
 exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 "╭────────────────────╮
-│ ALL  BREW  …     │
+│  ALL  …          │
 │ ────────────────── │
 │      Name          │
 │  ❯   git           │
@@ -124,7 +124,7 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 
 exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                     Backend   Installed Latest    Pin     State            │
 │  ❯   git                                                      brew      …         …                 ◐ Checking       │

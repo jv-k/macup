@@ -66,12 +66,18 @@ describe('pill ends', () => {
     expect(stripAnsi(outdatedHeader('Outdated', 3, true))).toBe(`${LEFT}OUTDATED (3)${RIGHT}`);
   });
 
-  it('gives the caps and the body of a dimmed pill one colour, never the dim attribute', () => {
+  it('fills a dimmed pill in its own role, its caps in the fill colour, never the dim attribute', () => {
     vi.stubEnv('MACUP_PILLS', 'round');
     const out = dimmedHeader('Examples', undefined, true);
-    const muted = paint(true).muted('x').split('x')[0] as string;
+    const p = paint(true);
+    const open = (style: (s: string) => string) => style('x').split('x')[0] as string;
+    const fill = open(p.pillMuted);
+    // The caps draw the fill's colour on the text: the same parameters, 38 for 48.
+    const cap = fill.replace('[48;', '[38;');
     expect(out).not.toContain('\x1b[2m');
-    expect(out.split(muted)).toHaveLength(4);
+    expect(out.startsWith(`${cap}${LEFT}`)).toBe(true);
+    expect(out).toContain(`${fill}${open(p.pillMutedText)}`);
+    expect(out.endsWith(`${cap}${RIGHT}\x1b[39m`)).toBe(true);
   });
 
   it('pads a pill with spaces when pills are square', () => {

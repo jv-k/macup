@@ -203,6 +203,10 @@ describe('fitCell', () => {
     { text: 'git', width: 6, cell: 'git   ' },
     { text: 'typescript', width: 6, cell: 'types…' },
     { text: 'git', width: 0, cell: '' },
+    // Wide characters count two cells: padded to the column, and cut on a cell boundary.
+    { text: '日本', width: 6, cell: '日本  ' },
+    { text: '日本語ツール', width: 6, cell: '日本… ' },
+    { text: 'a🎉', width: 4, cell: 'a🎉 ' },
   ])('fits "$text" into $width cells', ({ text, width, cell }) => {
     expect(fitCell(text, width)).toBe(cell);
   });

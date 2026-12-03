@@ -209,3 +209,30 @@ export function tabWindow(
     return [start, end];
   }
 }
+
+/** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */
+export interface FixedColumn<Id extends string> {
+  readonly id: Id;
+  readonly cells: number;
+}
+
+/**
+ * The columns of a fixed table that fit a row `inner` cells wide, after the
+ * row marker, in display order with the cells each takes. Columns leave in
+ * `drop` order while the row is too wide, and the first column takes the
+ * room left over. The bundles tab's tables size themselves this way.
+ */
+export function fitColumns<Id extends string>(
+  columns: readonly FixedColumn<Id>[],
+  drop: readonly Id[],
+  inner: number,
+): FixedColumn<Id>[] {
+  let kept = [...columns];
+  const width = () => kept.reduce((sum, c) => sum + c.cells, ROW_MARKER);
+  for (const id of drop) {
+    if (width() <= inner) break;
+    kept = kept.filter((c) => c.id !== id);
+  }
+  const spare = Math.max(0, inner - width());
+  return kept.map((c, i) => (i === 0 ? { ...c, cells: c.cells + spare } : c));
+}

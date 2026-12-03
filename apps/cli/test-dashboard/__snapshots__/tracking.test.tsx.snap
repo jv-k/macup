@@ -2,7 +2,7 @@
 
 exports[`tracking from the full list switches a tab to everything installed on a, with a bullet on the tracked rows, and back 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   …    │
 │ ──────────────────────────────────────────────────────────────────────────────────────── All installed, • tracked ── │
 │        Name                                                           Installed  Latest     Pin     State            │
 │  ❯   • git                                                            2.40.0     2.43.0             ↑ Outdated       │

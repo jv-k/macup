@@ -1,0 +1,477 @@
+/**
+ * The BUNDLES tab as data (#350, the verdict on #29): one row for each
+ * bundle a bare name reaches, and for each adopted reference the catalog
+ * does not hold, then a bundle's packages when Enter opens it.
+ *
+ * {@link loadBundles} reads, offline and once per round: the catalog
+ * (`bundles/catalog.ts`), the adopted set and its moved and surplus packages
+ * from `state.yaml` (`bundles/adopted.ts`), and the resolution of every other
+ * definition through the one resolver, with the cache rung only (ADR 0082
+ * decision 5). It writes no file and starts no subprocess.
+ *
+ * {@link bundleRows} then judges each bundle against the backends' checks
+ * the dashboard already runs, so the n/m installed count fills in as each
+ * backend answers. A package matches its backend's listing through the
+ * plugin's `packageIdentity` rule (ADR 0074). {@link supplierOrder} is the
+ * order `f` steps through: every package, each parent in resolve order, then
+ * the bundle itself (ADR 0046).
+ *
+ * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
+ *
+ * @module
+ */
+
+import {
+  type AdoptedBundle,
+  type PinRecord,
+  keyForRecord,
+  manifestForKey,
+  resolveAdopted,
+  subtypeForRecord,
+} from '../bundles/adopted';
+import { type CatalogEntry, listBundles } from '../bundles/catalog';
+import { createRemoteSource } from '../bundles/remote';
+import {
+  type BundleSource,
+  type FlatBundle,
+  type ResolveContext,
+  type ResolvedBundle,
+  identityRuleFor,
+  resolveBundle,
+} from '../bundles/resolve';
+import type { IdentityRule, PackageRecord } from '../bundles/state';
+import type { AdoptingStore } from '../bundles/tracked-store';
+import { bundleCacheDir, bundlesDir } from '../config/paths';
+import type { ApplistKey } from '../config/schema';
+import { ErrInvalidConfig } from '../errors';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
+import { kindForConfigKey } from '../plugins/subtype-table';
+import type { ExecRunner, PackageKind, Plugin } from '../plugins/types';
+import { type BackendCheck, CHECKING } from './checks';
+import { type Row, judgedRow, rowKey } from './rows';
+
+/** Where a definition lives, as the source column says it. */
+export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
+
+/** One package a bundle resolves to, before any backend answers. */
+export interface BundlePackage {
+  /** The plugin id of its bundle target. */
+  readonly backend: string;
+  /** Its PackageKind, to match it against the backend's listing. */
+  readonly kind: PackageKind;
+  /** The subtype whose key lists it, for a target with subtypes. */
+  readonly subtype?: string;
+  /** The package name, or the label of an App Store id. */
+  readonly name: string;
+  /** The App Store id. */
+  readonly id?: string;
+  /** The version ceiling the bundle's chain pins it at, nearest first. */
+  readonly pin?: string;
+  /** The first bundle in resolve order that listed it (ADR 0057). */
+  readonly from: string;
+}
+
+/** One bundle the tab lists, as {@link loadBundles} read it. */
+export interface BundleEntry {
+  /** Unique across the tab. */
+  readonly key: string;
+  readonly name: string;
+  readonly source: BundleSourceLabel;
+  /** The definition's path, or its origin and cache file, `~` for the home directory. */
+  readonly where: string;
+  readonly description?: string;
+  /** Its `extends` entries as written. */
+  readonly extends: readonly string[];
+  /** Every bundle its `extends` chain reaches, in resolve order, each once. */
+  readonly parents: readonly string[];
+  /** Whether `bundles:` adopts this definition. */
+  readonly adopted: boolean;
+  /** Where the definition that wins its name lives. Present only when this one is shadowed. */
+  readonly shadowedBy?: string;
+  /** What it resolves to, or, when it does not resolve, its last-known set. */
+  readonly packages: readonly BundlePackage[];
+  /** The package names it gained and lost since its last-known set. Present only when it moved. */
+  readonly moved?: { readonly added: readonly string[]; readonly dropped: readonly string[] };
+  /** Dropped packages macup installed and nothing else claims (ADR 0063). */
+  readonly surplus: readonly string[];
+  /** Why it does not resolve. */
+  readonly problem?: string;
+}
+
+/** What {@link loadBundles} reads. */
+export interface BundleLoadInput {
+  /** The literal applist: its lists, `bundles:` and `bundle-definitions:`. */
+  readonly store: Pick<AdoptingStore, 'list' | 'adoptedBundles' | 'bundleDefinitions'>;
+  /** The applist this run reads. */
+  readonly applistPath: string;
+  /** For the bundles, cache and state directories. */
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly home: string;
+  /** For a relative path reference. */
+  readonly cwd: string;
+  /** The runner a fetch would go through. The read is offline, so nothing reaches it. */
+  readonly exec: ExecRunner;
+  /** The plugins whose keys and identity rules apply. The built-ins when absent. */
+  readonly plugins?: readonly Plugin[];
+}
+
+const homeRelative = (path: string, home: string): string =>
+  path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
+
+function sourceLabel(source: BundleSource): BundleSourceLabel {
+  return source.kind === 'cache' ? 'remote' : source.kind;
+}
+
+function whereOf(source: BundleSource, home: string): string {
+  switch (source.kind) {
+    case 'inline':
+      return `inline in ${homeRelative(source.applistPath, home)}`;
+    case 'cache':
+      return `${source.origin}, cached at ${homeRelative(source.path, home)}`;
+    default:
+      return homeRelative(source.path, home);
+  }
+}
+
+function flatPackages(
+  flat: FlatBundle,
+  plugins: readonly Plugin[],
+  identity: IdentityRule,
+): BundlePackage[] {
+  return flat.packages.flatMap((pkg): BundlePackage[] => {
+    const manifest = manifestForKey(plugins, pkg.key);
+    if (manifest === undefined) return [];
+    const subtype = manifest.subtypes?.find((s) => s.configKey === pkg.key)?.id;
+    const same = identity(manifest.id, pkg.name);
+    const pin = flat.pins.find(
+      (p) =>
+        p.target === manifest.id &&
+        (p.subtype === undefined || p.subtype === subtype) &&
+        identity(manifest.id, p.name) === same,
+    )?.version;
+    return [
+      {
+        backend: manifest.id,
+        kind: kindForConfigKey(manifest, pkg.key as ApplistKey),
+        ...(subtype === undefined ? {} : { subtype }),
+        name: pkg.name,
+        ...(pkg.id === undefined ? {} : { id: pkg.id }),
+        ...(pin === undefined ? {} : { pin }),
+        from: pkg.from,
+      },
+    ];
+  });
+}
+
+// A dangling bundle's last-known set, which stands in for it (ADR 0080).
+function recordPackages(
+  bundle: AdoptedBundle,
+  plugins: readonly Plugin[],
+  identity: IdentityRule,
+): BundlePackage[] {
+  return bundle.packages.flatMap((record): BundlePackage[] => {
+    const key = keyForRecord(plugins, record);
+    const manifest = key === undefined ? undefined : manifestForKey(plugins, key);
+    if (key === undefined || manifest === undefined) return [];
+    const subtype = subtypeForRecord(plugins, record);
+    const pin = bundle.pins.find(
+      (p: PinRecord) =>
+        p.target === record.target &&
+        p.kind === record.kind &&
+        identity(p.target, p.name) === identity(record.target, record.name),
+    )?.version;
+    return [
+      {
+        backend: manifest.id,
+        kind: kindForConfigKey(manifest, key as ApplistKey),
+        ...(subtype === undefined ? {} : { subtype }),
+        name: record.name,
+        ...(pin === undefined ? {} : { pin }),
+        from: bundle.ref,
+      },
+    ];
+  });
+}
+
+const names = (records: readonly PackageRecord[]): string[] => records.map((r) => r.name);
+
+/** What the adopted set says about one bundle: whether it moved, and its surplus. */
+function drift(bundle: AdoptedBundle | undefined): Pick<BundleEntry, 'moved' | 'surplus'> {
+  const moved = bundle?.moved;
+  return {
+    ...(moved === undefined
+      ? {}
+      : { moved: { added: names(moved.added), dropped: names(moved.dropped) } }),
+    surplus: names(bundle?.surplus ?? []),
+  };
+}
+
+/** The parents a resolve visited, in resolve order, each once. */
+function parentsOf(resolved: ResolvedBundle | undefined): string[] {
+  if (resolved === undefined) return [];
+  return [...new Set(resolved.chain.slice(0, -1))].filter((n) => n !== resolved.name);
+}
+
+// The reference that reaches this definition: the bare name for the one that
+// wins it, and for a shadowed one its file or its origin (ADR 0062).
+function referenceOf(entry: CatalogEntry): string {
+  if (!entry.shadowed) return entry.name;
+  return entry.source.kind === 'cache'
+    ? entry.source.origin
+    : entry.source.kind === 'inline'
+      ? entry.name
+      : entry.source.path;
+}
+
+async function resolveQuietly(
+  ref: string,
+  ctx: ResolveContext,
+): Promise<{ resolved?: ResolvedBundle; problem?: string }> {
+  try {
+    return { resolved: await resolveBundle(ref, ctx) };
+  } catch (err) {
+    // Every resolve failure is a config error (ADR 0038), and the row says it.
+    if (err instanceof ErrInvalidConfig) return { problem: err.message };
+    throw err;
+  }
+}
+
+/**
+ * Every bundle the tab lists: each definition a bare name reaches, in the
+ * catalog's order, then each adopted reference the catalog does not hold,
+ * such as a dangling one, in `bundles:` order.
+ * @throws whatever reading the bundles directory, the cache or `state.yaml`
+ * throws other than a missing or damaged file.
+ */
+export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]> {
+  const plugins = input.plugins ?? BUILTIN_PLUGINS;
+  const identity = identityRuleFor(plugins);
+  const { env, home } = input;
+  const refs = input.store.adoptedBundles();
+  const definitions = input.store.bundleDefinitions();
+  const cacheDir = bundleCacheDir(env, home);
+  const ctx: ResolveContext = {
+    definitions,
+    applistPath: input.applistPath,
+    bundlesDir: bundlesDir(env, home),
+    home,
+    cwd: input.cwd,
+    // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
+    remote: createRemoteSource({ exec: input.exec, cacheDir, offline: true }),
+  };
+  const catalog = await listBundles({
+    definitions,
+    applistPath: input.applistPath,
+    adopted: refs,
+    bundlesDir: ctx.bundlesDir,
+    cacheDir,
+  });
+  const set = await resolveAdopted({
+    refs,
+    literal: input.store,
+    definitions,
+    applistPath: input.applistPath,
+    env,
+    home,
+    cwd: input.cwd,
+    exec: input.exec,
+    plugins,
+  });
+
+  const shown = new Set<AdoptedBundle>();
+  const entries: BundleEntry[] = [];
+  for (const [i, entry] of catalog.entries()) {
+    const { source } = entry;
+    const adopted = entry.adopted
+      ? set.bundles.find(
+          (b) => b.ref === entry.name || (source.kind === 'cache' && b.ref === source.origin),
+        )
+      : undefined;
+    if (adopted !== undefined) shown.add(adopted);
+    const { resolved, problem } =
+      entry.problem !== undefined
+        ? { resolved: undefined, problem: entry.problem }
+        : adopted !== undefined
+          ? { resolved: adopted.resolved, problem: adopted.dangling }
+          : await resolveQuietly(referenceOf(entry), ctx);
+    const winner = entry.shadowed
+      ? catalog.slice(0, i).find((w) => w.name === entry.name && !w.shadowed)
+      : undefined;
+    const packages =
+      resolved !== undefined
+        ? flatPackages(resolved.flat, plugins, identity)
+        : adopted !== undefined
+          ? recordPackages(adopted, plugins, identity)
+          : [];
+    entries.push({
+      key: `${entry.name}\0${i}`,
+      name: entry.name,
+      source: sourceLabel(source),
+      where: whereOf(source, home),
+      ...(entry.description === undefined ? {} : { description: entry.description }),
+      extends: entry.extends ?? [],
+      parents: parentsOf(resolved),
+      adopted: entry.adopted,
+      ...(winner === undefined ? {} : { shadowedBy: whereOf(winner.source, home) }),
+      packages,
+      ...drift(adopted),
+      ...(problem === undefined ? {} : { problem }),
+    });
+  }
+  for (const bundle of set.bundles) {
+    if (shown.has(bundle)) continue;
+    const { resolved } = bundle;
+    entries.push({
+      key: `adopted\0${bundle.ref}`,
+      name: resolved?.name ?? bundle.ref,
+      source: resolved === undefined ? 'path' : sourceLabel(resolved.source),
+      where: resolved === undefined ? bundle.ref : whereOf(resolved.source, home),
+      ...(resolved?.body.description === undefined
+        ? {}
+        : { description: resolved.body.description }),
+      extends: resolved?.body.extends ?? [],
+      parents: parentsOf(resolved),
+      adopted: true,
+      packages:
+        resolved === undefined
+          ? recordPackages(bundle, plugins, identity)
+          : flatPackages(resolved.flat, plugins, identity),
+      ...drift(bundle),
+      ...(bundle.dangling === undefined ? {} : { problem: bundle.dangling }),
+    });
+  }
+  return entries;
+}
+
+/** One row of a bundle's package table: a package row, and the bundle that supplied it. */
+export interface BundlePackageRow extends Row {
+  /** The first bundle in resolve order that listed it. */
+  readonly from: string;
+}
+
+/** What the state column says about one bundle. */
+export type BundleState =
+  | 'realized'
+  | 'partial'
+  | 'not-adopted'
+  | 'moved'
+  | 'shadowed'
+  | 'checking'
+  | 'unresolved';
+
+/** One row of the bundle table. */
+export interface BundleRow {
+  readonly entry: BundleEntry;
+  /** Its packages, each judged by its backend's check. */
+  readonly packages: readonly BundlePackageRow[];
+  /** How many of {@link packages} are installed. */
+  readonly installed: number;
+  /** How many of {@link packages} are outdated. */
+  readonly outdated: number;
+  readonly state: BundleState;
+}
+
+/** The row states of a package that is on the machine. */
+const INSTALLED: ReadonlySet<Row['state']> = new Set(['current', 'outdated', 'uncheckable']);
+
+/** The package table of one bundle, each package judged by its backend's check. */
+export function packageRows(
+  entry: BundleEntry,
+  plugins: readonly Plugin[],
+  checks: ReadonlyMap<string, BackendCheck>,
+): BundlePackageRow[] {
+  const identity = identityRuleFor(plugins);
+  return entry.packages.map((pkg): BundlePackageRow => {
+    const base = {
+      key: rowKey(pkg.backend, pkg.kind, pkg.name),
+      backend: pkg.backend,
+      name: pkg.name,
+      tracked: entry.adopted,
+      ...(pkg.subtype === undefined ? {} : { subtype: pkg.subtype }),
+      ...(pkg.pin === undefined ? {} : { pin: pkg.pin }),
+    };
+    if (!plugins.some((p) => p.manifest.id === pkg.backend)) {
+      return {
+        ...base,
+        state: 'unavailable',
+        reason: `The ${pkg.backend} backend is not available on this machine.`,
+        from: pkg.from,
+      };
+    }
+    const same = identity(pkg.backend, pkg.name);
+    const row = judgedRow(
+      base,
+      checks.get(pkg.backend) ?? CHECKING,
+      (s) =>
+        s.ref.kind === pkg.kind &&
+        (pkg.id !== undefined && s.ref.id !== undefined
+          ? s.ref.id === pkg.id
+          : identity(pkg.backend, s.ref.name) === same),
+    );
+    return { ...row, from: pkg.from };
+  });
+}
+
+function stateOf(entry: BundleEntry, rows: readonly BundlePackageRow[], installed: number) {
+  if (entry.problem !== undefined) return 'unresolved';
+  if (!entry.adopted) return entry.shadowedBy === undefined ? 'not-adopted' : 'shadowed';
+  if (entry.moved !== undefined) return 'moved';
+  if (rows.some((r) => r.state === 'checking')) return 'checking';
+  return installed === rows.length ? 'realized' : 'partial';
+}
+
+/**
+ * The bundle table: each bundle with its packages judged, its counts, and
+ * its state. A bundle that does not resolve says so first, then one `bundles:`
+ * does not adopt is shadowed or not adopted, then an adopted one is moved,
+ * checking while a backend has not answered, fully realized, or n/m
+ * installed.
+ */
+export function bundleRows(
+  entries: readonly BundleEntry[],
+  plugins: readonly Plugin[],
+  checks: ReadonlyMap<string, BackendCheck>,
+): BundleRow[] {
+  return entries.map((entry) => {
+    const packages = packageRows(entry, plugins, checks);
+    const installed = packages.filter((p) => INSTALLED.has(p.state)).length;
+    const outdated = packages.filter((p) => p.state === 'outdated').length;
+    return { entry, packages, installed, outdated, state: stateOf(entry, packages, installed) };
+  });
+}
+
+/** What the state column says for `row`, in words. */
+export function stateLabel(row: BundleRow): string {
+  switch (row.state) {
+    case 'realized':
+      return 'Fully realized';
+    case 'partial':
+      return `${row.installed}/${row.packages.length} installed`;
+    case 'not-adopted':
+      return 'Not adopted';
+    case 'moved':
+      return `Moved +${row.entry.moved?.added.length ?? 0} −${row.entry.moved?.dropped.length ?? 0}`;
+    case 'shadowed':
+      return 'Shadowed';
+    case 'checking':
+      return 'Checking';
+    case 'unresolved':
+      return 'Does not resolve';
+  }
+}
+
+/**
+ * The suppliers `f` steps through on a bundle's package table: undefined for
+ * every package, each parent in resolve order, then the bundle itself.
+ */
+export function supplierOrder(entry: BundleEntry): readonly (string | undefined)[] {
+  return [undefined, ...entry.parents, entry.name];
+}
+
+/** The rows `supplier` supplied, or every row when it is undefined. */
+export function suppliedBy<T extends { readonly from: string }>(
+  rows: readonly T[],
+  supplier: string | undefined,
+): T[] {
+  return supplier === undefined ? [...rows] : rows.filter((r) => r.from === supplier);
+}

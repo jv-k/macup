@@ -128,6 +128,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
       ['pgup pgdn', 'Move a page'],
       ['home g', 'Jump to the top'],
       ['end G', 'Jump to the bottom'],
+      ['enter', 'Open a bundle'],
     ],
   },
   {
@@ -153,6 +154,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
     head: 'View',
     keys: [
       ['a', 'Tracked or all installed'],
+      ['f', 'Bundle packages by supplier'],
       ['o', 'Show, scroll or hide output'],
       ['?', 'Show this help'],
       ['esc', 'Go back or clear the filter'],

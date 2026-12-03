@@ -20,14 +20,14 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      pgup pgdn  Move a page            t    Track or untrack                 │
 │      home g     Jump to the top        s    Search and track                 │
 │      end G      Jump to the bottom     r    Check again                      │
-│                                                                              │
-│      Select                            View                                  │
-│      space      Mark the row           a    Tracked or all installed         │
+│      enter      Open a bundle                                                │
+│                                        View                                  │
+│      Select                            a    Tracked or all installed         │
+│      space      Mark the row           f    Bundle packages by supplier      │
 │      /          Filter by name         o    Show, scroll or hide output      │
 │      enter      Track in the search    ?    Show this help                   │
 │                                        esc  Go back or clear the filter      │
 │                                        q    Quit, as ctrl+c does             │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │

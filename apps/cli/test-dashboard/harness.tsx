@@ -22,19 +22,26 @@
 // so its backend's check finds it missing. The doctor tab answers with a
 // fixed report behind the same gate, or fails when asked to.
 //
+// The bundles tab reads bundle files and a state file written into the same
+// sandbox, with XDG_CONFIG_HOME, XDG_STATE_HOME and XDG_CACHE_HOME inside it,
+// and its read waits behind the same gate.
+//
 // A frame can be read for its style as well as its characters: `styleOf`
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
 
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { CapturedFrame, RGBA } from '@opentui/core';
 import { ManualClock } from '@opentui/core/testing';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
+import { statePath } from '../src/bundles/state';
 import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
+import { bundlesDir } from '../src/config/paths';
 import { Dashboard } from '../src/dashboard/app';
+import { loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { trackedPackages } from '../src/dashboard/rows';
 import { DashboardSession } from '../src/dashboard/session';
@@ -275,6 +282,10 @@ export interface RenderOptions {
   readonly doctorFails?: boolean;
   /** Answers that take the place of the recordings' for the same command. */
   readonly fixtures?: readonly FixtureEntry[];
+  /** Bundle files by name, written into the bundles directory. None when absent. */
+  readonly bundles?: Readonly<Record<string, string>>;
+  /** The text of `state.yaml`. No state file when absent. */
+  readonly state?: string;
 }
 
 /** The dashboard at `width` by `height`, after its first frame. Dispose it when done. */
@@ -296,6 +307,21 @@ export async function renderDashboard(width: number, height: number, options: Re
     onPath: (bin) => fixtures.onPath(bin),
   });
   const store = await writeApplistStore(dir, options.applist ?? APPLIST);
+  const env = {
+    XDG_CONFIG_HOME: join(dir, 'config'),
+    XDG_STATE_HOME: join(dir, 'state'),
+    XDG_CACHE_HOME: join(dir, 'cache'),
+  };
+  for (const [name, text] of Object.entries(options.bundles ?? {})) {
+    const path = join(bundlesDir(env, dir), `${name}.yaml`);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text, 'utf8');
+  }
+  if (options.state !== undefined) {
+    const path = statePath(env, dir);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, options.state, 'utf8');
+  }
   const inFlight: Promise<unknown>[] = [];
   const signal = new AbortController().signal;
   const check = (plugin: Plugin) => {
@@ -312,6 +338,20 @@ export async function renderDashboard(width: number, height: number, options: Re
       if (options.doctorFails) throw new Error('The config check could not read the applist');
       return DOCTOR_REPORT;
     });
+    inFlight.push(outcome.catch(() => undefined));
+    return outcome;
+  };
+  const bundles = () => {
+    const outcome = runner.wait().then(() =>
+      loadBundles({
+        store,
+        applistPath: join(dir, 'applist.yaml'),
+        env,
+        home: dir,
+        cwd: dir,
+        exec: runner,
+      }),
+    );
     inFlight.push(outcome.catch(() => undefined));
     return outcome;
   };
@@ -338,6 +378,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       tracked={trackedPackages(registry, store)}
       check={check}
       doctor={doctor}
+      bundles={bundles}
       session={session}
       colors={THEMES[options.theme ?? 'monokai'].colors}
       roundPills={options.roundPills ?? true}
@@ -404,7 +445,7 @@ export async function renderDashboard(width: number, height: number, options: Re
 /** A dashboard {@link renderDashboard} drew, with its keys and its frames. */
 export type View = Awaited<ReturnType<typeof renderDashboard>>;
 
-/** The tabs in bar order: ALL, the backends in registry order, then DOCTOR. */
+/** The tabs in bar order: ALL, the backends in registry order, then BUNDLES and DOCTOR. */
 export const TAB = {
   brew: 1,
   npm: 2,
@@ -415,7 +456,52 @@ export const TAB = {
   appstore: 7,
   xcode: 8,
   system: 9,
+  bundles: 10,
 } as const;
+
+// The bundles tab's fixture: a diamond (stack extends cli and web, and both
+// extend base), a moved bundle with a surplus package (team), and a shadowed
+// name (the editors file, under the inline editors).
+const BUNDLE_APPLIST = `brew:
+  formulas: [git]
+bundles: [stack, editors, team]
+bundle-definitions:
+  editors:
+    description: Editors for every machine
+    brew:
+      casks: [visual-studio-code]
+`;
+
+const BUNDLE_FILES = {
+  base: 'description: Tools for every machine\nbrew:\n  formulas: [git, ripgrep]\n',
+  cli: 'extends: [base]\nbrew:\n  formulas: [jq]\n',
+  web: 'extends: [base]\nnpm: [typescript, prettier]\n',
+  stack:
+    "description: The whole stack\nextends: [cli, web]\nnpm: [eslint]\npins:\n  npm:\n    typescript: '5.3'\n",
+  editors: 'brew:\n  casks: [firefox]\n',
+  team: 'description: Team tools\nbrew:\n  formulas: [curl, wget]\n',
+};
+
+// team was last installed as curl and fd, and macup installed fd, so the moved
+// definition drops fd as surplus.
+const BUNDLE_STATE = `version: 1
+provenance:
+  - { target: brew, kind: formula, name: fd, at: '2026-12-01T10:00:00Z' }
+bundles:
+  team:
+    source: { kind: file, origin: team }
+    resolvedAt: '2026-12-01T10:00:00Z'
+    packages:
+      - { target: brew, kind: formula, name: curl }
+      - { target: brew, kind: formula, name: fd }
+`;
+
+/** The options that render the bundles tab's fixture. */
+export const BUNDLED: RenderOptions = {
+  applist: BUNDLE_APPLIST,
+  bundles: BUNDLE_FILES,
+  state: BUNDLE_STATE,
+};
 
 /** The applist with nothing tracked under npm or pnpm. */
 export const BREW_ONLY = 'brew:\n  formulas: [git]\n';

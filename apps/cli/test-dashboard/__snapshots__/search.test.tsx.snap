@@ -2,7 +2,7 @@
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                         │
 │                                                                                                                      │
@@ -30,7 +30,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                         │
 │  ❯   prettier                Prettier is an opinionated code formatter                                               │

@@ -249,12 +249,18 @@ export function activity(
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
   const timedOut = inState('timed-out').map(([id]) => id);
-  const parts = [`Checked ${inState('loaded').length} backends`, `${outdated} outdated`];
-  if (unavailable > 0) parts.push(`${unavailable} unavailable`);
-  if (failed.length > 0) parts.push(`${failed.length} failed: ${failed.join(', ')}`);
-  if (timedOut.length > 0) parts.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
+  const loaded = inState('loaded').length;
+  const counts = [
+    `Checked ${loaded} ${loaded === 1 ? 'backend' : 'backends'}`,
+    `${outdated} outdated`,
+  ];
+  if (unavailable > 0) counts.push(`${unavailable} unavailable`);
+  // Each list of names is a sentence of its own, so one list never reads on into the next.
+  const sentences = [counts.join(', ')];
+  if (failed.length > 0) sentences.push(`${failed.length} failed: ${failed.join(', ')}`);
+  if (timedOut.length > 0) sentences.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
   const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
-  return { tone, text: parts.join(', ') };
+  return { tone, text: `${sentences.join('. ')}.` };
 }
 
 /**
@@ -266,4 +272,19 @@ export function fitCell(text: string, width: number): string {
   const cells = Math.max(0, width);
   const fitted = clipToWidth(text, cells);
   return `${fitted}${spaces(cells - visualWidth(fitted))}`;
+}
+
+/**
+ * `text` in exactly `width` cells, as {@link fitCell} fits it, but a cut ends
+ * at a word: the words that fit, without the comma or stop after the last,
+ * then the ellipsis. A first word too long for the line is cut where the
+ * cells run out.
+ */
+export function fitWords(text: string, width: number): string {
+  if (visualWidth(text) <= width) return fitCell(text, width);
+  const kept = clipToWidth(text, width).slice(0, -GLYPHS.ellipsis.length);
+  // `kept` is a prefix of `text`, so the character after it says whether the cut fell between words.
+  const end = text[kept.length] === ' ' ? kept.length : kept.lastIndexOf(' ');
+  if (end <= 0) return fitCell(text, width);
+  return fitCell(`${kept.slice(0, end).replace(/[\s,.:;]+$/, '')}${GLYPHS.ellipsis}`, width);
 }

@@ -62,7 +62,7 @@ export const CLIP_GAP = 1;
 export const CLIP_MARK = 1 + CLIP_GAP;
 
 /** Cells between two table columns. */
-export const COLUMN_GAP = 1;
+export const COLUMN_GAP = 2;
 
 /** Cells between one key hint and the next, the gap the command line's hints keep too. */
 export { HINT_GAP } from '../ui/hints';
@@ -93,6 +93,9 @@ export const DETAIL_STATE_GAP = 3;
 
 /** Cells between a search result's name and its note. */
 export const NOTE_GAP = 2;
+
+/** The most of a search result's row its name column takes, so the notes keep the rest. */
+export const RESULT_NAME_SHARE = 0.5;
 
 /** Rows the search overlay's head takes above its results, and the help's above its keys. */
 export const OVERLAY_HEAD_ROWS = 1;

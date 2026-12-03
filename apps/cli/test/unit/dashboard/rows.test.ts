@@ -12,6 +12,7 @@ import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import {
   activity,
   fitCell,
+  fitWords,
   tabMark,
   tableRows,
   trackedPackages,
@@ -201,17 +202,17 @@ describe('activity', () => {
         xcode: { state: 'unavailable', reason: 'x' },
       },
       tone: 'good',
-      text: 'Checked 2 backends, 1 outdated, 1 unavailable',
+      text: 'Checked 2 backends, 1 outdated, 1 unavailable.',
     },
     {
-      case: 'one failed',
+      case: 'one failed and one timed out',
       entries: {
         brew: { state: 'failed', reason: 'x' },
-        npm: { state: 'loaded', statuses: [] },
+        npm: { state: 'timed-out', reason: 'x' },
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 2 backends, 0 outdated, 1 failed: brew',
+      text: 'Checked 1 backend, 0 outdated. 1 failed: brew. 1 timed out: npm.',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);
@@ -223,6 +224,27 @@ describe('activity', () => {
     );
 
     expect(activity(all, rows)).toEqual({ tone, text });
+  });
+});
+
+describe('fitWords', () => {
+  it.each([
+    { case: 'pads text that fits', text: 'git', width: 6, cell: 'git   ' },
+    {
+      case: 'cuts back to the last whole word',
+      text: 'one two three',
+      width: 9,
+      cell: 'one two… ',
+    },
+    {
+      case: 'drops the comma after the last word kept',
+      text: 'failed: pnpm, pip',
+      width: 14,
+      cell: 'failed: pnpm… ',
+    },
+    { case: 'cuts a lone word where the cells end', text: 'typescript', width: 6, cell: 'types…' },
+  ])('$case', ({ text, width, cell }) => {
+    expect(fitWords(text, width)).toBe(cell);
   });
 });
 

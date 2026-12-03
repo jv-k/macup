@@ -22,7 +22,7 @@ import type { TrackedPackage } from './rows';
 import { scrollKey, useWindow } from './scroll';
 import { type SearchTarget, searchTargets } from './search';
 import type { DashboardSession, SearchOutcome } from './session';
-import { ROW_MARKER } from './size';
+import { ROW_MARKER, resultNameCells } from './size';
 import {
   type FilterInput,
   type MultiSelect,
@@ -196,6 +196,7 @@ function ListRow({
   name,
   note,
   noteRole,
+  nameCells,
   width,
   colors,
 }: {
@@ -204,16 +205,23 @@ function ListRow({
   name: string;
   note: string;
   noteRole: 'muted' | 'good';
+  /** Cells the names' column takes, so the notes line up after it. The whole row when absent. */
+  nameCells?: number;
   width: number;
   colors: Palette;
 }): ReactNode {
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
-  // Cut in terminal cells, on a cell boundary: the name first, then the note
-  // in what the name leaves.
-  const nameText = clipToWidth(name, width - ROW_MARKER);
-  const room = width - ROW_MARKER - visualWidth(nameText);
+  // Cut in terminal cells, on a cell boundary: the name to its column, then
+  // the note in what the column leaves.
+  const nameWidth = Math.min(nameCells ?? width, width - ROW_MARKER);
+  const nameText = clipToWidth(name, nameWidth);
   const noteText =
-    note === '' || nameText !== name ? '' : clipToWidth(`${spaces(NOTE_GAP)}${note}`, room);
+    note === ''
+      ? ''
+      : clipToWidth(
+          `${spaces(nameWidth - visualWidth(nameText) + NOTE_GAP)}${note}`,
+          width - ROW_MARKER - visualWidth(nameText),
+        );
   return (
     <text wrapMode="none">
       <span fg={colors.selection}>{marker}</span>
@@ -334,6 +342,10 @@ export function SearchOverlayView({
   }
   const { results } = outcome;
   const already = trackedUnder(tracked, overlay.target);
+  const nameCells = resultNameCells(
+    results.map((r) => r.name),
+    width,
+  );
   return (
     <>
       {head}
@@ -347,6 +359,7 @@ export function SearchOverlayView({
             name={result.name}
             note={isTracked ? 'Tracked' : (result.description ?? '')}
             noteRole={isTracked ? 'good' : 'muted'}
+            nameCells={nameCells}
             width={width}
             colors={colors}
           />

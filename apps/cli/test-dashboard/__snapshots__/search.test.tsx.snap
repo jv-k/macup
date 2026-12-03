@@ -22,7 +22,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ enter Search                                                                                               esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -33,9 +33,9 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                         │
-│  ❯   prettier  Prettier is an opinionated code formatter                                                             │
+│  ❯   prettier                Prettier is an opinionated code formatter                                               │
 │      eslint-config-prettier  Turns off rules that conflict with Prettier                                             │
-│      typescript  Tracked                                                                                             │
+│      typescript              Tracked                                                                                 │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -50,7 +50,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ ↑↓ Move  space Mark  enter Track                                                                           esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -78,7 +78,7 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ ↑↓ Move  enter Choose                                                                                      esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "

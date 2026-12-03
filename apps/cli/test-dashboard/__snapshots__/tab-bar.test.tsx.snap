@@ -4,12 +4,12 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                                         Backend   Installed Latest    Pin     State            │
-│  ❯   git                                                                          brew      …         …                 ◐ Checking       │
-│      ripgrep                                                                      brew      …         …                 ◐ Checking       │
-│      iterm2                                                                       brew      …         …                 ◐ Checking       │
-│      typescript                                                                   npm       …         …                 ◐ Checking       │
-│      turbo                                                                        pnpm      …         …                 ◐ Checking       │
+│      Name                                                                       Backend   Installed  Latest     Pin     State            │
+│  ❯   git                                                                        brew      …          …                  ◐ Checking       │
+│      ripgrep                                                                    brew      …          …                  ◐ Checking       │
+│      iterm2                                                                     brew      …          …                  ◐ Checking       │
+│      typescript                                                                 npm       …          …                  ◐ Checking       │
+│      turbo                                                                      pnpm      …          …                  ◐ Checking       │
 │                                                                                                                                          │
 │                                                                                                                                          │
 │                                                                                                                                          │
@@ -38,12 +38,12 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                     Backend   Installed Latest    Pin     State            │
-│  ❯   git                                                      brew      …         …                 ◐ Checking       │
-│      ripgrep                                                  brew      …         …                 ◐ Checking       │
-│      iterm2                                                   brew      …         …                 ◐ Checking       │
-│      typescript                                               npm       …         …                 ◐ Checking       │
-│      turbo                                                    pnpm      …         …                 ◐ Checking       │
+│      Name                                                   Backend   Installed  Latest     Pin     State            │
+│  ❯   git                                                    brew      …          …                  ◐ Checking       │
+│      ripgrep                                                brew      …          …                  ◐ Checking       │
+│      iterm2                                                 brew      …          …                  ◐ Checking       │
+│      typescript                                             npm       …          …                  ◐ Checking       │
+│      turbo                                                  pnpm      …          …                  ◐ Checking       │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -82,12 +82,12 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────── │
-│      Name             Backend   Installed Latest    Pin     State            │
-│  ❯   git              brew      …         …                 ◐ Checking       │
-│      ripgrep          brew      …         …                 ◐ Checking       │
-│      iterm2           brew      …         …                 ◐ Checking       │
-│      typescript       npm       …         …                 ◐ Checking       │
-│      turbo            pnpm      …         …                 ◐ Checking       │
+│      Name           Backend   Installed  Latest     Pin     State            │
+│  ❯   git            brew      …          …                  ◐ Checking       │
+│      ripgrep        brew      …          …                  ◐ Checking       │
+│      iterm2         brew      …          …                  ◐ Checking       │
+│      typescript     npm       …          …                  ◐ Checking       │
+│      turbo          pnpm      …          …                  ◐ Checking       │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -126,10 +126,10 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────── 1–3 of 5 ── │
-│      Name                                                     Backend   Installed Latest    Pin     State            │
-│  ❯   git                                                      brew      …         …                 ◐ Checking       │
-│      ripgrep                                                  brew      …         …                 ◐ Checking       │
-│      iterm2                                                   brew      …         …                 ◐ Checking       │
+│      Name                                                   Backend   Installed  Latest     Pin     State            │
+│  ❯   git                                                    brew      …          …                  ◐ Checking       │
+│      ripgrep                                                brew      …          …                  ◐ Checking       │
+│      iterm2                                                 brew      …          …                  ◐ Checking       │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git   ◐ Checking                                                                                                    │

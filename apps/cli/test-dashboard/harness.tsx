@@ -400,3 +400,68 @@ export async function renderDashboard(width: number, height: number, options: Re
     },
   };
 }
+
+/** A dashboard {@link renderDashboard} drew, with its keys and its frames. */
+export type View = Awaited<ReturnType<typeof renderDashboard>>;
+
+/** The tabs in bar order: ALL, the backends in registry order, then DOCTOR. */
+export const TAB = {
+  brew: 1,
+  npm: 2,
+  pnpm: 3,
+  pip: 4,
+  go: 5,
+  cargo: 6,
+  appstore: 7,
+  xcode: 8,
+  system: 9,
+} as const;
+
+/** The applist with nothing tracked under npm or pnpm. */
+export const BREW_ONLY = 'brew:\n  formulas: [git]\n';
+
+/** What softwareupdate says when nothing is pending. */
+export const NO_SYSTEM_UPDATES: readonly FixtureEntry[] = [
+  {
+    cmd: 'softwareupdate',
+    args: ['-l'],
+    result: {
+      stdout: 'Software Update Tool\n\nFinding available software\nNo new software available.\n',
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+];
+
+/** Move `tabs` tabs to the right. */
+export const tabTo = (view: View, tabs: number) =>
+  view.press(() => {
+    for (let i = 0; i < tabs; i++) view.mockInput.pressTab();
+  });
+
+/** Open the tab `tabs` places right of ALL, once every check has answered. */
+export async function openTab(view: View, tabs: number): Promise<void> {
+  await view.answer();
+  await tabTo(view, tabs);
+}
+
+/** Open the DOCTOR tab, the last, and let its checks answer. */
+export async function openDoctor(view: View): Promise<void> {
+  await view.press(() => view.mockInput.pressTab({ shift: true }));
+  await view.answer();
+}
+
+/** Type `text`, one key a frame, as a person types it. */
+export async function typeText(view: View, text: string): Promise<void> {
+  for (const char of text) await view.press(() => view.mockInput.pressKey(char));
+}
+
+/** Search npm for `query` from its tab, and let the search answer. */
+export async function searchNpm(view: View, query: string): Promise<void> {
+  await openTab(view, TAB.npm);
+  await view.press(() => view.mockInput.pressKey('s'));
+  await typeText(view, query);
+  view.hold();
+  await view.press(() => view.mockInput.pressEnter());
+  await view.answer();
+}

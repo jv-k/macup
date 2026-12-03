@@ -105,12 +105,26 @@ export const SHELL_POSITIONAL: ArgDef = {
   description: `Shell to target: ${SUPPORTED_SHELLS.join(' | ')}. Omit to auto-detect from $SHELL.`,
 };
 
+/**
+ * `--notify`, on `outdated` and on the `install` and `update` verbs: one
+ * macOS notification when the run ends (#88, ADR 0079).
+ */
+const NOTIFY_ARG = {
+  type: 'boolean',
+  description: 'Send one macOS notification with the totals when the run ends.',
+} as const;
+
 /** `macup outdated`'s args, read by its command factory and the reference. */
 export const OUTDATED_ARGS = {
   json: {
     type: 'boolean',
     description: 'Emit JSON instead of formatted text.',
   },
+  changes: {
+    type: 'boolean',
+    description: 'List each outdated package with its version step and where to read what changed.',
+  },
+  notify: NOTIFY_ARG,
 } as const;
 
 /** `macup diff`'s args, read by its command factory and the reference. */
@@ -175,6 +189,54 @@ export const SELF_UPDATE_ARGS = {
   },
 } as const;
 
+/**
+ * `macup undo`'s args beyond its trigger, spread into its subcommand by
+ * cli.ts. `--run` selects the update-run history (ADR 0078); the other two
+ * apply to it alone, and plain `undo` refuses them.
+ */
+export const UNDO_ARGS = {
+  run: {
+    type: 'boolean',
+    description:
+      'Put the packages of the most recent update run back to the versions they had before it.',
+  },
+  'dry-run': {
+    type: 'boolean',
+    description: 'With --run: print the commands that would run, and run none of them.',
+  },
+  yes: {
+    type: 'boolean',
+    description: 'With --run: ask nothing, and put the packages back.',
+  },
+} as const;
+
+/**
+ * `macup schedule`'s args beyond its trigger, spread into its subcommand by
+ * cli.ts (#88). The action positional picks install or remove, and bare
+ * `schedule` reports the status. `--interval` and `--update` apply to
+ * install alone, and the other actions refuse them.
+ */
+export const SCHEDULE_ARGS = {
+  action: {
+    type: 'positional',
+    required: false,
+    description: 'install | remove. Omit to show the schedule.',
+  },
+  interval: {
+    type: 'string',
+    description:
+      'With install: daily (the default) or weekly. The job runs at 09:00, on Monday when weekly.',
+  },
+  update: {
+    type: 'boolean',
+    description: 'With install: the job runs `macup all update --yes` instead of `macup outdated`.',
+  },
+  'dry-run': {
+    type: 'boolean',
+    description: 'With install or remove: print the plist and the commands, and write nothing.',
+  },
+} as const;
+
 /** One command that sits where a plugin id would go: `macup restore`, not `macup --restore` (ADR 0029). */
 export interface TopLevelCommand {
   readonly name: string;
@@ -230,7 +292,13 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   { name: 'plugins', description: 'List built-in plugins and their availability' },
   { name: 'cleanup', description: 'Delete all backup files' },
   { name: 'restore', description: 'Restore the applist from a backup' },
-  { name: 'undo', description: 'Revert to the most recent backup (diff first)' },
+  { name: 'undo', description: 'Revert to the most recent backup (diff first)', args: UNDO_ARGS },
+  {
+    name: 'schedule',
+    description: 'Run macup on a schedule through launchd, with a log and a notification',
+    argHint: '[install|remove]',
+    args: SCHEDULE_ARGS,
+  },
   {
     name: 'completions',
     description: 'Emit shell completions to stdout',
@@ -276,10 +344,15 @@ export interface SurfaceFlag {
 }
 
 // The non-positional entries of an arg def, `--`-spelled, in declaration order.
+// A boolean that is on by default is typed in its negated form, `--no-defer`,
+// which is the spelling citty parses into `defer: false` and prints in help.
 function flagsOf(args: ArgsDef): SurfaceFlag[] {
   return Object.entries(args)
     .filter(([, def]) => def.type !== 'positional')
-    .map(([name]) => ({ flag: `--${name}`, inCompletions: true }));
+    .map(([name, def]) => ({
+      flag: def.type === 'boolean' && def.default === true ? `--no-${name}` : `--${name}`,
+      inCompletions: true,
+    }));
 }
 
 /** A noun's flags, for the shells and the reference; positionals excluded. */
@@ -361,6 +434,11 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Emit the end-of-run report as JSON instead of text.',
       },
+      yes: {
+        type: 'boolean',
+        description: 'Ask nothing: skip the confirmation.',
+      },
+      notify: NOTIFY_ARG,
     },
   },
   {
@@ -385,6 +463,17 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Emit the end-of-run report as JSON instead of text.',
       },
+      defer: {
+        type: 'boolean',
+        default: true,
+        description:
+          'Update a package even while its app is open. On a terminal, asks first whether to quit the app.',
+      },
+      yes: {
+        type: 'boolean',
+        description: 'Ask nothing: skip the confirmation, and quit no open app.',
+      },
+      notify: NOTIFY_ARG,
     },
   },
   {

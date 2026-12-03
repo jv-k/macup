@@ -171,6 +171,9 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   failed: 'bad',
   unavailable: 'bad',
   planned: 'step',
+  deferred: 'warning',
+  reverted: 'good',
+  'not-reverted': 'warning',
 };
 
 /** One applist write, as the drawer and the exit report say it. */

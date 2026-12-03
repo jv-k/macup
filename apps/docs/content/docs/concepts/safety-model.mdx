@@ -11,7 +11,7 @@ macup is built to be reversible where it can be and explicit where it cannot. Th
 
 macup protects your config manifest, `applist.yaml`: the list of packages you track, your pins, and your skips. It does not protect installed package versions. Backups copy the manifest, not your packages.
 
-There is no package rollback. After `macup brew update` upgrades `jq`, restoring a backup will not move `jq` back. A restore rewrites `applist.yaml` and nothing else. To hold a package at a known-good version, [pin it](/docs/concepts/selective-updates) before you update.
+A restore rewrites `applist.yaml` and nothing else. After `macup brew update` upgrades `jq`, restoring a backup will not move `jq` back. `macup undo --run` puts the packages of the last update run back to their earlier versions, but only for npm, pnpm and pip. Homebrew, App Store, Xcode and system packages stay where the update put them. To hold a package at a known-good version, [pin it](/docs/concepts/selective-updates) before you update.
 
 <Callout type="warn">
 

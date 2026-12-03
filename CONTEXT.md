@@ -19,7 +19,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the wizard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, and `leaves` (ADR 0039, ADR 0051).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the wizard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -103,11 +103,27 @@ The per-run classification of one package by an install: `installed` (macup put 
 _Avoid_: install status, result, skipped (for already-present)
 
 **Update outcome**:
-The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, or `planned` (a Dry run would have attempted it). The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
+The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, `planned` (a Dry run would have attempted it), or `deferred`. The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
 _Avoid_: update status, result, skipped, up-to-date (for a package the run never touched)
 
+**Deferred**:
+The Update outcome of a package whose app is open when the run starts: a cask or App Store app whose update would replace a running app bundle. macup holds it back before the batch, reports it with the reason "app is open", and the next run picks it up, because it stays outdated. A fact about this run, never a failure, so `deferred` alone never forces a non-zero exit. `--no-defer` updates it anyway (ADR 0077).
+_Avoid_: skipped (that is a user choice in the applist), postponed, blocked, held
+
+**Run record**:
+What one update run was about to change, written before the batch: each package with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
+_Avoid_: history, snapshot, lockfile, journal
+
+**Rollback**:
+A plugin putting one package back to the version a Run record holds, by installing that version explicitly. An optional operation, signalled by method presence: npm, pnpm and pip have it, and every other backend does not. Per package and never atomic, like every other verb (ADR 0078).
+_Avoid_: downgrade, revert (for the plugin operation), restore (that is the applist's backup restore)
+
+**Undo outcome**:
+The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its backend has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
+_Avoid_: rolled back, restored, skipped (for not-reverted)
+
 **Dry run**:
-An install or update that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056).
+An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056).
 _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run reports, not the run itself)
 
 ### Bundles

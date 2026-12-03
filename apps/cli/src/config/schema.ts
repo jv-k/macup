@@ -113,6 +113,9 @@ export const ApplistSchema = z.object({
   brew: BrewListSchema,
   pins: z.record(z.string(), PinEntry).default({}),
   skip: z.record(z.string(), SkipEntry).default({}),
+  // Send one macOS notification when an install, update or outdated run
+  // ends, as `--notify` does for one run (#88, ADR 0079). Absent means off.
+  notify: z.boolean().optional(),
   ui: UiSchema.optional(),
 });
 

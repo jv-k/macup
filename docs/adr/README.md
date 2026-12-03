@@ -103,3 +103,7 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0073](0073-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |
 | [0074](0074-package-identity-is-an-optional-manifest-rule.md) | `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling | accepted |
 | [0075](0075-elevates-names-each-verb-and-the-host-wraps-its-commands-in-sudo.md) | `elevates` names each verb on its own, and the host wraps that verb's commands in `sudo -n` | accepted |
+| [0076](0076-outdated-changes-links-come-from-an-optional-plugin-lookup.md) | `outdated --changes` links come from an optional plugin lookup, one link per package | accepted |
+| [0077](0077-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |
+| [0078](0078-undo-run-reverts-an-update-run-through-an-optional-plugin-rollback.md) | `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist | accepted |
+| [0079](0079-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |

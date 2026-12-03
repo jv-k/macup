@@ -1,13 +1,13 @@
 ---
 title: Safe updates
-description: Preview changes with --dry-run, recover from automatic backups, and confirm bulk runs.
+description: Preview changes with --dry-run, defer updates of open apps, recover from automatic backups, and confirm bulk runs.
 ---
 
 # Safe updates
 
-macup gives you three ways to stay cautious: preview a run before it touches
-anything, recover from a backup taken before every config change, and confirm
-before a system-wide update.
+macup gives you four ways to stay cautious: preview a run before it touches
+anything, leave an open app alone until it quits, recover from a backup taken
+before every config change, and confirm before a system-wide update.
 
 ## Preview with --dry-run
 
@@ -56,6 +56,54 @@ just tracked ones:
 ```bash
 # Preview a system-wide update across every manager
 macup all update --dry-run
+```
+
+## Open apps wait for the next run
+
+An update of a Homebrew cask or an App Store app replaces the app on disk. When
+that app is open, `update` leaves it alone for this run and updates everything
+else. The report lists the package as `deferred`, with the reason `app is open`:
+
+```text
+  ✔ brew  jq      updated
+  ! brew  iterm2  deferred
+    → app is open
+
+  1 updated, 1 deferred
+```
+
+The package stays outdated, so `macup outdated` still shows it and the next
+`update` after the app quits picks it up. A deferred package is not a failure:
+a run whose only shortfall is a deferred package exits `0`. `--dry-run` reports
+what it would defer in the same way.
+
+macup asks `lsappinfo` once per run which apps are open, and matches each
+package by its app bundle: the `app` that `brew info` names for a cask, or
+`/Applications/<name>.app` for an App Store app. A cask with no app, a formula,
+and an npm or pnpm global are never deferred. When macup cannot read the list
+of open apps, it defers nothing.
+
+To update an open app anyway, pass `--no-defer`:
+
+```bash
+macup brew update --no-defer
+macup all update --no-defer
+```
+
+On a terminal, `--no-defer` lists the open apps and asks once whether to quit
+them. The answer defaults to **no**. On yes, macup asks each app to quit, as its
+own Quit menu item does, waits up to ten seconds for it to close, and then
+updates. An app that is still open after the wait is updated anyway, and macup
+names it in a warning. On no, the update runs with the apps open. macup does not
+reopen an app it quit.
+
+With no terminal (a pipe, cron, CI), or under `--yes`, `--no-defer` quits
+nothing and updates with the apps open. macup never quits an app without a yes
+from a person. On a terminal, `--dry-run --no-defer` prints each quit command it
+would run after a yes, and runs none:
+
+```text
+[dry-run] osascript -e 'quit app "iTerm"'
 ```
 
 ## Automatic backups
@@ -150,8 +198,9 @@ This updates 12 package(s) across all backends. Continue?
 ```
 
 The prompt defaults to **yes**, so pressing Enter proceeds. Cancelling prints
-`Update cancelled.` or `Install cancelled.`. Single-manager runs such as
-`macup brew update` are not confirmation-gated. Use `--dry-run` first if you
+`Update cancelled.` or `Install cancelled.`. `--yes` on `all update` skips the
+prompt. Single-manager runs such as `macup brew update` are not
+confirmation-gated. Use `--dry-run` first if you
 want a look before they run.
 
 ## See also

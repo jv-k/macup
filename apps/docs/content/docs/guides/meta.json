@@ -5,6 +5,7 @@
     "configuration",
     "safe-updates",
     "scripting",
+    "unattended-runs",
     "verbosity",
     "shell-completions"
   ]

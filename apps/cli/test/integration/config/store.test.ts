@@ -137,6 +137,7 @@ describe('ConfigStore — save', () => {
   it('preserves comments across add/remove round-trip', async () => {
     const original = [
       '# Top-level comment',
+      'notify: true # ping me when a run ends',
       'brew:',
       '  formulas:',
       '    - git # my git',
@@ -153,6 +154,8 @@ describe('ConfigStore — save', () => {
     await s.save('edit');
 
     const written = await readFile(applistPath, 'utf8');
+    expect(s.notify()).toBe(true);
+    expect(written).toContain('notify: true # ping me when a run ends');
     expect(written).toContain('# Top-level comment');
     expect(written).toContain('# my git');
     expect(written).toContain('# Casks section');

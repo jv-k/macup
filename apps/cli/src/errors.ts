@@ -111,6 +111,16 @@ export class ErrSelfUpdate extends MacupError {
   override readonly kind = 'self-update';
 }
 
+/**
+ * `macup schedule` could not install or remove the LaunchAgent: macup is not
+ * on PATH for launchd to start, or `launchctl` refused the job. The message
+ * says which, with launchctl's own words.
+ */
+export class ErrSchedule extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'schedule';
+}
+
 /** One failed ref inside an install/update batch, and its bounded failure text. */
 export interface MutateFailure {
   /**

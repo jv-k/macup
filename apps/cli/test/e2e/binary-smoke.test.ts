@@ -103,6 +103,26 @@ const VERSION_PROBES: readonly Recording[] = (
   result: { stdout: `${line}\n`, stderr: '', exitCode: 0 },
 }));
 
+// An update asks which apps are open before it runs (#254, ADR 0077): one
+// `brew info` for the outdated casks' bundles, then one `lsappinfo list`. The
+// plugins' recordings hold neither, so they are here. Nothing is open, so
+// nothing is deferred and the dry run plans every package.
+const OPEN_APP_PROBES: readonly Recording[] = [
+  {
+    cmd: 'brew',
+    args: ['info', '--json=v2', '--cask', 'firefox'],
+    result: {
+      stdout: JSON.stringify({
+        formulae: [],
+        casks: [{ token: 'firefox', artifacts: [{ app: ['Firefox.app'] }] }],
+      }),
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  { cmd: 'lsappinfo', args: ['list'], result: { stdout: '', stderr: '', exitCode: 0 } },
+];
+
 interface Sandbox {
   readonly dir: string;
   readonly stubs: StubPath;
@@ -114,6 +134,7 @@ function sandbox(): Sandbox {
   const stubs = writeStubPath(dir, [
     ...RECORDING_FILES.flatMap((name) => readRecording(join(RECORDINGS, `${name}.json`))),
     ...VERSION_PROBES,
+    ...OPEN_APP_PROBES,
   ]);
   const home = join(dir, 'home');
   mkdirSync(home);

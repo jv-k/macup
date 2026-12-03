@@ -734,6 +734,13 @@ export class ConfigStore {
   }
 
   /**
+   * Whether the applist asks every install, update and outdated run to notify when it ends (`notify: true`, #88). Off when the key is absent.
+   */
+  notify(): boolean {
+    return this.requireDoc().get('notify') === true;
+  }
+
+  /**
    * The pin and skip policy in force for one plugin, flattened out of both the flat and per-subtype shapes.
    */
   selectionFor(pluginId: string): SelectionPolicy {

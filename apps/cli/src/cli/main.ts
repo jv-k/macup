@@ -44,6 +44,7 @@ import { LogoAction } from '../commands/logo';
 import { buildOutdatedCommand } from '../commands/outdated';
 import { PluginsAction } from '../commands/plugins';
 import { RestoreAction } from '../commands/restore';
+import { ScheduleAction } from '../commands/schedule';
 import { SelfUpdateAction } from '../commands/self-update';
 import { UndoAction } from '../commands/undo';
 import { MacupError } from '../errors';
@@ -214,6 +215,7 @@ function nounActions(): readonly ActionCommand[] {
     new UndoAction(),
     new DoctorAction(),
     new SelfUpdateAction(),
+    new ScheduleAction(),
   ];
 }
 
@@ -260,6 +262,7 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
       suppressBar: deps.suppressBar,
       signal: deps.signal,
       pluginContext: deps.pluginContext,
+      recordRun: deps.recordRun,
     });
   }
   // The composite `all` is a host surface, not a plugin (ADR 0033, ADR 0053,
@@ -272,6 +275,7 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
     suppressBar: deps.suppressBar,
     signal: deps.signal,
     pluginContext: deps.pluginContext,
+    recordRun: deps.recordRun,
   });
 
   // Only the tree citty dispatches gets the boundary. The wizard calls the

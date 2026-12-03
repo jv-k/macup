@@ -6,17 +6,20 @@ import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } fr
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import { fanOutComposite, planComposite } from '../../../src/commands/composite-mutate';
 import type { MutationMode } from '../../../src/commands/mutation-report';
+import type { Asker } from '../../../src/commands/open-apps';
 import type { ApplistKey } from '../../../src/config/schema';
 import { ConfigStore } from '../../../src/config/store';
 import { ErrMutateFailed, ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type {
+  ExecRunner,
   ListOptions,
   PackageRef,
   PackageStatus,
   Plugin,
   PluginContext,
 } from '../../../src/plugins/types';
+import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 let workDir: string;
 let applistPath: string;
@@ -411,9 +414,12 @@ function allCommand(
   verb: MutationMode,
   constituents: readonly Plugin[],
   store: ConfigStore,
+  exec: ExecRunner = new FixtureExecRunner({ fixtures: [], onPath: [] }),
+  ask?: Asker,
 ): CommandDef {
   const cmd = buildCompositeCommand(constituents, {
-    exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
+    ...(ask ? { ask } : {}),
+    exec,
     log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: async () => store,
     suppressBar: true,
@@ -593,7 +599,13 @@ describe('all update continues within and across backends, and reports (#164)', 
         detail: 'jq: checksum mismatch',
       },
     ]);
-    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0, planned: 0 });
+    expect(report.summary).toEqual({
+      updated: 1,
+      failed: 1,
+      unavailable: 0,
+      planned: 0,
+      deferred: 0,
+    });
     expect(stderr()).toContain('system: excluded (skip.all)');
     expect(stderr()).toContain('UPDATING ALL');
     expect(process.exitCode).toBe(1);
@@ -612,7 +624,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
     });
     expect(process.exitCode).toBe(savedExitCode);
   });
@@ -1026,4 +1038,72 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       expect(process.exitCode).toBe(savedExitCode);
     },
   );
+});
+
+// #254, ADR 0077: `all update` holds back every constituent's open apps
+// after planning them all, so one lsappinfo call serves the whole run.
+describe('all update defers a package whose app is open (#254)', () => {
+  spyOnConsole();
+
+  it('defers each backend’s open app off one lsappinfo call, updates the rest, and exits 0', async () => {
+    const store = await storeWith('');
+    const bundles =
+      (map: Record<string, string>): Plugin['appBundles'] =>
+      async (_ctx, refs) =>
+        refs.map((r) => map[r.name]);
+    const brew = {
+      ...mutateFake({ verb: 'update', id: 'brew', installed: ['git', 'iterm2'] }),
+      appBundles: bundles({ iterm2: '/Applications/iTerm.app' }),
+    };
+    const appstore = {
+      ...mutateFake({ verb: 'update', id: 'appstore', installed: ['Things'] }),
+      appBundles: bundles({ Things: '/Applications/Things.app' }),
+    };
+    const running = ['/Applications/iTerm.app', '/Applications/Things.app']
+      .map((p) => `    bundle path="${p}"`)
+      .join('\n');
+    // strictConsume: a second lsappinfo call would throw.
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        { cmd: 'lsappinfo', args: ['list'], result: { stdout: running, stderr: '', exitCode: 0 } },
+      ],
+      strictConsume: true,
+    });
+    await runCommand(allCommand('update', [brew, appstore], store, exec), { rawArgs: [] });
+
+    expect(mutatedNames('update', brew)).toEqual(['git']);
+    expect(appstore.update).not.toHaveBeenCalled();
+    const out = stdout();
+    expect(out).toMatch(/iterm2\s+deferred/);
+    expect(out).toMatch(/Things\s+deferred/);
+    expect(out).toContain('1 updated, 2 deferred');
+    expect(process.exitCode).toBe(savedExitCode);
+  });
+});
+
+describe('all update --no-defer and --yes (#254)', () => {
+  spyOnConsole();
+
+  // --no-defer asks once after the plan, then quits before the batch. --yes
+  // asks nothing, which also skips the confirmation a terminal would show:
+  // were it shown here, nothing would answer it and nothing would update.
+  it.each([
+    { when: 'on a terminal with a yes', args: ['--no-defer'], tty: false, quit: true },
+    { when: 'under --yes', args: ['--no-defer', '--yes'], tty: true, quit: false },
+  ])('$when updates the open app, and quits it only after a yes', async (row) => {
+    const store = await storeWith('');
+    const brew = {
+      ...mutateFake({ verb: 'update', id: 'brew', installed: ['git', 'iterm2'] }),
+      appBundles: async (_ctx: PluginContext, refs: readonly PackageRef[]) =>
+        refs.map((r) => (r.name === 'iterm2' ? '/Applications/iTerm.app' : undefined)),
+    };
+    const { exec, run } = queuedRunner([lsappinfo('/Applications/iTerm.app'), lsappinfo()]);
+    const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
+    Object.defineProperty(process.stdout, 'isTTY', { value: row.tty, configurable: true });
+    await runCommand(allCommand('update', [brew], store, exec, ask), { rawArgs: row.args });
+
+    expect(mutatedNames('update', brew)).toEqual(['git', 'iterm2']);
+    expect(ask.confirm).toHaveBeenCalledTimes(row.quit ? 1 : 0);
+    expect(commandsRun(run).includes('osascript -e quit app "iTerm"')).toBe(row.quit);
+  });
 });

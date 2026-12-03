@@ -263,3 +263,88 @@ describe('brew plugin — healthCheck', () => {
     expect(lines).toEqual(['[dry-run] brew doctor']);
   });
 });
+
+describe('brew plugin — changes (#12)', () => {
+  // Catches one formula brew no longer knows taking the links of every other
+  // formula in the same `brew info` batch with it.
+  it('asks again one name at a time when the batch fails, so only the unknown name loses its link', async () => {
+    const info = (name: string, homepage: string) => ({
+      stdout: JSON.stringify({ formulae: [{ name, homepage }], casks: [] }),
+      stderr: '',
+      exitCode: 0,
+    });
+    const fixtures: FixtureEntry[] = [
+      {
+        cmd: 'brew',
+        args: ['info', '--json=v2', '--formula', 'jq', 'gone'],
+        result: {
+          stdout: '',
+          stderr: 'Error: No available formula with the name "gone".',
+          exitCode: 1,
+        },
+      },
+      {
+        cmd: 'brew',
+        args: ['info', '--json=v2', '--formula', 'jq'],
+        result: info('jq', 'https://jqlang.org'),
+      },
+      {
+        cmd: 'brew',
+        args: ['info', '--json=v2', '--formula', 'gone'],
+        result: {
+          stdout: '',
+          stderr: 'Error: No available formula with the name "gone".',
+          exitCode: 1,
+        },
+      },
+    ];
+    const ctx: PluginContext = {
+      exec: new FixtureExecRunner({ fixtures, onPath: ['brew'] }),
+      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+      signal: new AbortController().signal,
+    };
+    const refs = ['jq', 'gone'].map((name) => ({ kind: 'formula', name, subtype: 'formulas' }));
+    await expect(brewPlugin.changes?.(ctx, refs)).resolves.toEqual([
+      { url: 'https://jqlang.org' },
+      undefined,
+    ]);
+  });
+});
+
+describe('brew plugin — appBundles (#254)', () => {
+  // One `brew info` call for the casks. An app artifact names the bundle, by
+  // the installed `target` brew reports, else by a renamed target, else by
+  // its own file name under /Applications. A cask with no app, and a
+  // formula, install no app and are never deferred.
+  it('names the app each cask installs, and none for a cask with no app or a formula', async () => {
+    const casks = [
+      { token: 'iterm2', artifacts: [{ app: ['iTerm.app'], target: '/Applications/iTerm.app' }] },
+      { token: 'renamed', artifacts: [{ app: ['Foo.app', { target: 'Bar.app' }] }] },
+      { token: 'plain', artifacts: [{ zap: [] }, { app: ['Plain.app'] }] },
+      { token: 'font-x', artifacts: [{ font: ['X.ttf'] }] },
+    ];
+    const fixtures: FixtureEntry[] = [
+      {
+        cmd: 'brew',
+        args: ['info', '--json=v2', '--cask', 'iterm2', 'renamed', 'plain', 'font-x'],
+        result: { stdout: JSON.stringify({ formulae: [], casks }), stderr: '', exitCode: 0 },
+      },
+    ];
+    const ctx: PluginContext = {
+      exec: new FixtureExecRunner({ fixtures, onPath: ['brew'] }),
+      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+      signal: new AbortController().signal,
+    };
+    const refs = [
+      { kind: 'formula', name: 'jq' },
+      ...['iterm2', 'renamed', 'plain', 'font-x'].map((name) => ({ kind: 'cask', name })),
+    ];
+    await expect(brewPlugin.appBundles?.(ctx, refs)).resolves.toEqual([
+      undefined,
+      '/Applications/iTerm.app',
+      '/Applications/Bar.app',
+      '/Applications/Plain.app',
+      undefined,
+    ]);
+  });
+});

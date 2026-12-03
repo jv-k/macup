@@ -73,7 +73,13 @@ describe('update renders the report (#162)', () => {
     expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
-    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0, planned: 0 });
+    expect(report.summary).toEqual({
+      updated: 1,
+      failed: 1,
+      unavailable: 0,
+      planned: 0,
+      deferred: 0,
+    });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'updated' },
       {
@@ -100,7 +106,7 @@ describe('update renders the report (#162)', () => {
       dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
     });
     expect(io.stderr()).toContain('up-to-date');
     expect(process.exitCode).toBe(io.savedExitCode);
@@ -134,7 +140,13 @@ describe('update renders the report (#162)', () => {
       'planned',
       'planned',
     ]);
-    expect(report.summary).toEqual({ updated: 0, failed: 0, unavailable: 0, planned: 2 });
+    expect(report.summary).toEqual({
+      updated: 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 2,
+      deferred: 0,
+    });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
@@ -145,7 +157,13 @@ describe('update renders the report (#162)', () => {
     expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.dryRun).toBe(true);
-    expect(report.summary).toEqual({ updated: 0, failed: 0, unavailable: 0, planned: 0 });
+    expect(report.summary).toEqual({
+      updated: 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 0,
+      deferred: 0,
+    });
   });
 
   it('--dry-run: a ref whose update() throws is reported failed, the rest still attempted, and exit 1', async () => {

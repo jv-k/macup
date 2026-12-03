@@ -5,11 +5,13 @@
  * @module
  */
 
+import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -98,6 +100,16 @@ const npm: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => ['npm', ['update', '-g', ref.name]]);
   },
 
+  /** @throws ErrMutateFailed when `npm install -g` fails. */
+  async rollback(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, [ref], opts, (r) => ['npm', ['install', '-g', `${r.name}@${version}`]]);
+  },
+
   async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {
     const { stdout } = await ctx.exec.run('npm', ['search', '--json', query], {
       signal: ctx.signal,
@@ -113,6 +125,13 @@ const npm: Plugin = {
       );
     }
     return results;
+  },
+
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return npmViewChanges(ctx, refs);
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {

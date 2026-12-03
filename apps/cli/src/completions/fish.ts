@@ -100,7 +100,12 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
       for (const { flag } of nounVerbFlags(verb)) {
         lines.push(`complete -c macup -n "${gate}" -l ${flag.replace(/^--/, '')} -d "${flag}"`);
       }
-      if (verb.names) lines.push(`complete -c macup -n "${gate}" -a "(${lookupFn(verb.names)})"`);
+      // Names fill the first slot after the verb, `macup bundle show <TAB>`, and no later one.
+      if (verb.names) {
+        lines.push(
+          `complete -c macup -n "${gate}; and test (count (commandline -opc)) -eq 3" -a "(${lookupFn(verb.names)})"`,
+        );
+      }
     }
   }
 

@@ -50,7 +50,9 @@ export interface DocumentInput {
   readonly pins: readonly DocumentPin[];
 }
 
-const isLabeled = (head: string): boolean => (LABELED_TARGETS as readonly string[]).includes(head);
+/** Whether a target key's packages are an `id` to `name` map, as `appstore`'s are. */
+export const isLabeled = (head: string): boolean =>
+  (LABELED_TARGETS as readonly string[]).includes(head);
 
 /**
  * A bundle file's document: the description, `version`, `extends`, each

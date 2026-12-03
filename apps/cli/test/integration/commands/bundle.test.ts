@@ -8,13 +8,19 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { ArgsDef, CommandDef } from 'citty';
-import { parseArgs } from 'citty';
+import { parseArgs, runCommand } from 'citty';
 import { LogLevels, consola } from 'consola';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 import { BundleSchema } from '../../../src/bundles/schema';
+import { bootstrap } from '../../../src/cli/bootstrap';
 import type { CliDeps } from '../../../src/cli/types';
-import { UNBUILT_BUNDLE_VERBS, buildBundleCommand } from '../../../src/commands/bundle';
+import {
+  type BundlePrompts,
+  UNBUILT_BUNDLE_VERBS,
+  buildBundleCommand,
+} from '../../../src/commands/bundle';
+import { ErrUsage } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { type MainEnv, recording, runMain } from '../../fixtures/run-main';
 
@@ -55,6 +61,21 @@ async function put(path: string, body: object | string): Promise<void> {
 
 const run = (args: readonly string[], over: Partial<MainEnv> = {}) =>
   runMain(args, { env, home, cwd: home, fixtures: [], onPath: [], ...over });
+
+// The command itself, past the error boundary, so a test sees the error class
+// it throws, and with the prompts a test passes in place of a terminal's.
+function bundleCommand(prompts?: BundlePrompts): CommandDef {
+  const deps = bootstrap({
+    debug: false,
+    verbose: false,
+    env,
+    home,
+    cwd: home,
+    exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
+    registry: [],
+  });
+  return buildBundleCommand(deps, prompts);
+}
 
 const missing = (path: string) =>
   stat(path).then(
@@ -123,20 +144,16 @@ describe('the bundle verbs parse the surface', () => {
   });
 
   it.each([
-    'show',
-    'install',
-    'uninstall',
-    'create',
-    'add',
-    'remove',
-    'fetch',
-    'export',
-    'update',
-    'diff',
-  ])('%s without its positional exits 1 and names it', async (verb) => {
-    const r = await run(['bundle', verb]);
+    ...['show', 'install', 'uninstall', 'create', 'add', 'remove', 'export', 'update', 'diff'].map(
+      (verb) => ({ argv: [verb], arg: 'NAME' }),
+    ),
+    { argv: ['fetch'], arg: 'REF' },
+    { argv: ['add', 'base'], arg: 'PLUGIN' },
+    { argv: ['remove', 'base', 'brew'], arg: 'PKG' },
+  ])('$argv without its next positional exits 1 and names $arg', async ({ argv, arg }) => {
+    const r = await run(['bundle', ...argv]);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/Missing required positional argument: (NAME|REF)/);
+    expect(r.stderr).toContain(`Missing required positional argument: ${arg}`);
   });
 
   it.each(UNBUILT_BUNDLE_VERBS)('%s is not built yet: a usage error, exit 1', async (verb) => {
@@ -157,13 +174,15 @@ it('macup --help lists the bundle noun, and no help or reference lists --names',
 });
 
 // An inline `base` shadows the file `base`, and the file `tools` shadows a
-// cached `tools`. The applist adopts `base` by name and `web` by its spec.
+// cached `tools`. The applist adopts `base` by name, `web` by its spec, and
+// `lint`, which only the cache answers, by its bare name.
 async function scene(): Promise<void> {
   await put(applistPath(), {
-    bundles: ['base', 'jv-k/bundles/web'],
+    bundles: ['base', 'jv-k/bundles/web', 'lint'],
     'bundle-definitions': { base: { brew: { formulas: ['git'] } } },
   });
   await put(bundleFile('base'), { brew: { formulas: ['curl'] } });
+  await put(cacheFile('github/acme/kit/lint.yaml'), { npm: ['eslint'] });
   await put(bundleFile('tools'), {
     description: 'Dev tools',
     extends: ['base'],
@@ -183,6 +202,7 @@ describe('bundle list', () => {
     expect(rows.map((r) => [r.name, r.source, r.origin, r.shadowed, r.adopted])).toEqual([
       ['base', 'inline', undefined, false, true],
       ['base', 'file', undefined, true, false],
+      ['lint', 'cache', 'acme/kit/lint', false, true],
       ['tools', 'file', undefined, false, false],
       ['tools', 'cache', 'acme/kit/tools', true, false],
       ['web', 'cache', 'jv-k/bundles/web', false, true],
@@ -196,11 +216,11 @@ describe('bundle list', () => {
       /tools\s+cached acme\/kit\/tools\s+-\s+-\n\s+↳ shadowed by the file/,
     );
     expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+-\s+✔ adopted/);
-    expect(text.stdout).toContain('5 bundles, 2 adopted, 2 shadowed');
+    expect(text.stdout).toContain('6 bundles, 3 adopted, 2 shadowed');
 
     // The shells' lookup: each name once, one per line, and nothing else.
     const names = await run(['bundle', 'list', '--names']);
-    expect(names.stdout).toBe('base\ntools\nweb\n');
+    expect(names.stdout).toBe('base\nlint\ntools\nweb\n');
   });
 });
 
@@ -332,14 +352,40 @@ describe('bundle create', () => {
   });
 
   it.each([
-    { name: 'team/work', hint: 'a name has no slash' },
-    { name: 'work.yaml', hint: 'try `macup bundle create work`' },
-    { name: 'Work', hint: 'lowercase letters, digits, - and _' },
-  ])('refuses $name with a hint', async ({ name, hint }) => {
+    { argv: ['team/work'], hint: 'a name has no slash' },
+    { argv: ['work.yaml'], hint: 'try `macup bundle create work`' },
+    { argv: ['Work'], hint: 'lowercase letters, digits, - and _' },
+    { argv: ['work', '--description='], hint: '--description needs a line of text' },
+  ])('refuses $argv with a usage error and a hint', async ({ argv, hint }) => {
     await put(applistPath(), { npm: ['x'] });
-    const r = await run(['bundle', 'create', name]);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toContain(hint);
+    const refused = runCommand(bundleCommand(), { rawArgs: ['create', ...argv] });
+    await expect(refused).rejects.toBeInstanceOf(ErrUsage);
+    await expect(refused).rejects.toMatchObject({ exitCode: 1 });
+    await expect(refused).rejects.toThrow(hint);
+    expect(await missing(bundleFile('work'))).toBe(true);
+  });
+
+  it('on a terminal, writes the rows the filter keeps, and asks before overwriting', async () => {
+    await put(applistPath(), { npm: ['x', 'y'] });
+    await put(bundleFile('work'), 'npm: [old]\n');
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    let overwrite = false;
+    const prompts: BundlePrompts = {
+      tty: () => true,
+      multiselect: async ({ options }) =>
+        options.filter((o) => o.label !== 'y').map((o) => o.value),
+      confirm: async () => overwrite,
+    };
+
+    await runCommand(bundleCommand(prompts), { rawArgs: ['create', 'work'] });
+    expect(await readFile(bundleFile('work'), 'utf8')).toBe('npm: [old]\n');
+
+    overwrite = true;
+    await runCommand(bundleCommand(prompts), { rawArgs: ['create', 'work'] });
+    expect(YAML.parse(await readFile(bundleFile('work'), 'utf8'))).toEqual({
+      version: 1,
+      npm: ['x'],
+    });
   });
 
   it('--dry-run prints the YAML and writes nothing', async () => {

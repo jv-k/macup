@@ -56,7 +56,25 @@ export const UNBUILT_BUNDLE_VERBS = [
   'diff',
 ] as const satisfies readonly BundleVerbName[];
 
-type Handler = (args: ParsedArgs, deps: CliDeps) => Promise<void>;
+/**
+ * How `bundle create` asks: whether a person is at the terminal, and the two
+ * prompts. The live ones by default; a test passes its own to drive the
+ * terminal path without one (TESTING_STRATEGY section 4).
+ */
+export interface BundlePrompts {
+  /** True when stdin and stdout are both a terminal. */
+  readonly tty: () => boolean;
+  readonly multiselect: typeof multiselect;
+  readonly confirm: typeof confirm;
+}
+
+const LIVE_PROMPTS: BundlePrompts = {
+  tty: () => Boolean(process.stdin.isTTY && process.stdout.isTTY),
+  multiselect,
+  confirm,
+};
+
+type Handler = (args: ParsedArgs, deps: CliDeps, prompts: BundlePrompts) => Promise<void>;
 type BuiltVerb = Exclude<BundleVerbName, (typeof UNBUILT_BUNDLE_VERBS)[number]>;
 
 // What the read verbs share: the applist as a read that never writes, and an
@@ -115,7 +133,7 @@ function sourceLabel(source: BundleSource): string {
 }
 
 function warnAll(warnings: readonly string[]): void {
-  for (const w of warnings) console.warn(logui.warning(w));
+  for (const w of warnings) logui.printErr(logui.warning(w));
 }
 
 // ─── list ────────────────────────────────────────────────────────────────────
@@ -272,8 +290,6 @@ async function exportVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
 
 // ─── create ──────────────────────────────────────────────────────────────────
 
-const isTty = (): boolean => Boolean(process.stdin.isTTY && process.stdout.isTTY);
-
 async function exists(path: string): Promise<boolean> {
   return access(path).then(
     () => true,
@@ -287,7 +303,7 @@ function rowLabel(row: CaptureRow, plan: CreatePlan): string {
   const pin = capturedPins(plan.pins, [row])[0];
   const marks = [
     ...(row.from === undefined ? [] : [`from ${row.from}`]),
-    ...(pin === undefined ? [] : [`≤ ${pin.version}`]),
+    ...(pin === undefined ? [] : [`${logui.GLYPHS.ceiling} ${pin.version}`]),
     ...(row.untracked ? ['untracked'] : []),
   ];
   return marks.length > 0 ? `${row.name}  ${marks.join('  ')}` : row.name;
@@ -301,9 +317,10 @@ async function filterRows(
   plan: CreatePlan,
   name: string,
   deps: CliDeps,
+  prompts: BundlePrompts,
 ): Promise<CaptureRow[] | undefined> {
-  if (!isTty()) return [...plan.rows];
-  const picked = await multiselect({
+  if (!prompts.tty()) return [...plan.rows];
+  const picked = await prompts.multiselect({
     message: `What goes into ${name}?`,
     color: deps.color,
     options: plan.rows.map((row) => ({
@@ -323,6 +340,7 @@ async function mayWrite(
   setup: ReadSetup,
   args: ParsedArgs,
   deps: CliDeps,
+  prompts: BundlePrompts,
 ): Promise<boolean> {
   const inline = Object.hasOwn(setup.applist.bundleDefinitions, name);
   const what = (await exists(target))
@@ -331,8 +349,8 @@ async function mayWrite(
       ? `"${name}" is defined inline in ${setup.applistPath}, which shadows the file`
       : undefined;
   if (what === undefined || args.force === true) return true;
-  if (!isTty()) throw new MacupError(`${what}. Pass --force to write it anyway.`);
-  const answer = await confirm({
+  if (!prompts.tty()) throw new MacupError(`${what}. Pass --force to write it anyway.`);
+  const answer = await prompts.confirm({
     message: `${what}. Write it anyway?`,
     initialValue: false,
     color: deps.color,
@@ -364,9 +382,21 @@ function summary(plan: CreatePlan, rows: readonly CaptureRow[], color: boolean):
   return lines;
 }
 
-async function createVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
+// The one line `--description` carries. Given with no text, it is refused
+// rather than written as an empty envelope field.
+function descriptionOf(args: ParsedArgs): string | undefined {
+  const value = args.description;
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ErrUsage('--description needs a line of text, such as --description "Work laptop"');
+  }
+  return value;
+}
+
+async function createVerb(args: ParsedArgs, deps: CliDeps, prompts: BundlePrompts): Promise<void> {
   const name = String(args.name);
   checkBundleName(name);
+  const description = descriptionOf(args);
   const setup = await readSetup(deps);
   const target = join(setup.bundlesDir, `${name}.yaml`);
   const plan = await planBundleCreate({
@@ -377,13 +407,12 @@ async function createVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
     ctx: deps.pluginContext,
   });
   if (plan.rows.length === 0) throw new MacupError(EMPTY_CAPTURE);
-  const rows = await filterRows(plan, name, deps);
+  const rows = await filterRows(plan, name, deps, prompts);
   if (rows === undefined) {
     logui.print(logui.info('Nothing written.'));
     return;
   }
   if (rows.length === 0) throw new MacupError(EMPTY_CAPTURE);
-  const description = typeof args.description === 'string' ? args.description : undefined;
   const text = documentText(createDocument(plan, rows, description));
 
   if (args['dry-run'] === true) {
@@ -399,7 +428,7 @@ async function createVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
     );
     return;
   }
-  if (!(await mayWrite(target, name, setup, args, deps))) {
+  if (!(await mayWrite(target, name, setup, args, deps, prompts))) {
     logui.print(logui.info('Nothing written.'));
     return;
   }
@@ -439,7 +468,10 @@ function handlerFor(verb: BundleVerbName): Handler {
  * @throws Error when `bundle` is missing from `TOP_LEVEL_COMMANDS`, a wiring
  * error that fails at build rather than rendering an empty description.
  */
-export function buildBundleCommand(deps: CliDeps): CommandDef {
+export function buildBundleCommand(
+  deps: CliDeps,
+  prompts: BundlePrompts = LIVE_PROMPTS,
+): CommandDef {
   const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'bundle');
   if (!entry) throw new Error('`bundle` is missing from TOP_LEVEL_COMMANDS');
   return defineCommand({
@@ -452,7 +484,7 @@ export function buildBundleCommand(deps: CliDeps): CommandDef {
           defineCommand({
             meta: { name: verb.name, description: verb.description },
             args: verb.args,
-            run: ({ args }) => run(args as ParsedArgs, deps),
+            run: ({ args }) => run(args as ParsedArgs, deps, prompts),
           }),
         ];
       }),

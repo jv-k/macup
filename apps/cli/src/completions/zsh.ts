@@ -105,7 +105,8 @@ export function generateZshCompletions(plugins: readonly Plugin[]): string {
       .map((v) => {
         const flags = nounVerbFlags(v);
         const parts = [
-          ...(v.names ? [lookupFn(v.names)] : []),
+          // Names fill the first slot after the verb ($words[4]) and no later one.
+          ...(v.names ? [`(( CURRENT == 4 )) && ${lookupFn(v.names)}`] : []),
           ...(flags.length > 0
             ? [`_values 'flag' ${flags.map((f) => `'${f.flag}'`).join(' ')}`]
             : []),

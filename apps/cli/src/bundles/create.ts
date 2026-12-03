@@ -24,14 +24,15 @@ import { ErrInvalidConfig, ErrUsage } from '../errors';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginContext } from '../plugins/types';
-import { type DocumentPin, bundleDocument } from './document';
+import { manifestForKey } from './adopted';
+import { type DocumentPin, bundleDocument, isLabeled } from './document';
 import {
   BUNDLE_FILE_EXT,
   type ResolvedBundle,
   classifyReference,
   identityRuleFor,
 } from './resolve';
-import { BARE_IDENTITY, LABELED_TARGETS } from './schema';
+import { BARE_IDENTITY } from './schema';
 
 /** A package row: one name under one target key. */
 export interface PackageRow {
@@ -115,15 +116,10 @@ const identity = identityRuleFor(BUILTIN_PLUGINS);
 
 // The plugin whose applist keys hold `key`, from the built-ins, since the keys
 // are the same on every machine.
-function pluginForKey(key: string): string | undefined {
-  return BUILTIN_PLUGINS.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))
-    ?.manifest.id;
-}
+const pluginForKey = (key: string): string | undefined => manifestForKey(BUILTIN_PLUGINS, key)?.id;
 
 const slotOf = (row: Pick<PackageRow, 'key' | 'name'>): string =>
   `${row.key}\0${identity(pluginForKey(row.key) ?? row.key, row.name)}`;
-
-const isLabeled = (key: string): boolean => (LABELED_TARGETS as readonly string[]).includes(key);
 
 // The App Store ids behind the names, from one `list()`. Unavailable when the
 // plugin is not on this machine or its probe fails.

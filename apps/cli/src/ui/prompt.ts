@@ -312,7 +312,7 @@ export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] |
     const shown = lines.slice(top, top + height).map((l) => {
       if ('header' in l) return clipAnsiToWidth(`  ${p.muted(l.header)}`, columns - 1);
       const o = options[l.row] as MultiselectOption<T>;
-      const box = checked[l.row] ? p.good(GLYPHS.mark) : p.muted('○');
+      const box = checked[l.row] ? p.good(GLYPHS.mark) : p.muted(GLYPHS.unmarked);
       const row =
         l.row === cursor
           ? `  ${p.selection(GLYPHS.cursor)} ${box} ${p.selection(o.label)}`

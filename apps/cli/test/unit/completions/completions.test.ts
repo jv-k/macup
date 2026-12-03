@@ -303,13 +303,18 @@ describe('bundle name completion', () => {
     expect(fish).toContain(`function __macup_bundle_names\n    ${lookup}\nend`);
     for (const verb of [...named, 'create', 'fetch']) {
       const offers = named.includes(verb);
-      expect(zsh.includes(`bundle:${verb}) _macup_bundle_names`), `zsh ${verb}`).toBe(offers);
+      expect(
+        zsh.includes(`bundle:${verb}) (( CURRENT == 4 )) && _macup_bundle_names`),
+        `zsh ${verb}`,
+      ).toBe(offers);
       expect(
         bash.includes(`bundle/${verb}) COMPREPLY=( $(compgen -W "$(_macup_bundle_names)"`),
         `bash ${verb}`,
       ).toBe(offers);
       expect(
-        fish.includes(`__fish_seen_subcommand_from ${verb}" -a "(__macup_bundle_names)"`),
+        fish.includes(
+          `__fish_seen_subcommand_from ${verb}; and test (count (commandline -opc)) -eq 3" -a "(__macup_bundle_names)"`,
+        ),
         `fish ${verb}`,
       ).toBe(offers);
     }

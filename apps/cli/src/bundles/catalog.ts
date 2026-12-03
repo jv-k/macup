@@ -88,11 +88,12 @@ async function envelopeOf(
   }
 }
 
-// An inline or file definition is adopted by its bare name, and only the one
-// that wins the name. A cached remote is adopted by its origin (ADR 0062).
+// The definition that wins a name is adopted by that bare name, wherever it
+// lives. A cached remote is also adopted by its origin, which is how
+// `bundles:` records a name only the cache answers (ADR 0062).
 function isAdopted(name: string, source: BundleSource, winner: boolean, adopted: Set<string>) {
-  if (source.kind === 'cache') return adopted.has(source.origin);
-  return winner && adopted.has(name);
+  if (winner && adopted.has(name)) return true;
+  return source.kind === 'cache' && adopted.has(source.origin);
 }
 
 /**

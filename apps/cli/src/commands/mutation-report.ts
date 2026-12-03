@@ -26,6 +26,13 @@
  * judged against the version the run record holds rather than against
  * currency, and hands the entries to {@link buildUndoReport}.
  *
+ * The bundle back-out (ADR 0039, ADR 0082 decision 2) reports in a mode of
+ * its own, `uninstall`, the same way: `bundles/backout.ts` classifies and
+ * hands its entries to {@link buildUninstallReport}. A bundle install
+ * classifies by package identity (ADR 0074) and hands its entries to
+ * {@link buildInstallReport}, and its rows carry the two bundle columns,
+ * `pin` and `from` (ADR 0057), which an ordinary report leaves unset.
+ *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
  * combination from canned data.
@@ -34,14 +41,14 @@
  */
 
 import type { MutateFailure } from '../errors';
-import { type MutateVerb, refKey } from '../plugins/operations';
+import { type UserMutateVerb, refKey } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import type { Role } from '../ui/theme';
 
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
-export type MutationMode = MutateVerb;
+export type MutationMode = UserMutateVerb;
 
 /** Install outcome, as `CONTEXT.md` defines it. */
 export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable' | 'planned';
@@ -55,8 +62,14 @@ export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | '
  */
 export type UndoOutcome = 'reverted' | 'not-reverted' | 'failed' | 'unavailable' | 'planned';
 
+/**
+ * Back-out outcome, as `CONTEXT.md` defines it: what `bundle uninstall` did
+ * with one package the bundle resolves to (ADR 0082 decision 2).
+ */
+export type UninstallOutcome = 'removed' | 'kept' | 'failed' | 'unavailable' | 'planned';
+
 /** Every outcome any report can carry. */
-export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome;
+export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome | UninstallOutcome;
 
 /** One package's verdict, with the backend's own words when it failed. */
 export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> {
@@ -66,9 +79,18 @@ export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> 
   /**
    * Why: on a `failed` entry, the bounded per-ref message the run recorded
    * (from `ErrMutateFailed`, or a bare Error the command loop bounded); on a
-   * `deferred` entry, {@link DEFERRED_REASON}. Absent on every other outcome.
+   * `deferred` entry, {@link DEFERRED_REASON}. On a back-out entry, why it
+   * was kept or why it is residue. Absent on every other outcome.
    */
   readonly detail?: string;
+  /** A bundle report's pin column: the version ceiling the bundle sets (ADR 0057). Unset elsewhere. */
+  readonly pin?: string;
+  /**
+   * A bundle report's provenance column: the parent bundle that first listed
+   * the package, unset for the bundle's own packages and in every ordinary
+   * report (ADR 0057).
+   */
+  readonly from?: string;
 }
 
 /** A plugin that ran its batch: what it was asked, its `list()` before and after, and any per-ref failure detail. */
@@ -188,8 +210,18 @@ export interface UndoReport {
   readonly summary: Readonly<Record<UndoOutcome, number>>;
 }
 
+/** A bundle back-out report: only back-out outcomes can appear in it (ADR 0082 decision 2). */
+export interface UninstallReport {
+  readonly mode: 'uninstall';
+  /** True when the run mutated nothing (ADR 0056); present on every report. */
+  readonly dryRun: boolean;
+  readonly plugins: readonly PluginSummary[];
+  readonly packages: readonly PackageOutcomeEntry<UninstallOutcome>[];
+  readonly summary: Readonly<Record<UninstallOutcome, number>>;
+}
+
 /** The whole report, shared by the exit-code predicate and both renderers so they cannot diverge. */
-export type MutationReport = InstallReport | UpdateReport | UndoReport;
+export type MutationReport = InstallReport | UpdateReport | UndoReport | UninstallReport;
 
 function indexSnapshot(snapshot: readonly PackageStatus[]): ReadonlyMap<string, PackageStatus> {
   return new Map(snapshot.map((s) => [refKey(s.ref), s]));
@@ -380,6 +412,42 @@ export function buildUndoReport(
   };
 }
 
+/**
+ * An install report from entries the caller classified: the bundle install,
+ * which matches its snapshots by package identity (ADR 0074) rather than by
+ * the text of the name.
+ */
+export function buildInstallReport(
+  plugins: readonly PluginSummary[],
+  packages: readonly PackageOutcomeEntry<InstallOutcome>[],
+  opts: Pick<BuildOptions, 'dryRun'> = {},
+): InstallReport {
+  const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
+  return {
+    mode: 'install',
+    dryRun: opts.dryRun ?? false,
+    plugins,
+    packages,
+    summary: count(packages, zero),
+  };
+}
+
+/** The report for a bundle back-out, from entries the caller classified (ADR 0082 decision 2). */
+export function buildUninstallReport(
+  plugins: readonly PluginSummary[],
+  packages: readonly PackageOutcomeEntry<UninstallOutcome>[],
+  opts: Pick<BuildOptions, 'dryRun'> = {},
+): UninstallReport {
+  const zero = { removed: 0, kept: 0, failed: 0, unavailable: 0, planned: 0 };
+  return {
+    mode: 'uninstall',
+    dryRun: opts.dryRun ?? false,
+    plugins,
+    packages,
+    summary: count(packages, zero),
+  };
+}
+
 function failedPlugins(report: MutationReport): number {
   return report.plugins.filter((p) => p.status === 'failed').length;
 }
@@ -390,9 +458,16 @@ function failedPlugins(report: MutationReport): number {
  * failed. `unavailable`, `planned` and `deferred` alone never force it, dry
  * run or not (ADR 0056, ADR 0077). A bundle's named targets are held to the stricter rule, in
  * ADR 0038, not here. An undo report is held to the stricter rule ADR 0078
- * sets: any package not put back, or unavailable, is non-zero too.
+ * sets: any package not put back, or unavailable, is non-zero too. A back-out
+ * report is non-zero when a package `failed` or is `unavailable`, and a
+ * `kept` package never forces it, because a keep is the rule working
+ * (ADR 0039, ADR 0082 decision 2).
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
+  if (report.mode === 'uninstall') {
+    const { summary } = report;
+    return summary.failed + summary.unavailable > 0 || failedPlugins(report) > 0 ? 1 : 0;
+  }
   if (report.mode === 'undo') {
     // An undo is asked to put every package back, so one left where the run
     // put it, for whatever reason, is a shortfall (ADR 0078).
@@ -407,6 +482,12 @@ export function exitCodeFor(report: MutationReport): 0 | 1 {
 export interface RenderOptions {
   /** Wrap glyphs and outcome words in ANSI. Off by default so a piped report stays plain. */
   color?: boolean;
+  /**
+   * Whether a plugin's rows show the ref's kind as a suffix, `raycast (cask)`:
+   * true for a plugin with subtypes, where a formula and a cask can share a
+   * name (ADR 0035, ADR 0057). No suffix when absent.
+   */
+  kindSuffix?: (pluginId: string) => boolean;
 }
 
 // Summary order: what this run achieved, or would have, first, then what it
@@ -415,6 +496,7 @@ const OUTCOME_ORDER: Readonly<Record<MutationReport['mode'], readonly PackageOut
   install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
   update: ['planned', 'updated', 'deferred', 'failed', 'unavailable'],
   undo: ['planned', 'reverted', 'not-reverted', 'failed', 'unavailable'],
+  uninstall: ['planned', 'removed', 'kept', 'failed', 'unavailable'],
 };
 
 interface OutcomeStyle {
@@ -434,7 +516,108 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   deferred: { word: 'deferred', glyph: log.GLYPHS.warning, tone: 'warning' },
   reverted: { word: 'reverted', glyph: log.GLYPHS.success, tone: 'good' },
   'not-reverted': { word: 'not reverted', glyph: log.GLYPHS.warning, tone: 'warning' },
+  removed: { word: 'removed', glyph: log.GLYPHS.success, tone: 'good' },
+  kept: { word: 'kept', glyph: log.GLYPHS.bullet, tone: 'muted' },
 };
+
+/**
+ * What {@link renderTable} draws: rows, plugin lines and a totals line,
+ * whichever reports the rows came from. `bundle update` joins its place and
+ * upgrade reports into one (ADR 0082 decision 12).
+ */
+export interface ReportTable {
+  readonly dryRun: boolean;
+  readonly plugins: readonly PluginSummary[];
+  readonly packages: readonly PackageOutcomeEntry[];
+  /** The order the totals line names the outcomes in. */
+  readonly order: readonly PackageOutcome[];
+  /** The verb an empty table names: `Nothing to <verb>.` */
+  readonly verb: string;
+}
+
+// A bundle row's two dimmed columns: the pin as a ceiling, and the parent
+// bundle that first listed the package (ADR 0057).
+function bundleCells(p: PackageOutcomeEntry): [string, string] {
+  return [
+    p.pin === undefined ? '' : `${log.GLYPHS.ceiling} ${p.pin}`,
+    p.from === undefined ? '' : `from ${p.from}`,
+  ];
+}
+
+/**
+ * The rows, plugin lines and totals of {@link renderText}, over any set of
+ * entries. A row with a pin or a parent bundle gets the two dimmed bundle
+ * columns after its outcome. Rows with neither, as in every ordinary report,
+ * render as they always have.
+ */
+export function renderTable(table: ReportTable, opts: RenderOptions = {}): string {
+  const painter = log.paint(opts.color ?? false);
+  const { muted } = painter;
+  const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
+  const label = (p: PackageOutcomeEntry) =>
+    opts.kindSuffix?.(p.pluginId) === true ? `${p.ref.name} (${p.ref.kind})` : p.ref.name;
+
+  const idPad = Math.max(
+    0,
+    ...table.plugins.map((p) => p.pluginId.length),
+    ...table.packages.map((p) => p.pluginId.length),
+  );
+  const namePad = Math.max(0, ...table.packages.map((p) => label(p).length));
+  const cells = table.packages.map(bundleCells);
+  const bundled = cells.some(([pin, from]) => pin !== '' || from !== '');
+  const wordPad = Math.max(0, ...table.packages.map((p) => STYLE[p.outcome].word.length));
+  const pinPad = Math.max(0, ...cells.map(([pin]) => pin.length));
+
+  const lines: string[] = [];
+  for (const [i, p] of table.packages.entries()) {
+    const style = STYLE[p.outcome];
+    const id = p.pluginId.padEnd(idPad);
+    const name = label(p).padEnd(namePad);
+    let row = `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`;
+    if (bundled) {
+      const [pin, from] = cells[i] ?? ['', ''];
+      const tail = `${pinPad > 0 ? `  ${pin.padEnd(pinPad)}` : ''}${from === '' ? '' : `  ${from}`}`;
+      const gap = ' '.repeat(wordPad - style.word.length);
+      if (tail.trim() !== '') row += `${gap}${muted(tail.trimEnd())}`;
+    }
+    lines.push(row);
+    if (p.detail) {
+      for (const line of p.detail.split('\n')) {
+        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
+      }
+    }
+  }
+  // A plugin-level line reads in the same tone as a package with that
+  // outcome, so a failed backend is as loud as a failed package.
+  for (const plugin of table.plugins) {
+    if (plugin.status === 'ran') continue;
+    const id = plugin.pluginId.padEnd(idPad);
+    const style = STYLE[plugin.status];
+    lines.push(
+      `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
+    );
+  }
+
+  if (lines.length > 0) lines.push('');
+  const backendsFailed = table.plugins.filter((p) => p.status === 'failed').length;
+  if (table.packages.length === 0 && backendsFailed === 0) {
+    const { verb } = table;
+    lines.push(`  ${muted(table.dryRun ? `Dry run: nothing to ${verb}.` : `Nothing to ${verb}.`)}`);
+    return lines.join('\n');
+  }
+  const counts = new Map<PackageOutcome, number>();
+  for (const p of table.packages) counts.set(p.outcome, (counts.get(p.outcome) ?? 0) + 1);
+  const parts = table.order
+    .filter((o) => (counts.get(o) ?? 0) > 0)
+    .map((o) => paint(o, `${counts.get(o)} ${STYLE[o].word}`));
+  if (backendsFailed > 0) {
+    parts.push(
+      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
+    );
+  }
+  lines.push(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
+  return lines.join('\n');
+}
 
 /**
  * How an outcome reads to a person, in lower case for the middle of a line:
@@ -460,61 +643,20 @@ export function outcomeWord(outcome: PackageOutcome): string {
  *     1 installed, 1 already installed, 1 failed, 1 unavailable, 1 backend failed
  *
  * A dry run's totals line opens with `Dry run:`, so its table of `planned`
- * rows cannot be read as a wet one.
+ * rows cannot be read as a wet one. A bundle report's rows carry the pin and
+ * parent columns (ADR 0057).
  */
 export function renderText(report: MutationReport, opts: RenderOptions = {}): string {
-  const painter = log.paint(opts.color ?? false);
-  const { muted } = painter;
-  const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
-
-  const idPad = Math.max(0, ...report.plugins.map((p) => p.pluginId.length));
-  const namePad = Math.max(0, ...report.packages.map((p) => p.ref.name.length));
-
-  const lines: string[] = [];
-  for (const p of report.packages) {
-    const style = STYLE[p.outcome];
-    const id = p.pluginId.padEnd(idPad);
-    const name = p.ref.name.padEnd(namePad);
-    lines.push(
-      `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`,
-    );
-    if (p.detail) {
-      for (const line of p.detail.split('\n')) {
-        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
-      }
-    }
-  }
-  // A plugin-level line reads in the same tone as a package with that
-  // outcome, so a failed backend is as loud as a failed package.
-  for (const plugin of report.plugins) {
-    if (plugin.status === 'ran') continue;
-    const id = plugin.pluginId.padEnd(idPad);
-    const style = STYLE[plugin.status];
-    lines.push(
-      `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
-    );
-  }
-
-  if (lines.length > 0) lines.push('');
-  const backendsFailed = failedPlugins(report);
-  if (report.packages.length === 0 && backendsFailed === 0) {
-    const { mode } = report;
-    lines.push(
-      `  ${muted(report.dryRun ? `Dry run: nothing to ${mode}.` : `Nothing to ${mode}.`)}`,
-    );
-    return lines.join('\n');
-  }
-  const counts: Readonly<Partial<Record<PackageOutcome, number>>> = report.summary;
-  const parts = OUTCOME_ORDER[report.mode]
-    .filter((o) => (counts[o] ?? 0) > 0)
-    .map((o) => paint(o, `${counts[o]} ${STYLE[o].word}`));
-  if (backendsFailed > 0) {
-    parts.push(
-      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
-    );
-  }
-  lines.push(`  ${report.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
-  return lines.join('\n');
+  return renderTable(
+    {
+      dryRun: report.dryRun,
+      plugins: report.plugins,
+      packages: report.packages,
+      order: OUTCOME_ORDER[report.mode],
+      verb: report.mode,
+    },
+    opts,
+  );
 }
 
 /** The same report for `--json`: plain and uniform across environments, so a script can parse it back. */

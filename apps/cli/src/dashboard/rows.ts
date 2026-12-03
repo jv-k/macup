@@ -20,10 +20,10 @@ import type { TrackedStore } from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
-import { GLYPHS } from '../ui/theme';
+import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
-import { spaces } from './layout';
+import { COLUMN_GAP, spaces } from './layout';
 import { ALL_TAB } from './tabs';
 
 /** One package the applist tracks, as the table needs it before any check. */
@@ -81,6 +81,23 @@ export type RowState =
   | 'unavailable'
   | 'failed'
   | 'timed-out';
+
+/** How each row state reads in the state column and the detail strip. */
+export const STATES: Readonly<
+  Record<RowState, readonly [glyph: string, word: string, role: Role]>
+> = {
+  checking: [GLYPHS.activity, 'Checking', 'muted'],
+  current: [GLYPHS.success, 'Current', 'good'],
+  outdated: [GLYPHS.up, 'Outdated', 'accent'],
+  uncheckable: [GLYPHS.question, 'Uncheckable', 'muted'],
+  'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
+  unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
+  failed: [GLYPHS.error, 'Failed', 'bad'],
+  'timed-out': [GLYPHS.timeout, 'Timed out', 'warning'],
+};
+
+/** A row state as the state column says it: its glyph, then its word. */
+export const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
 
 /** Which packages a tab shows: the ones the applist tracks, or everything installed. */
 export type TableView = 'tracked' | 'installed';
@@ -175,15 +192,29 @@ function rowsFor(
       return fromStatus(base(kind, name, t, subtype), status);
     });
   }
-  return mine.map((t): Row => {
-    const row = base(t.kind, t.name, t, t.subtype);
-    if (check.state === 'checking') return { ...row, state: 'checking' };
-    if (check.state !== 'loaded') return { ...row, state: check.state, reason: check.reason };
-    return fromStatus(
-      row,
-      check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
-    );
-  });
+  return mine.map(
+    (t): Row =>
+      judgedRow(
+        base(t.kind, t.name, t, t.subtype),
+        check,
+        (s) => s.ref.name === t.name && s.ref.kind === t.kind,
+      ),
+  );
+}
+
+/**
+ * One package's row as `check` judges it: checking until the check answers,
+ * the check's problem and its reason when it did not load, and otherwise the
+ * status `find` picks from its listing, or not installed when it picks none.
+ */
+export function judgedRow(
+  base: Omit<Row, 'state'>,
+  check: BackendCheck,
+  find: (status: PackageStatus) => boolean,
+): Row {
+  if (check.state === 'checking') return { ...base, state: 'checking' };
+  if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
+  return fromStatus(base, check.statuses.find(find));
 }
 
 /**
@@ -262,6 +293,14 @@ export function activity(
   const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
   return { tone, text: `${sentences.join('. ')}.` };
 }
+
+/** `text` in a table column `width` cells wide, the column gap last unless the column is. */
+export const columnText = (text: string, width: number, last: boolean): string =>
+  last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
+
+/** Where a row's package comes from: its backend, and its subtype when it has one. */
+export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
+  row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
 
 /**
  * `text` in exactly `width` terminal cells: padded with spaces, or cut with an

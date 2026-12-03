@@ -37,6 +37,7 @@ import type {
   Plugin,
   PluginContext,
   PluginManifest,
+  UninstallOptions,
 } from './types';
 
 /**
@@ -47,7 +48,18 @@ import type {
 export interface TrackedStore {
   /** The names tracked under one key, in file order. */
   list(key: ApplistKey): readonly string[];
+  /**
+   * The marker on a listed package, when a moved bundle added or removed it
+   * (ADR 0063). Absent on a store with no adopted bundles.
+   */
+  marker?(pluginId: string, ref: PackageRef): RowMarker | undefined;
 }
+
+/**
+ * A note on a listed row from a moved bundle: `added` since its last-known
+ * set, or `removed` from it and left on the machine (ADR 0063).
+ */
+export type RowMarker = 'added' | 'removed';
 
 /**
  * The applist keys one scope reads: the subtype's own key when a subtype is
@@ -103,6 +115,11 @@ export interface ListResult {
    * plugin with no applist keys, which tracks nothing.
    */
   readonly tracked?: ReadonlySet<string>;
+  /**
+   * The rows a moved bundle marks, by {@link refKey}. Absent when the store
+   * marks none (ADR 0063).
+   */
+  readonly markers?: ReadonlyMap<string, RowMarker>;
 }
 
 /**
@@ -141,24 +158,45 @@ export async function listPackages(
   const { showAll, ...listOpts } = scope;
   const statuses = await probeOrThrow(plugin, observed, listOpts, probeOpts);
 
-  const tracked =
-    plugin.manifest.configKeys.length === 0
-      ? new Set<string>()
-      : new Set(trackedNames(plugin, await openStore(), scope.subtype));
-  if (showAll) {
-    return { statuses, fellBackToAll: false, warnings, tracked };
-  }
   if (plugin.manifest.configKeys.length === 0) {
-    return { statuses, fellBackToAll: false, warnings };
+    return showAll
+      ? { statuses, fellBackToAll: false, warnings, tracked: new Set<string>() }
+      : { statuses, fellBackToAll: false, warnings };
+  }
+  const store = await openStore();
+  const tracked = new Set(trackedNames(plugin, store, scope.subtype));
+  const markers = markersOf(plugin, store, statuses);
+  const marked = markers.size > 0 ? { markers } : {};
+  if (showAll) {
+    return { statuses, fellBackToAll: false, warnings, tracked, ...marked };
   }
   if (tracked.size === 0) {
-    return { statuses, fellBackToAll: true, warnings };
+    return { statuses, fellBackToAll: true, warnings, ...marked };
   }
+  // A removed row stays in the listing although nothing tracks it now: the
+  // marker is where a read verb says a moved bundle left it (ADR 0063).
   return {
-    statuses: statuses.filter((s) => tracked.has(s.ref.name)),
+    statuses: statuses.filter(
+      (s) => tracked.has(s.ref.name) || markers.get(refKey(s.ref)) === 'removed',
+    ),
     fellBackToAll: false,
     warnings,
+    ...marked,
   };
+}
+
+function markersOf(
+  plugin: Plugin,
+  store: TrackedStore,
+  statuses: readonly PackageStatus[],
+): Map<string, RowMarker> {
+  const markers = new Map<string, RowMarker>();
+  if (store.marker === undefined) return markers;
+  for (const s of statuses) {
+    const marker = store.marker(plugin.manifest.id, s.ref);
+    if (marker !== undefined) markers.set(refKey(s.ref), marker);
+  }
+  return markers;
 }
 
 /**
@@ -342,11 +380,24 @@ function explicitRef(plugin: Plugin, name: string, subtype: string | undefined):
   return kind === undefined ? ref : { ...ref, kind };
 }
 
-/** The two backend verbs that act on the machine (`CONTEXT.md`: Install / Update). */
-export type MutateVerb = 'install' | 'update';
+/**
+ * The backend verbs that act on the machine (`CONTEXT.md`: Install / Update),
+ * and `uninstall`, which only the bundle back-out calls (ADR 0039).
+ */
+export type MutateVerb = 'install' | 'update' | 'uninstall';
 
-/** The signature `install()` and `update()` share. */
-export type MutateFn = NonNullable<Plugin['install']>;
+/**
+ * The mutate verbs a person runs directly, from the CLI or the dashboard.
+ * `uninstall` is not one: no command exposes it (ADR 0039).
+ */
+export type UserMutateVerb = Exclude<MutateVerb, 'uninstall'>;
+
+/** The signature `install()`, `update()` and `uninstall()` share. Only `uninstall()` reads `zap`. */
+export type MutateFn = (
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+  opts: UninstallOptions,
+) => Promise<void>;
 
 /** What a {@link MutateVerb} means wherever a caller would otherwise branch on it. */
 export interface MutateVerbFacts {
@@ -360,7 +411,13 @@ export interface MutateVerbFacts {
    */
   readonly listOptions: Readonly<ListOptions>;
   /** The plugin method that carries the verb out. */
-  readonly method: 'install' | 'update';
+  readonly method: MutateVerb;
+  /**
+   * Whether the plugin's health check may run after the batch. Not after an
+   * uninstall: the back-out removes, and a `brew doctor` there checks nothing
+   * the removal changed.
+   */
+  readonly healthCheck: boolean;
 }
 
 /**
@@ -369,8 +426,14 @@ export interface MutateVerbFacts {
  * reads it and the command layer imports from this one, never the reverse.
  */
 export const MUTATE_VERBS: Readonly<Record<MutateVerb, MutateVerbFacts>> = {
-  install: { label: 'Installing', listOptions: {}, method: 'install' },
-  update: { label: 'Updating', listOptions: { onlyOutdated: true }, method: 'update' },
+  install: { label: 'Installing', listOptions: {}, method: 'install', healthCheck: true },
+  update: {
+    label: 'Updating',
+    listOptions: { onlyOutdated: true },
+    method: 'update',
+    healthCheck: true,
+  },
+  uninstall: { label: 'Uninstalling', listOptions: {}, method: 'uninstall', healthCheck: false },
 };
 
 /** The verb's method on a plugin, or undefined where the plugin lacks it. */
@@ -432,7 +495,7 @@ export type Around = (run: () => Promise<void>) => Promise<void>;
  * work as it happens, a counter line per ref and a spinner for the health
  * check, because that output interleaves with the backend's own.
  */
-export interface ApplyOptions extends MutateOptions {
+export interface ApplyOptions extends UninstallOptions {
   /**
    * Called before each ref with its 1-based position, wrapping the attempt:
    * the consumer opens its counter line, awaits `run`, and closes it. A
@@ -494,7 +557,10 @@ export async function applyRefs(
 ): Promise<ApplyResult> {
   const mutate = mutateFor(verb, plugin);
   if (!mutate) throw new Error(`Plugin ${plugin.manifest.id} has no ${verb}()`);
-  const mutateOpts: MutateOptions = { dryRun: opts.dryRun ?? false };
+  const mutateOpts: UninstallOptions = {
+    dryRun: opts.dryRun ?? false,
+    ...(opts.zap === true ? { zap: true } : {}),
+  };
   const around = opts.onAttempt ?? ((_ref, _index, _total, run) => run());
 
   const elevated = !opts.dryRun && elevates(plugin.manifest, verb);
@@ -531,7 +597,12 @@ export async function applyRefs(
   }
 
   // Nothing applied, nothing to check after.
-  if (refs.length > 0 && opts.healthCheck !== false && plugin.healthCheck) {
+  if (
+    refs.length > 0 &&
+    MUTATE_VERBS[verb].healthCheck &&
+    opts.healthCheck !== false &&
+    plugin.healthCheck
+  ) {
     const check = () => plugin.healthCheck?.(ctx, mutateOpts) ?? Promise.resolve();
     await (opts.onHealthCheck ?? ((run) => run()))(check);
   }

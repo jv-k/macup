@@ -6,8 +6,9 @@
  * @module
  */
 
+import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
+import { boundFailureText, filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
@@ -15,6 +16,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 const GO = 'go';
@@ -45,6 +47,10 @@ async function binDir(ctx: PluginContext): Promise<string> {
 }
 
 interface GoBinary {
+  // The binary's file, from the header line: what `rm` deletes on uninstall.
+  // Its name is the command's, which need not be the import path's last
+  // segment (`.../cmd/foo/v2` installs `foo`).
+  file: string;
   // The main package import path from the `path` line — the argument
   // `go install <path>@latest` needs, and the package's stable identity.
   path: string;
@@ -74,8 +80,11 @@ function parseGoVersion(stdout: string): GoBinary[] {
       else if (key === 'mod') current.version = vals[1];
     } else if (line.trim() !== '') {
       // A header line begins a new binary; finalize the previous one first.
+      // The file is everything before the last `: `, which precedes the
+      // toolchain version.
       flush();
-      current = { path: '' };
+      const sep = line.lastIndexOf(': ');
+      current = { file: sep === -1 ? line.trim() : line.slice(0, sep), path: '' };
     }
   }
   flush();
@@ -87,7 +96,9 @@ function parseGoVersion(stdout: string): GoBinary[] {
 // not a fault, so it maps to an empty list; any other failure is surfaced.
 const MISSING_DIR_RE = /no such file or directory|does not exist|cannot find/i;
 
-async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<PackageStatus[]> {
+// Every module-mode binary in the install directory. Two `query` calls, which
+// run in a dry run too, as every `list()` does.
+async function installedBinaries(ctx: PluginContext): Promise<GoBinary[]> {
   const dir = await binDir(ctx);
   const result = await ctx.exec.run(GO, ['version', '-m', dir], {
     signal: ctx.signal,
@@ -99,8 +110,11 @@ async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<P
       `${GO} version -m ${dir} exited ${result.exitCode}: ${result.stderr.trim() || result.stdout.trim()}`,
     );
   }
+  return parseGoVersion(result.stdout);
+}
 
-  const statuses: PackageStatus[] = parseGoVersion(result.stdout).map((bin) => ({
+async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<PackageStatus[]> {
+  const statuses: PackageStatus[] = (await installedBinaries(ctx)).map((bin) => ({
     ref: { kind: 'go', name: bin.path },
     installed: true,
     installedVersion: bin.version,
@@ -155,6 +169,39 @@ const go: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, goInstallArgs);
+  },
+
+  /**
+   * go has no uninstall command, so this deletes the binary `go install` put
+   * in the install directory, with `rm` through the runner (ADR 0082
+   * decision 1). A ref whose import path has no binary there fails on its
+   * own, and the rest still run.
+   * @throws ErrMutateFailed naming every ref that failed, in ref order, after every ref was attempted.
+   * @throws Error when `go env` or `go version -m` fails, before any ref is attempted, as `list()` does.
+   */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    const files = new Map((await installedBinaries(ctx)).map((bin) => [bin.path, bin.file]));
+    const failures: MutateFailure[] = refs
+      .filter((ref) => !files.has(ref.name))
+      .map((ref) => ({
+        ref,
+        message: boundFailureText(`no binary for ${ref.name} in the go install directory`),
+      }));
+    const found = refs.filter((ref) => files.has(ref.name));
+    try {
+      await mutateRefs(ctx, found, opts, (ref) => ['rm', [files.get(ref.name) as string]]);
+    } catch (err) {
+      if (!(err instanceof ErrMutateFailed)) throw err;
+      failures.push(...err.failures);
+    }
+    if (failures.length > 0) {
+      failures.sort((a, b) => refs.indexOf(a.ref) - refs.indexOf(b.ref));
+      throw new ErrMutateFailed(failures);
+    }
   },
 };
 

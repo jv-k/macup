@@ -9,7 +9,11 @@
  */
 
 import { z } from 'zod';
+import { bundleBodySchema } from '../bundles/body';
 import { PILL_STYLES, THEME_NAMES, unknownThemeMessage } from '../ui/theme';
+import { PinEntry, packageBlockShape } from './package-block';
+
+export { PinEntry };
 
 /**
  * The applist schema version this build reads and writes. Bump only on a
@@ -48,31 +52,10 @@ export const ApplistKeySchema = z.enum([
 /** @see {@link ApplistKeySchema} */
 export type ApplistKey = z.infer<typeof ApplistKeySchema>;
 
-const StringList = z.array(z.string()).default([]);
-
 // A plugin's skip entry is EITHER a flat list of names (binds every subtype)
 // OR a subtype→names map for per-subtype precision (ADR 0035). The `all`
 // pseudo-plugin uses the flat form to list plugin ids to exclude (ADR 0037).
 const SkipEntry = z.union([z.array(z.string()), z.record(z.string(), z.array(z.string()))]);
-
-// A plugin's pin entry is EITHER a flat name→version map OR a
-// subtype→(name→version) map (ADR 0035).
-const PinEntry = z.union([
-  z.record(z.string(), z.string()),
-  z.record(z.string(), z.record(z.string(), z.string())),
-]);
-
-/**
- * Homebrew's block, the only plugin whose packages split into subtypes. Both
- * lists default to empty so a file that mentions `brew:` without either key
- * still parses.
- */
-export const BrewListSchema = z
-  .object({
-    formulas: StringList,
-    casks: StringList,
-  })
-  .default({ formulas: [], casks: [] });
 
 /**
  * The `ui` block: how the command line looks (ADR 0064). `theme` picks one of
@@ -91,6 +74,14 @@ export const UiSchema = z.object({
 export type UiConfig = z.infer<typeof UiSchema>;
 
 /**
+ * An inline bundle definition: the bundle body without `name`, since the map
+ * key is its identity (ADR 0041). Built from the applist's literal key set,
+ * because this module cannot reach the registry; the conformance test keeps
+ * that set equal to the derived one.
+ */
+export const InlineBundleSchema = bundleBodySchema(ApplistKeySchema.options, { named: false });
+
+/**
  * The whole applist: which packages each machine tracks, plus the pin and skip
  * policy over them. Every list defaults to empty, so a nearly-blank file is
  * valid and macup fills it in as the user tracks things.
@@ -104,15 +95,17 @@ export const ApplistSchema = z.object({
   // rejects versions above what this build knows; zod only guarantees a
   // positive integer.
   version: z.number().int().positive().default(INITIAL_SCHEMA_VERSION),
-  appstore: StringList,
-  npm: StringList,
-  pnpm: StringList,
-  pip: StringList,
-  go: StringList,
-  cargo: StringList,
-  brew: BrewListSchema,
+  // The package block, shared with the bundle schema. The applist passes its
+  // literal key set, so `applist.brew.formulas` stays statically typed
+  // (ADR 0041).
+  ...packageBlockShape(ApplistKeySchema.options),
   pins: z.record(z.string(), PinEntry).default({}),
   skip: z.record(z.string(), SkipEntry).default({}),
+  // The adopted bundles, as reference strings (ADR 0041).
+  bundles: z.array(z.string()).default([]),
+  // Inline bundle bodies by name. Defining a bundle here does not adopt it;
+  // only `bundles:` does (ADR 0062).
+  'bundle-definitions': z.record(z.string(), InlineBundleSchema).default({}),
   // Send one macOS notification when an install, update or outdated run
   // ends, as `--notify` does for one run (#88, ADR 0079). Absent means off.
   notify: z.boolean().optional(),

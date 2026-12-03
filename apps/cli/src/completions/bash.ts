@@ -8,8 +8,28 @@
  * @module
  */
 
-import { COMPLETABLE_COMMANDS, GLOBAL_FLAGS, nounFlags, pluginSurface } from '../cli/surface';
+import {
+  COMPLETABLE_COMMANDS,
+  GLOBAL_FLAGS,
+  type NameLookup,
+  VERB_NOUNS,
+  nameLookups,
+  nounFlags,
+  nounVerbFlags,
+  pluginSurface,
+} from '../cli/surface';
 import type { Plugin } from '../plugins/types';
+
+/** The helper a script defines around one name lookup. */
+const lookupFn = (lookup: NameLookup): string => `_macup_${lookup.id}`;
+
+// Prints each name the lookup prints. Its stderr goes nowhere, so a failed
+// call offers nothing and prints nothing over the prompt.
+function lookupHelper(lookup: NameLookup): string {
+  return `${lookupFn(lookup)}() {
+  macup ${lookup.argv.join(' ')} 2>/dev/null
+}`;
+}
 
 /**
  * The bash completion script, generated from the plugin manifests so a new
@@ -58,6 +78,37 @@ export function generateBashCompletions(plugins: readonly Plugin[]): string {
     )
     .join('\n');
 
+  // A noun's verbs, offered where a plugin's are (`macup bundle <TAB>`).
+  const verbNounCases = VERB_NOUNS.map(
+    (n) =>
+      `      ${n.name}) COMPREPLY=( $(compgen -W "${n.verbs.map((v) => v.name).join(' ')}" -- "$cur") ) ;;`,
+  ).join('\n');
+
+  // `<noun>/<verb>) ...` cases offering the verb's flags.
+  const verbNounFlagCases = VERB_NOUNS.flatMap((n) =>
+    n.verbs
+      .map((v) => ({ v, flags: nounVerbFlags(v).map((f) => f.flag) }))
+      .filter((x) => x.flags.length > 0)
+      .map(
+        (x) =>
+          `      ${n.name}/${x.v.name}) COMPREPLY=( $(compgen -W "${x.flags.join(' ')}" -- "$cur") ) ;;`,
+      ),
+  ).join('\n');
+
+  // `<noun>/<verb>) ...` cases offering what the verb's lookup prints, for
+  // its first positional.
+  const nameCases = VERB_NOUNS.flatMap((n) =>
+    n.verbs.flatMap((v) =>
+      v.names
+        ? [
+            `      ${n.name}/${v.name}) COMPREPLY=( $(compgen -W "$(${lookupFn(v.names)})" -- "$cur") ) ;;`,
+          ]
+        : [],
+    ),
+  ).join('\n');
+
+  const helpers = nameLookups().map(lookupHelper).join('\n\n');
+
   const nounFlagCases = COMPLETABLE_COMMANDS.map((c) => ({ c, flags: nounFlags(c) }))
     .filter((x) => x.flags.length > 0)
     .map(
@@ -73,6 +124,8 @@ export function generateBashCompletions(plugins: readonly Plugin[]): string {
   // directive applies to the whole generated script.
   return `# Auto-generated from plugin manifests. Do not edit.
 # shellcheck disable=SC2207
+
+${helpers}
 
 _macup() {
   local cur prev
@@ -98,7 +151,15 @@ ${valueCases}
   if [[ \${COMP_CWORD} -eq 2 ]]; then
     case "\${COMP_WORDS[1]}" in
 ${pluginCases}
+${verbNounCases}
 ${nounFlagCases}
+    esac
+    return
+  fi
+
+  if [[ \${COMP_CWORD} -eq 3 && "$cur" != -* ]]; then
+    case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
+${nameCases}
     esac
     return
   fi
@@ -106,6 +167,7 @@ ${nounFlagCases}
   if [[ \${COMP_CWORD} -ge 3 && "$cur" == -* ]]; then
     case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
 ${flagCases}
+${verbNounFlagCases}
     esac
     # --applist and --theme are usable alongside plugin/action args, so offer
     # them here too, appended rather than replacing the per-command flags above.

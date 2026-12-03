@@ -8,7 +8,13 @@
 import type { CommandDef } from 'citty';
 import { describe, expect, it } from 'vitest';
 import { buildHelp } from '../../../src/cli/help';
-import { GLOBAL_FLAGS, type PluginSurface, pluginSurface } from '../../../src/cli/surface';
+import {
+  BUNDLE_VERBS,
+  GLOBAL_FLAGS,
+  type PluginSurface,
+  nounVerbFlags,
+  pluginSurface,
+} from '../../../src/cli/surface';
 import type { CliDeps } from '../../../src/cli/types';
 import {
   COMPOSITE_DECLARATION,
@@ -154,6 +160,47 @@ describe('the shells offer exactly the surface (#148)', () => {
       expect(bash).toContain(`--${f.name}`);
       expect(fish).toContain(`-l ${f.name}`);
       if (f.alias) expect(zsh).toContain(`-${f.alias}`);
+    }
+  });
+});
+
+describe('the shells offer the bundle verbs, and each verb its flags (#347)', () => {
+  const zsh = generateZshCompletions(BUILTIN_PLUGINS);
+  const bash = generateBashCompletions(BUILTIN_PLUGINS);
+  const fish = generateFishCompletions(BUILTIN_PLUGINS);
+  const names = BUNDLE_VERBS.map((v) => v.name);
+
+  it('zsh, bash and fish offer the verbs after `bundle` and the flags after each verb', () => {
+    expect(zsh).toMatch(
+      new RegExp(
+        `^\\s*bundle\\) _values 'command' ${names.map((n) => `'${n}\\[[^\\]]+\\]'`).join(' ')} ;;$`,
+        'm',
+      ),
+    );
+    expect(bash).toContain(
+      `      bundle) COMPREPLY=( $(compgen -W "${names.join(' ')}" -- "$cur") ) ;;`,
+    );
+    for (const verb of BUNDLE_VERBS) {
+      const flags = nounVerbFlags(verb).map((f) => f.flag);
+      expect(fish, verb.name).toContain(
+        `-n "__fish_seen_subcommand_from bundle; and not __fish_seen_subcommand_from ${names.join(' ')}" -a "${verb.name}"`,
+      );
+      const gate = `-n "__fish_seen_subcommand_from bundle; and __fish_seen_subcommand_from ${verb.name}" -l `;
+      const fishFlags = fish
+        .split('\n')
+        .filter((l) => l.includes(gate))
+        .map((l) => `--${l.slice(l.indexOf(gate) + gate.length).split(' ')[0]}`);
+      expect(fishFlags, verb.name).toEqual(flags);
+      if (flags.length === 0) continue;
+      expect(bash, verb.name).toContain(
+        `      bundle/${verb.name}) COMPREPLY=( $(compgen -W "${flags.join(' ')}" -- "$cur") ) ;;`,
+      );
+      expect(zsh, verb.name).toMatch(
+        new RegExp(
+          `^\\s*bundle:${verb.name}\\) .*_values 'flag' ${flags.map((f) => `'${f}'`).join(' ')} ;;$`,
+          'm',
+        ),
+      );
     }
   });
 });

@@ -122,8 +122,12 @@ _Avoid_: downgrade, revert (for the plugin operation), restore (that is the appl
 The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its backend has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
 _Avoid_: rolled back, restored, skipped (for not-reverted)
 
+**Back-out outcome**:
+The per-run classification of one package by a Back-out: `removed` (gone from the machine afterwards), `kept` (the rule kept it, with the reason `claimed by <bundle>`, `tracked in the applist` or `not installed by macup`), `failed` (it stayed, as Residue `refused`, `declined-elevation` or `failed`), `unavailable` (its backend is missing or has no `uninstall`, so it stays as Residue `unavailable`), or `planned` (a Dry run would remove it). The report's `detail` carries the reason. `failed` and `unavailable` force a non-zero exit. `kept` never does, because a keep is the rule working (ADR 0039, ADR 0082).
+_Avoid_: uninstall status, skipped (for kept), refused (for the outcome: that is a Residue reason)
+
 **Dry run**:
-An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056).
+An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056). On a bundle dry run, `planned` means "would install": the bundle path hands `install()` only the packages its probe found absent, so a package already on the machine classifies `already-present` and prints no `[dry-run]` line (ADR 0057).
 _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run reports, not the run itself)
 
 ### Bundles

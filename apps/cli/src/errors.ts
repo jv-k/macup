@@ -121,6 +121,26 @@ export class ErrSchedule extends MacupError {
   override readonly kind = 'schedule';
 }
 
+/**
+ * A bundle verb could not take `state.yaml.lock`, because a live macup process
+ * holds it (ADR 0080). Only `bundle install`, `bundle update` and
+ * `bundle uninstall` write the state file, and two at once could lose a
+ * provenance record, so the second one stops rather than waits.
+ */
+export class ErrStateLocked extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'state-locked';
+
+  constructor(
+    readonly lockPath: string,
+    readonly holderPid: number | undefined,
+  ) {
+    super(
+      `Another macup run holds the state lock (${holderPid === undefined ? 'a process that has just taken it' : `process ${holderPid}`}, ${lockPath}). Wait for it to finish, then try again.`,
+    );
+  }
+}
+
 /** One failed ref inside an install/update batch, and its bounded failure text. */
 export interface MutateFailure {
   /**
@@ -130,6 +150,13 @@ export interface MutateFailure {
   readonly ref: PackageRef;
   /** Bounded/truncated text: a subprocess's stderr (falling back to stdout) from `mutateRefs`, or the message of an error the command loop caught (#162). Never the raw unbounded output. */
   readonly message: string;
+  /**
+   * Set when the backend refused an uninstall by its own rule, as brew does
+   * for a formula another installed formula depends on. The back-out records
+   * such a package as residue with the reason `refused` rather than `failed`
+   * (ADR 0080, ADR 0082 decision 3).
+   */
+  readonly refused?: true;
 }
 
 /**

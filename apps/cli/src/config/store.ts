@@ -12,6 +12,7 @@
 import { copyFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Document, Scalar, YAMLMap, YAMLSeq, parseDocument } from 'yaml';
+import type { BundleBody } from '../bundles/body';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
 import type { SelectionPolicy } from '../plugins/selection';
 import { backupFileRe, backupPrefixFor, uniqueBackupPath } from './backup';
@@ -22,6 +23,7 @@ import {
   ApplistKeySchema,
   ApplistSchema,
   INITIAL_SCHEMA_VERSION,
+  InlineBundleSchema,
   SCHEMA_VERSION,
   formatApplistIssueLines,
   formatApplistIssues,
@@ -124,6 +126,10 @@ export interface ApplistRead {
   readonly tracked: readonly Tracked[];
   /** Every `pins:` and `skip:` block by the id it is keyed on, `pins` first, in file order. Empty unless the file validates. */
   readonly policyBlocks: readonly PolicyBlock[];
+  /** The adopted bundle references under `bundles:`, in file order. Empty unless the file validates. */
+  readonly bundles: readonly string[];
+  /** The inline bundle bodies under `bundle-definitions:`, by name. Empty unless the file validates. */
+  readonly bundleDefinitions: Readonly<Record<string, BundleBody>>;
 }
 
 interface ConfigStoreDeps {
@@ -263,11 +269,19 @@ function flattenPolicy(data: Applist): Pick<ApplistRead, 'pins' | 'skips' | 'pol
   return { pins, skips, policyBlocks };
 }
 
-function pathFor(key: ApplistKey): readonly string[] {
+// The top-level list of adopted bundle references (ADR 0041). Not an
+// ApplistKey, since it holds references rather than package names, but the
+// store walks it the same way.
+const BUNDLES_KEY = 'bundles';
+
+// A list the store walks: a package key, or the bundle reference list.
+type SeqKey = ApplistKey | typeof BUNDLES_KEY;
+
+function pathFor(key: SeqKey): readonly string[] {
   return key.split('.');
 }
 
-function resolveSeq(doc: Document, key: ApplistKey): YAMLSeq | undefined {
+function resolveSeq(doc: Document, key: SeqKey): YAMLSeq | undefined {
   const path = pathFor(key);
   let node: unknown = doc.contents;
   for (const segment of path) {
@@ -279,7 +293,7 @@ function resolveSeq(doc: Document, key: ApplistKey): YAMLSeq | undefined {
 
 // The one key lookup: list() and the read's tracked view both come through
 // here, so the two cannot resolve a key differently.
-function namesUnder(doc: Document, key: ApplistKey): readonly string[] {
+function namesUnder(doc: Document, key: SeqKey): readonly string[] {
   return resolveSeq(doc, key)?.items.map(scalarValue) ?? [];
 }
 
@@ -289,7 +303,20 @@ function trackedIn(doc: Document): Tracked[] {
   );
 }
 
-function ensureSeq(doc: Document, key: ApplistKey): YAMLSeq {
+// The inline bodies under `bundle-definitions:`, each parsed to its bundle
+// shape. Called on a document that has already validated, so a parse here
+// cannot fail.
+function definitionsIn(doc: Document): Record<string, BundleBody> {
+  const raw = (doc.toJS() as Record<string, unknown> | null)?.['bundle-definitions'] ?? {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).map(([name, body]) => [
+      name,
+      InlineBundleSchema.parse(body),
+    ]),
+  );
+}
+
+function ensureSeq(doc: Document, key: SeqKey): YAMLSeq {
   const path = pathFor(key);
   if (!(doc.contents instanceof YAMLMap)) {
     doc.contents = new YAMLMap();
@@ -364,11 +391,16 @@ export class ConfigStore {
     const exists = text !== undefined || failure !== undefined;
     const doc = parseDocument(text ?? '');
     const untouched = { exists, text: text ?? '', doc, migrated: false };
-    const nothing: Pick<ApplistRead, 'pins' | 'skips' | 'tracked' | 'policyBlocks'> = {
+    const nothing: Pick<
+      ApplistRead,
+      'pins' | 'skips' | 'tracked' | 'policyBlocks' | 'bundles' | 'bundleDefinitions'
+    > = {
       pins: [],
       skips: [],
       tracked: [],
       policyBlocks: [],
+      bundles: [],
+      bundleDefinitions: {},
     };
     if (failure !== undefined) {
       return {
@@ -437,6 +469,10 @@ export class ConfigStore {
         // The validated document, so a name here is one list() will return.
         tracked: trackedIn(doc),
         ...flattenPolicy(parsed.data),
+        // Through the same lookups as adoptedBundles() and bundleDefinitions(),
+        // so the read and the loaded store cannot disagree.
+        bundles: namesUnder(doc, BUNDLES_KEY),
+        bundleDefinitions: definitionsIn(doc),
       },
     };
   }
@@ -614,6 +650,42 @@ export class ConfigStore {
       seq.items = seq.items.filter((node) => !toRemove.has(scalarValue(node)));
     }
     return { removed, missing };
+  }
+
+  /**
+   * The adopted bundle references under `bundles:`, in file order.
+   */
+  adoptedBundles(): readonly string[] {
+    return namesUnder(this.requireDoc(), BUNDLES_KEY);
+  }
+
+  /**
+   * The inline bundle bodies under `bundle-definitions:`, by name. Read only:
+   * the CLI never edits an inline body (ADR 0062).
+   */
+  bundleDefinitions(): Readonly<Record<string, BundleBody>> {
+    return definitionsIn(this.requireDoc());
+  }
+
+  /**
+   * Stage adopting a bundle: append its reference to `bundles:` unless it is already there.
+   * @returns whether the reference was added.
+   */
+  adoptBundle(ref: string): boolean {
+    if (this.adoptedBundles().includes(ref)) return false;
+    ensureSeq(this.requireDoc(), BUNDLES_KEY).add(ref);
+    return true;
+  }
+
+  /**
+   * Stage dropping a bundle: remove its reference from `bundles:`.
+   * @returns whether the reference was there to remove.
+   */
+  dropBundle(ref: string): boolean {
+    const seq = resolveSeq(this.requireDoc(), BUNDLES_KEY);
+    if (!seq || !seq.items.some((node) => scalarValue(node) === ref)) return false;
+    seq.items = seq.items.filter((node) => scalarValue(node) !== ref);
+    return true;
   }
 
   // The map that holds a plugin's pins: `pins[pluginId]` for a flat pin, or

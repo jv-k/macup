@@ -37,8 +37,14 @@ export const GLYPHS = {
   cursor: '❯',
   /** A row marked in the dashboard's multi-select, after the cursor cell. */
   mark: '●',
+  /** A row left unmarked in a multi-select prompt, where {@link GLYPHS.mark} marks a chosen one. */
+  unmarked: '○',
+  /** Before a version ceiling: `≤ 1.6` on a pinned package (ADR 0057). */
+  ceiling: '≤',
   /** Where text was cut short or lines were left out. */
   ellipsis: '…',
+  /** Before a count of removals, as in a moved bundle's `Moved +1 −2`. */
+  minus: '−',
   /** Between the two ends of a range, as in the table's `12–30 of 214`. */
   range: '–',
   /** The arrow keys, as the key hints name them. */

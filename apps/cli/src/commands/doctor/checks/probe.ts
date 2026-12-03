@@ -10,8 +10,32 @@
  * @module
  */
 
+import { type ProbeOutcome, probe } from '../../../plugins/probe';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps } from '../report';
+
+const listings = new WeakMap<CheckDeps, Map<string, Promise<ProbeOutcome>>>();
+
+/**
+ * One plugin's full `list()` probe, run at most once per doctor run however
+ * many sections read it. The data-integrity and Bundles sections share it,
+ * so the Bundles section starts no backend of its own (ADR 0080). The caller
+ * has established availability, so the probe skips `check()`.
+ */
+export function listOnce(plugin: Plugin, deps: CheckDeps): Promise<ProbeOutcome> {
+  let byPlugin = listings.get(deps);
+  if (byPlugin === undefined) {
+    byPlugin = new Map();
+    listings.set(deps, byPlugin);
+  }
+  const id = plugin.manifest.id;
+  let outcome = byPlugin.get(id);
+  if (outcome === undefined) {
+    outcome = probe(plugin, deps, {}, { timeoutMs: deps.probeTimeoutMs, skipCheck: true });
+    byPlugin.set(id, outcome);
+  }
+  return outcome;
+}
 
 /** Binaries from manifest.requires missing on PATH (per the exec runner). */
 export function missingBinaries(plugin: Plugin, deps: CheckDeps): string[] {

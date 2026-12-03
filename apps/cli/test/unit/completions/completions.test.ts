@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateBashCompletions } from '../../../src/completions/bash';
-import { generateFishCompletions } from '../../../src/completions/fish';
+import { fishQuoted, generateFishCompletions } from '../../../src/completions/fish';
 import { generateZshCompletions } from '../../../src/completions/zsh';
 import type { Plugin, PluginManifest } from '../../../src/plugins/types';
 
@@ -105,6 +105,10 @@ describe('generateFishCompletions', () => {
 
   it('uses `complete -c macup` directives', () => {
     expect(out).toContain('complete -c macup');
+  });
+
+  it('escapes a backslash, a quote and a dollar inside a double-quoted description', () => {
+    expect(fishQuoted('a\\b "c" $d')).toBe('a\\\\b \\"c\\" \\$d');
   });
 });
 
@@ -284,4 +288,39 @@ describe('per-verb flags match the command tree (#146)', () => {
       );
     });
   }
+});
+
+// #347, ADR 0082 decision 9: each shell calls `macup bundle list --names` at
+// TAB time, with its stderr sent nowhere, and offers what it prints after the
+// verbs that take an existing bundle's name. `create` takes a new name and
+// `fetch` a reference, so they offer none.
+describe('bundle name completion', () => {
+  const zsh = generateZshCompletions(plugins);
+  const bash = generateBashCompletions(plugins);
+  const fish = generateFishCompletions(plugins);
+  const lookup = 'macup bundle list --names 2>/dev/null';
+  const named = ['show', 'install', 'uninstall', 'add', 'remove', 'export', 'update', 'diff'];
+
+  it('each shell calls the lookup after the verbs that take a name, and only those', () => {
+    expect(zsh).toContain(`names=(\${(f)"$(${lookup})"})`);
+    expect(bash).toContain(`_macup_bundle_names() {\n  ${lookup}\n}`);
+    expect(fish).toContain(`function __macup_bundle_names\n    ${lookup}\nend`);
+    for (const verb of [...named, 'create', 'fetch']) {
+      const offers = named.includes(verb);
+      expect(
+        zsh.includes(`bundle:${verb}) (( CURRENT == 4 )) && _macup_bundle_names`),
+        `zsh ${verb}`,
+      ).toBe(offers);
+      expect(
+        bash.includes(`bundle/${verb}) COMPREPLY=( $(compgen -W "$(_macup_bundle_names)"`),
+        `bash ${verb}`,
+      ).toBe(offers);
+      expect(
+        fish.includes(
+          `__fish_seen_subcommand_from ${verb}; and test (count (commandline -opc)) -eq 3" -a "(__macup_bundle_names)"`,
+        ),
+        `fish ${verb}`,
+      ).toBe(offers);
+    }
+  });
 });

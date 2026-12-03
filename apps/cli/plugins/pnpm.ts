@@ -16,6 +16,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 // pnpm list -g --json returns an array: [{ path, dependencies: { name: { version } } }]
@@ -106,6 +107,15 @@ const pnpm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => ['pnpm', ['update', '-g', ref.name]]);
+  },
+
+  /** @throws ErrMutateFailed naming every ref whose removal failed. */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, refs, opts, (ref) => ['pnpm', ['remove', '-g', ref.name]]);
   },
 
   /** @throws ErrMutateFailed when `pnpm add -g` fails. */

@@ -16,8 +16,11 @@ only implementations. Adding a new plugin is typically:
 
 That's it: no edits to dispatch, help, or completion code. The
 registry drives everything. A plugin that tracks packages also adds its key
-to `ApplistKeySchema` and `ApplistSchema` in `src/config/schema.ts`, and a
-description in `src/meta.ts`.
+to `ApplistKeySchema` in `src/config/schema.ts`, which builds the applist's
+package block from it, and a description in `src/meta.ts`. It becomes a bundle
+target with no edit, and the conformance test in
+`test/unit/bundles/package-block-conformance.test.ts` names the key when the
+applist lacks it (ADR 0041).
 
 ## The contract
 
@@ -159,6 +162,19 @@ reverted (ADR 0078). Build it on `mutateRefs`, so `--dry-run` prints the
 command and a non-zero exit throws `ErrMutateFailed`. npm, pnpm and pip
 implement it. Declare it only when the backend installs the named version
 reliably. Presence is the signal, as with `search`.
+
+## Uninstall
+
+A backend the bundle back-out can remove from implements the optional
+`uninstall(ctx, refs, opts)` method. Only the back-out calls it: there is no
+`macup <plugin> uninstall` (ADR 0039). Build it on `mutateRefs`, so
+`--dry-run` prints the command and every ref is attempted. Pass no flag that
+widens what the backend removes, such as `--force`. When the backend refuses a
+removal by its own rule, pass `mutateRefs` a predicate that recognises the
+refusal, and the failure carries `refused: true` (ADR 0082). `opts.zap` is the
+opt-in for brew's `--zap` on a cask, and every other backend ignores it. A
+backend whose removal needs root names `uninstall` in `elevates`, as appstore
+does. Presence is the signal, as with `search`.
 
 ## Kinds for explicit names
 

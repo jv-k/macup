@@ -2,7 +2,7 @@
 
 exports[`the doctor tab shows the system box and the doctor sections, and r runs them again 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR        │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ╭─ SYSTEM ─────────────────────────╮                                                                                │
 │  │ macOS     macOS 15.1 (24B83)     │                                                                                │

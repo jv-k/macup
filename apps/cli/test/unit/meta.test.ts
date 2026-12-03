@@ -151,3 +151,35 @@ describe('docsMetadata — per-verb flags match the command tree (#146)', () => 
     expect(npm?.commands.find((c) => c.name === 'pin')?.flags).toEqual([]);
   });
 });
+
+// #347: the reference lists each bundle verb with the flags it takes, and not
+// the hidden `--names` the shells call.
+describe('docsMetadata bundle verbs', () => {
+  it('documents every bundle verb with its flags and their prose, and hides --names', () => {
+    const bundle = docsMetadata().verbNouns.find((n) => n.name === 'bundle');
+    const flags = Object.fromEntries(
+      (bundle?.verbs ?? []).map((v) => [v.name, v.flags.map((f) => f.flag)]),
+    );
+    expect(flags).toEqual({
+      list: ['--json'],
+      show: ['--resolved'],
+      install: ['--no-track', '--refresh', '--dry-run', '--json'],
+      uninstall: ['--zap', '--yes', '--dry-run', '--json'],
+      create: ['--all', '--description', '--force', '--dry-run'],
+      add: ['--formula', '--cask', '--dry-run'],
+      remove: ['--formula', '--cask', '--dry-run'],
+      fetch: ['--refresh'],
+      export: [],
+      update: ['--prune', '--refresh', '--yes', '--dry-run', '--json'],
+      diff: ['--json'],
+    });
+    for (const verb of bundle?.verbs ?? []) {
+      expect(verb.description, verb.name).not.toBe('');
+      for (const f of verb.flags) expect(f.description, `${verb.name} ${f.flag}`).not.toBe('');
+    }
+    expect(bundle?.verbs.find((v) => v.name === 'uninstall')?.flags[0]?.description).toContain(
+      'casks only',
+    );
+    expect(JSON.stringify(docsMetadata())).not.toContain('--names');
+  });
+});

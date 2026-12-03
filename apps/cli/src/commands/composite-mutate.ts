@@ -8,11 +8,11 @@
  * @module
  */
 
-import type { ConfigStore } from '../config/store';
 import type { MutateFailure } from '../errors';
 import {
   type ApplyOptions,
   MUTATE_VERBS,
+  type PolicyStore,
   applyRefs,
   mutateFor,
   planInstall,
@@ -108,7 +108,7 @@ export interface ConstituentOutcome {
 export async function planComposite(
   mode: MutationMode,
   constituents: readonly Plugin[],
-  store: ConfigStore,
+  store: PolicyStore,
   makeCtx: () => PluginContext,
   opts: PlanOptions = {},
 ): Promise<ConstituentPlan[]> {
@@ -223,7 +223,7 @@ export async function applyComposite(
 export async function fanOutComposite(
   mode: MutationMode,
   constituents: readonly Plugin[],
-  store: ConfigStore,
+  store: PolicyStore,
   makeCtx: () => PluginContext,
   opts: MutateOptions,
 ): Promise<ConstituentOutcome[]> {

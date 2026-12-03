@@ -1,0 +1,221 @@
+---
+title: Bundles
+description: Write a bundle file, compose bundles with extends, pin versions, and adopt bundles in applist.yaml.
+---
+
+# Bundles
+
+A bundle is a named list of packages that can span several package managers.
+It is a YAML file you can commit, share and install in one command, in place of
+a setup shell script. `macup bundle install <name>` installs what the bundle
+lists and records the bundle in your [applist.yaml](/docs/guides/configuration).
+
+This page covers how to write one. The recipes cover what to do with it:
+
+- [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle)
+- [Share bundles through a GitHub repo](/docs/recipes/share-bundles-through-a-repo)
+- [Back out a bundle](/docs/recipes/back-out-a-bundle)
+
+## Write a bundle file
+
+A bundle file lives in the bundles directory,
+`$XDG_CONFIG_HOME/macup/bundles`, or `~/.config/macup/bundles` when
+`XDG_CONFIG_HOME` is not set. The filename is the bundle's name:
+`~/.config/macup/bundles/frontend-dev.yaml` is the bundle `frontend-dev`.
+
+```yaml
+# ~/.config/macup/bundles/frontend-dev.yaml
+description: What a frontend laptop needs
+extends:
+  - base
+brew:
+  formulas:
+    - node
+    - pnpm
+  casks:
+    - firefox
+npm:
+  - typescript
+appstore:
+  "409183694": Keynote
+pins:
+  brew:
+    node: "22.11.0"
+```
+
+To start from what your applist already tracks, let macup write the file:
+
+```bash
+macup bundle create frontend-dev --description "What a frontend laptop needs"
+```
+
+On a terminal, `create` asks which packages go in. Under a pipe it takes them
+all. `--dry-run` prints the YAML and writes nothing.
+
+### The envelope
+
+Three keys describe the bundle rather than list packages:
+
+| Key | What it does |
+| --- | --- |
+| `description` | One line about what the bundle is for. `bundle show` prints it. |
+| `version` | The bundle format version. It defaults to `1`. A file that declares a newer version than your macup reads is refused, with a message to upgrade macup. |
+| `extends` | The bundles this one builds on. See [Compose bundles with extends](#compose-bundles-with-extends). |
+
+A `name:` key is optional. When it is there, it must agree with the filename,
+or macup refuses the file. It documents the name and cannot contradict it.
+
+### Target keys
+
+A bundle lists packages under the same keys `applist.yaml` uses. A key is valid
+when its plugin can track packages: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`
+and `appstore`. `xcode` and `system` only update what is already there, so they
+are not bundle targets, and macup refuses a bundle that names them.
+
+- `brew` nests by subtype: `formulas` and `casks`, each a list of names.
+- `npm`, `pnpm`, `pip`, `go` and `cargo` each take a list of names.
+- `appstore` maps an App Store id to a name: `"409183694": Keynote`. The id is
+  what macup installs, and the name is a label for people. Quote the id so YAML
+  reads it as text.
+
+A target whose backend is not on this Mac does not stop the bundle. Its
+packages report `unavailable`, and the rest install.
+
+### `skip` belongs in the applist
+
+A bundle cannot hold a `skip:` key. Skipping a package is a choice for one
+machine, and a bundle is meant to read the same on every machine. macup refuses
+the file with this message:
+
+```text
+skip is per-machine intent and belongs in applist.yaml, not in a bundle
+```
+
+Put the skip in `applist.yaml` on the machine that needs it, and `update`
+leaves the package alone there. See
+[selective updates](/docs/concepts/selective-updates).
+
+## Compose bundles with extends
+
+`extends` names other bundles to build on. A child bundle adds to what its
+parents list:
+
+```yaml
+# ~/.config/macup/bundles/base.yaml
+brew:
+  formulas:
+    - git
+    - jq
+```
+
+```yaml
+# ~/.config/macup/bundles/frontend-dev.yaml
+extends:
+  - base
+brew:
+  formulas:
+    - node
+```
+
+`frontend-dev` installs `git`, `jq` and `node`. The merge is a union: two
+bundles that both list `git` agree, so `git` installs once. A child cannot
+remove what a parent lists. To leave a parent's package out, split the parent
+into the parts you want, and extend only those.
+
+An `extends` entry is one of two things:
+
+- A bundle name, such as `base`. macup looks for it in `bundle-definitions:` in
+  your applist, then in the bundles directory. It never looks in the cache of
+  fetched bundles, so a bundle you wrote resolves the same way whatever you
+  fetched last.
+- A path relative to the extending file, such as `./base.yaml`. This works for
+  a bundle file. An inline or fetched bundle has no folder to be relative to.
+
+A URL, a GitHub spec or an absolute path in `extends` is refused. A chain that
+comes back to itself, such as `a` extends `b` extends `a`, is refused, and the
+message names the loop.
+
+## Pins are ceilings
+
+`pins:` has the same shape as in `applist.yaml`. A pin is a ceiling, not an
+exact version: `update` may bring the package up to the pin, and never past
+it. See [Pin a package](/docs/recipes/pin-a-package) for how a ceiling behaves
+on update.
+
+Pins act when `update` runs. When two bundles in one chain pin the same
+package, the nearest one wins:
+
+1. A pin in `applist.yaml` beats every bundle.
+2. The bundle you installed beats its parents.
+3. A later `extends` entry beats an earlier one.
+
+When the two versions differ, macup warns and names both bundles. When they
+match, it says nothing.
+
+## Bundles in applist.yaml
+
+Two keys in `applist.yaml` deal with bundles, and they do different jobs.
+
+`bundles:` lists the bundles this applist adopts. `macup bundle install`
+writes the name here, and every machine that shares the applist tracks the
+bundle's packages from then on. `list`, `install` and `update` read them as
+part of the tracked set.
+
+```yaml
+bundles:
+  - frontend-dev
+  - acme/dotfiles/bundles/team-baseline
+```
+
+An entry is a bundle name, a URL or a GitHub spec. A local path is not
+portable, so `bundle install ./some/file.yaml` installs without adding the
+bundle here, and says so.
+
+`bundle-definitions:` holds a bundle body inside the applist, keyed by name.
+It defines a bundle and adopts nothing:
+
+```yaml
+bundle-definitions:
+  laptop-extras:
+    description: Extras for this applist only
+    brew:
+      casks:
+        - rectangle
+```
+
+An inline body is a bundle file without the `name:` key. When an inline body
+and a file share a name, the inline body wins, and macup warns that the file is
+shadowed. The file stays reachable by its path.
+
+## Check a bundle
+
+These commands read and change nothing:
+
+```bash
+macup bundle list               # every bundle macup can reach by name
+macup bundle show frontend-dev  # the file as written, and how many packages it resolves to
+macup bundle diff frontend-dev  # each package installed, outdated or missing
+```
+
+When a bundle you adopted changes, `bundle diff` marks the packages it gained
+as `added` and the ones it dropped as `removed`. It ends with a "No longer
+listed" section: the dropped packages that macup installed for the bundle and
+that nothing else in your applist claims. Each plugin's `list`, such as
+`macup brew list`, marks the added packages as `added` and the packages in that
+section as `removed`. `macup bundle update <name>` installs
+the additions, and `--prune` removes what is no longer listed.
+
+## Examples
+
+Two example bundles live in the macup repository:
+
+- [`base.yaml`](https://github.com/jv-k/macup/blob/main/examples/bundles/base.yaml)
+  lists command-line tools across brew, npm and the App Store.
+- [`team-baseline.yaml`](https://github.com/jv-k/macup/blob/main/examples/bundles/team-baseline.yaml)
+  extends `./base.yaml`, adds team tools and pins `node`.
+
+## See also
+
+- [Configuration](/docs/guides/configuration) covers the rest of `applist.yaml`.
+- [Selective updates](/docs/concepts/selective-updates) covers pins and skips.
+- [Commands reference](/docs/reference/commands) lists every `bundle` verb and its flags.

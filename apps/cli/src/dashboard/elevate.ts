@@ -12,8 +12,14 @@
  */
 
 import { type Elevation, authorizeRun, elevating } from '../plugins/elevation';
-import type { MutateVerb } from '../plugins/operations';
-import type { ExecRunner, Plugin } from '../plugins/types';
+import type { ElevatableOperation, ExecRunner, Plugin } from '../plugins/types';
+
+/** What each operation is doing, as the line above sudo's prompt says it. */
+const DOING: Readonly<Record<ElevatableOperation, string>> = {
+  install: 'Installing',
+  update: 'Updating',
+  uninstall: 'Removing',
+};
 
 /** What the dashboard draws on: the OpenTUI renderer, which can leave the terminal and come back. */
 export interface Screen {
@@ -40,7 +46,7 @@ export interface ElevateDeps {
 export async function authorizeOnNormalScreen(
   screen: Screen,
   plugins: readonly Plugin[],
-  verb: MutateVerb,
+  verb: ElevatableOperation,
   deps: ElevateDeps,
 ): Promise<Elevation | undefined> {
   const needs = elevating(plugins, verb);
@@ -53,7 +59,7 @@ export async function authorizeOnNormalScreen(
   try {
     const ids = needs.map((p) => p.manifest.id).join(', ');
     deps.print(
-      `${verb === 'install' ? 'Installing' : 'Updating'} with ${ids} needs root. Enter your password when sudo asks, and the dashboard comes back.`,
+      `${DOING[verb]} with ${ids} needs root. Enter your password when sudo asks, and the dashboard comes back.`,
     );
     return await run(true);
   } finally {

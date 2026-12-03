@@ -16,6 +16,7 @@ import systemPlugin from '../../../plugins/system';
 import { ConfigStore } from '../../../src/config/store';
 import { ErrMutateFailed, ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
+import { mutateRefs } from '../../../src/plugins/helpers';
 import { applyRefs, planInstall, planUpdate, selectUpdate } from '../../../src/plugins/operations';
 import type {
   Logger,
@@ -500,5 +501,93 @@ describe('applyRefs', () => {
     await expect(applyRefs(plugin, bareCtx(), 'install', [ref('a')], {})).rejects.toThrow(
       /has no install\(\)/,
     );
+  });
+});
+
+// A plugin whose `uninstall()` runs `fakepm remove [--zap] <name>` and whose
+// health check runs `fakepm doctor`, all through the runner, so the host's
+// sudo wrap, the zap it passed and any health check show in the argv. It
+// declares the verb in `elevates`, as the App Store does (ADR 0075).
+function uninstallPlugin(): Plugin {
+  return {
+    manifest: {
+      id: 'fake',
+      displayName: 'Fake',
+      supportedOS: ['darwin'],
+      requires: [],
+      configKeys: [],
+      capabilities: {
+        list: true,
+        install: false,
+        update: false,
+        track: false,
+        untrack: false,
+        outdated: false,
+      },
+      elevates: ['uninstall'],
+    },
+    check: async () => {},
+    list: async () => [],
+    uninstall: async (ctx, refs, opts) => {
+      const zap = opts.zap === true ? ['--zap'] : [];
+      await mutateRefs(ctx, refs, opts, (r) => ['fakepm', ['remove', ...zap, r.name]]);
+    },
+    healthCheck: async (ctx) => {
+      await ctx.exec.run('fakepm', ['doctor']);
+    },
+  };
+}
+
+function removeCtx(): PluginContext {
+  const fixtures = [['a'], ['b'], ['--zap', 'a']].map((tail) => ({
+    cmd: 'sudo',
+    args: ['-n', 'fakepm', 'remove', ...tail],
+    result: { stdout: '', stderr: '', exitCode: 0 },
+  }));
+  return {
+    exec: new FixtureExecRunner({ fixtures, onPath: ['fakepm'] }),
+    log: silentLog,
+    signal: new AbortController().signal,
+  };
+}
+
+describe('applyRefs uninstall', () => {
+  it('runs each removal as `sudo -n` when the plugin elevates uninstall and the run was granted', async () => {
+    const ctx = removeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
+    const result = await applyRefs(uninstallPlugin(), ctx, 'uninstall', [ref('a'), ref('b')], {
+      elevation: { granted: true },
+    });
+
+    expect(result.failures).toEqual([]);
+    expect(run.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
+      ['sudo', '-n', 'fakepm', 'remove', 'a'],
+      ['sudo', '-n', 'fakepm', 'remove', 'b'],
+    ]);
+  });
+
+  it('runs nothing and fails each ref with the reason when elevation was declined', async () => {
+    const ctx = removeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
+    const result = await applyRefs(uninstallPlugin(), ctx, 'uninstall', [ref('a'), ref('b')], {
+      elevation: { granted: false, reason: 'a password is required' },
+    });
+
+    expect(run).not.toHaveBeenCalled();
+    expect(result.failures.map((f) => f.ref.name)).toEqual(['a', 'b']);
+    expect(result.failures.every((f) => f.message.includes('a password is required'))).toBe(true);
+  });
+
+  it('passes zap to the plugin and runs no health check after the batch', async () => {
+    const ctx = removeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
+    await applyRefs(uninstallPlugin(), ctx, 'uninstall', [ref('a')], {
+      zap: true,
+      elevation: { granted: true },
+    });
+
+    expect(run.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual([
+      ['sudo', '-n', 'fakepm', 'remove', '--zap', 'a'],
+    ]);
   });
 });

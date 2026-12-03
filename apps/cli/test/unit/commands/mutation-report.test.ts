@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type PluginRun,
   type UndoOutcome,
+  type UninstallOutcome,
   buildMutationReport,
   buildUndoReport,
+  buildUninstallReport,
   exitCodeFor,
   printMutationReport,
   renderJson,
@@ -551,6 +553,27 @@ describe('buildUndoReport (#252, ADR 0078)', () => {
       }));
       const report = buildUndoReport([{ pluginId: 'npm', status: 'ran' }], packages);
       expect(report.summary[outcomes[0]]).toBeGreaterThan(0);
+      expect(exitCodeFor(report)).toBe(code);
+    },
+  );
+});
+
+describe('buildUninstallReport (#346, ADR 0082 decision 2)', () => {
+  it.each([
+    [['removed', 'kept'], 0],
+    [['planned', 'kept'], 0],
+    [['removed', 'failed'], 1],
+    [['kept', 'unavailable'], 1],
+  ] as const)(
+    '%o exits %i: a keep is the rule working, residue is a shortfall',
+    (outcomes, code) => {
+      const packages = outcomes.map((outcome: UninstallOutcome, i) => ({
+        pluginId: 'brew',
+        ref: ref(`p${i}`),
+        outcome,
+      }));
+      const report = buildUninstallReport([{ pluginId: 'brew', status: 'ran' }], packages);
+      expect(report.summary[outcomes[1]]).toBe(1);
       expect(exitCodeFor(report)).toBe(code);
     },
   );

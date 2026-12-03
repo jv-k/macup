@@ -123,9 +123,10 @@ export interface SubtypeEntry {
 /**
  * An operation a plugin can declare as needing root in
  * {@link PluginManifest.elevates}: one of the mutating methods the host calls.
- * The App Store back-out adds `uninstall` when that method exists (ADR 0039).
+ * `uninstall` is the bundle back-out's (ADR 0039), which the App Store needs
+ * root for.
  */
-export type ElevatableOperation = 'install' | 'update';
+export type ElevatableOperation = 'install' | 'update' | 'uninstall';
 
 /**
  * A plugin's self-declaration. Everything the host needs to build the CLI
@@ -294,6 +295,16 @@ export interface MutateOptions {
   readonly dryRun?: boolean;
 }
 
+/** Scoping for `uninstall`, the bundle back-out's removal (ADR 0039). */
+export interface UninstallOptions extends MutateOptions {
+  /**
+   * Remove a cask's support files too (`brew uninstall --cask --zap`), the
+   * opt-in escape hatch ADR 0039's amendment allows. Only brew reads it, and
+   * only for a cask: a formula and every other backend ignore it.
+   */
+  readonly zap?: boolean;
+}
+
 /** Scoping for {@link Plugin.search}. */
 export interface SearchOptions {
   /** Scope the search to one subtype (e.g. 'formulas' | 'casks' for brew). */
@@ -347,6 +358,21 @@ export interface Plugin {
   install?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /** Upgrade the named packages. Present only when the manifest advertises it. */
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
+  /**
+   * Optional: remove the named packages, for the bundle back-out and nothing
+   * else (ADR 0039). There is no `macup <plugin> uninstall`, so presence of
+   * this method is the capability signal and `PluginCapabilities` has no flag
+   * for it. Passes no flag that widens what the backend removes (no
+   * `--force`), and respects a backend's refusal: the plugin marks that
+   * ref's failure `refused` (ADR 0082). Under `opts.dryRun` it prints the
+   * command and removes nothing.
+   * @throws ErrMutateFailed naming every ref that failed, after every ref was attempted.
+   */
+  uninstall?(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void>;
   /**
    * Optional: put one package back to `version`, an earlier version the run
    * record holds, for `macup undo --run` (ADR 0078). Declared only by a

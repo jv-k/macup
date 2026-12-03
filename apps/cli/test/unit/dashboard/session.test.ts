@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
+import type { ConfigStore } from '../../../src/config/store';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
@@ -16,6 +17,15 @@ import { tempApplist } from '../../fixtures/applist';
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
 const SYSTEM_RECORDING = join(__dirname, '../../fixtures/recordings/system.json');
 const PLUGINS = [npmPlugin];
+
+/** The bundle deps of a session whose tests run no bundle verb. */
+const noBundles = (store: ConfigStore) => ({
+  store,
+  applistPath: '',
+  env: {},
+  home: '',
+  cwd: '',
+});
 
 /** A session over an npm applist tracking `typescript`, checked once from the recording. */
 async function npmSession(applist: ReturnType<typeof tempApplist>) {
@@ -40,6 +50,7 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
     store,
     check: async () => after,
     authorize: async () => undefined,
+    bundles: noBundles(store),
   });
   const rows = tableRows(PLUGINS, trackedPackages(PLUGINS, store), checks, 'all');
   return { session, checks, rows };
@@ -81,7 +92,15 @@ async function updateAll(
     commands.push(`authorize ${acting.map((p) => p.manifest.id).join(',')} ${verb}`);
     return { granted: true } as const;
   };
-  const session = new DashboardSession({ plugins, exec, signal, store, check, authorize });
+  const session = new DashboardSession({
+    plugins,
+    exec,
+    signal,
+    store,
+    check,
+    authorize,
+    bundles: noBundles(store),
+  });
   commands.length = 0;
   await session.run(request, checks, () => {});
   return commands;
@@ -144,6 +163,7 @@ describe('DashboardSession', () => {
         detail: 'npm ERR! boom',
       }),
       authorize: async () => undefined,
+      bundles: noBundles(store),
     });
 
     await session.run({ verb: 'update', rows }, checks, () => {});

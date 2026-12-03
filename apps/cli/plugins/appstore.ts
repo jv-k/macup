@@ -16,6 +16,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  UninstallOptions,
 } from '../src/plugins/types';
 import {
   discoverInstalledMasApps,
@@ -102,6 +103,10 @@ const appstore: Plugin = {
       untrack: true,
       outdated: true,
     },
+    // `mas uninstall` removes from /Applications, which needs root. The host
+    // runs the verb's commands as `sudo -n` (ADR 0040, ADR 0075), so the
+    // verb runs only `mas uninstall`.
+    elevates: ['uninstall'],
   },
 
   /** @throws {@link ErrPluginUnavailable} when `mas` is not on PATH. */
@@ -132,6 +137,20 @@ const appstore: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await runMasAction(ctx, refs, 'upgrade', opts);
+  },
+
+  /**
+   * Run `mas uninstall <id>` for each ref, never with the mas dry-run flag:
+   * a dry run prints the command and calls nothing (ADR 0040). It never
+   * calls `sudo` itself; the host wraps the verb.
+   * @throws ErrMutateFailed naming every ref that failed, a ref with no Adam ID among them.
+   */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await runMasAction(ctx, refs, 'uninstall', opts);
   },
 
   // The App Store installs an app under the name `mas list` prints (ADR 0077).

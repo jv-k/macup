@@ -82,6 +82,11 @@ export type VerbRequest =
       /** Update everything outdated on these backends that pins and skips allow. */
       readonly verb: 'update-all';
       readonly backends: readonly string[];
+      /**
+       * Sent from the ALL tab: a backend listed under `skip.all` sits it out,
+       * as it does `macup all update` (ADR 0037).
+       */
+      readonly composite?: boolean;
     }
   | {
       /** Track names under one backend's applist key. */
@@ -318,22 +323,28 @@ export class DashboardSession {
           }
           jobs.push({ plugin, refs: plan.refs });
         }
-        break;
+        return this.apply('update', jobs, statuses, changing);
       }
-      case 'update-all':
+      case 'update-all': {
+        const excluded = request.composite ? store.selectionFor('all').skipped : new Set();
         for (const id of request.backends) {
           const plugin = this.plugin(id);
           if (plugin === undefined || !plugin.manifest.capabilities.update) continue;
+          if (excluded.has(id)) {
+            this.say('warning', `Excluded by skip.all: ${id}`);
+            continue;
+          }
           jobs.push({ plugin, refs: selectUpdate(plugin, statuses(plugin), store, {}).refs });
         }
-        break;
+        return this.apply('update', jobs, statuses, changing);
+      }
       case 'install': {
         const missing = request.rows.filter((r) => r.tracked && r.state === 'not-installed');
         for (const { plugin, subtype, names } of this.groups(missing)) {
           const plan = await planInstall(plugin, async () => store, { names, subtype });
           jobs.push({ plugin, refs: plan.refs });
         }
-        break;
+        return this.apply('install', jobs, statuses, changing);
       }
       case 'untrack': {
         const tracked = request.rows.filter((r) => r.tracked);
@@ -351,7 +362,6 @@ export class DashboardSession {
         return this.afterWrite(wrote);
       }
     }
-    return this.apply(request.verb === 'install' ? 'install' : 'update', jobs, statuses, changing);
   }
 
   // Install or update each backend's refs in turn, under the one
@@ -408,7 +418,7 @@ export class DashboardSession {
     try {
       ({ failures } = await applyRefs(plugin, this.ctx, verb, refs, {
         healthCheck: false,
-        ...(elevation === undefined ? {} : { elevation }),
+        elevation,
         onAttempt: async (ref, index, total, attempt) => {
           changing(rowKey(id, ref.kind, ref.name));
           this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);

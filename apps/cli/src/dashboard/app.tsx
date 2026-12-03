@@ -549,8 +549,12 @@ export function Dashboard({
       return;
     }
     if (key.name === 'u' && key.shift) {
-      const backends = tabId === ALL_TAB ? plugins.map((p) => p.manifest.id) : [tabId];
-      return start({ verb: 'update-all', backends });
+      if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
+      return start({
+        verb: 'update-all',
+        backends: plugins.map((p) => p.manifest.id),
+        composite: true,
+      });
     }
     if (key.name === 'u') return start({ verb: 'update', rows: targets() });
     if (key.name === 'i') return start({ verb: 'install', rows: targets() });

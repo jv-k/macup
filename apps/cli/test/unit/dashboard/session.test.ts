@@ -8,7 +8,7 @@ import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
-import { DashboardSession } from '../../../src/dashboard/session';
+import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
@@ -43,6 +43,48 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
   });
   const rows = tableRows(PLUGINS, trackedPackages(PLUGINS, store), checks, 'all');
   return { session, checks, rows };
+}
+
+/**
+ * Run one update-all over npm and system from their recordings, and return
+ * every command the session ran after the first checks, with each
+ * authorization it asked for as `authorize <ids> <verb>`.
+ */
+async function updateAll(
+  applist: ReturnType<typeof tempApplist>,
+  text: string,
+  request: VerbRequest,
+): Promise<string[]> {
+  const store = await applist.store(text);
+  const recordings = [
+    ...(await loadFixtures(NPM_RECORDING)),
+    ...(await loadFixtures(SYSTEM_RECORDING)),
+  ];
+  const fixtures = new FixtureExecRunner({ fixtures: recordings });
+  const commands: string[] = [];
+  const exec: ExecRunner = {
+    run: async (cmd, args) => {
+      commands.push(`${cmd} ${args.join(' ')}`);
+      // The recordings hold the bare command, so `sudo -n` answers as it would.
+      return cmd === 'sudo'
+        ? fixtures.run(args[1] as string, args.slice(2))
+        : fixtures.run(cmd, args);
+    },
+    onPath: () => true,
+  };
+  const signal = new AbortController().signal;
+  const plugins = [npmPlugin, systemPlugin];
+  const check = (plugin: Plugin) => checkBackend(plugin, { exec, signal }, store);
+  const checks = new Map<string, BackendCheck>();
+  for (const plugin of plugins) checks.set(plugin.manifest.id, await check(plugin));
+  const authorize = async (acting: readonly Plugin[], verb: string) => {
+    commands.push(`authorize ${acting.map((p) => p.manifest.id).join(',')} ${verb}`);
+    return { granted: true } as const;
+  };
+  const session = new DashboardSession({ plugins, exec, signal, store, check, authorize });
+  commands.length = 0;
+  await session.run(request, checks, () => {});
+  return commands;
 }
 
 describe('DashboardSession', () => {
@@ -88,44 +130,34 @@ describe('DashboardSession', () => {
   });
 
   it('runs an elevating verb under one authorization, asked before the first command', async () => {
-    const store = await applist.store('npm: [typescript]\n');
-    const recordings = [
-      ...(await loadFixtures(NPM_RECORDING)),
-      ...(await loadFixtures(SYSTEM_RECORDING)),
-    ];
-    const fixtures = new FixtureExecRunner({ fixtures: recordings });
-    const commands: string[] = [];
-    const exec: ExecRunner = {
-      run: async (cmd, args) => {
-        commands.push(`${cmd} ${args.join(' ')}`);
-        // The recordings hold the bare command, so `sudo -n` answers as it would.
-        return cmd === 'sudo'
-          ? fixtures.run(args[1] as string, args.slice(2))
-          : fixtures.run(cmd, args);
-      },
-      onPath: () => true,
-    };
-    const signal = new AbortController().signal;
-    const plugins = [npmPlugin, systemPlugin];
-    const check = (plugin: Plugin) => checkBackend(plugin, { exec, signal }, store);
-    const checks = new Map<string, BackendCheck>();
-    for (const plugin of plugins) checks.set(plugin.manifest.id, await check(plugin));
-    const authorize = vi.fn(async () => {
-      commands.push('authorize');
-      return { granted: true } as const;
+    const commands = await updateAll(applist, 'npm: [typescript]\n', {
+      verb: 'update-all',
+      backends: ['npm', 'system'],
     });
-    const session = new DashboardSession({ plugins, exec, signal, store, check, authorize });
-    commands.length = 0;
 
-    await session.run({ verb: 'update-all', backends: ['npm', 'system'] }, checks, () => {});
-
-    expect(authorize).toHaveBeenCalledTimes(1);
-    expect(authorize).toHaveBeenCalledWith(plugins, 'update');
-    expect(commands[0]).toBe('authorize');
+    expect(commands.filter((c) => c.startsWith('authorize'))).toEqual([
+      'authorize npm,system update',
+    ]);
+    expect(commands[0]).toBe('authorize npm,system update');
     expect(commands).toContain('npm update -g typescript');
     expect(commands).toContain(
       'sudo -n softwareupdate --install Safari17.5-20H30SafariSeed1 --verbose',
     );
+  });
+
+  it('leaves a backend listed under skip.all out of the ALL tab update, so it asks no root', async () => {
+    const commands = await updateAll(applist, 'npm: [typescript]\nskip:\n  all: [system]\n', {
+      verb: 'update-all',
+      backends: ['npm', 'system'],
+      composite: true,
+    });
+
+    expect(commands).toEqual([
+      'authorize npm update',
+      'npm update -g typescript',
+      'npm list -g --json',
+      'npm outdated -g --json',
+    ]);
   });
 
   it.each([

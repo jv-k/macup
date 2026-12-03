@@ -3,14 +3,15 @@
  * terminal, and the dashboard owns the terminal, so the renderer steps off
  * the screen first: {@link authorizeOnNormalScreen} suspends it, runs the
  * one `sudo -v` on the normal screen, and resumes it, whatever sudo said.
- * A verb no backend declares in `elevates` never leaves the dashboard.
+ * A verb no backend declares in `elevates` never leaves the dashboard, and
+ * nor does one sudo already holds credentials for.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
  */
 
-import { type Elevation, authorizeRun, elevates } from '../plugins/elevation';
+import { type Elevation, authorizeRun, elevating } from '../plugins/elevation';
 import type { MutateVerb } from '../plugins/operations';
 import type { ExecRunner, Plugin } from '../plugins/types';
 
@@ -30,9 +31,10 @@ export interface ElevateDeps {
 
 /**
  * The verb's one pre-authorization (`authorizeRun`) when any of `plugins`
- * declares `verb` in `elevates`: the renderer suspends, a line says why,
- * `sudo -v` asks for the password on the normal screen, and the renderer
- * resumes.
+ * declares `verb` in `elevates`. The never-prompting `sudo -n -v` goes
+ * first, so cached credentials keep the dashboard on screen. Otherwise the
+ * renderer suspends, a line says why, `sudo -v` asks for the password on the
+ * normal screen, and the renderer resumes.
  * @returns undefined when no plugin needs root for `verb`, so nothing was asked.
  */
 export async function authorizeOnNormalScreen(
@@ -41,19 +43,19 @@ export async function authorizeOnNormalScreen(
   verb: MutateVerb,
   deps: ElevateDeps,
 ): Promise<Elevation | undefined> {
-  const needs = plugins.filter((p) => elevates(p.manifest, verb));
+  const needs = elevating(plugins, verb);
   if (needs.length === 0) return undefined;
+  const run = (interactive: boolean) =>
+    authorizeRun(needs, verb, deps.exec, { dryRun: false, interactive, signal: deps.signal });
+  const cached = await run(false);
+  if (cached?.granted) return cached;
   await screen.suspend();
   try {
     const ids = needs.map((p) => p.manifest.id).join(', ');
     deps.print(
       `macup: ${ids} ${verb} needs root. sudo asks for your password, then the dashboard comes back.`,
     );
-    return await authorizeRun(needs, verb, deps.exec, {
-      dryRun: false,
-      interactive: true,
-      signal: deps.signal,
-    });
+    return await run(true);
   } finally {
     await screen.resume();
   }

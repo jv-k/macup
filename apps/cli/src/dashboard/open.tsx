@@ -16,6 +16,7 @@ import { createRoot } from '@opentui/react';
 import type { CliDeps } from '../cli/types';
 import type { MutateVerb } from '../plugins/operations';
 import type { Plugin } from '../plugins/types';
+import * as log from '../ui/log';
 import { THEMES, currentTheme, roundPills } from '../ui/theme';
 import { Dashboard } from './app';
 import { checkBackend } from './checks';
@@ -40,8 +41,8 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,
       signal,
-      // OpenTUI captures console.log while it runs, so the line goes to the terminal directly.
-      print: (text) => process.stdout.write(`${text}\n`),
+      // OpenTUI captures console.log while it runs, so the line goes past it.
+      print: log.printDirect,
     });
   const session = new DashboardSession({
     plugins: deps.registry,

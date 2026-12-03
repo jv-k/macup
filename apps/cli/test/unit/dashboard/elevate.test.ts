@@ -10,14 +10,26 @@ import { authorizeOnNormalScreen } from '../../../src/dashboard/elevate';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ExecRunner } from '../../../src/plugins/types';
 
-/** A screen and a runner that write every step they take to one list. */
-function recorder() {
+/**
+ * A screen and a runner that write every step they take to one list. `cached`
+ * says whether sudo already holds credentials, so `sudo -n -v` succeeds.
+ */
+function recorder(cached: boolean) {
   const steps: string[] = [];
   const fixtures = new FixtureExecRunner({
-    fixtures: [{ cmd: 'sudo', args: ['-v'], result: { stdout: '', stderr: '', exitCode: 0 } }],
+    fixtures: [
+      {
+        cmd: 'sudo',
+        args: ['-n', '-v'],
+        result: cached
+          ? { stdout: '', stderr: '', exitCode: 0 }
+          : { stdout: '', stderr: 'sudo: a password is required\n', exitCode: 1 },
+      },
+      { cmd: 'sudo', args: ['-v'], result: { stdout: '', stderr: '', exitCode: 0 } },
+    ],
   });
   const exec: ExecRunner = {
-    run: (cmd, args, opts) => {
+    run: (cmd, args) => {
       steps.push(`${cmd} ${args.join(' ')}`);
       return fixtures.run(cmd, args);
     },
@@ -28,21 +40,23 @@ function recorder() {
     resume: async () => void steps.push('resume'),
   };
   const print = (text: string) => void steps.push(`print ${text}`);
-  return { steps, exec, screen, print, signal: new AbortController().signal };
+  return { steps, deps: { exec, print, signal: new AbortController().signal }, screen };
 }
 
 describe('authorizeOnNormalScreen', () => {
   it('suspends the renderer, asks sudo on the normal screen, then resumes', async () => {
-    const { steps, exec, screen, print, signal } = recorder();
+    const { steps, deps, screen } = recorder(false);
 
-    const elevation = await authorizeOnNormalScreen(screen, [npmPlugin, systemPlugin], 'update', {
-      exec,
-      signal,
-      print,
-    });
+    const elevation = await authorizeOnNormalScreen(
+      screen,
+      [npmPlugin, systemPlugin],
+      'update',
+      deps,
+    );
 
     expect(elevation).toEqual({ granted: true });
     expect(steps).toEqual([
+      'sudo -n -v',
       'suspend',
       expect.stringMatching(/^print .*system update needs root/),
       'sudo -v',
@@ -50,16 +64,15 @@ describe('authorizeOnNormalScreen', () => {
     ]);
   });
 
-  it('leaves the screen alone when no backend needs root for the verb', async () => {
-    const { steps, exec, screen, print, signal } = recorder();
+  it.each([
+    ['no backend needs root for the verb', [npmPlugin], false, undefined, []],
+    ['sudo already holds credentials', [systemPlugin], true, { granted: true }, ['sudo -n -v']],
+  ])('leaves the screen alone when %s', async (_case, plugins, cached, elevation, steps) => {
+    const rec = recorder(cached);
 
-    const elevation = await authorizeOnNormalScreen(screen, [npmPlugin], 'update', {
-      exec,
-      signal,
-      print,
-    });
-
-    expect(elevation).toBeUndefined();
-    expect(steps).toEqual([]);
+    expect(await authorizeOnNormalScreen(rec.screen, plugins, 'update', rec.deps)).toEqual(
+      elevation,
+    );
+    expect(rec.steps).toEqual(steps);
   });
 });

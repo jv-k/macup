@@ -65,7 +65,7 @@ import type { ActionCommand, CliDeps } from './types';
  * except what argv decides. Every field is optional, and an omitted one is
  * the live process's, so the binary passes `{}`.
  */
-export type MainDeps = Omit<BootstrapInput, 'debug' | 'verbose' | 'applist' | 'log'>;
+export type MainDeps = Omit<BootstrapInput, 'debug' | 'verbose' | 'applist' | 'log' | 'argv'>;
 
 /**
  * Run macup for one argv and resolve to the process exit code.
@@ -113,6 +113,9 @@ async function start(
   const trackablePluginIds = new Set(
     BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).map((p) => p.manifest.id),
   );
+  // As typed, for the log's run record: preprocessing strips the global flags
+  // from `args` in place.
+  const typed = args.slice(2);
   let prepared: PreparedArgv;
   try {
     prepared = prepareArgv(args, trackablePluginIds);
@@ -134,6 +137,7 @@ async function start(
       ...prepared.flags,
       applist: prepared.applist,
       log: prepared.log,
+      argv: typed,
       theme: prepared.theme,
       json: hasJsonFlag(args),
     });

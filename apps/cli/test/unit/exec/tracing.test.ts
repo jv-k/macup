@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { TracingExecRunner } from '../../../src/exec/tracing';
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../../../src/plugins/types';
+import { StubRunner } from './support';
 
 function makeInner() {
   return new FixtureExecRunner({
@@ -139,5 +140,19 @@ describe('TracingExecRunner — live streaming', () => {
     });
     expect(stdoutSeen).toEqual(['a\n']);
     expect(stderrSeen).toEqual(['b\n']);
+  });
+});
+
+// #123: `--log` masked credential-shaped argv (ADR 0045) while `--debug` printed
+// it raw, and `--debug 2> trace.txt` is the usual way a trace reaches an issue.
+describe('TracingExecRunner — redaction', () => {
+  it('masks a credential in the header but runs the real arguments', async () => {
+    const out: string[] = [];
+    const inner = new StubRunner();
+    const t = new TracingExecRunner(inner, { print: (l) => out.push(l), color: false });
+    await t.run('brew', ['install', '--token', 'SEKRET', 'ripgrep']);
+    expect(out[0]).toBe('$ brew install --token *** ripgrep');
+    expect(out.join('\n')).not.toContain('SEKRET');
+    expect(inner.calls[0]?.args).toEqual(['install', '--token', 'SEKRET', 'ripgrep']);
   });
 });

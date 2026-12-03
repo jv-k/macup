@@ -11,6 +11,7 @@ import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { getVersion } from '../../src/version';
 import { type MainRun, runMain } from '../fixtures/run-main';
 
 function sandbox(): { dir: string; env: NodeJS.ProcessEnv; log: string } {
@@ -24,6 +25,8 @@ const run = (env: NodeJS.ProcessEnv, args: string[], cwd?: string): Promise<Main
   runMain(args, { env, cwd });
 
 interface Record {
+  kind: 'run' | 'exec';
+  pid: number;
   cmd: string;
   args: string[];
   exitCode: number;
@@ -48,7 +51,7 @@ describe('--log writes a subprocess log (#16)', () => {
     const { env, log } = sandbox();
     await run(env, ['--log', log, ...PROBE]);
     expect(existsSync(log)).toBe(true);
-    const rs = records(log);
+    const rs = records(log).filter((r) => r.kind === 'exec');
     expect(rs.length).toBeGreaterThan(0);
     for (const r of rs) {
       expect(typeof r.cmd).toBe('string');
@@ -110,8 +113,10 @@ describe('--log writes a subprocess log (#16)', () => {
     // A directory where the file should be: every append fails, but the
     // command the user asked for still has to complete.
     const { dir, env } = sandbox();
-    const { code } = await run(env, ['--log', dir, ...PROBE]);
+    const { code, stderr } = await run(env, ['--log', dir, ...PROBE]);
     expect(code).toBe(0);
+    // The run record and every subprocess record fail on one sink: one warning.
+    expect(stderr.match(/could not write the log file/g)).toHaveLength(1);
   });
 });
 
@@ -144,5 +149,45 @@ describe('--log composes with the other global flags (#16)', () => {
     const { env, log } = sandbox();
     await run(env, [...PROBE, '--log', log]);
     expect(existsSync(log)).toBe(true);
+  });
+});
+
+// #124: the log names the run itself, so a reader can tell which invocation a
+// block of records belongs to, and a run that dies before its first subprocess
+// still leaves a line.
+interface RunRecord {
+  kind: 'run';
+  pid: number;
+  ts: string;
+  version: string;
+  argv: string[];
+  applist: string;
+}
+
+describe('the run record (#124)', () => {
+  it('opens the run with one redacted run record, before its subprocess records', async () => {
+    const { dir, env, log } = sandbox();
+    await run(env, ['--log', log, ...PROBE, '--token', 'SEKRET']);
+    const [first, ...rest] = records(log) as unknown as [RunRecord, ...Record[]];
+    expect(first).toMatchObject({
+      kind: 'run',
+      version: getVersion(),
+      argv: ['--log', log, ...PROBE, '--token', '***'],
+      applist: join(dir, 'applist.yaml'),
+    });
+    expect(first.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(rest.length).toBeGreaterThan(0);
+    for (const r of rest) expect(r).toMatchObject({ kind: 'exec', pid: first.pid });
+  });
+
+  it.each([
+    ['an unknown flag', ['--bogus']],
+    ['an unknown theme', ['--theme', 'nope']],
+    ['a named applist that is not there', ['--applist', '/nonexistent/applist.yaml', ...PROBE]],
+  ])('is written when the run fails early on %s', async (_why, args) => {
+    const { env, log } = sandbox();
+    const { code } = await run(env, ['--log', log, ...args]);
+    expect(code).not.toBe(0);
+    expect(records(log).filter((r) => r.kind === 'run')).toHaveLength(1);
   });
 });

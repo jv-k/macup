@@ -20,7 +20,7 @@ import { UiSchema, formatApplistIssueLines } from '../config/schema';
 import { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
-import { fileLogSink } from '../exec/logging';
+import { fileLogSink, guardedSink, runRecordLine } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
 import { NULL_SINK, type UiSink } from '../exec/streaming';
 import { errorMessage } from '../plugins/probe';
@@ -38,6 +38,7 @@ import {
   setTheme,
   unknownThemeMessage,
 } from '../ui/theme';
+import { getVersion } from '../version';
 import type { CliDeps } from './types';
 
 /**
@@ -56,6 +57,8 @@ export interface BootstrapInput {
   readonly applist?: string;
   /** `--log <path>`, already stripped from argv (#16). */
   readonly log?: string;
+  /** The user's arguments as typed, for the log's run record (#124). */
+  readonly argv?: readonly string[];
   /** `--theme <name>`, already stripped from argv (#248). Outranks the applist's `ui.theme`. */
   readonly theme?: string;
   /**
@@ -182,10 +185,12 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   // File logging (#16, ADR 0045). The flag wins over the env var, matching
   // --applist / $MACUP_APPLIST. Absent both, no sink is built and the runner
-  // is exactly what it was before, so the default path pays nothing.
+  // is exactly what it was before, so the default path pays nothing. Guarded
+  // once and shared, so the run record and the subprocess records report one
+  // unwritable log between them.
   const logPath = input.log ?? env.MACUP_LOG;
   const logSink = logPath
-    ? fileLogSink(expandUserPath(logPath, home, input.cwd ?? process.cwd()))
+    ? guardedSink(fileLogSink(expandUserPath(logPath, home, input.cwd ?? process.cwd())))
     : undefined;
 
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
@@ -217,9 +222,15 @@ export function bootstrap(input: BootstrapInput): CliDeps {
       cwd: input.cwd,
     });
 
+  const { applistPath } = resolvePaths();
+
+  // The run record (#124, ADR 0045): written before anything can fail or shell
+  // out, so a run that dies on a usage error or a bad applist still leaves it.
+  logSink?.(runRecordLine({ version: getVersion(), argv: input.argv ?? [], applist: applistPath }));
+
   // The look is module state, like the colour decision, so it is set here,
   // once, before any command prints (ADR 0064).
-  const ui = resolveUiSettings(input.theme, resolvePaths().applistPath);
+  const ui = resolveUiSettings(input.theme, applistPath);
   setTheme(ui.theme);
   setPillStyle(ui.pills);
   for (const line of ui.ignored) console.warn(logui.warning(`applist setting ignored: ${line}`));

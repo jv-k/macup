@@ -26,13 +26,17 @@ const NAME_KINDS: Readonly<Record<string, PackageKind>> = {
   'Command Line Tools': 'xcode-clt',
 };
 
-// Every ref but a `xcode-clt` one is Xcode.app from the App Store. One with no
-// id targets Xcode's App Store id, never its display name, which `mas` cannot
-// resolve.
-function masRefs(refs: readonly PackageRef[]): PackageRef[] {
-  return refs
-    .filter((ref) => ref.kind !== 'xcode-clt')
-    .map((ref) => (ref.id === undefined ? { ...ref, id: XCODE_ID } : ref));
+// Splits a batch into its `xcode-clt` refs and the rest. Every ref but a
+// `xcode-clt` one is Xcode.app from the App Store, and one with no id targets
+// Xcode's App Store id, never its display name, which `mas` cannot resolve.
+function splitRefs(refs: readonly PackageRef[]): { clt: PackageRef[]; mas: PackageRef[] } {
+  const clt: PackageRef[] = [];
+  const mas: PackageRef[] = [];
+  for (const ref of refs) {
+    if (ref.kind === 'xcode-clt') clt.push(ref);
+    else mas.push(ref.id === undefined ? { ...ref, id: XCODE_ID } : ref);
+  }
+  return { clt, mas };
 }
 
 function extractCltVersion(stdout: string): string | undefined {
@@ -155,8 +159,8 @@ const xcode: Plugin = {
     refs: readonly PackageRef[],
     opts: MutateOptions,
   ): Promise<void> {
-    for (const ref of refs) {
-      if (ref.kind !== 'xcode-clt') continue;
+    const { clt, mas } = splitRefs(refs);
+    for (const _ of clt) {
       if (opts.dryRun) {
         ctx.log.info('[dry-run] xcode-select --install');
         continue;
@@ -166,7 +170,7 @@ const xcode: Plugin = {
         kind: 'user-action',
       });
     }
-    await runMasAction(ctx, masRefs(refs), 'install', opts);
+    await runMasAction(ctx, mas, 'install', opts);
   },
 
   // A `xcode-clt` ref is logged and skipped as before, never a failure; the
@@ -176,13 +180,12 @@ const xcode: Plugin = {
     refs: readonly PackageRef[],
     opts: MutateOptions,
   ): Promise<void> {
-    for (const ref of refs) {
+    const { clt, mas } = splitRefs(refs);
+    for (const _ of clt) {
       // CLT updates come from softwareupdate; handled by the `system` plugin.
-      if (ref.kind === 'xcode-clt') {
-        ctx.log.info('Command Line Tools updates are surfaced by the `system` plugin.');
-      }
+      ctx.log.info('Command Line Tools updates are surfaced by the `system` plugin.');
     }
-    await runMasAction(ctx, masRefs(refs), 'upgrade', opts);
+    await runMasAction(ctx, mas, 'upgrade', opts);
   },
 };
 

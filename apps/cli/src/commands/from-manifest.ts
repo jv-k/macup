@@ -384,7 +384,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
   // the id `xcode`, and the report matches each ref to its after-snapshot
   // entry by kind and name.
-  const refs: PackageRef[] = [...plan.refs];
+  const refs = plan.refs;
   if (refs.length === 0) {
     if (names.length > 0) {
       printHuman(

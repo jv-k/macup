@@ -11,12 +11,12 @@
 import type { CommandDef, SubCommandsDef } from 'citty';
 import { runCommand } from 'citty';
 import { type Mock, describe, expect, it, vi } from 'vitest';
-import xcodePlugin from '../../../plugins/xcode';
-import { commandsFromManifest } from '../../../src/commands/from-manifest';
-import { FixtureExecRunner } from '../../../src/exec/fixtures';
-import type { PackageRef, PackageStatus, Plugin } from '../../../src/plugins/types';
-import { tempApplist } from '../../fixtures/applist';
-import { captureConsole, fakeDeps } from '../../fixtures/fake-plugin';
+import xcodePlugin from '../../plugins/xcode';
+import { commandsFromManifest } from '../../src/commands/from-manifest';
+import { FixtureExecRunner } from '../../src/exec/fixtures';
+import type { PackageRef, PackageStatus, Plugin } from '../../src/plugins/types';
+import { tempApplist } from '../fixtures/applist';
+import { captureConsole, fakeDeps } from '../fixtures/fake-plugin';
 
 const app: PackageRef = { kind: 'xcode-app', name: 'Xcode', id: '497799835' };
 const clt: PackageRef = { kind: 'xcode-clt', name: 'Command Line Tools' };
@@ -69,7 +69,7 @@ describe('xcode refs keep the kind the plugin reports (#183, #213)', () => {
 
   it.each([
     { after: [status(app, true), status(clt, true)], xcode: 'failed', exitCode: 1 },
-    { after: [], xcode: 'updated', exitCode: undefined },
+    { after: [status(app, false), status(clt, false)], xcode: 'updated', exitCode: undefined },
   ])('update: the listed kinds reach update(), and Xcode reads $xcode', async (row) => {
     const plugin = spiedXcode([[status(app, true), status(clt, true)], row.after]);
     await runCommand(subcommand(plugin, 'update', []), { rawArgs: [] });

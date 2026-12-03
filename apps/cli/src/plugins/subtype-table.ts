@@ -44,7 +44,7 @@ export function configKeyForSubtype(
  * taken from a listing keeps the listed kind (#183), and an explicit name
  * asks the plugin's `kindForName` first (#213).
  */
-export function kindForSubtype(manifest: PluginManifest, subtype: string | undefined): PackageKind {
+function kindForSubtype(manifest: PluginManifest, subtype: string | undefined): PackageKind {
   return entryFor(manifest, subtype)?.kind ?? manifest.id;
 }
 

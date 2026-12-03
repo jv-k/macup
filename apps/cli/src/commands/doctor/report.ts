@@ -14,7 +14,9 @@
 
 import type { PathResolution } from '../../config/paths';
 import type { ExecRunner, Logger, Plugin } from '../../plugins/types';
+import type { SystemInfo } from '../../system-info';
 import * as logui from '../../ui/log';
+import { renderSystemBox } from '../../ui/system-box';
 
 /** Severity of one finding. The worst level present decides the exit code. */
 export type CheckLevel = 'ok' | 'warn' | 'error';
@@ -50,7 +52,6 @@ export interface CheckDeps {
   readonly paths: PathResolution;
   readonly platform: NodeJS.Platform;
   readonly arch: string;
-  readonly osRelease: string;
   /** e.g. 'v22.11.0' (process.version). */
   readonly nodeVersion: string;
   readonly macupVersion: string;
@@ -68,12 +69,18 @@ export interface DoctorSummary {
 /** The whole diagnostic, shared by the text and JSON renderers so they cannot diverge. */
 export interface DoctorReport {
   version: string;
+  /** The machine facts the system box draws, absent from a report built without them. */
+  system?: SystemInfo;
   sections: readonly Section[];
   summary: DoctorSummary;
 }
 
-/** Assemble sections into a report and compute its summary. */
-export function buildReport(version: string, sections: readonly Section[]): DoctorReport {
+/** Assemble sections, and the machine facts when there are any, into a report and compute its summary. */
+export function buildReport(
+  version: string,
+  sections: readonly Section[],
+  system?: SystemInfo,
+): DoctorReport {
   const summary: DoctorSummary = { ok: 0, warnings: 0, errors: 0 };
   for (const section of sections) {
     for (const r of section.results) {
@@ -82,7 +89,7 @@ export function buildReport(version: string, sections: readonly Section[]): Doct
       else summary.errors++;
     }
   }
-  return { version, sections, summary };
+  return { version, ...(system ? { system } : {}), sections, summary };
 }
 
 /** Warnings never fail the exit — only errors do (issue #42). */
@@ -96,9 +103,16 @@ function glyphFor(level: CheckLevel): string {
   return logui.SYM.error;
 }
 
-/** The human report. */
-export function renderText(report: DoctorReport): string {
+/** Options for {@link renderText}. */
+export interface RenderTextOptions {
+  /** The terminal's columns, which the system box fits. Omitted, the box takes its natural width. */
+  readonly width?: number;
+}
+
+/** The human report: the system box, when the report has its facts, then the sections and the summary. */
+export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): string {
   const lines: string[] = [];
+  if (report.system) lines.push(renderSystemBox(report.system, { width: opts.width }));
   for (const section of report.sections) {
     if (lines.length > 0) lines.push('');
     lines.push(`${section.title.toUpperCase()}:`);

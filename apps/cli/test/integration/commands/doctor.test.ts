@@ -2,11 +2,17 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { runDoctorChecks } from '../../../src/commands/doctor';
 import { check as checkConfig } from '../../../src/commands/doctor/checks/config';
 import { check as checkDataIntegrity } from '../../../src/commands/doctor/checks/data-integrity';
 import { check as checkPlugins } from '../../../src/commands/doctor/checks/plugins';
 import type { CheckDeps } from '../../../src/commands/doctor/report';
-import { buildReport, exitCodeFor } from '../../../src/commands/doctor/report';
+import {
+  buildReport,
+  exitCodeFor,
+  renderJson,
+  renderText,
+} from '../../../src/commands/doctor/report';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type {
@@ -91,7 +97,6 @@ function makeDeps(overrides: Partial<CheckDeps>): CheckDeps {
     },
     platform: 'darwin',
     arch: 'arm64',
-    osRelease: '25.2.0',
     nodeVersion: 'v22.11.0',
     macupVersion: '1.0.0',
     probeTimeoutMs: 5_000,
@@ -585,5 +590,80 @@ describe('doctor — Config section respects the selected applist (#17)', () => 
     expect(row?.level).toBe('error');
     expect(row?.hint).toContain('--applist');
     await rm(dir, { recursive: true, force: true });
+  });
+});
+
+// #262: doctor prints the system box above its sections and carries the same
+// facts under one JSON key, and the Environment section keeps its checks
+// without repeating those facts.
+describe('doctor — the system box (#262)', () => {
+  it('draws the box above the sections in text and carries the facts under `system` in JSON', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-system-'));
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'sw_vers',
+          args: [],
+          result: {
+            stdout: 'ProductName:\tmacOS\nProductVersion:\t26.7\nBuildVersion:\t25G227\n',
+            stderr: '',
+            exitCode: 0,
+          },
+        },
+        {
+          cmd: 'brew',
+          args: ['--version'],
+          result: { stdout: 'Homebrew 7.0.19\n', stderr: '', exitCode: 0 },
+        },
+      ],
+      onPath: ['brew'],
+    });
+    try {
+      const report = await runDoctorChecks(
+        makeDeps({
+          exec,
+          env: { SHELL: '/bin/zsh' },
+          home: dir,
+          plugins: [fakePlugin('brew', ['brew'], async () => [])],
+          macupVersion: '1.4.0',
+          paths: {
+            applistPath: join(dir, 'applist.yaml'),
+            configDir: dir,
+            backupDir: join(dir, 'backups'),
+            source: 'home-macup',
+            explicit: false,
+          },
+        }),
+      );
+
+      const text = renderText(report, { width: 80 });
+      const [box = '', sections = ''] = text.split('\nENVIRONMENT:');
+      expect(box.split('\n')[0]).toMatch(/^╭─ SYSTEM ─+╮$/);
+      expect(box).toContain('macOS Tahoe 26.7 (25G227)');
+      expect(box).toContain('/bin/zsh');
+      expect(box).toContain('brew 7.0.19');
+      const environment = sections.split('\n\n')[0] ?? '';
+      expect(environment).toMatch(/macOS/);
+      expect(environment).toMatch(/Node\s+v22\.11\.0/);
+      for (const fact of ['26.7', '/bin/zsh', '1.4.0', 'arm64']) {
+        expect(environment).not.toContain(fact);
+      }
+
+      const json = JSON.parse(renderJson(report));
+      expect(json.system).toEqual({
+        os: { name: 'macOS Tahoe', version: '26.7', build: '25G227' },
+        model: null,
+        chip: null,
+        arch: 'arm64',
+        memoryBytes: null,
+        disk: null,
+        shell: '/bin/zsh',
+        macupVersion: '1.4.0',
+        backends: [{ bin: 'brew', version: '7.0.19' }],
+      });
+      expect(json.sections.map((s: { title: string }) => s.title)).toContain('Environment');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -10,10 +10,10 @@
  * @module
  */
 
-import { release } from 'node:os';
 import { DOCTOR_ARGS } from '../cli/surface';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
+import { collectSystemInfo } from '../system-info';
 import { getVersion } from '../version';
 import { check as checkConfig } from './doctor/checks/config';
 import { check as checkDataIntegrity } from './doctor/checks/data-integrity';
@@ -35,6 +35,9 @@ export type { CheckDeps, DoctorReport };
 /** Hard cap per plugin list() probe. */
 export const DOCTOR_PROBE_TIMEOUT_MS = 15_000;
 
+/** The width the system box fits when stdout is not a terminal. */
+const PIPED_COLUMNS = 80;
+
 const CHECKS = [
   checkEnvironment,
   checkConfig,
@@ -43,10 +46,13 @@ const CHECKS = [
   checkShellIntegration,
 ] as const;
 
-/** Run every section and assemble the report. Separated from {@link runDoctor} so tests need no console. */
+/** Run every section, collect the system box's facts beside them, and assemble the report. Separated from {@link runDoctor} so tests need no console. */
 export async function runDoctorChecks(deps: CheckDeps): Promise<DoctorReport> {
-  const sections = await Promise.all(CHECKS.map((check) => check(deps)));
-  return buildReport(deps.macupVersion, sections);
+  const [sections, system] = await Promise.all([
+    Promise.all(CHECKS.map((check) => check(deps))),
+    collectSystemInfo(deps),
+  ]);
+  return buildReport(deps.macupVersion, sections, system);
 }
 
 /**
@@ -73,7 +79,6 @@ export function buildCheckDeps(deps: CliDeps): CheckDeps {
     paths: deps.resolvePaths(),
     platform: process.platform,
     arch: process.arch,
-    osRelease: release(),
     nodeVersion: process.version,
     macupVersion: getVersion(),
     probeTimeoutMs: DOCTOR_PROBE_TIMEOUT_MS,
@@ -83,7 +88,10 @@ export function buildCheckDeps(deps: CliDeps): CheckDeps {
 /** `macup doctor`: the self-diagnostic. Exit code reflects the worst finding, and `--json` emits the same report machine-readably. */
 export async function runDoctor(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const report = await runDoctorChecks(buildCheckDeps(deps));
-  console.log(args.json === true ? renderJson(report) : renderText(report));
+  // A pipe has no width of its own, so the box fits a classic 80 columns
+  // there rather than run one row out across every backend.
+  const width = process.stdout.isTTY ? process.stdout.columns : PIPED_COLUMNS;
+  console.log(args.json === true ? renderJson(report) : renderText(report, { width }));
   process.exitCode = exitCodeFor(report);
 }
 

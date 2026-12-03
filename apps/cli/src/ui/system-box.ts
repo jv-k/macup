@@ -1,0 +1,105 @@
+/**
+ * The system information box (#262): the machine facts from
+ * {@link SystemInfo}, one labelled row each, inside a rounded frame.
+ *
+ * The box takes its natural width and narrows to the terminal when the
+ * terminal is narrower, wrapping a long value under its own column rather
+ * than cutting it, because a cut-off build number or backend list is worse
+ * in a bug report than one more row. Doctor prints it above its sections and
+ * the dashboard header reuses it, so it draws only with the theme tokens.
+ *
+ * @module
+ */
+
+import type { SystemInfo } from '../system-info';
+import { GLYPHS, type Painter, paint } from './theme';
+import { visualWidth, wrapAnsiToWidth } from './width';
+
+const TITLE = 'SYSTEM';
+const UNKNOWN = 'unknown';
+/** Cells between the label column and the value column. */
+const GAP = 2;
+/** The side, then a space, on each edge of a row. */
+const EDGE = 2;
+/** Below this many cells a value column wraps every word, so the box stops narrowing there. */
+const MIN_VALUE_CELLS = 10;
+
+/** Options for {@link renderSystemBox}. */
+export interface SystemBoxOptions {
+  /** The terminal's columns. Omitted, the box takes its natural width. */
+  readonly width?: number;
+  /** The colours to draw with. Defaults to the live theme and colour decision. */
+  readonly painter?: Painter;
+}
+
+// Memory is counted in powers of two and disks in powers of ten, the way
+// macOS itself reports each, so the box agrees with About This Mac.
+function gigabytes(bytes: number, unit: number): string {
+  const gb = bytes / unit;
+  const shown = gb >= 10 ? Math.round(gb) : Math.round(gb * 10) / 10;
+  return `${shown} GB`;
+}
+
+function rows(info: SystemInfo, p: Painter): [string, string][] {
+  const value = (fact: string | null): string => (fact === null ? p.muted(UNKNOWN) : p.good(fact));
+  const sep = p.muted(` ${GLYPHS.separator} `);
+  const { name, version, build } = info.os;
+  const osParts = [name, version].filter((s): s is string => s !== null);
+  if (build !== null) osParts.push(`(${build})`);
+
+  return [
+    ['macOS', value(osParts.length > 0 ? osParts.join(' ') : null)],
+    ['Model', value(info.model)],
+    ['Chip', `${value(info.chip)}${sep}${p.good(info.arch)}`],
+    ['Memory', value(info.memoryBytes === null ? null : gigabytes(info.memoryBytes, 2 ** 30))],
+    [
+      'Disk',
+      value(
+        info.disk === null
+          ? null
+          : `${gigabytes(info.disk.freeBytes, 1e9)} free of ${gigabytes(info.disk.totalBytes, 1e9)}`,
+      ),
+    ],
+    ['Shell', value(info.shell)],
+    ['macup', value(info.macupVersion)],
+    [
+      'Backends',
+      info.backends.length === 0
+        ? p.muted('none available')
+        : info.backends.map((b) => `${p.text(b.bin)} ${value(b.version)}`).join(sep),
+    ],
+  ];
+}
+
+/** Draw the system box from collected facts, as many lines as it needs, fitted to `width`. */
+export function renderSystemBox(info: SystemInfo, opts: SystemBoxOptions = {}): string {
+  const p = opts.painter ?? paint();
+  const facts = rows(info, p);
+  const labelCells = Math.max(...facts.map(([label]) => label.length));
+  const valueColumn = labelCells + GAP;
+  const natural = valueColumn + Math.max(...facts.map(([, v]) => visualWidth(v)));
+  const room = opts.width === undefined ? natural : opts.width - 2 * EDGE;
+  const inner = Math.max(valueColumn + MIN_VALUE_CELLS, Math.min(natural, room));
+
+  const side = p.muted(GLYPHS.side);
+  const line = (content: string): string =>
+    `${side} ${content}${' '.repeat(inner - visualWidth(content))} ${side}`;
+
+  const body = facts.flatMap(([label, v]) => {
+    const [first = '', ...more] = wrapAnsiToWidth(v, inner - valueColumn, { hard: true });
+    return [
+      line(`${p.muted(label.padEnd(valueColumn))}${first}`),
+      ...more.map((row) => line(`${' '.repeat(valueColumn)}${row}`)),
+    ];
+  });
+
+  // The title sits in the top border: `╭─ SYSTEM ───╮`.
+  const titleCells = `${GLYPHS.rule} ${TITLE} `.length;
+  const top = `${p.muted(`${GLYPHS.cornerTopLeft}${GLYPHS.rule}`)} ${p.bold(p.section(TITLE))} ${p.muted(
+    `${GLYPHS.rule.repeat(inner + EDGE - titleCells)}${GLYPHS.cornerTopRight}`,
+  )}`;
+  const bottom = p.muted(
+    `${GLYPHS.cornerBottomLeft}${GLYPHS.rule.repeat(inner + EDGE)}${GLYPHS.cornerBottomRight}`,
+  );
+  return [top, ...body, bottom].join('\n');
+}

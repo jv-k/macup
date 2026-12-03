@@ -73,7 +73,7 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
 - [x] #183: `update` carries the listed kind, `xcode install "Command Line Tools"` reaches `xcode-clt`, and the `mas` calls go through `runMasAction`.
   - Files: `commands/from-manifest.ts`, `plugins/subtype-table.ts`, `plugins/xcode.ts`.
   - Accept: a failed Xcode update reports `failed` and exits 1.
-- [ ] #123: the `--debug` trace header goes through `redactArgs`. The log gains a run record at start-up, with an amendment to ADR 0045.
+- [x] #123: the `--debug` trace header goes through `redactArgs`. The log gains a run record at start-up, with an amendment to ADR 0045. Merged in PR #323.
   - Files: `exec/tracing.ts`, `exec/logging.ts`, `docs/adr/0045-*.md`.
 - [x] #210: the docs quote the copy that the CLI prints now.
   - Accept: `grep -rn "All package managers\|across all managers\|Which package manager" docs/ apps/docs/content` returns nothing.
@@ -84,7 +84,7 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
 - [x] #5: a tracked marker in `list --all`.
   - Files: `commands/from-manifest.ts`.
 - [x] #218: closes when the PR that carries this plan merges. ADR 0068 is the record it asked for.
-- [ ] Merge `integration/181-hardening` into `main`.
+- [x] Merge `integration/181-hardening` into `main`. Merged in PR #294.
 
 ## Wave 2: init and the entry point
 
@@ -100,7 +100,7 @@ kryso shift --issues "170 150 256" --base "$(kryso integration 170 init-reconcil
   - Accept: no test under `test/regression/` starts a real backend.
 - [x] #256: `macup diff` reports drift in both directions, read-only. It reuses the reconciliation that #170 corrects, so it runs last.
   - Accept: exit 0 with no drift, exit 1 with drift, and no write to the applist.
-- [ ] Merge `integration/170-init-reconcile` into `main`.
+- [x] Merge `integration/170-init-reconcile` into `main`. Merged in PR #289.
 
 ## Wave 3: release
 
@@ -112,9 +112,8 @@ kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
   - Files: `apps/cli/package.json`, `.github/workflows/release.yml`, `apps/cli/scripts/`, `scripts/npm-placeholder/`.
   - Accept: the end-to-end smoke test passes against the launcher.
 - [x] #255: the tap formula, and the release step that updates it.
-- [ ] Merge `integration/247-binary-release` into `main`.
-- [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_TOKEN` (write access to `jv-k/homebrew-tap`, ADR 0071), set the repository variable `RELEASE_ENABLED=true`, and cut a release.
-- [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
+- [x] Merge `integration/247-binary-release` into `main`. Merged in PR #277.
+- [ ] You, #319: add `NPM_TOKEN` and `HOMEBREW_TAP_TOKEN` (write access to `jv-k/homebrew-tap`, ADR 0071), set the repository variable `RELEASE_ENABLED=true`, cut a release, and check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine. This stays open after the plan closes.
 - [x] #34: `macup self-update`. Merged in PR #257.
 
 ## Wave 4: dashboard
@@ -130,38 +129,60 @@ kryso shift --issues "248 119" --base "$BASE"
 - [x] #119: the elevation mechanism of ADR 0040, with `elevates: ['install']` on the `system` plugin.
   - Files: `plugins/types.ts`, `exec/run.ts`, `plugins/system.ts`, the host confirmation step.
   - Accept: the fixture tests cover a declined elevation and a run with no terminal.
-- [ ] You: run `macup system update` once against a real pending update. This is the check that #108 asked for.
+- [ ] You, #290: run `macup system update` once against a real pending update. This is the check that #108 asked for. This stays open after the plan closes.
 - [x] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
 
 ```sh
 kryso shift --epic 249 --sweeps 3 --base integration/246-dashboard
 ```
 
-- [ ] #250: bare `macup` opens the dashboard and the wizard is deleted. It needs your decision on the `confirm` and `select` calls that use clack.
+- [ ] #250: bare `macup` opens the dashboard and the wizard is deleted. Decided on 2026-12-02: macup draws its own prompts and spinner, and both clack packages go (ADR 0081). PR #336 is green on its own and merges when CI passes on the merge with `main`.
 
 ```sh
-kryso shift --issues "250" --base integration/246-dashboard
+kryso shift --issues "250" --base main
 ```
 
-- [ ] Merge `integration/246-dashboard` into `main`, then close #246.
+- [x] Merge `integration/246-dashboard` into `main`. Merged in PR #315.
+
+## Wave 4b: dashboard polish
+
+Added on 2026-12-03. Epic #325 (part of #246) has eight slices in five layers, one layer for each sweep. The decisions were made before the run: key caps and a `?` help overlay (#307, #310), `/` filter with `a` all and `s` search (#309), a dashboard-only timeout (#303), and no middle dot anywhere (#281).
+
+```sh
+kryso shift --epic 325 --sweeps 5 --budget 30 --base "$(kryso integration 325 dashboard-polish)"
+```
+
+- [ ] #326: style-aware render snapshots and named spacing. It waits for #250.
+- [ ] #327: key caps, a hint line that fits, and a help overlay.
+- [ ] #328: one voice for every message, no middle dot, and `pnpm deslop:outputs`.
+- [ ] #329: pills that draw cleanly, and widths measured in cells.
+- [ ] #330: scrolling that keeps context in long lists and long output.
+- [ ] #331: track new packages from the full installed list, and filter the table.
+- [ ] #332: blank, loading and error states, and backend timeouts.
+- [ ] #333: the final review pass.
+- [ ] Merge `integration/325-dashboard-polish` into `main`, then close #325 and #246.
 
 ## Wave 5: bundles
 
-- [ ] #234: decide the `state.yaml` schema and what `doctor` reports for drift. This is a `/wayfinder` session with you, not a pass.
-- [ ] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057 and 0061 to 0063. That pass is the last act of the map. Then close #80.
-- [ ] #27: the bundle core: schema, loader, inline definitions, remote fetch and cache, installer, `uninstall`, `state.yaml`. It is too large for one pass. Split it into sub-issues from the ADRs, then run:
+- [x] #234: decide the `state.yaml` schema and what `doctor` reports for drift. Decided in a grilling session on 2026-12-03, recorded as ADR 0080, merged in PR #324.
+- [ ] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057, 0061 to 0063 and 0080. That pass is the last act of the map. Then close #80. A kryso pass is running (2026-12-03).
+- [ ] #27: the bundle core: schema, loader, inline definitions, remote fetch and cache, installer, `uninstall`, `state.yaml` (ADR 0080), and the doctor Bundles section. It is too large for one pass. Split it into sub-issues from the ADRs (draft in progress, 2026-12-03), then run:
 
 ```sh
 kryso shift --epic 27 --sweeps 3 --base "$(kryso integration 32 bundles)"
 ```
 
-- [ ] #29: the bundle surface: commands, `--zap`, completions, docs, and the dashboard pane.
+- [ ] #29: the bundle surface: commands, `--zap`, completions, docs, and the dashboard pane. The dashboard pane waits for the polish epic #325. Split it into sub-issues with #27.
 
 ```sh
 kryso shift --issues "29" --base integration/32-bundles --budget 40
 ```
 
 - [ ] Merge `integration/32-bundles` into `main`, then close #32.
+
+## Close-out
+
+- [ ] Merge PR #320, which deletes this plan. #319 and #290 stay open as your items.
 
 ## Wave 6: features
 
@@ -175,4 +196,4 @@ kryso shift --issues "12 254 252 88" --base "$(kryso integration 88 features)"
 - [x] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
 - [x] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
 - [x] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
-- [ ] Merge `integration/88-features` into `main`.
+- [x] Merge `integration/88-features` into `main`. Merged in PR #313.

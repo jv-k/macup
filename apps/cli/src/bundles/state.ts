@@ -17,7 +17,7 @@
  * @module
  */
 
-import { mkdir, open, readFile, unlink } from 'node:fs/promises';
+import { link, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import YAML, { parseDocument } from 'yaml';
 import { z } from 'zod';
@@ -57,7 +57,9 @@ const LastKnownSetSchema = z.object({
 
 /** The schema of `state.yaml` (ADR 0080). */
 export const StateSchema = z.object({
-  version: z.number().int().positive(),
+  // The writer checks the same ceiling the reader does, so macup never
+  // writes a file it would read as damaged.
+  version: z.number().int().positive().max(STATE_VERSION),
   provenance: z.array(ProvenanceRecordSchema).default([]),
   residue: z.array(ResidueRecordSchema).default([]),
   bundles: z.record(z.string(), LastKnownSetSchema).default({}),
@@ -198,18 +200,21 @@ async function readHolder(lockPath: string): Promise<number | undefined> {
   }
 }
 
+// The lock appears with the process ID already in it: the ID goes into a
+// file of this process's own, and a hard link puts that file at the lock path,
+// failing if a lock is there. Creating the lock and then writing the ID would
+// let another process read an empty lock in between, call it stale and take it.
 async function createLock(lockPath: string, pid: number): Promise<boolean> {
+  const own = `${lockPath}.${pid}`;
+  await writeFile(own, String(pid), 'utf8');
   try {
-    const handle = await open(lockPath, 'wx');
-    try {
-      await handle.writeFile(String(pid), 'utf8');
-    } finally {
-      await handle.close();
-    }
+    await link(own, lockPath);
     return true;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false;
     throw err;
+  } finally {
+    await unlink(own);
   }
 }
 
@@ -243,7 +248,7 @@ export async function takeStateLock(
       if (err.code !== 'ENOENT') throw err;
     });
   }
-  throw new ErrStateLocked(lockPath, (await readHolder(lockPath)) ?? 0);
+  throw new ErrStateLocked(lockPath, await readHolder(lockPath));
 }
 
 /**

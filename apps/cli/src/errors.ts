@@ -133,10 +133,10 @@ export class ErrStateLocked extends MacupError {
 
   constructor(
     readonly lockPath: string,
-    readonly holderPid: number,
+    readonly holderPid: number | undefined,
   ) {
     super(
-      `Another macup run holds the state lock (process ${holderPid}, ${lockPath}). Wait for it to finish, then try again.`,
+      `Another macup run holds the state lock (${holderPid === undefined ? 'a process that has just taken it' : `process ${holderPid}`}, ${lockPath}). Wait for it to finish, then try again.`,
     );
   }
 }

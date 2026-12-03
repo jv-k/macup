@@ -274,11 +274,14 @@ function flattenPolicy(data: Applist): Pick<ApplistRead, 'pins' | 'skips' | 'pol
 // store walks it the same way.
 const BUNDLES_KEY = 'bundles';
 
-function pathFor(key: string): readonly string[] {
+// A list the store walks: a package key, or the bundle reference list.
+type SeqKey = ApplistKey | typeof BUNDLES_KEY;
+
+function pathFor(key: SeqKey): readonly string[] {
   return key.split('.');
 }
 
-function resolveSeq(doc: Document, key: string): YAMLSeq | undefined {
+function resolveSeq(doc: Document, key: SeqKey): YAMLSeq | undefined {
   const path = pathFor(key);
   let node: unknown = doc.contents;
   for (const segment of path) {
@@ -290,7 +293,7 @@ function resolveSeq(doc: Document, key: string): YAMLSeq | undefined {
 
 // The one key lookup: list() and the read's tracked view both come through
 // here, so the two cannot resolve a key differently.
-function namesUnder(doc: Document, key: string): readonly string[] {
+function namesUnder(doc: Document, key: SeqKey): readonly string[] {
   return resolveSeq(doc, key)?.items.map(scalarValue) ?? [];
 }
 
@@ -313,7 +316,7 @@ function definitionsIn(doc: Document): Record<string, BundleBody> {
   );
 }
 
-function ensureSeq(doc: Document, key: string): YAMLSeq {
+function ensureSeq(doc: Document, key: SeqKey): YAMLSeq {
   const path = pathFor(key);
   if (!(doc.contents instanceof YAMLMap)) {
     doc.contents = new YAMLMap();
@@ -466,8 +469,10 @@ export class ConfigStore {
         // The validated document, so a name here is one list() will return.
         tracked: trackedIn(doc),
         ...flattenPolicy(parsed.data),
-        bundles: parsed.data.bundles,
-        bundleDefinitions: parsed.data['bundle-definitions'],
+        // Through the same lookups as adoptedBundles() and bundleDefinitions(),
+        // so the read and the loaded store cannot disagree.
+        bundles: namesUnder(doc, BUNDLES_KEY),
+        bundleDefinitions: definitionsIn(doc),
       },
     };
   }

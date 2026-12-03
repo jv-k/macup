@@ -53,9 +53,6 @@ export const BUNDLE_TARGET_KEYS: readonly string[] = bundleTargetKeys(BUILTIN_PL
 /** The schema of a bundle file, over the built-in plugins' target keys. */
 export const BundleSchema = bundleSchemaFor(BUILTIN_PLUGINS);
 
-/** A parsed bundle file. */
-export type Bundle = BundleBody;
-
 // The targets whose pins nothing reads: the App Store installs no chosen
 // version, so `update` has no ceiling to honour (ADR 0041).
 const INERT_PIN_TARGETS: readonly string[] = ['appstore'];

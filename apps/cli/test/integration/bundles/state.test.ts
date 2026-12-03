@@ -83,7 +83,9 @@ describe('state.yaml', () => {
   it('refuses to write a state that fails the schema, and leaves the file alone', async () => {
     await writeState(path, STATE);
     const bad = { ...STATE, provenance: [{ target: 'npm', at: 'now' }] } as unknown as State;
-    await expect(writeState(path, bad)).rejects.toBeInstanceOf(ErrInvalidConfig);
+    const refused = await writeState(path, bad).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ErrInvalidConfig);
+    expect((refused as ErrInvalidConfig).exitCode).toBe(1);
     expect(await readState(path)).toEqual({ status: 'valid', state: STATE });
   });
 

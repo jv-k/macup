@@ -1,0 +1,27 @@
+feat(cli): open the dashboard shell behind a hidden --dashboard flag
+
+`macup --dashboard` at a terminal opens the first slice of the OpenTUI
+dashboard (ADR 0064): a rounded frame and a tab bar with an ALL tab, one
+tab for each backend and a doctor tab. Tab and Shift-Tab move between
+tabs, unselected tabs are in capitals, and each backend's badge counts
+what the applist tracks for it. Without the flag nothing changes.
+
+- Pin @opentui/core and @opentui/react at 0.9.12, loaded by a dynamic
+  import() on the dashboard path only. tsup now splits chunks, because an
+  inlined dynamic import hoisted OpenTUI to the top of cli.mjs.
+- The size rule drops table columns, then the detail strip, then the tab
+  badges, and the bar windows around the selected tab when it overflows.
+- Render tests run under bun test in apps/cli/test-dashboard (ADR 0066),
+  from the same FixtureExecRunner and ConfigStore fakes as vitest.
+  `pnpm test` runs both, and CI installs Bun 1.4 for them.
+- A regression test spawns the built CLI with a resolve hook and asserts
+  that a verb loads no OpenTUI package.
+- Ship the LGPL-2.1 text and a source pointer for OpenTUI's native
+  library with the npm package and the release binaries.
+
+Refs #260
+
+Finished by the backlog close-out session after the pass parked: the
+pass could not commit, and the full gate then needed an @throws tag on run.
+
+Claude-Session: https://claude.ai/code/session_01H9P8oHnUmJujPsWU1Rb32e

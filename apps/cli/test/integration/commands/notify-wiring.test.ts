@@ -20,10 +20,10 @@ import {
   fakePlugin,
 } from '../../fixtures/fake-plugin';
 
-// clack's prompt waits on stdin, which a test never answers. A spy that says
-// no proves `all install --yes` never asked: had it asked, nothing installs.
-vi.mock('@clack/prompts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@clack/prompts')>()),
+// A spy that says no proves `all install --yes` never asked: had it asked,
+// nothing installs.
+vi.mock('../../../src/ui/prompt', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../src/ui/prompt')>()),
   confirm: vi.fn(async () => false),
 }));
 

@@ -14,7 +14,6 @@
  * @module
  */
 
-import { S_BAR } from '@clack/prompts';
 import pc from 'picocolors';
 import { useColor, useRoundPills } from '../runtime';
 
@@ -45,6 +44,8 @@ export const GLYPHS = {
   /** The arrow keys, as the key hints name them. */
   up: '↑',
   down: '↓',
+  left: '←',
+  right: '→',
   /** A horizontal rule segment, as in the pager's status line. */
   rule: '─',
   /** A box's side and its rounded corners, as the system box draws them. */
@@ -53,8 +54,8 @@ export const GLYPHS = {
   cornerTopRight: '╮',
   cornerBottomLeft: '╰',
   cornerBottomRight: '╯',
-  /** The clack gutter bar: clack's own constant, so the rail can't drift. */
-  bar: S_BAR,
+  /** The gutter bar a framed transcript hangs off. */
+  bar: '│',
   /** Powerline half-circles that close a round pill's ends. */
   pillLeft: '',
   pillRight: '',

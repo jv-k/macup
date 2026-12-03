@@ -4,7 +4,7 @@
  * global flags with their aliases (#148, ADR 0059).
  *
  * The command tree (`commands/from-manifest.ts`, `commands/composite.ts`), the
- * three shell completion generators, the help screen, the wizard's action list,
+ * three shell completion generators, the help screen,
  * and the docs reference (`meta.ts`) all project from here, so a verb or a flag
  * is declared once and a test fails when any projection disagrees with the
  * tree. This module imports nothing from those renderers, so any of them can

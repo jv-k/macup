@@ -24,7 +24,7 @@ Lookup material: contracts, manifests, and the command surface.
 
 Task-oriented steps for getting something done.
 
-- [Quick start](../README.md#quick-start): the common flows (wizard, list outdated,
+- [Quick start](../README.md#quick-start): the common flows (dashboard, list outdated,
   update everything, track and pin packages, config status, restore a backup).
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): the code, test, and pull-request rules.
 - [agents/](agents/): how coding agents use the issue tracker, triage labels, and domain docs.

@@ -53,7 +53,7 @@ describe('help examples are commands the CLI accepts (#146)', () => {
   for (const { label } of HELP_EXAMPLES) {
     const words = wordsOf(label);
     const [first, verb, ...rest] = words;
-    if (first === undefined) continue; // bare `macup`: the wizard
+    if (first === undefined) continue; // bare `macup`: the dashboard
     const plugin =
       BUILTIN_PLUGINS.find((p) => p.manifest.id === first) ??
       (first === COMPOSITE_DECLARATION.manifest.id ? COMPOSITE_DECLARATION : undefined);

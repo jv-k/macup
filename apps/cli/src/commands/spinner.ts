@@ -3,9 +3,9 @@
  *
  * Two presentation modes, one rendering path (ADR 0043):
  *   - withSpinner          : queries (list, outdated, health) produce no
- *                            streamed output, so an animated clack spinner is
- *                            the feedback. It draws on clack's gutter, so it
- *                            matches the wizard frame.
+ *                            streamed output, so an animated spinner
+ *                            (`ui/spinner.ts`) is the feedback, settling to
+ *                            the same done/failed line as a user action.
  *   - withUserActionSpinner: install/update stream their subprocess output as
  *                            gutter lines, so there is no animated spinner to
  *                            fight with. An activity header opens the section,
@@ -20,8 +20,8 @@
  * @module
  */
 
-import { spinner } from '@clack/prompts';
 import * as log from '../ui/log';
+import { spinner } from '../ui/spinner';
 
 /** What the spinner helpers need to decide whether to animate at all. */
 export interface SpinnerDeps {
@@ -87,10 +87,10 @@ export async function withSpinner<T>(
   s.start(message);
   try {
     const result = await fn((m) => s.message(m));
-    s.stop(`${title} done.`);
+    s.stop(log.success(`${title} done.`));
     return result;
   } catch (err) {
-    s.stop(`${title} failed.`);
+    s.stop(log.error(`${title} failed.`));
     throw err;
   }
 }
@@ -110,8 +110,7 @@ export async function withUserActionSpinner<T>(
   const title = titleOf(message);
   // Header opens the section; update() prints each progress/counter line;
   // the StreamSink prints the subprocess's own lines between them. All
-  // through log.print, so the whole block hangs off the gutter in the
-  // wizard and stays flat for a direct `macup <plugin> update`.
+  // through log.print, so the whole block is one append-only transcript.
   log.print(log.activity(message));
   try {
     const result = await fn((m) => log.print(m));

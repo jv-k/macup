@@ -232,10 +232,10 @@ exits `1`. Do not read the subprocess's exit status from macup's.
 There is no single non-interactive switch. Code paths check different streams,
 so redirecting one changes behavior differently from redirecting another.
 
-- Wizard (no-arg run) checks `stdin`. When stdin is not a TTY, macup prints
-  a one-line hint
+- The dashboard (no-arg run) checks `stdin` and `stdout`. When either is not
+  a TTY, macup prints a one-line hint
   (`macup — N plugin(s). Run with --help or a command.`) and returns. The
-  interactive picker runs only when stdin is a TTY.
+  dashboard opens only when both are a TTY.
 - `outdated` spinner checks `stdout`. Piped, the report still prints, just
   without the spinner.
 - `all` confirmation checks `stdout`. Piped, `macup all update` and

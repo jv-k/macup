@@ -7,7 +7,7 @@
  * untrack, pin, unpin, skip and unskip, each a mutation staged on the store
  * and saved, returning what changed and where the backup went (#143). An
  * operation never prints, never reads the TTY, and never sets the process
- * exit code; the generated CLI tree, the composite fan-out, and the wizard
+ * exit code; the generated CLI tree, the composite fan-out, and the dashboard
  * consume it and render what comes back, and the bundle work (ADR 0038) is
  * the expected next consumer.
  *

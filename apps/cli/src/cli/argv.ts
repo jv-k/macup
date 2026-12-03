@@ -19,8 +19,7 @@
  *   4) Pull `--applist <path>`, `--log <path>` and `--theme <name>` out of
  *      argv, for the same reason as (2): each sets something the whole run
  *      uses, so it is consumed at bootstrap rather than by any one
- *      subcommand (#17, ADR 0044, #16, #248). The hidden `--dashboard` goes
- *      the same way (#260).
+ *      subcommand (#17, ADR 0044, #16, #248).
  *
  * All are pure transforms over argv, exported so main.ts and any future
  * in-process tests can drive them deterministically without spawning.
@@ -97,7 +96,7 @@ export function rewriteDeprecatedVerbAliases(
 /**
  * Return the flag-style tokens in `rawArgs` that aren't in `known`. Used to
  * reject `macup --bogus` with a non-zero exit instead of silently falling
- * through to the wizard (A-1). The `=value` suffix is ignored when matching
+ * through to the dashboard (A-1). The `=value` suffix is ignored when matching
  * (`--completions=zsh` checks `--completions`), positionals are skipped, and
  * scanning stops at the `--` end-of-flags marker.
  */
@@ -199,22 +198,6 @@ export function extractThemeFlag(argv: string[]): string | undefined {
 }
 
 /**
- * `--dashboard`: open the dashboard instead of the wizard (ADR 0064, #249).
- * Hidden: it stays out of help, completions and the docs until the dashboard
- * replaces the wizard, so it is stripped here and never reaches the surface's
- * flag list. Scanning stops at `--`, as for the other global flags.
- */
-export function extractDashboardFlag(argv: string[]): boolean {
-  const end = argv.indexOf('--');
-  const head = end === -1 ? argv : argv.slice(0, end);
-  if (!head.includes('--dashboard')) return false;
-  const kept = [...head.filter((a) => a !== '--dashboard'), ...(end === -1 ? [] : argv.slice(end))];
-  argv.length = 0;
-  argv.push(...kept);
-  return true;
-}
-
-/**
  * Whether `--json` is on the command line, before any `--` that ends the
  * flags. Read, not stripped: each command still parses it, and bootstrap only
  * needs to know stdout belongs to a document (ADR 0056 rule 6).
@@ -249,8 +232,6 @@ export interface PreparedArgv {
   readonly log: string | undefined;
   /** `--theme <name>`, if given (#248). Bootstrap checks the name. */
   readonly theme: string | undefined;
-  /** The hidden `--dashboard` flag, until the dashboard replaces the wizard (ADR 0064, #250). */
-  readonly dashboard: boolean;
   /** `--debug` / `--verbose`, after being stripped. */
   readonly flags: VerbosityFlags;
   /** The stderr line for a deprecated `add`/`remove`, or null when none was rewritten. */
@@ -276,8 +257,7 @@ export function prepareArgv(argv: string[], pluginIds: ReadonlySet<string>): Pre
   const log = extractLogFlag(argv);
   const theme = extractThemeFlag(argv);
   const flags = extractVerbosityFlags(argv);
-  const dashboard = extractDashboardFlag(argv);
   rewriteFlagAliases(argv);
   const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(argv, pluginIds);
-  return { applist, log, theme, dashboard, flags, deprecatedVerbNotice };
+  return { applist, log, theme, flags, deprecatedVerbNotice };
 }

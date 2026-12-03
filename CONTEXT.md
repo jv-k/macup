@@ -19,7 +19,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the wizard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -189,7 +189,7 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It will replace the wizard (ADR 0064, not yet shipped).
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It replaced the wizard (ADR 0064, #250).
 _Avoid_: wizard, TUI, app
 
 **Command line**:

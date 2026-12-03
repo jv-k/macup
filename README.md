@@ -21,7 +21,7 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 <p align="center">
   <img src="img/screenshot.png" alt="macup --help" width="640">
   <br>
-  <img src="img/wizard.gif" alt="macup interactive wizard: pick a plugin from the menu, list tracked packages, select and update the outdated ones" width="640">
+  <img src="img/dashboard.gif" alt="the macup dashboard: the Homebrew tab, two outdated formulas marked and updated, with the output in the activity drawer" width="640">
   <br>
   <img src="img/demo.gif" alt="macup demo: plugins, brew track, npm pin, config" width="640">
 </p>
@@ -46,7 +46,7 @@ To update macup later, run `macup self-update`. It runs the upgrade command of t
 ## Quick start
 
 ```bash
-# Interactive wizard (pick plugin, command, packages)
+# The dashboard: every tracked package, with the verbs one key away
 macup
 
 # List all outdated brew formulas
@@ -86,7 +86,7 @@ These are commands, not flags: `macup restore`, never `macup --restore`. A flag 
 
 Three modes:
 
-- **default**: install/upgrade flows stream their subprocess output (downloads, `Password:` prompts, success messages) as lines in the same gutter as the rest of the UI: one design language, no separate pane (ADR 0043). Queries (list, outdated, health) show a clack inline spinner while they run. List/outdated commands keep their formatted output; their internal `--json` chatter stays hidden, except `Error:` / `Warning:` lines, which surface as one-line notices.
+- **default**: install/upgrade flows stream their subprocess output (downloads, `Password:` prompts, success messages) as lines in the same gutter as the rest of the UI: one design language, no separate pane (ADR 0043). Queries (list, outdated, health) show an inline spinner while they run. List/outdated commands keep their formatted output; their internal `--json` chatter stays hidden, except `Error:` / `Warning:` lines, which surface as one-line notices.
 - **`--verbose` / `-V`**: the same, retained as the seam for future extra detail.
 - **`--debug` / `-D`**: full raw trace of every shell call (`$ cmd args  exit=N · Nms` + line-buffered live stdout/stderr), routed to stderr, so you see the same thing you would see if you ran each underlying command yourself, plus timing. Credential-shaped arguments are masked as they are in the log below, so a trace is safe to attach to an issue.
 

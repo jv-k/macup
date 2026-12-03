@@ -98,8 +98,7 @@ export function validateSubtypeArg(plugin: Plugin, args: SubtypeArgs): Validatio
 
 /**
  * True iff this plugin declares more than one subtype — i.e., the CLI should
- * expose `--subtype=<name>` and its shortcut flags for it, and the wizard
- * should split it into multiple items.
+ * expose `--subtype=<name>` and its shortcut flags for it.
  */
 export function pluginHasSubtypes(plugin: Plugin): boolean {
   return (plugin.manifest.subtypes?.length ?? 0) > 1;

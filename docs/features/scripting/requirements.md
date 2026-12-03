@@ -12,7 +12,7 @@ PRD goal G5: macup is scriptable, with `--json` output and stable exit codes for
 ### Exit codes
 
 3. Exit 0 on success, including `--help`, `--version`, and empty results ("nothing tracked", "all up to date", cancelled confirmations).
-4. Exit 1 on any failure: unknown top-level flag (`macup --bogus` errors instead of falling into the wizard), usage errors, invalid config, failed saves, failed subprocesses, and every `MacupError`. `macup check` and `macup self-update --check` also exit 1, by design, when something is outdated.
+4. Exit 1 on any failure: unknown top-level flag (`macup --bogus` errors instead of falling into the dashboard), usage errors, invalid config, failed saves, failed subprocesses, and every `MacupError`. `macup check` and `macup self-update --check` also exit 1, by design, when something is outdated.
 5. Exit 130 on SIGINT: the handler trips a process-wide `AbortController` whose signal cancels in-flight subprocesses, then exits.
 
 ### Non-TTY behavior

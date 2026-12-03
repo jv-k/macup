@@ -338,12 +338,11 @@ export function buildOutdatedCommand(deps: CliDeps) {
       }
 
       // Print the pill upfront so it stays visible above the spinner
-      // throughout aggregation (mirrors the wizard's sticky-category
-      // pattern).
+      // throughout aggregation.
       process.stdout.write(`\n  ${log.outdatedHeader('Outdated', undefined, deps.color)}\n`);
 
-      // Same spinner seam as every other query wait (list/health): clack's
-      // inline spinner, which draws on the gutter (ADR 0043).
+      // Same spinner seam as every other query wait (list/health): one
+      // inline row that settles to its done line (ADR 0043).
       const report = await withSpinner(deps, 'Checking plugins…', async (update) =>
         buildOutdatedReport({
           plugins: deps.registry,

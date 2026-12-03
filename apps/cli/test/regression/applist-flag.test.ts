@@ -206,8 +206,8 @@ describe('omitting --applist is unchanged (#17)', () => {
   });
 });
 
-// A MacupError raised from the ROOT command's run() — the wizard path, which
-// calls deps.getStore() un-guarded (wizard-runner.ts) — used to escape to
+// A MacupError raised from the ROOT command's run() — the path bare `macup`
+// takes, where the dashboard calls deps.getStore() un-guarded — used to escape to
 // citty's runMain and print an internal stack trace, because withErrorBoundary
 // was applied to every subcommand but not to `main` itself. The whole point of
 // ErrApplistNotFound is a one-line message, so the boundary has to reach the

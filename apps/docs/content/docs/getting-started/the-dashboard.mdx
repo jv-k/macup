@@ -1,0 +1,107 @@
+---
+title: The dashboard
+description: The full-screen view macup opens when you run it with no arguments in a terminal.
+---
+
+# The dashboard
+
+Run `macup` with no arguments in a terminal and it opens the dashboard: every
+package you track, across every backend, with the verbs one key away.
+
+```bash
+# Open the dashboard
+macup
+```
+
+The dashboard runs inside the compiled `macup` binary, which every install
+channel ships. A command that names a verb, such as `macup brew update`, never
+opens it.
+
+The dashboard only shows backends that are available on this machine: they are
+built in, their `supportedOS` includes your platform, and their required
+binaries are on `PATH` (see [How macup works](/docs/concepts/how-it-works)).
+Check availability with:
+
+```bash
+# List every built-in plugin and whether it's available here
+macup plugins
+```
+
+## Without a terminal
+
+If stdin or stdout is not a terminal (piped, redirected, or in CI), the
+dashboard does not open. macup prints a one-line hint and exits 0:
+
+```text
+macup — N plugin(s). Run with --help or a command.
+```
+
+In scripts, call a command directly instead.
+
+## The layout
+
+- **The tab bar.** An `ALL` tab, one tab for each available backend with the
+  number of packages it tracks, and a `DOCTOR` tab. Tab and Shift-Tab move
+  between them.
+- **The package table.** One row for each tracked package: its name, the
+  installed version, the latest version when it is outdated, its pin, and its
+  state. The `ALL` tab adds a backend column.
+- **The detail strip.** The package at the cursor, its version change, and
+  where it is tracked.
+- **The activity line.** What macup is doing now. While a verb runs it opens
+  into a drawer that shows the backend's own output.
+
+Your tracked packages show at once, read from the applist. Every backend is
+then checked in parallel, and each tab shows that it is checking until its
+backend answers.
+
+The dashboard fits the terminal you give it. As the terminal gets smaller it
+drops table columns first, then the detail strip, then the tab badges.
+
+## Keys
+
+| Key           | Action                                                       |
+| ------------- | ------------------------------------------------------------ |
+| `tab`         | Next tab                                                     |
+| `shift+tab`   | Previous tab                                                 |
+| `↑` / `↓`     | Move the cursor                                              |
+| `space`       | Mark the row at the cursor, or unmark it                     |
+| `u`           | Update the marked rows, or the row at the cursor             |
+| `U`           | Update everything on this tab (`ALL` updates every backend)  |
+| `i`           | Install the marked rows, or the row at the cursor            |
+| `t`           | Untrack the marked rows, or the row at the cursor            |
+| `/`           | Search the backend's registry and track what you find        |
+| `a`           | Open or close the output drawer                              |
+| `r`           | Check every backend again                                    |
+| `q`           | Quit                                                         |
+
+One verb runs at a time. While it runs, the table moves its cursor to the
+package being changed, and the drawer streams the backend's output.
+
+## Search and track
+
+Press `/` to open the search overlay. On the `ALL` tab, or on a backend with
+subtypes such as Homebrew's formulas and casks, it first asks where to search.
+Type a name and press Enter, and the results replace the table. Mark results
+with `space` and press Enter to track them in `applist.yaml`, or press Enter
+on one result to track only that one. This edits the manifest only. It does
+not install anything. Escape closes the overlay at any step.
+
+## Updates that need root
+
+When a verb needs administrator rights, the dashboard steps aside, `sudo` asks
+for your password on the normal screen, and the dashboard comes back. macup
+never reads the password.
+
+## When you quit
+
+When you quit, the dashboard prints a report of what the session changed to
+your scrollback, in the same form as the command line's report. A session that
+changed nothing prints nothing.
+
+To see the same picture without opening the dashboard, use the command line:
+
+```bash
+macup outdated        # outdated packages across every backend
+macup all update      # update everything, with a confirmation first
+```

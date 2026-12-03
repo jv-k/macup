@@ -513,7 +513,7 @@ export class DashboardSession {
 // The exit report prints after the dashboard closes and says "failed" on its
 // own, so it takes the backend's message, not the dashboard's line.
 function reasonOf(check: BackendCheck): string {
-  return check.state === 'failed' || check.state === 'unavailable'
+  return check.state === 'failed' || check.state === 'unavailable' || check.state === 'timed-out'
     ? (check.detail ?? check.reason)
     : 'The check after the verb did not finish';
 }

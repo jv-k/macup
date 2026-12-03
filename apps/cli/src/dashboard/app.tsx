@@ -18,6 +18,12 @@
  * overlay in place of the table, and ? opens the help, which lists every key
  * (`help.tsx`).
  *
+ * A panel with nothing to show draws a designed state instead (`blank.tsx`,
+ * #332): a short title, why, and the key that helps. The spinner turns while
+ * any backend is checked, and each check has a time limit, past which its
+ * tab is timed out until r checks it again. The doctor tab runs the doctor's
+ * checks and shows its report (`doctor.tsx`).
+ *
  * a switches a tab that can track between its tracked packages and
  * everything installed, where a bullet marks the tracked rows as `list --all`
  * marks them. / filters the table by a part of the name, the filter shows in
@@ -32,16 +38,27 @@
  */
 
 import { type ColorInput, RGBA, TextAttributes } from '@opentui/core';
-import { useKeyboard, useTerminalDimensions } from '@opentui/react';
+import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import type { DoctorReport } from '../commands/doctor/report';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
+import {
+  Blank,
+  NOTHING_SELECTED,
+  NO_OUTPUT,
+  doctorFailed,
+  doctorRunning,
+  tableBlank,
+} from './blank';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
+import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import {
   CONFIRM_HINTS,
+  DOCTOR_HINTS,
   DRAWER_HINTS,
   FILTER_HINTS,
   HELP_HINTS,
@@ -87,6 +104,7 @@ import {
   tableRows,
 } from './rows';
 import { scrollKey, useWindow } from './scroll';
+import { searchTargets } from './search';
 import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
   type ColumnId,
@@ -110,6 +128,8 @@ export interface DashboardProps {
   readonly tracked: readonly TrackedPackage[];
   /** Check one backend. Resolves with the outcome and never rejects. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
+  /** Run the doctor's checks for the doctor tab, and resolve with its report. */
+  readonly doctor: () => Promise<DoctorReport>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
   readonly session: DashboardSession;
   /** The theme's colour for each role, as SGR parameters from the theme tokens. */
@@ -139,6 +159,7 @@ const MARKS: Readonly<Record<TabMark, readonly [glyph: string, role: Role]>> = {
   checking: [GLYPHS.activity, 'muted'],
   failed: [GLYPHS.error, 'bad'],
   unavailable: [GLYPHS.warning, 'warning'],
+  'timed-out': [GLYPHS.timeout, 'warning'],
 };
 
 /** The text after a tab's label: its badge, then its check mark. */
@@ -241,6 +262,7 @@ const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, r
   'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
   unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
   failed: [GLYPHS.error, 'Failed', 'bad'],
+  'timed-out': [GLYPHS.timeout, 'Timed out', 'warning'],
 };
 
 /** Each column's head. */
@@ -354,21 +376,6 @@ function TableRow({
   );
 }
 
-/**
- * What an empty table says: that the filter matched nothing, the check's
- * reason when it did not load, or that the view holds nothing.
- */
-function emptyText(
-  check: BackendCheck | undefined,
-  view: TableView,
-  filter: string | undefined,
-): string {
-  if (filter !== undefined) return `No package matches "${filter}"`;
-  if (check?.state === 'checking') return `${stateText('checking')}${GLYPHS.ellipsis}`;
-  if (check?.state === 'failed' || check?.state === 'unavailable') return check.reason;
-  return view === 'installed' ? 'Nothing installed' : 'Nothing tracked';
-}
-
 /** What the activity line asks before t untracks `rows`. */
 function confirmText(rows: readonly Row[]): string {
   const [only] = rows;
@@ -382,7 +389,15 @@ function DetailStrip({
   colors,
 }: { row: Row | undefined; width: number; colors: Palette }): ReactNode {
   if (row === undefined) {
-    return <text fg={colors.muted}>Nothing selected</text>;
+    return (
+      <Blank
+        state={NOTHING_SELECTED}
+        rows={DETAIL_ROWS - RULE_ROWS}
+        width={width}
+        indent={0}
+        colors={colors}
+      />
+    );
   }
   const [, , role] = STATES[row.state];
   const from = row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
@@ -560,7 +575,7 @@ function Drawer({
       height={height + RULE_ROWS}
     >
       {empty ? (
-        <text fg={colors.muted}>No output yet</text>
+        <Blank state={NO_OUTPUT} rows={height} width={width} indent={0} colors={colors} />
       ) : (
         view.rows.map((row) => {
           const [glyph, role] = DRAWER[row.tone];
@@ -632,6 +647,7 @@ export function Dashboard({
   plugins,
   tracked: firstTracked,
   check,
+  doctor: runDoctor,
   session,
   colors,
   roundPills,
@@ -659,6 +675,9 @@ export function Dashboard({
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
+  // The doctor's checks, and the first line of its report in view.
+  const doctor = useDoctor(runDoctor);
+  const [doctorTop, setDoctorTop] = useState(0);
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   // The panels sit inside their own padding.
@@ -678,7 +697,15 @@ export function Dashboard({
       }),
     overlayListRows(split.table),
   );
-  const spinner = useSpinner(running !== undefined || search.overlay?.step === 'searching');
+  // The spinner turns while anything runs: a verb, a search, a backend's check or the doctor.
+  const checking = [...checks.values()].some((c) => c.state === 'checking');
+  const spinner = useSpinner(
+    running !== undefined ||
+      search.overlay?.step === 'searching' ||
+      checking ||
+      doctor.state.step === 'running',
+    useRenderer().clock,
+  );
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   // The ALL tab can track when any backend can. Xcode, System and doctor cannot.
@@ -694,6 +721,17 @@ export function Dashboard({
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
   const first = useWindow(at, split.table, rows.length);
+  // The doctor tab runs its checks the first time it opens.
+  const onDoctor = tabId === DOCTOR_TAB;
+  const { state: doctorState, run: runDoctorAgain } = doctor;
+  useEffect(() => {
+    if (onDoctor && doctorState.step === 'idle') runDoctorAgain();
+  }, [onDoctor, doctorState.step, runDoctorAgain]);
+  // The doctor tab takes the rows the table, its head and the detail strip take.
+  const doctorRows = split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
+  const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
+  const lastTop = Math.max(0, (report?.length ?? 0) - doctorRows);
+  const top = Math.min(doctorTop, lastTop);
 
   // Clear the filter and stop typing it, wherever the cursor is.
   const dropFilter = useCallback(() => {
@@ -824,9 +862,15 @@ export function Dashboard({
       clearFilter();
       return;
     }
+    // The scroll keys move the doctor's report, and r runs its checks again.
+    if (onDoctor) {
+      const to = scrollKey(key, top, lastTop + 1, doctorRows);
+      if (to !== undefined) return setDoctorTop(to);
+      if (key.name === 'r' && doctorState.step !== 'running') runDoctorAgain();
+      return;
+    }
     const to = scrollKey(key, at, rows.length, split.table);
     if (to !== undefined) return setCursor(to);
-    if (tabId === DOCTOR_TAB) return;
     // The filter and the view change only what the table shows, so they work while a verb runs.
     if (key.sequence === '/') return setFiltering(true);
     if (key.name === 'a' && trackable) {
@@ -840,7 +884,11 @@ export function Dashboard({
     // One verb at a time, and a check again waits for it too.
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
-    if (key.name === 's') return search.open(tabId);
+    if (key.name === 's') {
+      if (searchTargets(plugins, tabId).length > 0) return search.open(tabId);
+      const label = (tabs[selected]?.label ?? tabId).toUpperCase();
+      return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
+    }
     if (key.name === 'space') {
       const row = rows[at];
       if (row !== undefined) marks.toggle(row.key);
@@ -861,10 +909,9 @@ export function Dashboard({
 
   // The tab bar and the status lines sit in the frame.
   const inner = frameInner(width);
-  const doctor = tabId === DOCTOR_TAB;
   const overlay = search.overlay !== undefined;
   const help = helpOpen && !overlay;
-  const detail = fit.detail && !doctor && !overlay && !help;
+  const detail = fit.detail && !onDoctor && !overlay && !help;
   const hints =
     search.overlay !== undefined
       ? overlayHints(search.overlay)
@@ -876,7 +923,9 @@ export function Dashboard({
             ? HELP_HINTS
             : scrolling
               ? DRAWER_HINTS
-              : keyHints(view, trackable);
+              : onDoctor
+                ? DOCTOR_HINTS
+                : keyHints(view, trackable);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, content);
@@ -885,15 +934,19 @@ export function Dashboard({
   // longer than its view.
   const marksTracked = view === 'installed';
   const titleParts =
-    help || overlay || doctor
+    help || overlay
       ? []
-      : [
-          ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
-          ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
-          ...(rows.length > split.table
-            ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
-            : []),
-        ];
+      : onDoctor
+        ? report !== undefined && report.length > doctorRows
+          ? [`${top + 1}${GLYPHS.range}${top + doctorRows} of ${report.length}`]
+          : []
+        : [
+            ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
+            ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
+            ...(rows.length > split.table
+              ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
+              : []),
+          ];
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -922,7 +975,15 @@ export function Dashboard({
     >
       <TabBar
         tabs={tabs}
-        marks={tabs.map((t) => tabMark(t.id, checks))}
+        marks={tabs.map((t) =>
+          t.id !== DOCTOR_TAB
+            ? tabMark(t.id, checks)
+            : doctorState.step === 'running'
+              ? 'checking'
+              : doctorState.step === 'failed'
+                ? 'failed'
+                : undefined,
+        )}
         selected={selected}
         width={inner}
         badges={fit.badges}
@@ -961,7 +1022,23 @@ export function Dashboard({
             roundPills={roundPills}
             colors={theme}
           />
-        ) : doctor ? null : (
+        ) : onDoctor ? (
+          report !== undefined ? (
+            <DoctorView lines={report} top={top} rows={doctorRows} colors={theme} />
+          ) : (
+            <Blank
+              state={
+                doctorState.step === 'failed'
+                  ? doctorFailed(doctorState.reason)
+                  : doctorRunning(spinner)
+              }
+              rows={doctorRows}
+              width={content}
+              indent={0}
+              colors={theme}
+            />
+          )
+        ) : (
           <>
             <TableHead
               columns={columns}
@@ -970,16 +1047,22 @@ export function Dashboard({
               colors={theme}
             />
             {rows.length === 0 ? (
-              <text wrapMode="none" fg={theme.muted}>
-                {`${spaces(ROW_MARKER)}${fitCell(
-                  emptyText(
-                    checks.get(tabId),
-                    view,
-                    viewRows.length > 0 ? filter.value : undefined,
-                  ),
-                  content - ROW_MARKER,
-                ).trimEnd()}`}
-              </text>
+              <Blank
+                state={tableBlank({
+                  tab: tabId,
+                  checks,
+                  tracks: tabId !== ALL_TAB && tracks(tabId),
+                  view,
+                  filter: viewRows.length > 0 ? filter.value : undefined,
+                  trackable,
+                  searchable: searchTargets(plugins, tabId).length > 0,
+                  spinner,
+                })}
+                rows={split.table}
+                width={content}
+                indent={ROW_MARKER}
+                colors={theme}
+              />
             ) : (
               rows
                 .slice(first, first + split.table)
@@ -1018,7 +1101,7 @@ export function Dashboard({
       ) : null}
       <ActivityLine
         line={shownActivity}
-        spinner={running === undefined ? undefined : spinner}
+        spinner={shownActivity.tone === 'checking' ? spinner : undefined}
         width={inner}
         colors={theme}
       />

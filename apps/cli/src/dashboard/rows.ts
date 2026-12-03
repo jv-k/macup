@@ -79,7 +79,8 @@ export type RowState =
   | 'uncheckable'
   | 'not-installed'
   | 'unavailable'
-  | 'failed';
+  | 'failed'
+  | 'timed-out';
 
 /** Which packages a tab shows: the ones the applist tracks, or everything installed. */
 export type TableView = 'tracked' | 'installed';
@@ -203,12 +204,12 @@ export function tableRows(
 }
 
 /** The check state a tab shows after its badge, or none once its checks loaded. */
-export type TabMark = 'checking' | 'failed' | 'unavailable';
+export type TabMark = 'checking' | 'failed' | 'unavailable' | 'timed-out';
 
 /**
  * A backend tab shows its own check while it is not loaded. The ALL tab shows
- * checking while any backend is, then failed while any one failed. Any other
- * tab shows nothing.
+ * checking while any backend is, then failed while any one failed, then timed
+ * out while any one timed out. Any other tab shows nothing.
  */
 export function tabMark(
   tab: string,
@@ -217,7 +218,8 @@ export function tabMark(
   if (tab === ALL_TAB) {
     const states = new Set([...checks.values()].map((c) => c.state));
     if (states.has('checking')) return 'checking';
-    return states.has('failed') ? 'failed' : undefined;
+    if (states.has('failed')) return 'failed';
+    return states.has('timed-out') ? 'timed-out' : undefined;
   }
   const state = checks.get(tab)?.state;
   return state === undefined || state === 'loaded' ? undefined : state;
@@ -246,10 +248,13 @@ export function activity(
   const outdated = rows.filter((r) => r.state === 'outdated').length;
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
+  const timedOut = inState('timed-out').map(([id]) => id);
   const parts = [`Checked ${inState('loaded').length} backends`, `${outdated} outdated`];
   if (unavailable > 0) parts.push(`${unavailable} unavailable`);
   if (failed.length > 0) parts.push(`${failed.length} failed: ${failed.join(', ')}`);
-  return { tone: failed.length > 0 ? 'warning' : 'good', text: parts.join(', ') };
+  if (timedOut.length > 0) parts.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
+  const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
+  return { tone, text: parts.join(', ') };
 }
 
 /**

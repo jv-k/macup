@@ -15,6 +15,7 @@ import type { Plugin } from '../plugins/types';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
+import { Blank, noResults, searchFailed } from './blank';
 import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
@@ -312,25 +313,26 @@ export function SearchOverlayView({
     );
   }
 
-  if (overlay.outcome.kind === 'failed') {
+  const { outcome } = overlay;
+  if (outcome.kind === 'failed' || outcome.results.length === 0) {
     return (
       <>
         {head}
-        <text wrapMode="none" fg={colors.bad}>{`${indent}${overlay.outcome.reason}`}</text>
+        <Blank
+          state={
+            outcome.kind === 'failed'
+              ? searchFailed(outcome.reason)
+              : noResults(overlay.target.label, query)
+          }
+          rows={shown}
+          width={width}
+          indent={ROW_MARKER}
+          colors={colors}
+        />
       </>
     );
   }
-  const { results } = overlay.outcome;
-  if (results.length === 0) {
-    return (
-      <>
-        {head}
-        <text wrapMode="none" fg={colors.muted}>
-          {`${indent}No ${overlay.target.label} package matches "${query}"`}
-        </text>
-      </>
-    );
-  }
+  const { results } = outcome;
   const already = trackedUnder(tracked, overlay.target);
   return (
     <>

@@ -14,6 +14,7 @@
 import { createCliRenderer } from '@opentui/core';
 import { createRoot } from '@opentui/react';
 import type { CliDeps } from '../cli/types';
+import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import type { MutateVerb } from '../plugins/operations';
 import type { Plugin } from '../plugins/types';
 import * as log from '../ui/log';
@@ -36,6 +37,8 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   const stop = new AbortController();
   const signal = AbortSignal.any([deps.signal, stop.signal]);
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, store);
+  // The doctor tab runs the doctor's own checks, stopped by the same quit.
+  const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const authorize = (plugins: readonly Plugin[], verb: MutateVerb) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
@@ -69,6 +72,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           plugins={deps.registry}
           tracked={tracked}
           check={check}
+          doctor={doctor}
           session={session}
           colors={colors}
           roundPills={roundPills()}

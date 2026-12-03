@@ -17,6 +17,11 @@
 // the verb sees the package changed. A search answers from SEARCHES, behind
 // the same gate.
 //
+// A backend can be made to hang, so its check runs out of time, and to come
+// back, so r can check it again. A command can be taken off the checks' PATH,
+// so its backend's check finds it missing. The doctor tab answers with a
+// fixed report behind the same gate, or fails when asked to.
+//
 // A frame can be read for its style as well as its characters: `styleOf`
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
@@ -28,6 +33,7 @@ import type { CapturedFrame, RGBA } from '@opentui/core';
 import { ManualClock } from '@opentui/core/testing';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
+import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
 import { Dashboard } from '../src/dashboard/app';
 import { checkBackend } from '../src/dashboard/checks';
 import { trackedPackages } from '../src/dashboard/rows';
@@ -59,7 +65,7 @@ const AFTER_VERB: readonly FixtureEntry[] = [
   },
 ];
 
-/** What the backends' searches find: npm's for `prettier`, and brew's casks for `iterm`. */
+/** What the backends' searches find: npm's for `prettier` and `nothing`, and brew's casks for `iterm`. */
 const SEARCHES: readonly FixtureEntry[] = [
   {
     cmd: 'npm',
@@ -79,6 +85,11 @@ const SEARCHES: readonly FixtureEntry[] = [
       stderr: '',
       exitCode: 0,
     },
+  },
+  {
+    cmd: 'npm',
+    args: ['search', '--json', 'nothing'],
+    result: { stdout: '[]', stderr: '', exitCode: 0 },
   },
   {
     cmd: 'brew',
@@ -142,15 +153,72 @@ function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
   throw new Error(`The frame does not hold "${text}"`);
 }
 
+/** What the doctor tab reports: the system box's facts, and one section with a finding of each level. */
+const DOCTOR_REPORT: DoctorReport = buildReport(
+  '1.0.0',
+  [
+    {
+      title: 'Environment',
+      results: [
+        { level: 'ok', label: 'node', detail: 'v22.11.0' },
+        {
+          level: 'warn',
+          label: 'PATH',
+          detail: 'Homebrew is not first on PATH',
+          hint: 'Put /opt/homebrew/bin before /usr/bin',
+        },
+      ],
+    },
+    {
+      title: 'Plugins',
+      results: [{ level: 'error', label: 'pnpm', detail: 'list probe failed: exit 1' }],
+    },
+  ],
+  {
+    os: { name: 'macOS', version: '15.1', build: '24B83' },
+    model: 'Mac16,11',
+    chip: 'Apple M4 Pro',
+    arch: 'arm64',
+    memoryBytes: 24 * 2 ** 30,
+    disk: { freeBytes: 412e9, totalBytes: 994e9 },
+    shell: '/bin/zsh',
+    macupVersion: '1.0.0',
+    backends: [
+      { bin: 'brew', version: '4.4.6' },
+      { bin: 'npm', version: '10.9.0' },
+    ],
+  },
+);
+
 /** A runner that waits for its gate before it answers. */
 class GatedRunner implements ExecRunner {
   private gate!: Promise<void>;
   private release!: () => void;
   private readonly after = new FixtureExecRunner({ fixtures: AFTER_VERB });
   private changed = false;
+  /** Commands that never answer, until {@link unhang}. */
+  private readonly hung: Set<string>;
+  /** Commands the checks find missing from PATH. */
+  private readonly missing: ReadonlySet<string>;
 
-  constructor(private readonly inner: FixtureExecRunner) {
+  constructor(
+    private readonly inner: FixtureExecRunner,
+    hang: readonly string[],
+    missing: readonly string[],
+  ) {
+    this.hung = new Set(hang);
+    this.missing = new Set(missing);
     this.hold();
+  }
+
+  /** Let every hung command answer from now on. */
+  unhang(): void {
+    this.hung.clear();
+  }
+
+  /** Resolves when the gate opens. */
+  wait(): Promise<void> {
+    return this.gate;
   }
 
   hold(): void {
@@ -165,6 +233,14 @@ class GatedRunner implements ExecRunner {
 
   async run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}): Promise<ExecResult> {
     await this.gate;
+    if (this.hung.has(cmd)) {
+      // Answers only when the check gives up on it.
+      await new Promise<never>((_, reject) =>
+        opts.signal?.addEventListener('abort', () => reject(new Error(`${cmd} was stopped`)), {
+          once: true,
+        }),
+      );
+    }
     if (opts.kind === 'user-action') {
       this.changed = true;
       const result = await this.inner.run(cmd, args);
@@ -177,7 +253,7 @@ class GatedRunner implements ExecRunner {
   }
 
   onPath(cmd: string): boolean {
-    return this.inner.onPath(cmd);
+    return !this.missing.has(cmd) && this.inner.onPath(cmd);
   }
 }
 
@@ -189,6 +265,16 @@ export interface RenderOptions {
   readonly roundPills?: boolean;
   /** The applist the dashboard reads. {@link APPLIST} when absent. */
   readonly applist?: string;
+  /** Commands whose runs never answer until `unhang()`. None when absent. */
+  readonly hang?: readonly string[];
+  /** How long each check may take, in milliseconds. The dashboard's own limits when absent. */
+  readonly checkTimeoutMs?: number;
+  /** Commands the checks find missing, though the registry holds their backend. */
+  readonly missing?: readonly string[];
+  /** Whether the doctor's checks fail rather than answer with their report. */
+  readonly doctorFails?: boolean;
+  /** Answers that take the place of the recordings' for the same command. */
+  readonly fixtures?: readonly FixtureEntry[];
 }
 
 /** The dashboard at `width` by `height`, after its first frame. Dispose it when done. */
@@ -199,23 +285,36 @@ export async function renderDashboard(width: number, height: number, options: Re
       loadFixtures(join(import.meta.dir, `../test/fixtures/recordings/${name}.json`)),
     ),
   );
-  const runner = new GatedRunner(
-    new FixtureExecRunner({
-      fixtures: [...recordings.flat(), ...SEARCHES],
-      // Every built-in backend on the fake PATH, so the bar holds all of them.
-      onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
-    }),
-  );
+  const fixtures = new FixtureExecRunner({
+    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES],
+    // Every built-in backend on the fake PATH, so the bar holds all of them.
+    onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
+  });
+  const runner = new GatedRunner(fixtures, options.hang ?? [], options.missing ?? []);
   const registry = buildRegistry(BUILTIN_PLUGINS, {
     platform: 'darwin',
-    onPath: (bin) => runner.onPath(bin),
+    onPath: (bin) => fixtures.onPath(bin),
   });
   const store = await writeApplistStore(dir, options.applist ?? APPLIST);
   const inFlight: Promise<unknown>[] = [];
   const signal = new AbortController().signal;
   const check = (plugin: Plugin) => {
-    const outcome = checkBackend(plugin, { exec: runner, signal }, store);
+    // Behind the gate too, so a check that runs no command, as a missing
+    // backend's does, still lands when the test lets it.
+    const outcome = runner
+      .wait()
+      .then(() => checkBackend(plugin, { exec: runner, signal }, store, options.checkTimeoutMs));
     inFlight.push(outcome);
+    return outcome;
+  };
+  let doctorRuns = 0;
+  const doctor = () => {
+    doctorRuns++;
+    const outcome = runner.wait().then(() => {
+      if (options.doctorFails) throw new Error('The config check could not read the applist');
+      return DOCTOR_REPORT;
+    });
+    inFlight.push(outcome.catch(() => undefined));
     return outcome;
   };
   // The verbs stream through the session's sink, as the CLI's runner does
@@ -240,6 +339,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       plugins={registry}
       tracked={trackedPackages(registry, store)}
       check={check}
+      doctor={doctor}
       session={session}
       colors={THEMES[options.theme ?? 'monokai'].colors}
       roundPills={options.roundPills ?? true}
@@ -252,6 +352,12 @@ export async function renderDashboard(width: number, height: number, options: Re
     ...setup,
     quits,
     session,
+    /** How many times the doctor tab ran its checks. */
+    doctorRuns: () => doctorRuns,
+    /** Let every hung command answer from now on. */
+    unhang() {
+      runner.unhang();
+    },
     /** The applist file as the store last saved it. */
     applist(): Promise<string> {
       return readFile(join(dir, 'applist.yaml'), 'utf8');
@@ -272,6 +378,11 @@ export async function renderDashboard(width: number, height: number, options: Re
     /** Keep the next round of checks waiting until the next `answer()`. */
     hold() {
       runner.hold();
+    },
+    /** Move the renderer's clock on by `ms`, as the spinner's timer counts it, then draw the frame. */
+    async wait(ms: number) {
+      await act(async () => clock.advance(ms));
+      await setup.renderOnce();
     },
     /** Press keys, then draw the frame. */
     async press(keys: () => void) {

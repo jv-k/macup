@@ -72,6 +72,19 @@ export const CONFIRM_HINTS: readonly KeyHint[] = [
   { key: 'esc', action: 'Cancel' },
 ];
 
+/**
+ * The hint line on the doctor tab: the scroll keys move its report, and r
+ * runs the checks again.
+ */
+export const DOCTOR_HINTS: readonly KeyHint[] = [
+  { key: 'tab', action: 'Next', drop: 4 },
+  { key: 'shift+tab', action: 'Back', drop: 1 },
+  { key: ARROW_KEYS, action: 'Scroll', drop: 3 },
+  { key: 'r', action: 'Run again', drop: 2 },
+  { key: '?', action: 'Help' },
+  { key: 'q', action: 'Quit' },
+];
+
 /** The hint line while the help is open: Escape or ? closes it, and Escape drops first. */
 export const HELP_HINTS: readonly KeyHint[] = [
   { key: 'esc', action: 'Close', drop: 1 },
@@ -166,8 +179,8 @@ function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
   );
 }
 
-/** A run of hints, {@link HINT_GAP} cells apart. */
-const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
+/** A run of hints, {@link HINT_GAP} cells apart: the hint line's, and a blank panel's keys. */
+export const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
   hints.map((hint, i) => (
     <span key={hint.key}>
       {i > 0 ? spaces(HINT_GAP) : ''}

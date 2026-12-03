@@ -1,0 +1,39 @@
+// The release writes `Formula/macup.rb` in jv-k/homebrew-tap from what
+// `renderFormula` returns (ADR 0071). The formula must name this release's two
+// binaries and their checksums, each under its own CPU, or brew installs the
+// wrong file or refuses the right one.
+
+import { describe, expect, it } from 'vitest';
+import { renderFormula } from '../../../scripts/homebrew-formula';
+
+const ARM = 'a'.repeat(64);
+const X64 = 'b'.repeat(64);
+
+describe('renderFormula', () => {
+  it('pins each CPU to its own release binary and checksum', () => {
+    const formula = renderFormula({ version: '2.3.4', sha256Arm64: ARM, sha256X64: X64 });
+
+    const arm = formula.slice(formula.indexOf('if Hardware::CPU.arm?'), formula.indexOf('else'));
+    const intel = formula.slice(formula.indexOf('else'), formula.indexOf('def install'));
+    expect(arm).toContain(
+      'url "https://github.com/jv-k/macup/releases/download/v2.3.4/macup-darwin-arm64"',
+    );
+    expect(arm).toContain(`sha256 "${ARM}"`);
+    expect(intel).toContain(
+      'url "https://github.com/jv-k/macup/releases/download/v2.3.4/macup-darwin-x64"',
+    );
+    expect(intel).toContain(`sha256 "${X64}"`);
+    expect(formula).toMatch(/^class Macup < Formula$/m);
+    expect(formula).toContain('generate_completions_from_executable(bin/"macup", "completions")');
+  });
+
+  // An empty job output or a tag passed as the version must stop the release
+  // before the tap, not write a formula that every install then rejects.
+  it.each([
+    ['an empty checksum', { version: '2.3.4', sha256Arm64: '', sha256X64: X64 }],
+    ['a short checksum', { version: '2.3.4', sha256Arm64: ARM, sha256X64: 'b'.repeat(63) }],
+    ['a tag for the version', { version: 'v2.3.4', sha256Arm64: ARM, sha256X64: X64 }],
+  ])('refuses %s', (_name, options) => {
+    expect(() => renderFormula(options)).toThrow();
+  });
+});

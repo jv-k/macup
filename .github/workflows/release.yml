@@ -160,16 +160,24 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-  # ── 4. Dispatch homebrew tap update ───────────────────────────────
-  dispatch-homebrew-tap:
+  # ── 4. Update the Homebrew tap ────────────────────────────────────
+  # Renders Formula/macup.rb from apps/cli/scripts/homebrew-formula.ts with this
+  # release's checksums and pushes it to jv-k/homebrew-tap (ADR 0071). The
+  # first release creates the file. The tap's CI then runs `brew style` and
+  # `brew audit --strict --online` over it.
+  update-homebrew-tap:
     name: Update homebrew tap
     runs-on: macos-latest
     needs: build-binaries
     if: ${{ vars.RELEASE_ENABLED == 'true' }}
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      SHA256_ARM64: ${{ needs.build-binaries.outputs.sha256_arm64 }}
+      SHA256_X64: ${{ needs.build-binaries.outputs.sha256_x64 }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ env.TAG }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -177,11 +185,38 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: Dispatch tap update
-        run: pnpm --filter macup exec tsx scripts/update-homebrew-tap.ts
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
-          SHA256_ARM64: ${{ needs.build-binaries.outputs.sha256_arm64 }}
-          SHA256_X64: ${{ needs.build-binaries.outputs.sha256_x64 }}
-          HOMEBREW_TAP_DISPATCH_TOKEN: ${{ secrets.HOMEBREW_TAP_DISPATCH_TOKEN }}
-          REPO_OWNER: ${{ github.repository_owner }}
+      # The formula names the release assets by checksum, so check the bytes a
+      # user will download before the tap points at them.
+      - name: Check the release binaries match the checksums
+        run: |
+          for arch in arm64 x64; do
+            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/macup-darwin-${arch}"
+            want="SHA256_$(echo "$arch" | tr '[:lower:]' '[:upper:]')"
+            test "$(curl -fsSL "$url" | shasum -a 256 | awk '{print $1}')" = "${!want}"
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Render the formula
+        working-directory: apps/cli
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/tap/Formula"
+          VERSION="${TAG#v}" pnpm exec tsx scripts/homebrew-formula.ts \
+            > "$GITHUB_WORKSPACE/tap/Formula/macup.rb"
+
+      - name: Commit and push the formula
+        working-directory: tap
+        run: |
+          git add Formula/macup.rb
+          if git diff --cached --quiet; then
+            echo "Formula/macup.rb is already at ${TAG}, nothing to push"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(formula): bump macup to ${TAG}"
+          git push

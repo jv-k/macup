@@ -10,10 +10,11 @@ macup is macOS only by design. Its backends are Homebrew, the Mac App Store,
 Xcode, and `softwareupdate`, so there is no Linux or Windows build.
 </Callout>
 
-macup needs macOS. It ships as one compiled binary for each CPU. A global
-install from npm, pnpm or bun gets the binary for your Mac as an optional
-dependency and runs it through a small launcher, so Node only starts it. You
-can also run it once with `npx`.
+macup needs macOS. It ships as one compiled binary for each CPU. Homebrew
+installs that binary from the `jv-k/tap` tap, with no Node, and adds the zsh,
+bash and fish completions. A global install from npm, pnpm or bun gets the
+binary for your Mac as an optional dependency and runs it through a small
+launcher, so Node only starts it. You can also run it once with `npx`.
 
 <Callout type="info">
 An install that skips optional dependencies (`--omit=optional`) leaves the
@@ -21,7 +22,15 @@ launcher with no binary to run, and `macup` says so. Install it again with
 `npm install -g macup --include=optional`.
 </Callout>
 
-<Tabs items={['npm', 'pnpm', 'npx', 'binary']}>
+<Tabs items={['Homebrew', 'npm', 'pnpm', 'npx', 'binary']}>
+
+<Tab value="Homebrew">
+
+```bash
+brew install jv-k/tap/macup
+```
+
+</Tab>
 
 <Tab value="npm">
 
@@ -69,11 +78,6 @@ After installing, verify it runs:
 ```bash
 macup --version
 ```
-
-<Callout type="info">
-A Homebrew tap (`brew install jv-k/tap/macup`) is planned but not live yet. Use
-npm, pnpm, or npx for now.
-</Callout>
 
 ## Updating macup
 

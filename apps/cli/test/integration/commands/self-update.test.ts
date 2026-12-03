@@ -7,6 +7,7 @@ import {
   describeSelfUpdate,
   detectChannel,
   runSelfUpdate,
+  runningCopy,
   runningPaths,
 } from '../../../src/commands/self-update';
 import { ErrSelfUpdate, ErrUsage } from '../../../src/errors';
@@ -19,7 +20,7 @@ const PATHS = {
   brew: '/opt/homebrew/Cellar/macup/1.0.0/bin/macup',
   npm: '/opt/homebrew/lib/node_modules/macup/dist/cli.mjs',
   npmNvm: '/Users/u/.nvm/versions/node/v22.11.0/lib/node_modules/macup/dist/cli.mjs',
-  npmLauncher: '/usr/local/lib/node_modules/macup/node_modules/@macup/darwin-arm64/macup',
+  npmLauncher: '/usr/local/lib/node_modules/macup/node_modules/macup-darwin-arm64/bin/macup',
   pnpmOld: '/Users/u/Library/pnpm/global/5/.pnpm/macup@1.0.0/node_modules/macup/dist/cli.mjs',
   pnpmNew: '/Users/u/.pnpm/store/global/v11/be1-19ededd22eb/node_modules/macup/dist/cli.mjs',
   bun: '/Users/u/.bun/install/global/node_modules/macup/dist/cli.mjs',
@@ -156,6 +157,24 @@ describe('runningPaths', () => {
     const exe = join(dir, 'macup');
     await writeFile(exe, '');
     expect(runningPaths(['bun', '/$bunfs/root/macup'], exe)).toEqual([exe]);
+  });
+
+  it('reads the npm launcher first, and does not take the binary it started for an unowned one', async () => {
+    // Under the launcher the compiled binary's own path is all it has, and
+    // pnpm 11's resolves into the store with no `global` segment.
+    const launcher = join(dir, 'macup.cjs');
+    const shim = join(dir, 'macup');
+    const exe = join(dir, 'binary');
+    await writeFile(launcher, '');
+    await symlink(launcher, shim);
+    await writeFile(exe, '');
+    const argv = ['bun', '/$bunfs/root/macup'];
+
+    expect(runningCopy(argv, exe, { MACUP_LAUNCHER: shim })).toEqual({
+      paths: [launcher, shim, exe],
+      compiled: false,
+    });
+    expect(runningCopy(argv, exe, {})).toEqual({ paths: [exe], compiled: true });
   });
 });
 

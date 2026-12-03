@@ -6,6 +6,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { LogLevels, consola } from 'consola';
 import { describe, expect, it } from 'vitest';
 import { getVersion } from '../../../src/version';
 import { runMain } from '../../fixtures/run-main';
@@ -13,17 +14,27 @@ import { runMain } from '../../fixtures/run-main';
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-main-')), 'applist.yaml') };
 
 describe('main', () => {
-  // The same strings the compiled-binary smoke asserts (test/e2e), so the
-  // in-process answer and the binary's are held to one expectation.
+  // `macup v<version>` is the string the compiled-binary smoke asserts
+  // (test/e2e), so the in-process answer and the binary's are held to one
+  // expectation.
   it.each([
     { args: ['--version'], shows: `macup v${getVersion()}` },
     { args: ['--help'], shows: 'USAGE' },
-    // citty's own usage for a subcommand: the branch runMain ended with exit(0).
-    { args: ['brew', '--help'], shows: '' },
+    // citty's own usage for a subcommand, printed through consola: the branch
+    // runMain ended with exit(0).
+    { args: ['brew', '--help'], shows: 'macup brew <command> --help' },
   ])('resolves $args to 0 rather than exiting', async ({ args, shows }) => {
-    const { code, stdout } = await runMain(args, { env: ENV });
-    expect(code).toBe(0);
-    expect(stdout).toContain(shows);
+    // consola stays silent under a test runner; this lifts it to its CLI
+    // default so citty's usage screen reaches the captured stdout.
+    const level = consola.level;
+    consola.level = LogLevels.info;
+    try {
+      const { code, stdout } = await runMain(args, { env: ENV });
+      expect(code).toBe(0);
+      expect(stdout).toContain(shows);
+    } finally {
+      consola.level = level;
+    }
   });
 
   it("returns each run's own code and leaves process.exitCode as it found it", async () => {

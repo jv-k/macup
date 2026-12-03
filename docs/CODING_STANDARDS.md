@@ -190,7 +190,8 @@ Rules:
 
 ### Data-flow conventions
 
-- Typed errors flow up to `src/cli/main.ts`, which translates them to a
+- Typed errors flow up to the error boundary every command is wrapped in
+  (`src/cli/error-boundary.ts`), which translates them to a
   human-readable message + `exitCode`.
 - Plugin manifests drive completions, help text, and the wizard's
   option lists. Never hard-code a plugin list outside the registry.

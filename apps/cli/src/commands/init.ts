@@ -28,8 +28,16 @@ import { confirm, isCancel } from '@clack/prompts';
 import { defineCommand } from 'citty';
 import { INIT_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
+import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
-import { countDetected, detectInstalled, runInitScaffold } from './init-scaffold';
+import { ConfigStore } from '../config/store';
+import { ErrInvalidConfig } from '../errors';
+import {
+  type ScaffoldStore,
+  countDetected,
+  detectInstalled,
+  runInitScaffold,
+} from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
 
 // `rc=$?` (not `status=$?`): $status is read-only in zsh and the
@@ -149,7 +157,11 @@ async function runInitScaffoldAction(
   opts: { dryRun: boolean; force: boolean; prune: boolean },
 ): Promise<number> {
   const paths = deps.resolvePaths();
-  const plan = await detectInstalled(deps.registry, deps.pluginContext);
+  // A prune asks whether a tracked name is installed at all, so its scan also
+  // records the full listing where it files leaves (#178).
+  const plan = await detectInstalled(deps.registry, deps.pluginContext, {
+    fullListing: opts.prune,
+  });
 
   const shared = {
     plan,
@@ -162,15 +174,16 @@ async function runInitScaffoldAction(
     prune: opts.prune,
   };
 
-  // Under --dry-run the store is never opened, because opening it is itself a
+  // Under --dry-run the store is never loaded, because loading it is itself a
   // write: ConfigStore.load() migrates a pre-1.x applist in place and takes a
   // backup while doing it (found in review). The coding standards allow no
-  // exceptions to dry-run executing nothing, so the only safe answer is not to
-  // touch the file at all.
+  // exceptions to dry-run executing nothing. A prune still has to name what it
+  // would untrack (#171), so it reads the tracked names through the store's
+  // read, which never migrates or writes (ADR 0058).
   if (opts.dryRun) {
     return runInitScaffold({
       ...shared,
-      store: emptyStore,
+      store: opts.prune ? await readOnlyStore(paths) : emptyStore,
       trackedAlready: 0,
       confirm: async () => false,
       confirmPrune: async () => false,
@@ -202,9 +215,9 @@ async function runInitScaffoldAction(
 }
 
 // Stands in for the store on the dry-run path, which reports a plan and writes
-// nothing. Every method is unreachable there, so reaching one is a bug worth a
-// loud failure rather than a silent no-op.
-const emptyStore = {
+// nothing. Every mutating method is unreachable there, so reaching one is a
+// bug worth a loud failure rather than a silent no-op.
+const emptyStore: ScaffoldStore = {
   list: () => [],
   add: () => {
     throw new Error('init: --dry-run must not stage applist changes');
@@ -216,3 +229,20 @@ const emptyStore = {
     throw new Error('init: --dry-run must not save the applist');
   },
 };
+
+/**
+ * The dry-run store for a prune: the tracked names as the store's read reports
+ * them, with the same throwing mutators as {@link emptyStore}. A file that would
+ * fail to load fails here too, so the preview never reads a broken applist as
+ * an empty one.
+ */
+async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
+  const found = await new ConfigStore(paths).read();
+  if (found.issues.length > 0) {
+    throw new ErrInvalidConfig(paths.applistPath, found.issues.join('\n'));
+  }
+  return {
+    ...emptyStore,
+    list: (key) => found.tracked.filter((t) => t.key === key).map((t) => t.name),
+  };
+}

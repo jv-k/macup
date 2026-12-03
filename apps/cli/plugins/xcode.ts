@@ -21,10 +21,11 @@ const XCODE_ID = '497799835';
 const XCODE_BUNDLE_ID = 'com.apple.dt.Xcode';
 
 // The names `list()` reports, and the kind it reports each under.
-const NAME_KINDS: Readonly<Record<string, PackageKind>> = {
-  Xcode: 'xcode-app',
-  'Command Line Tools': 'xcode-clt',
-};
+// A Map, so a name such as `toString` finds nothing rather than a prototype member.
+const NAME_KINDS: ReadonlyMap<string, PackageKind> = new Map([
+  ['Xcode', 'xcode-app'],
+  ['Command Line Tools', 'xcode-clt'],
+]);
 
 // Splits a batch into its `xcode-clt` refs and the rest. Every ref but a
 // `xcode-clt` one is Xcode.app from the App Store, and one with no id targets
@@ -146,7 +147,7 @@ const xcode: Plugin = {
   // this plugin lists, under the kinds it lists them as. The plugin declares
   // no subtypes, so the host has no other way to learn them.
   kindForName(name: string): PackageKind | undefined {
-    return NAME_KINDS[name];
+    return NAME_KINDS.get(name);
   },
 
   // The mas-backed refs go through the shared `runMasAction` (#179), which

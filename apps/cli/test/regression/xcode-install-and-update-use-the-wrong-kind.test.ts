@@ -92,4 +92,9 @@ describe('xcode refs keep the kind the plugin reports (#183, #213)', () => {
     expect(sent.map((r) => r.kind)).toEqual([row.kind]);
     expect(logged).toContain(row.dryRun);
   });
+
+  it('kindForName names no kind for a name it does not list, a prototype member included', () => {
+    expect(xcodePlugin.kindForName?.('toString')).toBeUndefined();
+    expect(xcodePlugin.kindForName?.('Instruments')).toBeUndefined();
+  });
 });

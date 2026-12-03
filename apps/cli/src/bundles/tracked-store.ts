@@ -26,7 +26,14 @@ import type { PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
-import { type AdoptedSet, keyForRecord, resolveAdopted, subtypeForRecord } from './adopted';
+import {
+  type AdoptedSet,
+  keyForRecord,
+  manifestForKey,
+  recordNames,
+  resolveAdopted,
+  subtypeForRecord,
+} from './adopted';
 import type { BundleBody } from './body';
 import { identityRuleFor } from './resolve';
 
@@ -50,21 +57,20 @@ export function trackedView(
   const identity = identityRuleFor(plugins);
   return {
     list(key) {
-      const target = plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))
-        ?.manifest.id;
-      const names = [...literal.list(key)];
-      if (target === undefined) return names;
-      const seen = new Set(names.map((n) => identity(target, n)));
+      const target = manifestForKey(plugins, key)?.id;
+      const listed = [...literal.list(key)];
+      if (target === undefined) return listed;
+      const seen = new Set(listed.map((n) => identity(target, n)));
       for (const bundle of adopted.bundles) {
         for (const pkg of bundle.packages) {
           if (keyForRecord(plugins, pkg) !== key) continue;
           const id = identity(target, pkg.name);
           if (seen.has(id)) continue;
           seen.add(id);
-          names.push(pkg.name);
+          listed.push(pkg.name);
         }
       }
-      return names;
+      return listed;
     },
     selectionFor(pluginId) {
       return withBundlePins(literal.selectionFor(pluginId), pluginId, adopted, plugins);
@@ -114,9 +120,6 @@ function withBundlePins(
   return layers.size > 0 ? { ...flat, bySubtype: layers } : flat;
 }
 
-const names = (records: readonly { readonly name: string }[]) =>
-  records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
-
 /**
  * The line every verb that reads the adopted set prints when `state.yaml` is
  * damaged (ADR 0080). Undefined when it is not.
@@ -145,7 +148,7 @@ export function resolveWarnings(set: AdoptedSet): string[] {
       );
     } else if (moved !== undefined) {
       lines.add(
-        `bundle "${ref}" has moved since it was last installed: adds ${names(moved.added)}; surplus ${names(bundle.surplus)}. Run \`macup bundle update ${ref}\`.`,
+        `bundle "${ref}" has moved since it was last installed: adds ${recordNames(moved.added)}; surplus ${recordNames(bundle.surplus)}. Run \`macup bundle update ${ref}\`.`,
       );
     }
   }

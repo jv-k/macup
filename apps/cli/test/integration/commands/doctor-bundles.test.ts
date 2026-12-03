@@ -9,17 +9,11 @@ import YAML from 'yaml';
 import brew from '../../../plugins/brew';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
 import { runDoctorChecks } from '../../../src/commands/doctor';
-import {
-  type CheckDeps,
-  type CheckResult,
-  type DoctorReport,
-  exitCodeFor,
-  renderJson,
-} from '../../../src/commands/doctor/report';
+import type { CheckDeps, CheckResult, DoctorReport } from '../../../src/commands/doctor/report';
 import { bundlesDir } from '../../../src/config/paths';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
-import { recording } from '../../fixtures/run-main';
+import { recording, runMain } from '../../fixtures/run-main';
 
 let home: string;
 let env: Record<string, string>;
@@ -136,15 +130,17 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
       { level: 'warn', label: 'Dangling bundle gone', hint: 'restore the definition' },
     ],
     [
+      // The shadowed name is a parent in dev's extends chain, which a lookup
+      // of the adopted names alone would miss.
       'a shadowed name',
       {
-        applist: { bundles: ['dev'], 'bundle-definitions': { dev: { npm: ['tsx'] } } },
-        bundles: { dev: { npm: ['tsx'] } },
+        applist: { bundles: ['dev'], 'bundle-definitions': { base: { npm: ['tsx'] } } },
+        bundles: { dev: { extends: ['base'] }, base: { npm: ['tsx'] } },
         state: { bundles: { dev: { ...lastKnown(), packages: [{ target: 'npm', name: 'tsx' }] } } },
       },
       {
         level: 'warn',
-        label: 'Shadowed bundle dev',
+        label: 'Shadowed bundle in dev',
         hint: 'rename one definition, or name it by path',
       },
     ],
@@ -205,19 +201,27 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
     ]);
   });
 
-  it('exits 1 for the two error findings and 0 for warnings only', async () => {
-    const cases: [Scene, number][] = [
-      [{ state: 'version: [' }, 1],
-      [{ applist: { bundles: ['gone'] }, state: {} }, 1],
-      [moved, 0],
+  it('exits 1 for the two error findings and 0 for warnings only, and --json prints a DoctorReport', async () => {
+    const cases: [Scene, 'error' | 'warn', number][] = [
+      [{ state: 'version: [' }, 'error', 1],
+      [{ applist: { bundles: ['gone'] }, state: {} }, 'error', 1],
+      [moved, 'warn', 0],
     ];
-    for (const [scene, code] of cases) {
+    for (const [scene, level, code] of cases) {
       await rm(home, { recursive: true, force: true });
-      expect(exitCodeFor(await doctor(scene))).toBe(code);
+      await setScene(scene);
+      const run = await runMain(['doctor', '--json'], {
+        env: { ...env, MACUP_CONFIG: join(home, 'applist.yaml') },
+        home,
+      });
+      const report = JSON.parse(run.stdout) as DoctorReport;
+      expect(report).toMatchObject({ version: expect.any(String), summary: expect.any(Object) });
+      expect(bundlesSection(report).map((r) => r.level)).toContain(level);
+      expect(run.code).toBe(code);
     }
   });
 
-  it('writes nothing in the state directory, and its JSON parses as the same DoctorReport', async () => {
+  it('writes nothing in the state directory', async () => {
     await setScene(moved);
     const stateDir = dirname(statePath(env, home));
     const before = await snapshotDir(stateDir);
@@ -225,10 +229,7 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
     const report = await checks();
 
     expect(await snapshotDir(stateDir)).toEqual(before);
-    const parsed = JSON.parse(renderJson(report)) as DoctorReport;
-    expect(parsed.summary).toEqual(report.summary);
-    expect(bundlesSection(parsed)).toEqual(bundlesSection(report));
-    expect(bundlesSection(parsed)).toContainEqual(
+    expect(bundlesSection(report)).toContainEqual(
       expect.objectContaining({ label: 'Moved bundle dev' }),
     );
   });

@@ -68,6 +68,8 @@ export interface AdoptedBundle {
   readonly pins: readonly PinRecord[];
   /** The resolver's shadow and pin-collision warnings, for a consumer to print once per run. */
   readonly warnings: readonly string[];
+  /** The shadow warnings alone, for `doctor`'s shadowed-name finding. */
+  readonly shadows: readonly string[];
   /** Present when the fresh packages differ from the last-known set. */
   readonly moved?: BundleMove;
   /** Dropped packages that macup installed and that nothing else claims (ADR 0063). */
@@ -121,14 +123,25 @@ function manifestFor(plugins: readonly Plugin[], target: string): PluginManifest
 
 // A record carries a kind only for a plugin with subtypes, as brew's
 // `formula` and `cask` (ADR 0035, ADR 0080).
+/** The manifest of the plugin that declares an applist key, if any in this set does. */
+export function manifestForKey(
+  plugins: readonly Plugin[],
+  key: string,
+): PluginManifest | undefined {
+  return plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))?.manifest;
+}
+
+/** Package names for a message, comma-separated, or `none`. */
+export function recordNames(records: readonly { readonly name: string }[]): string {
+  return records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
+}
+
 function recordForKey(
   plugins: readonly Plugin[],
   key: string,
   name: string,
 ): PackageRecord | undefined {
-  const manifest = plugins.find((p) =>
-    (p.manifest.configKeys as readonly string[]).includes(key),
-  )?.manifest;
+  const manifest = manifestForKey(plugins, key);
   if (manifest === undefined) return undefined;
   const kind = manifest.subtypes?.find((s) => s.configKey === key)?.kind;
   return kind === undefined ? { target: manifest.id, name } : { target: manifest.id, kind, name };
@@ -286,6 +299,7 @@ export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
       packages: contribution.packages,
       pins: contribution.pins,
       warnings: r.resolved?.warnings ?? [],
+      shadows: r.resolved?.shadows ?? [],
       ...(moved === undefined ? {} : { moved }),
     };
   });

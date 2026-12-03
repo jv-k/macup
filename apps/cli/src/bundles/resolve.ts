@@ -176,6 +176,8 @@ export interface ResolvedBundle {
   readonly flat: FlatBundle;
   /** Shadows, pin conflicts and fetch fallbacks, each once. */
   readonly warnings: readonly string[];
+  /** The shadow warnings alone, the chain's parents included, so `doctor` can report them by kind. */
+  readonly shadows: readonly string[];
 }
 
 /** The part of a {@link ResolveContext} the bare-name rungs read. */
@@ -194,6 +196,11 @@ interface Loaded {
 }
 
 const ENVELOPE = new Set(['name', 'description', 'version', 'extends', 'pins']);
+
+// The warnings of one resolve, each once, with the shadows also kept apart.
+class Notes extends Set<string> {
+  readonly shadows = new Set<string>();
+}
 
 /**
  * The package identity rule of a plugin set: each plugin's `packageIdentity`,
@@ -346,7 +353,7 @@ async function loadName(
   name: string,
   ctx: ResolveContext,
   cache: boolean,
-  warnings: Set<string>,
+  warnings: Notes,
   where: string,
 ): Promise<Loaded> {
   const sources = await sourcesForName(name, ctx, cache);
@@ -360,7 +367,10 @@ async function loadName(
     throw new ErrInvalidConfig(where, `no bundle named "${name}" in ${places.join(', ')}`);
   }
   const shadow = shadowWarning(name, sources);
-  if (shadow !== undefined) warnings.add(shadow);
+  if (shadow !== undefined) {
+    warnings.add(shadow);
+    warnings.shadows.add(shadow);
+  }
   return loadSource(name, winner, ctx);
 }
 
@@ -410,7 +420,7 @@ async function loadParent(
   child: Loaded,
   entry: string,
   ctx: ResolveContext,
-  warnings: Set<string>,
+  warnings: Notes,
 ): Promise<Loaded> {
   const where = whereOf(child.source);
   checkExtends({ extends: [entry] }, child.name, child.source.kind, where);
@@ -422,11 +432,7 @@ async function loadParent(
 // Depth first, left to right, parents before the child. The visited set
 // expands a diamond once; the in-progress stack is what finds a cycle, so a
 // diamond is never mistaken for one (ADR 0046).
-async function traverse(
-  root: Loaded,
-  ctx: ResolveContext,
-  warnings: Set<string>,
-): Promise<Loaded[]> {
+async function traverse(root: Loaded, ctx: ResolveContext, warnings: Notes): Promise<Loaded[]> {
   const visited = new Set<string>();
   const stack: Loaded[] = [];
   const order: Loaded[] = [];
@@ -456,11 +462,7 @@ function targetEntries(body: BundleBody): [string, unknown][] {
 // Merges in traversal order, so a later bundle is a nearer one. A package
 // keeps its first position and its first bundle; an App Store label and a pin
 // take the nearest value (ADR 0046).
-function merge(
-  order: readonly Loaded[],
-  identity: IdentityRule,
-  warnings: Set<string>,
-): FlatBundle {
+function merge(order: readonly Loaded[], identity: IdentityRule, warnings: Notes): FlatBundle {
   const packages = new Map<string, FlatPackage>();
   const pins = new Map<string, FlatPin>();
   const addName = (target: string, key: string, name: string, from: string) => {
@@ -515,7 +517,7 @@ function merge(
 async function loadReference(
   ref: string,
   ctx: ResolveContext,
-  warnings: Set<string>,
+  warnings: Notes,
 ): Promise<{ root: Loaded; portable?: string }> {
   const kind = classifyReference(ref);
   if (kind === 'path')
@@ -540,7 +542,7 @@ async function loadReference(
  * the chain has a cycle. Nothing has been written when it throws.
  */
 export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<ResolvedBundle> {
-  const warnings = new Set<string>();
+  const warnings = new Notes();
   const { root, portable } = await loadReference(ref, ctx, warnings);
   const order = await traverse(root, ctx, warnings);
   const flat = merge(order, identityRuleFor(BUILTIN_PLUGINS), warnings);
@@ -551,6 +553,7 @@ export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<R
     body: root.body,
     flat,
     warnings: [...warnings],
+    shadows: [...warnings.shadows],
   };
 }
 

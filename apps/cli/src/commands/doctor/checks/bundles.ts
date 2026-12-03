@@ -15,52 +15,32 @@
  * @module
  */
 
-import { type AdoptedSet, claimsOn, resolveAdopted } from '../../../bundles/adopted';
-import { createRemoteSource } from '../../../bundles/remote';
-import { classifyReference, lookupName } from '../../../bundles/resolve';
-import {
-  type PackageRecord,
-  type ResidueRecord,
-  samePackage,
-  statePath,
-} from '../../../bundles/state';
-import { bundleCacheDir, bundlesDir } from '../../../config/paths';
-import { type ApplistRead, ConfigStore } from '../../../config/store';
+import { type AdoptedSet, claimsOn, recordNames, resolveAdopted } from '../../../bundles/adopted';
+import { type ResidueRecord, samePackage, statePath } from '../../../bundles/state';
+import { ConfigStore } from '../../../config/store';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
 import { listOnce, missingBinaries } from './probe';
 
 const TITLE = 'Bundles';
 
-const names = (records: readonly PackageRecord[]) =>
-  records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
-
 // A shadow is a fact about the bundle sources, not the state file, so it is
-// reported even when the state file is damaged.
-async function shadowFindings(found: ApplistRead, deps: CheckDeps): Promise<CheckResult[]> {
-  const ctx = {
-    definitions: found.bundleDefinitions,
-    applistPath: deps.paths.applistPath,
-    bundlesDir: bundlesDir(deps.env, deps.home),
-    remote: createRemoteSource({
-      exec: deps.exec,
-      cacheDir: bundleCacheDir(deps.env, deps.home),
-      offline: true,
-    }),
-  };
-  const results: CheckResult[] = [];
-  for (const ref of found.bundles) {
-    if (classifyReference(ref) !== 'name') continue;
-    const { shadow } = await lookupName(ref, ctx);
-    if (shadow === undefined) continue;
-    results.push({
-      level: 'warn',
-      label: `Shadowed bundle ${ref}`,
-      detail: shadow,
-      hint: 'rename one definition, or name it by path',
-    });
-  }
-  return results;
+// reported even when the state file is damaged. The resolver names a shadowed
+// `extends` parent as well as a shadowed reference.
+function shadowFindings(set: AdoptedSet): CheckResult[] {
+  const seen = new Set<string>();
+  return set.bundles.flatMap((b) =>
+    b.shadows
+      .filter((shadow) => !seen.has(shadow) && seen.add(shadow))
+      .map(
+        (shadow): CheckResult => ({
+          level: 'warn',
+          label: `Shadowed bundle in ${b.ref}`,
+          detail: shadow,
+          hint: 'rename one definition, or name it by path',
+        }),
+      ),
+  );
 }
 
 function danglingFindings(set: AdoptedSet): CheckResult[] {
@@ -93,7 +73,7 @@ function driftFindings(set: AdoptedSet): CheckResult[] {
       {
         level: 'warn',
         label: `Moved bundle ${b.ref}`,
-        detail: `adds ${names(b.moved.added)}; no longer lists ${names(b.moved.dropped)}`,
+        detail: `adds ${recordNames(b.moved.added)}; no longer lists ${recordNames(b.moved.dropped)}`,
         hint: `run: macup bundle update ${b.ref}`,
       },
       ...b.surplus.map(
@@ -213,7 +193,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
       hint: `delete the file: ${statePath(deps.env, deps.home)}`,
     });
   }
-  results.push(...(await shadowFindings(found, deps)));
+  results.push(...shadowFindings(set));
   if (set.state !== 'damaged') {
     results.push(
       ...danglingFindings(set),

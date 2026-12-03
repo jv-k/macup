@@ -20,6 +20,7 @@
  */
 
 import type { ArgsDef } from 'citty';
+import type { TrackedOpener } from '../bundles/tracked-store';
 import type { PathResolution } from '../config/paths';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
@@ -58,6 +59,11 @@ export interface CliDeps {
    * {@link CliDeps.resolvePaths} instead.
    */
   readonly getStore: () => Promise<ConfigStore>;
+  /**
+   * Lay the adopted bundles over a literal store, for the read and plan
+   * paths (#81). Resolves once per run and prints its warnings once.
+   */
+  readonly trackedView?: TrackedOpener;
   /** The environment, passed rather than read so tests can vary it. */
   readonly env: NodeJS.ProcessEnv;
   /** Home directory, passed rather than read for the same reason as {@link CliDeps.env}. */

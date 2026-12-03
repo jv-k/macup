@@ -15,6 +15,7 @@ import { vi } from 'vitest';
 import { type MainDeps, main } from '../../src/cli/main';
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
+import type { ExecRunner } from '../../src/plugins/types';
 
 /** What one in-process run produced. */
 export interface MainRun {
@@ -35,6 +36,8 @@ export interface MainEnv {
   readonly fixtures?: readonly FixtureEntry[];
   /** Binaries on PATH, which also decides the registry; defaults to `brew` alone. */
   readonly onPath?: readonly string[];
+  /** A runner in place of the one built from `fixtures`, so a test can watch its calls. */
+  readonly exec?: ExecRunner;
 }
 
 const RECORDINGS = join(import.meta.dirname, 'recordings');
@@ -71,10 +74,12 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
     vi.spyOn(process.stdout, 'write').mockImplementation(raw(out) as typeof process.stdout.write),
     vi.spyOn(process.stderr, 'write').mockImplementation(raw(err) as typeof process.stderr.write),
   ];
-  const exec = new FixtureExecRunner({
-    fixtures: sandbox.fixtures ?? recording('brew'),
-    onPath: sandbox.onPath ?? ['brew'],
-  });
+  const exec =
+    sandbox.exec ??
+    new FixtureExecRunner({
+      fixtures: sandbox.fixtures ?? recording('brew'),
+      onPath: sandbox.onPath ?? ['brew'],
+    });
   const deps: MainDeps = {
     env: sandbox.env,
     cwd: sandbox.cwd,

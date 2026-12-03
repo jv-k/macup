@@ -18,11 +18,10 @@
  */
 
 import { type ApplistRead, ConfigStore } from '../../../config/store';
-import { probe } from '../../../plugins/probe';
 import { semverCompare } from '../../../plugins/selection';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
-import { missingBinaries } from './probe';
+import { listOnce, missingBinaries } from './probe';
 
 async function verifyPlugin(
   plugin: Plugin,
@@ -50,17 +49,10 @@ async function verifyPlugin(
     ];
   }
 
-  // skipCheck: the guard above already established availability via
-  // missingBinaries, matching the pre-promotion probe's contract.
-  const outcome = await probe(
-    plugin,
-    deps,
-    {},
-    {
-      timeoutMs: deps.probeTimeoutMs,
-      skipCheck: true,
-    },
-  );
+  // The guard above already established availability via missingBinaries,
+  // matching the pre-promotion probe's contract. The Bundles section reads
+  // the same listing.
+  const outcome = await listOnce(plugin, deps);
   if (outcome.kind !== 'ok') {
     const reason =
       outcome.kind === 'timeout'

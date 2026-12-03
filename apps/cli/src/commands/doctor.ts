@@ -2,7 +2,7 @@
  * `macup --doctor` — sectioned self-diagnostic (issue #42).
  *
  * Orchestration only: assemble CheckDeps from the CLI's runtime bag,
- * run the five check modules in parallel, and render. The checks live
+ * run the six check modules in parallel, and render. The checks live
  * in doctor/checks/*.ts and the report shape + renderers in
  * doctor/report.ts. Exit semantics: 0 when clean or warnings-only, 1 on
  * any error — warnings never fail the exit.
@@ -16,6 +16,7 @@ import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { collectSystemInfo } from '../system-info';
 import { terminalColumns } from '../ui/log';
 import { getVersion } from '../version';
+import { check as checkBundles } from './doctor/checks/bundles';
 import { check as checkConfig } from './doctor/checks/config';
 import { check as checkDataIntegrity } from './doctor/checks/data-integrity';
 import { check as checkEnvironment } from './doctor/checks/environment';
@@ -44,6 +45,7 @@ const CHECKS = [
   checkConfig,
   checkPlugins,
   checkDataIntegrity,
+  checkBundles,
   checkShellIntegration,
 ] as const;
 
@@ -101,12 +103,12 @@ export async function runDoctor(args: ParsedArgs, deps: CliDeps): Promise<void> 
 export class DoctorAction implements ActionCommand {
   readonly name = 'doctor';
   readonly description =
-    'Run a self-diagnostic report: environment, config, plugin probes, data integrity, shell integration.';
+    'Run a self-diagnostic report: environment, config, plugin probes, data integrity, bundles, shell integration.';
   readonly args = {
     doctor: {
       type: 'boolean' as const,
       description:
-        'Run a self-diagnostic report: environment, config, plugin probes, data integrity, shell integration.',
+        'Run a self-diagnostic report: environment, config, plugin probes, data integrity, bundles, shell integration.',
     },
     // The surface declares `--json` (#148), so `macup doctor` registers it
     // and the shells and the reference list it. Before ADR 0029 `--doctor`

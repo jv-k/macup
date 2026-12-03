@@ -1,0 +1,229 @@
+/**
+ * The tracked set as every read and plan path sees it: the applist's literal
+ * lists plus the packages of each adopted bundle (#81).
+ *
+ * {@link trackedView} wraps the literal store, so a verb that writes the
+ * applist and reads it again sees its own write. `list(key)` gives the literal
+ * names, then the bundle names for that key, deduped by package identity
+ * (ADR 0074). `selectionFor` lays the bundle pins under the applist's: the
+ * applist wins, then the first adopted bundle that pins the package, whose
+ * pin the resolver already took nearest-first from its parents (ADR 0046).
+ * Skips come from the applist alone.
+ *
+ * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
+ * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
+ * bundle's package is never mistaken for a literal entry.
+ *
+ * {@link createTrackedOpener} is the host's one way in. It resolves the
+ * adopted set once per run, offline, and prints its warnings once: the
+ * damaged state file for every verb, and the moved, shadowed, pin-collision
+ * and dangling lines only for the verbs that act (ADR 0062, ADR 0063).
+ *
+ * @module
+ */
+
+import type { PolicyStore } from '../plugins/operations';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
+import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
+import type { ExecRunner, Plugin } from '../plugins/types';
+import { type AdoptedSet, keyForRecord, resolveAdopted, subtypeForRecord } from './adopted';
+import type { BundleBody } from './body';
+import { identityRuleFor } from './resolve';
+
+/** The applist reads the view needs: the literal store, plus its bundle keys. */
+export interface AdoptingStore extends PolicyStore {
+  /** The references under `bundles:`, in file order. */
+  adoptedBundles(): readonly string[];
+  /** The inline bodies under `bundle-definitions:`. */
+  bundleDefinitions(): Readonly<Record<string, BundleBody>>;
+}
+
+/**
+ * The literal store with the adopted bundles laid over it. Reads go through to
+ * `literal` on every call.
+ */
+export function trackedView(
+  literal: PolicyStore,
+  adopted: AdoptedSet,
+  plugins: readonly Plugin[] = BUILTIN_PLUGINS,
+): PolicyStore {
+  const identity = identityRuleFor(plugins);
+  return {
+    list(key) {
+      const target = plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))
+        ?.manifest.id;
+      const names = [...literal.list(key)];
+      if (target === undefined) return names;
+      const seen = new Set(names.map((n) => identity(target, n)));
+      for (const bundle of adopted.bundles) {
+        for (const pkg of bundle.packages) {
+          if (keyForRecord(plugins, pkg) !== key) continue;
+          const id = identity(target, pkg.name);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          names.push(pkg.name);
+        }
+      }
+      return names;
+    },
+    selectionFor(pluginId) {
+      return withBundlePins(literal.selectionFor(pluginId), pluginId, adopted, plugins);
+    },
+  };
+}
+
+function copyScope(scope: SelectionScope): { pinned: Map<string, string>; skipped: Set<string> } {
+  return { pinned: new Map(scope.pinned), skipped: new Set(scope.skipped) };
+}
+
+function withBundlePins(
+  base: SelectionPolicy,
+  pluginId: string,
+  adopted: AdoptedSet,
+  plugins: readonly Plugin[],
+): SelectionPolicy {
+  const identity = identityRuleFor(plugins);
+  const flat = copyScope(base);
+  const layers = new Map([...(base.bySubtype ?? [])].map(([id, l]) => [id, copyScope(l)]));
+  const ids = (names: Iterable<string>) => new Set([...names].map((n) => identity(pluginId, n)));
+  // The applist's own pins, by identity, so a bundle never overrides one
+  // whatever the spelling, and a flat applist pin also beats a layered one.
+  const applistFlat = ids(base.pinned.keys());
+  const taken = new Set<string>();
+  for (const bundle of adopted.bundles) {
+    for (const pin of bundle.pins) {
+      if (pin.target !== pluginId) continue;
+      const subtype = subtypeForRecord(plugins, pin);
+      const id = identity(pluginId, pin.name);
+      const slot = `${subtype ?? ''}\0${id}`;
+      const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
+      const inApplist =
+        applistFlat.has(id) ||
+        (applistLayer !== undefined && ids(applistLayer.pinned.keys()).has(id));
+      if (inApplist || taken.has(slot)) continue;
+      taken.add(slot);
+      if (subtype === undefined) {
+        flat.pinned.set(pin.name, pin.version);
+      } else {
+        const layer = layers.get(subtype) ?? { pinned: new Map(), skipped: new Set() };
+        layer.pinned.set(pin.name, pin.version);
+        layers.set(subtype, layer);
+      }
+    }
+  }
+  return layers.size > 0 ? { ...flat, bySubtype: layers } : flat;
+}
+
+const names = (records: readonly { readonly name: string }[]) =>
+  records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
+
+/**
+ * The line every verb that reads the adopted set prints when `state.yaml` is
+ * damaged (ADR 0080). Undefined when it is not.
+ */
+export function damagedStateWarning(set: AdoptedSet): string | undefined {
+  if (set.state !== 'damaged') return undefined;
+  return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${set.stateIssues.join('; ')}). Run \`macup doctor\`.`;
+}
+
+/**
+ * The lines `update`, `install` and the dashboard print at resolve: each
+ * shadow and pin collision once, then each dangling and moved bundle. A
+ * damaged state file skips the dangling and moved lines (ADR 0080).
+ */
+export function resolveWarnings(set: AdoptedSet): string[] {
+  const lines = new Set<string>();
+  for (const bundle of set.bundles) for (const w of bundle.warnings) lines.add(w);
+  if (set.state === 'damaged') return [...lines];
+  for (const bundle of set.bundles) {
+    const { ref, dangling, lastKnown, moved } = bundle;
+    if (dangling !== undefined) {
+      lines.add(
+        lastKnown === undefined
+          ? `bundle "${ref}" does not resolve, and this machine has no last-known set for it, so none of its packages are tracked (${dangling}). Restore the definition, or run \`macup bundle uninstall ${ref}\`.`
+          : `bundle "${ref}" does not resolve, so its last-known set from ${lastKnown.resolvedAt} stands in (${dangling}). Restore the definition.`,
+      );
+    } else if (moved !== undefined) {
+      lines.add(
+        `bundle "${ref}" has moved since it was last installed: adds ${names(moved.added)}; surplus ${names(bundle.surplus)}. Run \`macup bundle update ${ref}\`.`,
+      );
+    }
+  }
+  return [...lines];
+}
+
+/**
+ * Whether the run must exit non-zero: the state file is damaged and an
+ * adopted bundle is dangling, so its packages may have stopped being
+ * maintained with no last-known set to say which (ADR 0080).
+ */
+export function failsRun(set: AdoptedSet): boolean {
+  return set.state === 'damaged' && set.bundles.some((b) => b.dangling !== undefined);
+}
+
+/** Which kind of verb opens the view: a read prints only the damaged-state line. */
+export type TrackedUse = 'read' | 'act';
+
+/** Opens the tracked view over a literal store, for one kind of verb. */
+export type TrackedOpener = (literal: AdoptingStore, use: TrackedUse) => Promise<PolicyStore>;
+
+/** What {@link createTrackedOpener} reads, and where it reports. */
+export interface TrackedOpenerDeps {
+  /** For the bundles, cache and state directories. */
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly home: string;
+  /** For a relative path reference. */
+  readonly cwd: string;
+  /** The runner a fetch would go through. The resolve is offline, so nothing reaches it. */
+  readonly exec: ExecRunner;
+  /** The applist this run reads, to name in messages. */
+  readonly applistPath: () => string;
+  /** Print one warning line to stderr. */
+  readonly warn: (line: string) => void;
+  /** Make the run exit non-zero. */
+  readonly fail: () => void;
+  /** The plugins whose keys and identity rules apply. The built-ins when absent. */
+  readonly plugins?: readonly Plugin[];
+}
+
+/**
+ * The run's tracked-view opener. The first call resolves the adopted set,
+ * and every later call reuses it, so each warning prints once per run. An
+ * applist that adopts nothing gets its literal store back, and no state file
+ * is read.
+ */
+export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
+  let adopted: Promise<AdoptedSet | undefined> | undefined;
+  let saidState = false;
+  let saidResolve = false;
+  return async (literal, use) => {
+    adopted ??= (async () => {
+      const refs = literal.adoptedBundles();
+      if (refs.length === 0) return undefined;
+      return resolveAdopted({
+        refs,
+        literal,
+        definitions: literal.bundleDefinitions(),
+        applistPath: deps.applistPath(),
+        env: deps.env,
+        home: deps.home,
+        cwd: deps.cwd,
+        exec: deps.exec,
+        ...(deps.plugins === undefined ? {} : { plugins: deps.plugins }),
+      });
+    })();
+    const set = await adopted;
+    if (set === undefined) return literal;
+    if (!saidState) {
+      saidState = true;
+      const line = damagedStateWarning(set);
+      if (line !== undefined) deps.warn(line);
+      if (failsRun(set)) deps.fail();
+    }
+    if (use === 'act' && !saidResolve) {
+      saidResolve = true;
+      for (const line of resolveWarnings(set)) deps.warn(line);
+    }
+    return trackedView(literal, set, deps.plugins);
+  };
+}

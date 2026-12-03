@@ -16,6 +16,7 @@
  */
 
 import { type CommandDef, defineCommand } from 'citty';
+import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { type RecordRun, recordUpdateRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
@@ -23,6 +24,7 @@ import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/el
 import {
   type ApplistWriteResult,
   MUTATE_VERBS,
+  type PolicyStore,
   applyRefs,
   listPackages,
   pinPackage,
@@ -68,6 +70,12 @@ export interface CommandDeps extends SpinnerDeps {
   readonly exec: ExecRunner;
   readonly log: Logger;
   readonly getStore: () => Promise<ConfigStore>;
+  /**
+   * Lays the adopted bundles over the literal store for the read and plan
+   * paths (#81). Absent, those paths read the literal store: a test's deps
+   * block, unless it asks.
+   */
+  readonly trackedView?: TrackedOpener;
   /** Process-wide cancellation signal — aborted on SIGINT by the caller. */
   readonly signal: AbortSignal;
   /** The terminal `update --no-defer` asks before it quits an app; the real one when absent. */
@@ -108,6 +116,19 @@ export function authorizeFor(
   const exec = deps.pluginContext?.exec ?? deps.exec;
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
   return authorizeRun(plugins, mode, exec, { dryRun, interactive, signal: deps.signal });
+}
+
+/**
+ * The store a read or plan path opens: the literal store with the adopted
+ * bundles over it, when the host built the view. The applist verbs open
+ * `getStore` instead, so they never see a bundle's package as a literal
+ * entry.
+ */
+export function openTracked(deps: CommandDeps, use: TrackedUse): () => Promise<PolicyStore> {
+  return async () => {
+    const literal = await deps.getStore();
+    return deps.trackedView === undefined ? literal : deps.trackedView(literal, use);
+  };
 }
 
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */
@@ -323,7 +344,11 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   // `--all`'s tracked names all come back as data from the operation
   // (#141, #5).
   const result = await withSpinner(spinnerDeps, `Fetching ${manifest.displayName} packages…`, () =>
-    listPackages(plugin, makeCtx(deps), deps.getStore, { subtype, onlyOutdated, showAll }),
+    listPackages(plugin, makeCtx(deps), openTracked(deps, 'read'), {
+      subtype,
+      onlyOutdated,
+      showAll,
+    }),
   );
 
   if (result.fellBackToAll) {
@@ -391,7 +416,7 @@ export async function runInstall(
   // The explicit names, or the tracked set under the subtype's key; a
   // plugin with no applist (system, xcode) installs explicit names only,
   // so an argless invocation has nothing to do and no key to point at.
-  const plan = await planInstall(plugin, deps.getStore, { subtype, names });
+  const plan = await planInstall(plugin, openTracked(deps, 'act'), { subtype, names });
   if (plan.emptyKey !== undefined) {
     printHuman(log.info(`No packages tracked in ${plan.emptyKey}.`));
     printHuman(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
@@ -450,7 +475,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   const plan = await withSpinner(
     spinnerDeps,
     `Checking ${manifest.displayName} for outdated packages…`,
-    () => planUpdate(plugin, makeCtx(deps), deps.getStore, { subtype, names, showAll }),
+    () => planUpdate(plugin, makeCtx(deps), openTracked(deps, 'act'), { subtype, names, showAll }),
   );
   // Unenforceable pins still upgrade (ADR 0023 stays permissive), but we
   // say so first instead of applying them silently (ADR 0034).

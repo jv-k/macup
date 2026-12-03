@@ -31,6 +31,7 @@ import {
   extractLogFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
+  hasJsonFlag,
   rewriteDeprecatedVerbAliases,
   rewriteFlagAliases,
 } from './cli/argv';
@@ -98,13 +99,11 @@ const trackablePluginIds = new Set(
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-// `--json` is read here, not stripped: each command still parses it, and
-// bootstrap only needs to know stdout belongs to a document (ADR 0056 rule 6).
 const deps = bootstrap({
   ...flags,
   applist: applistFlag,
   log: logFlag,
-  json: process.argv.includes('--json'),
+  json: hasJsonFlag(process.argv),
 });
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,

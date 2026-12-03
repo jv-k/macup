@@ -50,6 +50,7 @@ import {
   type MutationMode,
   type PluginRun,
   buildMutationReport,
+  dryRan,
   printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
@@ -149,7 +150,8 @@ export async function listComposite(
 // planning listing stands in for both snapshots, and it is not probed a
 // second time for a report that has nothing to reconcile. Under a dry run a
 // backend that ran is reported dry, with no snapshot at either end and every
-// ref it would have attempted `planned` (ADR 0056); the rest are as wet.
+// ref it would have attempted `planned` (ADR 0056). An excluded, unavailable
+// or failed backend reports as it does in a wet run.
 async function compositeRunFor(
   deps: CommandDeps,
   mode: MutationMode,
@@ -167,19 +169,12 @@ async function compositeRunFor(
       return { kind: 'failed', pluginId, refs: plan.refs, reason: o.message ?? 'error' };
     case 'nothing':
       if (!mutateFor(mode, plan.plugin)) return undefined;
-      if (dryRun) return { kind: 'dry-ran', pluginId, refs: [] };
+      if (dryRun) return dryRan(pluginId, []);
       return { kind: 'ran', pluginId, refs: [], before: plan.before, after: plan.before };
     case 'acted':
       break;
   }
-  if (dryRun) {
-    return {
-      kind: 'dry-ran',
-      pluginId,
-      refs: o.refs,
-      ...(o.failures ? { failures: o.failures } : {}),
-    };
-  }
+  if (dryRun) return dryRan(pluginId, o.refs, o.failures);
   const after = await withSpinner(
     deps,
     `Verifying ${plan.plugin.manifest.displayName} packages…`,

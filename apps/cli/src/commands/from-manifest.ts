@@ -51,6 +51,7 @@ import {
   type MutationMode,
   type PluginRun,
   buildMutationReport,
+  dryRan,
   printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
@@ -140,7 +141,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     if (showJson) {
       const snapshot = run.before ?? [];
       const none: PluginRun = dryRun
-        ? { kind: 'dry-ran', pluginId: manifest.id, refs: [] }
+        ? dryRan(manifest.id, [])
         : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
       printMutationReport(buildMutationReport(mode, [none], { dryRun }), true);
     }
@@ -174,7 +175,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // A dry run mutates nothing, so an after snapshot would call every ref
   // failed. Each ref is what the run would have done instead (ADR 0056).
   if (dryRun) {
-    const planned: PluginRun = { kind: 'dry-ran', pluginId: manifest.id, refs, ...failures };
+    const planned = dryRan(manifest.id, refs, applied.failures);
     printMutationReport(buildMutationReport(mode, [planned], { dryRun }), showJson);
     return;
   }

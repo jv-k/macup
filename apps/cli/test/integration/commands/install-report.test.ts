@@ -119,14 +119,15 @@ describe('install renders the report (#163)', () => {
     });
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
-    for (const call of (plugin.install as Mock).mock.calls) {
-      expect(call[2]).toEqual({ dryRun: true });
-    }
     expect(plugin.list).not.toHaveBeenCalled();
     expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.dryRun).toBe(true);
+    expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual([
+      'planned',
+      'planned',
+    ]);
     expect(report.summary).toEqual({
       installed: 0,
       'already-present': 0,

@@ -84,6 +84,20 @@ export interface DryRanPlugin {
   readonly failures?: readonly MutateFailure[];
 }
 
+/**
+ * The {@link DryRanPlugin} for these refs, with `failures` kept off it when
+ * none was recorded, so the dry-run callers spell it one way.
+ */
+export function dryRan(
+  pluginId: string,
+  refs: readonly PackageRef[],
+  failures: readonly MutateFailure[] = [],
+): DryRanPlugin {
+  return failures.length > 0
+    ? { kind: 'dry-ran', pluginId, refs, failures }
+    : { kind: 'dry-ran', pluginId, refs };
+}
+
 /** A plugin whose `check()` threw `ErrPluginUnavailable`, so none of its refs were attempted. */
 export interface UnavailablePlugin {
   readonly kind: 'unavailable';

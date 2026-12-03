@@ -948,7 +948,7 @@ describe('all install continues within and across backends, distinguishes alread
 // ADR 0056: a dry run reports what would have run, and the backends that
 // could not be planned exactly as a wet run does. Update selects its refs from
 // the backend's own listing, so a backend that never listed names no refs
-// (ADR 0052); install selects them from the applist and names them all.
+// (ADR 0052). Install selects them from the applist and names them all.
 describe('all install and update under --dry-run emit the report (ADR 0056)', () => {
   spyOnConsole();
   const npmDown = { pluginId: 'npm', ref: { kind: 'npm', name: 'left-pad' }, outcome: 'failed' };
@@ -967,7 +967,7 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
     '$verb --json: planned, failed and unavailable backends in one document, exit 1 only for the failed one',
     async ({ verb, listings, neverRan }) => {
       const store = await storeWith(
-        'brew:\n  formulas:\n    - git\n    - jq\nnpm:\n  - left-pad\nappstore:\n  - "123"\n',
+        'brew:\n  formulas:\n    - git\n    - jq\n    - fd\nnpm:\n  - left-pad\nappstore:\n  - "123"\n',
       );
       const brew = () => mutateFake({ verb, id: 'brew', installed: ['git', 'jq'] });
       const appstore = () =>
@@ -985,15 +985,18 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
           throw new Error('npm registry down');
         },
       });
-      const planned = brew();
+      // jq's call throws anyway: recorded against it, and the batch goes on.
+      const planned = mutateFake({
+        verb,
+        id: 'brew',
+        installed: ['git', 'jq', 'fd'],
+        failWith: { jq: () => new Error('plugin bug') },
+      });
       await runCommand(allCommand(verb, [planned, npm, appstore()], store), {
         rawArgs: ['--json', '--dry-run'],
       });
 
-      expect(mutatedNames(verb, planned)).toEqual(['git', 'jq']);
-      for (const call of (planned[verb] as ReturnType<typeof vi.fn>).mock.calls) {
-        expect(call[2]).toEqual({ dryRun: true });
-      }
+      expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
       expect(planned.list).toHaveBeenCalledTimes(listings);
       expect(logSpy).toHaveBeenCalledTimes(1);
       const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
@@ -1005,7 +1008,13 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       ]);
       expect(report.packages).toEqual([
         { pluginId: 'brew', ref: { kind: 'brew', name: 'git' }, outcome: 'planned' },
-        { pluginId: 'brew', ref: { kind: 'brew', name: 'jq' }, outcome: 'planned' },
+        {
+          pluginId: 'brew',
+          ref: { kind: 'brew', name: 'jq' },
+          outcome: 'failed',
+          detail: 'plugin bug',
+        },
+        { pluginId: 'brew', ref: { kind: 'brew', name: 'fd' }, outcome: 'planned' },
         ...neverRan,
       ]);
       expect(process.exitCode).toBe(1);

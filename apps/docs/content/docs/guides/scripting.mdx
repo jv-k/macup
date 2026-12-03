@@ -86,7 +86,7 @@ run attempted, its outcome (`updated` or `failed`, with the backend's message as
 scope is attempted even when one fails, and the exit code is `1` iff at least
 one package `failed`. Progress lines and notices go to stderr, so a piped stdout
 holds only the document. `--dry-run` emits the same document, with each package
-`planned` (see [Dry runs](#dry-runs)).
+the run would have attempted `planned` (see [Dry runs](#dry-runs)).
 
 ```json
 {
@@ -125,7 +125,8 @@ was there before the run started, as the backend's own listing showed) or
 attempted even when one fails, and the exit code is `1` iff at least one
 package `failed`. An already-present package is not a failure. With no package
 named and nothing tracked, the report is empty and the exit code `0`.
-`--dry-run` emits the same document, with each package `planned`.
+`--dry-run` emits the same document, with each package the run would have
+attempted `planned`.
 
 ```json
 {

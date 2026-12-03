@@ -28,6 +28,7 @@ import type { ArgsDef, CommandDef } from 'citty';
 import { defineCommand, runMain } from 'citty';
 import {
   extractApplistFlag,
+  extractDashboardFlag,
   extractLogFlag,
   extractThemeFlag,
   extractVerbosityFlags,
@@ -88,6 +89,8 @@ const applistFlag = orExit(() => extractApplistFlag(process.argv));
 const logFlag = orExit(() => extractLogFlag(process.argv));
 const themeFlag = orExit(() => extractThemeFlag(process.argv));
 const flags = extractVerbosityFlags(process.argv);
+// Hidden until the dashboard replaces the wizard (ADR 0064, #250).
+const dashboardFlag = extractDashboardFlag(process.argv);
 // After both strippers, for the same reason rewriteDeprecatedVerbAliases runs
 // late: this only inspects argv[2], so a leading global modifier would push
 // the bare word out of the slot and `macup --applist w.yaml version` would
@@ -267,6 +270,12 @@ const main = defineCommand({
       'macup — macOS package update tool with plugin architecture, pins, skip, interactive wizard, and shell completions.',
   },
   subCommands: topLevelSubCommands,
+  /**
+   * Handles a bare `macup` with no subcommand: rejects an unknown top-level
+   * flag, opens the dashboard behind its hidden flag, or runs the wizard.
+   *
+   * @throws {MacupError} When `--dashboard` runs outside the compiled binary.
+   */
   async run({ rawArgs }) {
     // citty calls the parent run() even after a subcommand dispatches.
     // If the first raw arg matches a known subcommand, the subcommand
@@ -288,6 +297,19 @@ const main = defineCommand({
         : '';
       console.error(`error: unknown option ${flag}${didYouMean}`);
       process.exitCode = 1;
+      return;
+    }
+
+    // The dashboard, behind its hidden flag, at a terminal only: a pipe or CI
+    // keeps the wizard's non-TTY hint (ADR 0064). The import is dynamic so no
+    // verb loads OpenTUI or its native library, and OpenTUI runs only under
+    // Bun, the runtime inside the compiled binary (ADR 0065).
+    if (dashboardFlag && process.stdin.isTTY && process.stdout.isTTY) {
+      if (!process.versions.bun) {
+        throw new MacupError('the dashboard runs only in the compiled macup binary');
+      }
+      const { openDashboard } = await import('./dashboard/open');
+      await openDashboard(deps);
       return;
     }
 

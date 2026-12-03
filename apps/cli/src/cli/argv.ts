@@ -19,7 +19,8 @@
  *   4) Pull `--applist <path>`, `--log <path>` and `--theme <name>` out of
  *      argv, for the same reason as (2): each sets something the whole run
  *      uses, so it is consumed at bootstrap rather than by any one
- *      subcommand (#17, ADR 0044, #16, #248).
+ *      subcommand (#17, ADR 0044, #16, #248). The hidden `--dashboard` goes
+ *      the same way (#260).
  *
  * All are pure transforms over argv, exported so cli.ts and any future
  * in-process tests can drive them deterministically without spawning.
@@ -195,6 +196,22 @@ export function extractLogFlag(argv: string[]): string | undefined {
 /** `--theme <name>`: the colour theme this run draws with (#248, ADR 0064). */
 export function extractThemeFlag(argv: string[]): string | undefined {
   return extractPathFlag(argv, 'theme', '--theme nord', 'a theme name');
+}
+
+/**
+ * `--dashboard`: open the dashboard instead of the wizard (ADR 0064, #249).
+ * Hidden: it stays out of help, completions and the docs until the dashboard
+ * replaces the wizard, so it is stripped here and never reaches the surface's
+ * flag list. Scanning stops at `--`, as for the other global flags.
+ */
+export function extractDashboardFlag(argv: string[]): boolean {
+  const end = argv.indexOf('--');
+  const head = end === -1 ? argv : argv.slice(0, end);
+  if (!head.includes('--dashboard')) return false;
+  const kept = [...head.filter((a) => a !== '--dashboard'), ...(end === -1 ? [] : argv.slice(end))];
+  argv.length = 0;
+  argv.push(...kept);
+  return true;
 }
 
 /**

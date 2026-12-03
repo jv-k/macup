@@ -20,7 +20,8 @@ permissions:
 
 env:
   NODE_VERSION: '20'
-  BUN_VERSION: '1.1.x'
+  # OpenTUI, bundled into the binary for the dashboard, needs Bun 1.3.14 or later.
+  BUN_VERSION: '1.4.x'
 
 jobs:
   # ── 1. Re-verify against the tagged ref ───────────────────────────
@@ -124,6 +125,8 @@ jobs:
             apps/cli/dist/macup-darwin-arm64
             apps/cli/dist/macup-darwin-x64
             apps/cli/dist/checksums.txt
+            apps/cli/licenses/OPENTUI-NATIVE.txt
+            apps/cli/licenses/LGPL-2.1.txt
 
   # ── 4. Dispatch homebrew tap update ───────────────────────────────
   dispatch-homebrew-tap:

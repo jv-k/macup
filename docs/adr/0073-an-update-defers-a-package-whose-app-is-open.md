@@ -44,8 +44,9 @@ macup lists the open apps and asks once whether to quit them. On yes it runs
 `osascript -e 'quit app "<name>"'` through `ExecRunner` for each, then asks `lsappinfo` every half
 second, up to ten seconds, until each app is gone. An app still open at the end is updated anyway
 and named in a warning. On no, the update runs with the apps open. With no terminal, or under
-`--yes`, it quits nothing and updates. A dry run prints each quit command and runs none. macup
-never relaunches an app.
+`--yes`, it quits nothing and updates. On a terminal, a dry run prints each quit command and
+runs none, and under `--yes` it prints none, as the real run quits nothing. macup never
+relaunches an app.
 
 **`--yes` joins `update`.** It means "ask nothing": `all update` skips its confirmation, and
 `--no-defer` quits no app. A yes given in advance is not a person's yes to quit their app.
@@ -64,6 +65,8 @@ never relaunches an app.
 - **Quit the apps without asking under `--no-defer`, or under `--yes`.** The maintainer rules it
   out: an app quits only on a yes from a person who can see which apps they are.
 - **Relaunch the apps after the update.** Out of scope in the brief.
+- **Spell the flag `--force`, as `init` does (ADR 0047).** The maintainer's update names `--yes`.
+  On `update`, `--force` would read as "quit the apps anyway", the opposite of what it does.
 
 ## Consequences
 

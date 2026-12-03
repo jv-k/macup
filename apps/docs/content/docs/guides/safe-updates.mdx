@@ -96,8 +96,8 @@ reopen an app it quit.
 
 With no terminal (a pipe, cron, CI), or under `--yes`, `--no-defer` quits
 nothing and updates with the apps open. macup never quits an app without a yes
-from a person. `--dry-run --no-defer` prints each quit command it would run, and
-runs none:
+from a person. On a terminal, `--dry-run --no-defer` prints each quit command it
+would run after a yes, and runs none:
 
 ```text
 [dry-run] osascript -e 'quit app "iTerm"'

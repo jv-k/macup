@@ -70,20 +70,22 @@ export interface OfferQuitOptions {
 
 /**
  * What `--no-defer` does with the open apps before the update runs over
- * them. A dry run prints each quit command and runs none. With no terminal,
- * or under `--yes`, it quits nothing, because macup never quits an app
- * without a yes from a person. Otherwise it lists the apps and asks once:
+ * them. With no terminal, or under `--yes`, it quits nothing, because macup
+ * never quits an app without a yes from a person. Otherwise a dry run prints
+ * each quit command and runs none, and a real run lists the apps and asks once:
  * on yes it quits them and names any that outlast the wait, on no it leaves
  * them open. Either way the caller updates every package afterwards.
  */
 export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions): Promise<void> {
   if (open.length === 0) return;
   const { ctx, printHuman, ask = TERMINAL_ASKER } = opts;
+  // The gate comes first, so a dry run previews only the quits a real run
+  // could ask for.
+  if (opts.yes || !ask.isTerminal()) return;
   if (opts.dryRun) {
     for (const app of open) ctx.log.info(`[dry-run] osascript -e '${quitArgs(app)[1]}'`);
     return;
   }
-  if (opts.yes || !ask.isTerminal()) return;
 
   printHuman(log.info('These apps are open, and their update replaces them:'));
   for (const app of open) printHuman(`  ${appName(app)} (${app.pluginId} ${app.ref.name})`);

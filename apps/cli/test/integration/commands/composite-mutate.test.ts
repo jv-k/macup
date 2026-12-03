@@ -6,6 +6,7 @@ import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } fr
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import { fanOutComposite, planComposite } from '../../../src/commands/composite-mutate';
 import type { MutationMode } from '../../../src/commands/mutation-report';
+import type { Asker } from '../../../src/commands/open-apps';
 import type { ApplistKey } from '../../../src/config/schema';
 import { ConfigStore } from '../../../src/config/store';
 import { ErrMutateFailed, ErrPluginUnavailable } from '../../../src/errors';
@@ -18,6 +19,7 @@ import type {
   Plugin,
   PluginContext,
 } from '../../../src/plugins/types';
+import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 let workDir: string;
 let applistPath: string;
@@ -413,8 +415,10 @@ function allCommand(
   constituents: readonly Plugin[],
   store: ConfigStore,
   exec: ExecRunner = new FixtureExecRunner({ fixtures: [], onPath: [] }),
+  ask?: Asker,
 ): CommandDef {
   const cmd = buildCompositeCommand(constituents, {
+    ...(ask ? { ask } : {}),
     exec,
     log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: async () => store,
@@ -1074,5 +1078,32 @@ describe('all update defers a package whose app is open (#254)', () => {
     expect(out).toMatch(/Things\s+deferred/);
     expect(out).toContain('1 updated, 2 deferred');
     expect(process.exitCode).toBe(savedExitCode);
+  });
+});
+
+describe('all update --no-defer and --yes (#254)', () => {
+  spyOnConsole();
+
+  // --no-defer asks once after the plan, then quits before the batch. --yes
+  // asks nothing, which also skips the confirmation a terminal would show:
+  // were it shown here, nothing would answer it and nothing would update.
+  it.each([
+    { when: 'on a terminal with a yes', args: ['--no-defer'], tty: false, quit: true },
+    { when: 'under --yes', args: ['--no-defer', '--yes'], tty: true, quit: false },
+  ])('$when updates the open app, and quits it only after a yes', async (row) => {
+    const store = await storeWith('');
+    const brew = {
+      ...mutateFake({ verb: 'update', id: 'brew', installed: ['git', 'iterm2'] }),
+      appBundles: async (_ctx: PluginContext, refs: readonly PackageRef[]) =>
+        refs.map((r) => (r.name === 'iterm2' ? '/Applications/iTerm.app' : undefined)),
+    };
+    const { exec, run } = queuedRunner([lsappinfo('/Applications/iTerm.app'), lsappinfo()]);
+    const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
+    Object.defineProperty(process.stdout, 'isTTY', { value: row.tty, configurable: true });
+    await runCommand(allCommand('update', [brew], store, exec, ask), { rawArgs: row.args });
+
+    expect(mutatedNames('update', brew)).toEqual(['git', 'iterm2']);
+    expect(ask.confirm).toHaveBeenCalledTimes(row.quit ? 1 : 0);
+    expect(commandsRun(run).includes('osascript -e quit app "iTerm"')).toBe(row.quit);
   });
 });

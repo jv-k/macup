@@ -3,29 +3,16 @@
 // says which bundles are running, and the quit loop asks each app to quit
 // and watches `lsappinfo` until it is gone or the time runs out.
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import { type OpenApp, findOpenApps, quitApps } from '../../../src/plugins/open-apps';
-import type {
-  ExecResult,
-  ExecRunner,
-  PackageRef,
-  Plugin,
-  PluginContext,
-} from '../../../src/plugins/types';
+import type { ExecRunner, PackageRef, Plugin, PluginContext } from '../../../src/plugins/types';
+import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 const silent = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
 
 function ctxOf(exec: ExecRunner): PluginContext {
   return { exec, log: silent, signal: new AbortController().signal };
-}
-
-// What `lsappinfo list` prints, trimmed to the line the match reads.
-function lsappinfo(...paths: string[]): ExecResult {
-  const stdout = paths
-    .map((p, i) => `${i + 1}) "${p}" ASN:0x0-0x${i}:\n    bundle path="${p}"\n    pid = ${i}`)
-    .join('\n');
-  return { stdout, stderr: '', exitCode: 0 };
 }
 
 const cask = (name: string): PackageRef => ({ kind: 'cask', name });
@@ -101,39 +88,31 @@ describe('quitApps', () => {
     bundlePath: '/Applications/iTerm.app',
   };
 
-  // A runner whose lsappinfo answers come from a queue, the last one repeating,
-  // so a test can make an app go away after its quit.
-  function sequenced(answers: ExecResult[]) {
-    const calls: string[] = [];
-    const exec: ExecRunner = {
-      run: async (cmd, args) => {
-        calls.push([cmd, ...args].join(' '));
-        if (cmd === 'osascript') return { stdout: '', stderr: '', exitCode: 0 };
-        return answers.length > 1 ? (answers.shift() as ExecResult) : (answers[0] as ExecResult);
-      },
-      onPath: () => true,
-    };
-    return { exec, calls };
-  }
-
+  // The listing is the verdict: polled until the app is gone, or once more
+  // than the timeout allows at the poll interval.
   it.each([
-    { when: 'the app quits', answers: [lsappinfo()], stillOpen: [] as OpenApp[], sleeps: 0 },
+    { when: 'the app quits', answers: [lsappinfo()], stillOpen: [] as OpenApp[], polls: 1 },
     {
       when: 'the app outlasts the timeout',
       answers: [lsappinfo('/Applications/iTerm.app')],
       stillOpen: [iterm],
-      sleeps: 3,
+      polls: 4,
     },
   ])(
     'asks the app to quit, then watches lsappinfo: $when',
-    async ({ answers, stillOpen, sleeps }) => {
-      const { exec, calls } = sequenced(answers);
-      const sleep = vi.fn(async () => {});
-      const left = await quitApps(ctxOf(exec), [iterm], { timeoutMs: 1500, pollMs: 500, sleep });
+    async ({ answers, stillOpen, polls }) => {
+      const { exec, run } = queuedRunner(answers);
+      const left = await quitApps(ctxOf(exec), [iterm], {
+        timeoutMs: 1500,
+        pollMs: 500,
+        sleep: async () => {},
+      });
 
-      expect(calls[0]).toBe('osascript -e quit app "iTerm"');
       expect(left).toEqual(stillOpen);
-      expect(sleep).toHaveBeenCalledTimes(sleeps);
+      expect(commandsRun(run)).toEqual([
+        'osascript -e quit app "iTerm"',
+        ...Array(polls).fill('lsappinfo list'),
+      ]);
     },
   );
 });

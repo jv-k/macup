@@ -10,19 +10,11 @@ import { runCommand } from 'citty';
 import { type Mock, describe, expect, it, vi } from 'vitest';
 import type { Asker } from '../../../src/commands/open-apps';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
-import type { ExecResult, ExecRunner } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { attemptedNames, captureConsole, commandFor, fakePlugin } from '../../fixtures/fake-plugin';
+import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 const ITERM = '/Applications/iTerm.app';
-
-// What `lsappinfo list` prints for these running bundles.
-function lsappinfo(...paths: string[]): ExecResult {
-  const stdout = paths
-    .map((p, i) => `${i + 1}) "app" ASN:0x0-0x${i}:\n    bundle path="${p}"`)
-    .join('\n');
-  return { stdout, stderr: '', exitCode: 0 };
-}
 
 const ITERM_OPEN: FixtureEntry[] = [{ cmd: 'lsappinfo', args: ['list'], result: lsappinfo(ITERM) }];
 
@@ -82,18 +74,6 @@ describe('update defers a package whose app is open (#254)', () => {
     expect(r.packages.map((e: { outcome: string }) => e.outcome)).toEqual(['planned', 'deferred']);
   });
 
-  // The lsappinfo answers come from a queue whose last answer repeats, so
-  // iTerm can be gone once it is asked to quit. Every call is one spy, so its
-  // order against the plugin's update() is readable.
-  function machine(answers: ExecResult[]) {
-    const run = vi.fn(async (cmd: string): Promise<ExecResult> => {
-      if (cmd === 'osascript') return { stdout: '', stderr: '', exitCode: 0 };
-      return (answers.length > 1 ? answers.shift() : answers[0]) as ExecResult;
-    });
-    const exec: ExecRunner = { run, onPath: () => true };
-    return { exec, run };
-  }
-
   it.each([
     {
       when: 'on a terminal with a yes',
@@ -129,7 +109,7 @@ describe('update defers a package whose app is open (#254)', () => {
     },
   ])('--no-defer $when updates every package, and quits the app only after a yes', async (row) => {
     const p = plugin();
-    const { exec, run } = machine([lsappinfo(ITERM), lsappinfo()]);
+    const { exec, run } = queuedRunner([lsappinfo(ITERM), lsappinfo()]);
     const ask: Asker = { isTerminal: () => row.terminal, confirm: vi.fn(async () => row.answer) };
     await runCommand(commandFor(p, applist, { exec, ask }), {
       rawArgs: ['--all', '--no-defer', ...row.args],
@@ -151,10 +131,15 @@ describe('update defers a package whose app is open (#254)', () => {
     expect(io.stdout()).not.toContain('deferred');
   });
 
-  it('--dry-run --no-defer prints the quit command and runs none', async () => {
+  // The preview shows only the quits a real run could ask for: none under
+  // --yes, as the real run quits nothing there.
+  it.each([
+    { when: 'on a terminal', args: [] as string[], printed: true },
+    { when: 'under --yes', args: ['--yes'], printed: false },
+  ])('--dry-run --no-defer $when prints what it would quit and runs none', async (row) => {
     const p = plugin();
     (p.update as Mock).mockImplementation(async () => {});
-    const { exec, run } = machine([lsappinfo(ITERM)]);
+    const { exec, run } = queuedRunner([lsappinfo(ITERM)]);
     const lines: string[] = [];
     const log = {
       info: (m: string) => lines.push(m),
@@ -164,12 +149,12 @@ describe('update defers a package whose app is open (#254)', () => {
     };
     const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
     await runCommand(commandFor(p, applist, { exec, ask, log }), {
-      rawArgs: ['--all', '--dry-run', '--no-defer'],
+      rawArgs: ['--all', '--dry-run', '--no-defer', ...row.args],
     });
 
-    expect(lines).toContain(`[dry-run] osascript -e 'quit app "iTerm"'`);
-    expect(run.mock.calls.some((c) => c[0] === 'osascript')).toBe(false);
-    expect(ask.confirm).not.toHaveBeenCalled();
+    const quit = `[dry-run] osascript -e 'quit app "iTerm"'`;
+    expect(lines.includes(quit)).toBe(row.printed);
+    expect(commandsRun(run)).toEqual(['lsappinfo list']);
     expect(attemptedNames(p)).toEqual(['alpha', 'iterm']);
   });
 });

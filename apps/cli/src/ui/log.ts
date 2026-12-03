@@ -10,7 +10,7 @@
 
 import { useColor as useColorFn } from '../runtime';
 import { renderAppleLogo } from './logo';
-import { GLYPHS, type Style, paint, roundPills } from './theme';
+import { GLYPHS, type Style, THEMES, currentTheme, paint, pillEnd, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 
 // Re-exported so existing importers (ui/pager, tests) keep importing
@@ -72,14 +72,32 @@ function pill(label: string, tone: Style, color: boolean): string {
   return `${tone(GLYPHS.pillLeft)}${body}${tone(GLYPHS.pillRight)}`;
 }
 
+/**
+ * One pill around `label` in the theme's muted pill colours: its text over
+ * its fill, the caps in the fill's colour. A theme that leaves the fill to the
+ * terminal gets the inverted pill in the terminal's own colours.
+ */
+function mutedPill(label: string, color: boolean): string {
+  if (!color) return label;
+  if (THEMES[currentTheme()].colors.pillMuted === '') return pill(label, (s) => s, color);
+  const p = paint(true);
+  const body: Style = (s) => p.pillMuted(p.pillMutedText(p.bold(s)));
+  if (!roundPills()) return body(` ${label} `);
+  const end = pillEnd('pillMuted', true);
+  return `${end(GLYPHS.pillLeft)}${body(label)}${end(GLYPHS.pillRight)}`;
+}
+
+/** A section label in capitals, `count` as a parenthesised suffix. */
+const sectionLabel = (text: string, count: number | undefined): string =>
+  `${text.toUpperCase()}${count !== undefined ? ` (${count})` : ''}`;
+
 function invertedLabel(
   text: string,
   count: number | undefined,
   tone: Style,
   color: boolean,
 ): string {
-  const countStr = count !== undefined ? ` (${count})` : '';
-  return pill(`${text.toUpperCase()}${countStr}`, tone, color);
+  return pill(sectionLabel(text, count), tone, color);
 }
 
 /** Section pill for what the command is about. The section role. `count` renders as a parenthesised suffix. */
@@ -106,12 +124,12 @@ export function errorHeader(text: string, count?: number, color: boolean = useCo
   return invertedLabel(text, count, paint(color).bad, color);
 }
 
-/** Section pill for a group that is present but not the point. The muted role. `count` renders as a parenthesised suffix. */
+/** Section pill for a group that is present but not the point. The muted pill roles. `count` renders as a parenthesised suffix. */
 export function dimmedHeader(text: string, count?: number, color: boolean = useColorFn()): string {
-  // Muted is a real colour in every theme, never the dim attribute: terminals
+  // The pill's own fill and text colours, never the dim attribute: terminals
   // dim the text of an inverted cell but not its fill, so a dim cap would not
-  // match a dim pill body. One colour serves the caps and the body.
-  return invertedLabel(text, count, paint(color).muted, color);
+  // match a dim pill body. The fill serves the caps and the body.
+  return mutedPill(sectionLabel(text, count), color);
 }
 
 /**

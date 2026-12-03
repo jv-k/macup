@@ -76,17 +76,33 @@ export const ROLES = [
   'question',
   'warning',
   'selection',
-  /** The key cap's background, one step off the terminal's own. The one
-   *  background role: every other role colours the text. */
+  /** The key cap's background, one step off the terminal's own. */
   'cap',
+  /** The fill of a pill that marks what is selected, such as the open tab. */
+  'pillSelected',
+  /** The text on a selected pill. */
+  'pillSelectedText',
+  /** The fill of a pill for what is present but not the point. */
+  'pillMuted',
+  /** The text on a muted pill. */
+  'pillMutedText',
 ] as const;
 /** @see {@link ROLES} */
 export type Role = (typeof ROLES)[number];
 
 /**
+ * The roles that colour a background: the key cap's and the pills' fills.
+ * Every other role colours the text. A pill's round caps take its fill as
+ * their foreground ({@link asForeground}), so the caps and the body are one
+ * colour. A theme gives a pill a fill and a text colour together, or neither,
+ * and a pill with neither inverts the terminal's own colours.
+ */
+export const FILL_ROLES = ['cap', 'pillSelected', 'pillMuted'] as const satisfies readonly Role[];
+
+/**
  * A theme: one SGR colour parameter per role, such as `38;2;166;226;46` or
- * `32`, a background parameter such as `48;2;62;61;50` or `100` for `cap`.
- * An empty string leaves the terminal's own colour.
+ * `32`, a background parameter such as `48;2;62;61;50` or `100` for each of
+ * the {@link FILL_ROLES}. An empty string leaves the terminal's own colour.
  */
 export interface Theme {
   /** One line for the docs and the `--theme` error. */
@@ -102,14 +118,24 @@ const background = (hex: string): string => `4${rgb(hex).slice(1)}`;
 // The cursor and selection colour every theme shares, from claude-gauge.
 const SELECTION = ansi256(204);
 
+// The selected pill every theme shares: the selection colour as its fill,
+// under near-black text that keeps 5.2:1 against it.
+const PILL_SELECTED = `4${SELECTION.slice(1)}`;
+const PILL_SELECTED_TEXT = rgb('#262626');
+
+// The text on a muted pill, white over each scheme's grey.
+const PILL_MUTED_TEXT = rgb('#ffffff');
+
 // A theme from an editor scheme's colours, mapped to roles the way the
 // prototype and claude-gauge map them.
 // `line` is the scheme's current-line or selection background, the step
-// above its editor background that the key caps rest on.
+// above its editor background that the key caps rest on. `dim` is the grey a
+// muted pill fills with: the scheme's comment colour, or a darker grey of its
+// own where white text on the comment colour falls under 4.5:1.
 function scheme(
   description: string,
   c: Record<
-    'green' | 'cyan' | 'yellow' | 'orange' | 'red' | 'purple' | 'comment' | 'info' | 'line',
+    'green' | 'cyan' | 'yellow' | 'orange' | 'red' | 'purple' | 'comment' | 'info' | 'line' | 'dim',
     string
   >,
 ): Theme {
@@ -127,6 +153,10 @@ function scheme(
       warning: rgb(c.orange),
       selection: SELECTION,
       cap: background(c.line),
+      pillSelected: PILL_SELECTED,
+      pillSelectedText: PILL_SELECTED_TEXT,
+      pillMuted: background(c.dim),
+      pillMutedText: PILL_MUTED_TEXT,
     },
   };
 }
@@ -143,6 +173,7 @@ export const THEMES = {
     comment: '#75715e',
     info: '#66d9ef',
     line: '#3e3d32',
+    dim: '#75715e',
   }),
   nord: scheme("Nord's aurora and frost colours", {
     green: '#a3be8c',
@@ -154,6 +185,7 @@ export const THEMES = {
     comment: '#616e88',
     info: '#81a1c1',
     line: '#3b4252',
+    dim: '#4c566a',
   }),
   dracula: scheme("Dracula's colours", {
     green: '#50fa7b',
@@ -165,6 +197,7 @@ export const THEMES = {
     comment: '#6272a4',
     info: '#ff79c6',
     line: '#44475a',
+    dim: '#6272a4',
   }),
   'one-dark': scheme("One Dark's colours", {
     green: '#98c379',
@@ -176,6 +209,7 @@ export const THEMES = {
     comment: '#7f848e',
     info: '#61afef',
     line: '#3e4451',
+    dim: '#5c6370',
   }),
   'solarized-dark': scheme("Solarized's accent colours on a dark terminal", {
     green: '#859900',
@@ -187,6 +221,7 @@ export const THEMES = {
     comment: '#586e75',
     info: '#268bd2',
     line: '#073642',
+    dim: '#586e75',
   }),
   basic: {
     description: "the terminal's own sixteen colours, for a terminal without 24-bit colour",
@@ -202,6 +237,12 @@ export const THEMES = {
       warning: '33',
       selection: '35',
       cap: '100',
+      // The palette's bright magenta and its white: the darker fills fall
+      // under 4.5:1 against black text in xterm's palette.
+      pillSelected: '105',
+      pillSelectedText: '30',
+      pillMuted: '47',
+      pillMutedText: '30',
     },
   },
   'high-contrast': {
@@ -218,6 +259,10 @@ export const THEMES = {
       warning: '93',
       selection: '95',
       cap: '100',
+      pillSelected: '105',
+      pillSelectedText: '30',
+      pillMuted: '107',
+      pillMutedText: '30',
     },
   },
   mono: {
@@ -234,6 +279,10 @@ export const THEMES = {
       warning: '',
       selection: '',
       cap: '',
+      pillSelected: '',
+      pillSelectedText: '',
+      pillMuted: '',
+      pillMutedText: '',
     },
   },
 } as const satisfies Record<string, Theme>;
@@ -312,6 +361,18 @@ export function isBackground(params: string): boolean {
   return first === 48 || (first >= 40 && first <= 47) || (first >= 100 && first <= 107);
 }
 
+/**
+ * The foreground twin of a background parameter, the same colour on the
+ * text: '48;2;r;g;b' becomes '38;2;r;g;b', and '100' becomes '90'. A pill's
+ * round caps draw in it, so they meet the fill with no seam. A foreground, or
+ * the terminal's own colour, comes back as it is.
+ */
+export function asForeground(params: string): string {
+  if (!isBackground(params)) return params;
+  const [first = '', ...rest] = params.split(';');
+  return [String(Number(first) - 10), ...rest].join(';');
+}
+
 // A colour that survives nesting: a coloured span inside it closes with the
 // default-colour code, so each of those reopens this colour, the way
 // picocolors' own formatters do.
@@ -320,6 +381,19 @@ function colour(params: string): Style {
   const open = `\x1b[${params}m`;
   const close = isBackground(params) ? '\x1b[49m' : '\x1b[39m';
   return (s) => `${open}${s.split(close).join(`${close}${open}`)}${close}`;
+}
+
+/**
+ * The style a pill's round caps draw in: the fill role's colour on the text,
+ * so a cap meets the pill's body with no seam. The identity where colour is
+ * off or the theme leaves the fill to the terminal.
+ */
+export function pillEnd(
+  fill: (typeof FILL_ROLES)[number],
+  enabled: boolean = useColor(),
+  theme: ThemeName = activeTheme,
+): Style {
+  return enabled ? colour(asForeground(THEMES[theme].colors[fill])) : identity;
 }
 
 const painters = new Map<string, Painter>();

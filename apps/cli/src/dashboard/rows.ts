@@ -17,7 +17,9 @@ import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
+import { spaces } from './layout';
 import { ALL_TAB } from './tabs';
 
 /** One package the applist tracks, as the table needs it before any check. */
@@ -217,9 +219,13 @@ export function activity(
   return { tone: failed.length > 0 ? 'warning' : 'good', text: parts.join(', ') };
 }
 
-/** `text` in exactly `width` cells: padded with spaces, or cut with an ellipsis. */
+/**
+ * `text` in exactly `width` terminal cells: padded with spaces, or cut with an
+ * ellipsis. A wide character (CJK, emoji) counts two cells, and a cut that
+ * would split one ends a cell short and pads it, so the column stays in line.
+ */
 export function fitCell(text: string, width: number): string {
   if (width <= 0) return '';
-  if (text.length > width) return `${text.slice(0, width - 1)}${GLYPHS.ellipsis}`;
-  return text.padEnd(width);
+  const fitted = clipToWidth(text, width);
+  return `${fitted}${spaces(width - visualWidth(fitted))}`;
 }

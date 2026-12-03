@@ -21,9 +21,11 @@ export function stripAnsi(s: string): string {
   return s.replace(ANSI_CSI, '');
 }
 
-// Rough fullwidth ranges: CJK symbols/punct, CJK unified, fullwidth forms.
-// Not a full Unicode width table, just enough for the characters this project
-// renders (logos, CJK package names).
+// Rough fullwidth ranges: CJK symbols/punct, CJK unified, fullwidth forms,
+// and the pictographic emoji blocks a terminal draws two columns wide. Not a
+// full Unicode width table, just enough for the characters this project
+// renders (logos, CJK and emoji package names). The dingbats the glyph
+// vocabulary uses (`✔`, `✖`) stay one cell, as terminals draw them.
 function isFullwidth(cp: number): boolean {
   return (
     (cp >= 0x1100 && cp <= 0x115f) ||
@@ -36,14 +38,18 @@ function isFullwidth(cp: number): boolean {
     (cp >= 0xf900 && cp <= 0xfaff) ||
     (cp >= 0xfe30 && cp <= 0xfe4f) ||
     (cp >= 0xff00 && cp <= 0xff60) ||
-    (cp >= 0xffe0 && cp <= 0xffe6)
+    (cp >= 0xffe0 && cp <= 0xffe6) ||
+    (cp >= 0x1f300 && cp <= 0x1f64f) ||
+    (cp >= 0x1f680 && cp <= 0x1f6ff) ||
+    (cp >= 0x1f900 && cp <= 0x1faff)
   );
 }
 
 /**
  * Visual cell width of a string after stripping ANSI, counting fullwidth
- * codepoints as 2 cells so logos and boxes align. Not a full Unicode width
- * implementation, just enough for the characters this project uses.
+ * codepoints and emoji as 2 cells so logos, boxes and table columns align.
+ * Not a full Unicode width implementation, just enough for the characters
+ * this project uses.
  */
 export function visualWidth(s: string): number {
   let w = 0;

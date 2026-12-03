@@ -27,6 +27,7 @@ import { useKeyboard, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
+import { visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
@@ -39,12 +40,14 @@ import {
   GLYPH_CELLS,
   GLYPH_GAP,
   PANEL_PADDING,
+  PILL_CAP,
   PILL_PADDING,
   RULE_ROWS,
   TABLE_HEAD_ROWS,
   TAB_GAP,
   frameInner,
   panelInner,
+  pillCells,
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayHints, useSearchOverlay } from './overlay';
@@ -130,9 +133,9 @@ const badgeText = (tab: Tab, mark: TabMark | undefined, badges: boolean): string
   return mark === undefined ? badge : `${badge} ${MARKS[mark][0]}`;
 };
 
-/** Cells one tab takes: its text with padding either side, for the pill's caps or padding. */
+/** Cells one tab takes, in terminal columns: a pill's, selected or not, so the bar never moves. */
 const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number =>
-  tab.label.length + badgeText(tab, mark, badges).length + 2 * PILL_PADDING;
+  pillCells(visualWidth(`${tab.label}${badgeText(tab, mark, badges)}`));
 
 function TabCell({
   tab,
@@ -152,11 +155,14 @@ function TabCell({
   const label = tab.label.toUpperCase();
   const badge = badgeText(tab, mark, badges);
   if (selected) return <Pill text={`${label}${badge}`} roundPills={roundPills} colors={colors} />;
+  // Where a pill would be: its ends and padding as blanks, so the label and
+  // the badge sit in the cells they take when the tab is selected.
+  const end = spaces(PILL_CAP + PILL_PADDING);
   return (
     <>
-      <span fg={colors.text}>{`${spaces(PILL_PADDING)}${label}`}</span>
+      <span fg={colors.muted}>{`${end}${label}`}</span>
       <span fg={mark === undefined ? colors.muted : colors[MARKS[mark][1]]}>
-        {`${badge}${spaces(PILL_PADDING)}`}
+        {`${badge}${end}`}
       </span>
     </>
   );

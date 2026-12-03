@@ -54,7 +54,11 @@ only, and depends on neither `@clack/core` nor `@clack/prompts`.
 - macup owns about 300 lines of key handling and redraw. They cover two prompts and a spinner, not a
   prompt framework, and a new kind of question needs a new function here.
 - A prompt without a terminal now answers instead of waiting forever. `confirm` answers with its
-  default, so a caller whose default is yes proceeds under a pipe. Every such caller today either
-  skips the prompt there already or defaults to no.
+  default. Every caller but one defaults to no. The one that defaults to yes, `all install|update`,
+  already skips its prompt when stdout is not a terminal, and now proceeds the same way when only
+  stdin is piped, as a scripted run should.
+- A prompt no longer reads an answer from a pipe. clack's prompts read keys from any input, so
+  `yes | macup cleanup` could answer one. A script that needs a yes passes `--yes` where the verb has
+  it.
 - This diverges from ADR 0026's house stack for interactive prompts. The dashboard covers the rich
   interactive work, and the command line needs only yes/no and pick-one.

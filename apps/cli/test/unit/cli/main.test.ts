@@ -71,21 +71,26 @@ describe('main', () => {
       openDashboard.mockClear();
     });
 
+    const HINT = 'Run with --help or a command.';
+    const NO_BUN = 'the dashboard runs only in the compiled macup binary';
     it.each([
-      { stdin: true, stdout: true, opens: true },
-      { stdin: false, stdout: true, opens: false },
-      { stdin: true, stdout: false, opens: false },
-    ])('stdin TTY $stdin, stdout TTY $stdout: dashboard $opens', async (tty) => {
-      Object.defineProperty(process.stdin, 'isTTY', { value: tty.stdin, configurable: true });
-      Object.defineProperty(process.stdout, 'isTTY', { value: tty.stdout, configurable: true });
-      // The compiled binary's runtime, which the dashboard requires.
-      Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
+      { stdin: true, stdout: true, bun: true, code: 0, opens: true, says: '' },
+      { stdin: false, stdout: true, bun: true, code: 0, opens: false, says: HINT },
+      { stdin: true, stdout: false, bun: true, code: 0, opens: false, says: HINT },
+      // Node at a terminal: OpenTUI needs Bun, the compiled binary's runtime.
+      { stdin: true, stdout: true, bun: false, code: 1, opens: false, says: NO_BUN },
+    ])('stdin TTY $stdin, stdout TTY $stdout, Bun $bun: dashboard $opens', async (row) => {
+      Object.defineProperty(process.stdin, 'isTTY', { value: row.stdin, configurable: true });
+      Object.defineProperty(process.stdout, 'isTTY', { value: row.stdout, configurable: true });
+      if (row.bun)
+        Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
 
-      const { code, stdout } = await runMain([], { env: ENV });
+      const { code, stdout, stderr } = await runMain([], { env: ENV });
 
-      expect(code).toBe(0);
-      expect(openDashboard).toHaveBeenCalledTimes(tty.opens ? 1 : 0);
-      expect(stdout.includes('Run with --help or a command.')).toBe(!tty.opens);
+      expect(code).toBe(row.code);
+      expect(openDashboard).toHaveBeenCalledTimes(row.opens ? 1 : 0);
+      expect(`${stdout}${stderr}`).toContain(row.says);
+      expect(stdout.includes(HINT)).toBe(row.says === HINT);
     });
   });
 });

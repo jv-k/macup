@@ -347,7 +347,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       // A pipe or CI has nobody to drive a full-screen view, so it gets a
       // one-line hint and exit 0, the same line the wizard printed (ADR 0064).
       if (!process.stdin.isTTY || !process.stdout.isTTY) {
-        console.log(`macup — ${deps.registry.length} plugin(s). Run with --help or a command.`);
+        logui.print(`macup — ${deps.registry.length} plugin(s). Run with --help or a command.`);
         return;
       }
 

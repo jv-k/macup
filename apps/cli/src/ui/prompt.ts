@@ -148,8 +148,8 @@ export interface ConfirmOptions extends PromptIO {
 }
 
 /**
- * Ask a yes/no question. Left, right and Tab move the choice, `y` and `n`
- * answer at once, Enter takes the choice.
+ * Ask a yes/no question. Left, right, Tab, `h` and `l` move the choice, `y`
+ * and `n` answer at once, Enter takes the choice.
  * @returns the answer, or {@link CANCEL}; with no terminal, `initialValue`.
  */
 export async function confirm(opts: ConfirmOptions): Promise<boolean | Cancel> {

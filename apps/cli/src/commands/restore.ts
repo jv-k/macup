@@ -71,7 +71,7 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
     },
     print: (s) => console.log(s),
   });
-  console.log(log.success('Done.'));
+  log.print(log.success('Done.'));
 }
 
 /** `macup restore`. */

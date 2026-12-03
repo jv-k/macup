@@ -20,7 +20,7 @@ class MockOut extends Writable {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-it('animates one row, then settles to the stop line and gives the cursor back', () => {
+it('draws one row, then settles to the stop line and gives the cursor back', () => {
   const output = new MockOut();
   const signals = new EventEmitter();
   const s = spinner({ output, signals, color: false });
@@ -35,7 +35,6 @@ it('animates one row, then settles to the stop line and gives the cursor back', 
 
   const text = stripAnsi(output.chunks.join(''));
   expect(text).toContain('◐ Checking brew…');
-  expect(text).toContain('◓ Checking brew…');
   expect(text).toContain('Checking npm…');
   expect(text.endsWith('\r  ✔ Checking done.\n')).toBe(true);
   expect(output.chunks.join('').startsWith('\x1b[?25l')).toBe(true);

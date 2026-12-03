@@ -13,7 +13,7 @@ import { renderAppleLogo } from './logo';
 import { GLYPHS, type Style, paint, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 
-// Re-exported so existing importers (ui/pager, ui/picker, tests) keep importing
+// Re-exported so existing importers (ui/pager, tests) keep importing
 // visualWidth from ui/log; the implementation now lives in ui/width, shared
 // with the status bar so there is one ANSI-strip + width definition.
 export { visualWidth };

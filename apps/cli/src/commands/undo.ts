@@ -109,7 +109,7 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
     },
     print: (s) => console.log(s),
   });
-  console.log(log.success('Done.'));
+  log.print(log.success('Done.'));
 }
 
 /**

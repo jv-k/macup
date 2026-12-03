@@ -11,13 +11,13 @@ import type { PackageStatus } from '../plugins/types';
 import * as log from '../ui/log';
 
 /** One row as drawn, given the status it renders: marked when the applist tracks it. */
-type Mark = (s: PackageStatus, row: string) => string;
+type MarkRow = (s: PackageStatus, row: string) => string;
 
 function renderStatusBlock(
   label: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
-  mark: Mark,
+  mark: MarkRow,
 ): string[] {
   const upToDate = statuses.filter((s) => s.installed && s.updateStatus === 'current');
   const outdated = statuses.filter((s) => s.installed && s.updateStatus === 'outdated');
@@ -152,7 +152,7 @@ export function renderList(
   // The legend follows a mark that was drawn, not one a hidden row would
   // have had, so `--only-outdated` over a current tracked row gets neither.
   let marked = false;
-  const mark: Mark = (s, row) => {
+  const mark: MarkRow = (s, row) => {
     if (!tracked.has(s.ref.name)) return row;
     marked = true;
     return log.markTracked(row);
@@ -169,7 +169,7 @@ function renderBlocks(
   pluginName: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
-  mark: Mark,
+  mark: MarkRow,
 ): string[] {
   const distinctKinds = Array.from(new Set(statuses.map((s) => s.ref.kind)));
   const lines: string[] = [];

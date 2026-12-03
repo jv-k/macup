@@ -30,7 +30,6 @@ import {
   planUpdate,
   skipPackages,
   trackPackages,
-  trackedNames,
   unpinPackage,
   unskipPackages,
   untrackPackages,
@@ -243,20 +242,12 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   const { subtype, onlyOutdated = false, showAll = false, showJson = false } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
 
-  // Tracked scoping, the fell-back verdict, and the plugin's warnings all
-  // come back as data from the operation (#141).
+  // Tracked scoping, the fell-back verdict, the plugin's warnings, and
+  // `--all`'s tracked names all come back as data from the operation
+  // (#141, #5).
   const result = await withSpinner(spinnerDeps, `Fetching ${manifest.displayName} packages…`, () =>
     listPackages(plugin, makeCtx(deps), deps.getStore, { subtype, onlyOutdated, showAll }),
   );
-
-  // `--all` marks what the applist tracks (#5). The operation leaves the
-  // applist closed under `showAll`, so the read is here, after the probe,
-  // and never for a plugin with no applist keys, which tracks nothing.
-  const tracked = showAll
-    ? new Set(
-        manifest.configKeys.length > 0 ? trackedNames(plugin, await deps.getStore(), subtype) : [],
-      )
-    : undefined;
 
   if (result.fellBackToAll) {
     // Advice for a human, not part of the payload.
@@ -272,6 +263,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
     // and under `--all` each entry gains `tracked` (#5).
+    const { tracked } = result;
     const packages = tracked
       ? result.statuses.map((s) => ({ ...s, tracked: tracked.has(s.ref.name) }))
       : result.statuses;
@@ -279,7 +271,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
       result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
     console.log(JSON.stringify(payload, null, 2));
   } else {
-    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated, tracked));
+    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated, result.tracked));
   }
 }
 

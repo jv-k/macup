@@ -210,7 +210,12 @@ export async function runDiff(input: DiffInput): Promise<number> {
   return report.drift > 0 ? 1 : 0;
 }
 
-/** `macup diff`: the drift between the applist and the machine, written nowhere. */
+/**
+ * `macup diff`: the drift between the applist and the machine, written nowhere.
+ *
+ * @throws Error when `diff` is missing from `TOP_LEVEL_COMMANDS`, a wiring
+ * error that fails at build rather than rendering an empty description.
+ */
 export function buildDiffCommand(deps: CliDeps) {
   const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'diff');
   if (!entry) throw new Error('`diff` is missing from TOP_LEVEL_COMMANDS');

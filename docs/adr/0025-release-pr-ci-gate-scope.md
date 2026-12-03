@@ -34,3 +34,11 @@ PRs whose base is `develop` are unchanged: all three gates run in full.
 - A tell introduced *only* on a release PR (say, hand-edited release notes) escapes these two gates. Acceptable: a release PR should carry no new prose or commits beyond the aggregate it bundles.
 - `release` joins the title vocabulary, so changelog tooling that keys on Conventional-Commit types should treat it as a recognized (release-only) prefix.
 - This refines ADR 0016 and ADR 0017 rather than superseding them. Both gates stand for base-`develop` PRs.
+
+## Amendment: the exemption keys on the integration branch, not on `main` (2026-12-03)
+
+The Decision assumed a `develop` branch, so that every PR into `main` was a release PR. That branch no longer exists. Work now lands on `integration/*` branches, each merged into `main` with one PR, and some PRs go straight to `main` (#258). Under the original trigger, `base_ref == 'main'`, those direct PRs skipped the commit and prose gates with no upstream check behind them.
+
+The trigger is now the pair: `commits.yml` and `writing-style.yml` pass early only when the base is `main` and the head branch is `integration/*`. The commits and prose on an integration branch arrived through PRs into that branch, where both gates ran in full. Every other PR, including one opened straight against `main`, is checked. The jobs still run and report green when they skip, so required-check status resolves as before. `ci.yml` no longer lists `develop` among its push branches. `pr-title.yml` keeps `release` as an allowed type.
+
+Alternatives considered: remove the exemption and re-run both gates on integration merges. Rejected because it repeats checks the branch's own PRs already passed, which is the redundancy the original Decision removed. Leaving the trigger as it was keeps direct PRs into `main` unchecked.

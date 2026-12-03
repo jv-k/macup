@@ -4,10 +4,9 @@ name: Commit messages
 # no external action, no config file. Merge commits are skipped, so this gate fits
 # macup keeping all three merge methods: it validates the commits that actually land.
 #
-# Release PRs (base=main) are exempt: they aggregate commits already validated on
-# their own feature PRs into develop, and replaying the full develop..main range
-# re-flags pre-convention history that cannot be reworded without rewriting develop.
-# The develop-facing PR is the enforcement point; this one only reports.
+# An integration/* branch merging into main is exempt: it aggregates commits that
+# already passed this gate on their own PRs into that branch (ADR 0025, amended).
+# Every other PR is checked, including one opened straight against main.
 
 on:
   pull_request:
@@ -29,8 +28,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "${{ github.base_ref }}" = "main" ]; then
-            echo "Release PR (base=main): commits already validated on their develop-facing PRs. Skipping."
+          # ADR 0025 (amended): an integration/* branch merging into main
+          # carries commits that already passed this gate on their own PRs.
+          # Every other PR, including one straight into main, is checked.
+          if [ "${{ github.base_ref }}" = "main" ] && [[ "${{ github.head_ref }}" == integration/* ]]; then
+            echo "Integration PR (integration/* -> main): commits already validated on their own PRs. Skipping."
             exit 0
           fi
           pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'

@@ -6,9 +6,9 @@ name: Writing style
 # Only changed files are linted so the legacy prose backlog does not fail the check. Run
 # `pnpm deslop:lint <paths>` locally to reproduce.
 #
-# Release PRs (base=main) are exempt: the diff against main is the whole accumulated
-# develop delta, so it re-lints prose each feature PR already cleared on its own diff.
-# The develop-facing PR is the enforcement point; this one only reports.
+# An integration/* branch merging into main is exempt: its diff against main is prose
+# each of its PRs already cleared on its own diff (ADR 0025, amended). Every other PR
+# is linted, including one opened straight against main.
 
 on:
   pull_request:
@@ -32,12 +32,14 @@ jobs:
         # config's excluded dirs (passing files explicitly bypasses the
         # deslopper.config.json excludes).
         run: |
-          if [ "${{ github.base_ref }}" = "main" ]; then
-            echo "Release PR (base=main): prose already linted on develop-facing PRs. Skipping."
+          # ADR 0025 (amended): skip only an integration/* branch merging into
+          # main, whose prose was linted on its own PRs.
+          if [ "${{ github.base_ref }}" = "main" ] && [[ "${{ github.head_ref }}" == integration/* ]]; then
+            echo "Integration PR (integration/* -> main): prose already linted on its own PRs. Skipping."
             exit 0
           fi
           pin=$(jq -r '.scripts["deslop:lint"]' package.json | grep -oE '[0-9a-f]{40}')
           files=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.md' '*.markdown' '*.mdx' \
-            | grep -Ev '(^|/)(node_modules|\.github/chatmodes|docs/superpowers|\.worktrees)/' || true)
+            | grep -Ev '(^|/)(node_modules|docs/superpowers|\.worktrees)/' || true)
           [ -z "$files" ] && exit 0
           uvx --from "git+https://github.com/jv-k/deslopper@$pin" deslopper lint --format github $files

@@ -10,8 +10,16 @@ macup is macOS only by design. Its backends are Homebrew, the Mac App Store,
 Xcode, and `softwareupdate`, so there is no Linux or Windows build.
 </Callout>
 
-macup needs macOS and Node 20 or newer. Install it as a global package, or run
-it once with `npx`.
+macup needs macOS. It ships as one compiled binary for each CPU. A global
+install from npm, pnpm or bun gets the binary for your Mac as an optional
+dependency and runs it through a small launcher, so Node only starts it. You
+can also run it once with `npx`.
+
+<Callout type="info">
+An install that skips optional dependencies (`--omit=optional`) leaves the
+launcher with no binary to run, and `macup` says so. Install it again with
+`npm install -g macup --include=optional`.
+</Callout>
 
 <Tabs items={['npm', 'pnpm', 'npx', 'binary']}>
 

@@ -15,7 +15,7 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 ## Install
 
 ```bash
-# via npm/pnpm (requires Node >= 20)
+# via npm/pnpm: installs the compiled binary for your Mac's CPU
 pnpm add -g macup
 # or
 npx macup

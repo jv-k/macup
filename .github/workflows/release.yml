@@ -43,42 +43,10 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  # ── 2. Publish to npm ─────────────────────────────────────────────
-  publish-npm:
-    name: Publish to npm
-    runs-on: macos-latest
-    needs: verify
-    if: ${{ vars.RELEASE_ENABLED == 'true' }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          registry-url: 'https://registry.npmjs.org'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-
-      # Verify package.json version matches the release tag
-      - name: Check version matches tag
-        run: |
-          PKG_VERSION=$(node -p "require('./apps/cli/package.json').version")
-          TAG="${{ github.event.release.tag_name || inputs.tag }}"
-          TAG_VERSION="${TAG#v}"
-          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
-            echo "::error::package.json version ($PKG_VERSION) does not match tag ($TAG_VERSION)"
-            exit 1
-          fi
-
-      - run: pnpm publish --access public --provenance --no-git-checks
-        working-directory: apps/cli
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-  # ── 3. Build + upload compiled binaries ───────────────────────────
+  # ── 2. Build binaries, stage the npm packages ──────────────────────
+  # The compiled binary is the only artefact (ADR 0065). The same two files
+  # go to the GitHub Release, which the Homebrew tap installs from, and into
+  # the two binary npm packages beside the `macup` launcher.
   build-binaries:
     name: Build binaries (darwin arm64 + x64)
     runs-on: macos-latest
@@ -100,7 +68,19 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter macup build:binary -- --all
+      - run: pnpm --filter macup build:binary --all
+
+      # Verify package.json version matches the release tag. The binary
+      # embeds this version, and the three npm packages are staged at it.
+      - name: Check version matches tag
+        run: |
+          PKG_VERSION=$(node -p "require('./apps/cli/package.json').version")
+          TAG="${{ github.event.release.tag_name || inputs.tag }}"
+          TAG_VERSION="${TAG#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::package.json version ($PKG_VERSION) does not match tag ($TAG_VERSION)"
+            exit 1
+          fi
 
       - name: Compute SHA256 checksums
         id: sums
@@ -112,9 +92,29 @@ jobs:
           echo "$SHA_ARM64  macup-darwin-arm64" > apps/cli/dist/checksums.txt
           echo "$SHA_X64  macup-darwin-x64" >> apps/cli/dist/checksums.txt
 
-      - name: Smoke-test compiled binaries
+      # The binary the tap ships, then `macup` installed by npm from the
+      # staged packages, through the same smoke suite CI runs.
+      - name: Smoke-test the binary and the npm install
+        working-directory: apps/cli
         run: |
-          ./apps/cli/dist/macup-darwin-arm64 --version
+          MACUP_E2E_BINARY=dist/macup-darwin-arm64 pnpm test:e2e
+          MACUP_E2E_BINARY=dist/macup-darwin-x64 pnpm test:e2e
+          pnpm smoke:npm
+
+      # Packed here so the publish job uploads exactly these bytes. A tarball
+      # keeps the binary's executable bit, which an artifact upload drops.
+      - name: Pack the npm packages
+        working-directory: apps/cli
+        run: |
+          mkdir -p dist/npm-packs
+          for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+            npm pack --pack-destination dist/npm-packs "dist/npm/$pkg"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-packs
+          path: apps/cli/dist/npm-packs/
+          if-no-files-found: error
 
       - name: Upload binaries to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -124,6 +124,41 @@ jobs:
             apps/cli/dist/macup-darwin-arm64
             apps/cli/dist/macup-darwin-x64
             apps/cli/dist/checksums.txt
+
+  # ── 3. Publish to npm ─────────────────────────────────────────────
+  # Three packages at one version, each with provenance. The binary packages
+  # go first, so the launcher never names a version that is not public.
+  publish-npm:
+    name: Publish to npm
+    runs-on: macos-latest
+    needs: build-binaries
+    if: ${{ vars.RELEASE_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-packs
+          path: npm-packs
+      # A package already at this version was published by an earlier run
+      # that failed part-way, so a re-run skips it and finishes the set.
+      - name: Publish macup-darwin-arm64, macup-darwin-x64, then macup
+        run: |
+          VERSION=$(node -p "require('./apps/cli/package.json').version")
+          for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+            if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
+              echo "$pkg@$VERSION is already on npm, skipping"
+              continue
+            fi
+            npm publish "npm-packs/$pkg-$VERSION.tgz" --access public --provenance
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # ── 4. Dispatch homebrew tap update ───────────────────────────────
   dispatch-homebrew-tap:

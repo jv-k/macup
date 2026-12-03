@@ -119,13 +119,13 @@ describe('the bundle verbs parse the surface', () => {
     },
     {
       verb: 'add',
-      argv: ['base', 'brew', 'jq'],
-      parsed: { name: 'base', plugin: 'brew', pkg: 'jq' },
+      argv: ['--cask', '--dry-run', 'base', 'brew', 'jq'],
+      parsed: { name: 'base', plugin: 'brew', pkg: 'jq', cask: true, 'dry-run': true },
     },
     {
       verb: 'remove',
-      argv: ['base', 'npm', 'x'],
-      parsed: { name: 'base', plugin: 'npm', pkg: 'x' },
+      argv: ['--formula', 'base', 'brew', 'x'],
+      parsed: { name: 'base', plugin: 'brew', pkg: 'x', formula: true },
     },
     {
       verb: 'fetch',

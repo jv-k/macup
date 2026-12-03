@@ -494,7 +494,7 @@ const OUTCOME_ORDER: Readonly<Record<MutationReport['mode'], readonly PackageOut
 };
 
 interface OutcomeStyle {
-  /** The prose form: the JSON keeps `already-present`, the user reads "already present". */
+  /** The prose form: the JSON keeps `already-present`, the user reads "already installed". */
   readonly word: string;
   readonly glyph: string;
   readonly tone: Role;
@@ -503,7 +503,7 @@ interface OutcomeStyle {
 const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   installed: { word: 'installed', glyph: log.GLYPHS.success, tone: 'good' },
   updated: { word: 'updated', glyph: log.GLYPHS.success, tone: 'good' },
-  'already-present': { word: 'already present', glyph: log.GLYPHS.bullet, tone: 'muted' },
+  'already-present': { word: 'already installed', glyph: log.GLYPHS.bullet, tone: 'muted' },
   failed: { word: 'failed', glyph: log.GLYPHS.error, tone: 'bad' },
   unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'muted' },
   planned: { word: 'planned', glyph: log.GLYPHS.info, tone: 'info' },
@@ -515,19 +515,27 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
 };
 
 /**
+ * How an outcome reads to a person, in lower case for the middle of a line:
+ * `already-present` reads "already installed". `--json` keeps the enum value.
+ */
+export function outcomeWord(outcome: PackageOutcome): string {
+  return STYLE[outcome].word;
+}
+
+/**
  * The human report. One line per package, the backend's message dimmed under
  * a failure, one line per plugin that never ran (unavailable, or failed as a
  * whole), then the totals, with failed backends counted after the packages:
  *
  *     ✔ brew  jq       installed
- *     • brew  ripgrep  already present
+ *     • brew  ripgrep  already installed
  *     ✖ brew  fd       failed
  *       → Error: fd: no bottle available
  *     ? pnpm  turbo    unavailable
  *     ? pnpm  unavailable: pnpm not on PATH
  *     ✖ npm   failed: npm registry down
  *
- *     1 installed, 1 already present, 1 failed, 1 unavailable, 1 backend failed
+ *     1 installed, 1 already installed, 1 failed, 1 unavailable, 1 backend failed
  *
  * A dry run's totals line opens with `Dry run:`, so its table of `planned`
  * rows cannot be read as a wet one.

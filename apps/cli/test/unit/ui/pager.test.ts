@@ -83,7 +83,7 @@ describe('page: output that fits, or is not a terminal', () => {
     await page(lines(3), { input: new MockIn(), output: out });
 
     expect(out.text).toBe(`${lines(3)}\n`);
-    expect(out.text).not.toContain('quit');
+    expect(out.text).not.toContain('Quit');
   });
 });
 
@@ -101,7 +101,12 @@ describe('page: output taller than the terminal', () => {
     // rows=10 → 9 rows of viewport, so line-10 is below the first frame.
     expect(first).toContain('line-9');
     expect(first).not.toContain('line-10');
-    expect(first).toContain('q quit');
+    // The status line keeps the dashboard's key caps, bracketed with no
+    // colour, and fits a cell short of the 40 columns, so it never wraps.
+    const status = first.slice(first.lastIndexOf('line-9'), first.indexOf('\x1b[K\x1b[J'));
+    const line = status.slice(status.indexOf('\n') + 1);
+    expect(line).toMatch(/^── 9% ── .*⟨q⟩ Quit$/);
+    expect(line.length).toBeLessThan(40);
   });
 
   it('scrolls one row on down, j and the wheel, which arrives as an arrow', async () => {

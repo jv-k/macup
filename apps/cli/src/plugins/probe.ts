@@ -85,7 +85,11 @@ export function probeOutcomeReason(outcome: Exclude<ProbeOutcome, { kind: 'ok' }
   return outcome.kind === 'timeout' ? 'probe timed out' : outcome.message;
 }
 
-class ProbeTimeoutError extends Error {
+/**
+ * What {@link probeOrThrow} throws when its `timeoutMs` ran out, so a caller
+ * can tell a backend that took too long from one that failed.
+ */
+export class ProbeTimeoutError extends Error {
   constructor(ms: number) {
     super(`probe timed out after ${Math.round(ms / 1000)}s`);
   }
@@ -155,13 +159,13 @@ export async function probe(
  * Convenience for a caller with no classification of its own to do: run
  * {@link probe} and return its statuses on `ok`, or rethrow exactly what
  * `check()`/`list()` threw on `unavailable`/`failed` — a `timeout` synthesizes
- * its own Error since there is nothing to relay. For call sites that already
+ * its own {@link ProbeTimeoutError} since there is nothing to relay. For call sites that already
  * let a check-then-list failure escape to the top-level error boundary
  * (`src/cli/error-boundary.ts`) and only wanted the promoted probe's
  * abort-chaining, not a new place to catch anything.
  *
  * @throws whatever `check()` or `list()` threw (`unavailable`/`failed`), or a
- * plain `Error` naming the elapsed time on `timeout`.
+ * {@link ProbeTimeoutError} naming the elapsed time on `timeout`.
  */
 export async function probeOrThrow(
   plugin: Plugin,
@@ -172,7 +176,7 @@ export async function probeOrThrow(
   const outcome = await probe(plugin, deps, listOpts, opts);
   if (outcome.kind === 'ok') return outcome.statuses;
   if (outcome.kind === 'timeout') {
-    throw new Error(`probe timed out after ${Math.round((opts.timeoutMs ?? 0) / 1000)}s`);
+    throw new ProbeTimeoutError(opts.timeoutMs ?? 0);
   }
   throw outcome.error;
 }

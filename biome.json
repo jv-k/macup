@@ -11,6 +11,8 @@
       "**/dist/**",
       "bin/**",
       "**/.worktrees/**",
+      ".claude/kryso/**",
+      ".claude/settings.local.json",
       "docs/qa/**/.work/**",
       "**/node_modules/**",
       "pnpm-lock.yaml",

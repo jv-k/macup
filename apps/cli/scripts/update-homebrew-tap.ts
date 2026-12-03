@@ -32,8 +32,8 @@ const payload = {
   client_payload: {
     tag: TAG,
     version,
-    url_arm64: `https://github.com/${OWNER}/macos-updatetool/releases/download/${TAG}/macup-darwin-arm64`,
-    url_x64: `https://github.com/${OWNER}/macos-updatetool/releases/download/${TAG}/macup-darwin-x64`,
+    url_arm64: `https://github.com/${OWNER}/macup/releases/download/${TAG}/macup-darwin-arm64`,
+    url_x64: `https://github.com/${OWNER}/macup/releases/download/${TAG}/macup-darwin-x64`,
     sha256_arm64: SHA_ARM64,
     sha256_x64: SHA_X64,
   },

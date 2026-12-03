@@ -1,0 +1,18 @@
+# The bundle "team-baseline". It extends base.yaml from the same folder, so
+# keep the two files side by side. The union of both lists is what installs.
+name: team-baseline
+description: The team laptop, on top of base
+extends:
+  - ./base.yaml
+brew:
+  formulas:
+    - gh
+    - node
+  casks:
+    - docker
+pnpm:
+  - eslint
+pins:
+  brew:
+    # A ceiling: update never moves node past 22.11.0.
+    node: "22.11.0"

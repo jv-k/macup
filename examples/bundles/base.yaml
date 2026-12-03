@@ -1,0 +1,16 @@
+# The bundle "base": the filename is its name.
+# The tools every developer Mac on the team gets. Install it with
+#   macup bundle install jv-k/macup/examples/bundles/base
+description: Command-line tools every developer Mac gets
+brew:
+  formulas:
+    - git
+    - jq
+    - ripgrep
+    - fd
+  casks:
+    - iterm2
+npm:
+  - typescript
+appstore:
+  "409183694": Keynote

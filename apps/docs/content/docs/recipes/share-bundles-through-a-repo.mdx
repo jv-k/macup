@@ -1,0 +1,123 @@
+---
+title: Share bundles through a GitHub repo
+description: Keep a team's bundles in one repo, with base.yaml beside team-baseline.yaml, and install them on each Mac.
+---
+
+# Share bundles through a GitHub repo
+
+A team can keep its [bundles](/docs/guides/bundles) in one repo: a `base.yaml`
+that every Mac gets, and a `team-baseline.yaml` that builds on it. Each person
+clones the repo and installs from the clone.
+
+<Steps>
+
+<Step>
+
+### Put the bundles side by side
+
+Keep both files at the top of the repo:
+
+```text
+macup-bundles/
+  base.yaml
+  team-baseline.yaml
+```
+
+`team-baseline.yaml` extends `base.yaml` by a path relative to itself:
+
+```yaml
+# team-baseline.yaml
+description: The team laptop, on top of base
+extends:
+  - ./base.yaml
+brew:
+  formulas:
+    - gh
+    - node
+pins:
+  brew:
+    node: "22.11.0"
+```
+
+The macup repository has both files as
+[examples](https://github.com/jv-k/macup/tree/main/examples/bundles).
+
+</Step>
+
+<Step>
+
+### Clone the repo as your bundles directory
+
+macup finds a bundle by name in `~/.config/macup/bundles`, or in
+`$XDG_CONFIG_HOME/macup/bundles` when that variable is set. Clone the repo
+there:
+
+```bash
+git clone https://github.com/acme/macup-bundles ~/.config/macup/bundles
+```
+
+If the directory already holds bundles of your own, clone the repo somewhere
+else and copy the two files in.
+
+</Step>
+
+<Step>
+
+### Install by name
+
+```bash
+macup bundle install team-baseline --dry-run
+macup bundle install team-baseline
+```
+
+macup installs the union of both files and adds `team-baseline` under
+`bundles:` in `applist.yaml`. It does not add `base`, because `base` is part of
+how `team-baseline` is written, not a bundle you asked for.
+
+</Step>
+
+<Step>
+
+### Pick up the team's changes
+
+When someone changes a bundle, pull the repo and bring the Mac up to date:
+
+```bash
+git -C ~/.config/macup/bundles pull
+macup bundle diff team-baseline
+macup bundle update team-baseline
+```
+
+`bundle diff` shows each package as installed, outdated or missing, and marks
+what the change added and removed. `bundle update` installs the additions and
+upgrades the rest. Add `--prune` to remove what macup installed that the
+bundle no longer lists.
+
+</Step>
+
+</Steps>
+
+## Install without cloning into the bundles directory
+
+A new hire can also install straight from a clone anywhere, by path:
+
+```bash
+git clone https://github.com/acme/macup-bundles ~/src/macup-bundles
+macup bundle install ~/src/macup-bundles/team-baseline.yaml
+```
+
+A path is different on every machine, so macup does not add it to
+`applist.yaml`, and says so. The packages install, and later `update` runs do
+not track the bundle.
+
+## Why not a GitHub spec
+
+`macup bundle install acme/macup-bundles/team-baseline` fetches one file.
+`./base.yaml` has nothing to be relative to in the cache, so macup refuses the
+fetched file. A bundle with no `extends`, such as `base.yaml`, works by spec.
+See [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle).
+
+## See also
+
+- [Bundles](/docs/guides/bundles) covers `extends`, pins and the target keys.
+- [Back out a bundle](/docs/recipes/back-out-a-bundle) removes what a bundle installed.

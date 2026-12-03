@@ -7,6 +7,9 @@
     "back-up-before-a-risky-upgrade",
     "track-without-installing",
     "reproduce-a-machine",
+    "set-up-a-laptop-from-a-bundle",
+    "share-bundles-through-a-repo",
+    "back-out-a-bundle",
     "json-into-jq",
     "use-macup-in-ci"
   ]

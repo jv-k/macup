@@ -11,13 +11,20 @@
 
 import { type KeyEvent, TextAttributes } from '@opentui/core';
 import { type ReactNode, useRef, useState } from 'react';
+import type { Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { type SearchTarget, searchTargets } from './search';
 import type { DashboardSession, SearchOutcome } from './session';
 import { ROW_MARKER } from './size';
-import { type FilterInput, type MultiSelect, useFilterInput, useMultiSelect } from './widgets';
+import {
+  type FilterInput,
+  type MultiSelect,
+  isReturn,
+  useFilterInput,
+  useMultiSelect,
+} from './widgets';
 
 /** Where the overlay is: picking a target, typing a query, searching, or showing what it found. */
 export type Overlay =
@@ -32,27 +39,41 @@ export type Overlay =
       readonly cursor: number;
     };
 
-/** The keys each step answers to, for the hint line. */
-export const OVERLAY_HINTS: Readonly<
-  Record<Overlay['step'], readonly (readonly [key: string, action: string])[]>
-> = {
-  pick: [
-    [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
-    ['enter', 'choose'],
-    ['esc', 'close'],
-  ],
-  query: [
-    ['enter', 'search'],
-    ['esc', 'close'],
-  ],
-  searching: [['esc', 'close']],
-  results: [
+type Hints = readonly (readonly [key: string, action: string])[];
+
+const CLOSE_ONLY: Hints = [['esc', 'close']];
+
+/** The results the overlay can track from, or undefined while it has none to show. */
+const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefined =>
+  overlay.step === 'results' &&
+  overlay.outcome.kind === 'found' &&
+  overlay.outcome.results.length > 0
+    ? overlay.outcome
+    : undefined;
+
+/** The keys the overlay answers to where it is now, for the hint line. */
+export function overlayHints(overlay: Overlay): Hints {
+  if (overlay.step === 'pick') {
+    return [
+      [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
+      ['enter', 'choose'],
+      ['esc', 'close'],
+    ];
+  }
+  if (overlay.step === 'query') {
+    return [
+      ['enter', 'search'],
+      ['esc', 'close'],
+    ];
+  }
+  if (found(overlay) === undefined) return CLOSE_ONLY;
+  return [
     [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
     ['space', 'mark'],
     ['enter', 'track'],
     ['esc', 'close'],
-  ],
-};
+  ];
+}
 
 /** The overlay's state and the keys that drive it. */
 export interface SearchOverlay {
@@ -88,7 +109,7 @@ const move = (cursor: number, key: KeyEvent, length: number): number => {
  */
 export function useSearchOverlay(
   session: DashboardSession,
-  plugins: Parameters<typeof searchTargets>[0],
+  plugins: readonly Plugin[],
   tracked: readonly TrackedPackage[],
   track: (target: SearchTarget, names: readonly string[]) => void,
 ): SearchOverlay {
@@ -128,14 +149,14 @@ export function useSearchOverlay(
   const key = (pressed: KeyEvent) => {
     if (overlay === undefined) return;
     if (overlay.step === 'query') {
-      const done = input.key(pressed);
-      const query = input.value.trim();
-      if (done === 'cancel') close();
-      else if (done === 'submit' && query.length > 0) search(overlay.target, query);
+      const edit = input.key(pressed);
+      if (edit.kind === 'cancel') close();
+      else if (edit.kind === 'submit' && edit.value.trim().length > 0)
+        search(overlay.target, edit.value.trim());
       return;
     }
     if (pressed.name === 'escape') return close();
-    const enter = pressed.name === 'return' || pressed.name === 'enter';
+    const enter = isReturn(pressed);
     if (overlay.step === 'pick') {
       const target = overlay.targets[overlay.cursor];
       if (enter && target !== undefined) return ask(target);
@@ -144,11 +165,10 @@ export function useSearchOverlay(
         cursor: move(overlay.cursor, pressed, overlay.targets.length),
       });
     }
-    if (overlay.step !== 'results' || !('results' in overlay.outcome)) {
-      if (enter) close();
-      return;
-    }
-    const { results } = overlay.outcome;
+    // While it searches, and when it found nothing, only Escape does anything.
+    const outcome = found(overlay);
+    if (overlay.step !== 'results' || outcome === undefined) return;
+    const { results } = outcome;
     const at = results[overlay.cursor];
     if (pressed.name === 'space' && at !== undefined) return marks.toggle(at.name);
     if (enter) {
@@ -160,8 +180,10 @@ export function useSearchOverlay(
             : [at.name];
       const already = trackedUnder(tracked, overlay.target);
       const names = picked.filter((name) => !already.has(name));
+      // Every pick is tracked already, so there is nothing to do and the results stay.
+      if (names.length === 0) return;
       close();
-      if (names.length > 0) track(overlay.target, names);
+      track(overlay.target, names);
       return;
     }
     setOverlay({ ...overlay, cursor: move(overlay.cursor, pressed, results.length) });
@@ -280,7 +302,7 @@ export function SearchOverlayView({
     );
   }
 
-  if (!('results' in overlay.outcome)) {
+  if (overlay.outcome.kind === 'failed') {
     return (
       <>
         {head}

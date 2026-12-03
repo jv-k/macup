@@ -72,6 +72,18 @@ describe('DashboardSession', () => {
   });
 
   it.each([
+    ['a backend that has no search', 'mas', 'mas has no search'],
+    // The recording holds no search, so the runner throws a fixture miss.
+    ['a search that throws', 'npm', 'Fixture miss: npm search --json prettier'],
+  ])('says why it found nothing for %s, and never rejects', async (_case, backend, reason) => {
+    const { session } = await npmSession(applist);
+
+    const outcome = await session.search(backend, 'prettier');
+
+    expect(outcome).toEqual({ kind: 'failed', reason: expect.stringContaining(reason) });
+  });
+
+  it.each([
     ['no verb ran', []],
     // eslint is installed but not tracked, so untracking it writes nothing.
     ['a verb changed nothing', [{ key: 'npm:npm:eslint', backend: 'npm', name: 'eslint' }]],

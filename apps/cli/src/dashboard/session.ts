@@ -88,8 +88,8 @@ export type VerbRequest =
 
 /** What a search found: its results, or why it found none. */
 export type SearchOutcome =
-  | { readonly results: readonly SearchResult[] }
-  | { readonly reason: string };
+  | { readonly kind: 'found'; readonly results: readonly SearchResult[] }
+  | { readonly kind: 'failed'; readonly reason: string };
 
 /** What a verb left for the dashboard to draw. */
 export interface VerbResult {
@@ -213,12 +213,14 @@ export class DashboardSession {
   search(backend: string, query: string, subtype?: string): Promise<SearchOutcome> {
     const plugin = this.plugin(backend);
     const work = (async (): Promise<SearchOutcome> => {
-      if (plugin?.search === undefined) return { reason: `${backend} has no search` };
+      if (plugin?.search === undefined)
+        return { kind: 'failed', reason: `${backend} has no search` };
       await plugin.check(this.ctx);
       return {
+        kind: 'found',
         results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
       };
-    })().catch((err: unknown) => ({ reason: errorMessage(err) }));
+    })().catch((err: unknown): SearchOutcome => ({ kind: 'failed', reason: errorMessage(err) }));
     this.inFlight = work;
     return work;
   }

@@ -56,7 +56,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 "
 `;
 
-exports[`the search and track overlay asks for a backend first on the ALL tab 1`] = `
+exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │

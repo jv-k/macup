@@ -36,7 +36,7 @@ describe('the search and track overlay', () => {
     }
   });
 
-  it('asks for a backend first on the ALL tab', async () => {
+  it('asks for a backend first on the ALL tab, then searches only that one', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
@@ -45,9 +45,17 @@ describe('the search and track overlay', () => {
       // brew casks is the second target.
       await view.press(() => view.mockInput.pressArrow('down'));
       await view.press(() => view.mockInput.pressEnter());
+      for (const char of 'iterm') await view.press(() => view.mockInput.pressKey(char));
+      view.hold();
+      await view.press(() => view.mockInput.pressEnter());
+      await view.answer();
+      const results = view.captureCharFrame();
 
       expect(pick).toMatchSnapshot();
-      expect(view.captureCharFrame()).toContain('SEARCH BREW CASKS');
+      // Only brew's cask search answers to this query, and iterm2 is tracked there.
+      expect(results).toContain('SEARCH BREW CASKS');
+      expect(results).toMatch(/iterm2 +tracked/);
+      expect(results).toContain('iterm2@beta');
     } finally {
       await view.dispose();
     }

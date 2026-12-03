@@ -29,7 +29,7 @@ describe('editFilter', () => {
       { kind: 'edit', value: 'rip' },
     ],
     ['an arrow changes nothing', 'rip', key('left', '\x1b[D'), { kind: 'edit', value: 'rip' }],
-    ['return submits', 'rip', key('return', '\r'), { kind: 'submit' }],
+    ['return submits', 'rip', key('return', '\r'), { kind: 'submit', value: 'rip' }],
     ['escape cancels', 'rip', key('escape', '\x1b'), { kind: 'cancel' }],
   ] as const)('%s', (_case, value, pressed, expected) => {
     expect(editFilter(value, pressed)).toEqual(expected);

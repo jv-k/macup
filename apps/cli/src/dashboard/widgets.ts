@@ -10,7 +10,7 @@
  * @module
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SPINNER_FRAMES } from '../ui/theme';
 
 /** How long each spinner frame shows. */
@@ -60,8 +60,12 @@ export interface FilterKey {
 /** What one key does to a filter input: change its text, submit it, or cancel it. */
 export type FilterEdit =
   | { readonly kind: 'edit'; readonly value: string }
-  | { readonly kind: 'submit' }
+  | { readonly kind: 'submit'; readonly value: string }
   | { readonly kind: 'cancel' };
+
+/** Whether `key` is Return, which terminals name either way. */
+export const isReturn = (key: Pick<FilterKey, 'name'>): boolean =>
+  key.name === 'return' || key.name === 'enter';
 
 /**
  * What `key` does to the filter text `value`. Return submits, Escape cancels,
@@ -69,7 +73,7 @@ export type FilterEdit =
  * Any other key leaves the text as it is.
  */
 export function editFilter(value: string, key: FilterKey): FilterEdit {
-  if (key.name === 'return' || key.name === 'enter') return { kind: 'submit' };
+  if (isReturn(key)) return { kind: 'submit', value };
   if (key.name === 'escape') return { kind: 'cancel' };
   if (key.name === 'backspace') return { kind: 'edit', value: value.slice(0, -1) };
   const printable = !key.ctrl && !key.meta && key.sequence.length === 1 && key.sequence >= ' ';
@@ -79,24 +83,28 @@ export function editFilter(value: string, key: FilterKey): FilterEdit {
 /** A line of text a person types into, one key at a time. */
 export interface FilterInput {
   readonly value: string;
-  /** Apply one key. Says `submit` or `cancel` when the key ends the input. */
-  key(key: FilterKey): 'submit' | 'cancel' | undefined;
+  /** Apply one key, and say what it did. A submit carries the text as it stands after every key before it. */
+  key(key: FilterKey): FilterEdit;
   clear(): void;
 }
 
 /** The filter input over one line of text. */
 export function useFilterInput(): FilterInput {
   const [value, setValue] = useState('');
-  // Keys that land in one frame each edit the text the one before left.
+  // Keys that land in one frame each edit the text the one before left, and
+  // a Return among them submits that text, not the text the last frame drew.
+  const latest = useRef('');
   const key = useCallback((pressed: FilterKey) => {
-    const edit = editFilter('', pressed);
-    if (edit.kind !== 'edit') return edit.kind;
-    setValue((prev) => {
-      const next = editFilter(prev, pressed);
-      return next.kind === 'edit' ? next.value : prev;
-    });
-    return undefined;
+    const edit = editFilter(latest.current, pressed);
+    if (edit.kind === 'edit') {
+      latest.current = edit.value;
+      setValue(edit.value);
+    }
+    return edit;
   }, []);
-  const clear = useCallback(() => setValue(''), []);
+  const clear = useCallback(() => {
+    latest.current = '';
+    setValue('');
+  }, []);
   return { value, key, clear };
 }

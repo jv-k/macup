@@ -27,7 +27,7 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
-import { OVERLAY_HINTS, SearchOverlayView, useSearchOverlay } from './overlay';
+import { SearchOverlayView, overlayHints, useSearchOverlay } from './overlay';
 import { type Palette, Pill } from './pill';
 import {
   type Activity,
@@ -561,7 +561,7 @@ export function Dashboard({
   const doctor = tabId === DOCTOR_TAB;
   const overlay = search.overlay !== undefined;
   const detail = fit.detail && !doctor && !overlay;
-  const hints = search.overlay === undefined ? KEY_HINTS : OVERLAY_HINTS[search.overlay.step];
+  const hints = search.overlay === undefined ? KEY_HINTS : overlayHints(search.overlay);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, inner);

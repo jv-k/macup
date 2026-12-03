@@ -7,8 +7,22 @@
  * @module
  */
 
-import { COMPLETABLE_COMMANDS, GLOBAL_FLAGS, nounFlags, pluginSurface } from '../cli/surface';
+import {
+  COMPLETABLE_COMMANDS,
+  GLOBAL_FLAGS,
+  type NameLookup,
+  VERB_NOUNS,
+  nameLookups,
+  nounFlags,
+  nounVerbFlags,
+  pluginSurface,
+} from '../cli/surface';
 import type { Plugin } from '../plugins/types';
+
+/** The function a script defines around one name lookup. */
+const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
+
+const quoted = (s: string): string => s.replace(/"/g, '\\"');
 
 /**
  * The fish completion script, generated from the plugin manifests so a new
@@ -23,6 +37,12 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     '# Disable file completions by default',
     'complete -c macup -f',
     '',
+    ...nameLookups().flatMap((lookup) => [
+      `function ${lookupFn(lookup)}`,
+      `    macup ${lookup.argv.join(' ')} 2>/dev/null`,
+      'end',
+      '',
+    ]),
     '# Global flags',
     // A path flag takes an argument (-r) and re-enables file completion for
     // it (-F): the file said `complete -c macup -f` at the top, which would
@@ -62,6 +82,25 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
           `complete -c macup -n "__fish_seen_subcommand_from ${id}; and __fish_seen_subcommand_from ${verb.name}" -l ${name} -d "${flag}"`,
         );
       }
+    }
+  }
+
+  // A noun's verbs come after the noun and before any verb. Each verb's flags,
+  // and the names its lookup prints, come after the verb. A lookup's stderr
+  // goes nowhere, so a failed call offers nothing.
+  for (const noun of VERB_NOUNS) {
+    const verbs = noun.verbs.map((v) => v.name).join(' ');
+    lines.push('');
+    lines.push(`# ${noun.name} verbs`);
+    for (const verb of noun.verbs) {
+      lines.push(
+        `complete -c macup -n "__fish_seen_subcommand_from ${noun.name}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.name}" -d "${quoted(verb.description)}"`,
+      );
+      const gate = `__fish_seen_subcommand_from ${noun.name}; and __fish_seen_subcommand_from ${verb.name}`;
+      for (const { flag } of nounVerbFlags(verb)) {
+        lines.push(`complete -c macup -n "${gate}" -l ${flag.replace(/^--/, '')} -d "${flag}"`);
+      }
+      if (verb.names) lines.push(`complete -c macup -n "${gate}" -a "(${lookupFn(verb.names)})"`);
     }
   }
 

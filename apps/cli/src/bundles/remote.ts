@@ -187,7 +187,13 @@ function originOf(rel: string): string {
   return root === 'github' ? tail.replace(/\.ya?ml$/, '') : `https://${tail}`;
 }
 
-async function cachedNamed(cacheDir: string, name: string): Promise<CachedRemote[]> {
+/**
+ * Every bundle in the cache, with the reference it was fetched from, in
+ * sorted path order. Sorted path order decides between two origins with one
+ * stem (ADR 0082 decision 13).
+ * @throws ErrInvalidConfig when the cache directory exists and cannot be read.
+ */
+export async function cachedRemotes(cacheDir: string): Promise<CachedRemote[]> {
   let entries: string[];
   try {
     entries = await readdir(cacheDir, { recursive: true });
@@ -195,12 +201,15 @@ async function cachedNamed(cacheDir: string, name: string): Promise<CachedRemote
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw new ErrInvalidConfig(cacheDir, `cannot read the bundle cache: ${(err as Error).message}`);
   }
-  // Sorted path order decides between two origins with one stem (ADR 0082 decision 13).
   return entries
-    .filter((rel) => BUNDLE_FILE_EXT.test(rel) && bundleFileStem(rel) === name)
+    .filter((rel) => BUNDLE_FILE_EXT.test(rel))
     .filter((rel) => rel.startsWith(`github${sep}`) || rel.startsWith(`url${sep}`))
     .sort()
     .map((rel) => ({ path: join(cacheDir, rel), origin: originOf(rel) }));
+}
+
+async function cachedNamed(cacheDir: string, name: string): Promise<CachedRemote[]> {
+  return (await cachedRemotes(cacheDir)).filter((hit) => bundleFileStem(hit.path) === name);
 }
 
 /**

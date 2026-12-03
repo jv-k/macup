@@ -1,6 +1,7 @@
 /**
- * macup's own yes/no and pick-one prompts, for the few verbs that ask before
- * they act (`init`, `restore`, `undo`, `cleanup`, `all install|update`).
+ * macup's own yes/no, pick-one and pick-many prompts, for the few verbs that
+ * ask before they act (`init`, `restore`, `undo`, `cleanup`,
+ * `all install|update`, `bundle create`).
  *
  * They replace the clack prompts (#250) and draw with the theme tokens: a
  * question line with the question icon, the choice as an inverted pill in
@@ -13,7 +14,7 @@
  * as a no, as it treated a clack cancel. Raw mode and the cursor are restored
  * when the prompt settles, on SIGINT, and on process exit. With no terminal at
  * either end nobody can answer, so a prompt settles at once without drawing:
- * confirm with its default, select with a cancel.
+ * confirm with its default, select with a cancel, multiselect with every row.
  *
  * @module
  */
@@ -256,6 +257,98 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
     (answer) => {
       const label =
         answer === CANCEL ? CANCEL : (options.find((o) => o.value === answer)?.label ?? answer);
+      output.write(`${rewind()}${settledLine(io, label)}\n`);
+    },
+  );
+}
+
+/** One row in a {@link multiselect}, under the group it is drawn in. */
+export interface MultiselectOption<T> {
+  readonly label: string;
+  readonly value: T;
+  /** The header the row sits under. Rows of one group are adjacent. */
+  readonly group: string;
+}
+
+/** Options for {@link multiselect}. */
+export interface MultiselectOptions<T> extends PromptIO {
+  readonly message: string;
+  readonly options: readonly MultiselectOption<T>[];
+}
+
+/**
+ * Ask which of `options` to keep, every row checked to start, so Enter alone
+ * keeps them all. Up and down (or `k` and `j`) move the cursor, Space toggles
+ * the row under it, `a` checks or clears every row, Enter takes the checked
+ * rows. Each group's header is drawn above its first row, and a list taller
+ * than the terminal scrolls in a window around the cursor.
+ * @returns the checked values in option order, or {@link CANCEL}; with no
+ * terminal, every value, which is what Enter gives.
+ */
+export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] | Cancel> {
+  const { options } = opts;
+  const io = live(opts);
+  if (!io || options.length === 0) return options.map((o) => o.value);
+  const { output, p } = io;
+  const columns = output.columns ?? 80;
+  const checked = options.map(() => true);
+  // The drawn lines: a header where the group changes, then each row.
+  const lines: ({ header: string } | { row: number })[] = [];
+  options.forEach((o, i) => {
+    if (i === 0 || options[i - 1]?.group !== o.group) lines.push({ header: o.group });
+    lines.push({ row: i });
+  });
+  const lineOf = (row: number) => lines.findIndex((l) => 'row' in l && l.row === row);
+  const height = Math.max(1, Math.min(lines.length, (output.rows ?? 24) - 3));
+  let cursor = 0;
+  let top = 0;
+  let drawn = 0;
+
+  const render = (): string[] => {
+    const at = lineOf(cursor);
+    top = Math.min(Math.max(top, at - height + 1), at);
+    // Keep the header of the cursor's group in view when it fits.
+    if (at === top && top > 0 && 'header' in (lines[top - 1] as object)) top -= 1;
+    const shown = lines.slice(top, top + height).map((l) => {
+      if ('header' in l) return clipAnsiToWidth(`  ${p.muted(l.header)}`, columns - 1);
+      const o = options[l.row] as MultiselectOption<T>;
+      const box = checked[l.row] ? p.good(GLYPHS.mark) : p.muted('○');
+      const row =
+        l.row === cursor
+          ? `  ${p.selection(GLYPHS.cursor)} ${box} ${p.selection(o.label)}`
+          : `    ${box} ${o.label}`;
+      return clipAnsiToWidth(row, columns - 1);
+    });
+    const count = checked.filter(Boolean).length;
+    const hints = `${count}/${options.length}   space toggle   a all   enter confirm   esc cancel`;
+    return [...shown, withHints('   ', hints, io)];
+  };
+  const rewind = (): string => `${up(drawn - 1)}${CLEAR_BELOW}`;
+  const draw = (): void => {
+    const next = render();
+    output.write(`${drawn > 0 ? rewind() : ''}${next.join('\n')}`);
+    drawn = next.length;
+  };
+
+  output.write(`${questionLine(io, opts.message)}\n`);
+  draw();
+  return readKeys<T[]>(
+    io,
+    (key, finish) => {
+      if (key.name === 'return' || key.name === 'enter') {
+        return finish(options.filter((_, i) => checked[i]).map((o) => o.value));
+      }
+      if (key.name === 'space') checked[cursor] = !checked[cursor];
+      else if (key.name === 'a') checked.fill(!checked.every(Boolean));
+      else {
+        const step = STEPS[key.name ?? ''];
+        if (step === undefined) return;
+        cursor = (cursor + step + options.length) % options.length;
+      }
+      draw();
+    },
+    (answer) => {
+      const label = answer === CANCEL ? CANCEL : `${answer.length} of ${options.length} selected`;
       output.write(`${rewind()}${settledLine(io, label)}\n`);
     },
   );

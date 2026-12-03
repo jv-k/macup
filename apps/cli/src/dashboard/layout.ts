@@ -47,8 +47,14 @@ export const CLIP_MARK = 1 + TAB_GAP;
 /** Cells between two table columns. */
 export const COLUMN_GAP = 1;
 
-/** Cells between one key hint and the next. */
-export const HINT_GAP = 2;
+/** Cells between one key hint and the next, the gap the command line's hints keep too. */
+export { HINT_GAP } from '../ui/hints';
+
+/** Cells between a key's cap and what it does, in the help overlay. */
+export const HELP_KEY_GAP = 2;
+
+/** Cells between two columns of the help overlay. */
+export const HELP_COLUMN_GAP = 4;
 
 /** Cells between a status glyph and the text after it, in the activity line and the drawer. */
 export const GLYPH_GAP = 1;
@@ -65,8 +71,11 @@ export const DETAIL_STATE_GAP = 3;
 /** Cells between a search result's name and its note. */
 export const NOTE_GAP = 2;
 
-/** Rows the search overlay's head takes above its results. */
+/** Rows the search overlay's head takes above its results, and the help's above its keys. */
 export const OVERLAY_HEAD_ROWS = 1;
+
+/** Rows the table's column heads take. */
+export const TABLE_HEAD_ROWS = 1;
 
 /** Cells inside the frame of a terminal `width` columns wide. */
 export const frameInner = (width: number): number => width - FRAME_WIDTH;

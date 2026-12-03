@@ -251,7 +251,7 @@ export async function renderDashboard(width: number, height: number) {
       runner.hold();
     },
     /** Press keys, then draw the frame. */
-    async press(keys: () => void) {
+    async press(keys: () => void | Promise<void>) {
       await act(async () => keys());
       await setup.renderOnce();
     },

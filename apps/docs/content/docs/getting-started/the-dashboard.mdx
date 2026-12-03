@@ -64,7 +64,7 @@ drops table columns first, then the detail strip, then the tab badges.
 | ------------- | ------------------------------------------------------------ |
 | `tab`         | Next tab                                                     |
 | `shift+tab`   | Previous tab                                                 |
-| `↑` / `↓`     | Move the cursor                                              |
+| `↑↓`          | Move the cursor                                              |
 | `space`       | Mark the row at the cursor, or unmark it                     |
 | `u`           | Update the marked rows, or the row at the cursor             |
 | `U`           | Update everything on this tab (`ALL` updates every backend)  |
@@ -73,7 +73,15 @@ drops table columns first, then the detail strip, then the tab badges.
 | `/`           | Search the backend's registry and track what you find        |
 | `a`           | Open or close the output drawer                              |
 | `r`           | Check every backend again                                    |
+| `?`           | Open or close the help, which lists every key                |
+| `esc`         | Close the search or the help                                 |
 | `q`           | Quit                                                         |
+
+The hint line at the foot of the dashboard shows the keys that fit the
+terminal's width. As the terminal narrows, hints leave it in a fixed order,
+and `? help` and `q quit` always stay at its right end. Each key is drawn as a
+key cap on a slight background. The `mono` theme draws it in bold between
+brackets instead.
 
 One verb runs at a time. While it runs, the table moves its cursor to the
 package being changed, and the drawer streams the backend's output.

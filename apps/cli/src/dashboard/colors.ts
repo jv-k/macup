@@ -16,20 +16,25 @@ export type ColorSpec =
   | { readonly index: number };
 
 /**
- * The colour an SGR foreground parameter names: `38;2;r;g;b`, `38;5;n`, `30`
- * to `37` or `90` to `97`. Anything else, the empty string included, is the
- * terminal's own colour, returned as `undefined`.
+ * The colour an SGR parameter names, foreground or background: `38;2;r;g;b`
+ * or `48;2;r;g;b`, `38;5;n` or `48;5;n`, `30` to `37` or `40` to `47`, and
+ * `90` to `97` or `100` to `107`. Anything else, the empty string included,
+ * is the terminal's own colour, returned as `undefined`.
  */
 export function sgrColor(params: string): ColorSpec | undefined {
   const parts = params.split(';').map(Number);
   const [first, mode, ...rest] = parts;
-  if (first === 38 && mode === 2 && rest.length === 3) {
+  if ((first === 38 || first === 48) && mode === 2 && rest.length === 3) {
     return { rgb: rest as [number, number, number] };
   }
-  if (first === 38 && mode === 5 && rest.length === 1) return { index: rest[0] as number };
+  if ((first === 38 || first === 48) && mode === 5 && rest.length === 1) {
+    return { index: rest[0] as number };
+  }
   if (parts.length === 1 && first !== undefined) {
-    if (first >= 30 && first <= 37) return { index: first - 30 };
-    if (first >= 90 && first <= 97) return { index: first - 90 + 8 };
+    // A background code is its foreground's plus ten.
+    const code = (first >= 40 && first <= 47) || first >= 100 ? first - 10 : first;
+    if (code >= 30 && code <= 37) return { index: code - 30 };
+    if (code >= 90 && code <= 97) return { index: code - 90 + 8 };
   }
   return undefined;
 }

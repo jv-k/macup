@@ -1,0 +1,37 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the key hints fits the hint line to 22 columns, ending with ? help and q quit 1`] = `"     ? help  q quit"`;
+
+exports[`the key hints fits the hint line to 80 columns, ending with ? help and q quit 1`] = `" tab next  ↑↓ move  space mark  u update  i install  / search  ? help  q quit"`;
+
+exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `" tab next  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output     ? help  q quit"`;
+
+exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `" tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output                                                                     ? help  q quit"`;
+
+exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────╮
+│ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖  …       │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│      HELP Every key the dashboard answers to                               │
+│      Navigate                          Act                                   │
+│      tab        Next tab               u    Update                           │
+│      shift+tab  Previous tab           U    Update all outdated              │
+│      ↑↓         Move the cursor        i    Install                          │
+│                                        t    Untrack                          │
+│      Select                            /    Search and track                 │
+│      space      Mark the row           r    Check again                      │
+│      enter      Track in the search                                          │
+│                                        View                                  │
+│                                        a    Show the output                  │
+│                                        ?    Show this help                   │
+│                                        esc  Close the search or help         │
+│                                        q    Quit, as ctrl+c does             │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo             │
+│                                                            esc close  q quit │
+╰──────────────────────────────────────────────────────────────────────────────╯
+"
+`;

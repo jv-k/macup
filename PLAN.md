@@ -152,39 +152,39 @@ Added on 2026-12-03. Epic #325 (part of #246) has eight slices in five layers, o
 kryso shift --epic 325 --sweeps 5 --budget 30 --base "$(kryso integration 325 dashboard-polish)"
 ```
 
-- [ ] #326: style-aware render snapshots and named spacing. It waits for #250.
-- [ ] #327: key caps, a hint line that fits, and a help overlay.
-- [ ] #328: one voice for every message, no middle dot, and `pnpm deslop:outputs`.
-- [ ] #329: pills that draw cleanly, and widths measured in cells.
-- [ ] #330: scrolling that keeps context in long lists and long output.
-- [ ] #331: track new packages from the full installed list, and filter the table.
-- [ ] #332: blank, loading and error states, and backend timeouts.
-- [ ] #333: the final review pass.
-- [ ] Merge `integration/325-dashboard-polish` into `main`, then close #325 and #246.
+- [x] #326: style-aware render snapshots and named spacing. It waits for #250. PR #341.
+- [x] #327: key caps, a hint line that fits, and a help overlay. PR #355.
+- [x] #328: one voice for every message, no middle dot, and `pnpm deslop:outputs`. PR #359.
+- [x] #329: pills that draw cleanly, and widths measured in cells. PR #363.
+- [x] #330: scrolling that keeps context in long lists and long output. PR #365.
+- [x] #331: track new packages from the full installed list, and filter the table. PR #368.
+- [x] #332: blank, loading and error states, and backend timeouts. PR #373.
+- [x] #333: the final review pass. PR #378.
+- [x] Merge `integration/325-dashboard-polish` into `main`, then close #325 and #246. Merged in PR #379.
 
 ## Wave 5: bundles
 
 - [x] #234: decide the `state.yaml` schema and what `doctor` reports for drift. Decided in a grilling session on 2026-12-03, recorded as ADR 0080, merged in PR #324.
 - [x] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057, 0061 to 0063 and 0080. That pass is the last act of the map. Merged in PR #339, and #80 is closed.
 - [x] Decide the 13 gaps that the bundle ADRs left open: ADR 0082, PR #340.
-- [ ] #27: the bundle core, split into five sub-issues on 2026-12-03:
+- [x] #27: the bundle core, split into five sub-issues on 2026-12-03:
 
 ```sh
 kryso shift --epic 27 --sweeps 4 --budget 40 --base "$(kryso integration 32 bundles)"
 ```
 
-  - [ ] #342: the bundle schema and the `state.yaml` module.
-  - [ ] #343: `uninstall` on every bundle target, App Store included.
-  - [ ] #344: definitions, the name ladder, `extends`, and remote sources.
-  - [ ] #345: the adopted set, the verbs that read it, and the Bundles section in doctor.
-  - [ ] #346: `bundle install`, the back-out, and `bundle update`.
+  - [x] #342: the bundle schema and the `state.yaml` module. PR #353.
+  - [x] #343: `uninstall` on every bundle target, App Store included. PR #358.
+  - [x] #344: definitions, the name ladder, `extends`, and remote sources. PR #361.
+  - [x] #345: the adopted set, the verbs that read it, and the Bundles section in doctor. PR #367.
+  - [x] #346: `bundle install`, the back-out, and `bundle update`. PR #370.
 - [ ] #29: the bundle surface, split into five sub-issues on 2026-12-03:
 
 ```sh
 kryso shift --epic 29 --sweeps 4 --budget 40 --base integration/32-bundles
 ```
 
-  - [ ] #347: the `bundle` noun, `list`, `show`, `export`, `create`, and name completion.
+  - [x] #347: the `bundle` noun, `list`, `show`, `export`, `create`, and name completion. PR #377.
   - [ ] #348: `install`, `uninstall`, `update`, `add`, `remove` and `fetch`.
   - [ ] #349: `bundle diff` and the docs site pages.
   - [ ] #350: the dashboard bundles tab, read view. It waits for #325.

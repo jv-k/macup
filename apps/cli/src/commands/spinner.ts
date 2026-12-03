@@ -64,7 +64,8 @@ const TRAILING_ELLIPSIS = /(\.{3}|…)$/;
 // One completion voice: "<title> done." / "<title> failed.". Leading
 // whitespace is kept: a counter message ("  1/2 Updating gh") carries two
 // spaces past the header's glyph, and the closer keeps them so its "1/2"
-// sits at the header's column (#237). The query messages start with text.
+// sits at the header's column (#237). That is safe for withSpinner, whose
+// messages all start with text.
 function titleOf(message: string): string {
   return message.replace(TRAILING_ELLIPSIS, '').trimEnd();
 }

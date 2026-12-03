@@ -93,7 +93,7 @@ function openSpans(row: string): number[] {
 }
 
 /** What a wrapped output must show: its width, its frame, where its rows hang, and the text they carry. */
-interface Hang {
+interface HangExpectation {
   /** The terminal width every row must fit. */
   readonly columns: number;
   /** The cells `framed` put before each row: 3 with the frame on, 0 with it off. */
@@ -113,10 +113,11 @@ interface Hang {
  * after `framed`, the gutter is the bar `framed` draws and is never dim (no
  * row leaves a span open for the next row's bar to inherit), every
  * continuation row is spaces up to `indent` and text from there, and the
- * rows read back as `text`.
+ * rows read back as `text`. Returns those rows past the gutter and the
+ * indents, for a case that asserts more about the text.
  */
-function expectHangs(out: string[], hang: Hang): void {
-  const { columns, gutter, indent, text, first = indent, label = '' } = hang;
+function expectHangs(out: string[], expected: HangExpectation): string[] {
+  const { columns, gutter, indent, text, first = indent, label = '' } = expected;
   expect(out.length, label).toBeGreaterThan(1);
   // Everything `framed` puts before a row, drawn under the same frame and
   // colour state the rows were made in.
@@ -134,6 +135,7 @@ function expectHangs(out: string[], hang: Hang): void {
   }
   const body = out.map((row, i) => stripAnsi(row).slice(gutter + (i === 0 ? first : indent)));
   expect(reads(body, text), `${label} ${body.join('|')}`).toBe(true);
+  return body;
 }
 
 /** Where the message column starts: cells before the message in the first row of an unwrapped notice. */
@@ -348,6 +350,8 @@ describe('the activity header with a nested counter', () => {
 });
 
 describe('the closer under its activity header', () => {
+  // #237: the closer trimmed the counter's two spaces, so its 3/12 sat two
+  // cells left of the header's.
   it('puts its 3/12 at the column where the header put 3/12', async () => {
     const out: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((text: unknown) => {
@@ -440,11 +444,14 @@ describe('a streamed backend line', () => {
       setFrame(frame);
       setWrapColumns(40);
       const out = rows(streamLine(PROSE));
-      const gutter = frame ? 3 : 0;
-      expectHangs(out, { columns: 40, gutter, indent: INDENT, text: PROSE });
+      const body = expectHangs(out, {
+        columns: 40,
+        gutter: frame ? 3 : 0,
+        indent: INDENT,
+        text: PROSE,
+      });
       // Every break landed on a space: the rows joined with one are the line
       // again, which a break inside a word would have padded.
-      const body = out.map((row) => stripAnsi(row).slice(gutter + INDENT));
       expect(body.map((row) => row.trimEnd()).join(' ')).toBe(PROSE);
     });
   }

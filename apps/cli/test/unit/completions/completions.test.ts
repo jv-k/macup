@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateBashCompletions } from '../../../src/completions/bash';
-import { generateFishCompletions } from '../../../src/completions/fish';
+import { fishQuoted, generateFishCompletions } from '../../../src/completions/fish';
 import { generateZshCompletions } from '../../../src/completions/zsh';
 import type { Plugin, PluginManifest } from '../../../src/plugins/types';
 
@@ -105,6 +105,10 @@ describe('generateFishCompletions', () => {
 
   it('uses `complete -c macup` directives', () => {
     expect(out).toContain('complete -c macup');
+  });
+
+  it('escapes a backslash, a quote and a dollar inside a double-quoted description', () => {
+    expect(fishQuoted('a\\b "c" $d')).toBe('a\\\\b \\"c\\" \\$d');
   });
 });
 

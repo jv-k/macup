@@ -22,7 +22,8 @@ import type { Plugin } from '../plugins/types';
 /** The function a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
 
-const quoted = (s: string): string => s.replace(/"/g, '\\"');
+/** Escapes the characters a fish double-quoted string treats specially: `\`, `"` and `$`. */
+export const fishQuoted = (s: string): string => s.replace(/[\\"$]/g, '\\$&');
 
 /**
  * The fish completion script, generated from the plugin manifests so a new
@@ -94,7 +95,7 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     lines.push(`# ${noun.name} verbs`);
     for (const verb of noun.verbs) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${noun.name}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.name}" -d "${quoted(verb.description)}"`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${noun.name}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.name}" -d "${fishQuoted(verb.description)}"`,
       );
       const gate = `__fish_seen_subcommand_from ${noun.name}; and __fish_seen_subcommand_from ${verb.name}`;
       for (const { flag } of nounVerbFlags(verb)) {

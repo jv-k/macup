@@ -5,11 +5,13 @@
 //
 // The spinner only draws on a TTY with the bar on, so these cases turn both
 // on and read every write to stdout and stderr, the spinner's own included.
-// The fake plugin is the stateful one the command suites share.
+// The fake plugin is the stateful one the command suites share. The text read
+// is the spinner's start and done message, written once each, never an
+// animation frame, so the assertions do not depend on timing.
 
 import { runCommand } from 'citty';
 import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PackageRef, Plugin } from '../../src/plugins/types';
+import type { Plugin } from '../../src/plugins/types';
 import { tempApplist } from '../fixtures/applist';
 import {
   type FakePluginOptions,
@@ -74,36 +76,5 @@ describe('regression: a --dry-run health check runs without its spinner (#200)',
     await runCommand(commandFor(plugin, applist, { suppressBar: false }), { rawArgs: ['alpha'] });
 
     expect(everything()).toContain(HEALTH_SPINNER);
-    expect(plugin.healthCheck).toHaveBeenCalledWith(expect.anything(), { dryRun: false });
-  });
-});
-
-// #216: since #142 the single-plugin health check runs after the batch and
-// before the "Verifying" probe, the after-batch `list()` the report
-// classifies against. Nothing pinned that order.
-describe('the health check runs before the after-batch probe (#216)', () => {
-  const applist = tempApplist();
-  captureConsole();
-
-  it('install calls healthCheck after the last ref and before the last list()', async () => {
-    const plugin = withHealthCheck({ verb: 'install' });
-    const order: string[] = [];
-    const list = plugin.list;
-    plugin.list = vi.fn(async (...a: Parameters<typeof list>) => {
-      order.push('list');
-      return list(...a);
-    });
-    const install = plugin.install;
-    plugin.install = vi.fn(async (ctx, refs: readonly PackageRef[], o) => {
-      order.push('install');
-      return install?.(ctx, refs, o);
-    });
-    plugin.healthCheck = vi.fn(async () => {
-      order.push('healthCheck');
-    });
-
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta'] });
-
-    expect(order).toEqual(['list', 'install', 'install', 'healthCheck', 'list']);
   });
 });

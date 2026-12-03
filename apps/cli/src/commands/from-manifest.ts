@@ -170,7 +170,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     onAttempt: (ref, index, total, attempt) =>
       withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
     onHealthCheck: dryRun
-      ? (check) => check()
+      ? undefined
       : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
   });
 

@@ -136,7 +136,7 @@ kryso shift --issues "248 119" --base "$BASE"
 kryso shift --epic 249 --sweeps 3 --base integration/246-dashboard
 ```
 
-- [ ] #250: bare `macup` opens the dashboard and the wizard is deleted. Decided on 2026-12-02: macup draws its own prompts and spinner, and both clack packages go (ADR 0081). PR #336 is green on its own and merges when CI passes on the merge with `main`.
+- [x] #250: bare `macup` opens the dashboard and the wizard is deleted. Decided on 2026-12-02: macup draws its own prompts and spinner, and both clack packages go (ADR 0081). Merged in PR #336.
 
 ```sh
 kryso shift --issues "250" --base main
@@ -165,24 +165,31 @@ kryso shift --epic 325 --sweeps 5 --budget 30 --base "$(kryso integration 325 da
 ## Wave 5: bundles
 
 - [x] #234: decide the `state.yaml` schema and what `doctor` reports for drift. Decided in a grilling session on 2026-12-03, recorded as ADR 0080, merged in PR #324.
-- [ ] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057, 0061 to 0063 and 0080. That pass is the last act of the map. Then close #80. A kryso pass is running (2026-12-03).
-- [ ] #27: the bundle core: schema, loader, inline definitions, remote fetch and cache, installer, `uninstall`, `state.yaml` (ADR 0080), and the doctor Bundles section. It is too large for one pass. Split it into sub-issues from the ADRs (draft in progress, 2026-12-03), then run:
+- [x] #80: rewrite PRD section 5.8 from ADRs 0038 to 0041, 0046, 0057, 0061 to 0063 and 0080. That pass is the last act of the map. Merged in PR #339, and #80 is closed.
+- [x] Decide the 13 gaps that the bundle ADRs left open: ADR 0082, PR #340.
+- [ ] #27: the bundle core, split into five sub-issues on 2026-12-03:
 
 ```sh
-kryso shift --epic 27 --sweeps 3 --base "$(kryso integration 32 bundles)"
+kryso shift --epic 27 --sweeps 4 --budget 40 --base "$(kryso integration 32 bundles)"
 ```
 
-- [ ] #29: the bundle surface: commands, `--zap`, completions, docs, and the dashboard pane. The dashboard pane waits for the polish epic #325. Split it into sub-issues with #27.
+  - [ ] #342: the bundle schema and the `state.yaml` module.
+  - [ ] #343: `uninstall` on every bundle target, App Store included.
+  - [ ] #344: definitions, the name ladder, `extends`, and remote sources.
+  - [ ] #345: the adopted set, the verbs that read it, and the Bundles section in doctor.
+  - [ ] #346: `bundle install`, the back-out, and `bundle update`.
+- [ ] #29: the bundle surface, split into five sub-issues on 2026-12-03:
 
 ```sh
-kryso shift --issues "29" --base integration/32-bundles --budget 40
+kryso shift --epic 29 --sweeps 4 --budget 40 --base integration/32-bundles
 ```
 
+  - [ ] #347: the `bundle` noun, `list`, `show`, `export`, `create`, and name completion.
+  - [ ] #348: `install`, `uninstall`, `update`, `add`, `remove` and `fetch`.
+  - [ ] #349: `bundle diff` and the docs site pages.
+  - [ ] #350: the dashboard bundles tab, read view. It waits for #325.
+  - [ ] #351: dashboard bundle actions.
 - [ ] Merge `integration/32-bundles` into `main`, then close #32.
-
-## Close-out
-
-- [ ] Merge PR #320, which deletes this plan. #319 and #290 stay open as your items.
 
 ## Wave 6: features
 
@@ -197,3 +204,7 @@ kryso shift --issues "12 254 252 88" --base "$(kryso integration 88 features)"
 - [x] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
 - [x] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
 - [x] Merge `integration/88-features` into `main`. Merged in PR #313.
+
+## Close-out
+
+- [ ] Merge PR #320, which deletes this plan. #319 and #290 stay open as your items.

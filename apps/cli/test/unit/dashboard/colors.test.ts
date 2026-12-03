@@ -11,6 +11,10 @@ describe('sgrColor', () => {
     { form: '256-colour', params: '38;5;204', color: { index: 204 } },
     { form: 'basic', params: '32', color: { index: 2 } },
     { form: 'bright', params: '97', color: { index: 15 } },
+    { form: '24-bit background', params: '48;2;62;61;50', color: { rgb: [62, 61, 50] } },
+    { form: '256-colour background', params: '48;5;237', color: { index: 237 } },
+    { form: 'basic background', params: '42', color: { index: 2 } },
+    { form: 'bright background', params: '100', color: { index: 8 } },
     { form: "the terminal's own", params: '', color: undefined },
   ])('reads the $form form', ({ params, color }) => {
     expect(sgrColor(params)).toEqual(color);

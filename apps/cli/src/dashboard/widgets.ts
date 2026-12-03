@@ -16,15 +16,30 @@ import { SPINNER_FRAMES } from '../ui/theme';
 /** How long each spinner frame shows. */
 const SPINNER_MS = 120;
 
-/** The spinner frame to draw now. It turns while `active` and rests on its first frame. */
-export function useSpinner(active: boolean): string {
+/** A timer's handle, as the global timers and the renderer's clock return it. */
+type TimerHandle = ReturnType<typeof setInterval> | number;
+
+/**
+ * The timers the spinner turns on. The dashboard passes its renderer's clock,
+ * so a render test moves the spinner by moving that clock on.
+ */
+export interface SpinnerTimers {
+  setInterval(fn: () => void, delayMs: number): TimerHandle;
+  clearInterval(handle: TimerHandle): void;
+}
+
+/** The spinner frame to draw now. It turns on `timers` while `active` and rests on its first frame. */
+export function useSpinner(active: boolean, timers: SpinnerTimers): string {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     setFrame(0);
     if (!active) return;
-    const timer = setInterval(() => setFrame((f) => (f + 1) % SPINNER_FRAMES.length), SPINNER_MS);
-    return () => clearInterval(timer);
-  }, [active]);
+    const timer = timers.setInterval(
+      () => setFrame((f) => (f + 1) % SPINNER_FRAMES.length),
+      SPINNER_MS,
+    );
+    return () => timers.clearInterval(timer);
+  }, [active, timers]);
   return SPINNER_FRAMES[frame] ?? '';
 }
 

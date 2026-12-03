@@ -30,6 +30,7 @@ import {
   type PackageOutcome,
   type PluginRun,
   buildMutationReport,
+  outcomeWord,
   renderText,
 } from '../commands/mutation-report';
 import type { ApplistKey } from '../config/schema';
@@ -57,8 +58,15 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import type { BackendCheck } from './checks';
-import { type Row, type TableStore, type TrackedPackage, rowKey, trackedPackages } from './rows';
+import { type BackendCheck, isProblem, problemText } from './checks';
+import {
+  type Row,
+  type TableStore,
+  type TrackedPackage,
+  canTrack,
+  rowKey,
+  trackedPackages,
+} from './rows';
 import { type Tab, buildTabs } from './tabs';
 
 /** How a drawer line reads. */
@@ -74,8 +82,12 @@ export interface DrawerLine {
 /** What a key asked the session to do. */
 export type VerbRequest =
   | {
-      /** Install, update or untrack these rows. A row the verb does not apply to is passed over. */
-      readonly verb: 'install' | 'update' | 'untrack';
+      /**
+       * Install, update, track or untrack these rows. A row the verb does not
+       * apply to is passed over: track takes the untracked rows of a backend
+       * that can track, and untrack the tracked rows.
+       */
+      readonly verb: 'install' | 'update' | 'track' | 'untrack';
       readonly rows: readonly Row[];
     }
   | {
@@ -229,7 +241,7 @@ export class DashboardSession {
     changing: (key: string) => void,
   ): Promise<VerbResult> {
     const work = this.dispatch(request, checks, changing).catch((err: unknown) => {
-      this.say('bad', errorMessage(err));
+      this.say('bad', `${RUNNING[request.verb]} stopped. ${errorMessage(err)}`);
       return { checks: new Map() };
     });
     this.inFlight = work;
@@ -244,13 +256,18 @@ export class DashboardSession {
     const plugin = this.plugin(backend);
     const work = (async (): Promise<SearchOutcome> => {
       if (plugin?.search === undefined)
-        return { kind: 'failed', reason: `${backend} has no search` };
-      await plugin.check(this.ctx);
-      return {
-        kind: 'found',
-        results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
-      };
-    })().catch((err: unknown): SearchOutcome => ({ kind: 'failed', reason: errorMessage(err) }));
+        return { kind: 'failed', reason: `Search is not available for ${backend}` };
+      try {
+        await plugin.check(this.ctx);
+        return {
+          kind: 'found',
+          results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
+        };
+      } catch (err) {
+        const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
+        return { kind: 'failed', reason: problemText(plugin, err, onPath, 'search') };
+      }
+    })();
     this.inFlight = work;
     return work;
   }
@@ -359,6 +376,15 @@ export class DashboardSession {
         return this.afterWrite(wrote);
       }
       case 'track': {
+        if ('rows' in request) {
+          const untracked = request.rows.filter((r) => !r.tracked);
+          let wrote = false;
+          for (const { plugin, subtype, names } of this.groups(untracked)) {
+            if (!canTrack(plugin)) continue;
+            wrote = (await this.write('track', plugin, names, subtype)) || wrote;
+          }
+          return this.afterWrite(wrote);
+        }
         const plugin = this.plugin(request.backend);
         const wrote =
           plugin !== undefined &&
@@ -425,7 +451,7 @@ export class DashboardSession {
         elevation,
         onAttempt: async (ref, index, total, attempt) => {
           changing(rowKey(id, ref.kind, ref.name));
-          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);
+          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`);
           await attempt();
         },
       }));
@@ -444,12 +470,17 @@ export class DashboardSession {
     return after;
   }
 
-  // Keep the run for the exit report, and say each package's outcome in the drawer.
+  // Keep the run for the exit report, and say each package's outcome in the
+  // drawer in its display words, the backend's message on the line below.
   private record(mode: MutationMode, run: PluginRun): void {
     this.runs[mode].push(run);
     for (const entry of buildMutationReport(mode, [run]).packages) {
-      const detail = entry.detail === undefined ? '' : `: ${entry.detail.split('\n')[0]}`;
-      this.say(OUTCOME_TONE[entry.outcome], `${entry.ref.name} ${entry.outcome}${detail}`);
+      this.say(
+        OUTCOME_TONE[entry.outcome],
+        `${log.capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,
+      );
+      const detail = entry.detail?.split('\n')[0];
+      if (detail !== undefined && detail !== '') this.say('stream', detail);
     }
   }
 
@@ -479,6 +510,10 @@ export class DashboardSession {
   }
 }
 
+// The exit report prints after the dashboard closes and says "failed" on its
+// own, so it takes the backend's message, not the dashboard's line.
 function reasonOf(check: BackendCheck): string {
-  return check.state === 'failed' || check.state === 'unavailable' ? check.reason : check.state;
+  return isProblem(check)
+    ? (check.detail ?? check.reason)
+    : 'The check after the verb did not finish';
 }

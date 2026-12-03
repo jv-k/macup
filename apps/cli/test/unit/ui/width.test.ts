@@ -13,8 +13,12 @@ describe('visualWidth', () => {
     expect(visualWidth('hello')).toBe(5);
   });
 
-  it('counts fullwidth CJK as two cells each', () => {
-    expect(visualWidth('日本')).toBe(4);
+  it.each([
+    ['fullwidth CJK', '日本', 4],
+    ['an emoji, as the terminal draws it', 'a🎉b', 4],
+    ['a symbol the terminal draws narrow', '✔', 1],
+  ])('counts %s in terminal columns', (_name, text, cells) => {
+    expect(visualWidth(text)).toBe(cells);
   });
 
   it('strips ANSI before measuring', () => {
@@ -45,8 +49,9 @@ describe('clipToWidth', () => {
     }
   });
 
-  it('degrades to just the ellipsis at width 1', () => {
+  it('degrades to just the ellipsis at width 1, and to nothing at width 0', () => {
     expect(clipToWidth('anything', 1)).toBe('…');
+    expect(clipToWidth('anything', 0)).toBe('');
   });
 });
 

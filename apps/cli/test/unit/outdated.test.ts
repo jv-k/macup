@@ -163,8 +163,8 @@ describe('formatOutdatedReport', () => {
       build([{ id: 'brew', names: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] }]),
       { maxNames: 3 },
     );
-    expect(out).toContain('a · b · c +5');
-    expect(out).not.toContain('· d ·');
+    expect(out).toContain('a, b, c +5');
+    expect(out).not.toContain(', d,');
   });
 
   it('shows a celebratory line when nothing is outdated', () => {

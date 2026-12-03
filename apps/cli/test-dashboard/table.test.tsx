@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { renderDashboard } from './harness';
+import { APPLIST, renderDashboard } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -27,6 +27,33 @@ describe('package table', () => {
     }
   });
 
+  it('keeps every column in line under wide package names, CJK and emoji', async () => {
+    // One name wider than the name column, cut where a wide character would
+    // straddle the edge, and one short name with an emoji in it.
+    const applist = APPLIST.replace(
+      'npm: [typescript]',
+      'npm: [typescript, 漢字パッケージマネージャー, party-🎉]',
+    );
+    const view = await renderDashboard(80, 24, { applist });
+    try {
+      const lines = view.captureCharFrame().split('\n');
+      // Columns measured in terminal cells, by Bun's own width table.
+      const cellsTo = (line: string, text: string) =>
+        Bun.stringWidth(line.slice(0, line.indexOf(text)));
+      const at = lines.findIndex((l) => l.includes('Backend'));
+      const head = lines[at] as string;
+      const rows = lines.slice(at + 1).filter((l) => / (brew|npm|pnpm) .*◐ Checking/.test(l));
+      expect(rows.map((l) => l.match(/(漢字|🎉)/)?.[1]).filter(Boolean)).toEqual(['漢字', '🎉']);
+      for (const row of rows) {
+        const backend = row.match(/ (brew|npm|pnpm) /)?.[1] as string;
+        expect(cellsTo(row, ` ${backend} `) + 1, row).toBe(cellsTo(head, 'Backend'));
+        expect(cellsTo(row, '◐ Checking'), row).toBe(cellsTo(head, 'State'));
+      }
+    } finally {
+      await view.dispose();
+    }
+  });
+
   it('checks every backend again on r, back to checking until they answer', async () => {
     const view = await renderDashboard(120, 24);
     try {
@@ -34,7 +61,7 @@ describe('package table', () => {
       view.hold();
       await view.press(() => view.mockInput.pressKey('r'));
       expect(view.captureCharFrame()).toContain('Checking 9 of 9 backends');
-      expect(view.captureCharFrame()).not.toContain('outdated');
+      expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
       expect(view.captureCharFrame()).toContain('Checked 5 backends, 5 outdated');
@@ -49,7 +76,7 @@ describe('package table', () => {
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
       const strip = view.captureCharFrame().split('\n').at(-6);
-      expect(strip).toContain('ripgrep  14.0.0   ✔ current');
+      expect(strip).toContain('ripgrep  14.0.0   ✔ Current');
     } finally {
       await view.dispose();
     }

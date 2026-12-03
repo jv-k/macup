@@ -2,10 +2,10 @@
 
 exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     name                                                                 installed latest    pin     state           │
-│ ❯   typescript                                                           5.3.3                       ✔ current       │
+│      Name                                                             Installed  Latest     Pin     State            │
+│  ❯   typescript                                                       5.3.3                         ✔ Current        │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -13,17 +13,17 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│ typescript  5.3.3   ✔ current                                                                                        │
-│ npm, tracked in the applist                                                                                          │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│ → 1/1 Updating typescript                                                                                            │
-│   updated typescript                                                                                                 │
-│ ✔ typescript updated                                                                                                 │
+│  typescript  5.3.3   ✔ Current                                                                                       │
+│  Tracked in the applist under npm                                                                                    │
+│                                                                                                                      │
+│ ── Output ────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  → 1/1 Updating typescript…                                                                                          │
+│    updated typescript                                                                                                │
+│  ✔ Updated: typescript                                                                                               │
 │                                                                                                                      │
 │                                                                                                                      │
-│                                                                                                                      │
-│ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  a output  r check  q │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

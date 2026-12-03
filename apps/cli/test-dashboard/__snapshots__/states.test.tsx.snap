@@ -1,0 +1,45 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the doctor tab shows the system box and the doctor sections, and r runs them again 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR        │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  ╭─ SYSTEM ─────────────────────────╮                                                                                │
+│  │ macOS     macOS 15.1 (24B83)     │                                                                                │
+│  │ Model     Mac16,11               │                                                                                │
+│  │ Chip      Apple M4 Pro (arm64)   │                                                                                │
+│  │ Memory    24 GB                  │                                                                                │
+│  │ Disk      412 GB free of 994 GB  │                                                                                │
+│  │ Shell     /bin/zsh               │                                                                                │
+│  │ macup     1.0.0                  │                                                                                │
+│  │ Backends  brew 4.4.6, npm 10.9.0 │                                                                                │
+│  ╰──────────────────────────────────╯                                                                                │
+│                                                                                                                      │
+│  ENVIRONMENT                                                                                                         │
+│  ✔ node  v22.11.0                                                                                                    │
+│  ! PATH  Homebrew is not first on PATH                                                                               │
+│    ↳ Put /opt/homebrew/bin before /usr/bin                                                                           │
+│                                                                                                                      │
+│  PLUGINS                                                                                                             │
+│  ✖ pnpm  list probe failed: exit 1                                                                                   │
+│                                                                                                                      │
+│  ✖ 1 ok, 1 warning, 1 error                                                                                          │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;

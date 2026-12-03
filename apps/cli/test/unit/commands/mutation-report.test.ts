@@ -408,13 +408,13 @@ describe('renderJson', () => {
 describe('renderText', () => {
   it('names every package with its outcome, the backend message under a failure, the unavailable backend with its reason, and the totals', () => {
     const text = renderText(buildMutationReport('install', EVERY_INSTALL_OUTCOME));
-    expect(text).toMatch(/jq\s+already present/);
+    expect(text).toMatch(/jq\s+already installed/);
     expect(text).toMatch(/ripgrep\s+installed/);
     expect(text).toMatch(/fd\s+failed/);
     expect(text).toContain('Error: fd: no bottle available');
     expect(text).toMatch(/turbo\s+unavailable/);
     expect(text).toContain('pnpm not on PATH');
-    expect(text).toContain('1 installed, 1 already present, 1 failed, 1 unavailable');
+    expect(text).toContain('1 installed, 1 already installed, 1 failed, 1 unavailable');
   });
 
   it('uses the update vocabulary for an update run and names a plugin that could not even be asked', () => {
@@ -425,7 +425,7 @@ describe('renderText', () => {
     expect(text).toContain('mas not on PATH');
     expect(text).toMatch(/macOS 15\.1\s+unavailable/);
     expect(text).toContain('1 updated, 1 failed, 1 unavailable');
-    expect(text).not.toContain('already present');
+    expect(text).not.toContain('already installed');
   });
 
   it('tells a backend that errored out from one that is unavailable, on its own line and in the totals', () => {

@@ -60,7 +60,7 @@ queries the real package managers for installed/outdated status.
 | outdated | `outdated --json` | structured `{ plugins: [{ pluginId, available, outdated[] }] }` | ✅ |
 
 **B-notes:** All 7 plugins list correctly with polished grouped output, JSON variants, and
-correct subtype validation/mutual-exclusion (exit 1 + clear messages. Note this is stricter
+correct subtype validation/mutual-exclusion (exit 1 + clear messages, which is stricter
 than unknown top-level flags, A-1). Cosmetic: brew casks render `? → <new>` for the installed
 version (Homebrew casks don't report it reliably; handled, not a crash). Reinforces A-2: pnpm's
 real error is hidden in default mode.
@@ -130,7 +130,7 @@ Driven via a node-pty session (sandbox config) capturing the first screen, then 
 
 | Case | Result | Status |
 | --- | --- | --- |
-| Non-TTY bare `macup` | Logo + `macup — 7 plugin(s). Run with --help or a command.`: hint, no hang | ✅ |
+| Non-TTY bare `macup` | Logo + `macup — 7 plugin(s). Run with --help or a command.` as a hint, no hang | ✅ |
 | Wizard launch (TTY) | Renders `■ Which backend?` with a **categorized** picker | ✅ |
 | Category grouping | Homebrew split into `Formulas`/`Casks`; `NODE.JS` (npm, pnpm); `MACOS` (App Store, Xcode, system); `HELP` | ✅ |
 | Navigation + cancel | Arrow-down moved selection (● Casks); Ctrl-C cancels cleanly | ✅ |
@@ -183,7 +183,7 @@ polished; error handling, config resolution, and the wizard are solid. The two c
 this phase made (darwin-only manifests, reachable `--dry-run`) are in. Below are the issues
 found, ordered by severity. Per the catalogue-first rule, none were fixed in this phase.
 
-**Headline: T-1 is a real-environment hazard**: running `pnpm test` mutates the developer's
+**Headline: T-1 is a real-environment hazard.** Running `pnpm test` mutates the developer's
 actual macup config. It was caught because this machine has a live legacy config; CI (clean
 machine) never sees it, which is why it slipped through.
 

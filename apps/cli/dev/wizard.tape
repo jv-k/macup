@@ -37,7 +37,7 @@ Enter
 Sleep 500ms
 Show
 
-# Launch the wizard: splash + "Which package manager?" menu.
+# Launch the wizard: splash + "Which backend?" menu.
 Type "macup"
 Sleep 500ms
 Enter

@@ -174,3 +174,26 @@ export function resolveConfigPaths(opts: ResolveOptions): PathResolution {
 
   return finalise(newPath, newSource);
 }
+
+/**
+ * Where bundle files live: `$XDG_CONFIG_HOME/macup/bundles`, else
+ * `~/.config/macup/bundles` (ADR 0061). A bare bundle name finds its file here.
+ */
+export function bundlesDir(
+  env: Readonly<Record<string, string | undefined>>,
+  home: string,
+): string {
+  return join(env.XDG_CONFIG_HOME || join(home, '.config'), 'macup', 'bundles');
+}
+
+/**
+ * Where fetched remote bundles are cached: `$XDG_CACHE_HOME/macup/bundles`,
+ * else `~/.cache/macup/bundles` (ADR 0082). A cache, so deleting it loses
+ * nothing that `macup bundle fetch` cannot bring back.
+ */
+export function bundleCacheDir(
+  env: Readonly<Record<string, string | undefined>>,
+  home: string,
+): string {
+  return join(env.XDG_CACHE_HOME || join(home, '.cache'), 'macup', 'bundles');
+}

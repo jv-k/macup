@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveConfigPaths } from '../../../src/config/paths';
+import { bundleCacheDir, bundlesDir, resolveConfigPaths } from '../../../src/config/paths';
 
 const HOME = '/home/user';
 const existsNone = () => false;
@@ -183,5 +183,26 @@ describe('resolveConfigPaths — explicit applist selection (#17)', () => {
       exists: existsNone,
     });
     expect(r.applistPath).toBe('/home/user/work.yaml');
+  });
+});
+
+describe('bundle directories (ADR 0061, ADR 0082)', () => {
+  it.each([
+    [
+      'bundlesDir under $XDG_CONFIG_HOME',
+      bundlesDir,
+      { XDG_CONFIG_HOME: '/x/config' },
+      '/x/config/macup/bundles',
+    ],
+    ['bundlesDir under ~/.config', bundlesDir, {}, `${HOME}/.config/macup/bundles`],
+    [
+      'bundleCacheDir under $XDG_CACHE_HOME',
+      bundleCacheDir,
+      { XDG_CACHE_HOME: '/x/cache' },
+      '/x/cache/macup/bundles',
+    ],
+    ['bundleCacheDir under ~/.cache', bundleCacheDir, {}, `${HOME}/.cache/macup/bundles`],
+  ])('puts %s', (_label, dir, env, expected) => {
+    expect(dir(env, HOME)).toBe(expected);
   });
 });

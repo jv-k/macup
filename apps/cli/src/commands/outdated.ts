@@ -13,6 +13,7 @@ import type { CliDeps } from '../cli/types';
 import { probe } from '../plugins/probe';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
+import { notifyIfAsked, outdatedNotificationText } from './notify';
 import { withSpinner } from './spinner';
 
 /**
@@ -318,6 +319,12 @@ export function buildOutdatedCommand(deps: CliDeps) {
     async run({ args }) {
       // JSON callers want a pristine payload — skip both the pill header
       // and the spinner so nothing leaks onto stdout before the JSON.
+      const notify = (report: OutdatedReport) =>
+        notifyIfAsked(
+          deps.pluginContext,
+          { flag: Boolean(args.notify), getStore: deps.getStore },
+          () => outdatedNotificationText(report),
+        );
       if (args.json) {
         const report = await buildOutdatedReport({
           plugins: deps.registry,
@@ -325,6 +332,7 @@ export function buildOutdatedCommand(deps: CliDeps) {
           changes: Boolean(args.changes),
         });
         console.log(JSON.stringify(report, null, 2));
+        await notify(report);
         return;
       }
 
@@ -348,6 +356,7 @@ export function buildOutdatedCommand(deps: CliDeps) {
       console.log(
         formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
       );
+      await notify(report);
     },
   });
 }

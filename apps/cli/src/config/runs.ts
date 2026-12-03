@@ -79,8 +79,16 @@ const RECORD_RE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z(?:_\d+)?\.yaml$/;
  * `~/.local/state/macup/runs`, the XDG default for state.
  */
 export function runsDir(env: Readonly<Record<string, string | undefined>>, home: string): string {
-  const stateHome = env.XDG_STATE_HOME || join(home, '.local', 'state');
-  return join(stateHome, 'macup', 'runs');
+  return join(stateDir(env, home), 'runs');
+}
+
+/**
+ * macup's state directory: `$XDG_STATE_HOME/macup`, else
+ * `~/.local/state/macup`. The run records live under it, and so does the log a
+ * scheduled run writes (#88).
+ */
+export function stateDir(env: Readonly<Record<string, string | undefined>>, home: string): string {
+  return join(env.XDG_STATE_HOME || join(home, '.local', 'state'), 'macup');
 }
 
 /**

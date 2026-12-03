@@ -54,6 +54,7 @@ import {
   dryRan,
   printMutationReport,
 } from './mutation-report';
+import { mutationNotificationText, notifyIfAsked } from './notify';
 import { checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { routeOutput, withSpinner } from './spinner';
@@ -204,8 +205,10 @@ interface CompositeFlags {
   readonly json: boolean;
   /** `update` only: hold back a package whose app is open (ADR 0073). On unless `--no-defer`. */
   readonly defer: boolean;
-  /** `update` only: ask nothing, so skip the confirmation and quit no app. */
+  /** Ask nothing: skip the confirmation, and under `update --no-defer` quit no app. */
   readonly yes: boolean;
+  /** `--notify`: send one notification when the run ends (#88). The applist's `notify: true` asks too. */
+  readonly notify: boolean;
 }
 
 /**
@@ -292,7 +295,13 @@ async function runCompositeMutation(
     const run = plan && (await compositeRunFor(runDeps, mode, plan, o, dryRun));
     if (run) runs.push(run);
   }
-  printMutationReport(buildMutationReport(mode, runs, { dryRun, deferred }), showJson);
+  const report = buildMutationReport(mode, runs, { dryRun, deferred });
+  printMutationReport(report, showJson);
+  await notifyIfAsked(
+    makeCtx(deps),
+    { flag: flags.notify, getStore: async () => store, dryRun },
+    () => mutationNotificationText(report),
+  );
 }
 
 /**
@@ -364,7 +373,8 @@ export function buildCompositeCommand(
         dryRun: Boolean(args['dry-run']),
         json: Boolean(args.json),
         defer: true,
-        yes: false,
+        yes: Boolean(args.yes),
+        notify: Boolean(args.notify),
       });
     },
   });
@@ -377,6 +387,7 @@ export function buildCompositeCommand(
         json: Boolean(args.json),
         defer: args.defer !== false,
         yes: Boolean(args.yes),
+        notify: Boolean(args.notify),
       });
     },
   });

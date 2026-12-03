@@ -102,3 +102,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0072](0072-outdated-changes-links-come-from-an-optional-plugin-lookup.md) | `outdated --changes` links come from an optional plugin lookup, one link per package | accepted |
 | [0073](0073-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |
 | [0074](0074-undo-run-reverts-an-update-run-through-an-optional-plugin-rollback.md) | `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist | accepted |
+| [0075](0075-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |

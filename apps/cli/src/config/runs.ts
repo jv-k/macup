@@ -78,7 +78,7 @@ const RECORD_RE = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z(?:_\d+)?\.yaml$/;
  * Where the run records live: `$XDG_STATE_HOME/macup/runs`, else
  * `~/.local/state/macup/runs`, the XDG default for state.
  */
-export function runsDir(env: Partial<Record<string, string>>, home: string): string {
+export function runsDir(env: Readonly<Record<string, string | undefined>>, home: string): string {
   const stateHome = env.XDG_STATE_HOME || join(home, '.local', 'state');
   return join(stateHome, 'macup', 'runs');
 }
@@ -152,6 +152,11 @@ export class RunStore {
       await unlink(join(this.dir, name));
     }
   }
+}
+
+/** The ref a recorded package stands for, id included, so `rollback` acts on the package the run updated. */
+export function runPackageRef(pkg: RunPackage): PackageRef {
+  return { kind: pkg.kind, name: pkg.name, ...(pkg.id !== undefined ? { id: pkg.id } : {}) };
 }
 
 /** Hands a run's packages to the record store. The CLI wires it to {@link RunStore.write}. */

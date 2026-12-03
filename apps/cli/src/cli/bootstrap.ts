@@ -132,7 +132,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   // The run record is a safety net for `undo --run` (ADR 0074), so a state
   // directory macup cannot write warns and lets the update go ahead.
-  const runs = new RunStore(runsDir(env as Partial<Record<string, string>>, home));
+  const runs = new RunStore(runsDir(env, home));
   const recordRun: RecordRun = async (packages) => {
     try {
       await runs.write(packages);

@@ -4,7 +4,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   RUNS_KEPT,
   type RunPackage,
@@ -76,9 +76,11 @@ describe('runsDir', () => {
 
 describe('recordUpdateRun', () => {
   it('records each ref with the version the before listing gave it, and skips one with none', async () => {
-    const record = vi.fn(async () => {});
+    const store = new RunStore(join(workDir, 'runs'));
     await recordUpdateRun(
-      record,
+      async (packages) => {
+        await store.write(packages);
+      },
       [
         {
           pluginId: 'brew',
@@ -110,19 +112,22 @@ describe('recordUpdateRun', () => {
       ],
       false,
     );
-    expect(record).toHaveBeenCalledWith([
+    expect((await store.latest())?.record.packages).toEqual([
       { plugin: 'brew', kind: 'formula', name: 'jq', version: '1.7.1' },
       { plugin: 'brew', kind: 'cask', name: 'jq', version: '2.0' },
     ]);
   });
 
   it('records nothing under a dry run', async () => {
-    const record = vi.fn(async () => {});
+    const store = new RunStore(join(workDir, 'runs'));
+    const record = async (packages: readonly RunPackage[]) => {
+      await store.write(packages);
+    };
     const ref = { kind: 'npm', name: 'eslint' };
     const before = [
       { ref, installed: true, installedVersion: '8.0.0', updateStatus: 'outdated' as const },
     ];
     await recordUpdateRun(record, [{ pluginId: 'npm', refs: [ref], before }], true);
-    expect(record).not.toHaveBeenCalled();
+    expect(await store.latest()).toBeNull();
   });
 });

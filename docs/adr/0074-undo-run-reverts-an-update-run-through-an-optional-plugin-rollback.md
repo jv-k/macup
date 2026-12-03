@@ -88,4 +88,6 @@ names it with its old version and the run exits `1`, so a script sees that the u
 A new backend that can install a named version implements one method and gets rollback with no
 host change. Every wet update writes one small file to the state directory, and macup keeps at
 most 10 of them. `undo --run` reverts only the most recent run. To reach an older run, run it
-again, one run at a time.
+again, one run at a time. The undo report renders as text only for now: unlike an update's,
+it has no `--json` mode, which ADR 0052 rule 7 expects of a mutation report. Adding one means
+moving the preview to stderr, and is tracked as follow-up work.

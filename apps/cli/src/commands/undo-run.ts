@@ -21,9 +21,10 @@
  * @module
  */
 
-import type { RunPackage, RunStore, StoredRun } from '../config/runs';
+import { type RunPackage, type RunStore, type StoredRun, runPackageRef } from '../config/runs';
+import { boundFailureText } from '../plugins/helpers';
 import { failuresFor, refKey } from '../plugins/operations';
-import { probe, probeOutcomeReason } from '../plugins/probe';
+import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
 import type { PackageRef, Plugin, PluginContext } from '../plugins/types';
 import {
   type PackageOutcomeEntry,
@@ -60,16 +61,12 @@ interface Target {
   readonly plugin: Plugin;
 }
 
-function refOf(pkg: RunPackage): PackageRef {
-  return { kind: pkg.kind, name: pkg.name, ...(pkg.id !== undefined ? { id: pkg.id } : {}) };
-}
-
 function entry(
   pkg: RunPackage,
   outcome: UndoOutcome,
   detail?: string,
 ): PackageOutcomeEntry<UndoOutcome> {
-  const base = { pluginId: pkg.plugin, ref: refOf(pkg), outcome };
+  const base = { pluginId: pkg.plugin, ref: runPackageRef(pkg), outcome };
   return detail === undefined ? base : { ...base, detail };
 }
 
@@ -91,19 +88,26 @@ function classify(
       const why = `was ${pkg.version} before the run; ${plugin.manifest.displayName} cannot install an earlier version`;
       settled.push(entry(pkg, 'not-reverted', why));
     } else {
-      targets.push({ pkg, ref: refOf(pkg), plugin });
+      targets.push({ pkg, ref: runPackageRef(pkg), plugin });
     }
   }
   return { targets, settled, missing };
 }
 
-function preview(run: StoredRun, targets: readonly Target[], deps: UndoRunDeps): void {
+// Each package as the report will name it: going back, not reverted, or
+// unavailable because its plugin is not usable here.
+function preview(
+  run: StoredRun,
+  targets: readonly Target[],
+  missing: ReadonlySet<string>,
+  deps: UndoRunDeps,
+): void {
   const reverting = new Set(targets.map((t) => t.pkg));
   deps.print(`Undo the update run of ${run.record.startedAt}:`);
   for (const pkg of run.record.packages) {
     const what = reverting.has(pkg)
       ? `back to ${pkg.version}`
-      : `not reverted (was ${pkg.version})`;
+      : `${missing.has(pkg.plugin) ? 'unavailable' : 'not reverted'} (was ${pkg.version})`;
     deps.print(`  ${pkg.plugin}  ${pkg.name}  ${what}`);
   }
   deps.print('');
@@ -124,7 +128,7 @@ async function rollBack(
       if (ctx.signal.aborted) throw err;
       const named = failuresFor(target.ref, err);
       const own = named.find((f) => refKey(f.ref) === refKey(target.ref)) ?? named[0];
-      failures.set(target, own?.message ?? 'rollback failed');
+      failures.set(target, own?.message ?? boundFailureText(errorMessage(err)));
     }
   }
   return failures;
@@ -171,7 +175,7 @@ function inRecordOrder(
 ): PackageOutcomeEntry<UndoOutcome>[] {
   const key = (pluginId: string, ref: PackageRef) => `${pluginId}/${refKey(ref)}`;
   const byKey = new Map(entries.map((e) => [key(e.pluginId, e.ref), e]));
-  return run.record.packages.flatMap((pkg) => byKey.get(key(pkg.plugin, refOf(pkg))) ?? []);
+  return run.record.packages.flatMap((pkg) => byKey.get(key(pkg.plugin, runPackageRef(pkg))) ?? []);
 }
 
 /**
@@ -196,7 +200,7 @@ export async function runUndoRun(
   }
 
   const { targets, settled, missing } = classify(run, deps.registry);
-  preview(run, targets, deps);
+  preview(run, targets, missing, deps);
   if (targets.length > 0 && !dryRun && !(await deps.confirm(targets.length))) {
     deps.print('Undo cancelled.');
     return null;

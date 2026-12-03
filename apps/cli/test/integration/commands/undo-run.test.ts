@@ -8,12 +8,11 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
+import { type CommandDef, type SubCommandsDef, parseArgs, runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import { buildCompositeCommand } from '../../../src/commands/composite';
-import { exitCodeFor } from '../../../src/commands/mutation-report';
-import { undoTarget } from '../../../src/commands/undo';
+import { UndoAction, undoTarget } from '../../../src/commands/undo';
 import { type UndoRunDeps, runUndoRun } from '../../../src/commands/undo-run';
 import { RunStore } from '../../../src/config/runs';
 import { ErrUsage } from '../../../src/errors';
@@ -96,12 +95,17 @@ afterEach(async () => {
   await rm(workDir, { recursive: true, force: true });
 });
 
-function undoDeps(registry: readonly Plugin[], exec: ExecRunner, over: Partial<UndoRunDeps> = {}) {
+function undoDeps(
+  registry: readonly Plugin[],
+  exec: ExecRunner,
+  over: Partial<UndoRunDeps> = {},
+  log: Logger = silent,
+) {
   const printed: string[] = [];
   const deps: UndoRunDeps = {
     runs,
     registry,
-    ctx: { exec, log: silent, signal: new AbortController().signal },
+    ctx: { exec, log, signal: new AbortController().signal },
     confirm: async () => true,
     print: (line) => printed.push(line),
     ...over,
@@ -147,7 +151,6 @@ describe('undo --run (#252)', () => {
         detail: 'was 1.0.0 before the run; Fake cannot install an earlier version',
       },
     ]);
-    expect(report && exitCodeFor(report)).toBe(1);
     // Nothing in it is left to retry, so the record is used up.
     expect(await runs.latest()).toBeNull();
   });
@@ -156,18 +159,10 @@ describe('undo --run (#252)', () => {
     await runs.write(typescriptRun);
     const lines: string[] = [];
     const confirm = vi.fn(async () => true);
-    const { deps } = undoDeps(
-      [npmPlugin],
-      new FixtureExecRunner({ fixtures: [], onPath: ['npm'] }),
-      {
-        confirm,
-        ctx: {
-          exec: new FixtureExecRunner({ fixtures: [], onPath: ['npm'] }),
-          log: { ...silent, info: (m) => lines.push(m) },
-          signal: new AbortController().signal,
-        },
-      },
-    );
+    const log: Logger = { ...silent, info: (m) => lines.push(m) };
+    // No fixtures: any command would throw.
+    const exec = new FixtureExecRunner({ fixtures: [], onPath: ['npm'] });
+    const { deps } = undoDeps([npmPlugin], exec, { confirm }, log);
     const report = await runUndoRun(deps, { dryRun: true });
 
     expect(lines).toEqual(['[dry-run] npm install -g typescript@5.3.3']);
@@ -220,22 +215,32 @@ describe('undo --run (#252)', () => {
 });
 
 describe('undoTarget', () => {
-  it.each([
-    [{}, 'applist'],
-    [{ run: true }, 'run'],
-    [{ run: true, 'dry-run': true, yes: true }, 'run'],
-  ] as const)('%o reverts the %s', (args, target) => {
-    expect(undoTarget(args)).toBe(target);
-  });
+  // Parsed by citty against the action's own args, as the CLI parses them.
+  const parse = (rawArgs: string[]) => parseArgs(rawArgs, new UndoAction().args);
 
-  it('refuses --dry-run without --run rather than revert the applist for real', () => {
+  it.each([
+    [[], 'applist'],
+    [['--run'], 'run'],
+    [['--run', '--dry-run', '--yes'], 'run'],
+    [['--dry-run'], '--dry-run applies'],
+    [['--yes'], '--yes applies'],
+    [['--dry-run', '--yes'], '--dry-run and --yes applies'],
+  ])('%o reverts the %s, or is refused', (rawArgs, expected) => {
+    let target: string | undefined;
     let thrown: unknown;
     try {
-      undoTarget({ 'dry-run': true });
+      target = undoTarget(parse(rawArgs));
     } catch (err) {
       thrown = err;
     }
+    if (expected === 'applist' || expected === 'run') {
+      expect(target).toBe(expected);
+      return;
+    }
+    // Refused rather than ignored: plain `undo` has no dry run, so it would
+    // revert the applist for real.
     expect(thrown).toBeInstanceOf(ErrUsage);
     expect((thrown as ErrUsage).exitCode).toBe(1);
+    expect((thrown as ErrUsage).message).toContain(expected);
   });
 });

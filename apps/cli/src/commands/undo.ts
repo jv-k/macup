@@ -135,7 +135,7 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
   const yes = args.yes === true;
   const report = await runUndoRun(
     {
-      runs: new RunStore(runsDir(deps.env as Partial<Record<string, string>>, deps.home)),
+      runs: new RunStore(runsDir(deps.env, deps.home)),
       registry: deps.registry,
       ctx: deps.pluginContext,
       // Never prompt under a pipe; `all update` proceeds the same way.

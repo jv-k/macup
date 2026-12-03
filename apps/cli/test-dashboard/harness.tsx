@@ -21,7 +21,7 @@
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
 
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { CapturedFrame, RGBA } from '@opentui/core';
@@ -252,6 +252,10 @@ export async function renderDashboard(width: number, height: number, options: Re
     ...setup,
     quits,
     session,
+    /** The applist file as the store last saved it. */
+    applist(): Promise<string> {
+      return readFile(join(dir, 'applist.yaml'), 'utf8');
+    },
     /** The style runs that draw the first `text` in the frame. */
     styleOf(text: string) {
       return styleOf(setup.captureSpans(), text);

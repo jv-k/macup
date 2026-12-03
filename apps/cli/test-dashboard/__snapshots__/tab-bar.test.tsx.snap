@@ -29,7 +29,7 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 │  git   ◐ Checking                                                                                                                        │
 │  Tracked in the applist under brew formulas                                                                                              │
 │ ◐ Checking 9 of 9 backends…                                                                                                              │
-│ tab Next  shift+tab Back  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output         ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Installed  o Output    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -73,7 +73,7 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 │  git   ◐ Checking                                                                                                    │
 │  Tracked in the applist under brew formulas                                                                          │
 │ ◐ Checking 9 of 9 backends…                                                                                          │
-│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Installed   ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -101,7 +101,7 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 │  git   ◐ Checking                                                            │
 │  Tracked in the applist under brew formulas                                  │
 │ ◐ Checking 9 of 9 backends…                                                  │
-│ tab Next  ↑↓ Move  space Mark  u Update  i Install  / Search  ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -135,7 +135,7 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
 │  git   ◐ Checking                                                                                                    │
 │  Tracked in the applist under brew formulas                                                                          │
 │ ◐ Checking 9 of 9 backends…                                                                                          │
-│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Installed   ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

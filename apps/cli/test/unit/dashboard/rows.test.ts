@@ -112,6 +112,34 @@ describe('tableRows', () => {
     expect(tableRows(PLUGINS, packages, checks(), 'doctor')).toEqual([]);
   });
 
+  it('lists everything installed in the installed view, tracked rows with their pin, untracked ones under the subtype of their kind', async () => {
+    const brew: BackendCheck = {
+      state: 'loaded',
+      statuses: [status('formula', 'git'), status('formula', 'jq'), status('cask', 'firefox')],
+    };
+    const installed = (check: BackendCheck) =>
+      tableRows(PLUGINS, packages, checks({ brew: check }), 'brew', 'installed').map((r) => [
+        r.name,
+        r.tracked,
+        r.subtype,
+        r.pin,
+        r.state,
+      ]);
+    const packages = await tracked();
+
+    // iterm2 is tracked but not installed, so only the tracked view holds it.
+    expect(installed(brew)).toEqual([
+      ['git', true, 'formulas', '2.40.0', 'current'],
+      ['jq', false, 'formulas', undefined, 'current'],
+      ['firefox', false, 'casks', undefined, 'current'],
+    ]);
+    // Until the check answers, the view holds the tracked rows it can name.
+    expect(installed(CHECKING).map(([name, , , , state]) => [name, state])).toEqual([
+      ['git', 'checking'],
+      ['iterm2', 'checking'],
+    ]);
+  });
+
   it('lists what a backend with no applist keys reports, once its check answers', async () => {
     const packages = await tracked();
     const xcode = (check: BackendCheck) =>

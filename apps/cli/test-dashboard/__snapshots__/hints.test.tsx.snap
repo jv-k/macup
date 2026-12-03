@@ -2,11 +2,11 @@
 
 exports[`the key hints fits the hint line to 22 columns, ending with ? help and q quit 1`] = `"     ? Help  q Quit"`;
 
-exports[`the key hints fits the hint line to 80 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  u Update  i Install  / Search  ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 80 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track    ? Help  q Quit"`;
 
-exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Installed   ? Help  q Quit"`;
 
-exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `" tab Next  shift+tab Back  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output                                                                     ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `" tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Installed  o Output                                                ? Help  q Quit"`;
 
 exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
@@ -17,15 +17,15 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      tab        Next tab               u    Update                           │
 │      shift+tab  Previous tab           U    Update all outdated              │
 │      ↑↓ j k     Move the cursor        i    Install                          │
-│      pgup pgdn  Move a page            t    Untrack                          │
-│      home g     Jump to the top        /    Search and track                 │
+│      pgup pgdn  Move a page            t    Track or untrack                 │
+│      home g     Jump to the top        s    Search and track                 │
 │      end G      Jump to the bottom     r    Check again                      │
 │                                                                              │
 │      Select                            View                                  │
-│      space      Mark the row           a    Show the output                  │
-│      enter      Track in the search    o    Scroll the output, or stop       │
-│                                        ?    Show this help                   │
-│                                        esc  Leave search, help or output     │
+│      space      Mark the row           a    Tracked or all installed         │
+│      /          Filter by name         o    Show, scroll or hide output      │
+│      enter      Track in the search    ?    Show this help                   │
+│                                        esc  Go back, or clear the filter     │
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
 │                                                                              │

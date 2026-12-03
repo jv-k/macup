@@ -100,6 +100,9 @@ export const OVERLAY_HEAD_ROWS = 1;
 /** Cells either side of the words set into a panel's rule. */
 export const TITLE_GAP = 1;
 
+/** Cells between two parts of the words set into the table's rule: its view, its filter and its position. */
+export const TITLE_PART_GAP = 2;
+
 /** Rows the scrolled-back drawer's new-lines marker takes at its foot. */
 export const MARKER_ROWS = 1;
 

@@ -10,12 +10,18 @@
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
  * the marked rows or the row at the cursor, U updates everything outdated on
- * the tab, i installs, and t untracks. While a verb runs, the activity line
- * opens into a drawer of its output, which a toggles and o scrolls
+ * the tab, i installs, and t tracks the untracked rows or, once y confirms,
+ * untracks the tracked ones. While a verb runs, the activity line opens into a
+ * drawer of its output, which o shows, then scrolls, then hides
  * (`drawer.ts`), and the cursor follows the package being changed, onto the
- * ALL tab when the open tab does not hold it. / opens the search and track
+ * ALL tab when the open tab does not hold it. s opens the search and track
  * overlay in place of the table, and ? opens the help, which lists every key
  * (`help.tsx`).
+ *
+ * a switches a tab that can track between its tracked packages and
+ * everything installed, where a bullet marks the tracked rows as `list --all`
+ * marks them. / filters the table by a part of the name, the filter shows in
+ * the table's top rule, and Escape clears it (#331).
  *
  * Every colour comes from the theme tokens through {@link sgrColor}, every
  * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
@@ -34,7 +40,15 @@ import { visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { type DrawerView, useDrawer } from './drawer';
-import { DRAWER_HINTS, HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
+import {
+  CONFIRM_HINTS,
+  DRAWER_HINTS,
+  FILTER_HINTS,
+  HELP_HINTS,
+  HelpOverlayView,
+  HintLine,
+  keyHints,
+} from './help';
 import {
   CLIP_GAP,
   CLIP_MARK,
@@ -51,6 +65,7 @@ import {
   TABLE_HEAD_ROWS,
   TAB_GAP,
   TITLE_GAP,
+  TITLE_PART_GAP,
   frameInner,
   panelInner,
   pillCells,
@@ -63,8 +78,10 @@ import {
   type Row,
   type RowState,
   type TabMark,
+  type TableView,
   type TrackedPackage,
   activity,
+  canTrack,
   fitCell,
   tabMark,
   tableRows,
@@ -81,7 +98,7 @@ import {
   tabWindow,
 } from './size';
 import { ALL_TAB, DOCTOR_TAB, type Tab } from './tabs';
-import { useMultiSelect, useSpinner } from './widgets';
+import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -242,16 +259,25 @@ const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[sta
 const columnText = (text: string, width: number, last: boolean): string =>
   last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
 
-/** What one cell of `row` says, and in which role. `changing` is what its state cell says while a verb works on it. */
+/** The cells before each name in the installed view, where a bullet marks a tracked row. */
+const trackedMark = (row: Row): string =>
+  `${row.tracked ? GLYPHS.bullet : ' '}${spaces(GLYPH_CELLS - 1)}`;
+
+/**
+ * What one cell of `row` says, and in which role. `changing` is what its
+ * state cell says while a verb works on it, and `marks` puts the tracked mark
+ * before the name.
+ */
 function cell(
   row: Row,
   column: ColumnId,
   changing: string | undefined,
+  marks: boolean,
 ): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
     case 'name':
-      return [row.name, 'text'];
+      return [marks ? `${trackedMark(row)}${row.name}` : row.name, 'text'];
     case 'backend':
       return [row.backend, 'muted'];
     case 'installed':
@@ -270,14 +296,19 @@ function cell(
 function TableHead({
   columns,
   widths,
+  marks,
   colors,
 }: {
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
+  marks: boolean;
   colors: Palette;
 }): ReactNode {
+  // The name's head sits over the names, past the tracked mark.
+  const head = (c: ColumnId) =>
+    c === 'name' && marks ? `${spaces(GLYPH_CELLS)}${HEADS[c]}` : HEADS[c];
   const heads = columns
-    .map((c, i) => columnText(HEADS[c], widths[c], i === columns.length - 1))
+    .map((c, i) => columnText(head(c), widths[c], i === columns.length - 1))
     .join('');
   return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${heads}`}</text>;
 }
@@ -287,6 +318,7 @@ function TableRow({
   cursor,
   marked,
   changing,
+  marks,
   columns,
   widths,
   colors,
@@ -295,6 +327,7 @@ function TableRow({
   cursor: boolean;
   marked: boolean;
   changing: string | undefined;
+  marks: boolean;
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
@@ -305,7 +338,7 @@ function TableRow({
     <text wrapMode="none">
       <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
       {columns.map((column, i) => {
-        const [text, role] = cell(row, column, changing);
+        const [text, role] = cell(row, column, changing, marks);
         const fitted = columnText(text, widths[column], i === columns.length - 1);
         return column === 'name' && cursor ? (
           <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
@@ -321,12 +354,24 @@ function TableRow({
   );
 }
 
-/** What an empty table says: the check's reason when it did not load. */
-function emptyText(check: BackendCheck | undefined): string {
+/**
+ * What an empty table says: that the filter matched nothing, the check's
+ * reason when it did not load, or that the view holds nothing.
+ */
+function emptyText(
+  check: BackendCheck | undefined,
+  view: TableView,
+  filter: string | undefined,
+): string {
+  if (filter !== undefined) return `No package matches "${filter}"`;
   if (check?.state === 'checking') return `${stateText('checking')}${GLYPHS.ellipsis}`;
   if (check?.state === 'failed' || check?.state === 'unavailable') return check.reason;
-  return 'Nothing tracked';
+  return view === 'installed' ? 'Nothing installed' : 'Nothing tracked';
 }
+
+/** What the activity line asks before t untracks `rows`. */
+const confirmText = (rows: readonly Row[]): string =>
+  `Untrack ${rows.length === 1 ? (rows[0] as Row).name : `${rows.length} packages`}? Nothing is uninstalled.`;
 
 function DetailStrip({
   row,
@@ -600,6 +645,14 @@ export function Dashboard({
   // Which panel the scroll keys move: the table, or the open drawer once o gives it them.
   const [focus, setFocus] = useState<'table' | 'drawer'>('table');
   const [helpOpen, setHelpOpen] = useState(false);
+  // The tabs that show everything installed rather than what the applist tracks.
+  const [installedTabs, setInstalledTabs] = useState<ReadonlySet<string>>(() => new Set());
+  // The table's filter, and whether keys go to it while it is typed.
+  const filter = useFilterInput();
+  const [filtering, setFiltering] = useState(false);
+  // A line the activity line says until the next key, and the rows an untrack waits to untrack.
+  const [notice, setNotice] = useState<string | undefined>();
+  const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
@@ -625,7 +678,15 @@ export function Dashboard({
   const spinner = useSpinner(running !== undefined || search.overlay?.step === 'searching');
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
-  const rows = tableRows(plugins, tracked, checks, tabId);
+  // The ALL tab can track when any backend can. Xcode, System and doctor cannot.
+  const trackable = plugins.some(
+    (p) => (tabId === ALL_TAB || p.manifest.id === tabId) && canTrack(p),
+  );
+  const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
+  const viewRows = tableRows(plugins, tracked, checks, tabId, view);
+  const needle = filter.value.toLowerCase();
+  const rows =
+    needle === '' ? viewRows : viewRows.filter((r) => r.name.toLowerCase().includes(needle));
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
@@ -637,14 +698,18 @@ export function Dashboard({
   useEffect(() => {
     if (changing === undefined) return;
     if (followAt >= 0) setCursor(followAt);
-    else if (tabId !== ALL_TAB)
+    else if (tabId !== ALL_TAB) {
+      // The filter belongs to the table it was typed on.
+      filter.clear();
+      setFiltering(false);
       setSelected(
         Math.max(
           0,
           tabs.findIndex((t) => t.id === ALL_TAB),
         ),
       );
-  }, [changing, followAt, tabId, tabs]);
+    }
+  }, [changing, followAt, tabId, tabs, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -662,11 +727,44 @@ export function Dashboard({
     });
   };
 
-  // The rows a verb acts on: the marked rows, wherever they are, or else the row at the cursor.
+  // The rows a verb acts on: the marked rows, wherever they are and in
+  // either view, or else the row at the cursor.
   const targets = (): Row[] => {
-    if (marks.marked.size > 0) return allRows.filter((r) => marks.marked.has(r.key));
+    if (marks.marked.size > 0) {
+      const every = [...allRows, ...tableRows(plugins, tracked, checks, ALL_TAB, 'installed')];
+      return [...new Map(every.map((r) => [r.key, r])).values()].filter((r) =>
+        marks.marked.has(r.key),
+      );
+    }
     const row = rows[at];
     return row === undefined ? [] : [row];
+  };
+
+  // t tracks rows that are all untracked, and asks before it untracks rows
+  // that are all tracked. A mark of both, or of a backend that cannot track,
+  // changes nothing and says why.
+  const trackOrUntrack = () => {
+    const picked = targets();
+    if (picked.length === 0) return;
+    const fixed = [
+      ...new Set(
+        picked
+          .filter((r) => !plugins.some((p) => p.manifest.id === r.backend && canTrack(p)))
+          .map((r) => r.backend),
+      ),
+    ];
+    if (fixed.length > 0) return setNotice(`Packages from ${fixed.join(', ')} cannot be tracked`);
+    const untracked = picked.filter((r) => !r.tracked).length;
+    if (untracked === picked.length) return start({ verb: 'track', rows: picked });
+    if (untracked > 0)
+      return setNotice('Mark only tracked or only untracked packages, then press t again');
+    setConfirming(picked);
+  };
+
+  const clearFilter = () => {
+    filter.clear();
+    setFiltering(false);
+    setCursor(0);
   };
 
   useKeyboard((key) => {
@@ -675,35 +773,68 @@ export function Dashboard({
       if (key.ctrl && key.name === 'c') return onQuit();
       return search.key(key);
     }
-    if (key.name === 'q' || (key.ctrl && key.name === 'c')) return onQuit();
+    if (key.ctrl && key.name === 'c') return onQuit();
+    // A notice lasts until the next key.
+    setNotice(undefined);
+    // An untrack waiting to be confirmed takes the next key: y untracks, any other cancels.
+    if (confirming !== undefined) {
+      setConfirming(undefined);
+      if (key.name === 'y') start({ verb: 'untrack', rows: confirming });
+      return;
+    }
+    // The filter takes every key while it is typed: Return keeps it, Escape clears it.
+    if (filtering) {
+      const edit = filter.key(key);
+      if (edit.kind === 'cancel') clearFilter();
+      else if (edit.kind === 'submit') setFiltering(false);
+      else setCursor(0);
+      return;
+    }
+    if (key.name === 'q') return onQuit();
     // The help takes every other key while it is open, and Escape or ? closes it.
     if (helpOpen) {
       if (key.name === 'escape' || key.sequence === '?') setHelpOpen(false);
       return;
     }
     if (key.sequence === '?') return setHelpOpen(true);
-    // The drawer takes the scroll keys while it has them, and Escape or o gives them back.
+    // o shows the drawer, then gives it the scroll keys, then hides it.
+    // Escape gives the scroll keys back and leaves the drawer open.
     if (scrolling) {
-      if (key.name === 'escape' || key.name === 'o') return setFocus('table');
+      if (key.name === 'escape') return setFocus('table');
+      if (key.name === 'o') {
+        setFocus('table');
+        return setDrawerOpen(false);
+      }
       if (drawer.key(key)) return;
-    } else if (key.name === 'o' && split.drawer > 0) return setFocus('drawer');
+    } else if (key.name === 'o') {
+      if (!drawerOpen) return setDrawerOpen(true);
+      if (split.drawer > 0) return setFocus('drawer');
+      return setDrawerOpen(false);
+    }
+    if (key.name === 'escape' && filter.value !== '') return clearFilter();
     if (key.name === 'tab') {
       const step = key.shift ? -1 : 1;
       setSelected((i) => (i + step + tabs.length) % tabs.length);
-      setCursor(0);
+      clearFilter();
       return;
     }
     const to = scrollKey(key, at, rows.length, split.table);
     if (to !== undefined) return setCursor(to);
-    if (key.name === 'a') {
-      setFocus('table');
-      return setDrawerOpen((open) => !open);
+    if (tabId === DOCTOR_TAB) return;
+    // The filter and the view change only what the table shows, so they work while a verb runs.
+    if (key.sequence === '/') return setFiltering(true);
+    if (key.name === 'a' && trackable) {
+      setInstalledTabs((prev) => {
+        const next = new Set(prev);
+        if (!next.delete(tabId)) next.add(tabId);
+        return next;
+      });
+      return setCursor(0);
     }
     // One verb at a time, and a check again waits for it too.
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
-    if (tabId === DOCTOR_TAB) return;
-    if (key.sequence === '/') return search.open(tabId);
+    if (key.name === 's') return search.open(tabId);
     if (key.name === 'space') {
       const row = rows[at];
       if (row !== undefined) marks.toggle(row.key);
@@ -719,7 +850,7 @@ export function Dashboard({
     }
     if (key.name === 'u') return start({ verb: 'update', rows: targets() });
     if (key.name === 'i') return start({ verb: 'install', rows: targets() });
-    if (key.name === 't') return start({ verb: 'untrack', rows: targets() });
+    if (key.name === 't' && trackable) return trackOrUntrack();
   });
 
   // The tab bar and the status lines sit in the frame.
@@ -731,19 +862,32 @@ export function Dashboard({
   const hints =
     search.overlay !== undefined
       ? overlayHints(search.overlay)
-      : help
-        ? HELP_HINTS
-        : scrolling
-          ? DRAWER_HINTS
-          : KEY_HINTS;
+      : confirming !== undefined
+        ? CONFIRM_HINTS
+        : filtering
+          ? FILTER_HINTS
+          : help
+            ? HELP_HINTS
+            : scrolling
+              ? DRAWER_HINTS
+              : keyHints(view, trackable);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, content);
-  // Where the table is in a list longer than its view, set into its rule.
-  const position =
-    !help && !overlay && !doctor && rows.length > split.table
-      ? `${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`
-      : undefined;
+  // Set into the table's rule: the view when it is everything installed, with
+  // what its bullet means, the filter, and where the table is in a list
+  // longer than its view.
+  const marksTracked = view === 'installed';
+  const titleParts =
+    help || overlay || doctor
+      ? []
+      : [
+          ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
+          ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
+          ...(rows.length > split.table
+            ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
+            : []),
+        ];
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -752,6 +896,12 @@ export function Dashboard({
     running === undefined
       ? activity(checks, allRows)
       : { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
+  const shownActivity: Activity =
+    confirming !== undefined
+      ? { tone: 'warning', text: confirmText(confirming) }
+      : notice !== undefined
+        ? { tone: 'warning', text: notice }
+        : activityLine;
 
   return (
     <box
@@ -776,9 +926,14 @@ export function Dashboard({
       <Panel
         rule={scrolling ? theme.muted : theme.selection}
         title={
-          position === undefined
+          titleParts.length === 0
             ? undefined
-            : { text: position, color: theme.muted, align: 'right' }
+            : {
+                text: titleParts.join(spaces(TITLE_PART_GAP)),
+                // While the filter is typed, the rule's words take the cursor's colour.
+                color: filtering ? theme.selection : theme.muted,
+                align: 'right',
+              }
         }
         grow
       >
@@ -802,10 +957,17 @@ export function Dashboard({
           />
         ) : doctor ? null : (
           <>
-            <TableHead columns={columns} widths={widths} colors={theme} />
+            <TableHead columns={columns} widths={widths} marks={marksTracked} colors={theme} />
             {rows.length === 0 ? (
               <text wrapMode="none" fg={theme.muted}>
-                {`${spaces(ROW_MARKER)}${fitCell(emptyText(checks.get(tabId)), content - ROW_MARKER).trimEnd()}`}
+                {`${spaces(ROW_MARKER)}${fitCell(
+                  emptyText(
+                    checks.get(tabId),
+                    view,
+                    viewRows.length > 0 ? filter.value : undefined,
+                  ),
+                  content - ROW_MARKER,
+                ).trimEnd()}`}
               </text>
             ) : (
               rows
@@ -817,6 +979,7 @@ export function Dashboard({
                     cursor={first + i === at}
                     marked={marks.marked.has(row.key)}
                     changing={row.key === changing ? changingText : undefined}
+                    marks={marksTracked}
                     columns={columns}
                     widths={widths}
                     colors={theme}
@@ -843,7 +1006,7 @@ export function Dashboard({
         />
       ) : null}
       <ActivityLine
-        line={activityLine}
+        line={shownActivity}
         spinner={running === undefined ? undefined : spinner}
         width={inner}
         colors={theme}

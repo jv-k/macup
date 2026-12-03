@@ -1,5 +1,5 @@
 /**
- * The dashboard's keys (#327): the hint line under the activity line, and the
+ * The dashboard's keys (#327, #331): the hint line under the activity line, and the
  * help overlay that ? opens in place of the table. The hint line names the
  * keys used most, and drops them in a fixed order as the width falls (the
  * rule is `fitHints` in `ui/hints.ts`), so `? Help` and `q Quit` show at every
@@ -27,27 +27,48 @@ import {
   spaces,
 } from './layout';
 import { type Palette, Pill } from './pill';
+import type { TableView } from './rows';
 import { ROW_MARKER } from './size';
 
 /**
- * The hint line, in the order the help lists the keys. A hint's drop rank is
- * its place in the order it leaves a narrowing line: shift+tab first, the
- * arrows last. `? Help` and `q Quit` never leave.
+ * The hint line on the table, in the order the help lists the keys. A hint's
+ * drop rank is its place in the order it leaves a narrowing line: shift+tab
+ * first, the arrows last. `? Help` and `q Quit` never leave. `a` names the
+ * view it switches to, and a tab that cannot track (Xcode, System, doctor)
+ * offers neither `a` nor `t` (#331).
  */
-export const KEY_HINTS: readonly KeyHint[] = [
-  { key: 'tab', action: 'Next', drop: 7 },
-  { key: 'shift+tab', action: 'Back', drop: 1 },
-  { key: ARROW_KEYS, action: 'Move', drop: 11 },
-  { key: 'space', action: 'Mark', drop: 10 },
-  { key: 'u', action: 'Update', drop: 9 },
-  { key: 'U', action: 'All', drop: 5 },
-  { key: 'i', action: 'Install', drop: 6 },
-  { key: 't', action: 'Untrack', drop: 4 },
-  { key: '/', action: 'Search', drop: 8 },
-  { key: 'r', action: 'Check', drop: 3 },
-  { key: 'a', action: 'Output', drop: 2 },
-  { key: '?', action: 'Help' },
-  { key: 'q', action: 'Quit' },
+export function keyHints(view: TableView, trackable: boolean): readonly KeyHint[] {
+  return [
+    { key: 'tab', action: 'Next', drop: 8 },
+    { key: 'shift+tab', action: 'Back', drop: 1 },
+    { key: ARROW_KEYS, action: 'Move', drop: 13 },
+    { key: 'space', action: 'Mark', drop: 12 },
+    { key: '/', action: 'Filter', drop: 10 },
+    { key: 'u', action: 'Update', drop: 11 },
+    { key: 'U', action: 'All', drop: 5 },
+    { key: 'i', action: 'Install', drop: 6 },
+    ...(trackable ? [{ key: 't', action: 'Track', drop: 9 }] : []),
+    { key: 's', action: 'Search', drop: 4 },
+    { key: 'r', action: 'Check', drop: 3 },
+    ...(trackable
+      ? [{ key: 'a', action: view === 'tracked' ? 'Installed' : 'Tracked', drop: 7 }]
+      : []),
+    { key: 'o', action: 'Output', drop: 2 },
+    { key: '?', action: 'Help' },
+    { key: 'q', action: 'Quit' },
+  ];
+}
+
+/** The hint line while a filter is typed: Return keeps it, Escape clears it. */
+export const FILTER_HINTS: readonly KeyHint[] = [
+  { key: 'enter', action: 'Keep', drop: 1 },
+  { key: 'esc', action: 'Clear' },
+];
+
+/** The hint line while an untrack waits to be confirmed: y untracks, any other key cancels. */
+export const CONFIRM_HINTS: readonly KeyHint[] = [
+  { key: 'y', action: 'Untrack' },
+  { key: 'esc', action: 'Cancel' },
 ];
 
 /** The hint line while the help is open: Escape or ? closes it, and Escape drops first. */
@@ -59,13 +80,15 @@ export const HELP_HINTS: readonly KeyHint[] = [
 
 /**
  * The hint line while the drawer takes the scroll keys: they scroll it, End
- * follows the tail again, and Escape gives the keys back to the table.
+ * follows the tail again, Escape gives the keys back to the table, and o
+ * hides the drawer.
  */
 export const DRAWER_HINTS: readonly KeyHint[] = [
-  { key: ARROW_KEYS, action: 'Scroll', drop: 4 },
+  { key: ARROW_KEYS, action: 'Scroll', drop: 5 },
   { key: 'pgup pgdn', action: 'Page', drop: 2 },
   { key: 'end', action: 'Follow', drop: 3 },
   { key: 'esc', action: 'Back', drop: 1 },
+  { key: 'o', action: 'Hide', drop: 4 },
   { key: '?', action: 'Help' },
   { key: 'q', action: 'Quit' },
 ];
@@ -93,6 +116,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
     head: 'Select',
     keys: [
       ['space', 'Mark the row'],
+      ['/', 'Filter by name'],
       ['enter', 'Track in the search'],
     ],
   },
@@ -102,18 +126,18 @@ const HELP_GROUPS: readonly HelpGroup[] = [
       ['u', 'Update'],
       ['U', 'Update all outdated'],
       ['i', 'Install'],
-      ['t', 'Untrack'],
-      ['/', 'Search and track'],
+      ['t', 'Track or untrack'],
+      ['s', 'Search and track'],
       ['r', 'Check again'],
     ],
   },
   {
     head: 'View',
     keys: [
-      ['a', 'Show the output'],
-      ['o', 'Scroll the output, or stop'],
+      ['a', 'Tracked or all installed'],
+      ['o', 'Show, scroll or hide output'],
       ['?', 'Show this help'],
-      ['esc', 'Leave search, help or output'],
+      ['esc', 'Go back, or clear the filter'],
       ['q', 'Quit, as ctrl+c does'],
     ],
   },

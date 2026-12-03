@@ -29,7 +29,7 @@ exports[`bundles tab lists each bundle with its source, extends, counts and stat
 │  ~/config/macup/bundles/base.yaml                                                                                    │
 │  2 of 2 installed, 1 outdated                                                                                        │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -63,7 +63,7 @@ exports[`bundles tab opens a bundle on Enter, steps f through its suppliers in r
 │  Brew formulas, supplied by base                                                                                     │
 │  6 of 6 packages, from every supplier                                                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output                                                   ? Help  q Quit │
+│ esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

@@ -17,18 +17,18 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      tab        Next tab               u    Update                           │
 │      shift+tab  Previous tab           U    Update all outdated              │
 │      ↑↓ j k     Move the cursor        i    Install                          │
-│      pgup pgdn  Move a page            t    Track or untrack                 │
-│      home g     Jump to the top        s    Search and track                 │
-│      end G      Jump to the bottom     r    Check again                      │
-│      enter      Open a bundle                                                │
-│                                        View                                  │
-│      Select                            a    Tracked or all installed         │
-│      space      Mark the row           f    Bundle packages by supplier      │
-│      /          Filter by name         o    Show, scroll or hide output      │
-│      enter      Track in the search    ?    Show this help                   │
+│      pgup pgdn  Move a page            x    Back out a bundle                │
+│      home g     Jump to the top        t    Track or untrack                 │
+│      end G      Jump to the bottom     s    Search and track                 │
+│      enter      Open a bundle          r    Check again                      │
+│                                                                              │
+│      Select                            View                                  │
+│      space      Mark the row           a    Tracked or all installed         │
+│      /          Filter by name         f    Bundle packages by supplier      │
+│      enter      Track in the search    o    Show, scroll or hide output      │
+│                                        ?    Show this help                   │
 │                                        esc  Go back or clear the filter      │
 │                                        q    Quit, as ctrl+c does             │
-│                                                                              │
 │                                                                              │
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │

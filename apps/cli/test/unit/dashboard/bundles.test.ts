@@ -54,6 +54,7 @@ const formula = (name: string, from = 'b'): BundlePackage => ({
 const entry = (over: Partial<BundleEntry>): BundleEntry => ({
   key: 'b',
   name: 'b',
+  ref: 'b',
   source: 'file',
   where: '~/.config/macup/bundles/b.yaml',
   extends: [],

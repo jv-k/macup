@@ -366,6 +366,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     check,
     // No render test elevates: OpenTUI's test renderer cannot suspend.
     authorize: async () => undefined,
+    bundles: { store, applistPath: join(dir, 'applist.yaml'), env, home: dir, cwd: dir },
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];

@@ -858,12 +858,12 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
 │                                                                              │
   1 more row the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
-│ tab Next  ↑↓ Move  enter Open  r Check  o Output              ? Help  q Quit │
+│ tab Next  ↑↓ Move  i Install  u Update  x Back out            ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
  6 │        ⟨tab⟩ Next tab                                                        │
-23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check            ⟨?⟩ Help  ⟨q⟩ Quit │
+23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -881,12 +881,12 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
 │                                                                                                                      │
   1 more row the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
  6 │        ⟨tab⟩ Next tab                                                                                                │
-39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                      ⟨?⟩ Help  ⟨q⟩ Quit │
+39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check             ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -904,12 +904,12 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
 │                                                                                                                                                                                                      │
   1 more row the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                                                                                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output                                                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
  6 │        ⟨tab⟩ Next tab                                                                                                                                                                                │
-59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                      ⟨?⟩ Help  ⟨q⟩ Quit │
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1165,11 +1165,11 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
 │  ~/config/macup/bundles/base.yaml                                            │
 │  2 of 2 installed, 1 outdated                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
-│ tab Next  ↑↓ Move  enter Open  r Check  o Output              ? Help  q Quit │
+│ tab Next  ↑↓ Move  i Install  u Update  x Back out            ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check            ⟨?⟩ Help  ⟨q⟩ Quit │
+23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1192,11 +1192,11 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
 │  ~/config/macup/bundles/base.yaml                                                                                    │
 │  2 of 2 installed, 1 outdated                                                                                        │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                      ⟨?⟩ Help  ⟨q⟩ Quit │
+39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check             ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1219,11 +1219,11 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
 │  ~/config/macup/bundles/base.yaml                                                                                                                                                                    │
 │  2 of 2 installed, 1 outdated                                                                                                                                                                        │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                                                                                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output                                                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                      ⟨?⟩ Help  ⟨q⟩ Quit │
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1246,11 +1246,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
 │  Brew formulas, supplied by base                                             │
 │  6 of 6 packages, from every supplier                                        │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
-│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output           ? Help  q Quit │
+│ esc Back  ↑↓ Move  i Install  u Update  x Back out            ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-23 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check         ⟨?⟩ Help  ⟨q⟩ Quit │
+23 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1273,11 +1273,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
 │  Brew formulas, supplied by base                                                                                     │
 │  6 of 6 packages, from every supplier                                                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output                                                   ? Help  q Quit │
+│ esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-39 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check  ⟨o⟩ Output                                     ⟨?⟩ Help  ⟨q⟩ Quit │
+39 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check          ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1300,11 +1300,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
 │  Brew formulas, supplied by base                                                                                                                                                                     │
 │  6 of 6 packages, from every supplier                                                                                                                                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
-│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output                                                                                                                                   ? Help  q Quit │
+│ esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                                                                                                  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-59 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                                     ⟨?⟩ Help  ⟨q⟩ Quit │
+59 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                                              ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -2070,19 +2070,19 @@ exports[`the gallery draws help at 80x24 1`] = `
 │      tab        Next tab               u    Update                           │
 │      shift+tab  Previous tab           U    Update all outdated              │
 │      ↑↓ j k     Move the cursor        i    Install                          │
-│      pgup pgdn  Move a page            t    Track or untrack                 │
-│      home g     Jump to the top        s    Search and track                 │
-│      end G      Jump to the bottom     r    Check again                      │
-│      enter      Open a bundle                                                │
-│                                        View                                  │
-│      Select                            a    Tracked or all installed         │
-│      space      Mark the row           f    Bundle packages by supplier      │
-│      /          Filter by name         o    Show, scroll or hide output      │
-│      enter      Track in the search    ?    Show this help                   │
+│      pgup pgdn  Move a page            x    Back out a bundle                │
+│      home g     Jump to the top        t    Track or untrack                 │
+│      end G      Jump to the bottom     s    Search and track                 │
+│      enter      Open a bundle          r    Check again                      │
+│                                                                              │
+│      Select                            View                                  │
+│      space      Mark the row           a    Tracked or all installed         │
+│      /          Filter by name         f    Bundle packages by supplier      │
+│      enter      Track in the search    o    Show, scroll or hide output      │
+│                                        ?    Show this help                   │
 │                                        esc  Go back or clear the filter      │
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
-  1 more row the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -2092,17 +2092,17 @@ mono:
  6 │      ⟨tab⟩        Next tab               ⟨u⟩    Update                       │
  7 │      ⟨shift+tab⟩  Previous tab           ⟨U⟩    Update all outdated          │
  8 │      ⟨↑↓ j k⟩     Move the cursor        ⟨i⟩    Install                      │
- 9 │      ⟨pgup pgdn⟩  Move a page            ⟨t⟩    Track or untrack             │
-10 │      ⟨home g⟩     Jump to the top        ⟨s⟩    Search and track             │
-11 │      ⟨end G⟩      Jump to the bottom     ⟨r⟩    Check again                  │
-12 │      ⟨enter⟩      Open a bundle                                              │
-13 │                                          View                                │
-14 │      Select                              ⟨a⟩    Tracked or all installed     │
-15 │      ⟨space⟩      Mark the row           ⟨f⟩    Bundle packages by supplier  │
-16 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output  │
-17 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help               │
-18 │                                          ⟨esc⟩  Go back or clear the filter  │
-19 │                                          ⟨q⟩    Quit, as ctrl+c does         │
+ 9 │      ⟨pgup pgdn⟩  Move a page            ⟨x⟩    Back out a bundle            │
+10 │      ⟨home g⟩     Jump to the top        ⟨t⟩    Track or untrack             │
+11 │      ⟨end G⟩      Jump to the bottom     ⟨s⟩    Search and track             │
+12 │      ⟨enter⟩      Open a bundle          ⟨r⟩    Check again                  │
+14 │      Select                              View                                │
+15 │      ⟨space⟩      Mark the row           ⟨a⟩    Tracked or all installed     │
+16 │      ⟨/⟩          Filter by name         ⟨f⟩    Bundle packages by supplier  │
+17 │      ⟨enter⟩      Track in the search    ⟨o⟩    Show, scroll or hide output  │
+18 │                                          ⟨?⟩    Show this help               │
+19 │                                          ⟨esc⟩  Go back or clear the filter  │
+20 │                                          ⟨q⟩    Quit, as ctrl+c does         │
 23 │ ⟨esc⟩ Close                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2116,19 +2116,20 @@ exports[`the gallery draws help at 120x40 1`] = `
 │      tab        Next tab               u    Update                                                                   │
 │      shift+tab  Previous tab           U    Update all outdated                                                      │
 │      ↑↓ j k     Move the cursor        i    Install                                                                  │
-│      pgup pgdn  Move a page            t    Track or untrack                                                         │
-│      home g     Jump to the top        s    Search and track                                                         │
-│      end G      Jump to the bottom     r    Check again                                                              │
-│      enter      Open a bundle                                                                                        │
-│                                        View                                                                          │
-│      Select                            a    Tracked or all installed                                                 │
-│      space      Mark the row           f    Bundle packages by supplier                                              │
-│      /          Filter by name         o    Show, scroll or hide output                                              │
-│      enter      Track in the search    ?    Show this help                                                           │
+│      pgup pgdn  Move a page            x    Back out a bundle                                                        │
+│      home g     Jump to the top        t    Track or untrack                                                         │
+│      end G      Jump to the bottom     s    Search and track                                                         │
+│      enter      Open a bundle          r    Check again                                                              │
+│                                                                                                                      │
+│      Select                            View                                                                          │
+│      space      Mark the row           a    Tracked or all installed                                                 │
+│      /          Filter by name         f    Bundle packages by supplier                                              │
+│      enter      Track in the search    o    Show, scroll or hide output                                              │
+│                                        ?    Show this help                                                           │
 │                                        esc  Go back or clear the filter                                              │
 │                                        q    Quit, as ctrl+c does                                                     │
 │                                                                                                                      │
-  17 more rows the same as the one above
+  16 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ esc Close                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -2138,17 +2139,17 @@ mono:
  6 │      ⟨tab⟩        Next tab               ⟨u⟩    Update                                                               │
  7 │      ⟨shift+tab⟩  Previous tab           ⟨U⟩    Update all outdated                                                  │
  8 │      ⟨↑↓ j k⟩     Move the cursor        ⟨i⟩    Install                                                              │
- 9 │      ⟨pgup pgdn⟩  Move a page            ⟨t⟩    Track or untrack                                                     │
-10 │      ⟨home g⟩     Jump to the top        ⟨s⟩    Search and track                                                     │
-11 │      ⟨end G⟩      Jump to the bottom     ⟨r⟩    Check again                                                          │
-12 │      ⟨enter⟩      Open a bundle                                                                                      │
-13 │                                          View                                                                        │
-14 │      Select                              ⟨a⟩    Tracked or all installed                                             │
-15 │      ⟨space⟩      Mark the row           ⟨f⟩    Bundle packages by supplier                                          │
-16 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output                                          │
-17 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help                                                       │
-18 │                                          ⟨esc⟩  Go back or clear the filter                                          │
-19 │                                          ⟨q⟩    Quit, as ctrl+c does                                                 │
+ 9 │      ⟨pgup pgdn⟩  Move a page            ⟨x⟩    Back out a bundle                                                    │
+10 │      ⟨home g⟩     Jump to the top        ⟨t⟩    Track or untrack                                                     │
+11 │      ⟨end G⟩      Jump to the bottom     ⟨s⟩    Search and track                                                     │
+12 │      ⟨enter⟩      Open a bundle          ⟨r⟩    Check again                                                          │
+14 │      Select                              View                                                                        │
+15 │      ⟨space⟩      Mark the row           ⟨a⟩    Tracked or all installed                                             │
+16 │      ⟨/⟩          Filter by name         ⟨f⟩    Bundle packages by supplier                                          │
+17 │      ⟨enter⟩      Track in the search    ⟨o⟩    Show, scroll or hide output                                          │
+18 │                                          ⟨?⟩    Show this help                                                       │
+19 │                                          ⟨esc⟩  Go back or clear the filter                                          │
+20 │                                          ⟨q⟩    Quit, as ctrl+c does                                                 │
 39 │ ⟨esc⟩ Close                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2162,10 +2163,10 @@ exports[`the gallery draws help at 200x60 1`] = `
 │      tab        Next tab              space  Mark the row           u  Update                 a    Tracked or all installed                                                                          │
 │      shift+tab  Previous tab          /      Filter by name         U  Update all outdated    f    Bundle packages by supplier                                                                       │
 │      ↑↓ j k     Move the cursor       enter  Track in the search    i  Install                o    Show, scroll or hide output                                                                       │
-│      pgup pgdn  Move a page                                         t  Track or untrack       ?    Show this help                                                                                    │
-│      home g     Jump to the top                                     s  Search and track       esc  Go back or clear the filter                                                                       │
-│      end G      Jump to the bottom                                  r  Check again            q    Quit, as ctrl+c does                                                                              │
-│      enter      Open a bundle                                                                                                                                                                        │
+│      pgup pgdn  Move a page                                         x  Back out a bundle      ?    Show this help                                                                                    │
+│      home g     Jump to the top                                     t  Track or untrack       esc  Go back or clear the filter                                                                       │
+│      end G      Jump to the bottom                                  s  Search and track       q    Quit, as ctrl+c does                                                                              │
+│      enter      Open a bundle                                       r  Check again                                                                                                                   │
 │                                                                                                                                                                                                      │
   44 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
@@ -2177,10 +2178,10 @@ mono:
  6 │      ⟨tab⟩        Next tab              ⟨space⟩  Mark the row           ⟨u⟩  Update                 ⟨a⟩    Tracked or all installed                                                                  │
  7 │      ⟨shift+tab⟩  Previous tab          ⟨/⟩      Filter by name         ⟨U⟩  Update all outdated    ⟨f⟩    Bundle packages by supplier                                                               │
  8 │      ⟨↑↓ j k⟩     Move the cursor       ⟨enter⟩  Track in the search    ⟨i⟩  Install                ⟨o⟩    Show, scroll or hide output                                                               │
- 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨t⟩  Track or untrack       ⟨?⟩    Show this help                                                                            │
-10 │      ⟨home g⟩     Jump to the top                                       ⟨s⟩  Search and track       ⟨esc⟩  Go back or clear the filter                                                               │
-11 │      ⟨end G⟩      Jump to the bottom                                    ⟨r⟩  Check again            ⟨q⟩    Quit, as ctrl+c does                                                                      │
-12 │      ⟨enter⟩      Open a bundle                                                                                                                                                                      │
+ 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨x⟩  Back out a bundle      ⟨?⟩    Show this help                                                                            │
+10 │      ⟨home g⟩     Jump to the top                                       ⟨t⟩  Track or untrack       ⟨esc⟩  Go back or clear the filter                                                               │
+11 │      ⟨end G⟩      Jump to the bottom                                    ⟨s⟩  Search and track       ⟨q⟩    Quit, as ctrl+c does                                                                      │
+12 │      ⟨enter⟩      Open a bundle                                         ⟨r⟩  Check again                                                                                                             │
 59 │ ⟨esc⟩ Close                                                                                                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;

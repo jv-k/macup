@@ -16,8 +16,11 @@ only implementations. Adding a new plugin is typically:
 
 That's it: no edits to dispatch, help, or completion code. The
 registry drives everything. A plugin that tracks packages also adds its key
-to `ApplistKeySchema` and `ApplistSchema` in `src/config/schema.ts`, and a
-description in `src/meta.ts`.
+to `ApplistKeySchema` in `src/config/schema.ts`, which builds the applist's
+package block from it, and a description in `src/meta.ts`. It becomes a bundle
+target with no edit, and the conformance test in
+`test/unit/bundles/package-block-conformance.test.ts` names the key when the
+applist lacks it (ADR 0041).
 
 ## The contract
 

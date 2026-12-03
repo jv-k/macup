@@ -156,3 +156,9 @@ exist.
 
 The flag reaches the help text, the shell completions and the confirmation copy. Those land with
 the bundle surface (#29).
+
+## Amendment: go and cargo are `uninstall` targets (2026-12-03)
+
+The five targets named above predate the go and cargo plugins. Both declare `track`, so both are
+bundle targets (ADR 0041), and both get an `uninstall`. cargo runs `cargo uninstall`. go deletes the
+binary that `go install` put in its bin directory, through `ExecRunner`. ADR 0082 records the rule.

@@ -24,6 +24,9 @@
  * tab is timed out until r checks it again. The doctor tab runs the doctor's
  * checks and shows its report (`doctor.tsx`).
  *
+ * The bundles tab lists every bundle and opens one as its package table
+ * (`bundles-view.tsx`, #350). It reads only, so no verb key acts there.
+ *
  * a switches a tab that can track between its tracked packages and
  * everything installed, where a bullet marks the tracked rows as `list --all`
  * marks them. / filters the table by a part of the name, the filter shows in
@@ -52,6 +55,16 @@ import {
   doctorRunning,
   tableBlank,
 } from './blank';
+import type { BundleEntry } from './bundles';
+import {
+  BUNDLE_DETAIL_LINES,
+  BundleStrip,
+  BundleTabBody,
+  bundleBodyRows,
+  bundleHints,
+  useBundleLoad,
+  useBundleTab,
+} from './bundles-view';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
@@ -93,16 +106,19 @@ import { type Palette, Pill } from './pill';
 import {
   type Activity,
   type Row,
-  type RowState,
+  STATES,
   type TabMark,
   type TableView,
   type TrackedPackage,
   activity,
   canTrack,
+  columnText,
   fitCell,
   fitWords,
+  stateText,
   tabMark,
   tableRows,
+  targetText,
 } from './rows';
 import { scrollKey, useWindow } from './scroll';
 import { searchTargets } from './search';
@@ -117,7 +133,7 @@ import {
   fitView,
   tabWindow,
 } from './size';
-import { ALL_TAB, DOCTOR_TAB, type Tab } from './tabs';
+import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 
 /** What the dashboard draws. */
@@ -132,6 +148,8 @@ export interface DashboardProps {
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
   /** Run the doctor's checks for the doctor tab, and resolve with its report. */
   readonly doctor: () => Promise<DoctorReport>;
+  /** Read every bundle for the bundles tab. Reads only, and never fetches. */
+  readonly bundles: () => Promise<readonly BundleEntry[]>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
   readonly session: DashboardSession;
   /** The theme's colour for each role, as SGR parameters from the theme tokens. */
@@ -155,6 +173,10 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
   }
   return out as Palette;
 }
+
+/** The mark a tab that reads on its own shows: checking while it reads, failed when it failed. */
+const loadMark = (reading: boolean, failed: boolean): TabMark | undefined =>
+  reading ? 'checking' : failed ? 'failed' : undefined;
 
 /** How each check mark reads after a tab's badge. */
 const MARKS: Readonly<Record<TabMark, readonly [glyph: string, role: Role]>> = {
@@ -255,18 +277,6 @@ function TabBar({
   return <text>{parts}</text>;
 }
 
-/** How each row state reads in the state column and the detail strip. */
-const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, role: Role]>> = {
-  checking: [GLYPHS.activity, 'Checking', 'muted'],
-  current: [GLYPHS.success, 'Current', 'good'],
-  outdated: [GLYPHS.up, 'Outdated', 'accent'],
-  uncheckable: [GLYPHS.question, 'Uncheckable', 'muted'],
-  'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
-  unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
-  failed: [GLYPHS.error, 'Failed', 'bad'],
-  'timed-out': [GLYPHS.timeout, 'Timed out', 'warning'],
-};
-
 /** Each column's head. */
 const HEADS: Readonly<Record<ColumnId, string>> = {
   name: 'Name',
@@ -276,12 +286,6 @@ const HEADS: Readonly<Record<ColumnId, string>> = {
   pin: 'Pin',
   state: 'State',
 };
-
-const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
-
-/** `text` in `width` cells of a table column, the column gap last unless the column is. */
-const columnText = (text: string, width: number, last: boolean): string =>
-  last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
 
 /** The cells before each name in the installed view, where a bullet marks a tracked row. */
 const trackedMark = (row: Row): string =>
@@ -416,7 +420,7 @@ function DetailStrip({
     );
   }
   const [, , role] = STATES[row.state];
-  const from = row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
+  const from = targetText(row);
   const where = [
     row.tracked
       ? `Tracked in the applist under ${from}`
@@ -664,6 +668,7 @@ export function Dashboard({
   tracked: firstTracked,
   check,
   doctor: runDoctor,
+  bundles: readBundles,
   session,
   colors,
   roundPills,
@@ -694,6 +699,9 @@ export function Dashboard({
   // The doctor's checks, and the first line of its report in view.
   const doctor = useDoctor(runDoctor);
   const [doctorTop, setDoctorTop] = useState(0);
+  // The bundles tab's read, and its cursors over the bundles and an open bundle.
+  const bundleLoad = useBundleLoad(readBundles);
+  const bundleTab = useBundleTab(bundleLoad, plugins, checks);
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   // The panels sit inside their own padding.
@@ -719,7 +727,8 @@ export function Dashboard({
     running !== undefined ||
       search.overlay?.step === 'searching' ||
       checking ||
-      doctor.state.step === 'running',
+      doctor.state.step === 'running' ||
+      bundleLoad.state.step === 'loading',
     useRenderer().clock,
   );
   const theme = palette(colors);
@@ -748,6 +757,26 @@ export function Dashboard({
   // The doctor tab takes the rows the table, its head and the detail strip take.
   const doctorRows = split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
   const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
+  // The bundles tab reads its bundles the first time it opens. Its strip has
+  // a line more than a backend tab's, taken from the table.
+  const onBundles = tabId === BUNDLES_TAB;
+  const { state: bundleState, run: readBundlesAgain } = bundleLoad;
+  useEffect(() => {
+    if (onBundles && bundleState.step === 'idle') readBundlesAgain();
+  }, [onBundles, bundleState.step, readBundlesAgain]);
+  const bundleView = bundleTab.view;
+  const bundleOpen = bundleView.open !== undefined;
+  const bundleArea =
+    split.table +
+    TABLE_HEAD_ROWS -
+    (fit.detail ? BUNDLE_DETAIL_LINES - (DETAIL_ROWS - RULE_ROWS) : 0);
+  const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
+  const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
+  const bundleFirst = useWindow(
+    bundleOpen ? bundleView.packageAt : bundleView.at,
+    bundlePage,
+    bundleLength,
+  );
   const lastTop = Math.max(0, (report?.length ?? 0) - doctorRows);
   const top = Math.min(doctorTop, lastTop);
 
@@ -880,6 +909,16 @@ export function Dashboard({
       clearFilter();
       return;
     }
+    // The bundles tab reads only: its own keys, and r reads the bundles and
+    // checks every backend again. No verb key acts there yet.
+    if (onBundles) {
+      if (bundleTab.key(key, bundlePage)) return;
+      if (key.name === 'r' && running === undefined) {
+        checkAgain();
+        readBundlesAgain();
+      }
+      return;
+    }
     // The scroll keys move the doctor's report, and r runs its checks again.
     if (onDoctor) {
       const to = scrollKey(key, top, lastTop + 1, doctorRows);
@@ -943,7 +982,9 @@ export function Dashboard({
               ? DRAWER_HINTS
               : onDoctor
                 ? DOCTOR_HINTS
-                : keyHints(view, trackable, searchable);
+                : onBundles
+                  ? bundleHints(bundleOpen)
+                  : keyHints(view, trackable, searchable);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const marksTracked = view === 'installed';
@@ -960,13 +1001,17 @@ export function Dashboard({
         ? report !== undefined && report.length > doctorRows
           ? [`${top + 1}${GLYPHS.range}${top + doctorRows} of ${report.length}`]
           : []
-        : [
-            ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
-            ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
-            ...(rows.length > split.table
-              ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
-              : []),
-          ];
+        : onBundles
+          ? bundleLength > bundlePage
+            ? [`${bundleFirst + 1}${GLYPHS.range}${bundleFirst + bundlePage} of ${bundleLength}`]
+            : []
+          : [
+              ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
+              ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
+              ...(rows.length > split.table
+                ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
+                : []),
+            ];
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -996,13 +1041,11 @@ export function Dashboard({
       <TabBar
         tabs={tabs}
         marks={tabs.map((t) =>
-          t.id !== DOCTOR_TAB
-            ? tabMark(t.id, checks)
-            : doctorState.step === 'running'
-              ? 'checking'
-              : doctorState.step === 'failed'
-                ? 'failed'
-                : undefined,
+          t.id === DOCTOR_TAB
+            ? loadMark(doctorState.step === 'running', doctorState.step === 'failed')
+            : t.id === BUNDLES_TAB
+              ? loadMark(bundleState.step === 'loading', bundleState.step === 'failed')
+              : tabMark(t.id, checks),
         )}
         selected={selected}
         width={inner}
@@ -1039,6 +1082,17 @@ export function Dashboard({
             spinner={spinner}
             rows={split.table}
             width={content}
+            roundPills={roundPills}
+            colors={theme}
+          />
+        ) : onBundles ? (
+          <BundleTabBody
+            load={bundleState}
+            view={bundleView}
+            first={bundleFirst}
+            rows={bundleArea}
+            width={content}
+            spinner={spinner}
             roundPills={roundPills}
             colors={theme}
           />
@@ -1103,7 +1157,11 @@ export function Dashboard({
           </>
         )}
       </Panel>
-      {detail ? (
+      {detail && onBundles ? (
+        <Panel rule={theme.muted} gap={fit.gap} height={RULE_ROWS + BUNDLE_DETAIL_LINES}>
+          <BundleStrip view={bundleView} width={content} colors={theme} />
+        </Panel>
+      ) : detail ? (
         <Panel rule={theme.muted} gap={fit.gap} height={DETAIL_ROWS}>
           <DetailStrip row={rows[at]} width={content} colors={theme} />
         </Panel>

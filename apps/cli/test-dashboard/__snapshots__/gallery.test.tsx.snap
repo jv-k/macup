@@ -48,7 +48,7 @@ mono:
 
 exports[`the gallery draws ALL, checking at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 0 ◐   BREW 0 ◐    NPM 0 ◐    PNPM 0 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    DOCTOR                                                                      │
+│  ALL 0 ◐   BREW 0 ◐    NPM 0 ◐    PNPM 0 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    BUNDLES    DOCTOR                                                           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │      ◐ Checking                                                                                                                                                                                      │
@@ -127,7 +127,7 @@ mono:
 
 exports[`the gallery draws ALL, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                       Backend   Installed              Latest     Pin     State            │
 │  ❯   git                                                                                                                        brew      2.40.0                 2.43.0             ↑ Outdated       │
@@ -222,7 +222,7 @@ mono:
 
 exports[`the gallery draws ALL, all installed at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── All installed, • tracked ── │
 │        Name                                                                                                                     Backend   Installed              Latest     Pin     State            │
 │  ❯   • git                                                                                                                      brew      2.40.0                 2.43.0             ↑ Outdated       │
@@ -280,7 +280,7 @@ mono:
 
 exports[`the gallery draws BREW, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   …    │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   git                                                              2.40.0     2.43.0             ↑ Outdated       │
@@ -302,7 +302,7 @@ mono:
 
 exports[`the gallery draws BREW, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖   BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖   BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   git                                                                                                                                              2.40.0     2.43.0             ↑ Outdated       │
@@ -344,7 +344,7 @@ mono:
 
 exports[`the gallery draws NPM, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                       5.3.3      5.4.0              ↑ Outdated       │
@@ -364,7 +364,7 @@ mono:
 
 exports[`the gallery draws NPM, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                                                                                                       5.3.3      5.4.0              ↑ Outdated       │
@@ -404,7 +404,7 @@ mono:
 
 exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …   NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   turbo                                                                                          ✖ Failed         │
@@ -424,7 +424,7 @@ mono:
 
 exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   turbo                                                                                                                                                                          ✖ Failed         │
@@ -467,7 +467,7 @@ mono:
 
 exports[`the gallery draws PIP, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖   PIP 0 ✖   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖   PIP 0 ✖   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
@@ -490,7 +490,7 @@ mono:
 
 exports[`the gallery draws PIP, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖   PIP 0 ✖   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖   PIP 0 ✖   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
@@ -513,7 +513,7 @@ mono:
 
 exports[`the gallery draws GO, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …  GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR           │
+│ …  GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   …      │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
@@ -536,7 +536,7 @@ mono:
 
 exports[`the gallery draws GO, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖   GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖   GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
@@ -559,7 +559,7 @@ mono:
 
 exports[`the gallery draws GO, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖   GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖   GO 0 ✖   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
@@ -582,7 +582,7 @@ mono:
 
 exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖   CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    DOCTOR           │
+│ …  CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
@@ -605,7 +605,7 @@ mono:
 
 exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
@@ -628,7 +628,7 @@ mono:
 
 exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   CARGO 0 ✖   APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
@@ -651,7 +651,7 @@ mono:
 
 exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    DOCTOR           │
+│ …   CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                       │
@@ -674,7 +674,7 @@ mono:
 
 exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                               │
@@ -697,7 +697,7 @@ mono:
 
 exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖   APPSTORE 0   XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                                                                                                               │
@@ -720,7 +720,7 @@ mono:
 
 exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR           │
+│ …   CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                Installed       Latest     Pin     State            │
 │  ❯   Xcode               15.2            15.4               ↑ Outdated       │
@@ -741,7 +741,7 @@ mono:
 
 exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                 Installed              Latest     Pin     State            │
 │  ❯   Xcode                                                15.2                   15.4               ↑ Outdated       │
@@ -762,7 +762,7 @@ mono:
 
 exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                 Installed              Latest     Pin     State            │
 │  ❯   Xcode                                                                                                                                15.2                   15.4               ↑ Outdated       │
@@ -783,7 +783,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR           │
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │  ❯   macOS Sequoia 15.4-24E…                                ↑ Outdated       │
@@ -804,7 +804,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   macOS Sequoia 15.4-24E5228e                                                                    ↑ Outdated       │
@@ -825,7 +825,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   macOS Sequoia 15.4-24E5228e                                                                                                                                                    ↑ Outdated       │
@@ -841,6 +841,75 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
 
 mono:
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨r⟩ Check  ⟨o⟩ Output                                                        ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────╮
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR        │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│      ◐ Reading bundles                                                       │
+│        Reading the bundle definitions, the cache and state.yaml.             │
+│        tab Next tab                                                          │
+│                                                                              │
+  10 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────── │
+│  The bundle at the cursor shows here.                                        │
+│                                                                              │
+  1 more row the same as the one above
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
+│ tab Next  ↑↓ Move  enter Open  r Check  o Output              ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+ 6 │        ⟨tab⟩ Next tab                                                        │
+23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check            ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      ◐ Reading bundles                                                                                               │
+│        Reading the bundle definitions, the cache and state.yaml.                                                     │
+│        tab Next tab                                                                                                  │
+│                                                                                                                      │
+  26 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  The bundle at the cursor shows here.                                                                                │
+│                                                                                                                      │
+  1 more row the same as the one above
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                      ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+ 6 │        ⟨tab⟩ Next tab                                                                                                │
+39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                      ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR                                                                   │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      ◐ Reading bundles                                                                                                                                                                               │
+│        Reading the bundle definitions, the cache and state.yaml.                                                                                                                                     │
+│        tab Next tab                                                                                                                                                                                  │
+│                                                                                                                                                                                                      │
+  46 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  The bundle at the cursor shows here.                                                                                                                                                                │
+│                                                                                                                                                                                                      │
+  1 more row the same as the one above
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                                                                                                      ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+ 6 │        ⟨tab⟩ Next tab                                                                                                                                                                                │
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                      ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -871,7 +940,7 @@ mono:
 
 exports[`the gallery draws BREW, all installed at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   …    │
 │ ──────────────────────────────────────────────────────────────────────────────────────── All installed, • tracked ── │
 │        Name                                                           Installed  Latest     Pin     State            │
 │  ❯   • git                                                            2.40.0     2.43.0             ↑ Outdated       │
@@ -896,7 +965,7 @@ mono:
 
 exports[`the gallery draws BREW, all installed at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖   BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖   BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── All installed, • tracked ── │
 │        Name                                                                                                                                           Installed  Latest     Pin     State            │
 │  ❯   • git                                                                                                                                            2.40.0     2.43.0             ↑ Outdated       │
@@ -921,7 +990,7 @@ mono:
 
 exports[`the gallery draws DOCTOR at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR          │
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR         │
 │ ────────────────────────────────────────────────────────────── 1–18 of 20 ── │
 │  ╭─ SYSTEM ─────────────────────────╮                                        │
 │  │ macOS     macOS 15.1 (24B83)     │                                        │
@@ -952,7 +1021,7 @@ mono:
 
 exports[`the gallery draws DOCTOR at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR        │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ╭─ SYSTEM ─────────────────────────╮                                                                                │
 │  │ macOS     macOS 15.1 (24B83)     │                                                                                │
@@ -987,7 +1056,7 @@ mono:
 
 exports[`the gallery draws DOCTOR at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR                                                                               │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR                                                                    │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ╭─ SYSTEM ─────────────────────────╮                                                                                                                                                                │
 │  │ macOS     macOS 15.1 (24B83)     │                                                                                                                                                                │
@@ -1022,7 +1091,7 @@ mono:
 
 exports[`the gallery draws DOCTOR, failed at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR ✖        │
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR ✖       │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                             │
 │    The config check could not read the applist                               │
@@ -1041,7 +1110,7 @@ mono:
 
 exports[`the gallery draws DOCTOR, failed at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR ✖      │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR ✖     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                                                                     │
 │    The config check could not read the applist                                                                       │
@@ -1060,7 +1129,7 @@ mono:
 
 exports[`the gallery draws DOCTOR, failed at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   DOCTOR ✖                                                                             │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR ✖                                                                  │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                                                                                                                                                     │
 │    The config check could not read the applist                                                                                                                                                       │
@@ -1074,6 +1143,168 @@ exports[`the gallery draws DOCTOR, failed at 200x60 1`] = `
 mono:
  6 │    ⟨r⟩ Run again                                                                                                                                                                                     │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Scroll  ⟨r⟩ Run again                                                                                                                          ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────╮
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR          │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│      Bundle                 Source  Packages  Installed  State               │
+│  ❯   base                   file    2         2/2        ○ Not adopted       │
+│      cli                    file    3         3/3        ○ Not adopted       │
+│      editors                inline  1         1/1        ✔ Fully realized    │
+│      editors                file    1         1/1        • Shadowed          │
+│      stack                  file    6         5/6        ! 5/6 installed     │
+│      team                   file    2         1/2        ! Moved +1 −1       │
+│      web                    file    4         3/4        ○ Not adopted       │
+│                                                                              │
+  5 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────── │
+│  base  Tools for every machine   ○ Not adopted                               │
+│  ~/config/macup/bundles/base.yaml                                            │
+│  2 of 2 installed, 1 outdated                                                │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
+│ tab Next  ↑↓ Move  enter Open  r Check  o Output              ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check            ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ …   NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR        │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      Bundle                               Source  Extends         Packages  Installed  Outdated  State               │
+│  ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted       │
+│      cli                                  file    base            3         3/3        ↑1        ○ Not adopted       │
+│      editors                              inline                  1         1/1                  ✔ Fully realized    │
+│      editors                              file                    1         1/1        ↑1        • Shadowed          │
+│      stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed     │
+│      team                                 file                    2         1/2                  ! Moved +1 −1       │
+│      web                                  file    base            4         3/4        ↑2        ○ Not adopted       │
+│                                                                                                                      │
+  21 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  base  Tools for every machine   ○ Not adopted                                                                       │
+│  ~/config/macup/bundles/base.yaml                                                                                    │
+│  2 of 2 installed, 1 outdated                                                                                        │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                      ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                      ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│   ALL 1 ✖    BREW 1    NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR                                                                     │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State               │
+│  ❯   base                                                                                                                 file                    2         2/2        ↑1        ○ Not adopted       │
+│      cli                                                                                                                  file    base            3         3/3        ↑1        ○ Not adopted       │
+│      editors                                                                                                              inline                  1         1/1                  ✔ Fully realized    │
+│      editors                                                                                                              file                    1         1/1        ↑1        • Shadowed          │
+│      stack                                                                                                                file    cli, web        6         5/6        ↑3        ! 5/6 installed     │
+│      team                                                                                                                 file                    2         1/2                  ! Moved +1 −1       │
+│      web                                                                                                                  file    base            4         3/4        ↑2        ○ Not adopted       │
+│                                                                                                                                                                                                      │
+  41 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  base  Tools for every machine   ○ Not adopted                                                                                                                                                       │
+│  ~/config/macup/bundles/base.yaml                                                                                                                                                                    │
+│  2 of 2 installed, 1 outdated                                                                                                                                                                        │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
+│ tab Next  shift+tab Back  ↑↓ Move  enter Open  r Check  o Output                                                                                                                      ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                      ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────╮
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR          │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│      stack  Supplied by  ALL   BASE    CLI    WEB    STACK                 │
+│      Name                          Latest     Supplied by   State            │
+│  ❯   git                           2.43.0     base          ↑ Outdated       │
+│      ripgrep                                  base          ✔ Current        │
+│      jq                                       cli           ✔ Current        │
+│      typescript                    5.4.0      web           ↑ Outdated       │
+│      prettier                                 web           • Not installed  │
+│      eslint                        10.2.0     stack         ↑ Outdated       │
+│                                                                              │
+  5 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────── │
+│  git  2.40.0 → 2.43.0   ↑ Outdated                                           │
+│  Brew formulas, supplied by base                                             │
+│  6 of 6 packages, from every supplier                                        │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
+│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output           ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+23 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check         ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ …   NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR        │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                         │
+│      Name                                Target         Installed  Latest     Pin     Supplied by   State            │
+│  ❯   git                                 brew formulas  2.40.0     2.43.0             base          ↑ Outdated       │
+│      ripgrep                             brew formulas  14.0.0                        base          ✔ Current        │
+│      jq                                  brew formulas  1.6                           cli           ✔ Current        │
+│      typescript                          npm            5.3.3      5.4.0      5.3     web           ↑ Outdated       │
+│      prettier                            npm                                          web           • Not installed  │
+│      eslint                              npm            9.39.2     10.2.0             stack         ↑ Outdated       │
+│                                                                                                                      │
+  21 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
+│  Brew formulas, supplied by base                                                                                     │
+│  6 of 6 packages, from every supplier                                                                                │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output                                                   ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+39 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check  ⟨o⟩ Output                                     ⟨?⟩ Help  ⟨q⟩ Quit │
+"
+`;
+
+exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│   ALL 1 ✖    BREW 1    NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR                                                                     │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                                                                                                         │
+│      Name                                                                                                                Target         Installed  Latest     Pin     Supplied by   State            │
+│  ❯   git                                                                                                                 brew formulas  2.40.0     2.43.0             base          ↑ Outdated       │
+│      ripgrep                                                                                                             brew formulas  14.0.0                        base          ✔ Current        │
+│      jq                                                                                                                  brew formulas  1.6                           cli           ✔ Current        │
+│      typescript                                                                                                          npm            5.3.3      5.4.0      5.3     web           ↑ Outdated       │
+│      prettier                                                                                                            npm                                          web           • Not installed  │
+│      eslint                                                                                                              npm            9.39.2     10.2.0             stack         ↑ Outdated       │
+│                                                                                                                                                                                                      │
+  41 more rows the same as the one above
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                                                                                                   │
+│  Brew formulas, supplied by base                                                                                                                                                                     │
+│  6 of 6 packages, from every supplier                                                                                                                                                                │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
+│ esc Back  ↑↓ Move  f Supplied by  r Check  o Output                                                                                                                                   ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+mono:
+59 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨r⟩ Check  ⟨o⟩ Output                                                                                                                     ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1102,7 +1333,7 @@ mono:
 
 exports[`the gallery draws nothing tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 1   NPM 0   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 0   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                               │
@@ -1125,7 +1356,7 @@ mono:
 
 exports[`the gallery draws nothing tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 1 ✖    BREW 1   NPM 0   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 1 ✖    BREW 1   NPM 0   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                                                                                                               │
@@ -1171,7 +1402,7 @@ mono:
 
 exports[`the gallery draws not available at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 1   NPM 0 !   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR       │
+│ …  NPM 0 !   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ! Not available                                                                                                 │
@@ -1194,7 +1425,7 @@ mono:
 
 exports[`the gallery draws not available at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 1 ✖    BREW 1   NPM 0 !   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                              │
+│   ALL 1 ✖    BREW 1   NPM 0 !   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                   │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ! Not available                                                                                                                                                                                 │
@@ -1240,7 +1471,7 @@ mono:
 
 exports[`the gallery draws timed out at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 1   NPM 0 ◷   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR       │
+│ …  NPM 0 ◷   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                                                                     │
@@ -1263,7 +1494,7 @@ mono:
 
 exports[`the gallery draws timed out at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 1 ✖    BREW 1   NPM 0 ◷   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                              │
+│   ALL 1 ✖    BREW 1   NPM 0 ◷   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                   │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                                                                                                                                                     │
@@ -1286,7 +1517,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR           │
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                  │
@@ -1309,7 +1540,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                                                          │
@@ -1332,7 +1563,7 @@ mono:
 
 exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                                                                                                                                          │
@@ -1397,7 +1628,7 @@ mono:
 
 exports[`the gallery draws filter at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── /rip ── │
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │  ❯   ripgrep                                                                                                                                brew      14.0.0                        ✔ Current        │
@@ -1464,7 +1695,7 @@ mono:
 
 exports[`the gallery draws filter, no match at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── /zzz ── │
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                                                                                                                                                      │
@@ -1525,7 +1756,7 @@ mono:
 
 exports[`the gallery draws search, pick a backend at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH  Which backend?                                                                                                                                                                       │
 │  ❯   brew formulas                                                                                                                                                                                   │
@@ -1560,7 +1791,7 @@ mono:
 
 exports[`the gallery draws search, query at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                         │
 │                                                                                                                      │
@@ -1576,7 +1807,7 @@ mono:
 
 exports[`the gallery draws search, query at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                                                                                                         │
 │                                                                                                                                                                                                      │
@@ -1611,7 +1842,7 @@ mono:
 
 exports[`the gallery draws search, results at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                         │
 │  ❯   prettier                Prettier is an opinionated code formatter                                               │
@@ -1630,7 +1861,7 @@ mono:
 
 exports[`the gallery draws search, results at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  prettier                                                                                                                                                                         │
 │  ❯   prettier                Prettier is an opinionated code formatter                                                                                                                               │
@@ -1669,7 +1900,7 @@ mono:
 
 exports[`the gallery draws search, no results at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  nothing                                                                                          │
 │      ℹ No results                                                                                                    │
@@ -1689,7 +1920,7 @@ mono:
 
 exports[`the gallery draws search, no results at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  nothing                                                                                                                                                                          │
 │      ℹ No results                                                                                                                                                                                    │
@@ -1729,7 +1960,7 @@ mono:
 
 exports[`the gallery draws search, failed at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  zzz                                                                                              │
 │      ✖ Search failed                                                                                                 │
@@ -1749,7 +1980,7 @@ mono:
 
 exports[`the gallery draws search, failed at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  zzz                                                                                                                                                                              │
 │      ✖ Search failed                                                                                                                                                                                 │
@@ -1769,7 +2000,7 @@ mono:
 
 exports[`the gallery draws search, no target at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR           │
+│ …   CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                Installed       Latest     Pin     State            │
 │  ❯   Xcode               15.2            15.4               ↑ Outdated       │
@@ -1790,7 +2021,7 @@ mono:
 
 exports[`the gallery draws search, no target at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR         │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                 Installed              Latest     Pin     State            │
 │  ❯   Xcode                                                15.2                   15.4               ↑ Outdated       │
@@ -1811,7 +2042,7 @@ mono:
 
 exports[`the gallery draws search, no target at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                 Installed              Latest     Pin     State            │
 │  ❯   Xcode                                                                                                                                15.2                   15.4               ↑ Outdated       │
@@ -1842,15 +2073,16 @@ exports[`the gallery draws help at 80x24 1`] = `
 │      pgup pgdn  Move a page            t    Track or untrack                 │
 │      home g     Jump to the top        s    Search and track                 │
 │      end G      Jump to the bottom     r    Check again                      │
-│                                                                              │
-│      Select                            View                                  │
-│      space      Mark the row           a    Tracked or all installed         │
+│      enter      Open a bundle                                                │
+│                                        View                                  │
+│      Select                            a    Tracked or all installed         │
+│      space      Mark the row           f    Bundle packages by supplier      │
 │      /          Filter by name         o    Show, scroll or hide output      │
 │      enter      Track in the search    ?    Show this help                   │
 │                                        esc  Go back or clear the filter      │
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
-  2 more rows the same as the one above
+  1 more row the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -1863,12 +2095,14 @@ mono:
  9 │      ⟨pgup pgdn⟩  Move a page            ⟨t⟩    Track or untrack             │
 10 │      ⟨home g⟩     Jump to the top        ⟨s⟩    Search and track             │
 11 │      ⟨end G⟩      Jump to the bottom     ⟨r⟩    Check again                  │
-13 │      Select                              View                                │
-14 │      ⟨space⟩      Mark the row           ⟨a⟩    Tracked or all installed     │
-15 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output  │
-16 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help               │
-17 │                                          ⟨esc⟩  Go back or clear the filter  │
-18 │                                          ⟨q⟩    Quit, as ctrl+c does         │
+12 │      ⟨enter⟩      Open a bundle                                              │
+13 │                                          View                                │
+14 │      Select                              ⟨a⟩    Tracked or all installed     │
+15 │      ⟨space⟩      Mark the row           ⟨f⟩    Bundle packages by supplier  │
+16 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output  │
+17 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help               │
+18 │                                          ⟨esc⟩  Go back or clear the filter  │
+19 │                                          ⟨q⟩    Quit, as ctrl+c does         │
 23 │ ⟨esc⟩ Close                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1885,15 +2119,16 @@ exports[`the gallery draws help at 120x40 1`] = `
 │      pgup pgdn  Move a page            t    Track or untrack                                                         │
 │      home g     Jump to the top        s    Search and track                                                         │
 │      end G      Jump to the bottom     r    Check again                                                              │
-│                                                                                                                      │
-│      Select                            View                                                                          │
-│      space      Mark the row           a    Tracked or all installed                                                 │
+│      enter      Open a bundle                                                                                        │
+│                                        View                                                                          │
+│      Select                            a    Tracked or all installed                                                 │
+│      space      Mark the row           f    Bundle packages by supplier                                              │
 │      /          Filter by name         o    Show, scroll or hide output                                              │
 │      enter      Track in the search    ?    Show this help                                                           │
 │                                        esc  Go back or clear the filter                                              │
 │                                        q    Quit, as ctrl+c does                                                     │
 │                                                                                                                      │
-  18 more rows the same as the one above
+  17 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ esc Close                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -1906,30 +2141,33 @@ mono:
  9 │      ⟨pgup pgdn⟩  Move a page            ⟨t⟩    Track or untrack                                                     │
 10 │      ⟨home g⟩     Jump to the top        ⟨s⟩    Search and track                                                     │
 11 │      ⟨end G⟩      Jump to the bottom     ⟨r⟩    Check again                                                          │
-13 │      Select                              View                                                                        │
-14 │      ⟨space⟩      Mark the row           ⟨a⟩    Tracked or all installed                                             │
-15 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output                                          │
-16 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help                                                       │
-17 │                                          ⟨esc⟩  Go back or clear the filter                                          │
-18 │                                          ⟨q⟩    Quit, as ctrl+c does                                                 │
+12 │      ⟨enter⟩      Open a bundle                                                                                      │
+13 │                                          View                                                                        │
+14 │      Select                              ⟨a⟩    Tracked or all installed                                             │
+15 │      ⟨space⟩      Mark the row           ⟨f⟩    Bundle packages by supplier                                          │
+16 │      ⟨/⟩          Filter by name         ⟨o⟩    Show, scroll or hide output                                          │
+17 │      ⟨enter⟩      Track in the search    ⟨?⟩    Show this help                                                       │
+18 │                                          ⟨esc⟩  Go back or clear the filter                                          │
+19 │                                          ⟨q⟩    Quit, as ctrl+c does                                                 │
 39 │ ⟨esc⟩ Close                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
 exports[`the gallery draws help at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       HELP  Every key the dashboard answers to                                                                                                                                                     │
 │      Navigate                         Select                        Act                       View                                                                                                   │
 │      tab        Next tab              space  Mark the row           u  Update                 a    Tracked or all installed                                                                          │
-│      shift+tab  Previous tab          /      Filter by name         U  Update all outdated    o    Show, scroll or hide output                                                                       │
-│      ↑↓ j k     Move the cursor       enter  Track in the search    i  Install                ?    Show this help                                                                                    │
-│      pgup pgdn  Move a page                                         t  Track or untrack       esc  Go back or clear the filter                                                                       │
-│      home g     Jump to the top                                     s  Search and track       q    Quit, as ctrl+c does                                                                              │
-│      end G      Jump to the bottom                                  r  Check again                                                                                                                   │
+│      shift+tab  Previous tab          /      Filter by name         U  Update all outdated    f    Bundle packages by supplier                                                                       │
+│      ↑↓ j k     Move the cursor       enter  Track in the search    i  Install                o    Show, scroll or hide output                                                                       │
+│      pgup pgdn  Move a page                                         t  Track or untrack       ?    Show this help                                                                                    │
+│      home g     Jump to the top                                     s  Search and track       esc  Go back or clear the filter                                                                       │
+│      end G      Jump to the bottom                                  r  Check again            q    Quit, as ctrl+c does                                                                              │
+│      enter      Open a bundle                                                                                                                                                                        │
 │                                                                                                                                                                                                      │
-  45 more rows the same as the one above
+  44 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ esc Close                                                                                                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
@@ -1937,11 +2175,12 @@ exports[`the gallery draws help at 200x60 1`] = `
 mono:
  5 │      Navigate                           Select                          Act                         View                                                                                             │
  6 │      ⟨tab⟩        Next tab              ⟨space⟩  Mark the row           ⟨u⟩  Update                 ⟨a⟩    Tracked or all installed                                                                  │
- 7 │      ⟨shift+tab⟩  Previous tab          ⟨/⟩      Filter by name         ⟨U⟩  Update all outdated    ⟨o⟩    Show, scroll or hide output                                                               │
- 8 │      ⟨↑↓ j k⟩     Move the cursor       ⟨enter⟩  Track in the search    ⟨i⟩  Install                ⟨?⟩    Show this help                                                                            │
- 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨t⟩  Track or untrack       ⟨esc⟩  Go back or clear the filter                                                               │
-10 │      ⟨home g⟩     Jump to the top                                       ⟨s⟩  Search and track       ⟨q⟩    Quit, as ctrl+c does                                                                      │
-11 │      ⟨end G⟩      Jump to the bottom                                    ⟨r⟩  Check again                                                                                                             │
+ 7 │      ⟨shift+tab⟩  Previous tab          ⟨/⟩      Filter by name         ⟨U⟩  Update all outdated    ⟨f⟩    Bundle packages by supplier                                                               │
+ 8 │      ⟨↑↓ j k⟩     Move the cursor       ⟨enter⟩  Track in the search    ⟨i⟩  Install                ⟨o⟩    Show, scroll or hide output                                                               │
+ 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨t⟩  Track or untrack       ⟨?⟩    Show this help                                                                            │
+10 │      ⟨home g⟩     Jump to the top                                       ⟨s⟩  Search and track       ⟨esc⟩  Go back or clear the filter                                                               │
+11 │      ⟨end G⟩      Jump to the bottom                                    ⟨r⟩  Check again            ⟨q⟩    Quit, as ctrl+c does                                                                      │
+12 │      ⟨enter⟩      Open a bundle                                                                                                                                                                      │
 59 │ ⟨esc⟩ Close                                                                                                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2016,7 +2255,7 @@ mono:
 
 exports[`the gallery draws drawer, no output at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                       Backend   Installed              Latest     Pin     State            │
 │  ❯   git                                                                                                                        brew      2.40.0                 2.43.0             ↑ Outdated       │
@@ -2077,7 +2316,7 @@ mono:
 
 exports[`the gallery draws drawer, a verb running at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                       5.3.3      5.4.0              ◐ Updating…      │
@@ -2102,7 +2341,7 @@ mono:
 
 exports[`the gallery draws drawer, a verb running at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                                                                                                       5.3.3      5.4.0              ◐ Updating…      │
@@ -2154,7 +2393,7 @@ mono:
 
 exports[`the gallery draws drawer, a verb done at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                       5.3.3                         ✔ Current        │
@@ -2181,7 +2420,7 @@ mono:
 
 exports[`the gallery draws drawer, a verb done at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                                                                                                       5.3.3                         ✔ Current        │
@@ -2228,7 +2467,7 @@ mono:
 
 exports[`the gallery draws untrack, confirm at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                       5.3.3      5.4.0              ↑ Outdated       │
@@ -2248,7 +2487,7 @@ mono:
 
 exports[`the gallery draws untrack, confirm at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR                                                                                │
+│   ALL 5 ✖    BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │  ❯   typescript                                                                                                                                       5.3.3      5.4.0              ↑ Outdated       │

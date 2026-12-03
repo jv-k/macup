@@ -20,6 +20,7 @@ import type { Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { THEMES, currentTheme, roundPills } from '../ui/theme';
 import { Dashboard } from './app';
+import { loadBundles } from './bundles';
 import { checkBackend } from './checks';
 import { authorizeOnNormalScreen } from './elevate';
 import { trackedPackages } from './rows';
@@ -42,6 +43,16 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, view);
   // The doctor tab runs the doctor's own checks, stopped by the same quit.
   const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
+  // The bundles tab reads the applist's bundles, offline (#350).
+  const bundles = () =>
+    loadBundles({
+      store,
+      applistPath: deps.resolvePaths().applistPath,
+      env: deps.env,
+      home: deps.home,
+      cwd: deps.cwd ?? process.cwd(),
+      exec: deps.exec,
+    });
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const authorize = (plugins: readonly Plugin[], verb: UserMutateVerb) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
@@ -77,6 +88,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           tracked={tracked}
           check={check}
           doctor={doctor}
+          bundles={bundles}
           session={session}
           colors={colors}
           roundPills={roundPills()}

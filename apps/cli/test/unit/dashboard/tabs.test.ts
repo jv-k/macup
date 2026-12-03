@@ -1,5 +1,5 @@
 // The dashboard's tab list (ADR 0064, #260): an ALL tab, one tab for each
-// backend in the registry, and a doctor tab. A backend's badge counts what the
+// backend in the registry, a bundles tab (#350) and a doctor tab. A backend's badge counts what the
 // applist tracks for it, read through the operations module, so the tabs show
 // at once without asking any backend.
 
@@ -24,6 +24,7 @@ describe('buildTabs', () => {
       { id: 'npm', label: 'npm', badge: '1' },
       // xcode tracks nothing in the applist, so a count would always read 0.
       { id: 'xcode', label: 'xcode' },
+      { id: 'bundles', label: 'bundles' },
       { id: 'doctor', label: 'doctor' },
     ]);
   });

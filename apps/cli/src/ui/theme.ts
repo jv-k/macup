@@ -43,6 +43,8 @@ export const GLYPHS = {
   ceiling: '≤',
   /** Where text was cut short or lines were left out. */
   ellipsis: '…',
+  /** Before a count of removals, as in a moved bundle's `Moved +1 −2`. */
+  minus: '−',
   /** Between the two ends of a range, as in the table's `12–30 of 214`. */
   range: '–',
   /** The arrow keys, as the key hints name them. */

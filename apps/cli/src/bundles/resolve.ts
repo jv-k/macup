@@ -174,6 +174,11 @@ export interface ResolvedBundle {
   readonly body: BundleBody;
   /** The definition with its `extends` chain merged in. */
   readonly flat: FlatBundle;
+  /**
+   * The name of each bundle the flatten visited, in resolve order: the
+   * parents depth first, each once, and this bundle last (ADR 0046).
+   */
+  readonly chain: readonly string[];
   /** Shadows, pin conflicts and fetch fallbacks, each once. */
   readonly warnings: readonly string[];
   /** The shadow warnings alone, the chain's parents included, so `doctor` can report them by kind. */
@@ -552,6 +557,7 @@ export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<R
     ...(portable === undefined ? {} : { portable }),
     body: root.body,
     flat,
+    chain: order.map((node) => node.name),
     warnings: [...warnings],
     shadows: [...warnings.shadows],
   };

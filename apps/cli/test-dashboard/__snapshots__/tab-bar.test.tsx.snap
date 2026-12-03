@@ -2,7 +2,7 @@
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    DOCTOR          │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    BUNDLES   …     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                       Backend   Installed  Latest     Pin     State            │
 │  ❯   git                                                                        brew      …          …                  ◐ Checking       │

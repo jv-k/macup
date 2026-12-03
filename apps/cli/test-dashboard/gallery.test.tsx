@@ -12,6 +12,7 @@ import { describe, expect, it } from 'bun:test';
 import type { ThemeName } from '../src/ui/theme';
 import {
   BREW_ONLY,
+  BUNDLED,
   NO_SYSTEM_UPDATES,
   type RenderOptions,
   TAB,
@@ -61,6 +62,26 @@ const SCENES: readonly Scene[] = [
     name: 'DOCTOR, failed',
     options: { doctorFails: true },
     steps: openDoctor,
+  },
+  {
+    name: 'BUNDLES, read',
+    options: BUNDLED,
+    steps: async (view) => {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+    },
+  },
+  {
+    name: 'BUNDLES, a bundle open',
+    options: BUNDLED,
+    steps: async (view) => {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      await view.press(() => {
+        for (let i = 0; i < 4; i++) view.mockInput.pressArrow('down');
+      });
+      await view.press(() => view.mockInput.pressEnter());
+    },
   },
   {
     name: 'nothing tracked',

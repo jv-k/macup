@@ -25,7 +25,7 @@ export interface TracingOptions {
 /**
  * Decorator over an ExecRunner that emits a pre-trace header (`$ cmd args`,
  * with credential-shaped values masked by redactArgs) before the call,
- * line-buffered live output as it streams, and a summary (`↳ exit=N · Nms`)
+ * line-buffered live output as it streams, and a summary (`↳ exit=N in Nms`)
  * after completion. Output goes to stderr by default so
  * JSON-piped flows stay clean.
  *
@@ -103,7 +103,7 @@ export class TracingExecRunner implements ExecRunner {
     }
 
     const status = result.exitCode === 0 ? good('exit=0') : bad(`exit=${result.exitCode}`);
-    this.print(`  ${muted(`${GLYPHS.trace} ${status} ${GLYPHS.separator} ${ms}ms`)}`);
+    this.print(`  ${muted(`${GLYPHS.trace} ${status} in ${ms}ms`)}`);
     return result;
   }
 

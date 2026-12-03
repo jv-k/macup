@@ -58,7 +58,7 @@ describe('verbs', () => {
 
       expect(frame).toContain(`${GLYPHS.pillLeft}ALL`);
       expect(cursorRow).toContain('typescript');
-      expect(cursorRow).toContain('updating');
+      expect(cursorRow).toContain('Updating');
       await view.answer();
     } finally {
       await view.dispose();

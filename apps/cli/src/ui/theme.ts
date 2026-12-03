@@ -31,10 +31,6 @@ export const GLYPHS = {
   question: '?',
   /** The secondary-line marker under a message: a hint, a failure detail. */
   trace: '↳',
-  /** Between items on one line. ADR 0064 asks for no middle dot here, but the
-   *  piped output of #248 had to stay byte-identical, so the dot stays until a
-   *  person picks the replacement; this is the one line to change. */
-  separator: '·',
   /** The dashboard's cursor, at the start of the row it is on. */
   cursor: '❯',
   /** A row marked in the dashboard's multi-select, after the cursor cell. */

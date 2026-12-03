@@ -117,10 +117,53 @@ describe('DashboardSession', () => {
     `);
   });
 
+  it('says each step in the drawer with an ellipsis, and each outcome in display words', async () => {
+    const { session, checks, rows } = await npmSession(applist);
+    const said: string[] = [];
+    session.listen((line) => {
+      if (line.tone !== 'stream') said.push(`${line.tone} ${line.text}`);
+    });
+
+    await session.run({ verb: 'update', rows }, checks, () => {});
+
+    expect(said).toEqual(['step 1/1 Updating typescript…', 'good Updated: typescript']);
+  });
+
+  it("prints the backend's own message in the exit report, which prints after the dashboard closes", async () => {
+    const { checks, rows } = await npmSession(applist);
+    const store = await applist.store('npm: [typescript]\n');
+    const exec = new FixtureExecRunner({ fixtures: await loadFixtures(NPM_RECORDING) });
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec,
+      signal: new AbortController().signal,
+      store,
+      check: async () => ({
+        state: 'failed',
+        reason: 'The npm check failed. Press r to check again. npm ERR! boom',
+        detail: 'npm ERR! boom',
+      }),
+      authorize: async () => undefined,
+    });
+
+    await session.run({ verb: 'update', rows }, checks, () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    // The backend's own message, uncapitalised, and no key to press.
+    expect(print.mock.calls[0]?.[0]).toContain('failed: npm ERR! boom');
+    expect(print.mock.calls[0]?.[0]).not.toContain('Press r');
+  });
+
   it.each([
-    ['a backend that has no search', 'mas', 'mas has no search'],
+    ['a backend that has no search', 'mas', 'Search is not available for mas'],
     // The recording holds no search, so the runner throws a fixture miss.
-    ['a search that throws', 'npm', 'Fixture miss: npm search --json prettier'],
+    // A failed search has no check-again key to offer.
+    [
+      'a search that throws',
+      'npm',
+      'The npm search failed. Fixture miss: npm search --json prettier',
+    ],
   ])('says why it found nothing for %s, and never rejects', async (_case, backend, reason) => {
     const { session } = await npmSession(applist);
 

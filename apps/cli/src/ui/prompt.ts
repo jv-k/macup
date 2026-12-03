@@ -164,7 +164,7 @@ export async function confirm(opts: ConfirmOptions): Promise<boolean | Cancel> {
   const row = (): string =>
     withHints(
       `    ${choice('Yes', value)} ${choice('No', !value)}`,
-      `${GLYPHS.left}/${GLYPHS.right} choose   y/n answer   enter confirm   esc cancel`,
+      `${GLYPHS.left}/${GLYPHS.right} Choose   y/n Answer   enter Confirm   esc Cancel`,
       io,
     );
 
@@ -230,7 +230,7 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
       return clipAnsiToWidth(row, columns - 1);
     });
     const position = options.length > height ? `${cursor + 1}/${options.length}   ` : '';
-    const hints = `${position}${GLYPHS.up}/${GLYPHS.down} choose   enter confirm   esc cancel`;
+    const hints = `${position}${GLYPHS.up}/${GLYPHS.down} Choose   enter Confirm   esc Cancel`;
     return [...shown, withHints('   ', hints, io)];
   };
   // Back to the first row this prompt drew under its question, and clear down.

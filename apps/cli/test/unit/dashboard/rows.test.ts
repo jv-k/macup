@@ -160,7 +160,7 @@ describe('activity', () => {
       case: 'checking',
       entries: { npm: { state: 'loaded', statuses: [] } },
       tone: 'checking',
-      text: 'Checking 2 of 3 backends',
+      text: 'Checking 2 of 3 backends…',
     },
     {
       case: 'all answered',

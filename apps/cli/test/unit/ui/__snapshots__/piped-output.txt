@@ -70,16 +70,16 @@ BREW (3)
     UP-TO-DATE (1)
     ✔ iterm2 3.5
 --
-  ! brew      (8 outdated)  deno · gh · netlify-cli · pipenv · a · b +2
+  ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv, a, b +2
   ✔ npm       up to date
   ? appstore  1 uncheckable
   ? pip       unavailable: missing: pip
 
-  8 packages outdated, 1 uncheckable  · run `macup all update` to upgrade
+  8 packages outdated, 1 uncheckable. Run `macup all update` to upgrade.
 --
   ? appstore  1 uncheckable
 
-  1 package uncheckable  · currency could not be determined
+  1 package uncheckable. Currency could not be determined.
 --
 plugins: 1 / 2 available  (platform: darwin)
 
@@ -87,12 +87,12 @@ plugins: 1 / 2 available  (platform: darwin)
   ✖ appstore  App Store (mas)  missing: mas
 --
   ✔ brew  jq       installed
-  • brew  ripgrep  already present
+  • brew  ripgrep  already installed
   ✖ brew  fd       failed
     → Error: no bottle
   ? pnpm  unavailable: pnpm not on PATH
 
-  1 installed, 1 already present, 1 failed
+  1 installed, 1 already installed, 1 failed
 --
 PLUGINS:
   ✔ brew          4.4.0
@@ -119,4 +119,4 @@ $ brew list
 --
   err line
 --
-  ↳ exit=1 · 0ms
+  ↳ exit=1 in 0ms

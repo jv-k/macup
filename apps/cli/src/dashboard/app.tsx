@@ -211,13 +211,23 @@ function TabBar({
 
 /** How each row state reads in the state column and the detail strip. */
 const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, role: Role]>> = {
-  checking: [GLYPHS.activity, 'checking', 'muted'],
-  current: [GLYPHS.success, 'current', 'good'],
-  outdated: [GLYPHS.up, 'outdated', 'accent'],
-  uncheckable: [GLYPHS.question, 'uncheckable', 'muted'],
-  'not-installed': [GLYPHS.bullet, 'not installed', 'muted'],
-  unavailable: [GLYPHS.warning, 'unavailable', 'warning'],
-  failed: [GLYPHS.error, 'failed', 'bad'],
+  checking: [GLYPHS.activity, 'Checking', 'muted'],
+  current: [GLYPHS.success, 'Current', 'good'],
+  outdated: [GLYPHS.up, 'Outdated', 'accent'],
+  uncheckable: [GLYPHS.question, 'Uncheckable', 'muted'],
+  'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
+  unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
+  failed: [GLYPHS.error, 'Failed', 'bad'],
+};
+
+/** Each column's head. */
+const HEADS: Readonly<Record<ColumnId, string>> = {
+  name: 'Name',
+  backend: 'Backend',
+  installed: 'Installed',
+  latest: 'Latest',
+  pin: 'Pin',
+  state: 'State',
 };
 
 const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
@@ -260,7 +270,9 @@ function TableHead({
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
-  const heads = columns.map((c, i) => columnText(c, widths[c], i === columns.length - 1)).join('');
+  const heads = columns
+    .map((c, i) => columnText(HEADS[c], widths[c], i === columns.length - 1))
+    .join('');
   return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${heads}`}</text>;
 }
 
@@ -305,9 +317,9 @@ function TableRow({
 
 /** What an empty table says: the check's reason when it did not load. */
 function emptyText(check: BackendCheck | undefined): string {
-  if (check?.state === 'checking') return stateText('checking');
+  if (check?.state === 'checking') return `${stateText('checking')}${GLYPHS.ellipsis}`;
   if (check?.state === 'failed' || check?.state === 'unavailable') return check.reason;
-  return 'nothing tracked';
+  return 'Nothing tracked';
 }
 
 function DetailStrip({
@@ -316,12 +328,14 @@ function DetailStrip({
   colors,
 }: { row: Row | undefined; width: number; colors: Palette }): ReactNode {
   if (row === undefined) {
-    return <text fg={colors.muted}>nothing selected</text>;
+    return <text fg={colors.muted}>Nothing selected</text>;
   }
   const [, , role] = STATES[row.state];
+  const from = row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
   const where = [
-    row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`,
-    row.tracked ? 'tracked in the applist' : 'not tracked in the applist',
+    row.tracked
+      ? `Tracked in the applist under ${from}`
+      : `From ${from}, not tracked in the applist`,
     ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
   ].join(', ');
   return (
@@ -339,10 +353,7 @@ function DetailStrip({
         <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
       </text>
       <text wrapMode="none" fg={colors.muted}>
-        {fitCell(
-          row.reason === undefined ? where : `${row.backend}: ${row.reason}`,
-          width,
-        ).trimEnd()}
+        {fitCell(row.reason ?? where, width).trimEnd()}
       </text>
     </>
   );
@@ -454,7 +465,7 @@ function Drawer({
   return (
     <Panel rule={colors.muted} gap={gap} height={height + RULE_ROWS}>
       {lines.length === 0 ? (
-        <text fg={colors.muted}>no output yet</text>
+        <text fg={colors.muted}>No output yet</text>
       ) : (
         lines.slice(-height).map((line, i) => {
           const [glyph, role] = DRAWER[line.tone];
@@ -660,7 +671,7 @@ export function Dashboard({
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   const first = Math.max(0, at - split.table + 1);
   const changingText =
-    running === undefined ? undefined : `${spinner} ${RUNNING[running].toLowerCase()}`;
+    running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
   const newest = lines[lines.length - 1];
   const activityLine: Activity =

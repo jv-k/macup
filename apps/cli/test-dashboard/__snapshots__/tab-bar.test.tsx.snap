@@ -4,12 +4,12 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐   DOCTOR                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      name                                                                         backend   installed latest    pin     state            │
-│  ❯   git                                                                          brew      …         …                 ◐ checking       │
-│      ripgrep                                                                      brew      …         …                 ◐ checking       │
-│      iterm2                                                                       brew      …         …                 ◐ checking       │
-│      typescript                                                                   npm       …         …                 ◐ checking       │
-│      turbo                                                                        pnpm      …         …                 ◐ checking       │
+│      Name                                                                         Backend   Installed Latest    Pin     State            │
+│  ❯   git                                                                          brew      …         …                 ◐ Checking       │
+│      ripgrep                                                                      brew      …         …                 ◐ Checking       │
+│      iterm2                                                                       brew      …         …                 ◐ Checking       │
+│      typescript                                                                   npm       …         …                 ◐ Checking       │
+│      turbo                                                                        pnpm      …         …                 ◐ Checking       │
 │                                                                                                                                          │
 │                                                                                                                                          │
 │                                                                                                                                          │
@@ -26,10 +26,10 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 │                                                                                                                                          │
 │                                                                                                                                          │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ checking                                                                                                                        │
-│  brew formulas, tracked in the applist                                                                                                   │
-│ ◐ Checking 9 of 9 backends                                                                                                               │
-│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output         ? help  q quit │
+│  git   ◐ Checking                                                                                                                        │
+│  Tracked in the applist under brew formulas                                                                                              │
+│ ◐ Checking 9 of 9 backends…                                                                                                              │
+│ tab Next  shift+tab Back  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output         ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -38,12 +38,12 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      name                                                     backend   installed latest    pin     state            │
-│  ❯   git                                                      brew      …         …                 ◐ checking       │
-│      ripgrep                                                  brew      …         …                 ◐ checking       │
-│      iterm2                                                   brew      …         …                 ◐ checking       │
-│      typescript                                               npm       …         …                 ◐ checking       │
-│      turbo                                                    pnpm      …         …                 ◐ checking       │
+│      Name                                                     Backend   Installed Latest    Pin     State            │
+│  ❯   git                                                      brew      …         …                 ◐ Checking       │
+│      ripgrep                                                  brew      …         …                 ◐ Checking       │
+│      iterm2                                                   brew      …         …                 ◐ Checking       │
+│      typescript                                               npm       …         …                 ◐ Checking       │
+│      turbo                                                    pnpm      …         …                 ◐ Checking       │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -70,10 +70,10 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ checking                                                                                                    │
-│  brew formulas, tracked in the applist                                                                               │
-│ ◐ Checking 9 of 9 backends                                                                                           │
-│ tab next  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output     ? help  q quit │
+│  git   ◐ Checking                                                                                                    │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ◐ Checking 9 of 9 backends…                                                                                          │
+│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -82,12 +82,12 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐  …   │
 │ ──────────────────────────────────────────────────────────────────────────── │
-│      name             backend   installed latest    pin     state            │
-│  ❯   git              brew      …         …                 ◐ checking       │
-│      ripgrep          brew      …         …                 ◐ checking       │
-│      iterm2           brew      …         …                 ◐ checking       │
-│      typescript       npm       …         …                 ◐ checking       │
-│      turbo            pnpm      …         …                 ◐ checking       │
+│      Name             Backend   Installed Latest    Pin     State            │
+│  ❯   git              brew      …         …                 ◐ Checking       │
+│      ripgrep          brew      …         …                 ◐ Checking       │
+│      iterm2           brew      …         …                 ◐ Checking       │
+│      typescript       npm       …         …                 ◐ Checking       │
+│      turbo            pnpm      …         …                 ◐ Checking       │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -98,10 +98,10 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 │                                                                              │
 │                                                                              │
 │ ──────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ checking                                                            │
-│  brew formulas, tracked in the applist                                       │
-│ ◐ Checking 9 of 9 backends                                                   │
-│ tab next  ↑↓ move  space mark  u update  i install  / search  ? help  q quit │
+│  git   ◐ Checking                                                            │
+│  Tracked in the applist under brew formulas                                  │
+│ ◐ Checking 9 of 9 backends…                                                  │
+│ tab Next  ↑↓ Move  space Mark  u Update  i Install  / Search  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -110,14 +110,14 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 "╭────────────────────╮
 │ ALL  BREW  …     │
 │ ────────────────── │
-│      name          │
+│      Name          │
 │  ❯   git           │
 │      ripgrep       │
 │      iterm2        │
 │      typescript    │
 │      turbo         │
 │ ◐ Checking 9 of 9… │
-│     ? help  q quit │
+│     ? Help  q Quit │
 ╰────────────────────╯
 "
 `;
@@ -126,16 +126,16 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      name                                                     backend   installed latest    pin     state            │
-│  ❯   git                                                      brew      …         …                 ◐ checking       │
-│      ripgrep                                                  brew      …         …                 ◐ checking       │
-│      iterm2                                                   brew      …         …                 ◐ checking       │
+│      Name                                                     Backend   Installed Latest    Pin     State            │
+│  ❯   git                                                      brew      …         …                 ◐ Checking       │
+│      ripgrep                                                  brew      …         …                 ◐ Checking       │
+│      iterm2                                                   brew      …         …                 ◐ Checking       │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ checking                                                                                                    │
-│  brew formulas, tracked in the applist                                                                               │
-│ ◐ Checking 9 of 9 backends                                                                                           │
-│ tab next  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output     ? help  q quit │
+│  git   ◐ Checking                                                                                                    │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ◐ Checking 9 of 9 backends…                                                                                          │
+│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

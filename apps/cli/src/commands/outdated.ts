@@ -234,19 +234,18 @@ function changesRows(
 /**
  * Render a one-pane outdated summary. Layout:
  *
- *     ! brew      (8 outdated)  deno · gh · netlify-cli · pipenv +4
- *     ! npm       (3 outdated)  bun · eslint · prettier
+ *     ! brew      (8 outdated)  deno, gh, netlify-cli, pipenv +4
+ *     ! npm       (3 outdated)  bun, eslint, prettier
  *     ✔ pnpm      up to date
  *     ? appstore  unavailable: mas not on PATH
  *
- *     11 packages outdated · run `macup all update` to upgrade
+ *     11 packages outdated. Run `macup all update` to upgrade.
  */
 export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions = {}): string {
   const color = opts.color ?? false;
   const maxNames = opts.maxNames ?? 6;
   const paint = log.paint(color);
   const { good, accent, warning, muted } = paint;
-  const sep = log.GLYPHS.separator;
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
   // Pad the "(N outdated)" column so the package-name lists start in one
@@ -280,7 +279,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
     }
     const names = p.outdated.slice(0, maxNames).map((s) => s.ref.name);
     const more = p.outdated.length > maxNames ? ` +${p.outdated.length - maxNames}` : '';
-    const namesStr = `${names.join(` ${sep} `)}${more}`;
+    const namesStr = `${names.join(', ')}${more}`;
     const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
     lines.push(`  ${warning(log.GLYPHS.warning)} ${id}  ${accent(count)}  ${muted(namesStr)}`);
     if (opts.changes) lines.push(...changesRows(p.outdated, paint));
@@ -292,13 +291,13 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
   } else if (report.totalOutdated === 0) {
     const noun = report.totalUncheckable === 1 ? 'package' : 'packages';
     lines.push(
-      `  ${accent(`${report.totalUncheckable} ${noun} uncheckable`)}  ${muted(`${sep} currency could not be determined`)}`,
+      `  ${accent(`${report.totalUncheckable} ${noun} uncheckable.`)} ${muted('Currency could not be determined.')}`,
     );
   } else {
     const noun = report.totalOutdated === 1 ? 'package' : 'packages';
     const unk = report.totalUncheckable > 0 ? `, ${report.totalUncheckable} uncheckable` : '';
     lines.push(
-      `  ${accent(`${report.totalOutdated} ${noun} outdated${unk}`)}  ${muted(`${sep} run \`macup all update\` to upgrade`)}`,
+      `  ${accent(`${report.totalOutdated} ${noun} outdated${unk}.`)} ${muted('Run `macup all update` to upgrade.')}`,
     );
   }
 

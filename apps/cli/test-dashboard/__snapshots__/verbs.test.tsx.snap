@@ -4,8 +4,8 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      name                                                               installed latest    pin     state            │
-│  ❯   typescript                                                         5.3.3                       ✔ current        │
+│      Name                                                               Installed Latest    Pin     State            │
+│  ❯   typescript                                                         5.3.3                       ✔ Current        │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -13,17 +13,17 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  typescript  5.3.3   ✔ current                                                                                       │
-│  npm, tracked in the applist                                                                                         │
+│  typescript  5.3.3   ✔ Current                                                                                       │
+│  Tracked in the applist under npm                                                                                    │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  → 1/1 Updating typescript                                                                                           │
+│  → 1/1 Updating typescript…                                                                                          │
 │    updated typescript                                                                                                │
-│  ✔ typescript updated                                                                                                │
+│  ✔ Updated: typescript                                                                                               │
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  r check  a output     ? help  q quit │
+│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

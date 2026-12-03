@@ -14,7 +14,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
-import { NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
+import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { type SearchTarget, searchTargets } from './search';
@@ -44,9 +44,9 @@ export type Overlay =
 type Hints = readonly KeyHint[];
 
 /** Escape closes the overlay at every step, so its hint never drops. */
-const CLOSE: KeyHint = { key: 'esc', action: 'close' };
+const CLOSE: KeyHint = { key: 'esc', action: 'Close' };
 
-const MOVE: KeyHint = { key: ARROW_KEYS, action: 'move', drop: 1 };
+const MOVE: KeyHint = { key: ARROW_KEYS, action: 'Move', drop: 1 };
 
 const CLOSE_ONLY: Hints = [CLOSE];
 
@@ -60,13 +60,13 @@ const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefine
 
 /** The keys the overlay answers to where it is now, for the hint line. */
 export function overlayHints(overlay: Overlay): Hints {
-  if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'choose', drop: 2 }, CLOSE];
-  if (overlay.step === 'query') return [{ key: 'enter', action: 'search', drop: 1 }, CLOSE];
+  if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'Choose', drop: 2 }, CLOSE];
+  if (overlay.step === 'query') return [{ key: 'enter', action: 'Search', drop: 1 }, CLOSE];
   if (found(overlay) === undefined) return CLOSE_ONLY;
   return [
     MOVE,
-    { key: 'space', action: 'mark', drop: 2 },
-    { key: 'enter', action: 'track', drop: 3 },
+    { key: 'space', action: 'Mark', drop: 2 },
+    { key: 'enter', action: 'Track', drop: 3 },
     CLOSE,
   ];
 }
@@ -254,7 +254,7 @@ export function SearchOverlayView({
         <text wrapMode="none">
           <span>{indent}</span>
           <Pill text="SEARCH" roundPills={roundPills} colors={colors} />
-          <span fg={colors.muted}> which backend?</span>
+          <span fg={colors.muted}>{`${spaces(HEAD_GAP)}Which backend?`}</span>
         </text>
         {overlay.targets.map((target, i) => (
           <ListRow
@@ -292,7 +292,7 @@ export function SearchOverlayView({
       <>
         {head}
         <text wrapMode="none" fg={colors.muted}>
-          {`${indent}${spinner} Searching ${overlay.target.label} for “${query}”${GLYPHS.ellipsis}`}
+          {`${indent}${spinner} Searching ${overlay.target.label} for "${query}"${GLYPHS.ellipsis}`}
         </text>
       </>
     );
@@ -312,7 +312,7 @@ export function SearchOverlayView({
       <>
         {head}
         <text wrapMode="none" fg={colors.muted}>
-          {`${indent}no ${overlay.target.label} package matches “${query}”`}
+          {`${indent}No ${overlay.target.label} package matches "${query}"`}
         </text>
       </>
     );
@@ -332,7 +332,7 @@ export function SearchOverlayView({
             cursor={first + i === overlay.cursor}
             marked={marks.marked.has(result.name)}
             name={result.name}
-            note={isTracked ? 'tracked' : (result.description ?? '')}
+            note={isTracked ? 'Tracked' : (result.description ?? '')}
             noteRole={isTracked ? 'good' : 'muted'}
             width={width}
             colors={colors}

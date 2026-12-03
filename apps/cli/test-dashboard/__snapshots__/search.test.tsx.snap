@@ -23,7 +23,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ enter search                                                                                               esc close │
+│ enter Search                                                                                               esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -35,7 +35,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │      SEARCH NPM prettier                                                                                           │
 │  ❯   prettier  Prettier is an opinionated code formatter                                                             │
 │      eslint-config-prettier  Turns off rules that conflict with Prettier                                             │
-│      typescript  tracked                                                                                             │
+│      typescript  Tracked                                                                                             │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -51,7 +51,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ ↑↓ move  space mark  enter track                                                                           esc close │
+│ ↑↓ Move  space Mark  enter Track                                                                           esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -60,7 +60,7 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      SEARCH which backend?                                                                                         │
+│      SEARCH Which backend?                                                                                         │
 │  ❯   brew formulas                                                                                                   │
 │      brew casks                                                                                                      │
 │      npm                                                                                                             │
@@ -79,7 +79,7 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ ↑↓ move  enter choose                                                                                      esc close │
+│ ↑↓ Move  enter Choose                                                                                      esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

@@ -47,11 +47,13 @@ export const ROW_MARKER = 4;
 export const FRAME_WIDTH = 4;
 
 /**
- * Rows the view needs before the detail strip: the frame (2), the tab bar, the
- * rule under it, the column heads, three package rows, the activity line and
- * the key hints. The strip itself takes three more.
+ * Rows the view spends around the table body: the frame (2), the tab bar, the
+ * rule under it, the column heads, the activity line and the key hints.
  */
-const ROWS_WITHOUT_DETAIL = 10;
+const ROWS_AROUND_TABLE = 7;
+
+/** Package rows the table keeps before the detail strip gives up its rows. */
+const TABLE_FLOOR = 3;
 
 /** Rows the detail strip takes: a rule and two lines. */
 export const DETAIL_ROWS = 3;
@@ -67,6 +69,8 @@ export interface Fit {
   readonly detail: boolean;
   /** Whether the tabs carry their badges. */
   readonly badges: boolean;
+  /** Package rows the table body holds, after the detail strip when it shows. */
+  readonly rows: number;
 }
 
 const rowWidth = (columns: readonly ColumnId[]): number =>
@@ -82,8 +86,22 @@ export function fitView(width: number, height: number): Fit {
   }
   // Once the table is down to its last columns and still too wide, the strip
   // goes next. It would be narrower than the row it describes.
-  const detail = rowWidth(columns) <= inner && height >= ROWS_WITHOUT_DETAIL + DETAIL_ROWS;
-  return { columns, detail, badges: inner >= BADGE_MIN_WIDTH };
+  const detail =
+    rowWidth(columns) <= inner && height >= ROWS_AROUND_TABLE + TABLE_FLOOR + DETAIL_ROWS;
+  const rows = Math.max(0, height - ROWS_AROUND_TABLE - (detail ? DETAIL_ROWS : 0));
+  return { columns, detail, badges: inner >= BADGE_MIN_WIDTH, rows };
+}
+
+/**
+ * Cells each of `columns` takes in a row `inner` cells wide: the fixed widths,
+ * and `name` everything left over, never less than its floor.
+ */
+export function columnWidths(
+  columns: readonly ColumnId[],
+  inner: number,
+): Readonly<Record<ColumnId, number>> {
+  const others = rowWidth(columns.filter((c) => c !== 'name'));
+  return { ...COLUMN_WIDTHS, name: Math.max(COLUMN_WIDTHS.name, inner - others) };
 }
 
 /**

@@ -54,4 +54,19 @@ describe('package table', () => {
       await view.dispose();
     }
   });
+
+  it('keeps the cursor on the first row when an arrow key met an empty table', async () => {
+    const view = await renderDashboard(120, 24);
+    try {
+      // XCODE has no applist keys, so its table is empty until its check answers.
+      await view.press(() => {
+        for (let i = 0; i < 8; i++) view.mockInput.pressTab();
+      });
+      await view.press(() => view.mockInput.pressArrow('down'));
+      await view.answer();
+      expect(view.captureCharFrame()).toContain('❯   Xcode');
+    } finally {
+      await view.dispose();
+    }
+  });
 });

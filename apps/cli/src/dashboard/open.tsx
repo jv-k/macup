@@ -22,12 +22,17 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   const store = await deps.getStore();
   const tabs = buildTabs(deps.registry, store);
   const tracked = trackedPackages(deps.registry, store);
-  const check = (plugin: Plugin) => checkBackend(plugin, deps.pluginContext, store);
+  // Quitting stops the checks still running, so a slow backend does not hold
+  // the shell after the screen is gone. Ctrl-C reaches them through deps.signal.
+  const checks = new AbortController();
+  const signal = AbortSignal.any([deps.signal, checks.signal]);
+  const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, store);
   const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const root = createRoot(renderer);
   await new Promise<void>((resolve) => {
     const quit = () => {
+      checks.abort();
       root.unmount();
       renderer.destroy();
       resolve();

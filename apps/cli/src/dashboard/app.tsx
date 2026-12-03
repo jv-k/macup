@@ -32,11 +32,11 @@ import {
   tableRows,
 } from './rows';
 import {
-  COLUMN_WIDTHS,
   type ColumnId,
   DETAIL_ROWS,
   FRAME_WIDTH,
   ROW_MARKER,
+  columnWidths,
   fitView,
   tabWindow,
 } from './size';
@@ -50,12 +50,6 @@ const KEY_HINTS: readonly (readonly [key: string, action: string])[] = [
   ['r', 'check again'],
   ['q', 'quit'],
 ];
-
-/**
- * Rows the view spends outside the table body: the frame (2), the tab bar,
- * the rule under it, the column heads, the activity line and the key hints.
- */
-const ROWS_OUTSIDE_TABLE = 7;
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -205,16 +199,6 @@ const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, r
 
 const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
 
-/** The column heads, as the table writes them. */
-const HEADS: Readonly<Record<ColumnId, string>> = {
-  name: 'name',
-  backend: 'backend',
-  installed: 'installed',
-  latest: 'latest',
-  pin: 'pin',
-  state: 'state',
-};
-
 /** What one cell of `row` says, and in which role. */
 function cell(row: Row, column: ColumnId): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
@@ -234,24 +218,16 @@ function cell(row: Row, column: ColumnId): readonly [text: string, role: Role] {
   }
 }
 
-/** Cells each column takes in `inner` cells: the fixed widths, and `name` the rest. */
-function columnWidths(columns: readonly ColumnId[], inner: number): Record<ColumnId, number> {
-  const fixed = columns
-    .filter((c) => c !== 'name')
-    .reduce((sum, c) => sum + COLUMN_WIDTHS[c], ROW_MARKER);
-  return { ...COLUMN_WIDTHS, name: Math.max(COLUMN_WIDTHS.name, inner - fixed) };
-}
-
 function TableHead({
   columns,
   widths,
   colors,
 }: {
   columns: readonly ColumnId[];
-  widths: Record<ColumnId, number>;
+  widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
-  const heads = columns.map((c) => fitCell(HEADS[c], widths[c])).join('');
+  const heads = columns.map((c) => fitCell(c, widths[c])).join('');
   return <text wrapMode="none" fg={colors.muted}>{`${' '.repeat(ROW_MARKER)}${heads}`}</text>;
 }
 
@@ -265,7 +241,7 @@ function TableRow({
   row: Row;
   cursor: boolean;
   columns: readonly ColumnId[];
-  widths: Record<ColumnId, number>;
+  widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
   return (
@@ -407,7 +383,7 @@ export function Dashboard({
       setCursor(0);
       return;
     }
-    if (key.name === 'down') return setCursor(Math.min(rows.length - 1, at + 1));
+    if (key.name === 'down') return setCursor(Math.max(0, Math.min(rows.length - 1, at + 1)));
     if (key.name === 'up') return setCursor(Math.max(0, at - 1));
     if (key.name === 'r') return checkAgain();
     if (key.name === 'q' || (key.ctrl && key.name === 'c')) onQuit();
@@ -419,8 +395,7 @@ export function Dashboard({
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, inner);
-  const room = Math.max(0, height - ROWS_OUTSIDE_TABLE - (detail ? DETAIL_ROWS : 0));
-  const start = Math.max(0, at - room + 1);
+  const start = Math.max(0, at - fit.rows + 1);
 
   return (
     <box
@@ -452,7 +427,7 @@ export function Dashboard({
               </text>
             ) : (
               rows
-                .slice(start, start + room)
+                .slice(start, start + fit.rows)
                 .map((row, i) => (
                   <TableRow
                     key={row.key}

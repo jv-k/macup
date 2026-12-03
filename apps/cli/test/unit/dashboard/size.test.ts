@@ -4,22 +4,42 @@
 // (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
-import { fitView, tabWindow } from '../../../src/dashboard/size';
+import { columnWidths, fitView, tabWindow } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
   it.each([
-    { size: '120x40', width: 120, height: 40, columns: 6, detail: true, badges: true },
-    { size: '70x40', width: 70, height: 40, columns: 5, detail: true, badges: true },
-    { size: '50x40', width: 50, height: 40, columns: 3, detail: true, badges: true },
-    { size: '40x40', width: 40, height: 40, columns: 2, detail: true, badges: true },
-    { size: '30x40', width: 30, height: 40, columns: 2, detail: false, badges: true },
-    { size: '20x40', width: 20, height: 40, columns: 2, detail: false, badges: false },
-    { size: '120x12', width: 120, height: 12, columns: 6, detail: false, badges: true },
-  ])('at $size keeps $columns columns, detail $detail, badges $badges', (c) => {
+    { size: '120x40', width: 120, height: 40, columns: 6, detail: true, badges: true, rows: 30 },
+    { size: '70x40', width: 70, height: 40, columns: 5, detail: true, badges: true, rows: 30 },
+    { size: '50x40', width: 50, height: 40, columns: 3, detail: true, badges: true, rows: 30 },
+    { size: '40x40', width: 40, height: 40, columns: 2, detail: true, badges: true, rows: 30 },
+    // Without the strip the table takes its rows.
+    { size: '30x40', width: 30, height: 40, columns: 2, detail: false, badges: true, rows: 33 },
+    { size: '20x40', width: 20, height: 40, columns: 2, detail: false, badges: false, rows: 33 },
+    { size: '120x12', width: 120, height: 12, columns: 6, detail: false, badges: true, rows: 5 },
+  ])('at $size keeps $columns columns, detail $detail, badges $badges, $rows rows', (c) => {
     const fit = fitView(c.width, c.height);
-    expect([fit.columns.length, fit.detail, fit.badges]).toEqual([c.columns, c.detail, c.badges]);
+    expect([fit.columns.length, fit.detail, fit.badges, fit.rows]).toEqual([
+      c.columns,
+      c.detail,
+      c.badges,
+      c.rows,
+    ]);
     // The name and state columns are never dropped.
     expect(fit.columns).toEqual(expect.arrayContaining(['name', 'state']));
+  });
+});
+
+describe('columnWidths', () => {
+  it.each([
+    // name takes what the row marker (4), latest (10) and state (15) leave.
+    { inner: 60, name: 31 },
+    { inner: 30, name: 16 },
+  ])('gives name $name cells in $inner', ({ inner, name }) => {
+    expect(columnWidths(['name', 'latest', 'state'], inner)).toMatchObject({
+      name,
+      latest: 10,
+      state: 15,
+    });
   });
 });
 

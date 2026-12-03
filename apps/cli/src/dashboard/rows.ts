@@ -13,10 +13,11 @@
 
 import type { ConfigStore } from '../config/store';
 import type { TrackedStore } from '../plugins/operations';
+import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
-import type { PackageStatus, Plugin } from '../plugins/types';
+import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
-import type { BackendCheck } from './checks';
+import { type BackendCheck, CHECKING } from './checks';
 import { ALL_TAB } from './tabs';
 
 /** One package the applist tracks, as the table needs it before any check. */
@@ -25,7 +26,7 @@ export interface TrackedPackage {
   readonly backend: string;
   readonly name: string;
   /** Its PackageKind, to match it against the backend's listing. */
-  readonly kind: string;
+  readonly kind: PackageKind;
   /** The subtype whose applist key holds it, for a backend with subtypes. */
   readonly subtype?: string;
   /** The version ceiling the applist pins it at. */
@@ -46,9 +47,7 @@ export function trackedPackages(plugins: readonly Plugin[], store: TableStore): 
       const subtype = manifest.subtypes?.find((s) => s.configKey === key)?.id;
       const kind = kindForConfigKey(manifest, key);
       for (const name of store.list(key)) {
-        const pin =
-          (subtype === undefined ? undefined : policy.bySubtype?.get(subtype)?.pinned.get(name)) ??
-          policy.pinned.get(name);
+        const pin = pinFor(policy, name, subtype);
         out.push({
           backend: manifest.id,
           name,
@@ -112,6 +111,10 @@ function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined)
   };
 }
 
+/** A row's key: a backend may list one name under two kinds (a formula and a cask). */
+const rowKey = (backend: string, kind: PackageKind, name: string): string =>
+  `${backend}:${kind}:${name}`;
+
 function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: BackendCheck): Row[] {
   const backend = plugin.manifest.id;
   if (plugin.manifest.configKeys.length === 0) {
@@ -119,7 +122,7 @@ function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: Back
     return check.statuses.map((status) =>
       fromStatus(
         {
-          key: `${backend}:${status.ref.kind}:${status.ref.name}`,
+          key: rowKey(backend, status.ref.kind, status.ref.name),
           backend,
           name: status.ref.name,
           tracked: false,
@@ -132,7 +135,7 @@ function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: Back
     .filter((t) => t.backend === backend)
     .map((t): Row => {
       const base = {
-        key: `${backend}:${t.kind}:${t.name}`,
+        key: rowKey(backend, t.kind, t.name),
         backend,
         name: t.name,
         tracked: true,
@@ -161,7 +164,7 @@ export function tableRows(
 ): Row[] {
   return plugins
     .filter((p) => tab === ALL_TAB || p.manifest.id === tab)
-    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? { state: 'checking' }));
+    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING));
 }
 
 /** The check state a tab shows after its badge, or none once its checks loaded. */

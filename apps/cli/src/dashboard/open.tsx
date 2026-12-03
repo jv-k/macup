@@ -14,7 +14,7 @@
 import { createCliRenderer } from '@opentui/core';
 import { createRoot } from '@opentui/react';
 import type { CliDeps } from '../cli/types';
-import type { MutateVerb } from '../plugins/operations';
+import type { UserMutateVerb } from '../plugins/operations';
 import type { Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { THEMES, currentTheme, roundPills } from '../ui/theme';
@@ -37,7 +37,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   const signal = AbortSignal.any([deps.signal, stop.signal]);
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, store);
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
-  const authorize = (plugins: readonly Plugin[], verb: MutateVerb) =>
+  const authorize = (plugins: readonly Plugin[], verb: UserMutateVerb) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,
       signal,

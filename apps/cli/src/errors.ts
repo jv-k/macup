@@ -150,6 +150,13 @@ export interface MutateFailure {
   readonly ref: PackageRef;
   /** Bounded/truncated text: a subprocess's stderr (falling back to stdout) from `mutateRefs`, or the message of an error the command loop caught (#162). Never the raw unbounded output. */
   readonly message: string;
+  /**
+   * Set when the backend refused an uninstall by its own rule, as brew does
+   * for a formula another installed formula depends on. The back-out records
+   * such a package as residue with the reason `refused` rather than `failed`
+   * (ADR 0080, ADR 0082 decision 3).
+   */
+  readonly refused?: true;
 }
 
 /**

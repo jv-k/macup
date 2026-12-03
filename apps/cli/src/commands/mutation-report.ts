@@ -34,14 +34,14 @@
  */
 
 import type { MutateFailure } from '../errors';
-import { type MutateVerb, refKey } from '../plugins/operations';
+import { type UserMutateVerb, refKey } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import type { Role } from '../ui/theme';
 
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
-export type MutationMode = MutateVerb;
+export type MutationMode = UserMutateVerb;
 
 /** Install outcome, as `CONTEXT.md` defines it. */
 export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable' | 'planned';

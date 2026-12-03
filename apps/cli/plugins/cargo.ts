@@ -15,6 +15,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 const CARGO = 'cargo';
@@ -184,6 +185,15 @@ const cargo: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, cargoInstallArgs);
+  },
+
+  /** @throws ErrMutateFailed naming every ref whose removal failed. */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, refs, opts, (ref) => [CARGO, ['uninstall', ref.name]]);
   },
 };
 

@@ -17,6 +17,7 @@ import type {
   Plugin,
   PluginContext,
   SearchResult,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 interface NpmListResponse {
@@ -98,6 +99,15 @@ const npm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => ['npm', ['update', '-g', ref.name]]);
+  },
+
+  /** @throws ErrMutateFailed naming every ref whose removal failed. */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, refs, opts, (ref) => ['npm', ['uninstall', '-g', ref.name]]);
   },
 
   /** @throws ErrMutateFailed when `npm install -g` fails. */

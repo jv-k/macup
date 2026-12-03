@@ -37,6 +37,7 @@ import type {
   Plugin,
   PluginContext,
   PluginManifest,
+  UninstallOptions,
 } from './types';
 
 /**
@@ -339,11 +340,24 @@ function explicitRef(plugin: Plugin, name: string, subtype: string | undefined):
   return kind === undefined ? ref : { ...ref, kind };
 }
 
-/** The two backend verbs that act on the machine (`CONTEXT.md`: Install / Update). */
-export type MutateVerb = 'install' | 'update';
+/**
+ * The backend verbs that act on the machine (`CONTEXT.md`: Install / Update),
+ * and `uninstall`, which only the bundle back-out calls (ADR 0039).
+ */
+export type MutateVerb = 'install' | 'update' | 'uninstall';
 
-/** The signature `install()` and `update()` share. */
-export type MutateFn = NonNullable<Plugin['install']>;
+/**
+ * The mutate verbs a person runs directly, from the CLI or the dashboard.
+ * `uninstall` is not one: no command exposes it (ADR 0039).
+ */
+export type UserMutateVerb = Exclude<MutateVerb, 'uninstall'>;
+
+/** The signature `install()`, `update()` and `uninstall()` share. Only `uninstall()` reads `zap`. */
+export type MutateFn = (
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+  opts: UninstallOptions,
+) => Promise<void>;
 
 /** What a {@link MutateVerb} means wherever a caller would otherwise branch on it. */
 export interface MutateVerbFacts {
@@ -357,7 +371,13 @@ export interface MutateVerbFacts {
    */
   readonly listOptions: Readonly<ListOptions>;
   /** The plugin method that carries the verb out. */
-  readonly method: 'install' | 'update';
+  readonly method: MutateVerb;
+  /**
+   * Whether the plugin's health check may run after the batch. Not after an
+   * uninstall: the back-out removes, and a `brew doctor` there checks nothing
+   * the removal changed.
+   */
+  readonly healthCheck: boolean;
 }
 
 /**
@@ -366,8 +386,14 @@ export interface MutateVerbFacts {
  * reads it and the command layer imports from this one, never the reverse.
  */
 export const MUTATE_VERBS: Readonly<Record<MutateVerb, MutateVerbFacts>> = {
-  install: { label: 'Installing', listOptions: {}, method: 'install' },
-  update: { label: 'Updating', listOptions: { onlyOutdated: true }, method: 'update' },
+  install: { label: 'Installing', listOptions: {}, method: 'install', healthCheck: true },
+  update: {
+    label: 'Updating',
+    listOptions: { onlyOutdated: true },
+    method: 'update',
+    healthCheck: true,
+  },
+  uninstall: { label: 'Uninstalling', listOptions: {}, method: 'uninstall', healthCheck: false },
 };
 
 /** The verb's method on a plugin, or undefined where the plugin lacks it. */
@@ -429,7 +455,7 @@ export type Around = (run: () => Promise<void>) => Promise<void>;
  * work as it happens, a counter line per ref and a spinner for the health
  * check, because that output interleaves with the backend's own.
  */
-export interface ApplyOptions extends MutateOptions {
+export interface ApplyOptions extends UninstallOptions {
   /**
    * Called before each ref with its 1-based position, wrapping the attempt:
    * the consumer opens its counter line, awaits `run`, and closes it. A
@@ -491,7 +517,10 @@ export async function applyRefs(
 ): Promise<ApplyResult> {
   const mutate = mutateFor(verb, plugin);
   if (!mutate) throw new Error(`Plugin ${plugin.manifest.id} has no ${verb}()`);
-  const mutateOpts: MutateOptions = { dryRun: opts.dryRun ?? false };
+  const mutateOpts: UninstallOptions = {
+    dryRun: opts.dryRun ?? false,
+    ...(opts.zap === true ? { zap: true } : {}),
+  };
   const around = opts.onAttempt ?? ((_ref, _index, _total, run) => run());
 
   const elevated = !opts.dryRun && elevates(plugin.manifest, verb);
@@ -528,7 +557,12 @@ export async function applyRefs(
   }
 
   // Nothing applied, nothing to check after.
-  if (refs.length > 0 && opts.healthCheck !== false && plugin.healthCheck) {
+  if (
+    refs.length > 0 &&
+    MUTATE_VERBS[verb].healthCheck &&
+    opts.healthCheck !== false &&
+    plugin.healthCheck
+  ) {
     const check = () => plugin.healthCheck?.(ctx, mutateOpts) ?? Promise.resolve();
     await (opts.onHealthCheck ?? ((run) => run()))(check);
   }

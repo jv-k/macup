@@ -77,7 +77,9 @@ export type Argv = readonly [cmd: string, args: readonly string[]];
  * signal, tag output as a `user-action` so it streams to the gutter, and
  * attempt every ref in the batch rather than aborting at the first failure —
  * one ref's non-zero exit no longer strands the rest of the batch. A plugin
- * supplies only the argv for a ref via `command`.
+ * supplies only the argv for a ref via `command`, and, for an uninstall,
+ * `refused` to name a failure the backend refused by its own rule, which
+ * marks that ref's failure `refused` (ADR 0082).
  * @throws {@link ErrMutateFailed} once, after every ref has been attempted,
  * when one or more failed — never a bare `Error` (#122).
  */
@@ -86,6 +88,7 @@ export async function mutateRefs(
   refs: readonly PackageRef[],
   opts: MutateOptions,
   command: (ref: PackageRef) => Argv,
+  refused?: (result: ExecResult) => boolean,
 ): Promise<void> {
   const failures: MutateFailure[] = [];
   for (const ref of refs) {
@@ -97,7 +100,8 @@ export async function mutateRefs(
     const [cmd, args] = argv;
     const r = await ctx.exec.run(cmd, args, { signal: ctx.signal, kind: 'user-action' });
     if (r.exitCode !== 0) {
-      failures.push({ ref, message: boundedFailureMessage(r) });
+      const message = boundedFailureMessage(r);
+      failures.push(refused?.(r) ? { ref, message, refused: true } : { ref, message });
     }
   }
   if (failures.length > 0) {

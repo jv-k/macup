@@ -21,6 +21,7 @@ import type {
   PluginContext,
   SearchOptions,
   SearchResult,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 interface OutdatedFormula {
@@ -264,6 +265,22 @@ function brewArgs(action: string, ref: PackageRef): readonly [string, readonly s
   return ['brew', ref.kind === 'cask' ? [action, '--cask', ref.name] : [action, ref.name]];
 }
 
+// `brew uninstall` names the kind on both sides, so a formula and a cask that
+// share a name never stand in for each other. `--zap` is the opt-in for a
+// cask's support files and means nothing to a formula (ADR 0039, #104).
+function uninstallArgs(ref: PackageRef, zap: boolean): readonly [string, readonly string[]] {
+  if (ref.kind !== 'cask') return ['brew', ['uninstall', '--formula', ref.name]];
+  return [
+    'brew',
+    zap ? ['uninstall', '--cask', '--zap', ref.name] : ['uninstall', '--cask', ref.name],
+  ];
+}
+
+// Homebrew refuses to remove a formula another installed formula depends on,
+// and says so in these words. That refusal is its own refcount over a graph
+// macup cannot see, so the back-out respects it (ADR 0039, ADR 0082).
+const REFUSAL_RE = /Refusing to uninstall/;
+
 // The subtype table (issue #138): each entry's id, PackageKind, applist key,
 // and CLI shortcut flag, declared once here. `configKeys` below is derived
 // from it rather than hand-duplicated, and the host reads this table for
@@ -323,6 +340,21 @@ const brew: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => brewArgs('upgrade', ref));
+  },
+
+  /** @throws ErrMutateFailed naming every ref whose removal failed, a refusal marked `refused`. */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await mutateRefs(
+      ctx,
+      refs,
+      opts,
+      (ref) => uninstallArgs(ref, opts.zap === true),
+      (r) => REFUSAL_RE.test(`${r.stderr}\n${r.stdout}`),
+    );
   },
 
   async search(ctx: PluginContext, query: string, opts?: SearchOptions): Promise<SearchResult[]> {

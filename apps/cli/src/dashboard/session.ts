@@ -30,6 +30,7 @@ import {
   type PackageOutcome,
   type PluginRun,
   buildMutationReport,
+  outcomeWord,
   renderText,
 } from '../commands/mutation-report';
 import type { ApplistKey } from '../config/schema';
@@ -57,7 +58,7 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import type { BackendCheck } from './checks';
+import { type BackendCheck, CHECK_AGAIN, capital, problemText } from './checks';
 import { type Row, type TableStore, type TrackedPackage, rowKey, trackedPackages } from './rows';
 import { type Tab, buildTabs } from './tabs';
 
@@ -244,13 +245,18 @@ export class DashboardSession {
     const plugin = this.plugin(backend);
     const work = (async (): Promise<SearchOutcome> => {
       if (plugin?.search === undefined)
-        return { kind: 'failed', reason: `${backend} has no search` };
-      await plugin.check(this.ctx);
-      return {
-        kind: 'found',
-        results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
-      };
-    })().catch((err: unknown): SearchOutcome => ({ kind: 'failed', reason: errorMessage(err) }));
+        return { kind: 'failed', reason: `Search is not available for ${backend}` };
+      try {
+        await plugin.check(this.ctx);
+        return {
+          kind: 'found',
+          results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
+        };
+      } catch (err) {
+        const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
+        return { kind: 'failed', reason: problemText(plugin, err, onPath, 'search') };
+      }
+    })();
     this.inFlight = work;
     return work;
   }
@@ -425,7 +431,7 @@ export class DashboardSession {
         elevation,
         onAttempt: async (ref, index, total, attempt) => {
           changing(rowKey(id, ref.kind, ref.name));
-          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);
+          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`);
           await attempt();
         },
       }));
@@ -444,12 +450,17 @@ export class DashboardSession {
     return after;
   }
 
-  // Keep the run for the exit report, and say each package's outcome in the drawer.
+  // Keep the run for the exit report, and say each package's outcome in the
+  // drawer in its display words, the backend's message on the line below.
   private record(mode: MutationMode, run: PluginRun): void {
     this.runs[mode].push(run);
     for (const entry of buildMutationReport(mode, [run]).packages) {
-      const detail = entry.detail === undefined ? '' : `: ${entry.detail.split('\n')[0]}`;
-      this.say(OUTCOME_TONE[entry.outcome], `${entry.ref.name} ${entry.outcome}${detail}`);
+      this.say(
+        OUTCOME_TONE[entry.outcome],
+        `${capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,
+      );
+      const detail = entry.detail?.split('\n')[0];
+      if (detail !== undefined && detail !== '') this.say('stream', detail);
     }
   }
 
@@ -479,6 +490,10 @@ export class DashboardSession {
   }
 }
 
+// The exit report prints after the dashboard closes, so a failed check's
+// reason leaves out the key that would check it again.
 function reasonOf(check: BackendCheck): string {
-  return check.state === 'failed' || check.state === 'unavailable' ? check.reason : check.state;
+  return check.state === 'failed' || check.state === 'unavailable'
+    ? check.reason.replace(` ${CHECK_AGAIN}`, '')
+    : 'The check after the verb did not finish';
 }

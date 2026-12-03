@@ -230,7 +230,7 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
       return clipAnsiToWidth(row, columns - 1);
     });
     const position = options.length > height ? `${cursor + 1}/${options.length}   ` : '';
-    const hints = `${position}${GLYPHS.up}/${GLYPHS.down} choose   enter confirm   esc cancel`;
+    const hints = `${position}${GLYPHS.up}/${GLYPHS.down} Choose   enter Confirm   esc Cancel`;
     return [...shown, withHints('   ', hints, io)];
   };
   // Back to the first row this prompt drew under its question, and clear down.

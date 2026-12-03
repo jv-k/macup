@@ -34,7 +34,7 @@ describe('package table', () => {
       view.hold();
       await view.press(() => view.mockInput.pressKey('r'));
       expect(view.captureCharFrame()).toContain('Checking 9 of 9 backends');
-      expect(view.captureCharFrame()).not.toContain('outdated');
+      expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
       expect(view.captureCharFrame()).toContain('Checked 5 backends, 5 outdated');
@@ -49,7 +49,7 @@ describe('package table', () => {
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
       const strip = view.captureCharFrame().split('\n').at(-6);
-      expect(strip).toContain('ripgrep  14.0.0   ✔ current');
+      expect(strip).toContain('ripgrep  14.0.0   ✔ Current');
     } finally {
       await view.dispose();
     }

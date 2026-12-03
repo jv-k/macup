@@ -2,7 +2,7 @@
  * The dashboard's keys (#327): the hint line under the activity line, and the
  * help overlay that ? opens in place of the table. The hint line names the
  * keys used most, and drops them in a fixed order as the width falls (the
- * rule is `fitHints` in `ui/hints.ts`), so `? help` and `q quit` show at every
+ * rule is `fitHints` in `ui/hints.ts`), so `? Help` and `q Quit` show at every
  * width. The help lists every key, grouped as Navigate, Select, Act and View,
  * in as many columns as the width holds. Escape or ? closes it.
  *
@@ -32,29 +32,29 @@ import { ROW_MARKER } from './size';
 /**
  * The hint line, in the order the help lists the keys. A hint's drop rank is
  * its place in the order it leaves a narrowing line: shift+tab first, the
- * arrows last. `? help` and `q quit` never leave.
+ * arrows last. `? Help` and `q Quit` never leave.
  */
 export const KEY_HINTS: readonly KeyHint[] = [
-  { key: 'tab', action: 'next', drop: 7 },
-  { key: 'shift+tab', action: 'back', drop: 1 },
-  { key: ARROW_KEYS, action: 'move', drop: 11 },
-  { key: 'space', action: 'mark', drop: 10 },
-  { key: 'u', action: 'update', drop: 9 },
-  { key: 'U', action: 'all', drop: 5 },
-  { key: 'i', action: 'install', drop: 6 },
-  { key: 't', action: 'untrack', drop: 4 },
-  { key: '/', action: 'search', drop: 8 },
-  { key: 'r', action: 'check', drop: 3 },
-  { key: 'a', action: 'output', drop: 2 },
-  { key: '?', action: 'help' },
-  { key: 'q', action: 'quit' },
+  { key: 'tab', action: 'Next', drop: 7 },
+  { key: 'shift+tab', action: 'Back', drop: 1 },
+  { key: ARROW_KEYS, action: 'Move', drop: 11 },
+  { key: 'space', action: 'Mark', drop: 10 },
+  { key: 'u', action: 'Update', drop: 9 },
+  { key: 'U', action: 'All', drop: 5 },
+  { key: 'i', action: 'Install', drop: 6 },
+  { key: 't', action: 'Untrack', drop: 4 },
+  { key: '/', action: 'Search', drop: 8 },
+  { key: 'r', action: 'Check', drop: 3 },
+  { key: 'a', action: 'Output', drop: 2 },
+  { key: '?', action: 'Help' },
+  { key: 'q', action: 'Quit' },
 ];
 
 /** The hint line while the help is open: Escape or ? closes it, and Escape drops first. */
 export const HELP_HINTS: readonly KeyHint[] = [
-  { key: 'esc', action: 'close', drop: 1 },
-  { key: '?', action: 'help' },
-  { key: 'q', action: 'quit' },
+  { key: 'esc', action: 'Close', drop: 1 },
+  { key: '?', action: 'Help' },
+  { key: 'q', action: 'Quit' },
 ];
 
 /** One group of keys in the help: its head, then each key and what it does. */

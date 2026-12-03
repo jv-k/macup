@@ -33,7 +33,7 @@ describe("TracingExecRunner — fallback (inner runner doesn't honor stream call
     expect(r.stdout).toBe('git\nnode\n');
     expect(out[0]).toBe('$ brew list');
     expect(out.slice(1, 3)).toEqual(['  git', '  node']);
-    expect(out[3]).toMatch(/^ {2}↳ exit=0 · \d+ms$/);
+    expect(out[3]).toMatch(/^ {2}↳ exit=0 in \d+ms$/);
   });
 
   it('shows non-zero exit and routes stderr through the red branch', async () => {
@@ -43,7 +43,7 @@ describe("TracingExecRunner — fallback (inner runner doesn't honor stream call
     expect(r.exitCode).toBe(1);
     expect(out[0]).toBe('$ brew boom');
     expect(out[1]).toBe('  Error: nope');
-    expect(out[2]).toMatch(/^ {2}↳ exit=1 · \d+ms$/);
+    expect(out[2]).toMatch(/^ {2}↳ exit=1 in \d+ms$/);
   });
 
   it('clips long output lines with a "+N chars" suffix', async () => {
@@ -99,7 +99,7 @@ describe('TracingExecRunner — live streaming', () => {
     await t.run('brew', ['upgrade', '--cask', 'dotnet-sdk']);
     expect(out[0]).toBe('$ brew upgrade --cask dotnet-sdk');
     expect(out.slice(1, 4)).toEqual(['  Downloading…', '  Installing…', '  Done']);
-    expect(out[4]).toMatch(/^ {2}↳ exit=0 · \d+ms$/);
+    expect(out[4]).toMatch(/^ {2}↳ exit=0 in \d+ms$/);
   });
 
   it('does not duplicate streamed lines via the buffered fallback', async () => {

@@ -43,3 +43,16 @@ jobs:
             | grep -Ev '(^|/)(node_modules|docs/superpowers|\.worktrees)/' || true)
           [ -z "$files" ] && exit 0
           uvx --from "git+https://github.com/jv-k/deslopper@$pin" deslopper lint --format github $files
+
+  outputs:
+    name: De-slop outputs
+    # The text macup prints, as the dashboard's render snapshots and the
+    # piped-output snapshot hold it (#328). Every file on every PR, not only
+    # the changed ones: a renderer change moves a snapshot, and the snapshot
+    # is what a person reads. An error tell fails the build, as above.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: astral-sh/setup-uv@v8.2.0
+      - run: pnpm deslop:outputs

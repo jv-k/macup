@@ -17,7 +17,7 @@ import { GLYPHS, type Painter, paint } from './theme';
 import { visualWidth, wrapAnsiToWidth } from './width';
 
 const TITLE = 'SYSTEM';
-const UNKNOWN = 'unknown';
+const UNKNOWN = 'Unknown';
 /** Cells between the label column and the value column. */
 const GAP = 2;
 /** The side, then a space, on each edge of a row. */
@@ -42,8 +42,10 @@ function gigabytes(bytes: number, unit: number): string {
 }
 
 function rows(info: SystemInfo, p: Painter): [string, string][] {
-  const value = (fact: string | null): string => (fact === null ? p.muted(UNKNOWN) : p.good(fact));
-  const sep = p.muted(` ${GLYPHS.separator} `);
+  const value = (fact: string | null, missing = UNKNOWN): string =>
+    fact === null ? p.muted(missing) : p.good(fact);
+  // Items join with a comma, never a middle dot (ADR 0064, Look).
+  const comma = p.muted(', ');
   const { name, version, build } = info.os;
   const osParts = [name, version].filter((s): s is string => s !== null);
   if (build !== null) osParts.push(`(${build})`);
@@ -51,7 +53,7 @@ function rows(info: SystemInfo, p: Painter): [string, string][] {
   return [
     ['macOS', value(osParts.length > 0 ? osParts.join(' ') : null)],
     ['Model', value(info.model)],
-    ['Chip', `${value(info.chip)}${sep}${p.good(info.arch)}`],
+    ['Chip', `${value(info.chip)} ${p.good(`(${info.arch})`)}`],
     ['Memory', value(info.memoryBytes === null ? null : gigabytes(info.memoryBytes, 2 ** 30))],
     [
       'Disk',
@@ -66,8 +68,10 @@ function rows(info: SystemInfo, p: Painter): [string, string][] {
     [
       'Backends',
       info.backends.length === 0
-        ? p.muted('none available')
-        : info.backends.map((b) => `${p.text(b.bin)} ${value(b.version)}`).join(sep),
+        ? p.muted('None available')
+        : info.backends
+            .map((b) => `${p.text(b.bin)} ${value(b.version, 'version unknown')}`)
+            .join(comma),
     ],
   ];
 }

@@ -717,11 +717,11 @@ describe('all install continues within and across backends, distinguishes alread
 
     expect(mutatedNames(verb, brew)).toEqual(['git', 'jq', 'fd']);
     const out = stdout();
-    expect(out).toMatch(/git\s+already present/);
+    expect(out).toMatch(/git\s+already installed/);
     expect(out).toMatch(/jq\s+failed/);
     expect(out).toContain('jq: no bottle available');
     expect(out).toMatch(/fd\s+installed/);
-    expect(out).toContain('1 installed, 1 already present, 1 failed');
+    expect(out).toContain('1 installed, 1 already installed, 1 failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -781,12 +781,12 @@ describe('all install continues within and across backends, distinguishes alread
     expect(mutatedNames(verb, brew)).toEqual(['git']);
     expect(mutatedNames(verb, npm)).toEqual(['left-pad', 'chalk']);
     const out = stdout();
-    expect(out).toMatch(/brew\s+git\s+already present/);
-    expect(out).toMatch(/npm\s+left-pad\s+already present/);
+    expect(out).toMatch(/brew\s+git\s+already installed/);
+    expect(out).toMatch(/npm\s+left-pad\s+already installed/);
     expect(out).toMatch(/npm\s+chalk\s+installed/);
     expect(out).toMatch(/123\s+unavailable/);
     expect(out).toMatch(/appstore\s+unavailable/);
-    expect(out).toContain('1 installed, 2 already present, 1 unavailable');
+    expect(out).toContain('1 installed, 2 already installed, 1 unavailable');
     expect(out).not.toContain('failed');
     expect(process.exitCode).toBe(savedExitCode);
   });

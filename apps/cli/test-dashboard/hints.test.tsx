@@ -25,7 +25,7 @@ describe('the key hints', () => {
       await view.answer();
       // The tab bar's frames hold the rest of the view at these sizes.
       const line = hintLine(view.captureCharFrame());
-      expect(line).toEndWith('? help  q quit');
+      expect(line).toEndWith('? Help  q Quit');
       expect(line).toMatchSnapshot();
     } finally {
       await view.dispose();
@@ -36,9 +36,9 @@ describe('the key hints', () => {
     const view = await renderDashboard(80, 24);
     try {
       // Monokai's line background under the key, its comment colour after it.
-      expect(view.styleOf('q quit')).toEqual([
+      expect(view.styleOf('q Quit')).toEqual([
         { text: 'q', fg: '#ffffff', bg: '#3e3d32', attributes: TextAttributes.BOLD },
-        { text: ' quit', fg: '#75715e', bg: '#00000000', attributes: 0 },
+        { text: ' Quit', fg: '#75715e', bg: '#00000000', attributes: 0 },
       ]);
     } finally {
       await view.dispose();
@@ -59,8 +59,8 @@ describe('the key hints', () => {
 
       expect(help).toMatchSnapshot();
       for (const group of ['Navigate', 'Select', 'Act', 'View']) expect(help).toContain(group);
-      expect(hintLine(help)).toStartWith(' esc close');
-      expect(hintLine(help)).toEndWith('? help  q quit');
+      expect(hintLine(help)).toStartWith(' esc Close');
+      expect(hintLine(help)).toEndWith('? Help  q Quit');
       expect(closed).toBe(table);
       expect(view.captureCharFrame()).toBe(table);
     } finally {

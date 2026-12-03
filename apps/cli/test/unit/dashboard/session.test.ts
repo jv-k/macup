@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
-import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
+import { type BackendCheck, CHECK_AGAIN, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
@@ -117,8 +117,43 @@ describe('DashboardSession', () => {
     `);
   });
 
+  it('says each step in the drawer with an ellipsis, and each outcome in display words', async () => {
+    const { session, checks, rows } = await npmSession(applist);
+    const said: string[] = [];
+    session.listen((line) => {
+      if (line.tone !== 'stream') said.push(`${line.tone} ${line.text}`);
+    });
+
+    await session.run({ verb: 'update', rows }, checks, () => {});
+
+    expect(said).toEqual(['step 1/1 Updating typescript…', 'good Updated: typescript']);
+  });
+
+  it('leaves the check-again key out of the exit report, which prints after the dashboard closes', async () => {
+    const { checks, rows } = await npmSession(applist);
+    const store = await applist.store('npm: [typescript]\n');
+    const exec = new FixtureExecRunner({ fixtures: await loadFixtures(NPM_RECORDING) });
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec,
+      signal: new AbortController().signal,
+      store,
+      check: async () => ({
+        state: 'failed',
+        reason: `The npm check failed. ${CHECK_AGAIN} Boom.`,
+      }),
+      authorize: async () => undefined,
+    });
+
+    await session.run({ verb: 'update', rows }, checks, () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(print.mock.calls[0]?.[0]).toContain('failed: The npm check failed. Boom.');
+  });
+
   it.each([
-    ['a backend that has no search', 'mas', 'mas has no search'],
+    ['a backend that has no search', 'mas', 'Search is not available for mas'],
     // The recording holds no search, so the runner throws a fixture miss.
     ['a search that throws', 'npm', 'Fixture miss: npm search --json prettier'],
   ])('says why it found nothing for %s, and never rejects', async (_case, backend, reason) => {

@@ -54,7 +54,7 @@ describe('the search and track overlay', () => {
       expect(pick).toMatchSnapshot();
       // Only brew's cask search answers to this query, and iterm2 is tracked there.
       expect(results).toContain('SEARCH BREW CASKS');
-      expect(results).toMatch(/iterm2 +tracked/);
+      expect(results).toMatch(/iterm2 +Tracked/);
       expect(results).toContain('iterm2@beta');
     } finally {
       await view.dispose();

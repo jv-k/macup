@@ -109,3 +109,11 @@ module and not clack's gutter. It narrows ADR 0043 to the command line, and it a
   theme to another machine.
 - The dashboard needs its own tests on the runtime it ships with. ADR 0066 settles that.
 - Until the last stage ships, the wizard and the dashboard both exist, and ADR 0028 still binds.
+
+## Amendment: no middle dot anywhere, piped output included (2026-12-03)
+
+The Look asks for no middle dot as a separator. #248 also kept piped output byte-identical, so the command line went on printing `·` between items, and the theme tokens carried it as `GLYPHS.separator` until a person chose (#281).
+
+The choice is that the dot goes everywhere, piped output included (#328). `GLYPHS.separator` is gone. A list of names joins with commas (`deno, gh, netlify-cli`), a summary line is two sentences (`8 packages outdated. Run macup all update to upgrade.`), the trace line reads `exit=0 in 12ms`, and the system box puts the architecture in brackets after the chip. The piped-output snapshot changed once for this, and the release notes say so.
+
+Alternatives considered: keep the dot under a pipe and drop it only on a terminal. Rejected because it gives one command two outputs, and a script that parses the piped form would still break the day the dot went. A thin bar (`│`) in place of the dot was rejected too, because the system box and the framed transcript already draw that glyph as a border.

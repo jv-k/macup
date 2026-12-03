@@ -37,11 +37,11 @@ describe('install renders the report (#163)', () => {
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta', 'gamma']);
     const out = io.stdout();
-    expect(out).toMatch(/alpha\s+already present/);
+    expect(out).toMatch(/alpha\s+already installed/);
     expect(out).toMatch(/beta\s+installed/);
     expect(out).toMatch(/gamma\s+failed/);
     expect(out).toContain('gamma: no bottle available');
-    expect(out).toContain('1 installed, 1 already present, 1 failed');
+    expect(out).toContain('1 installed, 1 already installed, 1 failed');
     expect(process.exitCode).toBe(1);
   });
 

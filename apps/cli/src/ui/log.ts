@@ -319,7 +319,7 @@ export function markTracked(row: string): string {
 
 /** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
 export function trackedLegend(): string {
-  return `  ${paint().muted(`${GLYPHS.bullet} tracked in applist.yaml`)}`;
+  return `  ${paint().muted(`${GLYPHS.bullet} Tracked in applist.yaml`)}`;
 }
 
 // ── Per-package progress counter ────────────────────────────────

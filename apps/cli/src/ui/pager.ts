@@ -60,12 +60,12 @@ function toRows(text: string, columns: number): string[] {
 
 /** The pager's keys, with the dashboard's key caps and drop rule (`ui/hints.ts`). */
 const PAGER_HINTS: readonly KeyHint[] = [
-  { key: ARROW_KEYS, action: 'scroll', drop: 5 },
-  { key: 'space', action: 'page down', drop: 4 },
-  { key: 'b', action: 'page up', drop: 3 },
-  { key: 'g', action: 'top', drop: 2 },
-  { key: 'G', action: 'bottom', drop: 1 },
-  { key: 'q', action: 'quit' },
+  { key: ARROW_KEYS, action: 'Scroll', drop: 5 },
+  { key: 'space', action: 'Page down', drop: 4 },
+  { key: 'b', action: 'Page up', drop: 3 },
+  { key: 'g', action: 'Top', drop: 2 },
+  { key: 'G', action: 'Bottom', drop: 1 },
+  { key: 'q', action: 'Quit' },
 ];
 
 /**

@@ -83,7 +83,7 @@ describe('page: output that fits, or is not a terminal', () => {
     await page(lines(3), { input: new MockIn(), output: out });
 
     expect(out.text).toBe(`${lines(3)}\n`);
-    expect(out.text).not.toContain('quit');
+    expect(out.text).not.toContain('Quit');
   });
 });
 
@@ -105,7 +105,7 @@ describe('page: output taller than the terminal', () => {
     // colour, and fits a cell short of the 40 columns, so it never wraps.
     const status = first.slice(first.lastIndexOf('line-9'), first.indexOf('\x1b[K\x1b[J'));
     const line = status.slice(status.indexOf('\n') + 1);
-    expect(line).toMatch(/^── 9% ── .*⟨q⟩ quit$/);
+    expect(line).toMatch(/^── 9% ── .*⟨q⟩ Quit$/);
     expect(line.length).toBeLessThan(40);
   });
 

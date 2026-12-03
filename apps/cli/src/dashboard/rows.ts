@@ -203,7 +203,10 @@ export function activity(
   const inState = (state: BackendCheck['state']) => all.filter(([, c]) => c.state === state);
   const checking = inState('checking').length;
   if (checking > 0) {
-    return { tone: 'checking', text: `Checking ${checking} of ${all.length} backends` };
+    return {
+      tone: 'checking',
+      text: `Checking ${checking} of ${all.length} backends${GLYPHS.ellipsis}`,
+    };
   }
   const outdated = rows.filter((r) => r.state === 'outdated').length;
   const unavailable = inState('unavailable').length;

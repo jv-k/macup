@@ -2,21 +2,19 @@
 // record per subprocess to disk without changing what the terminal shows.
 //
 // Spawns the built CLI against throwaway paths under mkdtemp, with MACUP_CONFIG
-// pointed at a sandbox applist so the real config is never touched (T-1).
+// pointed at a sandbox applist so the real config is never touched (T-1), and
+// PATH holding only a stub `brew` so no real backend runs.
 
 import { exec as execCb } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { CLI, ROOT } from '../fixtures/built-cli';
+import { stubBrewPath } from '../fixtures/stub-brew';
 
 const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
 
 interface Run {
   stdout: string;
@@ -28,12 +26,20 @@ function sandbox(): { dir: string; env: NodeJS.ProcessEnv; log: string } {
   const dir = mkdtempSync(join(tmpdir(), 'macup-log-'));
   const applist = join(dir, 'applist.yaml');
   writeFileSync(applist, 'version: 1\n', 'utf8');
-  return { dir, env: { ...process.env, MACUP_CONFIG: applist }, log: join(dir, 'macup.log') };
+  return {
+    dir,
+    env: { ...process.env, MACUP_CONFIG: applist, PATH: stubBrewPath(dir) },
+    log: join(dir, 'macup.log'),
+  };
 }
 
 async function run(env: NodeJS.ProcessEnv, args: string, cwd = ROOT): Promise<Run> {
   try {
-    const { stdout, stderr } = await exec(`node "${CLI}" ${args}`, { timeout: 20_000, cwd, env });
+    const { stdout, stderr } = await exec(`"${process.execPath}" "${CLI}" ${args}`, {
+      timeout: 20_000,
+      cwd,
+      env,
+    });
     return { stdout, stderr, code: 0 };
   } catch (err) {
     const e = err as { stdout?: string; stderr?: string; code?: number };
@@ -58,9 +64,7 @@ const records = (path: string): Record[] =>
     .map((l) => JSON.parse(l) as Record);
 
 // A read-only command that does shell out, so it produces log records without
-// mutating anything. `doctor` would do too but probes every backend and costs
-// seconds per spawn; the same brew-on-PATH assumption the sibling spawned
-// tests already make.
+// mutating anything. The `brew` it reaches is the stub on the sandbox PATH.
 const PROBE = 'brew list';
 
 describe('--log writes a subprocess log (#16)', () => {

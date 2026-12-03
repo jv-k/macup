@@ -1,6 +1,7 @@
 // The pager drives the real `page()` over mock streams — the same trick the
 // picker tests use, and the reason the module takes streams at all. node-pty
-// can't spawn in every sandbox (see status-bar.pty.test.ts's skip), so a
+// can't spawn in every sandbox (see the skip in
+// test/integration/exec/streaming.pty.test.ts), so a
 // real terminal isn't a dependency worth taking for logic this testable.
 
 import type { EventEmitter } from 'node:events';

@@ -1,54 +1,46 @@
 import { exec as execCb } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { CLI, ROOT } from '../fixtures/built-cli';
+import { stubBrewPath } from '../fixtures/stub-brew';
 
 const exec = promisify(execCb);
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
 
-// Isolation (T-1): point MACUP_CONFIG at a throwaway path so spawning the real
-// CLI can never read or migrate the developer's real ~/.config/macup config.
+// Isolation (T-1): MACUP_CONFIG points at a throwaway path so the spawned CLI
+// never reads or migrates the real config, and PATH holds only a stub `brew`
+// so no real backend runs.
+const SANDBOX = mkdtempSync(join(tmpdir(), 'macup-rt-'));
 const ENV = {
   ...process.env,
-  MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml'),
+  MACUP_CONFIG: join(SANDBOX, 'applist.yaml'),
+  PATH: stubBrewPath(SANDBOX),
 };
+const NODE = process.execPath;
 
 describe('--subtype CLI flag', () => {
   it('`macup brew list --subtype=bogus` exits 1 with a clear error', async () => {
-    try {
-      await exec(`node "${CLI}" brew list --subtype=bogus`, {
-        timeout: 10_000,
-        cwd: ROOT,
-        env: ENV,
-      });
-      expect.fail('expected non-zero exit code');
-    } catch (err) {
-      const e = err as { code?: number; stderr?: string };
-      expect(e.code).toBe(1);
-      expect(e.stderr ?? '').toContain('unknown subtype "bogus"');
-      expect(e.stderr ?? '').toContain('formulas');
-      expect(e.stderr ?? '').toContain('casks');
-    }
+    const run = exec(`"${NODE}" "${CLI}" brew list --subtype=bogus`, {
+      timeout: 10_000,
+      cwd: ROOT,
+      env: ENV,
+    });
+    await expect(run).rejects.toMatchObject({ code: 1 });
+    const { stderr } = (await run.catch((e) => e)) as { stderr: string };
+    expect(stderr).toContain('unknown subtype "bogus"');
+    expect(stderr).toContain('formulas');
+    expect(stderr).toContain('casks');
   }, 15_000);
 
-  it('`macup brew list --subtype=formulas` does not error out on arg parsing', async () => {
-    // Actual brew call may fail depending on env; we only check that --subtype
-    // is accepted and doesn't trigger the "unknown subtype" validation error.
-    try {
-      const { stderr } = await exec(`node "${CLI}" brew list --subtype=formulas`, {
-        timeout: 15_000,
-        cwd: ROOT,
-        env: ENV,
-      });
-      expect(stderr).not.toContain('unknown subtype');
-    } catch (err) {
-      const e = err as { stderr?: string };
-      expect(e.stderr ?? '').not.toContain('unknown subtype');
-    }
+  it('`macup brew list --subtype=formulas` is accepted and lists the formulas', async () => {
+    const { stdout, stderr } = await exec(`"${NODE}" "${CLI}" brew list --subtype=formulas`, {
+      timeout: 15_000,
+      cwd: ROOT,
+      env: ENV,
+    });
+    expect(stderr).not.toContain('unknown subtype');
+    expect(stdout).toContain('ripgrep');
   }, 20_000);
 });

@@ -5,35 +5,34 @@
 // Spawns the built CLI (like the other regression guards) against a sandbox
 // MACUP_CONFIG so the real applist is never touched. `track`/`untrack` are
 // config-only and never shell out, but the brew plugin must be registered to
-// dispatch — the same brew-on-PATH assumption the sibling spawned tests make.
+// dispatch, so PATH holds a stub `brew` (test/fixtures/stub-brew.ts) and
+// nothing else.
 
 import { exec as execCb } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import brewPlugin from '../../plugins/brew';
 import { commandsFromManifest } from '../../src/commands/from-manifest';
 import type { ConfigStore } from '../../src/config/store';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
+import { CLI, ROOT } from '../fixtures/built-cli';
+import { stubBrewPath } from '../fixtures/stub-brew';
 
 const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
 
 // Each case gets its own throwaway applist so tracking state can't leak
 // between tests (T-1: never read or migrate the real config).
 function sandbox(): { env: NodeJS.ProcessEnv; configPath: string } {
-  const configPath = join(mkdtempSync(join(tmpdir(), 'macup-track-')), 'applist.yaml');
-  return { env: { ...process.env, MACUP_CONFIG: configPath }, configPath };
+  const dir = mkdtempSync(join(tmpdir(), 'macup-track-'));
+  const configPath = join(dir, 'applist.yaml');
+  return { env: { ...process.env, MACUP_CONFIG: configPath, PATH: stubBrewPath(dir) }, configPath };
 }
 
 const run = (env: NodeJS.ProcessEnv, args: string) =>
-  exec(`node "${CLI}" ${args}`, { timeout: 10_000, cwd: ROOT, env });
+  exec(`"${process.execPath}" "${CLI}" ${args}`, { timeout: 10_000, cwd: ROOT, env });
 
 describe('track / untrack verbs (ADR 0031)', () => {
   it('`brew track <pkg>` records the package in the applist', async () => {

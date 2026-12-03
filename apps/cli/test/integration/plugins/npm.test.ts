@@ -1,8 +1,12 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 const FIXTURE_PATH = join(__dirname, '../../fixtures/recordings/npm.json');
 
@@ -76,15 +80,18 @@ describe('npm plugin — list', () => {
 describe('npm plugin — install', () => {
   it('invokes `npm install -g <name>` for a ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       npmPlugin.install?.(ctx, [{ kind: 'npm', name: 'typescript' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['npm', 'install', '-g', 'typescript']);
   });
 });
 
 describe('npm plugin — update', () => {
   it('invokes `npm update -g <name>` for each ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       npmPlugin.update?.(
         ctx,
@@ -95,6 +102,8 @@ describe('npm plugin — update', () => {
         {},
       ),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['npm', 'update', '-g', 'typescript']);
+    expect(argv(run)).toContainEqual(['npm', 'update', '-g', 'eslint']);
   });
 });
 

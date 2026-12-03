@@ -5,22 +5,19 @@
 // Spawns the built CLI (like the other regression guards) against throwaway
 // applists under mkdtemp, so the real config is never read or migrated (T-1).
 // `track`/`untrack` and `config` are config-only and never shell out, but the
-// brew plugin must be registered to dispatch — the same brew-on-PATH
-// assumption the sibling spawned tests make.
+// brew plugin must be registered to dispatch, so PATH holds a stub `brew`
+// (test/fixtures/stub-brew.ts) and nothing else.
 
 import { exec as execCb } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
+import { CLI, ROOT } from '../fixtures/built-cli';
+import { stubBrewPath } from '../fixtures/stub-brew';
 
 const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
 
 interface RunResult {
   stdout: string;
@@ -34,12 +31,20 @@ function sandbox(): { dir: string; env: NodeJS.ProcessEnv; defaultPath: string }
   const dir = mkdtempSync(join(tmpdir(), 'macup-applist-'));
   const defaultPath = join(dir, 'applist.yaml');
   writeFileSync(defaultPath, 'version: 1\n', 'utf8');
-  return { dir, env: { ...process.env, MACUP_CONFIG: defaultPath }, defaultPath };
+  return {
+    dir,
+    env: { ...process.env, MACUP_CONFIG: defaultPath, PATH: stubBrewPath(dir) },
+    defaultPath,
+  };
 }
 
 async function run(env: NodeJS.ProcessEnv, args: string, cwd = ROOT): Promise<RunResult> {
   try {
-    const { stdout, stderr } = await exec(`node "${CLI}" ${args}`, { timeout: 10_000, cwd, env });
+    const { stdout, stderr } = await exec(`"${process.execPath}" "${CLI}" ${args}`, {
+      timeout: 10_000,
+      cwd,
+      env,
+    });
     return { stdout, stderr, code: 0 };
   } catch (err) {
     const e = err as { stdout?: string; stderr?: string; code?: number };
@@ -159,16 +164,6 @@ describe('--applist is usable alongside plugin/action args (#17)', () => {
 });
 
 describe('$MACUP_APPLIST (#17)', () => {
-  it('selects the applist when no flag is given', async () => {
-    const { dir, env } = sandbox();
-    const workPath = join(dir, 'work.yaml');
-    writeFileSync(workPath, 'version: 1\n', 'utf8');
-
-    const { code } = await run({ ...env, MACUP_APPLIST: workPath }, 'brew track ripgrep');
-    expect(code).toBe(0);
-    expect(readFileSync(workPath, 'utf8')).toContain('ripgrep');
-  });
-
   it('loses to the flag', async () => {
     const { dir, env } = sandbox();
     const envPath = join(dir, 'from-env.yaml');
@@ -181,29 +176,23 @@ describe('$MACUP_APPLIST (#17)', () => {
     expect(readFileSync(envPath, 'utf8')).not.toContain('ripgrep');
   });
 
-  it('wins over $MACUP_CONFIG', async () => {
+  it('selects the applist when no flag is given, winning over $MACUP_CONFIG', async () => {
     const { dir, env, defaultPath } = sandbox();
     const workPath = join(dir, 'work.yaml');
     writeFileSync(workPath, 'version: 1\n', 'utf8');
 
-    await run({ ...env, MACUP_APPLIST: workPath }, 'brew track ripgrep');
+    const { code } = await run({ ...env, MACUP_APPLIST: workPath }, 'brew track ripgrep');
+    expect(code).toBe(0);
     expect(readFileSync(workPath, 'utf8')).toContain('ripgrep');
     expect(readFileSync(defaultPath, 'utf8')).not.toContain('ripgrep');
   });
 });
 
 describe('omitting --applist is unchanged (#17)', () => {
-  it('still writes the default applist', async () => {
-    const { env, defaultPath } = sandbox();
-    const { code } = await run(env, 'brew track ripgrep');
-    expect(code).toBe(0);
-    expect(readFileSync(defaultPath, 'utf8')).toContain('ripgrep');
-  });
-
   it('still creates a missing $MACUP_CONFIG applist on first write', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'macup-applist-'));
     const configPath = join(dir, 'applist.yaml');
-    const env = { ...process.env, MACUP_CONFIG: configPath };
+    const env = { ...process.env, MACUP_CONFIG: configPath, PATH: stubBrewPath(dir) };
     const { code } = await run(env, 'brew track ripgrep');
     expect(code).toBe(0);
     expect(readFileSync(configPath, 'utf8')).toContain('ripgrep');

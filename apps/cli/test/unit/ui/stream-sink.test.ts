@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StreamingExecRunner } from '../../../src/exec/streaming';
 import { StreamSink } from '../../../src/ui/stream-sink';
-import { StreamingFixtureRunner } from '../../visual/streaming-fixture-runner';
+import { StreamingFixtureRunner } from '../../fixtures/streaming-fixture-runner';
 
 // Capture the sink's line emitters instead of writing to the real gutter, so
 // these assert routing and line-buffering without touching console/log state.

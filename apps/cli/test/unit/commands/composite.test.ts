@@ -4,16 +4,13 @@
 // finding an `all` entry in BUILTIN_PLUGINS; listComposite is the host loop
 // that replaced the old plugin's own list() method. The install/update
 // fan-out itself (skip/pin, skip.all, failure isolation) is already covered
-// end-to-end by composite-mutate.test.ts against fanOutComposite — this file
-// covers what's new here: the declaration, the list fan-out, and the citty
-// wiring that ties list/install/update together into one subcommand tree.
+// by composite-mutate.test.ts, through fanOutComposite and through the citty
+// subcommand tree. This file covers the declaration, the list fan-out, and
+// the citty wiring of `all list`.
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { runCommand } from 'citty';
 import type { CommandDef, SubCommandsDef } from 'citty';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   COMPOSITE_DECLARATION,
   COMPOSITE_MANIFEST,
@@ -22,15 +19,8 @@ import {
   withComposite,
 } from '../../../src/commands/composite';
 import type { CommandDeps } from '../../../src/commands/from-manifest';
-import { ConfigStore } from '../../../src/config/store';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
-import type {
-  ListOptions,
-  PackageRef,
-  PackageStatus,
-  Plugin,
-  PluginContext,
-} from '../../../src/plugins/types';
+import type { ListOptions, PackageStatus, Plugin, PluginContext } from '../../../src/plugins/types';
 
 function makeCtx(): PluginContext {
   return {
@@ -194,109 +184,5 @@ describe('buildCompositeCommand — list', () => {
     const payload = JSON.parse(logs.join(''));
     expect(payload.error).toContain('mas');
     expect(payload.packages).toEqual([]);
-  });
-});
-
-let workDir: string;
-let applistPath: string;
-
-beforeEach(async () => {
-  workDir = await mkdtemp(join(tmpdir(), 'macup-composite-cmd-'));
-  applistPath = join(workDir, 'applist.yaml');
-});
-afterEach(async () => {
-  await rm(workDir, { recursive: true, force: true });
-});
-
-async function storeWith(content: string): Promise<ConfigStore> {
-  await writeFile(applistPath, content, 'utf8');
-  const s = new ConfigStore({ applistPath, backupDir: join(workDir, 'backups') });
-  await s.load();
-  return s;
-}
-
-describe('buildCompositeCommand — install/update dispatch', () => {
-  it('update fans out over constituents and reports what acted', async () => {
-    const store = await storeWith('');
-    const updatedRefs: Record<string, string[]> = {};
-    const brew: Plugin = {
-      manifest: {
-        id: 'brew',
-        displayName: 'brew',
-        supportedOS: ['darwin'],
-        requires: [],
-        configKeys: ['brew.formulas'],
-        capabilities: {
-          list: true,
-          install: true,
-          update: true,
-          track: true,
-          untrack: true,
-          outdated: true,
-        },
-      },
-      check: async () => {},
-      list: async (): Promise<PackageStatus[]> => [
-        {
-          ref: { kind: 'formula', name: 'git' },
-          installed: true,
-          installedVersion: '1',
-          latestVersion: '2',
-          updateStatus: 'outdated',
-        },
-      ],
-      update: async (_ctx, refs: readonly PackageRef[]) => {
-        updatedRefs.brew = refs.map((r) => r.name);
-      },
-    };
-    const deps: CommandDeps = {
-      exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
-      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
-      getStore: async () => store,
-      suppressBar: true,
-      signal: new AbortController().signal,
-    };
-    const cmd = buildCompositeCommand([brew], deps);
-    const subCmds = cmd.subCommands as SubCommandsDef;
-    await runCommand(subCmds.update as CommandDef, { rawArgs: ['--dry-run'] });
-    expect(updatedRefs.brew).toEqual(['git']);
-  });
-
-  it('install fans out over each constituent tracked set', async () => {
-    const store = await storeWith('brew:\n  formulas:\n    - jq\n');
-    const installedRefs: Record<string, string[]> = {};
-    const brew: Plugin = {
-      manifest: {
-        id: 'brew',
-        displayName: 'brew',
-        supportedOS: ['darwin'],
-        requires: [],
-        configKeys: ['brew.formulas'],
-        capabilities: {
-          list: true,
-          install: true,
-          update: true,
-          track: true,
-          untrack: true,
-          outdated: true,
-        },
-      },
-      check: async () => {},
-      list: async (): Promise<PackageStatus[]> => [],
-      install: async (_ctx, refs: readonly PackageRef[]) => {
-        installedRefs.brew = refs.map((r) => r.name);
-      },
-    };
-    const deps: CommandDeps = {
-      exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
-      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
-      getStore: async () => store,
-      suppressBar: true,
-      signal: new AbortController().signal,
-    };
-    const cmd = buildCompositeCommand([brew], deps);
-    const subCmds = cmd.subCommands as SubCommandsDef;
-    await runCommand(subCmds.install as CommandDef, { rawArgs: ['--dry-run'] });
-    expect(installedRefs.brew).toEqual(['jq']);
   });
 });

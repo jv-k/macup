@@ -1,10 +1,14 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import appstorePlugin, { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { FixtureEntry } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 const FIXTURE_PATH = join(__dirname, '../../fixtures/recordings/mas.json');
 
@@ -138,11 +142,14 @@ describe('appstore plugin — list filesystem fallback', () => {
 describe('appstore plugin — install / update', () => {
   it('invokes mas with id when ref has id', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       appstorePlugin.install?.(ctx, [{ kind: 'appstore', name: 'Xcode', id: '497799835' }], {}),
     ).resolves.toBeUndefined();
     await expect(
       appstorePlugin.update?.(ctx, [{ kind: 'appstore', name: 'Xcode', id: '497799835' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['mas', 'install', '497799835']);
+    expect(argv(run)).toContainEqual(['mas', 'upgrade', '497799835']);
   });
 });

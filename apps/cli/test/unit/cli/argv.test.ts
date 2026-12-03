@@ -8,7 +8,7 @@ import {
 } from '../../../src/cli/argv';
 import { ErrUsage } from '../../../src/errors';
 
-const KNOWN = new Set(['--plugins', '--config', '--completions', '-h', '--help']);
+const KNOWN = new Set(['--verbose', '--debug', '--applist', '--log', '-h', '--help']);
 const PLUGIN_IDS = new Set(['brew', 'npm']);
 
 // argv is [node, script, ...userArgs], so the plugin sits at index 2 and the
@@ -21,11 +21,11 @@ describe('findUnknownTopLevelFlags', () => {
   });
 
   it('accepts a known flag', () => {
-    expect(findUnknownTopLevelFlags(['--plugins'], KNOWN)).toEqual([]);
+    expect(findUnknownTopLevelFlags(['--verbose'], KNOWN)).toEqual([]);
   });
 
-  it('ignores the =value when matching (--completions=zsh)', () => {
-    expect(findUnknownTopLevelFlags(['--completions=zsh'], KNOWN)).toEqual([]);
+  it('ignores the =value when matching (--applist=work.yaml)', () => {
+    expect(findUnknownTopLevelFlags(['--applist=work.yaml'], KNOWN)).toEqual([]);
   });
 
   it('ignores positionals (non-dash tokens)', () => {
@@ -37,7 +37,7 @@ describe('findUnknownTopLevelFlags', () => {
   });
 
   it('returns every unknown flag', () => {
-    expect(findUnknownTopLevelFlags(['--a', '--config', '--b'], KNOWN)).toEqual(['--a', '--b']);
+    expect(findUnknownTopLevelFlags(['--a', '--debug', '--b'], KNOWN)).toEqual(['--a', '--b']);
   });
 });
 

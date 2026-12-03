@@ -1,10 +1,14 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore';
 import xcodePlugin from '../../../plugins/xcode';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { FixtureEntry } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 const FIXTURE_PATH = join(__dirname, '../../fixtures/recordings/xcode.json');
 
@@ -119,24 +123,30 @@ describe('xcode plugin — list filesystem fallback', () => {
 describe('xcode plugin — install', () => {
   it('installs Xcode.app via `mas install 497799835` when asked for xcode-app', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       xcodePlugin.install?.(ctx, [{ kind: 'xcode-app', name: 'Xcode', id: '497799835' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['mas', 'install', '497799835']);
   });
 
   it('triggers `xcode-select --install` for CLT refs', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       xcodePlugin.install?.(ctx, [{ kind: 'xcode-clt', name: 'Command Line Tools' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['xcode-select', '--install']);
   });
 });
 
 describe('xcode plugin — update', () => {
   it('upgrades Xcode.app via `mas upgrade 497799835`', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       xcodePlugin.update?.(ctx, [{ kind: 'xcode-app', name: 'Xcode', id: '497799835' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['mas', 'upgrade', '497799835']);
   });
 });

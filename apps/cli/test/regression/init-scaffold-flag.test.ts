@@ -15,44 +15,15 @@
 // must refuse rather than prompt.
 
 import { exec as execCb } from 'node:child_process';
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { CLI, ROOT } from '../fixtures/built-cli';
+import { stubBrewPath } from '../fixtures/stub-brew';
 
 const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
-
-// Answers every brew invocation the scan makes. `leaves` is what init files
-// for formulas (#128, ADR 0051), so the stub's `list` carries a dependency
-// (pcre2, pulled in by ripgrep) that `leaves` leaves out: the assertions
-// below prove the closure is filtered, not merely tolerated. Anything else
-// exits 0 with empty output, so an added call shows up as a missing package
-// rather than a hang.
-const BREW_STUB = `#!/bin/sh
-case "$*" in
-  "list --versions")            printf 'ripgrep 14.1.0\\nfd 10.1.0\\npcre2 10.44\\n' ;;
-  "leaves")                     printf 'ripgrep\\nfd\\n' ;;
-  "outdated --json=v2 --formula") printf '{"formulae":[],"casks":[]}' ;;
-  "list --cask --versions")     printf 'firefox 130.0\\n' ;;
-  "list --cask")                printf 'firefox\\n' ;;
-  "outdated --json=v2 --cask")  printf '{"formulae":[],"casks":[]}' ;;
-  *)                            : ;;
-esac
-exit 0
-`;
 
 interface Run {
   stdout: string;
@@ -62,11 +33,7 @@ interface Run {
 
 function sandbox(seed = 'version: 1\n'): { dir: string; env: NodeJS.ProcessEnv; applist: string } {
   const dir = mkdtempSync(join(tmpdir(), 'macup-init-'));
-  const bin = join(dir, 'bin');
-  mkdirSync(bin);
-  const brew = join(bin, 'brew');
-  writeFileSync(brew, BREW_STUB, 'utf8');
-  chmodSync(brew, 0o755);
+  const bin = stubBrewPath(dir);
 
   const applist = join(dir, 'applist.yaml');
   writeFileSync(applist, seed, 'utf8');
@@ -183,22 +150,15 @@ describe('bare `macup init` scaffolds the applist (#14)', () => {
     expect(readFileSync(applist, 'utf8')).toBe(after);
   });
 
-  it('sends the refusal to stderr, not stdout', async () => {
-    // docs/CODING_STANDARDS.md: errors to stderr, normal output to stdout.
-    const { env } = sandbox(POPULATED);
+  it('refuses rather than prompting when the applist already tracks packages', async () => {
+    // Non-TTY under exec: prompting would hang, and silently rewriting
+    // someone's config in a script is worse. It has to fail, leave the file
+    // alone, and say how to go on, on stderr (docs/CODING_STANDARDS.md).
+    const { env, applist } = sandbox(POPULATED);
     const { stdout, stderr, code } = await run(env, 'init');
     expect(code).toBe(1);
     expect(stderr).toContain('--force');
     expect(stdout).not.toContain('--force');
-  });
-
-  it('refuses rather than prompting when the applist already tracks packages', async () => {
-    // Non-TTY under exec: prompting would hang, and silently rewriting
-    // someone's config in a script is worse. It has to fail and say how to go on.
-    const { env, applist } = sandbox(POPULATED);
-    const { stdout, stderr, code } = await run(env, 'init');
-    expect(code).toBe(1);
-    expect(stdout + stderr).toContain('--force');
     expect(readFileSync(applist, 'utf8')).toBe(POPULATED);
   });
 

@@ -5,11 +5,8 @@
 // time the published package was installed by npm.
 
 import { readFileSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-
-const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'cli.mjs');
+import { CLI } from '../fixtures/built-cli';
 
 describe('regression: the published bin runs without naming node', () => {
   it('starts with a node shebang', () => {

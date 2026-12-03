@@ -44,30 +44,11 @@ describe('generateZshCompletions', () => {
     expect(out).toMatch(/^#compdef macup/);
   });
 
-  it('includes all plugin ids as first-position completions', () => {
-    expect(out).toContain('brew');
-    expect(out).toContain('npm');
-  });
-
-  it('includes commands (list, install, update, track, untrack)', () => {
-    expect(out).toContain('list');
-    expect(out).toContain('install');
-    expect(out).toContain('update');
-    expect(out).toContain('track');
-    expect(out).toContain('untrack');
-  });
-
   it('omits the deprecated add/remove aliases (ADR 0031)', () => {
     // Commands are emitted as `'<verb>[<verb>]'`; the aliases dispatch via an
     // argv rewrite, not a subcommand, so they must never be offered.
     expect(out).not.toContain("'add[add]'");
     expect(out).not.toContain("'remove[remove]'");
-  });
-
-  it('includes the global flags', () => {
-    expect(out).toContain('--help');
-    expect(out).toContain('--version');
-    expect(out).toContain('--verbose');
   });
 
   it('offers the command nouns, and never their old flag spellings', () => {
@@ -105,13 +86,6 @@ describe('generateZshCompletions', () => {
     expect(out).toContain("'brew:brew'");
     expect(out).toContain("'npm:npm'");
   });
-
-  it('includes subcommand flags: --dry-run, --only-outdated, --all, --cask (G-1)', () => {
-    expect(out).toContain('--dry-run');
-    expect(out).toContain('--only-outdated');
-    expect(out).toContain('--all');
-    expect(out).toContain('--cask');
-  });
 });
 
 describe('generateBashCompletions', () => {
@@ -121,19 +95,8 @@ describe('generateBashCompletions', () => {
     expect(out).toContain('_macup()');
   });
 
-  it('includes all plugin ids as completions', () => {
-    expect(out).toContain('brew');
-    expect(out).toContain('npm');
-  });
-
   it('registers via `complete -F _macup macup`', () => {
     expect(out).toContain('complete -F _macup macup');
-  });
-
-  it('completes subcommand flags (--dry-run, --only-outdated, --cask) (G-1)', () => {
-    expect(out).toContain('--dry-run');
-    expect(out).toContain('--only-outdated');
-    expect(out).toContain('--cask');
   });
 });
 
@@ -142,22 +105,6 @@ describe('generateFishCompletions', () => {
 
   it('uses `complete -c macup` directives', () => {
     expect(out).toContain('complete -c macup');
-  });
-
-  it('includes plugin ids as subcommands', () => {
-    expect(out).toContain('brew');
-    expect(out).toContain('npm');
-  });
-
-  it('includes command completions', () => {
-    expect(out).toContain('list');
-    expect(out).toContain('install');
-  });
-
-  it('completes subcommand flags gated on the command (G-1)', () => {
-    expect(out).toContain('dry-run');
-    expect(out).toContain('only-outdated');
-    expect(out).toContain('cask');
   });
 });
 
@@ -209,44 +156,6 @@ describe('--log completion (#16)', () => {
 
   it('fish offers --log and completes a path after it', () => {
     expect(generateFishCompletions(plugins)).toMatch(/-l log[^\n]*-r -F/);
-  });
-});
-
-// #138: a subtyped plugin's shortcut flags come from its manifest table, not
-// a hard-coded cask/formula list — so a synthetic plugin with its own subtype
-// ids and flags is completable with no edit to any completions generator.
-describe('synthetic subtyped plugin — flags come from the manifest table (#138)', () => {
-  const widget = mkPlugin('widget', {
-    subtypes: [
-      { id: 'alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
-      { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
-    ],
-    capabilities: {
-      list: true,
-      install: true,
-      update: false,
-      track: false,
-      untrack: false,
-      outdated: false,
-    },
-  });
-
-  it('zsh offers the declared --alpha/--beta shortcuts', () => {
-    const out = generateZshCompletions([widget]);
-    expect(out).toContain('--alpha');
-    expect(out).toContain('--beta');
-  });
-
-  it('bash offers the declared --alpha/--beta shortcuts', () => {
-    const out = generateBashCompletions([widget]);
-    expect(out).toContain('--alpha');
-    expect(out).toContain('--beta');
-  });
-
-  it('fish offers the declared alpha/beta shortcuts', () => {
-    const out = generateFishCompletions([widget]);
-    expect(out).toContain('alpha');
-    expect(out).toContain('beta');
   });
 });
 

@@ -68,7 +68,7 @@ describe('regression: an invalid config names the offending key', () => {
   });
 });
 
-// `--config` / `doctor` render the same zod issues as the store does, and
+// `macup config` and `doctor` render the same zod issues as the store does, and
 // used to hand-roll their own `path.join('.')`, so one broken file was
 // `brew.casks[0]` from `brew list` and `brew.casks.0` from `doctor`. Both
 // now share formatApplistIssueLines; this pins them together.

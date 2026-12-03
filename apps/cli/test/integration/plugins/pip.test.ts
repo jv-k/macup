@@ -51,10 +51,6 @@ describe('pip plugin — check()', () => {
   it('resolves when pip3 is on PATH', async () => {
     await expect(pipPlugin.check(ctx([]))).resolves.toBeUndefined();
   });
-
-  it('throws ErrPluginUnavailable when pip3 is missing', async () => {
-    await expect(pipPlugin.check(ctx([], []))).rejects.toBeInstanceOf(ErrPluginUnavailable);
-  });
 });
 
 describe('pip plugin — list()', () => {

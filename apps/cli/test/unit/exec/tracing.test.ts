@@ -141,3 +141,21 @@ describe('TracingExecRunner — live streaming', () => {
     expect(stderrSeen).toEqual(['b\n']);
   });
 });
+
+// #123: `--log` masked credential-shaped argv (ADR 0045) while `--debug` printed
+// it raw, and `--debug 2> trace.txt` is the usual way a trace reaches an issue.
+describe('TracingExecRunner — redaction', () => {
+  it('masks a credential in the header but runs the real arguments', async () => {
+    const out: string[] = [];
+    const args = ['install', '--token', 'SEKRET', 'ripgrep'];
+    // Keyed on the real arguments: a runner handed the masked ones misses it.
+    const inner = new FixtureExecRunner({
+      fixtures: [{ cmd: 'brew', args, result: { stdout: 'installed\n', stderr: '', exitCode: 0 } }],
+    });
+    const t = new TracingExecRunner(inner, { print: (l) => out.push(l), color: false });
+    const r = await t.run('brew', args);
+    expect(r.stdout).toBe('installed\n');
+    expect(out[0]).toBe('$ brew install --token *** ripgrep');
+    expect(out.join('\n')).not.toContain('SEKRET');
+  });
+});

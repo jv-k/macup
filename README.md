@@ -88,19 +88,19 @@ Three modes:
 
 - **default**: install/upgrade flows stream their subprocess output (downloads, `Password:` prompts, success messages) as lines in the same gutter as the rest of the UI: one design language, no separate pane (ADR 0043). Queries (list, outdated, health) show a clack inline spinner while they run. List/outdated commands keep their formatted output; their internal `--json` chatter stays hidden, except `Error:` / `Warning:` lines, which surface as one-line notices.
 - **`--verbose` / `-V`**: the same, retained as the seam for future extra detail.
-- **`--debug` / `-D`**: full raw trace of every shell call (`$ cmd args  exit=N · Nms` + line-buffered live stdout/stderr), routed to stderr, so you see the same thing you would see if you ran each underlying command yourself, plus timing.
+- **`--debug` / `-D`**: full raw trace of every shell call (`$ cmd args  exit=N · Nms` + line-buffered live stdout/stderr), routed to stderr, so you see the same thing you would see if you ran each underlying command yourself, plus timing. Credential-shaped arguments are masked as they are in the log below, so a trace is safe to attach to an issue.
 
 Activity feedback is a single append-only path, so it renders the same on every terminal. Under a pipe or in CI the live stream is off and only the result prints. There is no capability probe or escape hatch to tune.
 
 ### Logging a run to disk
 
-`--log <path>` appends a record per subprocess to a file: the command, its exit code, how long it took, and its output. It is a side channel, so nothing on the terminal changes and it composes with the modes above. `MACUP_LOG` is the env form for launchd and cron jobs; the flag wins when both are set.
+`--log <path>` appends a record per subprocess to a file: the command, its exit code, how long it took, and its output. Each run opens with a record of its own, with the macup version, its arguments and the applist path, so a run that fails before its first subprocess still leaves a line. A `kind` field tells them apart: `"run"` or `"exec"`. It is a side channel, so nothing on the terminal changes and it composes with the modes above. `MACUP_LOG` is the env form for launchd and cron jobs; the flag wins when both are set.
 
 ```bash
 macup --log ~/macup.log all update
 
 # Every command that failed
-jq -r 'select(.exitCode != 0) | "\(.cmd) \(.args | join(" ")) -> \(.exitCode)"' ~/macup.log
+jq -r 'select(.kind != "run" and .exitCode != 0) | "\(.cmd) \(.args | join(" ")) -> \(.exitCode)"' ~/macup.log
 ```
 
 Each line is one JSON object (ADR 0045), so multi-line output stays on one line and concurrent runs can share a file. The log is appended to rather than truncated, and kept `0600`: it holds whole subprocess output, so an existing log with looser permissions is tightened before macup writes to it. macup masks credential-shaped arguments such as `--token` and passwords in URLs, but does not redact the output itself, so skim it before attaching it to a bug report.

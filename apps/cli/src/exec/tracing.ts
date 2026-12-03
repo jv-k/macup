@@ -10,6 +10,7 @@
 
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../plugins/types';
 import { GLYPHS, paint } from '../ui/theme';
+import { redactArgs } from './logging';
 
 /** @see {@link TracingExecRunner} */
 export interface TracingOptions {
@@ -22,9 +23,10 @@ export interface TracingOptions {
 }
 
 /**
- * Decorator over an ExecRunner that emits a pre-trace header (`$ cmd args`)
- * before the call, line-buffered live output as it streams, and a summary
- * (`↳ exit=N · Nms`) after completion. Output goes to stderr by default so
+ * Decorator over an ExecRunner that emits a pre-trace header (`$ cmd args`,
+ * with credential-shaped values masked by redactArgs) before the call,
+ * line-buffered live output as it streams, and a summary (`↳ exit=N · Nms`)
+ * after completion. Output goes to stderr by default so
  * JSON-piped flows stay clean.
  *
  * Inner runners that don't honor the onStdout/onStderr callbacks (e.g. the
@@ -47,7 +49,10 @@ export class TracingExecRunner implements ExecRunner {
 
   async run(cmd: string, args: readonly string[], opts?: ExecRunOptions): Promise<ExecResult> {
     const { muted, bad, good, info } = paint(this.color);
-    const cmdLine = args.length > 0 ? `${cmd} ${args.join(' ')}` : cmd;
+    // Masked the way the log masks argv (ADR 0045, #123): `--debug 2> trace.txt`
+    // is the usual way a trace reaches an issue. The inner runner still gets
+    // the real arguments.
+    const cmdLine = args.length > 0 ? `${cmd} ${redactArgs(args).join(' ')}` : cmd;
     const cap = Math.max(20, this.maxLineWidth - 2);
 
     // Pre-trace: announce the command before invoking inner. Long-running

@@ -57,7 +57,9 @@ for the rendered, human-readable view.
 
 `<plugin> list --json` emits a `PackageStatus[]` array. By default it lists
 tracked packages from your applist. Pass `--all` for every installed package,
-and `--only-outdated` to keep only outdated entries.
+and `--only-outdated` to keep only outdated entries. Under `--all`, each entry
+also has `tracked: true` or `tracked: false`, so you can tell which installed
+packages your applist names.
 
 ```bash
 # JSON of every installed brew package, not just tracked ones
@@ -65,6 +67,9 @@ macup brew list --json --all
 
 # Outdated tracked brew packages only
 macup brew list --json --only-outdated
+
+# Installed brew packages your applist does not track
+macup brew list --json --all | jq -r '.[] | select(.tracked | not) | .ref.name'
 ```
 
 ## Parsing with jq

@@ -41,6 +41,10 @@ export type ScheduleInterval = 'daily' | 'weekly';
 
 const INTERVALS: readonly ScheduleInterval[] = ['daily', 'weekly'];
 
+function isInterval(value: string): value is ScheduleInterval {
+  return (INTERVALS as readonly string[]).includes(value);
+}
+
 // 09:00 local time, and Monday for a weekly job. launchd runs a calendar job
 // it missed while the Mac slept as soon as it wakes.
 const HOUR = 9;
@@ -173,9 +177,9 @@ function line(cmd: string, args: readonly string[]): string {
 }
 
 async function install(deps: ScheduleDeps, req: ScheduleRequest): Promise<ScheduleResult> {
-  const interval = (req.interval ?? 'daily') as ScheduleInterval;
-  if (!INTERVALS.includes(interval)) {
-    throw new ErrUsage(`--interval takes daily or weekly, not ${req.interval}`);
+  const interval = req.interval ?? 'daily';
+  if (!isInterval(interval)) {
+    throw new ErrUsage(`--interval takes daily or weekly${interval ? `, not ${interval}` : ''}`);
   }
   if (!deps.exec.onPath('macup')) {
     throw new ErrSchedule(
@@ -230,8 +234,21 @@ async function remove(deps: ScheduleDeps, req: ScheduleRequest): Promise<Schedul
       commands: [line('launchctl', bootout), line('rm', [plistPath])],
     };
   }
-  // A job that is not loaded makes bootout fail. The plist goes either way.
-  await deps.exec.run('launchctl', bootout, { signal: deps.signal });
+  // A job that is not loaded makes bootout fail too, and then the plist can
+  // go. One launchd still holds keeps its plist, so status still shows it.
+  const out = await deps.exec.run('launchctl', bootout, { signal: deps.signal });
+  if (out.exitCode !== 0) {
+    const label = `gui/${deps.uid}/${SCHEDULE_LABEL}`;
+    const still = await deps.exec.run('launchctl', ['print', label], {
+      signal: deps.signal,
+      kind: 'query',
+    });
+    if (still.exitCode === 0) {
+      throw new ErrSchedule(
+        `launchctl could not unload the schedule, so the plist stays: ${boundedFailureMessage(out)}`,
+      );
+    }
+  }
   await unlink(plistPath);
   return { status: 'removed', plistPath };
 }
@@ -318,6 +335,16 @@ export function describeSchedule(result: ScheduleResult): string[] {
   }
 }
 
+/** The request citty's parsed {@link SCHEDULE_ARGS} stand for. */
+export function scheduleRequest(args: ParsedArgs): ScheduleRequest {
+  return {
+    action: typeof args.action === 'string' ? args.action : undefined,
+    interval: typeof args.interval === 'string' ? args.interval : undefined,
+    update: Boolean(args.update),
+    dryRun: Boolean(args['dry-run']),
+  };
+}
+
 /** `macup schedule [install|remove]`. */
 export class ScheduleAction implements ActionCommand {
   readonly name = 'schedule';
@@ -337,12 +364,7 @@ export class ScheduleAction implements ActionCommand {
         env: deps.env,
         uid: process.getuid?.() ?? 0,
       },
-      {
-        action: typeof args.action === 'string' ? args.action : undefined,
-        interval: typeof args.interval === 'string' ? args.interval : undefined,
-        update: Boolean(args.update),
-        dryRun: Boolean(args['dry-run']),
-      },
+      scheduleRequest(args),
     );
     for (const l of describeSchedule(result)) logui.print(l);
   };

@@ -47,7 +47,8 @@ and where its log goes.
 macup schedule remove
 ```
 
-The command unloads the agent and deletes the plist.
+The command unloads the agent and deletes the plist. If `launchctl` cannot unload a job that
+is still loaded, the command stops with an error and keeps the plist.
 
 ## Preview before you change anything
 

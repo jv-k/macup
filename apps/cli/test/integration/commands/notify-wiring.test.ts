@@ -91,7 +91,8 @@ describe('a run notifies when it is asked to (#88)', () => {
   it('single-plugin install --notify sends the same notification', async () => {
     const { exec, notifications } = notifierRunner();
     const plugin = fakePlugin({ verb: 'install' });
-    await runCommand(commandFor(plugin, applist, { exec }), { rawArgs: ['alpha', '--notify'] });
+    const cmd = commandFor(plugin, applist, { exec, applist: 'npm:\n  - alpha\n' });
+    await runCommand(cmd, { rawArgs: ['--notify'] });
 
     expect(notifications()).toEqual([
       'display notification "Installed 1 package across 1 backend. 0 failed." with title "macup"',

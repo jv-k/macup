@@ -19,7 +19,8 @@ mutates the machine at 3am with nobody there is a bigger step than one that only
 `~/Library/LaunchAgents/io.github.jv-k.macup.plist`, one agent per user, and
 `launchctl bootstrap gui/<uid>` loads it. An install over an existing agent runs `launchctl
 bootout` first, so a second install replaces the first. `macup schedule remove` runs `bootout`
-and deletes the plist. Bare `macup schedule` reads the plist back through `plutil` and prints the
+and deletes the plist. When `bootout` fails and `launchctl print` shows launchd still holds the
+job, remove stops with an error and keeps the plist, so the status still shows the job. Bare `macup schedule` reads the plist back through `plutil` and prints the
 interval, the command and the log path. `--dry-run` on install or remove prints the plist and the
 commands, and writes and runs nothing. Every `launchctl`, `plutil`, `osascript` and
 `terminal-notifier` call goes through `ExecRunner` (ADR 0010).

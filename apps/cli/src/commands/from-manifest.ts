@@ -217,6 +217,28 @@ async function finishMutation(
   return report;
 }
 
+/**
+ * Send the run's notification when asked (#88). `--notify` asks for any run.
+ * The applist's `notify: true` asks only for a run that names no packages,
+ * so a one-package install never opens an applist it has no other reason to
+ * read.
+ */
+async function notifyAfterRun(
+  deps: CommandDeps,
+  report: MutationReport,
+  run: { readonly notify?: boolean; readonly names: readonly string[]; readonly dryRun: boolean },
+): Promise<void> {
+  await notifyIfAsked(
+    makeCtx(deps),
+    {
+      flag: run.notify ?? false,
+      ...(run.names.length === 0 ? { getStore: deps.getStore } : {}),
+      dryRun: run.dryRun,
+    },
+    () => mutationNotificationText(report),
+  );
+}
+
 /** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */
 function requireNames(rawArgs: string[], pluginId: string, command: string): string[] | null {
   const names = rawArgs.filter((a) => !a.startsWith('-'));
@@ -350,15 +372,7 @@ export async function runInstall(
     dryRun,
     showJson,
   });
-  await notifyIfAsked(
-    makeCtx(deps),
-    {
-      flag: run.notify ?? false,
-      ...(names.length === 0 ? { getStore: deps.getStore } : {}),
-      dryRun,
-    },
-    () => mutationNotificationText(report),
-  );
+  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
 }
 
 /** How one `update` runs: the verb's flags and positionals, resolved. */
@@ -464,15 +478,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     showJson,
     deferred,
   });
-  await notifyIfAsked(
-    makeCtx(deps),
-    {
-      flag: run.notify ?? false,
-      ...(names.length === 0 ? { getStore: deps.getStore } : {}),
-      dryRun,
-    },
-    () => mutationNotificationText(report),
-  );
+  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
 }
 
 /**

@@ -6,12 +6,15 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SCHEDULE_ARGS } from '../../../src/cli/surface';
 import {
   SCHEDULE_LABEL,
   type ScheduleDeps,
   describeSchedule,
   runSchedule,
+  scheduleRequest,
 } from '../../../src/commands/schedule';
 import { ErrSchedule, ErrUsage } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
@@ -240,21 +243,56 @@ describe('macup schedule, the rest of its life (#88)', () => {
       error: ErrUsage,
     },
     {
-      when: 'macup is not on PATH',
+      when: 'to install while macup is not on PATH',
       request: { action: 'install' },
       onPath: ['launchctl'],
       error: ErrSchedule,
     },
     {
-      when: 'launchctl refuses the job',
+      when: 'to install when launchctl refuses the job',
       request: { action: 'install' },
-      refused: { stdout: '', stderr: 'Bootstrap failed: 5: Input/output error', exitCode: 5 },
+      fixtures: () => [
+        bootstrap({ stdout: '', stderr: 'Bootstrap failed: 5: Input/output error', exitCode: 5 }),
+      ],
       error: ErrSchedule,
     },
-  ])('refuses $when and leaves no agent behind', async (row) => {
-    const d = deps(row.refused ? [bootstrap(row.refused)] : [], { onPath: row.onPath });
+    {
+      when: 'to remove when launchctl cannot unload a loaded job',
+      request: { action: 'remove' },
+      before: 'old',
+      fixtures: () => [
+        { ...bootout(), result: { stdout: '', stderr: 'Boot-out failed: 1', exitCode: 1 } },
+        { cmd: 'launchctl', args: ['print', `gui/${UID}/${SCHEDULE_LABEL}`], result: ok },
+      ],
+      error: ErrSchedule,
+    },
+  ])('refuses $when and leaves the agent as it was', async (row) => {
+    if (row.before) await installed(row.before);
+    const d = deps(row.fixtures?.() ?? [], { onPath: row.onPath });
 
-    await expect(runSchedule(d, row.request)).rejects.toThrow(row.error);
-    expect(existsSync(plistPath)).toBe(false);
+    const refused = runSchedule(d, row.request);
+    await expect(refused).rejects.toThrow(row.error);
+    await expect(refused).rejects.toMatchObject({ exitCode: 1 });
+    expect(existsSync(plistPath)).toBe(row.before !== undefined);
+  });
+
+  // citty parses the flags; these rows hold what it hands over to the request
+  // the core reads, the empty values included.
+  it.each([
+    { raw: ['install', '--interval', 'weekly', '--update'], interval: 'weekly' },
+    { raw: ['install', '--interval=weekly', '--dry-run'], interval: 'weekly' },
+    { raw: ['install', '--interval'], interval: 'usage' },
+    { raw: ['install', '--interval='], interval: 'usage' },
+  ])('reads $raw from the command line', async (row) => {
+    const request = scheduleRequest(parseArgs(row.raw, SCHEDULE_ARGS));
+    const d = deps([]);
+
+    if (row.interval === 'usage') {
+      await expect(runSchedule(d, request)).rejects.toThrow(ErrUsage);
+      return;
+    }
+    const result = await runSchedule(d, { ...request, dryRun: true });
+    expect(result.status === 'dry-run' && result.plist).toContain('<key>Weekday</key>');
+    expect(request.update).toBe(row.raw.includes('--update'));
   });
 });

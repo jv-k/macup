@@ -95,6 +95,15 @@ export const SHELL_POSITIONAL: ArgDef = {
   description: `Shell to target: ${SUPPORTED_SHELLS.join(' | ')}. Omit to auto-detect from $SHELL.`,
 };
 
+/**
+ * `--notify`, on `outdated` and on the `install` and `update` verbs: one
+ * macOS notification when the run ends (#88, ADR 0075).
+ */
+const NOTIFY_ARG = {
+  type: 'boolean',
+  description: 'Send one macOS notification with the totals when the run ends.',
+} as const;
+
 /** `macup outdated`'s args, read by its command factory and the reference. */
 export const OUTDATED_ARGS = {
   json: {
@@ -105,10 +114,7 @@ export const OUTDATED_ARGS = {
     type: 'boolean',
     description: 'List each outdated package with its version step and where to read what changed.',
   },
-  notify: {
-    type: 'boolean',
-    description: 'Send one macOS notification with the totals when the run ends.',
-  },
+  notify: NOTIFY_ARG,
 } as const;
 
 /** `macup check`'s args, read by its command factory and the reference. */
@@ -409,10 +415,7 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Ask nothing: skip the confirmation.',
       },
-      notify: {
-        type: 'boolean',
-        description: 'Send one macOS notification with the totals when the run ends.',
-      },
+      notify: NOTIFY_ARG,
     },
   },
   {
@@ -447,10 +450,7 @@ const VERBS: readonly VerbSpec[] = [
         type: 'boolean',
         description: 'Ask nothing: skip the confirmation, and quit no open app.',
       },
-      notify: {
-        type: 'boolean',
-        description: 'Send one macOS notification with the totals when the run ends.',
-      },
+      notify: NOTIFY_ARG,
     },
   },
   {

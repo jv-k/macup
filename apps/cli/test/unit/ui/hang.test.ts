@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { withUserActionSpinner } from '../../../src/commands/spinner';
 import {
   activity,
   counter,
@@ -20,6 +21,7 @@ import { stripAnsi, visualWidth } from '../../../src/ui/width';
 afterEach(() => {
   setFrame(false);
   setWrapColumns(undefined);
+  vi.restoreAllMocks();
 });
 
 const NOTICES = { success, warning, error, info } as const;
@@ -61,58 +63,6 @@ function reads(rows: string[], message: string): boolean {
   return new RegExp(`^${escaped.join(' ?')}$`).test(message);
 }
 
-/** Where the message column starts: cells before the message in the first row of an unwrapped notice. */
-function messageColumn(notice: (msg: string) => string): number {
-  setWrapColumns(0);
-  const col = visualWidth(notice('x')) - 1;
-  setWrapColumns(undefined);
-  return col;
-}
-
-describe('hanging formatters at a set width', () => {
-  for (const columns of [40, 60, 80]) {
-    for (const frame of [false, true]) {
-      it(`at ${columns} columns, frame ${frame ? 'on' : 'off'}, every row fits and every continuation hangs at the message column`, () => {
-        for (const [name, formatter] of Object.entries(HANGING)) {
-          const indent = messageColumn(formatter);
-          setFrame(frame);
-          setWrapColumns(columns);
-          const out = rows(formatter(LONG));
-          expect(out.length, name).toBeGreaterThan(1);
-          for (const row of out)
-            expect(visualWidth(row), `${name}: ${row}`).toBeLessThanOrEqual(columns);
-          const gutter = frame ? 3 : 0;
-          const hang = ' '.repeat(indent);
-          for (const row of out.slice(1)) {
-            expect(stripAnsi(row).slice(gutter, gutter + indent), name).toBe(hang);
-          }
-          // Past the gutter and the message column, the rows are the message
-          // again: the prefix on the first row and the indent on the rest
-          // occupy the same cells.
-          const body = out.map((row) => stripAnsi(row).slice(gutter + indent));
-          expect(reads(body, LONG), `${name}: ${body.join('|')}`).toBe(true);
-        }
-      });
-    }
-  }
-});
-
-/** Run `fn` with stdout reporting a TTY and `NO_COLOR` unset, so `useColor()` paints; restores both after. */
-function withTty<T>(fn: () => T): T {
-  const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-  Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
-  vi.stubEnv('NO_COLOR', undefined);
-  try {
-    return fn();
-  } finally {
-    // Under vitest stdout is a pipe with no own `isTTY`, so the restore is a
-    // removal, not a reassignment.
-    if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-    else Reflect.deleteProperty(process.stdout, 'isTTY');
-    vi.unstubAllEnvs();
-  }
-}
-
 /** The SGR codes in `s`, in order. */
 function sgrCodes(s: string): number[] {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: reading ANSI on purpose
@@ -142,13 +92,116 @@ function openSpans(row: string): number[] {
   return open;
 }
 
+/** What a wrapped output must show: its width, its frame, where its rows hang, and the text they carry. */
+interface Hang {
+  /** The terminal width every row must fit. */
+  readonly columns: number;
+  /** The cells `framed` put before each row: 3 with the frame on, 0 with it off. */
+  readonly gutter: number;
+  /** Where every continuation row's text starts, past the gutter. */
+  readonly indent: number;
+  /** The text the rows read back as, past the gutter and the indents. */
+  readonly text: string;
+  /** Where the first row's text starts, past the gutter, when the floor moved the indent back; else `indent`. */
+  readonly first?: number;
+  /** Names the formatter in a failure, for a loop over several. */
+  readonly label?: string;
+}
+
+/**
+ * The hang every wrapped output shares: more than one row, every row fits
+ * after `framed`, the gutter is the bar `framed` draws and is never dim (no
+ * row leaves a span open for the next row's bar to inherit), every
+ * continuation row is spaces up to `indent` and text from there, and the
+ * rows read back as `text`.
+ */
+function expectHangs(out: string[], hang: Hang): void {
+  const { columns, gutter, indent, text, first = indent, label = '' } = hang;
+  expect(out.length, label).toBeGreaterThan(1);
+  // Everything `framed` puts before a row, drawn under the same frame and
+  // colour state the rows were made in.
+  const bar = gutter > 0 ? framed('x').slice(0, -1) : '';
+  expect(sgrCodes(bar), label).not.toContain(2);
+  for (const row of out) {
+    expect(visualWidth(row), `${label} ${row}`).toBeLessThanOrEqual(columns);
+    expect(row.startsWith(bar), `${label} ${row}`).toBe(true);
+    expect(openSpans(row), `${label} ${row}`).toEqual([]);
+  }
+  for (const row of out.slice(1)) {
+    const plain = stripAnsi(row).slice(gutter);
+    expect(plain.slice(0, indent), `${label} ${row}`).toBe(' '.repeat(indent));
+    expect(plain[indent], `${label} ${row}`).not.toBe(' ');
+  }
+  const body = out.map((row, i) => stripAnsi(row).slice(gutter + (i === 0 ? first : indent)));
+  expect(reads(body, text), `${label} ${body.join('|')}`).toBe(true);
+}
+
+/** Where the message column starts: cells before the message in the first row of an unwrapped notice. */
+function messageColumn(notice: (msg: string) => string): number {
+  setWrapColumns(0);
+  const col = visualWidth(notice('x')) - 1;
+  setWrapColumns(undefined);
+  return col;
+}
+
+describe('hanging formatters at a set width', () => {
+  for (const columns of [40, 60, 80]) {
+    for (const frame of [false, true]) {
+      it(`at ${columns} columns, frame ${frame ? 'on' : 'off'}, every row fits and every continuation hangs at the message column`, () => {
+        for (const [name, formatter] of Object.entries(HANGING)) {
+          const indent = messageColumn(formatter);
+          setFrame(frame);
+          setWrapColumns(columns);
+          // Past the gutter and the message column, the rows are the message
+          // again: the prefix on the first row and the indent on the rest
+          // occupy the same cells.
+          expectHangs(rows(formatter(LONG)), {
+            columns,
+            gutter: frame ? 3 : 0,
+            indent,
+            text: LONG,
+            label: name,
+          });
+        }
+      });
+    }
+  }
+});
+
+/**
+ * Run `fn` with stdout reporting a TTY and `NO_COLOR` unset, so `useColor()`
+ * paints; restores both after, once a returned promise settles.
+ */
+function withTty<T>(fn: () => T): T {
+  const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+  Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+  vi.stubEnv('NO_COLOR', undefined);
+  const restore = () => {
+    // Under vitest stdout is a pipe with no own `isTTY`, so the restore is a
+    // removal, not a reassignment.
+    if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
+    else Reflect.deleteProperty(process.stdout, 'isTTY');
+    vi.unstubAllEnvs();
+  };
+  let out: T;
+  try {
+    out = fn();
+  } catch (err) {
+    restore();
+    throw err;
+  }
+  if (out instanceof Promise) return out.finally(restore) as T;
+  restore();
+  return out;
+}
+
 describe('a coloured notice body', () => {
   it('closes its span at every row end and paints none of the indent', () => {
     withTty(() => {
       const indent = messageColumn(success);
       setWrapColumns(40);
       const out = rows(success(LONG));
-      expect(out.length).toBeGreaterThan(1);
+      expectHangs(out, { columns: 40, gutter: 0, indent, text: LONG });
       for (const row of out) {
         expect(row).toContain('\x1b[32m');
         // The last SGR on a row is the foreground reset, so nothing bleeds
@@ -161,8 +214,6 @@ describe('a coloured notice body', () => {
         // the reopen.
         expect(row.startsWith(`${' '.repeat(indent)}\x1b[32m`), row).toBe(true);
       }
-      const body = out.map((row) => stripAnsi(row).slice(indent));
-      expect(reads(body, LONG), body.join('|')).toBe(true);
     });
   });
 });
@@ -178,15 +229,14 @@ describe('a message with an embedded newline', () => {
     const indent = messageColumn(info);
     setFrame(true);
     setWrapColumns(40);
-    const out = rows(info(`${LONG}\n${LONG}`));
-    for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(40);
-    for (const row of out.slice(1)) {
-      expect(stripAnsi(row).slice(3, 3 + indent), row).toBe(' '.repeat(indent));
-    }
     // Without the indent the rows are the two paragraphs again; the
     // paragraph break reads like any other row boundary.
-    const body = out.map((row) => stripAnsi(row).slice(3 + indent));
-    expect(reads(body, `${LONG} ${LONG}`), body.join('|')).toBe(true);
+    expectHangs(rows(info(`${LONG}\n${LONG}`)), {
+      columns: 40,
+      gutter: 3,
+      indent,
+      text: `${LONG} ${LONG}`,
+    });
   });
 });
 
@@ -195,19 +245,11 @@ describe('the floor', () => {
     setFrame(true);
     setWrapColumns(26);
     const out = rows(error(LONG));
-    expect(out.length).toBeGreaterThan(1);
-    for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(26);
-    for (const row of out.slice(1)) {
-      const past = stripAnsi(row).slice(3);
-      expect(past.startsWith('  '), row).toBe(true);
-      expect(past.startsWith('   '), row).toBe(false);
-    }
     // At 23 cells past the gutter the message column would leave 19, under
     // the floor, so the indent gives way to two. Below the floor a wrapped
     // row would be at most 21 cells wide; the rows should use that room.
+    expectHangs(out, { columns: 26, gutter: 3, indent: 2, first: 4, text: LONG });
     expect(Math.max(...out.map(visualWidth))).toBeGreaterThan(22);
-    const body = out.map((row, i) => stripAnsi(row).slice(3 + (i === 0 ? 4 : 2)));
-    expect(reads(body, LONG), body.join('|')).toBe(true);
   });
 
   it('at 12 columns returns the row unwrapped', () => {
@@ -226,13 +268,10 @@ describe('a fullwidth message', () => {
     setWrapColumns(40);
     const wide = '日本語のパッケージ名'.repeat(4);
     const out = rows(success(wide));
-    expect(out.length).toBeGreaterThan(1);
-    for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(40);
+    expectHangs(out, { columns: 40, gutter: 3, indent, text: wide });
     // 40 less the gutter and the message column leaves 33 cells: 16 characters
     // a row, never 33, which is what a code-unit count would have packed.
     expect([...stripAnsi(out[0] ?? '')].length - 3 - 4).toBe(16);
-    const body = out.map((row) => stripAnsi(row).slice(3 + indent));
-    expect(reads(body, wide)).toBe(true);
   });
 });
 
@@ -247,16 +286,8 @@ describe('a body with leading spaces', () => {
         const indent = messageColumn(warning) + 2;
         setWrapColumns(60);
         const out = rows(warning(`  ripgrep: ${LONG}`));
-        expect(out.length).toBeGreaterThan(1);
-        for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(60);
         expect(stripAnsi(out[0] ?? '').startsWith('  !   ripgrep:')).toBe(true);
-        for (const row of out.slice(1)) {
-          const plain = stripAnsi(row);
-          expect(plain.slice(0, indent), row).toBe(' '.repeat(indent));
-          expect(plain[indent], row).not.toBe(' ');
-        }
-        const body = out.map((row) => stripAnsi(row).slice(indent));
-        expect(reads(body, `ripgrep: ${LONG}`), body.join('|')).toBe(true);
+        expectHangs(out, { columns: 60, gutter: 0, indent, text: `ripgrep: ${LONG}` });
       });
     });
   }
@@ -270,8 +301,6 @@ describe('the activity header with a nested counter', () => {
         setFrame(frame);
         setWrapColumns(columns);
         const out = rows(activity(counter(3, 12, 'Updating', NAME)));
-        expect(out.length).toBeGreaterThan(1);
-        for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(columns);
         const gutter = frame ? 3 : 0;
         const first = stripAnsi(out[0] ?? '').slice(gutter);
         // The counter keeps its own two spaces after the glyph, so 3/12 sits
@@ -279,13 +308,7 @@ describe('the activity header with a nested counter', () => {
         expect(first.startsWith('  ◐   3/12 Updating ')).toBe(true);
         const indent = first.indexOf('3/12');
         expect(indent).toBe(messageColumn(activity) + 2);
-        for (const row of out.slice(1)) {
-          const plain = stripAnsi(row).slice(gutter);
-          expect(plain.slice(0, indent), row).toBe(' '.repeat(indent));
-          expect(plain[indent], row).not.toBe(' ');
-        }
-        const body = out.map((row) => stripAnsi(row).slice(gutter + indent));
-        expect(reads(body, TEXT), body.join('|')).toBe(true);
+        expectHangs(out, { columns, gutter, indent, text: TEXT });
       });
     }
   }
@@ -295,41 +318,55 @@ describe('the activity header with a nested counter', () => {
       const indent = messageColumn(activity) + 2;
       setWrapColumns(40);
       const out = rows(activity(counter(3, 12, 'Updating', NAME)));
-      expect(out.length).toBeGreaterThan(1);
       expect(out[0]).toContain('\x1b[2m3/12\x1b[22m');
-      for (const row of out) {
-        expect(visualWidth(row), row).toBeLessThanOrEqual(40);
-        expect(openSpans(row), row).toEqual([]);
-      }
+      expectHangs(out, { columns: 40, gutter: 0, indent, text: TEXT });
       for (const row of out.slice(1)) {
         // Plain cells up to 3/12, then the green the wrapper reopened for the name.
         expect(row.startsWith(`${' '.repeat(indent)}\x1b[32m`), row).toBe(true);
       }
-      const body = out.map((row) => stripAnsi(row).slice(indent));
-      expect(reads(body, TEXT), body.join('|')).toBe(true);
     });
   });
 
   it('at 26 columns with the frame on hangs at the base two cells, and at 12 goes out unwrapped', () => {
     setFrame(true);
     setWrapColumns(26);
-    const out = rows(activity(counter(3, 12, 'Updating', NAME)));
-    expect(out.length).toBeGreaterThan(1);
-    for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(26);
-    for (const row of out.slice(1)) {
-      // Under 3/12 would leave 17 cells past the gutter, so the hang falls
-      // back to two, which leaves 21.
-      const past = stripAnsi(row).slice(3);
-      expect(past.slice(0, 2), row).toBe('  ');
-      expect(past[2], row).not.toBe(' ');
-    }
-    const body = out.map((row, i) => stripAnsi(row).slice(3 + (i === 0 ? 6 : 2)));
-    expect(reads(body, TEXT), body.join('|')).toBe(true);
+    // Under 3/12 would leave 17 cells past the gutter, so the hang falls
+    // back to two, which leaves 21.
+    expectHangs(rows(activity(counter(3, 12, 'Updating', NAME))), {
+      columns: 26,
+      gutter: 3,
+      indent: 2,
+      first: 6,
+      text: TEXT,
+    });
 
     setWrapColumns(0);
     const plain = activity(counter(3, 12, 'Updating', NAME));
     setWrapColumns(12);
     expect(activity(counter(3, 12, 'Updating', NAME))).toBe(plain);
+  });
+});
+
+describe('the closer under its activity header', () => {
+  it('puts its 3/12 at the column where the header put 3/12', async () => {
+    const out: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((text: unknown) => {
+      out.push(stripAnsi(String(text)));
+    });
+    setWrapColumns(80);
+    await withTty(() =>
+      withUserActionSpinner(
+        { suppressBar: false },
+        counter(3, 12, 'Updating', 'ripgrep'),
+        async () => {},
+      ),
+    );
+    const [header = '', closer = ''] = out;
+    expect(out).toHaveLength(2);
+    expect(header.startsWith('  ◐ '), header).toBe(true);
+    expect(closer.startsWith('  ✔ '), closer).toBe(true);
+    expect(closer.endsWith('3/12 Updating ripgrep done.'), closer).toBe(true);
+    expect(closer.indexOf('3/12')).toBe(header.indexOf('3/12'));
   });
 });
 
@@ -341,20 +378,15 @@ describe('a trace under a wrapped notice', () => {
     setFrame(true);
     setWrapColumns(40);
     // Past the three-cell gutter, each hangs where its own text starts.
-    const notice = rows(warning(LONG)).map((row) => stripAnsi(row).slice(3));
-    const detail = rows(trace(LONG)).map((row) => stripAnsi(row).slice(3));
-    expect(notice.length).toBeGreaterThan(1);
-    expect(detail.length).toBeGreaterThan(1);
-    expect(notice[0]?.startsWith('  ! Homebrew')).toBe(true);
-    expect(detail[0]?.startsWith('    ↳ Homebrew')).toBe(true);
-    for (const row of notice.slice(1)) {
-      expect(row.slice(0, noticeColumn), row).toBe(' '.repeat(noticeColumn));
-      expect(row[noticeColumn], row).not.toBe(' ');
-    }
-    for (const row of detail.slice(1)) {
-      expect(row.slice(0, traceColumn), row).toBe(' '.repeat(traceColumn));
-      expect(row[traceColumn], row).not.toBe(' ');
-    }
+    const notice = rows(warning(LONG));
+    const detail = rows(trace(LONG));
+    const [noticeHead = '', detailHead = ''] = [notice[0], detail[0]].map((row) =>
+      stripAnsi(row ?? '').slice(3),
+    );
+    expect(noticeHead.startsWith('  ! Homebrew')).toBe(true);
+    expect(detailHead.startsWith('    ↳ Homebrew')).toBe(true);
+    expectHangs(notice, { columns: 40, gutter: 3, indent: noticeColumn, text: LONG });
+    expectHangs(detail, { columns: 40, gutter: 3, indent: traceColumn, text: LONG });
   });
 
   it('with colour on, keeps the dim detail closed at every row end and reopened after the indent', () => {
@@ -362,14 +394,11 @@ describe('a trace under a wrapped notice', () => {
       const indent = messageColumn(traceError);
       setWrapColumns(40);
       const out = rows(traceError(LONG));
-      expect(out.length).toBeGreaterThan(1);
       expect(out[0]).toContain('\x1b[31m↳\x1b[39m');
-      for (const row of out) expect(openSpans(row), row).toEqual([]);
+      expectHangs(out, { columns: 40, gutter: 0, indent, text: LONG });
       for (const row of out.slice(1)) {
         expect(row.startsWith(`${' '.repeat(indent)}\x1b[2m`), row).toBe(true);
       }
-      const body = out.map((row) => stripAnsi(row).slice(indent));
-      expect(reads(body, LONG), body.join('|')).toBe(true);
     });
   });
 });
@@ -411,18 +440,11 @@ describe('a streamed backend line', () => {
       setFrame(frame);
       setWrapColumns(40);
       const out = rows(streamLine(PROSE));
-      expect(out.length).toBeGreaterThan(1);
-      for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(40);
       const gutter = frame ? 3 : 0;
-      for (const row of out.slice(1)) {
-        const plain = stripAnsi(row).slice(gutter);
-        expect(plain.slice(0, INDENT), row).toBe(' '.repeat(INDENT));
-        expect(plain[INDENT], row).not.toBe(' ');
-      }
-      const body = out.map((row) => stripAnsi(row).slice(gutter + INDENT));
-      expect(reads(body, PROSE), body.join('|')).toBe(true);
+      expectHangs(out, { columns: 40, gutter, indent: INDENT, text: PROSE });
       // Every break landed on a space: the rows joined with one are the line
       // again, which a break inside a word would have padded.
+      const body = out.map((row) => stripAnsi(row).slice(gutter + INDENT));
       expect(body.map((row) => row.trimEnd()).join(' ')).toBe(PROSE);
     });
   }
@@ -467,16 +489,8 @@ describe('a streamed backend line', () => {
     const indent = messageColumn(streamLine) + 4;
     setWrapColumns(40);
     const out = rows(streamLine(CAVEAT));
-    expect(out.length).toBeGreaterThan(1);
-    for (const row of out) expect(visualWidth(row), row).toBeLessThanOrEqual(40);
     expect(stripAnsi(out[0] ?? '').startsWith('      Please')).toBe(true);
-    for (const row of out.slice(1)) {
-      const plain = stripAnsi(row);
-      expect(plain.slice(0, indent), row).toBe(' '.repeat(indent));
-      expect(plain[indent], row).not.toBe(' ');
-    }
-    const body = out.map((row) => stripAnsi(row).slice(indent));
-    expect(reads(body, CAVEAT.trimStart()), body.join('|')).toBe(true);
+    expectHangs(out, { columns: 40, gutter: 0, indent, text: CAVEAT.trimStart() });
   });
 
   it('under the floor, keeps an indented line whose first token overflows on one row', () => {
@@ -493,21 +507,16 @@ describe('a streamed backend line', () => {
       setFrame(true);
       setWrapColumns(40);
       const out = rows(streamLine(PROSE));
-      expect(out.length).toBeGreaterThan(1);
+      expectHangs(out, { columns: 40, gutter: 3, indent: INDENT, text: PROSE });
       // Everything `framed` puts before a row: the bar and its gap, so the
       // gutter can be told apart from the indent the formatter added.
       const gutter = framed('x').slice(0, -1);
-      for (const row of out) {
-        expect(row).toContain('\x1b[2m');
-        expect(openSpans(row), row).toEqual([]);
-      }
+      for (const row of out) expect(row).toContain('\x1b[2m');
       for (const row of out.slice(1)) {
         // The bar, the gap and the indent are plain cells; the dim the wrapper
         // closed at the previous row end reopens only past them.
         expect(row.startsWith(`${gutter}${' '.repeat(INDENT)}\x1b[2m`), row).toBe(true);
       }
-      const body = out.map((row) => stripAnsi(row).slice(3 + INDENT));
-      expect(reads(body, PROSE), body.join('|')).toBe(true);
     });
   });
 });

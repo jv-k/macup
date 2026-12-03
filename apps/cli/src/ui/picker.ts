@@ -9,7 +9,6 @@
 
 import type { Readable, Writable } from 'node:stream';
 import {
-  S_BAR,
   S_BAR_END,
   S_BAR_START,
   S_CHECKBOX_ACTIVE,
@@ -26,6 +25,9 @@ import { visualWidth } from './log';
 import { PageableAutocompletePrompt } from './pageable-prompt';
 import { GLYPHS, paint } from './theme';
 import { clipAnsiToWidth } from './width';
+
+/** The gutter bar the prompt hangs off, in the muted role. */
+const rail = (): string => paint().muted(GLYPHS.bar);
 
 /** One selectable row, carrying its value so the caller gets back a value rather than a label (#50). */
 export interface PickerOption<Value> {
@@ -266,7 +268,7 @@ export async function pageableAutocompleteMultiselect<Value>(
       // changes (which alter the visible widest label) take effect.
       layout = gridLayout(this.filteredOptions, rowsPerCol, termColumns(opts.output));
 
-      const titleLine = `${paint().muted(S_BAR)}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
+      const titleLine = `${rail()}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
         this.cursor,
         this.filteredOptions.length,
         layout.pageItems,
@@ -282,13 +284,11 @@ export async function pageableAutocompleteMultiselect<Value>(
           .map((o) => opt(o, this.state === 'submit' ? 'submitted' : 'cancelled'))
           .join(paint().muted(', '));
         if (this.state === 'submit') {
-          return `${titleLine}${paint().muted(S_BAR)}  ${picked.length > 0 ? rows : paint().muted('(none)')}`;
+          return `${titleLine}${rail()}  ${picked.length > 0 ? rows : paint().muted('(none)')}`;
         }
         // Cancelling with nothing picked leaves no row to strike through,
         // so the trailing bar would frame an empty line.
-        return `${titleLine}${paint().muted(S_BAR)}  ${
-          picked.length > 0 ? `${rows}\n${paint().muted(S_BAR)}` : ''
-        }`;
+        return `${titleLine}${rail()}  ${picked.length > 0 ? `${rows}\n${rail()}` : ''}`;
       }
 
       // Active render: filter input + visible grid of options.
@@ -302,9 +302,9 @@ export async function pageableAutocompleteMultiselect<Value>(
 
       const body =
         this.filteredOptions.length === 0
-          ? `${paint().muted(S_BAR)}  ${paint().muted('No matches.')}`
+          ? `${rail()}  ${paint().muted('No matches.')}`
           : renderColumnGrid(this.filteredOptions, this.cursor, layout, styled)
-              .map((line) => `${paint().muted(S_BAR)}  ${line}`)
+              .map((line) => `${rail()}  ${line}`)
               .join('\n');
 
       const footer = renderHelpFooter(layout.maxRowWidth);
@@ -348,7 +348,7 @@ export async function pageableSelect<Value>(
     render(this: PageableAutocompletePrompt<PickerOption<Value>>) {
       layout = gridLayout(this.filteredOptions, rowsPerCol, termColumns(opts.output));
 
-      const titleLine = `${paint().muted(S_BAR)}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
+      const titleLine = `${rail()}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
         this.cursor,
         this.filteredOptions.length,
         layout.pageItems,
@@ -362,7 +362,7 @@ export async function pageableSelect<Value>(
         const styled = selected
           ? radioOpt(selected, this.state === 'submit' ? 'submitted' : 'cancelled')
           : '';
-        return `${titleLine}${paint().muted(S_BAR)}  ${styled}`;
+        return `${titleLine}${rail()}  ${styled}`;
       }
 
       const styled = (option: PickerOption<Value>, active: boolean): string =>
@@ -370,9 +370,9 @@ export async function pageableSelect<Value>(
 
       const body =
         this.filteredOptions.length === 0
-          ? `${paint().muted(S_BAR)}  ${paint().muted('No matches.')}`
+          ? `${rail()}  ${paint().muted('No matches.')}`
           : renderColumnGrid(this.filteredOptions, this.cursor, layout, styled)
-              .map((line) => `${paint().muted(S_BAR)}  ${line}`)
+              .map((line) => `${rail()}  ${line}`)
               .join('\n');
 
       return `${titleLine}${filterLine}\n${body}\n${renderHelpFooter(layout.maxRowWidth)}`;
@@ -400,7 +400,7 @@ function getStepSymbol(state: string): string {
 }
 
 function renderFilterLine(userInputWithCursor: string): string {
-  return `${paint().muted(S_BAR)}  ${paint().muted('filter:')} ${userInputWithCursor}`;
+  return `${rail()}  ${paint().muted('filter:')} ${userInputWithCursor}`;
 }
 
 function pageIndicator(cursor: number, total: number, maxItems: number | undefined): string {

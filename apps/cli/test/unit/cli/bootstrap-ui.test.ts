@@ -6,7 +6,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type BootstrapInput, bootstrap } from '../../../src/cli/bootstrap';
 import { ErrInvalidConfig, ErrUsage } from '../../../src/errors';
 import { DEFAULT_THEME, paint, roundPills, setPillStyle, setTheme } from '../../../src/ui/theme';
@@ -49,19 +49,34 @@ describe('the ui block and --theme (#248)', () => {
 
   it('refuses an unknown --theme with the names it accepts', async () => {
     await writeFile(applist, 'npm: []\n');
-    expect(() => boot({ theme: 'neon' })).toThrow(ErrUsage);
-    expect(() => boot({ theme: 'neon' })).toThrow(
-      /unknown theme "neon" \(choose one of: monokai, nord, .*mono\)/,
-    );
+    try {
+      boot({ theme: 'neon' });
+      expect.unreachable('should have thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ErrUsage);
+      expect((err as ErrUsage).exitCode).toBe(1);
+      expect((err as ErrUsage).message).toMatch(
+        /unknown theme "neon" \(choose one of: monokai, nord, .*mono\)/,
+      );
+    }
   });
 
-  it('reports an unknown theme in the applist as a config error, and starts in the default theme', async () => {
-    await writeFile(applist, 'ui:\n  theme: neon\n');
+  it('warns about an unknown theme in the applist, keeps the valid pills beside it, and the store refuses the file', async () => {
+    await writeFile(applist, 'ui:\n  theme: neon\n  pills: square\n');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const deps = boot();
+    const warned = warn.mock.calls.map((c) => String(c[0]));
+    warn.mockRestore();
+    expect(warned).toEqual([
+      expect.stringMatching(
+        /applist setting ignored: ui\.theme: unknown theme "neon" \(choose one of/,
+      ),
+    ]);
     expect(good()).toBe(paint(true, DEFAULT_THEME).good('x').split('x')[0]);
-    await expect(deps.getStore()).rejects.toThrow(ErrInvalidConfig);
-    await expect(deps.getStore()).rejects.toThrow(
-      /ui\.theme: unknown theme "neon" \(choose one of/,
-    );
+    expect(roundPills({ TERM_PROGRAM: 'iTerm.app' })).toBe(false);
+    const err = await deps.getStore().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ErrInvalidConfig);
+    expect((err as ErrInvalidConfig).exitCode).toBe(1);
+    expect((err as ErrInvalidConfig).message).toMatch(/ui\.theme: unknown theme "neon"/);
   });
 });

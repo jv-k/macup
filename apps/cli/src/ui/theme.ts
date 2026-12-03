@@ -32,7 +32,9 @@ export const GLYPHS = {
   question: '?',
   /** The secondary-line marker under a message: a hint, a failure detail. */
   trace: '↳',
-  /** Between items on one line. */
+  /** Between items on one line. ADR 0064 asks for no middle dot here, but the
+   *  piped output of #248 had to stay byte-identical, so the dot stays until a
+   *  person picks the replacement; this is the one line to change. */
   separator: '·',
   /** Where text was cut short or lines were left out. */
   ellipsis: '…',

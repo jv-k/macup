@@ -46,20 +46,20 @@ export class TracingExecRunner implements ExecRunner {
   }
 
   async run(cmd: string, args: readonly string[], opts?: ExecRunOptions): Promise<ExecResult> {
-    const { muted: dim, bad: red, good: green, info: cyan } = paint(this.color);
+    const { muted, bad, good, info } = paint(this.color);
     const cmdLine = args.length > 0 ? `${cmd} ${args.join(' ')}` : cmd;
     const cap = Math.max(20, this.maxLineWidth - 2);
 
     // Pre-trace: announce the command before invoking inner. Long-running
     // calls (e.g. `brew upgrade --cask dotnet-sdk`) now show up immediately
     // instead of going silent for minutes.
-    this.print(`${cyan('$')} ${cmdLine}`);
+    this.print(`${info('$')} ${cmdLine}`);
 
     // Per-call line buffers so partial chunks (mid-line splits from the
     // child's pipe) coalesce into whole lines before printing. Trailing
     // partial lines are flushed at completion.
-    const stdoutBuf = new LineBuffer((line) => this.print(`  ${dim(clip(line, cap))}`));
-    const stderrBuf = new LineBuffer((line) => this.print(`  ${red(clip(line, cap))}`));
+    const stdoutBuf = new LineBuffer((line) => this.print(`  ${muted(clip(line, cap))}`));
+    const stderrBuf = new LineBuffer((line) => this.print(`  ${bad(clip(line, cap))}`));
     let streamed = false;
 
     const callerOnStdout = opts?.onStdout;
@@ -90,15 +90,15 @@ export class TracingExecRunner implements ExecRunner {
       // Fallback: inner runner didn't fire stream callbacks (e.g. fixture
       // runner). Emit buffered output the way the pre-streaming tracer did.
       for (const line of trailingTrim(result.stdout).split('\n')) {
-        if (line.length > 0) this.print(`  ${dim(clip(line, cap))}`);
+        if (line.length > 0) this.print(`  ${muted(clip(line, cap))}`);
       }
       for (const line of trailingTrim(result.stderr).split('\n')) {
-        if (line.length > 0) this.print(`  ${red(clip(line, cap))}`);
+        if (line.length > 0) this.print(`  ${bad(clip(line, cap))}`);
       }
     }
 
-    const status = result.exitCode === 0 ? green('exit=0') : red(`exit=${result.exitCode}`);
-    this.print(`  ${dim(`${GLYPHS.trace} ${status} ${GLYPHS.separator} ${ms}ms`)}`);
+    const status = result.exitCode === 0 ? good('exit=0') : bad(`exit=${result.exitCode}`);
+    this.print(`  ${muted(`${GLYPHS.trace} ${status} ${GLYPHS.separator} ${ms}ms`)}`);
     return result;
   }
 

@@ -60,7 +60,7 @@ function pickerMessage(title: string, summary: string, color: boolean): string {
 // to pickTarget() afterward.
 function printAboutScreen(color: boolean): void {
   const c = logui.paint(color);
-  const dim = c.muted;
+  const muted = c.muted;
   const code = c.bold;
   const head = (t: string) => c.bold(c.section(t));
 
@@ -70,14 +70,14 @@ function printAboutScreen(color: boolean): void {
   lines.push('one CLI with one declarative manifest.');
   lines.push('');
   lines.push(head('How to use the wizard'));
-  lines.push(`  ${dim('1.')} Pick a category (Homebrew, Node.js, macOS, …)`);
-  lines.push(`  ${dim('2.')} Pick an action (List, Update, Install, Track/Untrack, …)`);
-  lines.push(`  ${dim('3.')} Confirm — you'll see the exact command before it runs`);
+  lines.push(`  ${muted('1.')} Pick a category (Homebrew, Node.js, macOS, …)`);
+  lines.push(`  ${muted('2.')} Pick an action (List, Update, Install, Track/Untrack, …)`);
+  lines.push(`  ${muted('3.')} Confirm — you'll see the exact command before it runs`);
   lines.push('');
   lines.push(head('Direct invocation'));
   lines.push(`  ${code('macup <plugin> <action>')}    e.g. ${code('macup brew list')}`);
-  lines.push(`  ${code('macup <plugin> track <pkg>')}   ${dim('track a new package')}`);
-  lines.push(`  ${code('macup <plugin> pin <pkg> <ver>')}  ${dim('pin to max version')}`);
+  lines.push(`  ${code('macup <plugin> track <pkg>')}   ${muted('track a new package')}`);
+  lines.push(`  ${code('macup <plugin> pin <pkg> <ver>')}  ${muted('pin to max version')}`);
   lines.push('');
   lines.push(head('Top-level commands'));
   lines.push(`  ${code('macup outdated')}   show outdated packages across every plugin`);
@@ -85,7 +85,7 @@ function printAboutScreen(color: boolean): void {
   lines.push(`  ${code('macup plugins')}    list built-in plugins and availability`);
   lines.push(`  ${code('macup --help')}     full help`);
   lines.push('');
-  lines.push(dim('Manifest at $XDG_CONFIG_HOME/macup/applist.yaml — commit to dotfiles.'));
+  lines.push(muted('Manifest at $XDG_CONFIG_HOME/macup/applist.yaml — commit to dotfiles.'));
 
   note(lines.join('\n'), 'About macup');
 }
@@ -409,13 +409,13 @@ export async function dispatchAction(action: DispatchedAction, deps: CliDeps): P
     // stderr from brew's xcrun + Warning + Error blocks) sit one
     // indent deeper.
     const c = logui.paint(deps.color);
-    const dim = c.muted;
+    const muted = c.muted;
     const arrow = c.muted(logui.GLYPHS.trace);
     const lines = msg.split('\n');
     const head = lines[0] ?? msg;
-    logui.printErr(`  ${arrow} ${dim(`${target.pluginId} ${command} failed: ${head}`)}`);
+    logui.printErr(`  ${arrow} ${muted(`${target.pluginId} ${command} failed: ${head}`)}`);
     for (const line of lines.slice(1)) {
-      logui.printErr(`    ${dim(line)}`);
+      logui.printErr(`    ${muted(line)}`);
     }
   }
   // Reset exit code between submenu actions so a previous failure

@@ -11,6 +11,8 @@
  * @module
  */
 
+import type { PillStyle } from './ui/theme';
+
 /** Whether to emit ANSI: honours `NO_COLOR` and a non-TTY stdout, so piped output is plain without a flag. */
 export function useColor(): boolean {
   if (process.env.NO_COLOR) return false;
@@ -37,7 +39,7 @@ const ROUND_PILL_PROGRAMS = new Set(['iTerm.app', 'ghostty', 'WezTerm', 'kitty',
  */
 export function useRoundPills(
   env: NodeJS.ProcessEnv = process.env,
-  configured: 'auto' | 'round' | 'square' = 'auto',
+  configured: PillStyle = 'auto',
 ): boolean {
   const override = env.MACUP_PILLS?.toLowerCase();
   if (override === 'round') return true;

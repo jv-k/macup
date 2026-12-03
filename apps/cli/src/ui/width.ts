@@ -9,6 +9,7 @@
  */
 
 import { wrapAnsi } from 'fast-wrap-ansi';
+import { GLYPHS } from './theme';
 
 // Strip every CSI escape sequence — colour AND cursor movement — so a measured
 // string counts only the cells it actually occupies.
@@ -62,7 +63,7 @@ export function visualWidth(s: string): number {
  */
 export function clipToWidth(s: string, maxCells: number): string {
   if (visualWidth(s) <= maxCells) return s;
-  if (maxCells <= 1) return '…';
+  if (maxCells <= 1) return GLYPHS.ellipsis;
   const budget = maxCells - 1; // reserve one cell for the ellipsis
   let width = 0;
   let out = '';
@@ -72,7 +73,7 @@ export function clipToWidth(s: string, maxCells: number): string {
     out += ch;
     width += w;
   }
-  return `${out}…`;
+  return `${out}${GLYPHS.ellipsis}`;
 }
 
 /**
@@ -106,7 +107,7 @@ export function clipAnsiToWidth(s: string, maxCells: number): string {
     width += w;
     i += ch.length;
   }
-  return `${out}…${sawAnsi ? '\x1b[0m' : ''}`;
+  return `${out}${GLYPHS.ellipsis}${sawAnsi ? '\x1b[0m' : ''}`;
 }
 
 // Any SGR opens a string starts with, then the plain spaces after them.

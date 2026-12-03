@@ -1138,7 +1138,7 @@ while (true) {
       }
       const firstItem = groups[0]?.items[0];
       const choice = await groupMultiselect<Target>({
-        message: 'Which package manager?',
+        message: 'Which backend?',
         options,
         selectableGroups: false,
         groupSpacing: 1,

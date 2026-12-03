@@ -52,6 +52,7 @@ import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { type Row, judgedRow, rowKey } from './rows';
 import { type ScrollKey, scrollKey } from './scroll';
+import type { VerbRequest } from './session';
 import { isReturn } from './widgets';
 
 /** Where a definition lives, as the source column says it. */
@@ -80,6 +81,12 @@ export interface BundleEntry {
   /** Unique across the tab. */
   readonly key: string;
   readonly name: string;
+  /**
+   * The reference a bundle verb takes to reach this definition: the spelling
+   * under `bundles:` for an adopted one, else the bare name, or a shadowed
+   * one's file or origin (ADR 0062).
+   */
+  readonly ref: string;
   /** Absent for a dangling bare name that nothing on this machine places. */
   readonly source?: BundleSourceLabel;
   /** The definition's path, or its origin and cache file, `~` for the home directory. */
@@ -329,6 +336,9 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
     entries.push({
       key: `${entry.name}\0${i}`,
       name: entry.name,
+      // A shadowed row is reached by its file or origin, never by the bare
+      // name its winner answers to, even when that name is adopted too.
+      ref: entry.shadowed ? referenceOf(entry) : (adopted?.ref ?? entry.name),
       source: sourceLabel(source),
       where: whereOf(source, home),
       ...(entry.description === undefined ? {} : { description: entry.description }),
@@ -349,6 +359,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
     entries.push({
       key: `adopted\0${bundle.ref}`,
       name,
+      ref: bundle.ref,
       ...(source === undefined ? {} : { source }),
       where: resolved === undefined ? bundle.ref : whereOf(resolved.source, home),
       ...(resolved?.body.description === undefined
@@ -593,3 +604,12 @@ export function cursorKey(
   }
   return undefined;
 }
+
+/** The bundle verb each action key runs on the bundle at the cursor (#351). */
+export const BUNDLE_KEYS: Readonly<
+  Record<'i' | 'u' | 'x', Extract<VerbRequest['verb'], `bundle-${string}`>>
+> = {
+  i: 'bundle-install',
+  u: 'bundle-update',
+  x: 'bundle-uninstall',
+};

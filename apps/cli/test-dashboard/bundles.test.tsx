@@ -103,20 +103,59 @@ describe('bundles tab', () => {
     }
   });
 
-  it('does nothing on i, u, x or U, in the bundle table or an open bundle', async () => {
+  it('shows the back-out preview in place of the table with the reason for each kept package, and Enter backs it out', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      for (const open of [false, true]) {
-        if (open) await view.press(() => view.mockInput.pressEnter());
-        const before = view.captureCharFrame();
-        for (const key of ['i', 'u', 'x', 'U']) {
-          await view.press(() => view.mockInput.pressKey(key));
-        }
-        await view.answer();
-        expect(view.captureCharFrame()).toBe(before);
+      // team: curl and wget are not macup's, so they stay; fd, which macup
+      // installed and the moved definition drops, comes off.
+      await down(view, 5);
+      await view.press(() => view.mockInput.pressKey('x'));
+      await view.answer();
+
+      const preview = view.captureCharFrame().split('\n');
+      expect(view.captureCharFrame()).not.toMatch(/Bundle +Source/);
+      expect(view.captureCharFrame()).toContain('Back out team');
+      for (const kept of ['curl', 'wget']) {
+        const at = preview.findIndex((l) =>
+          new RegExp(`brew +${kept} \\(formula\\) +kept`).test(l),
+        );
+        expect(at).toBeGreaterThan(-1);
+        expect(preview[at + 1]).toContain('→ not installed by macup');
       }
+      expect(preview.join('\n')).toMatch(/brew +fd \(formula\) +planned/);
+      expect(preview.join('\n')).toContain('Drops team from bundles: in the applist.');
+
+      await view.press(() => view.mockInput.pressEnter());
+      await view.answer();
+      expect(view.captureCharFrame()).toMatch(/Bundle +Source/);
+      expect(await view.applist()).toContain('bundles: [ stack, editors ]');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  it('runs nothing when Escape drops an install preview, and U does nothing on the tab', async () => {
+    const view = await render();
+    try {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      const table = view.captureCharFrame();
+      await view.press(() => view.mockInput.pressKey('U'));
+      await view.answer();
+      expect(view.captureCharFrame()).toBe(table);
+
+      await down(view, 4);
+      await view.press(() => view.mockInput.pressKey('i'));
+      await view.answer();
+      expect(view.captureCharFrame()).toContain('Install stack');
+
+      await view.pressEscape();
+      await view.answer();
+      expect(body(view)[0]).toMatch(/Bundle +Source/);
+      // No verb started: the drawer and the activity line never said one.
+      expect(view.captureCharFrame()).not.toContain('Installing');
       expect(await view.applist()).toBe(BUNDLED.applist as string);
       const printed: string[] = [];
       view.session.printReport(false, (text) => printed.push(text));

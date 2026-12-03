@@ -15,8 +15,7 @@ import { createCliRenderer } from '@opentui/core';
 import { createRoot } from '@opentui/react';
 import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
-import type { UserMutateVerb } from '../plugins/operations';
-import type { Plugin } from '../plugins/types';
+import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { THEMES, currentTheme, roundPills } from '../ui/theme';
 import { Dashboard } from './app';
@@ -43,18 +42,20 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, view);
   // The doctor tab runs the doctor's own checks, stopped by the same quit.
   const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
-  // The bundles tab reads the applist's bundles, offline (#350).
-  const bundles = () =>
-    loadBundles({
-      store,
-      applistPath: deps.resolvePaths().applistPath,
-      env: deps.env,
-      home: deps.home,
-      cwd: deps.cwd ?? process.cwd(),
-      exec: deps.exec,
-    });
+  // The bundles tab reads the applist's bundles, offline (#350), and its
+  // verbs act on them through the bundle operations (#351). Their plugin set
+  // is the built-ins, unfiltered by PATH, as the CLI's bundle verbs use, so a
+  // target whose backend is missing probes unavailable.
+  const bundleDeps = {
+    store,
+    applistPath: deps.resolvePaths().applistPath,
+    env: deps.env,
+    home: deps.home,
+    cwd: deps.cwd ?? process.cwd(),
+  };
+  const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec });
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
-  const authorize = (plugins: readonly Plugin[], verb: UserMutateVerb) =>
+  const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,
       signal,
@@ -69,6 +70,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     tracked: view,
     check,
     authorize,
+    bundles: bundleDeps,
   });
   const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
   const restoreStream = deps.streamTo?.(session.sink);

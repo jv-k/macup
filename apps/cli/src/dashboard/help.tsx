@@ -145,6 +145,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
       ['u', 'Update'],
       ['U', 'Update all outdated'],
       ['i', 'Install'],
+      ['x', 'Back out a bundle'],
       ['t', 'Track or untrack'],
       ['s', 'Search and track'],
       ['r', 'Check again'],

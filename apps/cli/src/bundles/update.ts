@@ -114,6 +114,17 @@ export interface BundleUpdateResult {
 }
 
 /**
+ * The plugins the upgrade phase can run: each target that probed and has an
+ * `update`. With `placingPlugins` of the place phase, the sets the
+ * run's authorization covers (ADR 0040).
+ */
+export function upgradingPlugins(plan: BundleUpdatePlan): Plugin[] {
+  return plan.place.targets
+    .filter((t) => t.probe.status === 'ok' && t.plugin.update !== undefined)
+    .map((t) => t.plugin);
+}
+
+/**
  * Plan a bundle update: resolve, plan the place phase, name the surplus, and
  * plan its prune when asked. Writes nothing.
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml` is damaged.

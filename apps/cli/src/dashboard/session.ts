@@ -19,15 +19,34 @@
  * with the same context the verbs run with, and tracks its picks with the
  * track verb.
  *
+ * The bundles tab's verbs call the bundle operations (#346, #351): install
+ * and back-out plan first through {@link DashboardSession.planBundle}, and the
+ * plan's preview shows until Enter runs it; update runs at once. Each asks
+ * its one authorization before the first command, as the CLI's bundle verbs
+ * do, and each outcome goes to the drawer and the exit report.
+ *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
  */
 
 import { stripVTControlCharacters } from 'node:util';
+import { type BackoutPlan, applyBackout, planBackout } from '../bundles/backout';
+import {
+  type BundleInstallPlan,
+  applyBundleInstall,
+  placingPlugins,
+  planBundleInstall,
+} from '../bundles/install';
+import { type BundleDeps, pluginsOf } from '../bundles/machine';
+import type { PackageRecord } from '../bundles/state';
+import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
+import { withElevation } from '../commands/bundle-confirm';
+import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
 import {
   type MutationMode,
   type PackageOutcome,
+  type PackageOutcomeEntry,
   type PluginRun,
   buildMutationReport,
   outcomeWord,
@@ -48,6 +67,7 @@ import {
 } from '../plugins/operations';
 import { errorMessage } from '../plugins/probe';
 import type {
+  ElevatableOperation,
   ExecRunner,
   Logger,
   PackageRef,
@@ -106,7 +126,23 @@ export type VerbRequest =
       readonly backend: string;
       readonly names: readonly string[];
       readonly subtype?: string;
+    }
+  | BundlePreview
+  | {
+      /** Update the bundle `ref` reaches: place what is absent, then upgrade (ADR 0063). */
+      readonly verb: 'bundle-update';
+      readonly ref: string;
     };
+
+/** A bundle verb whose plan shows before it runs: what Enter on the preview runs. */
+export type BundlePreview =
+  | { readonly verb: 'bundle-install'; readonly plan: BundleInstallPlan }
+  | { readonly verb: 'bundle-uninstall'; readonly plan: BackoutPlan };
+
+/** What planning a bundle verb found: the preview to show, or why there is none. */
+export type BundlePlanOutcome =
+  | { readonly kind: 'ready'; readonly preview: BundlePreview }
+  | { readonly kind: 'failed'; readonly reason: string };
 
 /** What a search found: its results, or why it found none. */
 export type SearchOutcome =
@@ -148,8 +184,10 @@ export interface SessionDeps {
    */
   readonly authorize: (
     plugins: readonly Plugin[],
-    verb: UserMutateVerb,
+    verb: ElevatableOperation,
   ) => Promise<Elevation | undefined>;
+  /** What the bundle operations read, but the plugin context, which the session gives them. */
+  readonly bundles: Omit<BundleDeps, 'ctx'>;
 }
 
 /** One applist write the session made, for the exit report. */
@@ -179,6 +217,9 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'update-all': 'Updating',
   track: 'Tracking',
   untrack: 'Untracking',
+  'bundle-install': 'Installing',
+  'bundle-update': 'Updating',
+  'bundle-uninstall': 'Backing out',
 };
 
 /** How each package outcome reads in the drawer, in the tone the report gives it. */
@@ -211,6 +252,8 @@ export class DashboardSession {
   private readonly listeners = new Set<(line: DrawerLine) => void>();
   private readonly runs: Record<MutationMode, PluginRun[]> = { install: [], update: [] };
   private readonly writes: ApplistChange[] = [];
+  /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
+  private readonly bundleReports: ((color: boolean) => string)[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
   private readonly ctx: PluginContext;
 
@@ -280,6 +323,32 @@ export class DashboardSession {
     return work;
   }
 
+  /**
+   * Plan a bundle install or back-out of `ref` for its preview (ADR 0057):
+   * resolve, read `state.yaml` and probe each target. Runs nothing that
+   * changes the machine. An install of a remote the cache does not hold
+   * fetches it into the cache first, as `bundle install` does (ADR 0082
+   * decision 5), and the cache keeps it after Escape. Never rejects: a
+   * reference that does not resolve, or a back-out of a bundle that is not
+   * adopted, says why.
+   */
+  planBundle(verb: BundlePreview['verb'], ref: string): Promise<BundlePlanOutcome> {
+    const deps = this.bundleDeps();
+    const work = (async (): Promise<BundlePlanOutcome> => {
+      try {
+        const preview: BundlePreview =
+          verb === 'bundle-install'
+            ? { verb, plan: await planBundleInstall(ref, deps) }
+            : { verb, plan: await planBackout(ref, deps) };
+        return { kind: 'ready', preview };
+      } catch (err) {
+        return { kind: 'failed', reason: errorMessage(err) };
+      }
+    })();
+    this.inFlight = work;
+    return work;
+  }
+
   /** Resolves once the verb or search in flight, if any, has finished. */
   async settled(): Promise<void> {
     await this.inFlight;
@@ -305,6 +374,7 @@ export class DashboardSession {
       const report = buildMutationReport(mode, this.runs[mode]);
       blocks.push(`${log.header(mode, undefined, color)}\n${renderText(report, { color })}`);
     }
+    for (const render of this.bundleReports) blocks.push(render(color));
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
@@ -399,7 +469,99 @@ export class DashboardSession {
           (await this.write('track', plugin, request.names, request.subtype));
         return this.afterWrite(wrote);
       }
+      case 'bundle-install':
+        return this.bundleInstall(request.plan);
+      case 'bundle-uninstall':
+        return this.bundleBackout(request.plan);
+      case 'bundle-update':
+        return this.bundleUpdate(request.ref);
     }
+  }
+
+  // The bundle operations' deps, with the session's context, so a plugin's
+  // lines go to the drawer.
+  private bundleDeps(): BundleDeps {
+    return { ...this.deps.bundles, ctx: this.ctx };
+  }
+
+  // Install a previewed plan's absent packages under the one authorization
+  // asked at the confirmation, before any command (ADR 0040).
+  private async bundleInstall(plan: BundleInstallPlan): Promise<VerbResult> {
+    const deps = this.bundleDeps();
+    const elevation = await this.deps.authorize(placingPlugins(plan), 'install');
+    const bundle = plan.portable ?? plan.name;
+    this.say('step', `${RUNNING['bundle-install']} ${bundle}${log.GLYPHS.ellipsis}`);
+    const { report, surplus } = await applyBundleInstall(plan, deps, withElevation(elevation));
+    this.sayEntries(report.packages);
+    this.saySurplus(bundle, surplus);
+    this.keepBundleReport(`bundle install ${bundle}`, (color) =>
+      [
+        bundleReportText(report, pluginsOf(deps), color),
+        ...surplusSection(bundle, surplus, pluginsOf(deps), color),
+      ].join('\n'),
+    );
+    return this.checkAgain(plan.targets.map((t) => t.plugin));
+  }
+
+  // Back a previewed plan out. A plugin that needs root to remove, such as
+  // the App Store's, is authorized before any command (ADR 0040).
+  private async bundleBackout(plan: BackoutPlan): Promise<VerbResult> {
+    const deps = this.bundleDeps();
+    const elevation = await this.deps.authorize(plan.elevating, 'uninstall');
+    this.say('step', `${RUNNING['bundle-uninstall']} ${plan.bundle}${log.GLYPHS.ellipsis}`);
+    const report = await applyBackout(plan, deps, withElevation(elevation));
+    this.sayEntries(report.packages);
+    this.keepBundleReport(`bundle uninstall ${plan.bundle}`, (color) =>
+      bundleReportText(report, pluginsOf(deps), color),
+    );
+    return this.checkAgain(plan.targets.flatMap((t) => (t.plugin === undefined ? [] : [t.plugin])));
+  }
+
+  // Plan and run a bundle update. Root is asked for the place phase's
+  // install, else the upgrade's, as `bundle update` asks (ADR 0040).
+  private async bundleUpdate(ref: string): Promise<VerbResult> {
+    const deps = this.bundleDeps();
+    const plan = await planBundleUpdate(ref, deps);
+    const elevation =
+      (await this.deps.authorize(placingPlugins(plan.place), 'install')) ??
+      (await this.deps.authorize(upgradingPlugins(plan), 'update'));
+    const bundle = plan.place.portable ?? plan.place.name;
+    this.say('step', `${RUNNING['bundle-update']} ${bundle}${log.GLYPHS.ellipsis}`);
+    const result = await applyBundleUpdate(plan, deps, withElevation(elevation));
+    this.sayEntries([...result.place.packages, ...result.upgrade.packages]);
+    const surplus = result.surplus.map((s) => s.record);
+    this.saySurplus(bundle, surplus);
+    this.keepBundleReport(`bundle update ${bundle}`, (color) =>
+      [
+        updateTable(result, pluginsOf(deps), color),
+        ...surplusSection(bundle, surplus, pluginsOf(deps), color),
+      ].join('\n'),
+    );
+    return this.checkAgain(plan.place.targets.map((t) => t.plugin));
+  }
+
+  // What macup installed for the bundle that it no longer lists (ADR 0063).
+  // The dashboard leaves it installed: `macup bundle update --prune` removes it.
+  private saySurplus(bundle: string, surplus: readonly PackageRecord[]): void {
+    if (surplus.length === 0) return;
+    this.say('warning', `No longer in ${bundle}: ${surplus.map((r) => r.name).join(', ')}`);
+  }
+
+  private keepBundleReport(title: string, render: (color: boolean) => string): void {
+    this.bundleReports.push((color) => `${log.header(title, undefined, color)}\n${render(color)}`);
+  }
+
+  // Check again each backend a bundle verb touched that the dashboard shows,
+  // so its tab and the bundle's counts show the machine as it is now.
+  private async checkAgain(touched: readonly Plugin[]): Promise<VerbResult> {
+    const fresh = new Map<string, BackendCheck>();
+    for (const { manifest } of touched) {
+      const plugin = this.plugin(manifest.id);
+      if (plugin !== undefined && !fresh.has(manifest.id)) {
+        fresh.set(manifest.id, await this.deps.check(plugin));
+      }
+    }
+    return { checks: fresh };
   }
 
   // Install or update each backend's refs in turn, under the one
@@ -483,7 +645,13 @@ export class DashboardSession {
   // drawer in its display words, the backend's message on the line below.
   private record(mode: MutationMode, run: PluginRun): void {
     this.runs[mode].push(run);
-    for (const entry of buildMutationReport(mode, [run]).packages) {
+    this.sayEntries(buildMutationReport(mode, [run]).packages);
+  }
+
+  // Each package's outcome in its display words, and the first line of its
+  // detail below it: a backend's message, or why a back-out kept it.
+  private sayEntries(entries: readonly PackageOutcomeEntry[]): void {
+    for (const entry of entries) {
       this.say(
         OUTCOME_TONE[entry.outcome],
         `${log.capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,

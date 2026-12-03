@@ -6,7 +6,10 @@
  * Escape goes back. The tab reads its bundles the first time it opens, and
  * r reads them again with the backends' checks.
  *
- * It reads only. No action key does anything here yet.
+ * i installs, u updates and x backs out the bundle at the cursor, or the
+ * open bundle (#351). Install and back-out plan first and show the preview
+ * of ADR 0057 in place of the table (`bundle-preview.ts`). Enter runs it and
+ * Escape drops it with nothing run. The run streams into the drawer.
  *
  * The rows, counts and states are data from `bundles.ts`, so this file only
  * draws them, in the theme's roles and the layout's gaps, with the designed
@@ -25,6 +28,7 @@ import { ARROW_KEYS } from '../ui/hints';
 import { capital } from '../ui/log';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
+import { PREVIEW_ACTION, type PreviewLine, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
@@ -37,10 +41,12 @@ import {
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
+import { DoctorView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
-import type { ScrollKey } from './scroll';
+import { type ScrollKey, scrollKey } from './scroll';
+import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
 
 /** Where the read of the bundles is: not run yet, running, done, or stopped short. */
@@ -117,16 +123,19 @@ export function bundleHints(open: boolean): readonly KeyHint[] {
   return [
     ...(open
       ? [
-          { key: 'esc', action: 'Back', drop: 6 },
-          { key: ARROW_KEYS, action: 'Move', drop: 5 },
+          { key: 'esc', action: 'Back', drop: 9 },
+          { key: ARROW_KEYS, action: 'Move', drop: 8 },
           { key: 'f', action: 'Supplied by', drop: 4 },
         ]
       : [
-          { key: 'tab', action: 'Next', drop: 5 },
+          { key: 'tab', action: 'Next', drop: 8 },
           { key: 'shift+tab', action: 'Back', drop: 1 },
-          { key: ARROW_KEYS, action: 'Move', drop: 6 },
+          { key: ARROW_KEYS, action: 'Move', drop: 9 },
           { key: 'enter', action: 'Open', drop: 4 },
         ]),
+    { key: 'i', action: 'Install', drop: 7 },
+    { key: 'u', action: 'Update', drop: 6 },
+    { key: 'x', action: 'Back out', drop: 5 },
     { key: 'r', action: 'Check', drop: 3 },
     { key: 'o', action: 'Output', drop: 2 },
     { key: '?', action: 'Help' },
@@ -544,4 +553,113 @@ function stripNote(row: BundleRow): [text: string, role: Role] {
     default:
       return [`${row.installed} of ${total} installed, ${row.outdated} outdated`, 'muted'];
   }
+}
+
+/** Where a bundle install or back-out is before it runs: planning, or its preview showing. */
+export type BundleActionState =
+  | {
+      readonly step: 'planning';
+      readonly verb: BundlePreview['verb'];
+      readonly name: string;
+    }
+  | {
+      readonly step: 'preview';
+      readonly preview: BundlePreview;
+      readonly lines: readonly PreviewLine[];
+      /** The first line in view. */
+      readonly top: number;
+    };
+
+/** The preview's state, and what its keys do. */
+export interface BundleAction {
+  /** Undefined while no preview is planned or showing. */
+  readonly state: BundleActionState | undefined;
+  /** Plan `verb` for `entry`, and show its preview once the plan answers. */
+  open(verb: BundlePreview['verb'], entry: BundleEntry): void;
+  /** Drop the preview, or the plan still running, with nothing run. */
+  cancel(): void;
+  /** Scroll the preview with `page` lines in view. True when the key moved it. */
+  scroll(key: ScrollKey, page: number): boolean;
+}
+
+/**
+ * The bundles tab's preview (#351). A plan that answers after Escape, or
+ * after a newer plan started, is dropped. A plan that fails calls `failed`
+ * with why, and no preview shows.
+ */
+export function useBundleAction(
+  session: DashboardSession,
+  plugins: readonly Plugin[],
+  failed: (reason: string) => void,
+): BundleAction {
+  const [state, setState] = useState<BundleActionState | undefined>();
+  const round = useRef(0);
+  const open = (verb: BundlePreview['verb'], entry: BundleEntry) => {
+    const mine = ++round.current;
+    setState({ step: 'planning', verb, name: entry.name });
+    void session.planBundle(verb, entry.ref).then((outcome) => {
+      if (round.current !== mine) return;
+      if (outcome.kind === 'failed') {
+        setState(undefined);
+        failed(outcome.reason);
+        return;
+      }
+      const { preview } = outcome;
+      setState({ step: 'preview', preview, lines: previewLines(preview, plugins), top: 0 });
+    });
+  };
+  const cancel = () => {
+    round.current++;
+    setState(undefined);
+  };
+  const scroll = (key: ScrollKey, page: number) => {
+    if (state?.step !== 'preview') return false;
+    const last = Math.max(0, state.lines.length - page);
+    const to = scrollKey(key, state.top, last + 1, page);
+    if (to === undefined) return false;
+    setState({ ...state, top: to });
+    return true;
+  };
+  return { state, open, cancel, scroll };
+}
+
+/** The hint line while a preview is planned or shows: Enter runs it once it shows. */
+export function previewHints(state: BundleActionState): readonly KeyHint[] {
+  return [
+    ...(state.step === 'preview'
+      ? [
+          { key: 'enter', action: PREVIEW_ACTION[state.preview.verb] },
+          { key: ARROW_KEYS, action: 'Scroll', drop: 1 },
+        ]
+      : []),
+    { key: 'esc', action: 'Cancel' },
+    { key: 'q', action: 'Quit' },
+  ];
+}
+
+/** The tab's body while a preview is planned or shows, in `rows` rows. */
+export function BundlePreviewBody({
+  state,
+  rows,
+  width,
+  spinner,
+  colors,
+}: {
+  state: BundleActionState;
+  rows: number;
+  width: number;
+  spinner: string;
+  colors: Palette;
+}): ReactNode {
+  if (state.step === 'planning') {
+    const planning: BlankState = {
+      glyph: spinner,
+      role: 'muted',
+      title: `Planning ${PREVIEW_ACTION[state.verb].toLowerCase()} ${state.name}`,
+      why: 'Resolving the bundle and checking each backend. Nothing runs until Enter.',
+      keys: [{ key: 'esc', action: 'Cancel' }],
+    };
+    return <Blank state={planning} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />;
+  }
+  return <DoctorView lines={state.lines} top={state.top} rows={rows} colors={colors} />;
 }

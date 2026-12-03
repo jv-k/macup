@@ -1,4 +1,4 @@
-# ADR 0070: `elevates` names each verb on its own, and the host wraps that verb's commands in `sudo -n`
+# ADR 0075: `elevates` names each verb on its own, and the host wraps that verb's commands in `sudo -n`
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

@@ -1,5 +1,5 @@
 /**
- * Operation-scoped elevation (ADR 0040, ADR 0070): macup never runs as root,
+ * Operation-scoped elevation (ADR 0040, ADR 0075): macup never runs as root,
  * and raises privilege only for an operation a plugin names in its manifest's
  * `elevates`.
  *

@@ -166,7 +166,7 @@ export interface PluginManifest {
    * host pre-authorizes once before a run that calls one of them, then runs
    * every command the operation issues as `sudo -n <command>`; the plugin
    * itself never calls `sudo`. Each operation is named on its own, so the
-   * whole elevated surface is this list (ADR 0070). Absent means none.
+   * whole elevated surface is this list (ADR 0075). Absent means none.
    */
   readonly elevates?: readonly ElevatableOperation[];
   /** Optional: plugin-specific version comparator. Default uses semver. */

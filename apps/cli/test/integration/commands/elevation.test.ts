@@ -1,4 +1,4 @@
-// Operation-scoped elevation (ADR 0040, ADR 0070, #119): the host, not the
+// Operation-scoped elevation (ADR 0040, ADR 0075, #119): the host, not the
 // plugin, pre-authorizes once before the batch renders, then runs the declared
 // operation's commands under `sudo -n` through the ExecRunner. Driven with the
 // real `system` plugin, the first plugin to declare `elevates`, on a fixture

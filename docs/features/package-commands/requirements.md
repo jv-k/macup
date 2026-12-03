@@ -25,7 +25,7 @@
 
 9. `update` lists outdated packages, applies pin/skip classification, then upgrades. Explicit names restrict the run to those names; otherwise scope defaults to tracked packages, and `--all` widens to every outdated package. The composite `all` has no tracked set and stays system-wide.
 10. When nothing qualifies, `update` prints `All <plugin> packages are up-to-date!` (or a no-match hint when names were given) and exits 0.
-11. `macup all install` and `macup all update` on a TTY require a confirmation before acting across all managers; declining cancels cleanly.
+11. `macup all install` and `macup all update` on a TTY require a confirmation before acting across all backends; declining cancels cleanly.
 
 ### track and untrack
 

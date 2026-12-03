@@ -206,12 +206,15 @@ async function runInitScaffoldAction(
 // loud failure rather than a silent no-op.
 const emptyStore = {
   list: () => [],
+  /** @throws {Error} always, since the dry-run path stages nothing. */
   add: () => {
     throw new Error('init: --dry-run must not stage applist changes');
   },
+  /** @throws {Error} always, since the dry-run path stages nothing. */
   remove: () => {
     throw new Error('init: --dry-run must not stage applist changes');
   },
+  /** @throws {Error} always, since the dry-run path writes nothing. */
   save: async () => {
     throw new Error('init: --dry-run must not save the applist');
   },

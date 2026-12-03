@@ -73,8 +73,8 @@ tree. New code should match, not invent.
   contract, XDG fallback order, legacy path migration) deserve inline
   comments.
 - Remove stale comments rather than layering corrections.
-- **Exported declarations in `src/` carry JSDoc, and contract types document
-  their fields too.** Enforced by `test/unit/jsdoc-coverage.test.ts` rather than
+- **Exported declarations in `src/` and `plugins/` carry JSDoc, and contract
+  types document their fields too.** Enforced by `test/unit/jsdoc-coverage.test.ts` rather than
   by review (#43): it walks the TypeScript AST and names the file, line, and
   symbol still missing one. Two levels, deliberately different in reach. Every
   exported function, class, interface, type, and const needs a block, while
@@ -83,14 +83,14 @@ tree. New code should match, not invent.
   report shape, per-field prose would restate the signature, which the rule
   above forbids. Prefer one line saying *why*; a deliberate omission goes in
   that test's `EXEMPT` map with a reason.
-- **Every file under `src/` opens with a `@module` block**, also enforced by that
-  test, and a function that can throw carries `@throws`. A caller cannot see a
-  throw in a signature, so an untagged one is a surprise at runtime. Two limits
-  worth knowing rather than discovering: the check reads only throws in a
+- **Every file under `src/` and `plugins/` opens with a `@module` block**, also
+  enforced by that test, and a function that can throw carries `@throws`. A
+  caller cannot see a throw in a signature, so an untagged one is a surprise at
+  runtime. The check reaches exported functions, exported arrow consts, public
+  methods, and object-literal members (a backend's `check`, `list`, and the
+  rest, whether method shorthand or an arrow). It reads only throws in a
   function's own body, since one inside a callback it returns belongs to that
-  callback, and it reaches exported functions and public methods but not arrow
-  functions assigned to a const, which is the shape the backends under
-  `plugins/` use. Those are not covered yet (#130).
+  callback.
 - **One paragraph for a symbol, as many as it needs for a file.** #43 asked for
   no multi-paragraph docstrings, which is right for a symbol. If a field needs
   two paragraphs, the design is probably the thing to fix. It is wrong for a

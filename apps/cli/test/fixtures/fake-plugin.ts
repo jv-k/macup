@@ -24,7 +24,7 @@ import { type Mock, type MockInstance, afterEach, beforeEach, vi } from 'vitest'
 import { type CommandDeps, commandsFromManifest } from '../../src/commands/from-manifest';
 import { ErrMutateFailed } from '../../src/errors';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
-import type { PackageRef, Plugin, PluginManifest } from '../../src/plugins/types';
+import type { Logger, PackageRef, Plugin, PluginManifest } from '../../src/plugins/types';
 import type { TempApplist } from './applist';
 
 /** The two mutating verbs the fake can carry, one per plugin. */
@@ -186,6 +186,10 @@ export interface FakeCommandOptions {
   readonly signal?: AbortSignal;
   /** The subcommand to hand back; the fake's one mutating verb by default. */
   readonly verb?: 'list' | FakeVerb;
+  /** The logger the plugin context carries; a silent one by default. */
+  readonly log?: Logger;
+  /** Whether the status bar and spinners are suppressed; true by default. */
+  readonly suppressBar?: boolean;
 }
 
 /**
@@ -195,9 +199,9 @@ export interface FakeCommandOptions {
 export function fakeDeps(applist: TempApplist, opts: FakeCommandOptions = {}): CommandDeps {
   return {
     exec: new FixtureExecRunner({ fixtures: [], onPath: ['fake'] }),
-    log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+    log: opts.log ?? { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: applist.open(opts.applist ?? ''),
-    suppressBar: true,
+    suppressBar: opts.suppressBar ?? true,
     signal: opts.signal ?? new AbortController().signal,
   };
 }

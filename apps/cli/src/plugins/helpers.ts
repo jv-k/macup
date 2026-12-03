@@ -68,6 +68,9 @@ export function filterOutdated(
   return onlyOutdated ? statuses.filter((s) => s.updateStatus === 'outdated') : [...statuses];
 }
 
+/** One command as the helpers run it: the program, then its arguments. */
+export type Argv = readonly [cmd: string, args: readonly string[]];
+
 /**
  * Run a mutating command once per package ref. The loop that used to live in
  * every plugin's `runAll` lives here: honour `dryRun`, pass the cancellation
@@ -82,15 +85,16 @@ export async function mutateRefs(
   ctx: PluginContext,
   refs: readonly PackageRef[],
   opts: MutateOptions,
-  command: (ref: PackageRef) => readonly [string, readonly string[]],
+  command: (ref: PackageRef) => Argv,
 ): Promise<void> {
   const failures: MutateFailure[] = [];
   for (const ref of refs) {
-    const [cmd, args] = command(ref);
+    const argv = command(ref);
     if (opts.dryRun) {
-      ctx.log.info(dryRunLine(cmd, args));
+      ctx.log.info(dryRunLine(argv));
       continue;
     }
+    const [cmd, args] = argv;
     const r = await ctx.exec.run(cmd, args, { signal: ctx.signal, kind: 'user-action' });
     if (r.exitCode !== 0) {
       failures.push({ ref, message: boundedFailureMessage(r) });
@@ -111,17 +115,17 @@ export async function mutateRefs(
 export async function runUnlessDryRun(
   ctx: PluginContext,
   opts: MutateOptions,
-  cmd: string,
-  args: readonly string[],
+  argv: Argv,
 ): Promise<void> {
   if (opts.dryRun) {
-    ctx.log.info(dryRunLine(cmd, args));
+    ctx.log.info(dryRunLine(argv));
     return;
   }
+  const [cmd, args] = argv;
   await ctx.exec.run(cmd, args, { signal: ctx.signal });
 }
 
 /** The spelling of "would have run this" that `mutateRefs` and `runUnlessDryRun` share. */
-function dryRunLine(cmd: string, args: readonly string[]): string {
+function dryRunLine([cmd, args]: Argv): string {
   return `[dry-run] ${cmd} ${args.join(' ')}`;
 }

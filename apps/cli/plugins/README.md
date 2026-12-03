@@ -4,7 +4,9 @@ Each file in this directory is one package-manager plugin. The plugin
 *host* lives in [`src/plugins/`](../src/plugins/). This directory holds
 only implementations. Adding a new plugin is typically:
 
-1. Create `plugins/<id>.ts` exporting a `Plugin` as default.
+1. Create `plugins/<id>.ts` exporting a `Plugin` as default. It opens with
+   a `@module` header, and a method that throws carries `@throws`, as
+   `src/` does ([coding standards](../../../docs/CODING_STANDARDS.md)).
 2. Import and append it to `BUILTIN_PLUGINS` in
    [`src/plugins/registry.ts`](../src/plugins/registry.ts), real backends
    only. The composite `all` is a host surface built over that list, not a
@@ -50,6 +52,7 @@ const brew: Plugin = {
       outdated: true,
     },
   },
+  /** @throws {@link ErrPluginUnavailable} when `brew` is not on PATH. */
   async check(ctx) {
     if (!ctx.exec.onPath('brew')) {
       throw new ErrPluginUnavailable('brew', '`brew` not found on PATH');
@@ -140,3 +143,13 @@ Presence is the signal, as with `search` and `healthCheck` (ADR 0051). brew
 implements it with `brew leaves` for formulas and the names-only cask listing
 for casks, and turns a non-zero exit into a throw so `init` records a failed
 backend rather than an empty list.
+
+## Kinds for explicit names
+
+A ref taken from `list()` keeps the kind the listing reported. An explicit
+`install <name>` has no listing, so the host takes the subtype table's kind,
+or the plugin id for a plugin with no subtypes. A plugin that lists kinds the
+table cannot name implements the optional `kindForName(name)` method, and the
+host asks it first, falling back to the table on `undefined` (ADR 0070).
+xcode answers `xcode-app` for `Xcode` and `xcode-clt` for
+`Command Line Tools`. Presence is the signal, as with `search`.

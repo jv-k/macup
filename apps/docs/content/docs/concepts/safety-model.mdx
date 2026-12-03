@@ -55,7 +55,7 @@ Each line prints as `[dry-run] <cmd>`. Use it to read exactly what an upgrade wi
 The composite [`all`](/docs/reference/all) plugin asks before a system-wide `install` or `update` when stdout is a TTY:
 
 ```text
-This updates 12 package(s) across all managers. Continue?
+This updates 12 package(s) across all backends. Continue?
 ```
 
 The prompt defaults to yes, so Enter proceeds and declining cancels. Single-manager runs such as `macup brew update` are not gated: their scope is narrow and named. Reach for `--dry-run` first when you want a look at one manager before it runs.

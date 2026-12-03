@@ -20,8 +20,8 @@ export interface TempApplist {
   /**
    * The `getStore` thunk a deps block takes: writes and opens the applist on
    * the first call and hands back the same store after, as the CLI's does. A
-   * verb that never opens the applist (explicit install names, `list --all`)
-   * therefore never touches the disk, which a test can assert by wrapping it.
+   * verb that never opens the applist (explicit install names) therefore
+   * never touches the disk, which a test can assert by wrapping it.
    */
   open(yaml: string): () => Promise<ConfigStore>;
 }

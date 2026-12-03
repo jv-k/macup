@@ -264,8 +264,11 @@ macup brew update --dry-run
 ## Logging a run to disk
 
 `--log <path>` appends a record for every subprocess macup runs: what it ran,
-the exit code, how long it took, and the output. Nothing on the terminal
-changes, so it composes with everything above.
+the exit code, how long it took, and the output. Each run opens with one more
+record for the run itself: the macup version, the arguments it was given and
+the applist it resolved. That record is written before anything can fail, so a
+run that stops on a usage error or a bad applist still leaves a line. Nothing
+on the terminal changes, so it composes with everything above.
 
 ```bash
 macup --log ~/macup.log all update
@@ -275,14 +278,19 @@ Set `MACUP_LOG` instead when passing the flag every time is impractical, in a
 launchd or cron job say. The flag wins when both are set.
 
 Each line is one JSON object, so multi-line output stays on a single
-line and the file is safe to append to from more than one run at once:
+line and the file is safe to append to from more than one run at once. A
+`kind` field tells the two records apart: `"run"` for the run, `"exec"` for a
+subprocess. Both carry the macup `pid`, which ties a run's subprocesses to it:
 
 ```bash
+# Every run: when, which version, and what it was asked to do
+jq -r 'select(.kind == "run") | "\(.ts) \(.version) macup \(.argv | join(" "))"' ~/macup.log
+
 # Every command that failed, most recent last
-jq -r 'select(.exitCode != 0) | "\(.ts) \(.cmd) \(.args | join(" ")) -> \(.exitCode)"' ~/macup.log
+jq -r 'select(.kind != "run" and .exitCode != 0) | "\(.ts) \(.cmd) \(.args | join(" ")) -> \(.exitCode)"' ~/macup.log
 
 # The slowest ten commands
-jq -s 'sort_by(-.durationMs) | .[:10] | .[] | "\(.durationMs)ms \(.cmd)"' -r ~/macup.log
+jq -s 'map(select(.kind != "run")) | sort_by(-.durationMs) | .[:10] | .[] | "\(.durationMs)ms \(.cmd)"' -r ~/macup.log
 ```
 
 The file is appended to, never truncated, so a scheduled run builds a history
@@ -292,7 +300,8 @@ rather than replacing one.
   The log contains whole subprocess output, so treat it as sensitive. macup
   keeps it `0600`, tightening an existing log that is looser, and masks
   credential-shaped arguments such as `--token`, `--auth-token`, and passwords
-  in URLs. It does not attempt to redact the output itself, since
+  in URLs, in its own arguments and in every subprocess's. `--debug` masks
+  the same arguments in its trace. It does not attempt to redact the output itself, since
   there is no way to do that without risking either missing a secret or
   mangling the log. Skim it before attaching it to a bug report.
 </Callout>

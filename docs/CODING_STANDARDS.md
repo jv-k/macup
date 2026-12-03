@@ -45,7 +45,7 @@ tree. New code should match, not invent.
 
 - **User output** goes through the helpers in `src/ui/`, not raw
   `console.log`. Prompts use `ui/prompt.ts` and waits use `ui/spinner.ts`
-  (ADR 0080); plain output uses the project's log helpers.
+  (ADR 0081); plain output uses the project's log helpers.
 - **Exit codes** come from `MacupError#exitCode` (see `src/errors.ts`).
   New failure modes add a `MacupError` subclass (e.g.
   `ErrPluginUnavailable`, `ErrInvalidConfig`, `ErrBackupNotFound`)
@@ -53,7 +53,7 @@ tree. New code should match, not invent.
 - **TTY-awareness**: the dashboard opens only when `process.stdin` and
   `process.stdout` are both a TTY; piped / non-TTY invocations print a
   one-line hint and return (see `src/cli/main.ts`). Never prompt under
-  pipes: a prompt with no terminal answers at once (ADR 0080).
+  pipes: a prompt with no terminal answers at once (ADR 0081).
 - **Errors to stderr, normal output to stdout** so users can pipe
   `list --json` cleanly.
 - **`NO_COLOR` / piping** must strip ANSI. The UI layer already

@@ -1,4 +1,4 @@
-# ADR 0080: macup draws its own prompts and spinner, and depends on no clack package
+# ADR 0081: macup draws its own prompts and spinner, and depends on no clack package
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

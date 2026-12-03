@@ -31,10 +31,11 @@ describe('LoggingExecRunner — the record', () => {
     for (const line of lines) expect(() => JSON.parse(line)).not.toThrow();
   });
 
-  it('records the command, its arguments, and the exit code', async () => {
+  it('records the command, its arguments, and the exit code, as kind exec', async () => {
     const { runner, records } = harness({ exitCode: 3, stdout: 'o', stderr: 'e' });
     await runner.run('brew', ['upgrade', 'ripgrep']);
     expect(records()[0]).toMatchObject({
+      kind: 'exec',
       cmd: 'brew',
       args: ['upgrade', 'ripgrep'],
       exitCode: 3,

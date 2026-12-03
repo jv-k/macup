@@ -39,3 +39,31 @@ Interleaving between concurrent writers is mitigated, not solved. `O_APPEND` mak
 The record shape is now a compatibility surface: anything parsing the log depends on those field names. Adding fields is safe, renaming them is not.
 
 What the log still does not carry: the macup version, the macup invocation itself, and any failure that happens before the first subprocess. A run that dies on a bad applist or a usage error leaves an empty log, which is the least helpful moment for it to be empty. Worth adding, and out of scope here.
+
+## Amendment: a run record, a `kind` field, and a redacted trace (2026-12-03, #123, #124)
+
+The last paragraph above left the log without the macup version, the invocation, or any line for a run that fails before its first subprocess. Separately, `--debug` printed the argv this ADR masks in the log, so the two surfaces disagreed about whether argv is sensitive, and `--debug 2> trace.txt` is the usual way a trace reaches an issue.
+
+**Each run opens with one run record.** It is written once at start-up, before any subprocess and before anything that can fail on a usage error or a bad applist, so a run that dies early still leaves a line:
+
+```json
+{"ts":"…","pid":4242,"kind":"run","version":"1.0.0","argv":["all","update"],"applist":"/Users/x/.config/macup/applist.yaml"}
+```
+
+It carries the resolved applist path, whether or not the file exists, because "which applist did that run read" is the first question about a run that failed on one. Its `argv` is the user's arguments as typed, through the same `redactArgs` as a subprocess's `args`. It shares the `pid` of the run's subprocess records, which is what ties them together.
+
+**Every record gains a `kind` discriminator:** `"run"` for the run record, `"exec"` for a subprocess record. The subprocess record's other fields are unchanged. Adding a field is compatible under the rule above, and renaming one is not, so the discriminator is new rather than a rename of anything a reader already parses.
+
+**There is no closing record.** It cannot be written on `SIGKILL`, so its absence would mean nothing, and a reader that relied on it would misread every killed run.
+
+**`--debug` masks argv with the same `redactArgs`.** The trace header shows the command and its other arguments, with credential-shaped values replaced by `***`. The inner runner still receives the real arguments. `redactArgs` keeps its one definition in `exec/logging.ts`, and the tracer imports it.
+
+The run record and the subprocess records share one guarded sink, so an unwritable log is still reported once per run rather than once per kind of record.
+
+Alternatives considered for the amendment:
+
+- A closing record with the exit code. Rejected for the reason above: absent on `SIGKILL`, so a missing one says nothing.
+- A distinct record shape with no discriminator, told apart by which fields it has. Rejected: every reader would infer the kind from the presence of `cmd` or `version`, which breaks the first time either shape gains a field the other has.
+- Redact once at the `ExecRunner` boundary so every decorator sees masked argv. Rejected: the base runner needs the real arguments to execute, so the masking has to live in the decorators either way.
+
+Consequence: a `jq` filter over the log that assumed every line is a subprocess (`select(.exitCode != 0)`) now matches the run record too, and has to add `select(.kind != "run")`. The documented recipes do. `.kind != "run"` rather than `.kind == "exec"` keeps the filters working on a log that predates the field.

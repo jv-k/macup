@@ -136,7 +136,7 @@ skip:
 
 ### 5.4 Dashboard
 
-Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a full-screen dashboard on OpenTUI. It replaced the interactive wizard, which was deleted in the same release with its picker and the clack dependencies (ADR 0080).
+Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a full-screen dashboard on OpenTUI. It replaced the interactive wizard, which was deleted in the same release with its picker and the clack dependencies (ADR 0081).
 
 1. **Tabs**: an `ALL` tab, one tab for each available backend, and a `DOCTOR` tab.
 2. **Table**: one full-width package table with name, installed, latest, pin and state, a detail strip for the row at the cursor, and an activity line. The dashboard drops columns, then the detail strip, then the tab badges as the terminal shrinks.
@@ -146,7 +146,7 @@ Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a ful
 6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
 7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.
 
-The dashboard runs only in the compiled binary, under Bun (ADR 0065). When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0080).
+The dashboard runs only in the compiled binary, under Bun (ADR 0065). When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0081).
 
 ### 5.5 Selective updates
 
@@ -359,7 +359,7 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 - **Language:** TypeScript strict, ESM, `target: es2022`
 - **Runtime:** Node ≥ 20 primary; Bun ≥ 1.1 for dev + `--compile`. ADR 0065 makes the Bun-compiled binary the only artefact, installed from npm through a launcher, and retires the Node floor.
 - **CLI dispatch:** citty
-- **Interactive surface:** the dashboard of ADR 0064 (`@opentui/core` + `@opentui/react`), shipped. The command line's few yes/no and pick-one prompts are macup's own (`ui/prompt.ts`, ADR 0080), with no prompt library
+- **Interactive surface:** the dashboard of ADR 0064 (`@opentui/core` + `@opentui/react`), shipped. The command line's few yes/no and pick-one prompts are macup's own (`ui/prompt.ts`, ADR 0081), with no prompt library
 - **Live UI:** gutter-streamed activity feedback through the `ui/log.ts` print seam (ADR 0043) + macup's own inline spinner (`ui/spinner.ts`) + picocolors (no third-party screen library, no reserved-row chrome). This holds for the command line. The dashboard is the one surface that uses a screen library (ADR 0064)
 - **Subprocess:** execa (funnelled through `src/exec/run.ts`, decorated by streaming/tracing runners). `node-pty` is a `devDependency` used only by the pty integration tests in `test/integration/`.
 - **YAML:** `yaml` (CST for comment preservation)

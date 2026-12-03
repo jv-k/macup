@@ -155,7 +155,7 @@ The per-machine record of what macup itself installed, kept in `state.yaml` rath
 _Avoid_: history, lockfile, receipt, install log
 
 **Last-known set**:
-The package set an adopted bundle resolved to the last time an acting verb accepted its definition. It is the comparison baseline when current resolution moves or becomes unavailable.
+The package set and pins an adopted bundle resolved to the last time an acting verb accepted its definition, kept in `state.yaml` under the bundle's portable identity. It is the comparison baseline when current resolution moves or becomes unavailable. Only the packages decide whether the bundle has moved. The pins keep a dangling bundle maintained (ADR 0080).
 _Avoid_: lock, snapshot, cached bundle
 
 **Moved**:
@@ -175,8 +175,12 @@ The bound on what a back-out removes: macup undoes its own action and nothing fu
 _Avoid_: clean uninstall, purge
 
 **Residue**:
-What a back-out should have removed but could not: an unavailable backend, a declined Elevation, or a backend's own refusal. Observed per-machine fact, surfaced by `doctor` rather than dropped in silence.
+What a back-out should have removed but could not: an unavailable backend, a declined Elevation, or a backend's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
 _Avoid_: leftovers, orphans, failures
+
+**State lock**:
+The exclusive `state.yaml.lock` that `bundle install`, `bundle update` and `bundle uninstall` hold while they rewrite `state.yaml`. These three verbs are the only writers. Every other verb only reads the file. A lock whose process has ended is stale (ADR 0080).
+_Avoid_: mutex, state file lock
 
 **Fully realized**:
 A bundle is fully realized when every package it resolves to is `installed` or `already-present`. The predicate behind the exit code: `bundle install` exits zero iff the bundle is fully realized, and non-zero on any shortfall: a failed package, or one stranded under an unavailable target.

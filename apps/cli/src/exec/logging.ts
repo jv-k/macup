@@ -1,9 +1,9 @@
 /**
  * File logging (#16): an ExecRunner decorator that appends one record per
- * subprocess to a file, for cron and launchd runs, audit trails, and bug
- * reports. ADR 0010 makes the ExecRunner the single seam every command passes
- * through, which is what lets this be one decorator rather than a call at
- * every shell-out site.
+ * subprocess to a file, after one record for the run itself (#124), for cron
+ * and launchd runs, audit trails, and bug reports. ADR 0010 makes the
+ * ExecRunner the single seam every command passes through, which is what lets
+ * this be one decorator rather than a call at every shell-out site.
  *
  * It is a pure side channel. Terminal output is byte-identical with and
  * without it, so unlike --debug and --verbose it composes with whatever else
@@ -28,6 +28,8 @@ export interface LogRecord {
    * from another's, or de-interleave two concurrent runs (found in review).
    */
   pid: number;
+  /** Tells a subprocess record from the run record (#124). */
+  kind: 'exec';
   cmd: string;
   /** Arguments after redaction; see redactArgs. */
   args: string[];
@@ -35,6 +37,51 @@ export interface LogRecord {
   durationMs: number;
   stdout: string;
   stderr: string;
+}
+
+/**
+ * The run itself, written once at start-up before any subprocess, so a run
+ * that fails early (a usage error, a bad applist) still leaves a line (#124).
+ * There is no closing record: it could not be written on SIGKILL, so its
+ * absence would mean nothing.
+ */
+export interface RunRecord {
+  /** ISO-8601, when the run started. */
+  ts: string;
+  /** The macup process, matching the `pid` of this run's subprocess records. */
+  pid: number;
+  kind: 'run';
+  /** The macup version that ran. */
+  version: string;
+  /** The user's arguments after redaction; see redactArgs. */
+  argv: string[];
+  /** The applist path this run resolved, whether or not the file exists. */
+  applist: string;
+}
+
+/** What the run record says about the invocation. @see {@link runRecordLine} */
+export interface RunInfo {
+  readonly version: string;
+  /** The user's arguments, as typed, without the node binary and script path. */
+  readonly argv: readonly string[];
+  readonly applist: string;
+}
+
+/**
+ * The run record as one log line, with argv redacted.
+ * @param run the invocation to describe
+ * @param now when the run started
+ */
+export function runRecordLine(run: RunInfo, now: Date = new Date()): string {
+  const record: RunRecord = {
+    ts: now.toISOString(),
+    pid: process.pid,
+    kind: 'run',
+    version: run.version,
+    argv: redactArgs(run.argv),
+    applist: run.applist,
+  };
+  return `${JSON.stringify(record)}\n`;
 }
 
 /** @see {@link LoggingExecRunner} */
@@ -81,7 +128,8 @@ function namesACredential(key: string): boolean {
 }
 
 /**
- * Argv with credential-shaped values masked, for writing to disk.
+ * Argv with credential-shaped values masked, for writing to disk or to the
+ * `--debug` trace. The one definition both use (#123).
  *
  * This covers what macup can actually reason about: the argv it assembled.
  * stdout and stderr are written verbatim, because there is no way to tell a
@@ -130,13 +178,14 @@ export function redactArgs(args: readonly string[]): string[] {
  */
 export class LoggingExecRunner implements ExecRunner {
   private readonly now: () => Date;
-  private sinkFailed = false;
+  private readonly append: (line: string) => void;
 
   constructor(
     private readonly inner: ExecRunner,
-    private readonly opts: LoggingOptions,
+    opts: LoggingOptions,
   ) {
     this.now = opts.now ?? (() => new Date());
+    this.append = guardedSink(opts.append, opts.onSinkError);
   }
 
   async run(cmd: string, args: readonly string[], opts?: ExecRunOptions): Promise<ExecResult> {
@@ -145,6 +194,7 @@ export class LoggingExecRunner implements ExecRunner {
     this.write({
       ts: started.toISOString(),
       pid: process.pid,
+      kind: 'exec',
       cmd,
       args: redactArgs(args),
       exitCode: result.exitCode,
@@ -161,19 +211,34 @@ export class LoggingExecRunner implements ExecRunner {
     return this.inner.onPath(cmd);
   }
 
-  // Logging must never be the reason a run fails: an unwritable log path is a
-  // problem with the log, not with the update the user asked for. Report once,
-  // then stay quiet rather than printing per command.
   private write(record: LogRecord): void {
-    try {
-      this.opts.append(`${JSON.stringify(record)}\n`);
-    } catch (err) {
-      if (this.sinkFailed) return;
-      this.sinkFailed = true;
-      const report = this.opts.onSinkError ?? defaultSinkError;
-      report(err);
-    }
+    this.append(`${JSON.stringify(record)}\n`);
   }
+}
+
+/**
+ * A sink that never throws. Logging must never be the reason a run fails: an
+ * unwritable log path is a problem with the log, not with the update the user
+ * asked for. The first failure is reported, and the rest are dropped quietly
+ * rather than printed per record. Wrap a sink once and share the result, so
+ * the run record and the subprocess records report one failure between them.
+ * @param append the sink to guard
+ * @param onSinkError reports the first failure; defaults to a warning on stderr
+ */
+export function guardedSink(
+  append: (line: string) => void,
+  onSinkError: (err: unknown) => void = defaultSinkError,
+): (line: string) => void {
+  let failed = false;
+  return (line) => {
+    try {
+      append(line);
+    } catch (err) {
+      if (failed) return;
+      failed = true;
+      onSinkError(err);
+    }
+  };
 }
 
 function defaultSinkError(err: unknown): void {

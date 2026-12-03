@@ -24,6 +24,7 @@
 
 import { emitKeypressEvents } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
+import { ARROW_KEYS, type KeyHint, paintHints } from './hints';
 import { GLYPHS, paint } from './theme';
 import { wrapAnsiToWidth } from './width';
 
@@ -57,11 +58,26 @@ function toRows(text: string, columns: number): string[] {
   return wrapAnsiToWidth(text, Math.max(1, columns), { hard: true });
 }
 
-function statusLine(bottom: number, total: number, color: boolean): string {
+/** The pager's keys, with the dashboard's key caps and drop rule (`ui/hints.ts`). */
+const PAGER_HINTS: readonly KeyHint[] = [
+  { key: ARROW_KEYS, action: 'scroll', drop: 5 },
+  { key: 'space', action: 'page down', drop: 4 },
+  { key: 'b', action: 'page up', drop: 3 },
+  { key: 'g', action: 'top', drop: 2 },
+  { key: 'G', action: 'bottom', drop: 1 },
+  { key: 'q', action: 'quit' },
+];
+
+/**
+ * The status line: where the viewport is, then the keys, fitted a cell short
+ * of `columns`. A character in the last column would leave the cursor waiting
+ * to wrap, and the clear that follows the line would erase it.
+ */
+function statusLine(bottom: number, total: number, color: boolean, columns: number): string {
   const pos = bottom >= total ? 'END' : `${Math.round((bottom / total) * 100)}%`;
-  const keys = `${GLYPHS.up}/${GLYPHS.down} scroll   space/b page   g/G top/bottom   q quit`;
   const rule = GLYPHS.rule.repeat(2);
-  return paint(color).muted(`${rule} ${pos} ${rule} ${keys} `);
+  const head = `${rule} ${pos} ${rule} `;
+  return `${paint(color).muted(head)}${paintHints(PAGER_HINTS, columns - head.length - 1, color)}`;
 }
 
 /**
@@ -94,7 +110,7 @@ export async function page(text: string, opts: PagerOptions = {}): Promise<void>
     // Each row clears its own tail and the frame clears what is below it, so
     // a redraw never blanks the whole screen and the text does not flicker.
     const body = visible.map((row) => `${row}${CLEAR_TO_LINE_END}\n`).join('');
-    const status = statusLine(top + visible.length, rows.length, color);
+    const status = statusLine(top + visible.length, rows.length, color, out.columns ?? 80);
     out.write(`${CURSOR_HOME}${body}${status}${CLEAR_TO_LINE_END}${CLEAR_BELOW}`);
   };
 

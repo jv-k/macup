@@ -56,6 +56,10 @@ export const GLYPHS = {
   cornerBottomRight: '╯',
   /** The gutter bar a framed transcript hangs off. */
   bar: '│',
+  /** The thin brackets either side of a key cap where the theme gives the
+   *  cap no background, as `mono` does, so the cap never rests on colour. */
+  capLeft: '⟨',
+  capRight: '⟩',
   /** Powerline half-circles that close a round pill's ends. */
   pillLeft: '',
   pillRight: '',
@@ -76,13 +80,17 @@ export const ROLES = [
   'question',
   'warning',
   'selection',
+  /** The key cap's background, one step off the terminal's own. The one
+   *  background role: every other role colours the text. */
+  'cap',
 ] as const;
 /** @see {@link ROLES} */
 export type Role = (typeof ROLES)[number];
 
 /**
  * A theme: one SGR colour parameter per role, such as `38;2;166;226;46` or
- * `32`. An empty string leaves the terminal's own colour.
+ * `32`, a background parameter such as `48;2;62;61;50` or `100` for `cap`.
+ * An empty string leaves the terminal's own colour.
  */
 export interface Theme {
   /** One line for the docs and the `--theme` error. */
@@ -93,15 +101,21 @@ export interface Theme {
 const rgb = (hex: string): string =>
   `38;2;${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(';')}`;
 const ansi256 = (n: number): string => `38;5;${n}`;
+const background = (hex: string): string => `4${rgb(hex).slice(1)}`;
 
 // The cursor and selection colour every theme shares, from claude-gauge.
 const SELECTION = ansi256(204);
 
 // A theme from an editor scheme's colours, mapped to roles the way the
 // prototype and claude-gauge map them.
+// `line` is the scheme's current-line or selection background, the step
+// above its editor background that the key caps rest on.
 function scheme(
   description: string,
-  c: Record<'green' | 'cyan' | 'yellow' | 'orange' | 'red' | 'purple' | 'comment' | 'info', string>,
+  c: Record<
+    'green' | 'cyan' | 'yellow' | 'orange' | 'red' | 'purple' | 'comment' | 'info' | 'line',
+    string
+  >,
 ): Theme {
   return {
     description,
@@ -116,6 +130,7 @@ function scheme(
       question: rgb(c.purple),
       warning: rgb(c.orange),
       selection: SELECTION,
+      cap: background(c.line),
     },
   };
 }
@@ -131,6 +146,7 @@ export const THEMES = {
     purple: '#ae81ff',
     comment: '#75715e',
     info: '#66d9ef',
+    line: '#3e3d32',
   }),
   nord: scheme("Nord's aurora and frost colours", {
     green: '#a3be8c',
@@ -141,6 +157,7 @@ export const THEMES = {
     purple: '#b48ead',
     comment: '#616e88',
     info: '#81a1c1',
+    line: '#3b4252',
   }),
   dracula: scheme("Dracula's colours", {
     green: '#50fa7b',
@@ -151,6 +168,7 @@ export const THEMES = {
     purple: '#bd93f9',
     comment: '#6272a4',
     info: '#ff79c6',
+    line: '#44475a',
   }),
   'one-dark': scheme("One Dark's colours", {
     green: '#98c379',
@@ -161,6 +179,7 @@ export const THEMES = {
     purple: '#c678dd',
     comment: '#7f848e',
     info: '#61afef',
+    line: '#3e4451',
   }),
   'solarized-dark': scheme("Solarized's accent colours on a dark terminal", {
     green: '#859900',
@@ -171,6 +190,7 @@ export const THEMES = {
     purple: '#6c71c4',
     comment: '#586e75',
     info: '#268bd2',
+    line: '#073642',
   }),
   basic: {
     description: "the terminal's own sixteen colours, for a terminal without 24-bit colour",
@@ -185,6 +205,7 @@ export const THEMES = {
       question: '35',
       warning: '33',
       selection: '35',
+      cap: '100',
     },
   },
   'high-contrast': {
@@ -200,6 +221,7 @@ export const THEMES = {
       question: '95',
       warning: '93',
       selection: '95',
+      cap: '100',
     },
   },
   mono: {
@@ -215,6 +237,7 @@ export const THEMES = {
       question: '',
       warning: '',
       selection: '',
+      cap: '',
     },
   },
 } as const satisfies Record<string, Theme>;
@@ -287,13 +310,19 @@ export interface Painter extends Readonly<Record<Role, Style>> {
 const forced = pc.createColors(true);
 const identity: Style = (s) => s;
 
-// A foreground colour that survives nesting: a coloured span inside it closes
-// with the default-foreground code, so each of those reopens this colour, the
-// way picocolors' own formatters do.
-function foreground(params: string): Style {
+/** Whether an SGR colour parameter sets the background: `48;…`, `40` to `47` or `100` to `107`. */
+export function isBackground(params: string): boolean {
+  const first = Number(params.split(';')[0]);
+  return first === 48 || (first >= 40 && first <= 47) || (first >= 100 && first <= 107);
+}
+
+// A colour that survives nesting: a coloured span inside it closes with the
+// default-colour code, so each of those reopens this colour, the way
+// picocolors' own formatters do.
+function colour(params: string): Style {
   if (params === '') return identity;
   const open = `\x1b[${params}m`;
-  const close = '\x1b[39m';
+  const close = isBackground(params) ? '\x1b[49m' : '\x1b[39m';
   return (s) => `${open}${s.split(close).join(`${close}${open}`)}${close}`;
 }
 
@@ -311,7 +340,7 @@ export function paint(enabled: boolean = useColor(), theme: ThemeName = activeTh
   if (cached) return cached;
   const colors = THEMES[theme].colors as Record<Role, string>;
   const roles = Object.fromEntries(
-    ROLES.map((role) => [role, enabled ? foreground(colors[role]) : identity]),
+    ROLES.map((role) => [role, enabled ? colour(colors[role]) : identity]),
   ) as Record<Role, Style>;
   const painter: Painter = {
     ...roles,

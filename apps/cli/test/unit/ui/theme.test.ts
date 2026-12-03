@@ -1,6 +1,7 @@
 // #248: the theme tokens. A theme maps roles to colours and nothing else, so
 // these hold the mapping (every role in every theme is one foreground or
-// none), the attributes a theme must not touch, nesting, and NO_COLOR.
+// none, and the key cap's role one background or none, #327), the attributes
+// a theme must not touch, nesting, and NO_COLOR.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { header, success } from '../../../src/ui/log';
@@ -20,16 +21,23 @@ afterEach(() => {
 });
 
 describe('the theme set', () => {
-  it('paints every role in every theme as one foreground colour, or leaves it plain', () => {
+  it('paints every role in every theme as one colour, or leaves it plain', () => {
     const foreground =
       // biome-ignore lint/suspicious/noControlCharactersInRegex: reading ANSI on purpose
       /^\x1b\[(3[0-7]|9[0-7]|38;5;\d{1,3}|38;2;\d{1,3};\d{1,3};\d{1,3})mx\x1b\[39m$/;
+    // The key cap's role is the one background.
+    const background =
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: reading ANSI on purpose
+      /^\x1b\[(4[0-7]|10[0-7]|48;5;\d{1,3}|48;2;\d{1,3};\d{1,3};\d{1,3})mx\x1b\[49m$/;
     for (const theme of THEME_NAMES) {
       const p = paint(true, theme);
       for (const role of ROLES) {
         const out = p[role]('x');
-        if (out !== 'x') expect(out, `${theme}.${role}`).toMatch(foreground);
+        const form = role === 'cap' ? background : foreground;
+        if (out !== 'x') expect(out, `${theme}.${role}`).toMatch(form);
       }
+      // Every theme with colour gives the cap its background.
+      if (theme !== 'mono') expect(p.cap('x'), theme).not.toBe('x');
     }
   });
 

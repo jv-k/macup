@@ -11,7 +11,8 @@
  * the tab, i installs, and t untracks. While a verb runs, the activity line
  * opens into a drawer of its output, which a toggles, and the cursor follows
  * the package being changed, onto the ALL tab when the open tab does not
- * hold it. / opens the search and track overlay in place of the table.
+ * hold it. / opens the search and track overlay in place of the table, and ?
+ * opens the help, which lists every key (`help.tsx`).
  *
  * Every colour comes from the theme tokens through {@link sgrColor}, every
  * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
@@ -28,6 +29,7 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
+import { HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
 import {
   CLIP_MARK,
   COLUMN_GAP,
@@ -36,10 +38,10 @@ import {
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
-  HINT_GAP,
   PANEL_PADDING,
   PILL_PADDING,
   RULE_ROWS,
+  TABLE_HEAD_ROWS,
   TAB_GAP,
   frameInner,
   panelInner,
@@ -76,22 +78,6 @@ import {
 } from './size';
 import { ALL_TAB, DOCTOR_TAB, type Tab } from './tabs';
 import { useMultiSelect, useSpinner } from './widgets';
-
-/** The keys the dashboard answers to and what each does, for the hint line. */
-const KEY_HINTS: readonly (readonly [key: string, action: string])[] = [
-  ['tab', 'next'],
-  ['shift+tab', 'back'],
-  [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
-  ['space', 'mark'],
-  ['u', 'update'],
-  ['U', 'all'],
-  ['i', 'install'],
-  ['t', 'untrack'],
-  ['/', 'search'],
-  ['a', 'output'],
-  ['r', 'check'],
-  ['q', 'quit'],
-];
 
 /** The most drawer lines the dashboard keeps. The JSON-lines log keeps the full record (ADR 0045). */
 const DRAWER_KEEP = 500;
@@ -557,6 +543,7 @@ export function Dashboard({
   const marks = useMultiSelect();
   const lines = useDrawerLines(session);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
@@ -619,6 +606,13 @@ export function Dashboard({
       if (key.ctrl && key.name === 'c') return onQuit();
       return search.key(key);
     }
+    if (key.name === 'q' || (key.ctrl && key.name === 'c')) return onQuit();
+    // The help takes every other key while it is open, and Escape or ? closes it.
+    if (helpOpen) {
+      if (key.name === 'escape' || key.sequence === '?') setHelpOpen(false);
+      return;
+    }
+    if (key.sequence === '?') return setHelpOpen(true);
     if (key.name === 'tab') {
       const step = key.shift ? -1 : 1;
       setSelected((i) => (i + step + tabs.length) % tabs.length);
@@ -628,7 +622,6 @@ export function Dashboard({
     if (key.name === 'down') return setCursor(Math.max(0, Math.min(rows.length - 1, at + 1)));
     if (key.name === 'up') return setCursor(Math.max(0, at - 1));
     if (key.name === 'a') return setDrawerOpen((open) => !open);
-    if (key.name === 'q' || (key.ctrl && key.name === 'c')) return onQuit();
     // One verb at a time, and a check again waits for it too.
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
@@ -657,8 +650,10 @@ export function Dashboard({
   const content = panelInner(width);
   const doctor = tabId === DOCTOR_TAB;
   const overlay = search.overlay !== undefined;
-  const detail = fit.detail && !doctor && !overlay;
-  const hints = search.overlay === undefined ? KEY_HINTS : overlayHints(search.overlay);
+  const help = helpOpen && !overlay;
+  const detail = fit.detail && !doctor && !overlay && !help;
+  const hints =
+    search.overlay !== undefined ? overlayHints(search.overlay) : help ? HELP_HINTS : KEY_HINTS;
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, content);
@@ -694,7 +689,15 @@ export function Dashboard({
         colors={theme}
       />
       <Panel rule={theme.selection} grow>
-        {overlay ? (
+        {help ? (
+          // The help has the table's rows, its head's, and the detail strip's it hides.
+          <HelpOverlayView
+            rows={split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0)}
+            width={content}
+            roundPills={roundPills}
+            colors={theme}
+          />
+        ) : overlay ? (
           <SearchOverlayView
             search={search}
             tracked={tracked}
@@ -750,18 +753,7 @@ export function Dashboard({
         width={inner}
         colors={theme}
       />
-      <text wrapMode="none">
-        {hints.map(([key, action], i) => (
-          <span key={key}>
-            <span fg={theme.text} attributes={TextAttributes.BOLD}>
-              {key}
-            </span>
-            <span
-              fg={theme.muted}
-            >{` ${action}${spaces(i < hints.length - 1 ? HINT_GAP : 0)}`}</span>
-          </span>
-        ))}
-      </text>
+      <HintLine hints={hints} width={inner} colors={theme} />
     </box>
   );
 }

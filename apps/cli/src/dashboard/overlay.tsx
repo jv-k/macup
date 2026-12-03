@@ -12,6 +12,7 @@
 import { type KeyEvent, TextAttributes } from '@opentui/core';
 import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
+import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
@@ -40,9 +41,14 @@ export type Overlay =
       readonly cursor: number;
     };
 
-type Hints = readonly (readonly [key: string, action: string])[];
+type Hints = readonly KeyHint[];
 
-const CLOSE_ONLY: Hints = [['esc', 'close']];
+/** Escape closes the overlay at every step, so its hint never drops. */
+const CLOSE: KeyHint = { key: 'esc', action: 'close' };
+
+const MOVE: KeyHint = { key: ARROW_KEYS, action: 'move', drop: 1 };
+
+const CLOSE_ONLY: Hints = [CLOSE];
 
 /** The results the overlay can track from, or undefined while it has none to show. */
 const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefined =>
@@ -54,25 +60,14 @@ const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefine
 
 /** The keys the overlay answers to where it is now, for the hint line. */
 export function overlayHints(overlay: Overlay): Hints {
-  if (overlay.step === 'pick') {
-    return [
-      [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
-      ['enter', 'choose'],
-      ['esc', 'close'],
-    ];
-  }
-  if (overlay.step === 'query') {
-    return [
-      ['enter', 'search'],
-      ['esc', 'close'],
-    ];
-  }
+  if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'choose', drop: 2 }, CLOSE];
+  if (overlay.step === 'query') return [{ key: 'enter', action: 'search', drop: 1 }, CLOSE];
   if (found(overlay) === undefined) return CLOSE_ONLY;
   return [
-    [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
-    ['space', 'mark'],
-    ['enter', 'track'],
-    ['esc', 'close'],
+    MOVE,
+    { key: 'space', action: 'mark', drop: 2 },
+    { key: 'enter', action: 'track', drop: 3 },
+    CLOSE,
   ];
 }
 

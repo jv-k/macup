@@ -13,23 +13,37 @@
  * @module
  */
 
-import { FRAME_ROWS, PANEL_GAP, RULE_ROWS, TAB_GAP, frameInner, panelInner } from './layout';
+import {
+  COLUMN_GAP,
+  FRAME_ROWS,
+  PANEL_GAP,
+  RULE_ROWS,
+  TAB_GAP,
+  frameInner,
+  panelInner,
+} from './layout';
 
 /** A package table column. */
 export type ColumnId = 'name' | 'backend' | 'installed' | 'latest' | 'pin' | 'state';
 
 /**
- * Cells each column takes. `name` is a floor: it takes the room left over.
- * `state` fits its longest label, an icon and `not installed`.
+ * Cells each column takes, its {@link COLUMN_GAP} included unless it is the
+ * last. These are floors: `name` and the versions grow into the room a wide
+ * terminal leaves ({@link columnWidths}). `backend` fits `appstore`, the
+ * versions fit their heads, and `state`, always last, fits its longest
+ * label, an icon and `not installed`.
  */
 export const COLUMN_WIDTHS: Readonly<Record<ColumnId, number>> = {
-  name: 16,
+  name: 15,
   backend: 10,
-  installed: 10,
-  latest: 10,
+  installed: 11,
+  latest: 11,
   pin: 8,
   state: 15,
 };
+
+/** The columns that grow to fit their longest text, in the order they get the room. */
+const GROW_ORDER: readonly ColumnId[] = ['name', 'installed', 'latest'];
 
 /** The columns in the order a row shows them. */
 const DISPLAY_ORDER: readonly ColumnId[] = [
@@ -125,16 +139,30 @@ export function drawerSplit(rows: number): DrawerSplit {
   return { drawer: 0, gap: 0, table: rows };
 }
 
+/** The cells the longest text of each column takes, so the column can grow to fit it. */
+export type ColumnWants = Readonly<Partial<Record<ColumnId, number>>>;
+
 /**
- * Cells each of `columns` takes in a row `inner` cells wide: the fixed widths,
- * and `name` everything left over, never less than its floor.
+ * Cells each of `columns` takes in a row `inner` cells wide. Past the
+ * floors, the room left over goes first to `name`, then to each version,
+ * each up to what its longest text in `wants` needs, so a wide terminal cuts
+ * no name and no version. What is still left goes to `name`.
  */
 export function columnWidths(
   columns: readonly ColumnId[],
   inner: number,
+  wants: ColumnWants = {},
 ): Readonly<Record<ColumnId, number>> {
-  const others = rowWidth(columns.filter((c) => c !== 'name'));
-  return { ...COLUMN_WIDTHS, name: Math.max(COLUMN_WIDTHS.name, inner - others) };
+  const widths = { ...COLUMN_WIDTHS };
+  let spare = inner - rowWidth(columns);
+  for (const id of GROW_ORDER) {
+    if (!columns.includes(id)) continue;
+    const grow = Math.min(spare, (wants[id] ?? 0) + COLUMN_GAP - widths[id]);
+    if (grow <= 0) continue;
+    widths[id] += grow;
+    spare -= grow;
+  }
+  return { ...widths, name: widths.name + Math.max(0, spare) };
 }
 
 /**

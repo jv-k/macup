@@ -249,12 +249,18 @@ export function activity(
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
   const timedOut = inState('timed-out').map(([id]) => id);
-  const parts = [`Checked ${inState('loaded').length} backends`, `${outdated} outdated`];
-  if (unavailable > 0) parts.push(`${unavailable} unavailable`);
-  if (failed.length > 0) parts.push(`${failed.length} failed: ${failed.join(', ')}`);
-  if (timedOut.length > 0) parts.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
+  const loaded = inState('loaded').length;
+  const counts = [
+    `Checked ${loaded} ${loaded === 1 ? 'backend' : 'backends'}`,
+    `${outdated} outdated`,
+  ];
+  if (unavailable > 0) counts.push(`${unavailable} unavailable`);
+  // Each list of names is a sentence of its own, so one list never reads on into the next.
+  const sentences = [counts.join(', ')];
+  if (failed.length > 0) sentences.push(`${failed.length} failed: ${failed.join(', ')}`);
+  if (timedOut.length > 0) sentences.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
   const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
-  return { tone, text: parts.join(', ') };
+  return { tone, text: sentences.join('. ') };
 }
 
 /**

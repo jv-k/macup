@@ -204,14 +204,14 @@ describe('activity', () => {
       text: 'Checked 2 backends, 1 outdated, 1 unavailable',
     },
     {
-      case: 'one failed',
+      case: 'one failed and one timed out',
       entries: {
         brew: { state: 'failed', reason: 'x' },
-        npm: { state: 'loaded', statuses: [] },
+        npm: { state: 'timed-out', reason: 'x' },
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 2 backends, 0 outdated, 1 failed: brew',
+      text: 'Checked 1 backend, 0 outdated. 1 failed: brew. 1 timed out: npm',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);

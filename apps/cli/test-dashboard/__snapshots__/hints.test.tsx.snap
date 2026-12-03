@@ -25,12 +25,12 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      space      Mark the row           a    Tracked or all installed         │
 │      /          Filter by name         o    Show, scroll or hide output      │
 │      enter      Track in the search    ?    Show this help                   │
-│                                        esc  Go back, or clear the filter     │
+│                                        esc  Go back or clear the filter      │
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "

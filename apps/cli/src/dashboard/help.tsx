@@ -155,7 +155,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
       ['a', 'Tracked or all installed'],
       ['o', 'Show, scroll or hide output'],
       ['?', 'Show this help'],
-      ['esc', 'Go back, or clear the filter'],
+      ['esc', 'Go back or clear the filter'],
       ['q', 'Quit, as ctrl+c does'],
     ],
   },

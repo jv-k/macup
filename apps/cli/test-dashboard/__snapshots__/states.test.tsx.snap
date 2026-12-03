@@ -4,7 +4,7 @@ exports[`the blank, loading and error states draws nothing tracked on a tab, and
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 1   NPM 0   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
+│      Name                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                               │
 │        The applist tracks no npm package yet.                                                                        │
 │        a All installed  s Search                                                                                     │
@@ -22,7 +22,7 @@ exports[`the blank, loading and error states draws nothing tracked on a tab, and
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -32,7 +32,7 @@ exports[`the blank, loading and error states draws a backend that is not install
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 1   NPM 0 !   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
+│      Name                                                             Installed  Latest     Pin     State            │
 │      ! Not available                                                                                                 │
 │        The npm command is not installed. Install it, or remove npm from the applist.                                 │
 │        r Check again                                                                                                 │
@@ -50,7 +50,7 @@ exports[`the blank, loading and error states draws a backend that is not install
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 4 backends, 4 outdated, 1 unavailable, 4 failed: pnpm, pip, go, cargo                                      │
+│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo                                      │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -60,7 +60,7 @@ exports[`the blank, loading and error states draws a backend whose check failed 
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 1    NPM 0   PNPM 0 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
+│      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
 │        The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust t…  │
 │        r Check again                                                                                                 │
@@ -78,7 +78,7 @@ exports[`the blank, loading and error states draws a backend whose check failed 
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -88,7 +88,7 @@ exports[`the blank, loading and error states draws a backend that timed out 1`] 
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 1   NPM 0 ◷   PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
+│      Name                                                             Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                                                                     │
 │        The npm check took longer than 1 second.                                                                      │
 │        r Check again                                                                                                 │
@@ -106,7 +106,7 @@ exports[`the blank, loading and error states draws a backend that timed out 1`] 
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 4 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo, 1 timed out: npm                                   │
+│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm                                   │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -116,7 +116,7 @@ exports[`the blank, loading and error states draws System with nothing pending 1
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE   SYSTEM   DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
+│      Name                                                             Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                                                          │
 │        The system backend has nothing pending.                                                                       │
 │        r Check again                                                                                                 │
@@ -134,7 +134,7 @@ exports[`the blank, loading and error states draws System with nothing pending 1
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 3 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -144,7 +144,7 @@ exports[`the blank, loading and error states draws the ALL tab while backends ar
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 0 ◐   BREW 0 ◐    NPM 0 ◐    PNPM 0 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                     Backend   Installed Latest    Pin     State            │
+│      Name                                                   Backend   Installed  Latest     Pin     State            │
 │      ◐ Checking                                                                                                      │
 │        Waiting for 9 of 9 backends to answer.                                                                        │
 │        tab Next tab                                                                                                  │
@@ -172,9 +172,9 @@ exports[`the blank, loading and error states draws search on a tab with no searc
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0   XCODE   SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
-│  ❯   Xcode                                                              15.2      15.4              ↑ Outdated       │
-│      Command Line Tools                                                 15.0.0.0…                   ✔ Current        │
+│      Name                                                 Installed              Latest     Pin     State            │
+│  ❯   Xcode                                                15.2                   15.4               ↑ Outdated       │
+│      Command Line Tools                                   15.0.0.0.1.1694021235                     ✔ Current        │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -218,7 +218,7 @@ exports[`the blank, loading and error states draws search with no results 1`] = 
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -246,7 +246,7 @@ exports[`the blank, loading and error states draws a search that failed 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -256,13 +256,13 @@ exports[`the blank, loading and error states draws the drawer with no output 1`]
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   …      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────── 1–6 of 9 ── │
-│      Name                                                     Backend   Installed Latest    Pin     State            │
-│  ❯   git                                                      brew      2.40.0    2.43.0            ↑ Outdated       │
-│      ripgrep                                                  brew      14.0.0                      ✔ Current        │
-│      iterm2                                                   brew                                  • Not installed  │
-│      typescript                                               npm       5.3.3     5.4.0             ↑ Outdated       │
-│      turbo                                                    pnpm                                  ✖ Failed         │
-│      Xcode                                                    xcode     15.2      15.4              ↑ Outdated       │
+│      Name                                       Backend   Installed              Latest     Pin     State            │
+│  ❯   git                                        brew      2.40.0                 2.43.0             ↑ Outdated       │
+│      ripgrep                                    brew      14.0.0                                    ✔ Current        │
+│      iterm2                                     brew                                                • Not installed  │
+│      typescript                                 npm       5.3.3                  5.4.0              ↑ Outdated       │
+│      turbo                                      pnpm                                                ✖ Failed         │
+│      Xcode                                      xcode     15.2                   15.4               ↑ Outdated       │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
@@ -274,7 +274,7 @@ exports[`the blank, loading and error states draws the drawer with no output 1`]
 │    u Update  i Install                                                                                               │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -302,7 +302,7 @@ exports[`the blank, loading and error states draws the doctor tab when its check
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -346,7 +346,7 @@ exports[`the doctor tab shows the system box and the doctor sections, and r runs
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "

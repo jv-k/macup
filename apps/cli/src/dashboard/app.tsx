@@ -108,6 +108,7 @@ import { searchTargets } from './search';
 import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
   type ColumnId,
+  type ColumnWants,
   DETAIL_ROWS,
   ROW_MARKER,
   columnWidths,
@@ -313,6 +314,20 @@ function cell(
         ? [stateText(row.state), STATES[row.state][2]]
         : [changing, 'accent'];
   }
+}
+
+/** The cells the longest text of each of `columns` takes over `rows`, for {@link columnWidths}. */
+function columnWants(
+  rows: readonly Row[],
+  columns: readonly ColumnId[],
+  showTracked: boolean,
+): ColumnWants {
+  return Object.fromEntries(
+    columns.map((column) => [
+      column,
+      Math.max(0, ...rows.map((row) => visualWidth(cell(row, column, undefined, showTracked)[0]))),
+    ]),
+  );
 }
 
 function TableHead({
@@ -930,11 +945,13 @@ export function Dashboard({
                 : keyHints(view, trackable, searchable);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
-  const widths = columnWidths(columns, content);
+  const marksTracked = view === 'installed';
+  // The widths fit every row the view holds, not only the ones in sight, so
+  // the columns hold still while the table scrolls.
+  const widths = columnWidths(columns, content, columnWants(rows, columns, marksTracked));
   // Set into the table's rule: the view when it is everything installed, with
   // what its bullet means, the filter, and where the table is in a list
   // longer than its view.
-  const marksTracked = view === 'installed';
   const titleParts =
     help || overlay
       ? []

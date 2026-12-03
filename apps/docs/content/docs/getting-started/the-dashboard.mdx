@@ -42,15 +42,21 @@ In scripts, call a command directly instead.
 
 - **The tab bar.** An `ALL` tab, one tab for each available backend with the
   number of packages it tracks, and a `DOCTOR` tab. Tab and Shift-Tab move
-  between them.
+  between them. A mark after a tab's count says how its check went: `◐` while
+  it runs, `✖` when it failed, `◷` when it timed out, and `!` when the
+  backend's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
+  while any backend is checking, failed or timed out.
 - **The package table.** One row for each tracked package: its name, the
   installed version, the latest version when it is outdated, its pin, and its
   state. The `ALL` tab adds a backend column. Press `a` to show everything the
   backend has installed instead, tracked or not.
 - **The detail strip.** The package at the cursor, its version change, and
   where it is tracked.
-- **The activity line.** What macup is doing now. While a verb runs it opens
-  into a drawer that shows the backend's own output.
+- **The activity line.** What macup is doing now. Once the checks answer, it
+  counts the backends checked and the outdated packages, then names each
+  backend that failed or timed out, such as
+  `Checked 5 backends, 5 outdated. 1 failed: pnpm`. While a verb runs it
+  opens into a drawer that shows the backend's own output.
 
 A table longer than the terminal scrolls only when the cursor would leave the
 view, and keeps two rows in view above and below the cursor. Its top rule then
@@ -67,7 +73,40 @@ then checked in parallel, and each tab shows that it is checking until its
 backend answers.
 
 The dashboard fits the terminal you give it. As the terminal gets smaller it
-drops table columns first, then the detail strip, then the tab badges.
+drops table columns first, then the detail strip, then the tab badges. As it
+gets wider, the name and version columns grow to fit their longest entry, so
+a wide terminal shows each name and version whole.
+
+## When a panel has nothing to show
+
+A panel with nothing in it says why, and names the key that helps:
+
+- **Checking.** The backend has not answered yet. Its rows show at once from
+  the applist, and the tab fills in when the check lands.
+- **Nothing tracked.** The applist tracks no package for this backend yet.
+  Press `a` to see what is installed, or `s` to search for something to track.
+- **Not available.** The backend's command is not on `PATH`. Install it, or
+  remove the backend from the applist.
+- **Check failed.** The check ran and failed. The panel says what failed,
+  then the backend's own message.
+- **Timed out.** The check took longer than its limit: 90 seconds for
+  Homebrew, whose check asks the network about every package, and 30 seconds
+  for every other backend. A timed-out check is not a failure, and `r`
+  checks it again.
+- **No updates available.** The System tab has nothing pending.
+
+The search, the filter and the output drawer say the same when they have
+nothing to show, such as `No results` or `No output yet`.
+
+## The doctor tab
+
+The `DOCTOR` tab runs the same checks as `macup doctor` and shows the result
+in place of the table. A box at the top lists the machine's facts: macOS, the
+model and chip, memory, free disk, the shell, the macup version, and the
+version of each backend. Under it, each section of the doctor's report lists
+its findings, with a hint under a finding that has one, and a last line
+counts them. The arrow keys scroll a report taller than the terminal, and `r`
+runs the checks again.
 
 ## Keys
 
@@ -88,7 +127,7 @@ drops table columns first, then the detail strip, then the tab badges.
 | `s`           | Search the backend's registry and track what you find        |
 | `a`           | Switch between tracked packages and everything installed     |
 | `o`           | Open the output drawer, scroll it, then close it             |
-| `r`           | Check every backend again                                    |
+| `r`           | Check every backend again, or run the doctor tab again       |
 | `?`           | Open or close the help, which lists every key                |
 | `esc`         | Close the search or the help, clear the filter, or go back   |
 | `q`           | Quit                                                         |
@@ -127,7 +166,9 @@ Enter to keep it and move through the rows, or `esc` to clear it.
 
 Press `s` to open the search overlay. On the `ALL` tab, or on a backend with
 subtypes such as Homebrew's formulas and casks, it first asks where to search.
-Type a name and press Enter, and the results replace the table. Mark results
+Type a name and press Enter, and the results replace the table, each name
+with its description beside it, or `Tracked` when the applist already tracks
+it. A tab with nothing to search, such as Xcode, says so on the activity line. Mark results
 with `space` and press Enter to track them in `applist.yaml`, or press Enter
 on one result to track only that one. This edits the manifest only. It does
 not install anything. Escape closes the overlay at any step.

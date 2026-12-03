@@ -16,7 +16,7 @@ import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { Blank, noResults, searchFailed } from './blank';
-import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
+import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, RESULT_NAME_SHARE, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { scrollKey, useWindow } from './scroll';
@@ -196,6 +196,7 @@ function ListRow({
   name,
   note,
   noteRole,
+  nameCells,
   width,
   colors,
 }: {
@@ -204,16 +205,23 @@ function ListRow({
   name: string;
   note: string;
   noteRole: 'muted' | 'good';
+  /** Cells the names' column takes, so the notes line up after it. The whole row when absent. */
+  nameCells?: number;
   width: number;
   colors: Palette;
 }): ReactNode {
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
-  // Cut in terminal cells, on a cell boundary: the name first, then the note
-  // in what the name leaves.
-  const nameText = clipToWidth(name, width - ROW_MARKER);
-  const room = width - ROW_MARKER - visualWidth(nameText);
+  // Cut in terminal cells, on a cell boundary: the name to its column, then
+  // the note in what the column leaves.
+  const column = Math.min(nameCells ?? width, width - ROW_MARKER);
+  const nameText = clipToWidth(name, column);
   const noteText =
-    note === '' || nameText !== name ? '' : clipToWidth(`${spaces(NOTE_GAP)}${note}`, room);
+    note === ''
+      ? ''
+      : clipToWidth(
+          `${spaces(column - visualWidth(nameText) + NOTE_GAP)}${note}`,
+          width - ROW_MARKER - visualWidth(nameText),
+        );
   return (
     <text wrapMode="none">
       <span fg={colors.selection}>{marker}</span>
@@ -334,6 +342,11 @@ export function SearchOverlayView({
   }
   const { results } = outcome;
   const already = trackedUnder(tracked, overlay.target);
+  // The names take the cells the longest needs, up to their share of the row, and the notes line up after them.
+  const nameCells = Math.min(
+    Math.max(...results.map((r) => visualWidth(r.name))),
+    Math.floor((width - ROW_MARKER) * RESULT_NAME_SHARE),
+  );
   return (
     <>
       {head}
@@ -347,6 +360,7 @@ export function SearchOverlayView({
             name={result.name}
             note={isTracked ? 'Tracked' : (result.description ?? '')}
             noteRole={isTracked ? 'good' : 'muted'}
+            nameCells={nameCells}
             width={width}
             colors={colors}
           />

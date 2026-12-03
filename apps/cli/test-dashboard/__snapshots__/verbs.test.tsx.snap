@@ -4,8 +4,8 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   BREW 3   NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                               Installed Latest    Pin     State            │
-│  ❯   typescript                                                         5.3.3                       ✔ Current        │
+│      Name                                                             Installed  Latest     Pin     State            │
+│  ❯   typescript                                                       5.3.3                         ✔ Current        │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -22,7 +22,7 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 │  ✔ Updated: typescript                                                                                               │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "

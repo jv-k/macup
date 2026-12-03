@@ -109,13 +109,22 @@ describe('fitView', () => {
 
 describe('columnWidths', () => {
   it.each([
-    // name takes what the row marker (4), latest (10) and state (15) leave.
-    { inner: 60, name: 31 },
-    { inner: 30, name: 16 },
-  ])('gives name $name cells in $inner', ({ inner, name }) => {
-    expect(columnWidths(['name', 'latest', 'state'], inner)).toMatchObject({
+    // name takes what the row marker (4), latest (11) and state (15) leave.
+    { case: 'gives name the room left', inner: 60, wants: {}, name: 30, latest: 11 },
+    { case: 'keeps the floors in a narrow row', inner: 30, wants: {}, name: 15, latest: 11 },
+    // name needs no more than its floor, so latest grows to fit its 20 cells
+    // and its gap, and name takes the 4 cells still left.
+    {
+      case: 'grows a version to fit its longest text',
+      inner: 60,
+      wants: { name: 10, latest: 20 },
+      name: 19,
+      latest: 22,
+    },
+  ])('$case', ({ inner, wants, name, latest }) => {
+    expect(columnWidths(['name', 'latest', 'state'], inner, wants)).toMatchObject({
       name,
-      latest: 10,
+      latest,
       state: 15,
     });
   });

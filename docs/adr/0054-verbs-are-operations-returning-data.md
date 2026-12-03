@@ -50,7 +50,7 @@ rather than the store itself, so a test can hand it a real store on a
 `mkdtemp` applist and nothing more. `listPackages` takes the store as a
 thunk, opened only when scoping needs it: never under `showAll`, and never
 for a plugin with no applist keys, because opening the applist migrates a
-pre-1.x layout and is not a read. ADR 0071 amends this: `showAll` opens it too, to
+pre-1.x layout and is not a read. ADR 0073 amends this: `showAll` opens it too, to
 name the tracked rows that `list --all` marks.
 
 The consumers are the generated CLI tree and the wizard. `list` renders what

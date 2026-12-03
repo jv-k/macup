@@ -111,7 +111,7 @@ export interface ListResult {
  * and whether it shows stays the host logger's decision. `openStore` runs
  * after the probe, and never for a plugin with no applist keys, because
  * opening it is not a read (ADR 0054). Under `showAll` it runs to name the
- * tracked rows rather than to scope them (ADR 0071).
+ * tracked rows rather than to scope them (ADR 0073).
  * @throws whatever `check()` or `list()` threw: `ErrPluginUnavailable` for a
  * missing backend, or the plugin's own error. Unchanged from the direct calls
  * this replaces, so a consumer's error boundary sees the same thing.

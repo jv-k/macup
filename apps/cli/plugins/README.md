@@ -150,6 +150,6 @@ A ref taken from `list()` keeps the kind the listing reported. An explicit
 `install <name>` has no listing, so the host takes the subtype table's kind,
 or the plugin id for a plugin with no subtypes. A plugin that lists kinds the
 table cannot name implements the optional `kindForName(name)` method, and the
-host asks it first, falling back to the table on `undefined` (ADR 0070).
+host asks it first, falling back to the table on `undefined` (ADR 0072).
 xcode answers `xcode-app` for `Xcode` and `xcode-clt` for
 `Command Line Tools`. Presence is the signal, as with `search`.

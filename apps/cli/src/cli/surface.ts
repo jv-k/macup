@@ -18,6 +18,7 @@
 
 import type { ArgDef, ArgsDef } from 'citty';
 import { SUPPORTED_SHELLS } from '../commands/shell';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { PluginManifest } from '../plugins/types';
 import { DEFAULT_THEME, THEME_NAMES } from '../ui/theme';
 
@@ -341,11 +342,38 @@ const BUNDLE_YES_ARG = {
   description: 'Ask nothing: skip the confirmation.',
 } as const;
 
+// The subtype shortcuts of the bundle targets, `--formula` and `--cask`, read
+// from the manifests as `track` reads them, so a new subtyped target needs no
+// edit here.
+const BUNDLE_SUBTYPE_ARGS: ArgsDef = Object.fromEntries(
+  BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).flatMap((p) =>
+    (p.manifest.subtypes ?? []).flatMap((s) =>
+      s.flag === undefined
+        ? []
+        : [
+            [
+              s.flag,
+              {
+                type: 'boolean',
+                description: `With ${p.manifest.id}: the package is a ${s.kind}.`,
+              } satisfies ArgDef,
+            ],
+          ],
+    ),
+  ),
+);
+
 // `add` and `remove` edit one bundle file: the bundle, then the package.
 const BUNDLE_PACKAGE_ARGS = {
   name: BUNDLE_NAME_ARG,
   plugin: { type: 'positional', required: true, description: 'The plugin id, such as brew.' },
-  pkg: { type: 'positional', required: true, description: 'The package name.' },
+  pkg: {
+    type: 'positional',
+    required: true,
+    description: 'The package name, or an App Store app id.',
+  },
+  ...BUNDLE_SUBTYPE_ARGS,
+  'dry-run': BUNDLE_DRY_RUN_ARG,
 } as const;
 
 /**

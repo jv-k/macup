@@ -127,7 +127,7 @@ The per-run classification of one package by a Back-out: `removed` (gone from th
 _Avoid_: uninstall status, skipped (for kept), refused (for the outcome: that is a Residue reason)
 
 **Dry run**:
-An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056).
+An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056). On a bundle dry run, `planned` means "would install": the bundle path hands `install()` only the packages its probe found absent, so a package already on the machine classifies `already-present` and prints no `[dry-run]` line (ADR 0057).
 _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run reports, not the run itself)
 
 ### Bundles

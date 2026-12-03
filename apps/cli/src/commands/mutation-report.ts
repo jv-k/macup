@@ -482,6 +482,12 @@ export function exitCodeFor(report: MutationReport): 0 | 1 {
 export interface RenderOptions {
   /** Wrap glyphs and outcome words in ANSI. Off by default so a piped report stays plain. */
   color?: boolean;
+  /**
+   * Whether a plugin's rows show the ref's kind as a suffix, `raycast (cask)`:
+   * true for a plugin with subtypes, where a formula and a cask can share a
+   * name (ADR 0035, ADR 0057). No suffix when absent.
+   */
+  kindSuffix?: (pluginId: string) => boolean;
 }
 
 // Summary order: what this run achieved, or would have, first, then what it
@@ -515,6 +521,105 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
 };
 
 /**
+ * What {@link renderTable} draws: rows, plugin lines and a totals line,
+ * whichever reports the rows came from. `bundle update` joins its place and
+ * upgrade reports into one (ADR 0082 decision 12).
+ */
+export interface ReportTable {
+  readonly dryRun: boolean;
+  readonly plugins: readonly PluginSummary[];
+  readonly packages: readonly PackageOutcomeEntry[];
+  /** The order the totals line names the outcomes in. */
+  readonly order: readonly PackageOutcome[];
+  /** The verb an empty table names: `Nothing to <verb>.` */
+  readonly verb: string;
+}
+
+// A bundle row's two dimmed columns: the pin as a ceiling, and the parent
+// bundle that first listed the package (ADR 0057).
+function bundleCells(p: PackageOutcomeEntry): [string, string] {
+  return [
+    p.pin === undefined ? '' : `${log.GLYPHS.ceiling} ${p.pin}`,
+    p.from === undefined ? '' : `from ${p.from}`,
+  ];
+}
+
+/**
+ * The rows, plugin lines and totals of {@link renderText}, over any set of
+ * entries. A row with a pin or a parent bundle gets the two dimmed bundle
+ * columns after its outcome. Rows with neither, as in every ordinary report,
+ * render as they always have.
+ */
+export function renderTable(table: ReportTable, opts: RenderOptions = {}): string {
+  const painter = log.paint(opts.color ?? false);
+  const { muted } = painter;
+  const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
+  const label = (p: PackageOutcomeEntry) =>
+    opts.kindSuffix?.(p.pluginId) === true ? `${p.ref.name} (${p.ref.kind})` : p.ref.name;
+
+  const idPad = Math.max(
+    0,
+    ...table.plugins.map((p) => p.pluginId.length),
+    ...table.packages.map((p) => p.pluginId.length),
+  );
+  const namePad = Math.max(0, ...table.packages.map((p) => label(p).length));
+  const cells = table.packages.map(bundleCells);
+  const bundled = cells.some(([pin, from]) => pin !== '' || from !== '');
+  const wordPad = Math.max(0, ...table.packages.map((p) => STYLE[p.outcome].word.length));
+  const pinPad = Math.max(0, ...cells.map(([pin]) => pin.length));
+
+  const lines: string[] = [];
+  for (const [i, p] of table.packages.entries()) {
+    const style = STYLE[p.outcome];
+    const id = p.pluginId.padEnd(idPad);
+    const name = label(p).padEnd(namePad);
+    let row = `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`;
+    if (bundled) {
+      const [pin, from] = cells[i] ?? ['', ''];
+      const tail = `${pinPad > 0 ? `  ${pin.padEnd(pinPad)}` : ''}${from === '' ? '' : `  ${from}`}`;
+      const gap = ' '.repeat(wordPad - style.word.length);
+      if (tail.trim() !== '') row += `${gap}${muted(tail.trimEnd())}`;
+    }
+    lines.push(row);
+    if (p.detail) {
+      for (const line of p.detail.split('\n')) {
+        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
+      }
+    }
+  }
+  // A plugin-level line reads in the same tone as a package with that
+  // outcome, so a failed backend is as loud as a failed package.
+  for (const plugin of table.plugins) {
+    if (plugin.status === 'ran') continue;
+    const id = plugin.pluginId.padEnd(idPad);
+    const style = STYLE[plugin.status];
+    lines.push(
+      `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
+    );
+  }
+
+  if (lines.length > 0) lines.push('');
+  const backendsFailed = table.plugins.filter((p) => p.status === 'failed').length;
+  if (table.packages.length === 0 && backendsFailed === 0) {
+    const { verb } = table;
+    lines.push(`  ${muted(table.dryRun ? `Dry run: nothing to ${verb}.` : `Nothing to ${verb}.`)}`);
+    return lines.join('\n');
+  }
+  const counts = new Map<PackageOutcome, number>();
+  for (const p of table.packages) counts.set(p.outcome, (counts.get(p.outcome) ?? 0) + 1);
+  const parts = table.order
+    .filter((o) => (counts.get(o) ?? 0) > 0)
+    .map((o) => paint(o, `${counts.get(o)} ${STYLE[o].word}`));
+  if (backendsFailed > 0) {
+    parts.push(
+      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
+    );
+  }
+  lines.push(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
+  return lines.join('\n');
+}
+
+/**
  * The human report. One line per package, the backend's message dimmed under
  * a failure, one line per plugin that never ran (unavailable, or failed as a
  * whole), then the totals, with failed backends counted after the packages:
@@ -530,61 +635,20 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
  *     1 installed, 1 already present, 1 failed, 1 unavailable, 1 backend failed
  *
  * A dry run's totals line opens with `Dry run:`, so its table of `planned`
- * rows cannot be read as a wet one.
+ * rows cannot be read as a wet one. A bundle report's rows carry the pin and
+ * parent columns (ADR 0057).
  */
 export function renderText(report: MutationReport, opts: RenderOptions = {}): string {
-  const painter = log.paint(opts.color ?? false);
-  const { muted } = painter;
-  const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
-
-  const idPad = Math.max(0, ...report.plugins.map((p) => p.pluginId.length));
-  const namePad = Math.max(0, ...report.packages.map((p) => p.ref.name.length));
-
-  const lines: string[] = [];
-  for (const p of report.packages) {
-    const style = STYLE[p.outcome];
-    const id = p.pluginId.padEnd(idPad);
-    const name = p.ref.name.padEnd(namePad);
-    lines.push(
-      `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`,
-    );
-    if (p.detail) {
-      for (const line of p.detail.split('\n')) {
-        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
-      }
-    }
-  }
-  // A plugin-level line reads in the same tone as a package with that
-  // outcome, so a failed backend is as loud as a failed package.
-  for (const plugin of report.plugins) {
-    if (plugin.status === 'ran') continue;
-    const id = plugin.pluginId.padEnd(idPad);
-    const style = STYLE[plugin.status];
-    lines.push(
-      `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
-    );
-  }
-
-  if (lines.length > 0) lines.push('');
-  const backendsFailed = failedPlugins(report);
-  if (report.packages.length === 0 && backendsFailed === 0) {
-    const { mode } = report;
-    lines.push(
-      `  ${muted(report.dryRun ? `Dry run: nothing to ${mode}.` : `Nothing to ${mode}.`)}`,
-    );
-    return lines.join('\n');
-  }
-  const counts: Readonly<Partial<Record<PackageOutcome, number>>> = report.summary;
-  const parts = OUTCOME_ORDER[report.mode]
-    .filter((o) => (counts[o] ?? 0) > 0)
-    .map((o) => paint(o, `${counts[o]} ${STYLE[o].word}`));
-  if (backendsFailed > 0) {
-    parts.push(
-      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
-    );
-  }
-  lines.push(`  ${report.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
-  return lines.join('\n');
+  return renderTable(
+    {
+      dryRun: report.dryRun,
+      plugins: report.plugins,
+      packages: report.packages,
+      order: OUTCOME_ORDER[report.mode],
+      verb: report.mode,
+    },
+    opts,
+  );
 }
 
 /** The same report for `--json`: plain and uniform across environments, so a script can parse it back. */

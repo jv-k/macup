@@ -5,8 +5,9 @@
  *
  * `list`, `show` and `export` read offline and probe nothing (ADR 0057,
  * ADR 0082 decision 5). `create` writes one bundle file and never opens the
- * applist for writing (ADR 0061). Each verb in {@link UNBUILT_BUNDLE_VERBS}
- * exits with a usage error until its ticket builds it.
+ * applist for writing (ADR 0061). The verbs that act live in `bundle-act.ts`.
+ * Each verb in {@link UNBUILT_BUNDLE_VERBS} exits with a usage error until its
+ * ticket builds it.
  *
  * @module
  */
@@ -25,96 +26,39 @@ import {
   planBundleCreate,
 } from '../bundles/create';
 import { bodyDocument, documentText, flatDocument } from '../bundles/document';
-import { createRemoteSource } from '../bundles/remote';
-import {
-  type BundleSource,
-  type ResolveContext,
-  type ResolvedBundle,
-  resolveBundle,
-} from '../bundles/resolve';
+import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
 import { BUNDLE_VERBS, type BundleVerbName, TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
-import { bundleCacheDir, bundlesDir } from '../config/paths';
-import { type ApplistRead, ConfigStore, atomicWriteFile } from '../config/store';
+import { atomicWriteFile } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
 import * as logui from '../ui/log';
-import { confirm, isCancel, multiselect } from '../ui/prompt';
+import { isCancel } from '../ui/prompt';
 import { visualWidth } from '../ui/width';
+import {
+  type BundleHandler,
+  type ReadSetup,
+  addVerb,
+  fetchVerb,
+  installVerb,
+  readSetup,
+  removeVerb,
+  uninstallVerb,
+  updateVerb,
+  warnAll,
+} from './bundle-act';
+import { type BundlePrompts, LIVE_PROMPTS } from './bundle-confirm';
+import { sourceLine } from './bundle-render';
 
 /**
  * The bundle verbs whose handler is not built yet. Each exits with a usage
  * error. A later ticket builds each one and takes it off this list, so the
  * list is empty when the bundle surface is whole.
  */
-export const UNBUILT_BUNDLE_VERBS = [
-  'install',
-  'uninstall',
-  'add',
-  'remove',
-  'fetch',
-  'update',
-  'diff',
-] as const satisfies readonly BundleVerbName[];
+export const UNBUILT_BUNDLE_VERBS = ['diff'] as const satisfies readonly BundleVerbName[];
 
-/**
- * How `bundle create` asks: whether a person is at the terminal, and the two
- * prompts. The live ones by default; a test passes its own to drive the
- * terminal path without one (TESTING_STRATEGY section 4).
- */
-export interface BundlePrompts {
-  /** True when stdin and stdout are both a terminal. */
-  readonly tty: () => boolean;
-  readonly multiselect: typeof multiselect;
-  readonly confirm: typeof confirm;
-}
+export type { BundlePrompts } from './bundle-confirm';
 
-const LIVE_PROMPTS: BundlePrompts = {
-  tty: () => Boolean(process.stdin.isTTY && process.stdout.isTTY),
-  multiselect,
-  confirm,
-};
-
-type Handler = (args: ParsedArgs, deps: CliDeps, prompts: BundlePrompts) => Promise<void>;
 type BuiltVerb = Exclude<BundleVerbName, (typeof UNBUILT_BUNDLE_VERBS)[number]>;
-
-// What the read verbs share: the applist as a read that never writes, and an
-// offline resolve context over it.
-interface ReadSetup {
-  readonly applist: ApplistRead;
-  readonly applistPath: string;
-  readonly bundlesDir: string;
-  readonly cacheDir: string;
-  readonly resolve: ResolveContext;
-}
-
-async function readSetup(deps: CliDeps): Promise<ReadSetup> {
-  const paths = deps.resolvePaths();
-  // The strict read refuses a broken or missing named applist, and never
-  // migrates or writes (ADR 0058).
-  const applist = await new ConfigStore(paths).readStrict();
-  const dir = bundlesDir(deps.env, deps.home);
-  const cacheDir = bundleCacheDir(deps.env, deps.home);
-  return {
-    applist,
-    applistPath: paths.applistPath,
-    bundlesDir: dir,
-    cacheDir,
-    resolve: {
-      definitions: applist.bundleDefinitions,
-      applistPath: paths.applistPath,
-      bundlesDir: dir,
-      home: deps.home,
-      cwd: deps.cwd ?? process.cwd(),
-      // Offline: only the bundle verbs that act fetch (ADR 0082 decision 5).
-      remote: createRemoteSource({
-        exec: deps.exec,
-        cacheDir,
-        signal: deps.signal,
-        offline: true,
-      }),
-    },
-  };
-}
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -130,10 +74,6 @@ function sourceLabel(source: BundleSource): string {
     default:
       return source.kind;
   }
-}
-
-function warnAll(warnings: readonly string[]): void {
-  for (const w of warnings) logui.printErr(logui.warning(w));
 }
 
 // ─── list ────────────────────────────────────────────────────────────────────
@@ -244,17 +184,6 @@ async function resolveOffline(args: ParsedArgs, deps: CliDeps): Promise<Resolved
   const resolved = await resolveBundle(String(args.name), setup.resolve);
   warnAll(resolved.warnings);
   return resolved;
-}
-
-function sourceLine(source: BundleSource): string {
-  switch (source.kind) {
-    case 'inline':
-      return `inline in ${source.applistPath}`;
-    case 'cache':
-      return `cached from ${source.origin} at ${source.path}`;
-    default:
-      return `${source.kind} ${source.path}`;
-  }
 }
 
 async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
@@ -445,14 +374,20 @@ async function createVerb(args: ParsedArgs, deps: CliDeps, prompts: BundlePrompt
 
 // ─── the noun ────────────────────────────────────────────────────────────────
 
-const BUILT: Readonly<Record<BuiltVerb, Handler>> = {
+const BUILT: Readonly<Record<BuiltVerb, BundleHandler>> = {
   list: listVerb,
   show: showVerb,
-  export: exportVerb,
+  install: installVerb,
+  uninstall: uninstallVerb,
   create: createVerb,
+  add: addVerb,
+  remove: removeVerb,
+  fetch: fetchVerb,
+  export: exportVerb,
+  update: updateVerb,
 };
 
-function handlerFor(verb: BundleVerbName): Handler {
+function handlerFor(verb: BundleVerbName): BundleHandler {
   if ((UNBUILT_BUNDLE_VERBS as readonly string[]).includes(verb)) {
     return async () => {
       throw new ErrUsage(`\`macup bundle ${verb}\` is not built yet`);

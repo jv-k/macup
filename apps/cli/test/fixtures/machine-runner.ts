@@ -7,9 +7,10 @@
 // machine, and changes the model when an install, uninstall or upgrade
 // command succeeds. A command named in `fail` returns its canned result and
 // leaves the model alone. Anything else falls through to the recorded
-// fixtures, and a miss still throws. `sudo -n <cmd>` runs `<cmd>`.
+// fixtures, and a miss still throws. `sudo -n <cmd>` runs `<cmd>`, and the
+// pre-authorization `sudo -v` or `sudo -n -v` succeeds unless `fail` names it.
 
-import { FixtureExecRunner } from '../../src/exec/fixtures';
+import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import type { ExecResult } from '../../src/plugins/types';
 
 /** What is on the machine before the run. */
@@ -26,6 +27,8 @@ export interface MachineSetup {
   readonly fail?: Readonly<Record<string, ExecResult>>;
   /** Binaries on PATH. brew and mas by default. */
   readonly onPath?: readonly string[];
+  /** Recorded answers for the commands the model does not answer, such as `curl`. */
+  readonly fixtures?: readonly FixtureEntry[];
 }
 
 const ok = (stdout = ''): ExecResult => ({ stdout, stderr: '', exitCode: 0 });
@@ -43,7 +46,7 @@ export class MachineRunner extends FixtureExecRunner {
   private readonly fail: Readonly<Record<string, ExecResult>>;
 
   constructor(setup: MachineSetup = {}) {
-    super({ fixtures: [], onPath: setup.onPath ?? ['brew', 'mas'] });
+    super({ fixtures: setup.fixtures ?? [], onPath: setup.onPath ?? ['brew', 'mas'] });
     this.formulas = new Set(setup.formulas);
     this.casks = new Set(setup.casks);
     this.outdated = new Map(Object.entries(setup.outdated ?? {}));
@@ -57,6 +60,11 @@ export class MachineRunner extends FixtureExecRunner {
   }
 
   override async run(cmd: string, args: readonly string[]): Promise<ExecResult> {
+    if (cmd === 'sudo' && args[args.length - 1] === '-v') {
+      const line = ['sudo', ...args].join(' ');
+      this.calls.push(line);
+      return this.fail[line] ?? ok();
+    }
     if (cmd === 'sudo' && args[0] === '-n') {
       this.calls.push(['sudo', ...args].join(' '));
       return this.run(args[1] as string, args.slice(2));
@@ -106,6 +114,9 @@ export class MachineRunner extends FixtureExecRunner {
         return ok();
       }
     }
+    // mas falls back to App Store receipts when `mas list` is empty. The
+    // model's apps are all in `mas list`, so there are no others to find.
+    if (cmd === 'find' && args.includes('_MASReceipt')) return ok();
     if (cmd === 'mas') {
       if (line === 'list') {
         return ok([...this.apps].map(([id, name]) => `${id} ${name} (1.0)\n`).join(''));

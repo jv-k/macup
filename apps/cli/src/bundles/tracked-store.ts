@@ -8,7 +8,9 @@
  * (ADR 0074). `selectionFor` lays the bundle pins under the applist's: the
  * applist wins, then the first adopted bundle that pins the package, whose
  * pin the resolver already took nearest-first from its parents (ADR 0046).
- * Skips come from the applist alone.
+ * Skips come from the applist alone. `marker` names a moved bundle's added
+ * packages and its surplus, so `list` can mark the rows instead of printing a
+ * stderr line (ADR 0063).
  *
  * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
  * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
@@ -35,7 +37,9 @@ import {
   subtypeForRecord,
 } from './adopted';
 import type { BundleBody } from './body';
+import { recordOf } from './machine';
 import { identityRuleFor } from './resolve';
+import { type PackageRecord, samePackage } from './state';
 
 /** The applist reads the view needs: the literal store, plus its bundle keys. */
 export interface AdoptingStore extends PolicyStore {
@@ -74,6 +78,16 @@ export function trackedView(
     },
     selectionFor(pluginId) {
       return withBundlePins(literal.selectionFor(pluginId), pluginId, adopted, plugins);
+    },
+    marker(pluginId, ref) {
+      const plugin = plugins.find((p) => p.manifest.id === pluginId);
+      if (plugin === undefined) return undefined;
+      const listed = recordOf(plugin, ref);
+      const is = (r: PackageRecord) => samePackage(r, listed, identity);
+      // Surplus first: a package another bundle added is claimed, so never surplus.
+      if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
+      if (adopted.bundles.some((b) => b.moved?.added.some(is))) return 'added';
+      return undefined;
     },
   };
 }
@@ -124,7 +138,9 @@ function withBundlePins(
  * The line every verb that reads the adopted set prints when `state.yaml` is
  * damaged (ADR 0080). Undefined when it is not.
  */
-export function damagedStateWarning(set: AdoptedSet): string | undefined {
+export function damagedStateWarning(
+  set: Pick<AdoptedSet, 'state' | 'stateIssues'>,
+): string | undefined {
   if (set.state !== 'damaged') return undefined;
   return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${set.stateIssues.join('; ')}). Run \`macup doctor\`.`;
 }

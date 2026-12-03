@@ -364,16 +364,30 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
-    // and under `--all` each entry gains `tracked` (#5).
-    const { tracked } = result;
-    const packages = tracked
-      ? result.statuses.map((s) => ({ ...s, tracked: tracked.has(s.ref.name) }))
-      : result.statuses;
+    // under `--all` each entry gains `tracked` (#5), and a row a moved
+    // bundle marks gains `marker` (ADR 0063).
+    const { tracked, markers } = result;
+    const packages = result.statuses.map((s) => {
+      const marker = markers?.get(refKey(s.ref));
+      return {
+        ...s,
+        ...(tracked ? { tracked: tracked.has(s.ref.name) } : {}),
+        ...(marker === undefined ? {} : { marker }),
+      };
+    });
     const payload =
       result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
     console.log(JSON.stringify(payload, null, 2));
   } else {
-    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated, result.tracked));
+    log.print(
+      renderList(
+        manifest.displayName,
+        result.statuses,
+        onlyOutdated,
+        result.tracked,
+        result.markers,
+      ),
+    );
   }
 }
 

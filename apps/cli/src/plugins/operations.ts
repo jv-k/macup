@@ -48,7 +48,18 @@ import type {
 export interface TrackedStore {
   /** The names tracked under one key, in file order. */
   list(key: ApplistKey): readonly string[];
+  /**
+   * The marker on a listed package, when a moved bundle added or removed it
+   * (ADR 0063). Absent on a store with no adopted bundles.
+   */
+  marker?(pluginId: string, ref: PackageRef): RowMarker | undefined;
 }
+
+/**
+ * A note on a listed row from a moved bundle: `added` since its last-known
+ * set, or `removed` from it and left on the machine (ADR 0063).
+ */
+export type RowMarker = 'added' | 'removed';
 
 /**
  * The applist keys one scope reads: the subtype's own key when a subtype is
@@ -104,6 +115,11 @@ export interface ListResult {
    * plugin with no applist keys, which tracks nothing.
    */
   readonly tracked?: ReadonlySet<string>;
+  /**
+   * The rows a moved bundle marks, by {@link refKey}. Absent when the store
+   * marks none (ADR 0063).
+   */
+  readonly markers?: ReadonlyMap<string, RowMarker>;
 }
 
 /**
@@ -142,24 +158,45 @@ export async function listPackages(
   const { showAll, ...listOpts } = scope;
   const statuses = await probeOrThrow(plugin, observed, listOpts, probeOpts);
 
-  const tracked =
-    plugin.manifest.configKeys.length === 0
-      ? new Set<string>()
-      : new Set(trackedNames(plugin, await openStore(), scope.subtype));
-  if (showAll) {
-    return { statuses, fellBackToAll: false, warnings, tracked };
-  }
   if (plugin.manifest.configKeys.length === 0) {
-    return { statuses, fellBackToAll: false, warnings };
+    return showAll
+      ? { statuses, fellBackToAll: false, warnings, tracked: new Set<string>() }
+      : { statuses, fellBackToAll: false, warnings };
+  }
+  const store = await openStore();
+  const tracked = new Set(trackedNames(plugin, store, scope.subtype));
+  const markers = markersOf(plugin, store, statuses);
+  const marked = markers.size > 0 ? { markers } : {};
+  if (showAll) {
+    return { statuses, fellBackToAll: false, warnings, tracked, ...marked };
   }
   if (tracked.size === 0) {
-    return { statuses, fellBackToAll: true, warnings };
+    return { statuses, fellBackToAll: true, warnings, ...marked };
   }
+  // A removed row stays in the listing although nothing tracks it now: the
+  // marker is where a read verb says a moved bundle left it (ADR 0063).
   return {
-    statuses: statuses.filter((s) => tracked.has(s.ref.name)),
+    statuses: statuses.filter(
+      (s) => tracked.has(s.ref.name) || markers.get(refKey(s.ref)) === 'removed',
+    ),
     fellBackToAll: false,
     warnings,
+    ...marked,
   };
+}
+
+function markersOf(
+  plugin: Plugin,
+  store: TrackedStore,
+  statuses: readonly PackageStatus[],
+): Map<string, RowMarker> {
+  const markers = new Map<string, RowMarker>();
+  if (store.marker === undefined) return markers;
+  for (const s of statuses) {
+    const marker = store.marker(plugin.manifest.id, s.ref);
+    if (marker !== undefined) markers.set(refKey(s.ref), marker);
+  }
+  return markers;
 }
 
 /**

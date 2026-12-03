@@ -1,0 +1,126 @@
+---
+title: Set up a new laptop from a bundle
+description: Keep a bundle in a GitHub repo and install it on a new Mac with one command.
+---
+
+# Set up a new laptop from a bundle
+
+A [bundle](/docs/guides/bundles) in a GitHub repo can set up a new Mac in one
+command. macup fetches the file, installs what it lists across every package
+manager, and records the bundle in `applist.yaml` so later updates keep it
+current.
+
+<Steps>
+
+<Step>
+
+### Keep the bundle in a GitHub repo
+
+Commit a bundle file to any repo you can read, such as your dotfiles:
+
+```yaml
+# dotfiles/bundles/laptop.yaml
+description: My laptop
+brew:
+  formulas:
+    - git
+    - jq
+    - ripgrep
+  casks:
+    - firefox
+npm:
+  - typescript
+appstore:
+  "409183694": Keynote
+```
+
+A fetched bundle should list everything itself. Its `extends` entries can name
+only bundles this Mac already defines, in `applist.yaml` or the bundles
+directory, and a new Mac defines none. To share a chain of bundles, see
+[Share bundles through a GitHub repo](/docs/recipes/share-bundles-through-a-repo).
+
+</Step>
+
+<Step>
+
+### Install macup on the new Mac
+
+See [installation](/docs/getting-started/installation).
+
+</Step>
+
+<Step>
+
+### Preview the install
+
+The reference is a GitHub spec: `owner/repo/path`. macup adds `.yaml` to the
+path when it is not there, and reads the file from the repo's default branch. A preview never
+reaches the network, so fetch the bundle into the cache first:
+
+```bash
+macup bundle fetch me/dotfiles/bundles/laptop
+macup bundle install me/dotfiles/bundles/laptop --dry-run
+```
+
+The preview lists each package as `planned`, `already-present` or
+`unavailable`, and changes nothing.
+
+</Step>
+
+<Step>
+
+### Install the bundle
+
+```bash
+macup bundle install me/dotfiles/bundles/laptop
+```
+
+macup installs each package the Mac does not have, records which ones it
+installed, and adds the spec under `bundles:` in `applist.yaml`. A package
+manager that is not on the Mac does not stop the run: its packages report
+`unavailable`, and the rest install.
+
+The exit code is `0` only when every package in the bundle is on the Mac. Run
+the same command again to retry what failed. It installs only what is still
+missing.
+
+</Step>
+
+</Steps>
+
+## Try it with the example bundle
+
+The macup repository has an [example bundle](https://github.com/jv-k/macup/blob/main/examples/bundles/base.yaml).
+Preview it on any Mac:
+
+```bash
+macup bundle fetch jv-k/macup/examples/bundles/base
+macup bundle install jv-k/macup/examples/bundles/base --dry-run
+```
+
+## Keep the laptop current
+
+When you edit the bundle in the repo, fetch it again, see what changed, and
+bring the Mac up to date:
+
+```bash
+macup bundle fetch me/dotfiles/bundles/laptop --refresh
+macup bundle diff me/dotfiles/bundles/laptop
+macup bundle update me/dotfiles/bundles/laptop
+```
+
+`bundle diff` marks each package the bundle gained as `added` and each one it
+dropped as `removed`. `bundle update` installs what the bundle now lists, then
+upgrades its packages. It leaves what the bundle no longer lists, and names it.
+Add `--prune` to remove those packages too.
+
+If you copy `applist.yaml` to the next Mac as well, run
+`macup bundle fetch` for each spec under `bundles:` once. Verbs such as
+`macup brew update` never fetch, so until then they cannot see the bundle's
+packages.
+
+## See also
+
+- [Bundles](/docs/guides/bundles) covers writing a bundle file.
+- [Reproduce a machine](/docs/recipes/reproduce-a-machine) does the same job with `applist.yaml` alone.
+- [Back out a bundle](/docs/recipes/back-out-a-bundle) removes what a bundle installed.

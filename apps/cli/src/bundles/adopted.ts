@@ -202,6 +202,21 @@ function without(
   return from.filter((a) => !minus.some((b) => samePackage(a, b, identity)));
 }
 
+/**
+ * What a bundle moved by: the fresh packages its last-known set lacks, and
+ * the last-known packages the fresh resolution no longer lists. Undefined
+ * when the two sets hold the same packages.
+ */
+export function moveOf(
+  fresh: readonly PackageRecord[],
+  lastKnown: readonly PackageRecord[],
+  identity: IdentityRule,
+): BundleMove | undefined {
+  const added = without(fresh, lastKnown, identity);
+  const dropped = without(lastKnown, fresh, identity);
+  return added.length > 0 || dropped.length > 0 ? { added, dropped } : undefined;
+}
+
 function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): PackageRecord[] {
   return plugins.flatMap((p) =>
     p.manifest.configKeys.flatMap((key) =>
@@ -290,12 +305,10 @@ export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
     const lastKnown = lastKnownOf(r);
     const fresh = r.resolved === undefined ? undefined : flatRecords(plugins, r.resolved.flat);
     const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
-    let moved: BundleMove | undefined;
-    if (fresh !== undefined && lastKnown !== undefined) {
-      const added = without(fresh.packages, lastKnown.packages, identity);
-      const dropped = without(lastKnown.packages, fresh.packages, identity);
-      if (added.length > 0 || dropped.length > 0) moved = { added, dropped };
-    }
+    const moved =
+      fresh === undefined || lastKnown === undefined
+        ? undefined
+        : moveOf(fresh.packages, lastKnown.packages, identity);
     return {
       ref: r.ref,
       ...(r.resolved === undefined ? {} : { resolved: r.resolved }),

@@ -1,0 +1,82 @@
+---
+title: Back out a bundle
+description: Remove what macup installed for a bundle, keep everything else, and drop the bundle from applist.yaml.
+---
+
+# Back out a bundle
+
+`macup bundle uninstall` reverses `macup bundle install`. It removes the
+packages macup installed for the bundle, and only those, then drops the bundle
+from `bundles:` in `applist.yaml`. It leaves no trace of its own work, and it
+leaves alone what was there before.
+
+<Steps>
+
+<Step>
+
+### Preview what would go
+
+```bash
+macup bundle uninstall team-baseline --dry-run
+```
+
+The preview lists the packages that would be removed and the ones macup keeps,
+each with its reason:
+
+- `tracked in the applist`: your applist lists the package itself.
+- `claimed by <bundle>`: another bundle you adopted lists it.
+- `not installed by macup`: it was on the Mac before the bundle came.
+
+Packages the bundle no longer lists, but that macup installed for it, are in
+the set too.
+
+</Step>
+
+<Step>
+
+### Back it out
+
+```bash
+macup bundle uninstall team-baseline
+```
+
+On a terminal, macup lists the packages it will remove and asks. The answer
+defaults to no, so a bare Enter removes nothing.
+
+In a script, or anywhere with no terminal, macup has nobody to ask, so it
+stops before it removes anything. Pass `--yes` to answer in advance:
+
+```bash
+macup bundle uninstall team-baseline --yes
+```
+
+</Step>
+
+</Steps>
+
+## Remove app settings too
+
+A cask removal leaves the app's settings and support files. `--zap` removes
+them as well, through `brew uninstall --cask --zap`. It applies to casks only:
+
+```bash
+macup bundle uninstall team-baseline --zap
+```
+
+Without `--zap`, a reinstall finds the old settings where they were.
+
+## When something cannot be removed
+
+macup removes what it can and reports the rest. Homebrew refuses to remove a
+formula that another installed formula needs, and macup respects that. A
+package whose package manager is missing stays too. macup records each one as
+residue, `macup doctor` reports it, and the run exits non-zero.
+
+The bundle leaves `bundles:` either way, because the applist says what you
+want, and you asked for the bundle to go. The bundle file itself stays in the
+bundles directory, so `macup bundle install team-baseline` brings it back.
+
+## See also
+
+- [Bundles](/docs/guides/bundles) covers how a bundle is written and adopted.
+- [Safe updates](/docs/guides/safe-updates) covers dry runs and confirmations.

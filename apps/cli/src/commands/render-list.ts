@@ -7,8 +7,18 @@
  * @module
  */
 
+import { type RowMarker, refKey } from '../plugins/operations';
 import type { PackageStatus } from '../plugins/types';
 import * as log from '../ui/log';
+
+/**
+ * A moved bundle's marker as a row ends with it: `added` in the good role,
+ * `removed` in the warning role (ADR 0063). `list` and `bundle diff` share it.
+ */
+export function markerText(marker: RowMarker, color?: boolean): string {
+  const p = log.paint(color);
+  return marker === 'added' ? p.good(marker) : p.warning(marker);
+}
 
 /** One row as drawn, given the status it renders: marked when the applist tracks it. */
 type MarkRow = (s: PackageStatus, row: string) => string;
@@ -137,13 +147,15 @@ function kindLabel(kind: string): string {
 /**
  * The shared package-listing renderer, so `list` output is identical whichever
  * plugin produced it. `tracked` names the rows to mark, which `list --all`
- * passes (#5); a listing with no marked row gets no legend either.
+ * passes (#5); a listing with no marked row gets no legend either. `markers`
+ * ends a row a moved bundle added or removed with that word, by `refKey`.
  */
 export function renderList(
   pluginName: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
   tracked: ReadonlySet<string> = new Set(),
+  markers: ReadonlyMap<string, RowMarker> = new Map(),
 ): string {
   if (statuses.length === 0) {
     return [log.info(`No ${pluginName} packages found.`)].join('\n');
@@ -152,7 +164,9 @@ export function renderList(
   // The legend follows a mark that was drawn, not one a hidden row would
   // have had, so `--only-outdated` over a current tracked row gets neither.
   let marked = false;
-  const mark: MarkRow = (s, row) => {
+  const mark: MarkRow = (s, base) => {
+    const marker = markers.get(refKey(s.ref));
+    const row = marker === undefined ? base : `${base}  ${markerText(marker)}`;
     if (!tracked.has(s.ref.name)) return row;
     marked = true;
     return log.markTracked(row);

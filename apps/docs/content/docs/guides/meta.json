@@ -3,6 +3,7 @@
   "pages": [
     "checking-outdated",
     "configuration",
+    "bundles",
     "safe-updates",
     "scripting",
     "unattended-runs",

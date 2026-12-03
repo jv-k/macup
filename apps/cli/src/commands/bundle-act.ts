@@ -115,10 +115,13 @@ export function warnAll(warnings: readonly string[]): void {
   for (const w of warnings) logui.printErr(logui.warning(w));
 }
 
-// What the operations read: the applist open for writing, and the plugin
-// context. The plugin set is the built-ins, unfiltered by PATH, so a target
-// whose backend is missing probes `unavailable` rather than vanishing.
-async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
+/**
+ * What the operations read: the applist open for writing, and the plugin
+ * context. The plugin set is the built-ins, unfiltered by PATH, so a target
+ * whose backend is missing probes `unavailable` rather than vanishing.
+ * @throws whatever loading the applist throws, such as ErrInvalidConfig.
+ */
+export async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
   return {
     store: await deps.getStore(),
     applistPath: deps.resolvePaths().applistPath,

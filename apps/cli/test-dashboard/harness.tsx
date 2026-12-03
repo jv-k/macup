@@ -25,6 +25,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { CapturedFrame, RGBA } from '@opentui/core';
+import { ManualClock } from '@opentui/core/testing';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
 import { Dashboard } from '../src/dashboard/app';
@@ -85,6 +86,12 @@ const SEARCHES: readonly FixtureEntry[] = [
     result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
   },
 ];
+
+/**
+ * Milliseconds the clock moves on after a lone Escape: past the input's wait
+ * for the rest of an escape sequence, so the Escape lands as a key.
+ */
+const ESCAPE_FLUSH = 1000;
 
 /** One run of cells drawn in the same style: their text, colours and attributes. */
 export interface StyleRun {
@@ -215,6 +222,8 @@ export async function renderDashboard(width: number, height: number) {
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];
+  // The renderer's timers run on this clock, so a test moves time on rather than waiting.
+  const clock = new ManualClock();
   const setup = await testRender(
     <Dashboard
       tabs={buildTabs(registry, store)}
@@ -226,7 +235,7 @@ export async function renderDashboard(width: number, height: number) {
       roundPills
       onQuit={() => quits.push(1)}
     />,
-    { width, height },
+    { width, height, clock },
   );
   await setup.renderOnce();
   return {
@@ -251,8 +260,16 @@ export async function renderDashboard(width: number, height: number) {
       runner.hold();
     },
     /** Press keys, then draw the frame. */
-    async press(keys: () => void | Promise<void>) {
+    async press(keys: () => void) {
       await act(async () => keys());
+      await setup.renderOnce();
+    },
+    /** Press a lone Escape, move the clock past the escape-sequence wait, then draw the frame. */
+    async pressEscape() {
+      await act(async () => {
+        setup.mockInput.pressEscape();
+        clock.advance(ESCAPE_FLUSH);
+      });
       await setup.renderOnce();
     },
     async dispose() {

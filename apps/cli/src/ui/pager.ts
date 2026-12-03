@@ -24,7 +24,7 @@
 
 import { emitKeypressEvents } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
-import { type KeyHint, paintHints } from './hints';
+import { ARROW_KEYS, type KeyHint, paintHints } from './hints';
 import { GLYPHS, paint } from './theme';
 import { wrapAnsiToWidth } from './width';
 
@@ -60,7 +60,7 @@ function toRows(text: string, columns: number): string[] {
 
 /** The pager's keys, with the dashboard's key caps and drop rule (`ui/hints.ts`). */
 const PAGER_HINTS: readonly KeyHint[] = [
-  { key: `${GLYPHS.up}${GLYPHS.down}`, action: 'scroll', drop: 5 },
+  { key: ARROW_KEYS, action: 'scroll', drop: 5 },
   { key: 'space', action: 'page down', drop: 4 },
   { key: 'b', action: 'page up', drop: 3 },
   { key: 'g', action: 'top', drop: 2 },

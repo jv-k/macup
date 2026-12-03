@@ -26,6 +26,9 @@ export interface KeyHint {
   readonly drop?: number;
 }
 
+/** The arrow keys' one name, as every hint and the help spell it. */
+export const ARROW_KEYS = `${GLYPHS.up}${GLYPHS.down}`;
+
 /** Cells between one hint and the next: the hint line's separator. */
 export const HINT_GAP = 2;
 
@@ -96,7 +99,7 @@ export function paintHints(hints: readonly KeyHint[], width: number, color: bool
     part
       .map(
         (h) =>
-          `${p.cap(p.bold(capText(h.key, background)))}${p.muted(`${' '.repeat(CAP_GAP)}${h.action}`)}`,
+          `${p.cap(p.text(p.bold(capText(h.key, background))))}${p.muted(`${' '.repeat(CAP_GAP)}${h.action}`)}`,
       )
       .join(' '.repeat(HINT_GAP));
   const { start, fill, end } = fitHints(hints, width, background);

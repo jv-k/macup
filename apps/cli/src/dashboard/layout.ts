@@ -50,6 +50,12 @@ export const COLUMN_GAP = 1;
 /** Cells between one key hint and the next, the gap the command line's hints keep too. */
 export { HINT_GAP } from '../ui/hints';
 
+/** Cells between a key cap and its action in a hint, the command line's too. */
+export { CAP_GAP } from '../ui/hints';
+
+/** Cells between an overlay's pill and the words after it. */
+export const HEAD_GAP = 1;
+
 /** Cells between a key's cap and what it does, in the help overlay. */
 export const HELP_KEY_GAP = 2;
 

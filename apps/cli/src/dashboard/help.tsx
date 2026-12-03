@@ -14,9 +14,18 @@
 
 import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
-import { CAP_GAP, type KeyHint, capText, fitHints } from '../ui/hints';
+import { ARROW_KEYS, type KeyHint, capText, fitHints } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
-import { HELP_COLUMN_GAP, HELP_KEY_GAP, HINT_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
+import {
+  CAP_GAP,
+  GLYPH_GAP,
+  HEAD_GAP,
+  HELP_COLUMN_GAP,
+  HELP_KEY_GAP,
+  HINT_GAP,
+  OVERLAY_HEAD_ROWS,
+  spaces,
+} from './layout';
 import { type Palette, Pill } from './pill';
 import { ROW_MARKER } from './size';
 
@@ -28,7 +37,7 @@ import { ROW_MARKER } from './size';
 export const KEY_HINTS: readonly KeyHint[] = [
   { key: 'tab', action: 'next', drop: 7 },
   { key: 'shift+tab', action: 'back', drop: 1 },
-  { key: `${GLYPHS.up}${GLYPHS.down}`, action: 'move', drop: 11 },
+  { key: ARROW_KEYS, action: 'move', drop: 11 },
   { key: 'space', action: 'mark', drop: 10 },
   { key: 'u', action: 'update', drop: 9 },
   { key: 'U', action: 'all', drop: 5 },
@@ -41,9 +50,10 @@ export const KEY_HINTS: readonly KeyHint[] = [
   { key: 'q', action: 'quit' },
 ];
 
-/** The hint line while the help is open. */
+/** The hint line while the help is open: Escape or ? closes it, and Escape drops first. */
 export const HELP_HINTS: readonly KeyHint[] = [
-  { key: 'esc', action: 'close' },
+  { key: 'esc', action: 'close', drop: 1 },
+  { key: '?', action: 'help' },
   { key: 'q', action: 'quit' },
 ];
 
@@ -60,7 +70,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
     keys: [
       ['tab', 'Next tab'],
       ['shift+tab', 'Previous tab'],
-      [`${GLYPHS.up}${GLYPHS.down}`, 'Move the cursor'],
+      [ARROW_KEYS, 'Move the cursor'],
     ],
   },
   {
@@ -92,11 +102,14 @@ const HELP_GROUPS: readonly HelpGroup[] = [
   },
 ];
 
+/** Whether the theme gives key caps a background. Without one, as under `mono`, caps take brackets. */
+const capBackground = (colors: Palette): boolean => colors.cap !== undefined;
+
 /** A key's cap: on the cap background, or between brackets where the theme has none. */
 function Cap({ name, colors }: { name: string; colors: Palette }): ReactNode {
   return (
     <span fg={colors.text} bg={colors.cap} attributes={TextAttributes.BOLD}>
-      {capText(name, colors.cap !== undefined)}
+      {capText(name, capBackground(colors))}
     </span>
   );
 }
@@ -130,7 +143,7 @@ export function HintLine({
   width: number;
   colors: Palette;
 }): ReactNode {
-  const { start, fill, end } = fitHints(hints, width, colors.cap !== undefined);
+  const { start, fill, end } = fitHints(hints, width, capBackground(colors));
   return (
     <text wrapMode="none">
       {hintRun(start, colors)}
@@ -199,7 +212,7 @@ function HelpCellView({
       </span>
     );
   }
-  const cap = capText(cell.name, colors.cap !== undefined);
+  const cap = capText(cell.name, capBackground(colors));
   const after = column.width - column.keyWidth - HELP_KEY_GAP;
   return (
     <>
@@ -223,16 +236,19 @@ export function HelpOverlayView({
   colors: Palette;
 }): ReactNode {
   const indent = spaces(ROW_MARKER);
-  const columns = helpColumns(width - ROW_MARKER, colors.cap !== undefined);
+  const columns = helpColumns(width - ROW_MARKER, capBackground(colors));
   const height = Math.max(...columns.map((c) => c.cells.length));
-  // The head takes a row, and a help taller than the room left is cut at its foot.
-  const shown = Math.min(height, Math.max(0, rows - OVERLAY_HEAD_ROWS));
+  // The head takes a row. A help taller than the room left is cut at its
+  // foot, and its last row says so.
+  const room = Math.max(0, rows - OVERLAY_HEAD_ROWS);
+  const cut = height > room;
+  const shown = cut ? Math.max(0, room - 1) : height;
   return (
     <>
       <text wrapMode="none">
         <span>{indent}</span>
         <Pill text="HELP" roundPills={roundPills} colors={colors} />
-        <span fg={colors.muted}> Every key the dashboard answers to</span>
+        <span fg={colors.muted}>{`${spaces(HEAD_GAP)}Every key the dashboard answers to`}</span>
       </text>
       {Array.from({ length: shown }, (_, row) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a row's place in the grid is its identity
@@ -247,6 +263,11 @@ export function HelpOverlayView({
           ))}
         </text>
       ))}
+      {cut && room > 0 ? (
+        <text wrapMode="none" fg={colors.muted}>
+          {`${indent}${GLYPHS.ellipsis}${spaces(GLYPH_GAP)}More keys show in a taller terminal`}
+        </text>
+      ) : null}
     </>
   );
 }

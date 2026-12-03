@@ -7,9 +7,6 @@ import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { renderDashboard } from './harness';
 
-/** Milliseconds a lone Escape takes to land, past the input's escape-sequence timeout. */
-const ESCAPE_WAIT = 100;
-
 /** The hint line: the last row inside the frame, without the frame's side. */
 const hintLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
@@ -55,18 +52,15 @@ describe('the key hints', () => {
       const table = view.captureCharFrame();
       await view.press(() => view.mockInput.pressKey('?'));
       const help = view.captureCharFrame();
-      // A lone Escape waits out the input's escape-sequence timeout before it lands.
-      await view.press(async () => {
-        view.mockInput.pressEscape();
-        await Bun.sleep(ESCAPE_WAIT);
-      });
+      await view.pressEscape();
       const closed = view.captureCharFrame();
       await view.press(() => view.mockInput.pressKey('?'));
       await view.press(() => view.mockInput.pressKey('?'));
 
       expect(help).toMatchSnapshot();
       for (const group of ['Navigate', 'Select', 'Act', 'View']) expect(help).toContain(group);
-      expect(hintLine(help)).toEndWith('esc close  q quit');
+      expect(hintLine(help)).toStartWith(' esc close');
+      expect(hintLine(help)).toEndWith('? help  q quit');
       expect(closed).toBe(table);
       expect(view.captureCharFrame()).toBe(table);
     } finally {

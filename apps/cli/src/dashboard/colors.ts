@@ -10,6 +10,8 @@
  * @module
  */
 
+import { isBackground } from '../ui/theme';
+
 /** A colour as the renderer takes it: 24-bit, or an index into the terminal's palette. */
 export type ColorSpec =
   | { readonly rgb: readonly [number, number, number] }
@@ -32,7 +34,7 @@ export function sgrColor(params: string): ColorSpec | undefined {
   }
   if (parts.length === 1 && first !== undefined) {
     // A background code is its foreground's plus ten.
-    const code = (first >= 40 && first <= 47) || first >= 100 ? first - 10 : first;
+    const code = isBackground(params) ? first - 10 : first;
     if (code >= 30 && code <= 37) return { index: code - 30 };
     if (code >= 90 && code <= 97) return { index: code - 90 + 8 };
   }

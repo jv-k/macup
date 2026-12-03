@@ -12,7 +12,7 @@
 import { type KeyEvent, TextAttributes } from '@opentui/core';
 import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
-import type { KeyHint } from '../ui/hints';
+import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
@@ -46,7 +46,7 @@ type Hints = readonly KeyHint[];
 /** Escape closes the overlay at every step, so its hint never drops. */
 const CLOSE: KeyHint = { key: 'esc', action: 'close' };
 
-const MOVE: KeyHint = { key: `${GLYPHS.up}${GLYPHS.down}`, action: 'move', drop: 1 };
+const MOVE: KeyHint = { key: ARROW_KEYS, action: 'move', drop: 1 };
 
 const CLOSE_ONLY: Hints = [CLOSE];
 

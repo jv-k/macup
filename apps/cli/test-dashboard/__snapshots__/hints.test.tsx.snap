@@ -31,7 +31,7 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │                                                                              │
 │                                                                              │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo             │
-│                                                            esc close  q quit │
+│ esc close                                                     ? help  q quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "
 `;

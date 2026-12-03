@@ -11,6 +11,10 @@
  * prints the mutation report (ADR 0056) for the session to scrollback through
  * `ui/log.ts`, and prints nothing when nothing changed.
  *
+ * The search and track overlay searches a backend through the session too,
+ * with the same context the verbs run with, and tracks its picks with the
+ * track verb.
+ *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
@@ -44,6 +48,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  SearchResult,
 } from '../plugins/types';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
@@ -80,6 +85,11 @@ export type VerbRequest =
       readonly names: readonly string[];
       readonly subtype?: string;
     };
+
+/** What a search found: its results, or why it found none. */
+export type SearchOutcome =
+  | { readonly kind: 'found'; readonly results: readonly SearchResult[] }
+  | { readonly kind: 'failed'; readonly reason: string };
 
 /** What a verb left for the dashboard to draw. */
 export interface VerbResult {
@@ -196,7 +206,26 @@ export class DashboardSession {
     return work;
   }
 
-  /** Resolves once the verb in flight, if any, has finished. */
+  /**
+   * Search one backend's registry, scoped to `subtype` when it has one.
+   * Never rejects: a backend that is missing or fails says why instead.
+   */
+  search(backend: string, query: string, subtype?: string): Promise<SearchOutcome> {
+    const plugin = this.plugin(backend);
+    const work = (async (): Promise<SearchOutcome> => {
+      if (plugin?.search === undefined)
+        return { kind: 'failed', reason: `${backend} has no search` };
+      await plugin.check(this.ctx);
+      return {
+        kind: 'found',
+        results: await plugin.search(this.ctx, query, subtype === undefined ? {} : { subtype }),
+      };
+    })().catch((err: unknown): SearchOutcome => ({ kind: 'failed', reason: errorMessage(err) }));
+    this.inFlight = work;
+    return work;
+  }
+
+  /** Resolves once the verb or search in flight, if any, has finished. */
   async settled(): Promise<void> {
     await this.inFlight;
   }

@@ -11,7 +11,7 @@
  * the tab, i installs, and t untracks. While a verb runs, the activity line
  * opens into a drawer of its output, which a toggles, and the cursor follows
  * the package being changed, onto the ALL tab when the open tab does not
- * hold it.
+ * hold it. / opens the search and track overlay in place of the table.
  *
  * Every colour comes from the theme tokens through {@link sgrColor}, and every
  * glyph from `GLYPHS`, so a theme restyles this surface and the command line
@@ -27,6 +27,8 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
+import { SearchOverlayView, overlayHints, useSearchOverlay } from './overlay';
+import { type Palette, Pill } from './pill';
 import {
   type Activity,
   type Row,
@@ -68,6 +70,7 @@ const KEY_HINTS: readonly (readonly [key: string, action: string])[] = [
   ['U', 'all'],
   ['i', 'install'],
   ['t', 'untrack'],
+  ['/', 'search'],
   ['a', 'output'],
   ['r', 'check'],
   ['q', 'quit'],
@@ -95,8 +98,6 @@ export interface DashboardProps {
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
   readonly onQuit: () => void;
 }
-
-type Palette = Readonly<Record<Role, ColorInput | undefined>>;
 
 function palette(colors: Readonly<Record<Role, string>>): Palette {
   const out: Partial<Record<Role, ColorInput | undefined>> = {};
@@ -147,21 +148,7 @@ function TabCell({
 }): ReactNode {
   const label = tab.label.toUpperCase();
   const badge = badgeText(tab, mark, badges);
-  if (selected) {
-    const pill = TextAttributes.INVERSE | TextAttributes.BOLD;
-    const body = `${label}${badge}`;
-    return roundPills ? (
-      <>
-        <span fg={colors.selection}>{GLYPHS.pillLeft}</span>
-        <span fg={colors.selection} attributes={pill}>
-          {body}
-        </span>
-        <span fg={colors.selection}>{GLYPHS.pillRight}</span>
-      </>
-    ) : (
-      <span fg={colors.selection} attributes={pill}>{` ${body} `}</span>
-    );
-  }
+  if (selected) return <Pill text={`${label}${badge}`} roundPills={roundPills} colors={colors} />;
   return (
     <>
       <span fg={colors.text}>{` ${label}`}</span>
@@ -482,7 +469,15 @@ export function Dashboard({
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
-  const spinner = useSpinner(running !== undefined);
+  const search = useSearchOverlay(session, plugins, tracked, (target, names) =>
+    start({
+      verb: 'track',
+      backend: target.backend,
+      names,
+      ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
+    }),
+  );
+  const spinner = useSpinner(running !== undefined || search.overlay?.step === 'searching');
   const fit = fitView(width, height);
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
@@ -528,6 +523,11 @@ export function Dashboard({
   };
 
   useKeyboard((key) => {
+    // The overlay takes every key while it is open, and Ctrl-C still quits.
+    if (search.overlay !== undefined) {
+      if (key.ctrl && key.name === 'c') return onQuit();
+      return search.key(key);
+    }
     if (key.name === 'tab') {
       const step = key.shift ? -1 : 1;
       setSelected((i) => (i + step + tabs.length) % tabs.length);
@@ -542,6 +542,7 @@ export function Dashboard({
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
     if (tabId === DOCTOR_TAB) return;
+    if (key.sequence === '/') return search.open(tabId);
     if (key.name === 'space') {
       const row = rows[at];
       if (row !== undefined) marks.toggle(row.key);
@@ -558,7 +559,9 @@ export function Dashboard({
 
   const inner = width - FRAME_WIDTH;
   const doctor = tabId === DOCTOR_TAB;
-  const detail = fit.detail && !doctor;
+  const overlay = search.overlay !== undefined;
+  const detail = fit.detail && !doctor && !overlay;
+  const hints = search.overlay === undefined ? KEY_HINTS : overlayHints(search.overlay);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, inner);
@@ -594,7 +597,17 @@ export function Dashboard({
         colors={theme}
       />
       <box flexGrow={1} flexDirection="column" border={['top']} borderColor={theme.selection}>
-        {doctor ? null : (
+        {overlay ? (
+          <SearchOverlayView
+            search={search}
+            tracked={tracked}
+            spinner={spinner}
+            rows={split.table}
+            width={inner}
+            roundPills={roundPills}
+            colors={theme}
+          />
+        ) : doctor ? null : (
           <>
             <TableHead columns={columns} widths={widths} colors={theme} />
             {rows.length === 0 ? (
@@ -635,12 +648,12 @@ export function Dashboard({
         colors={theme}
       />
       <text wrapMode="none">
-        {KEY_HINTS.map(([key, action], i) => (
+        {hints.map(([key, action], i) => (
           <span key={key}>
             <span fg={theme.text} attributes={TextAttributes.BOLD}>
               {key}
             </span>
-            <span fg={theme.muted}>{` ${action}${i < KEY_HINTS.length - 1 ? '  ' : ''}`}</span>
+            <span fg={theme.muted}>{` ${action}${i < hints.length - 1 ? '  ' : ''}`}</span>
           </span>
         ))}
       </text>

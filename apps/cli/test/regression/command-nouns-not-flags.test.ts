@@ -6,11 +6,9 @@
 // what this file does NOT assert: that `--restore` still works. That is
 // the point.
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLAG_COMMAND_ALIASES } from '../../src/cli/argv';
 import { COMPLETABLE_COMMANDS as TOP_LEVEL_COMMANDS } from '../../src/cli/surface';
@@ -19,8 +17,7 @@ import { generateZshCompletions } from '../../src/completions/zsh';
 import { docsMetadata } from '../../src/meta';
 import { BUILTIN_PLUGINS } from '../../src/plugins/registry';
 import { getVersion } from '../../src/version';
-
-const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist', 'cli.mjs');
+import { runMain } from '../fixtures/run-main';
 
 // The nouns that used to be flags. `version` is deliberately absent — it
 // keeps both spellings, because `--version` is the universal convention.
@@ -36,40 +33,34 @@ const NOUNS = [
   'install-completions',
 ] as const;
 
-function run(
+// In-process through the entry point (#150), with only `brew` on PATH. None
+// of these runs reaches a backend: the nouns are config, completion, and
+// version commands.
+async function run(
   args: string[],
   env: NodeJS.ProcessEnv = {},
-): { status: number; stderr: string; stdout: string } {
-  try {
-    const stdout = execFileSync('node', [CLI, ...args], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, NO_COLOR: '1', ...env },
-    });
-    return { status: 0, stdout, stderr: '' };
-  } catch (err) {
-    const e = err as { status?: number; stdout?: string; stderr?: string };
-    return { status: e.status ?? 1, stdout: e.stdout ?? '', stderr: e.stderr ?? '' };
-  }
+): Promise<{ status: number; stderr: string; stdout: string }> {
+  const { code, stdout, stderr } = await runMain(args, { env: { NO_COLOR: '1', ...env } });
+  return { status: code, stdout, stderr };
 }
 
 describe('regression: the old flag spellings are gone', () => {
-  it.each(NOUNS)('rejects `macup --%s` with a failing exit code', (noun) => {
-    const { status, stderr } = run([`--${noun}`]);
+  it.each(NOUNS)('rejects `macup --%s` with a failing exit code', async (noun) => {
+    const { status, stderr } = await run([`--${noun}`]);
 
     expect(status).toBe(1);
     expect(stderr).toContain(`unknown option --${noun}`);
   });
 
-  it('names the command to use instead, rather than only rejecting', () => {
-    const { stderr } = run(['--restore']);
+  it('names the command to use instead, rather than only rejecting', async () => {
+    const { stderr } = await run(['--restore']);
 
     // Muscle memory and old aliases deserve the one-word answer.
     expect(stderr).toContain('macup restore');
   });
 
-  it('leaves a genuinely bogus flag without a bogus suggestion', () => {
-    const { status, stderr } = run(['--bogus']);
+  it('leaves a genuinely bogus flag without a bogus suggestion', async () => {
+    const { status, stderr } = await run(['--bogus']);
 
     expect(status).toBe(1);
     expect(stderr).toContain('unknown option --bogus');
@@ -83,19 +74,19 @@ describe('regression: the old flag spellings are gone', () => {
 // `if (typeof value !== 'string') return` bailed without a word and exited
 // 0. Nothing caught it because nothing drove these end to end.
 describe('regression: the shell-taking commands actually do their work', () => {
-  it('emits a completion script for an explicit shell', () => {
-    const { status, stdout } = run(['completions', 'zsh']);
+  it('emits a completion script for an explicit shell', async () => {
+    const { status, stdout } = await run(['completions', 'zsh']);
 
     expect(status).toBe(0);
     expect(stdout).toContain('#compdef macup');
   });
 
-  it('auto-detects the shell when none is given', () => {
+  it('auto-detects the shell when none is given', async () => {
     // Pin $SHELL rather than inheriting it: the assertion is about which
     // script auto-detection picks, so the input has to be the test's, not
     // the machine's. (CI runs under bash; a bare `expect('#compdef')` here
     // only passed because the author's $SHELL is zsh.)
-    const { status, stdout } = run(['completions'], { SHELL: '/bin/zsh' });
+    const { status, stdout } = await run(['completions'], { SHELL: '/bin/zsh' });
 
     // The empty trigger value means "auto-detect from $SHELL" — the thing
     // a synthesised `true` destroyed.
@@ -103,17 +94,17 @@ describe('regression: the shell-taking commands actually do their work', () => {
     expect(stdout).toContain('#compdef macup');
   });
 
-  it('auto-detects bash just as readily', () => {
-    const { status, stdout } = run(['completions'], { SHELL: '/bin/bash' });
+  it('auto-detects bash just as readily', async () => {
+    const { status, stdout } = await run(['completions'], { SHELL: '/bin/bash' });
 
     expect(status).toBe(0);
     expect(stdout).toContain('complete -F _macup macup');
   });
 
-  it('writes a file for install-completions rather than silently doing nothing', () => {
+  it('writes a file for install-completions rather than silently doing nothing', async () => {
     const home = mkdtempSync(join(tmpdir(), 'macup-xdg-'));
     try {
-      const { status, stdout } = run(['install-completions', 'zsh'], { XDG_DATA_HOME: home });
+      const { status, stdout } = await run(['install-completions', 'zsh'], { XDG_DATA_HOME: home });
 
       expect(status).toBe(0);
       expect(stdout).toContain('wrote');
@@ -126,22 +117,22 @@ describe('regression: the shell-taking commands actually do their work', () => {
 });
 
 describe('regression: the real modifiers survive', () => {
-  it.each(['--version', '-v'])('keeps `%s`, the universal convention', (flag) => {
-    expect(run([flag]).status).toBe(0);
+  it.each(['--version', '-v'])('keeps `%s`, the universal convention', async (flag) => {
+    expect((await run([flag])).status).toBe(0);
   });
 
-  it('keeps `macup version` as the one bare word mapped onto a flag', () => {
+  it('keeps `macup version` as the one bare word mapped onto a flag', async () => {
     expect(FLAG_COMMAND_ALIASES).toEqual(['version']);
-    expect(run(['version']).status).toBe(0);
+    expect((await run(['version'])).status).toBe(0);
   });
 
   it.each(['install', 'update'])(
     'keeps `-v` after `brew %s` meaning the version (#146)',
-    (verb) => {
+    async (verb) => {
       // The verb used to declare a `verbose` arg aliased to `v` that this
       // intercept made unreachable. With the alias gone, the spelling keeps
       // the one meaning it ever had.
-      const { status, stdout } = run(['brew', verb, '-v'], {
+      const { status, stdout } = await run(['brew', verb, '-v'], {
         MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-v-')), 'applist.yaml'),
       });
 

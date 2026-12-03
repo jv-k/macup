@@ -151,7 +151,8 @@ Tests are organised by concern under `test/`:
 ### Module boundaries
 
 ```text
-src/cli.ts           entrypoint: arg parsing + dispatch; does not implement
+src/cli.ts           process adapter: exits with what main() resolves to
+src/cli/main.ts      entrypoint: arg parsing + dispatch; does not implement
 src/commands/        one file per subcommand; thin glue to plugins/config
 src/plugins/         plugin contract + registry (backends live in plugins/)
   types.ts           Plugin interface, manifest schema, shared types
@@ -172,7 +173,7 @@ src/errors.ts        MacupError + typed subclasses
 
 Rules:
 
-- **`src/cli.ts` dispatches; it does not implement.** New behaviour
+- **`src/cli/main.ts` dispatches; it does not implement.** New behaviour
   goes into a command module or a plugin; the entrypoint just routes.
 - **Adding a package manager = one new file in `plugins/` + one line in
   `src/plugins/registry.ts`'s `BUILTIN_PLUGINS`.** No edits to dispatch,
@@ -189,7 +190,7 @@ Rules:
 
 ### Data-flow conventions
 
-- Typed errors flow up to `src/cli.ts`, which translates them to a
+- Typed errors flow up to `src/cli/main.ts`, which translates them to a
   human-readable message + `exitCode`.
 - Plugin manifests drive completions, help text, and the wizard's
   option lists. Never hard-code a plugin list outside the registry.

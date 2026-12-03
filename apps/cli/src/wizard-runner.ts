@@ -9,8 +9,8 @@
  * flag could break the wizard and nothing would say so.
  *
  * runWizard() is the default-action body that used to be inlined inside
- * cli.ts's main.run(). Extracting it lets cli.ts shrink to a thin entry
- * point and gives the wizard runtime a place where its helpers
+ * the entry point's root run(). Extracting it keeps the entry point thin
+ * and gives the wizard runtime a place where its helpers
  * (pickerMessage, pickerMaxItems, printAboutScreen, pluginCategoryFor,
  * promptTrackedSetPicker, applySyncTracked) sit together instead of
  * scattered through a 988-line file.

@@ -86,7 +86,7 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
 
 /**
  * The positional a shell-taking noun declares. `subCommandFromAction` in
- * cli.ts synthesises it for `completions` and `install-completions`, whose
+ * main.ts synthesises it for `completions` and `install-completions`, whose
  * `ActionCommand` trigger carries the value; `init` declares it in its args.
  */
 export const SHELL_POSITIONAL: ArgDef = {
@@ -137,7 +137,7 @@ export const INIT_ARGS = {
   },
 } as const;
 
-/** `macup doctor`'s args beyond its trigger, spread into its subcommand by cli.ts. */
+/** `macup doctor`'s args beyond its trigger, spread into its subcommand by main.ts. */
 export const DOCTOR_ARGS = {
   json: {
     type: 'boolean',
@@ -145,7 +145,7 @@ export const DOCTOR_ARGS = {
   },
 } as const;
 
-/** `macup self-update`'s args beyond its trigger, spread into its subcommand by cli.ts. */
+/** `macup self-update`'s args beyond its trigger, spread into its subcommand by main.ts. */
 export const SELF_UPDATE_ARGS = {
   check: {
     type: 'boolean',

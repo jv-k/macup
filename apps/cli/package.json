@@ -62,6 +62,7 @@
     "@clack/core": "1.2.0",
     "@clack/prompts": "^1.2.0",
     "citty": "^0.1.6",
+    "consola": "^3.4.2",
     "execa": "^9.6.1",
     "fast-wrap-ansi": "0.1.6",
     "picocolors": "^1.1.1",

@@ -1,0 +1,78 @@
+/**
+ * The dashboard's spacing, each gap by name (ADR 0064, Layout). A component
+ * takes its padding, gaps and rules from here and writes no spacing number of
+ * its own, so the whole surface keeps one rhythm and a change of spacing is a
+ * change in one place. The size rule (`size.ts`) reads the same names when it
+ * works out what fits.
+ *
+ * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
+ *
+ * @module
+ */
+
+/** Cells between the frame's border and what it holds, each side. */
+export const FRAME_PADDING = 1;
+
+/** Cells, or rows, the rounded frame's border takes on each side. */
+const FRAME_BORDER = 1;
+
+/** Cells the rounded frame and its padding take from the terminal's width. */
+const FRAME_WIDTH = 2 * (FRAME_BORDER + FRAME_PADDING);
+
+/** Rows the rounded frame takes from the terminal's height: its top and bottom border. */
+export const FRAME_ROWS = 2 * FRAME_BORDER;
+
+/**
+ * Cells of padding inside every panel, each side: the table, the detail
+ * strip and the drawer. The search overlay draws in place of the table, so it
+ * sits inside the same padding.
+ */
+export const PANEL_PADDING = 1;
+
+/** Blank rows between two panels, while the height allows them. */
+export const PANEL_GAP = 1;
+
+/** Rows the rule along the top of a panel takes. */
+export const RULE_ROWS = 1;
+
+/** Cells between two tabs in the tab bar. */
+export const TAB_GAP = 1;
+
+/** Cells of padding either side of a pill's text, or of an unselected tab's. */
+export const PILL_PADDING = 1;
+
+/** Cells the ellipsis and its gap take on each cut side of a clipped tab bar. */
+export const CLIP_MARK = 1 + TAB_GAP;
+
+/** Cells between two table columns. */
+export const COLUMN_GAP = 1;
+
+/** Cells between one key hint and the next. */
+export const HINT_GAP = 2;
+
+/** Cells between a status glyph and the text after it, in the activity line and the drawer. */
+export const GLYPH_GAP = 1;
+
+/** Cells a status glyph and its gap take before the text of a line. */
+export const GLYPH_CELLS = 1 + GLYPH_GAP;
+
+/** Cells between the package name and the installed version in the detail strip. */
+export const DETAIL_GAP = 2;
+
+/** Cells before the state in the detail strip, set further off than the versions. */
+export const DETAIL_STATE_GAP = 3;
+
+/** Cells between a search result's name and its note. */
+export const NOTE_GAP = 2;
+
+/** Rows the search overlay's head takes above its results. */
+export const OVERLAY_HEAD_ROWS = 1;
+
+/** Cells inside the frame of a terminal `width` columns wide. */
+export const frameInner = (width: number): number => width - FRAME_WIDTH;
+
+/** Cells inside a panel's padding in a terminal `width` columns wide. */
+export const panelInner = (width: number): number => frameInner(width) - 2 * PANEL_PADDING;
+
+/** `cells` blank cells, for a gap inside a line of text. */
+export const spaces = (cells: number): string => ' '.repeat(cells);

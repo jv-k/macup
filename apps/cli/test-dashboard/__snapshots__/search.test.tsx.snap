@@ -4,7 +4,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     SEARCH NPM prettier                                                                                            │
+│      SEARCH NPM prettier                                                                                           │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -32,10 +32,10 @@ exports[`the search and track overlay searches the backend of the open tab and t
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     SEARCH NPM prettier                                                                                            │
-│ ❯   prettier  Prettier is an opinionated code formatter                                                              │
-│     eslint-config-prettier  Turns off rules that conflict with Prettier                                              │
-│     typescript  tracked                                                                                              │
+│      SEARCH NPM prettier                                                                                           │
+│  ❯   prettier  Prettier is an opinionated code formatter                                                             │
+│      eslint-config-prettier  Turns off rules that conflict with Prettier                                             │
+│      typescript  tracked                                                                                             │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -60,10 +60,10 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     SEARCH which backend?                                                                                          │
-│ ❯   brew formulas                                                                                                    │
-│     brew casks                                                                                                       │
-│     npm                                                                                                              │
+│      SEARCH which backend?                                                                                         │
+│  ❯   brew formulas                                                                                                   │
+│      brew casks                                                                                                      │
+│      npm                                                                                                             │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │

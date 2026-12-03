@@ -9,6 +9,7 @@
 import { type ColorInput, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS, type Role } from '../ui/theme';
+import { PILL_PADDING, spaces } from './layout';
 
 /** The theme's colour for each role, as the renderer takes it. */
 export type Palette = Readonly<Record<Role, ColorInput | undefined>>;
@@ -29,6 +30,8 @@ export function Pill({
       <span fg={colors.selection}>{GLYPHS.pillRight}</span>
     </>
   ) : (
-    <span fg={colors.selection} attributes={pill}>{` ${text} `}</span>
+    <span fg={colors.selection} attributes={pill}>
+      {`${spaces(PILL_PADDING)}${text}${spaces(PILL_PADDING)}`}
+    </span>
   );
 }

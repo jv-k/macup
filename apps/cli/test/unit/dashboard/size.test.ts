@@ -8,25 +8,103 @@ import { columnWidths, drawerSplit, fitView, tabWindow } from '../../../src/dash
 
 describe('fitView', () => {
   it.each([
-    { size: '120x40', width: 120, height: 40, columns: 6, detail: true, badges: true, rows: 30 },
-    { size: '70x40', width: 70, height: 40, columns: 5, detail: true, badges: true, rows: 30 },
-    { size: '50x40', width: 50, height: 40, columns: 3, detail: true, badges: true, rows: 30 },
-    { size: '40x40', width: 40, height: 40, columns: 2, detail: true, badges: true, rows: 30 },
-    // Without the strip the table takes its rows.
-    { size: '30x40', width: 30, height: 40, columns: 2, detail: false, badges: true, rows: 33 },
-    { size: '20x40', width: 20, height: 40, columns: 2, detail: false, badges: false, rows: 33 },
-    { size: '120x12', width: 120, height: 12, columns: 6, detail: false, badges: true, rows: 5 },
-  ])('at $size keeps $columns columns, detail $detail, badges $badges, $rows rows', (c) => {
-    const fit = fitView(c.width, c.height);
-    expect([fit.columns.length, fit.detail, fit.badges, fit.rows]).toEqual([
-      c.columns,
-      c.detail,
-      c.badges,
-      c.rows,
-    ]);
-    // The name and state columns are never dropped.
-    expect(fit.columns).toEqual(expect.arrayContaining(['name', 'state']));
-  });
+    {
+      size: '120x40',
+      width: 120,
+      height: 40,
+      columns: 6,
+      detail: true,
+      gap: 1,
+      badges: true,
+      rows: 29,
+    },
+    {
+      size: '72x40',
+      width: 72,
+      height: 40,
+      columns: 5,
+      detail: true,
+      gap: 1,
+      badges: true,
+      rows: 29,
+    },
+    {
+      size: '52x40',
+      width: 52,
+      height: 40,
+      columns: 3,
+      detail: true,
+      gap: 1,
+      badges: true,
+      rows: 29,
+    },
+    {
+      size: '42x40',
+      width: 42,
+      height: 40,
+      columns: 2,
+      detail: true,
+      gap: 1,
+      badges: true,
+      rows: 29,
+    },
+    // Without the strip the table takes its rows, and no blank row stands under it.
+    {
+      size: '30x40',
+      width: 30,
+      height: 40,
+      columns: 2,
+      detail: false,
+      gap: 0,
+      badges: true,
+      rows: 33,
+    },
+    {
+      size: '20x40',
+      width: 20,
+      height: 40,
+      columns: 2,
+      detail: false,
+      gap: 0,
+      badges: false,
+      rows: 33,
+    },
+    {
+      size: '120x12',
+      width: 120,
+      height: 12,
+      columns: 6,
+      detail: false,
+      gap: 0,
+      badges: true,
+      rows: 5,
+    },
+    // Short of height, the blank row goes before the table drops under its floor.
+    {
+      size: '120x13',
+      width: 120,
+      height: 13,
+      columns: 6,
+      detail: true,
+      gap: 0,
+      badges: true,
+      rows: 3,
+    },
+  ])(
+    'at $size keeps $columns columns, detail $detail, gap $gap, badges $badges, $rows rows',
+    (c) => {
+      const fit = fitView(c.width, c.height);
+      expect([fit.columns.length, fit.detail, fit.gap, fit.badges, fit.rows]).toEqual([
+        c.columns,
+        c.detail,
+        c.gap,
+        c.badges,
+        c.rows,
+      ]);
+      // The name and state columns are never dropped.
+      expect(fit.columns).toEqual(expect.arrayContaining(['name', 'state']));
+    },
+  );
 });
 
 describe('columnWidths', () => {
@@ -62,12 +140,14 @@ describe('tabWindow', () => {
 
 describe('drawerSplit', () => {
   it.each([
-    // A rule, then half of what is left, and the table keeps the other half.
-    { rows: 30, drawer: 14, table: 15 },
-    { rows: 3, drawer: 1, table: 1 },
+    // A blank row, a rule, then half of what is left, and the table keeps the other half.
+    { rows: 30, drawer: 14, gap: 1, table: 14 },
+    // The blank row goes first, before the table drops under its floor.
+    { rows: 6, drawer: 2, gap: 0, table: 3 },
+    { rows: 3, drawer: 1, gap: 0, table: 1 },
     // No room for a rule, a line and a row: the drawer stays shut.
-    { rows: 2, drawer: 0, table: 2 },
-  ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, table }) => {
-    expect(drawerSplit(rows)).toEqual({ drawer, table });
+    { rows: 2, drawer: 0, gap: 0, table: 2 },
+  ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, gap, table }) => {
+    expect(drawerSplit(rows)).toEqual({ drawer, gap, table });
   });
 });

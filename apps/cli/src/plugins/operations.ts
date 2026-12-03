@@ -300,7 +300,7 @@ export async function planInstall(
   const { manifest } = plugin;
   const { subtype, names = [] } = scope;
   if (names.length > 0) {
-    return { refs: names.map((name) => packageRefForSubtype(manifest, name, subtype)) };
+    return { refs: names.map((name) => explicitRef(plugin, name, subtype)) };
   }
   const keys = trackedKeys(manifest, subtype);
   if (keys.length === 0) return { refs: [] };
@@ -316,6 +316,14 @@ export async function planInstall(
     }
   }
   return refs.length > 0 ? { refs } : { refs, emptyKey: keys[0] };
+}
+
+// An explicit name's ref: the kind the plugin names for it, when it names one
+// (#213), else the subtype table's.
+function explicitRef(plugin: Plugin, name: string, subtype: string | undefined): PackageRef {
+  const ref = packageRefForSubtype(plugin.manifest, name, subtype);
+  const kind = plugin.kindForName?.(name);
+  return kind === undefined ? ref : { ...ref, kind };
 }
 
 /** The two backend verbs that act on the machine (`CONTEXT.md`: Install / Update). */

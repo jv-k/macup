@@ -1,19 +1,39 @@
-import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
-import { boundedFailureMessage } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageKind,
   PackageRef,
   PackageStatus,
   Plugin,
   PluginContext,
 } from '../src/plugins/types';
 import { APP_STORE_SEARCH_DIRS } from './appstore';
-import { discoverInstalledMasApps, parseMasList, parseMasOutdated, runMas } from './mas';
+import {
+  discoverInstalledMasApps,
+  parseMasList,
+  parseMasOutdated,
+  runMas,
+  runMasAction,
+} from './mas';
 
 const XCODE_ID = '497799835';
 const XCODE_BUNDLE_ID = 'com.apple.dt.Xcode';
+
+// The names `list()` reports, and the kind it reports each under.
+const NAME_KINDS: Readonly<Record<string, PackageKind>> = {
+  Xcode: 'xcode-app',
+  'Command Line Tools': 'xcode-clt',
+};
+
+// Every ref but a `xcode-clt` one is Xcode.app from the App Store. One with no
+// id targets Xcode's App Store id, never its display name, which `mas` cannot
+// resolve.
+function masRefs(refs: readonly PackageRef[]): PackageRef[] {
+  return refs
+    .filter((ref) => ref.kind !== 'xcode-clt')
+    .map((ref) => (ref.id === undefined ? { ...ref, id: XCODE_ID } : ref));
+}
 
 function extractCltVersion(stdout: string): string | undefined {
   for (const line of stdout.split('\n')) {
@@ -118,74 +138,51 @@ const xcode: Plugin = {
       : result;
   },
 
-  // The mas-backed refs are attempted to the end of the batch and their
-  // failures thrown together as one ErrMutateFailed (#160). The `xcode-clt`
-  // branch keeps its pre-#160 behaviour: `xcode-select --install` hands off
-  // to Apple's installer and its exit code is not checked.
+  // Names the host turns into refs for an explicit `install` (#213): the two
+  // this plugin lists, under the kinds it lists them as. The plugin declares
+  // no subtypes, so the host has no other way to learn them.
+  kindForName(name: string): PackageKind | undefined {
+    return NAME_KINDS[name];
+  },
+
+  // The mas-backed refs go through the shared `runMasAction` (#179), which
+  // attempts each to the end of the batch and throws their failures together
+  // as one ErrMutateFailed (#160). The `xcode-clt` branch keeps its pre-#160
+  // behaviour: `xcode-select --install` hands off to Apple's installer and its
+  // exit code is not checked.
   async install(
     ctx: PluginContext,
     refs: readonly PackageRef[],
     opts: MutateOptions,
   ): Promise<void> {
-    const failures: MutateFailure[] = [];
     for (const ref of refs) {
+      if (ref.kind !== 'xcode-clt') continue;
       if (opts.dryRun) {
-        ctx.log.info(
-          ref.kind === 'xcode-clt'
-            ? '[dry-run] xcode-select --install'
-            : `[dry-run] mas install ${ref.id ?? XCODE_ID}`,
-        );
+        ctx.log.info('[dry-run] xcode-select --install');
         continue;
       }
-      if (ref.kind === 'xcode-clt') {
-        await ctx.exec.run('xcode-select', ['--install'], {
-          signal: ctx.signal,
-          kind: 'user-action',
-        });
-      } else {
-        const r = await ctx.exec.run('mas', ['install', ref.id ?? XCODE_ID], {
-          signal: ctx.signal,
-          kind: 'user-action',
-        });
-        if (r.exitCode !== 0) {
-          failures.push({ ref, message: boundedFailureMessage(r) });
-        }
-      }
+      await ctx.exec.run('xcode-select', ['--install'], {
+        signal: ctx.signal,
+        kind: 'user-action',
+      });
     }
-    if (failures.length > 0) {
-      throw new ErrMutateFailed(failures);
-    }
+    await runMasAction(ctx, masRefs(refs), 'install', opts);
   },
 
-  // Same continue-and-collect loop as install (#160); a `xcode-clt` ref is
-  // logged and skipped as before, never a failure.
+  // A `xcode-clt` ref is logged and skipped as before, never a failure; the
+  // rest go through `runMasAction` as install's do.
   async update(
     ctx: PluginContext,
     refs: readonly PackageRef[],
     opts: MutateOptions,
   ): Promise<void> {
-    const failures: MutateFailure[] = [];
     for (const ref of refs) {
+      // CLT updates come from softwareupdate; handled by the `system` plugin.
       if (ref.kind === 'xcode-clt') {
-        // CLT updates come from softwareupdate; handled by the `system` plugin.
         ctx.log.info('Command Line Tools updates are surfaced by the `system` plugin.');
-        continue;
-      }
-      if (opts.dryRun) {
-        ctx.log.info(`[dry-run] mas upgrade ${ref.id ?? XCODE_ID}`);
-        continue;
-      }
-      const r = await ctx.exec.run('mas', ['upgrade', ref.id ?? XCODE_ID], {
-        signal: ctx.signal,
-        kind: 'user-action',
-      });
-      if (r.exitCode !== 0) {
-        failures.push({ ref, message: boundedFailureMessage(r) });
       }
     }
-    if (failures.length > 0) {
-      throw new ErrMutateFailed(failures);
-    }
+    await runMasAction(ctx, masRefs(refs), 'upgrade', opts);
   },
 };
 

@@ -140,3 +140,13 @@ Presence is the signal, as with `search` and `healthCheck` (ADR 0051). brew
 implements it with `brew leaves` for formulas and the names-only cask listing
 for casks, and turns a non-zero exit into a throw so `init` records a failed
 backend rather than an empty list.
+
+## Kinds for explicit names
+
+A ref taken from `list()` keeps the kind the listing reported. An explicit
+`install <name>` has no listing, so the host takes the subtype table's kind,
+or the plugin id for a plugin with no subtypes. A plugin that lists kinds the
+table cannot name implements the optional `kindForName(name)` method, and the
+host asks it first, falling back to the table on `undefined` (ADR 0070).
+xcode answers `xcode-app` for `Xcode` and `xcode-clt` for
+`Command Line Tools`. Presence is the signal, as with `search`.

@@ -51,6 +51,15 @@ In scripts, call a command directly instead.
 - **The activity line.** What macup is doing now. While a verb runs it opens
   into a drawer that shows the backend's own output.
 
+A table longer than the terminal scrolls only when the cursor would leave the
+view, and keeps two rows in view above and below the cursor. Its top rule then
+says which rows show, such as `12–30 of 214`.
+
+The drawer follows the newest output until you scroll it. Press `o` to scroll
+it with the same keys that move the cursor. While it is scrolled back, it holds its
+place as output arrives, its last row counts the lines that arrived since, such
+as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
+
 Your tracked packages show at once, read from the applist. Every backend is
 then checked in parallel, and each tab shows that it is checking until its
 backend answers.
@@ -64,7 +73,10 @@ drops table columns first, then the detail strip, then the tab badges.
 | ------------- | ------------------------------------------------------------ |
 | `tab`         | Next tab                                                     |
 | `shift+tab`   | Previous tab                                                 |
-| `↑↓`          | Move the cursor                                              |
+| `↑↓` `j` `k`  | Move the cursor                                              |
+| `pgup` `pgdn` | Move the cursor a page                                       |
+| `home` `g`    | Jump to the first row                                        |
+| `end` `G`     | Jump to the last row                                         |
 | `space`       | Mark the row at the cursor, or unmark it                     |
 | `u`           | Update the marked rows, or the row at the cursor             |
 | `U`           | Update everything on this tab (`ALL` updates every backend)  |
@@ -72,9 +84,10 @@ drops table columns first, then the detail strip, then the tab badges.
 | `t`           | Untrack the marked rows, or the row at the cursor            |
 | `/`           | Search the backend's registry and track what you find        |
 | `a`           | Open or close the output drawer                              |
+| `o`           | Scroll the output drawer, or go back to the table            |
 | `r`           | Check every backend again                                    |
 | `?`           | Open or close the help, which lists every key                |
-| `esc`         | Close the search or the help                                 |
+| `esc`         | Close the search or the help, or go back to the table        |
 | `q`           | Quit                                                         |
 
 The hint line at the foot of the dashboard shows the keys that fit the

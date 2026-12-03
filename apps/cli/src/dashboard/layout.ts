@@ -97,6 +97,15 @@ export const NOTE_GAP = 2;
 /** Rows the search overlay's head takes above its results, and the help's above its keys. */
 export const OVERLAY_HEAD_ROWS = 1;
 
+/** Cells either side of the words set into a panel's rule. */
+export const TITLE_GAP = 1;
+
+/** Rows the scrolled-back drawer's new-lines marker takes at its foot. */
+export const MARKER_ROWS = 1;
+
+/** Rows of context a scrolled list keeps in view above and below its cursor. */
+export const SCROLL_CONTEXT = 2;
+
 /** Rows the table's column heads take. */
 export const TABLE_HEAD_ROWS = 1;
 

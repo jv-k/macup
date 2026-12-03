@@ -16,17 +16,17 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      Navigate                          Act                                   │
 │      tab        Next tab               u    Update                           │
 │      shift+tab  Previous tab           U    Update all outdated              │
-│      ↑↓         Move the cursor        i    Install                          │
-│                                        t    Untrack                          │
-│      Select                            /    Search and track                 │
-│      space      Mark the row           r    Check again                      │
-│      enter      Track in the search                                          │
-│                                        View                                  │
-│                                        a    Show the output                  │
-│                                        ?    Show this help                   │
-│                                        esc  Close the search or help         │
-│                                        q    Quit, as ctrl+c does             │
+│      ↑↓ j k     Move the cursor        i    Install                          │
+│      pgup pgdn  Move a page            t    Untrack                          │
+│      home g     Jump to the top        /    Search and track                 │
+│      end G      Jump to the bottom     r    Check again                      │
 │                                                                              │
+│      Select                            View                                  │
+│      space      Mark the row           a    Show the output                  │
+│      enter      Track in the search    o    Scroll the output, or stop       │
+│                                        ?    Show this help                   │
+│                                        esc  Leave search, help or output     │
+│                                        q    Quit, as ctrl+c does             │
 │                                                                              │
 │                                                                              │
 │                                                                              │

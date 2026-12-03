@@ -16,7 +16,7 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 │  typescript  5.3.3   ✔ Current                                                                                       │
 │  Tracked in the applist under npm                                                                                    │
 │                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│ ── Output ────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  → 1/1 Updating typescript…                                                                                          │
 │    updated typescript                                                                                                │
 │  ✔ Updated: typescript                                                                                               │

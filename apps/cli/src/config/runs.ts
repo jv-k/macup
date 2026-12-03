@@ -1,6 +1,6 @@
 /**
  * The run record: what an update run is about to change, written before the
- * batch so `macup undo --run` can put each package back (#252, ADR 0074).
+ * batch so `macup undo --run` can put each package back (#252, ADR 0078).
  *
  * One YAML file per run under `$XDG_STATE_HOME/macup/runs/`, named by the
  * time the run started, holding each package the run will change with its

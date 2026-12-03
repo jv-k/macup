@@ -97,7 +97,7 @@ export const SHELL_POSITIONAL: ArgDef = {
 
 /**
  * `--notify`, on `outdated` and on the `install` and `update` verbs: one
- * macOS notification when the run ends (#88, ADR 0075).
+ * macOS notification when the run ends (#88, ADR 0079).
  */
 const NOTIFY_ARG = {
   type: 'boolean',
@@ -173,7 +173,7 @@ export const SELF_UPDATE_ARGS = {
 
 /**
  * `macup undo`'s args beyond its trigger, spread into its subcommand by
- * cli.ts. `--run` selects the update-run history (ADR 0074); the other two
+ * cli.ts. `--run` selects the update-run history (ADR 0078); the other two
  * apply to it alone, and plain `undo` refuses them.
  */
 export const UNDO_ARGS = {

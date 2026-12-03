@@ -1,4 +1,4 @@
-# ADR 0074: `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist
+# ADR 0078: `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

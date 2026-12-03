@@ -1,4 +1,4 @@
-// `macup undo --run` (#252, ADR 0074): an update run records what it is
+// `macup undo --run` (#252, ADR 0078): an update run records what it is
 // about to change, and the undo puts each package back to the recorded
 // version through its plugin's `rollback`, against a FixtureExecRunner. A
 // backend with no rollback is reported not reverted. Which entries a run

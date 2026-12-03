@@ -10,7 +10,7 @@
  * The core (runUndo) takes injected deps so tests drive every branch
  * without a real filesystem or TTY; runUndoAction wires it to the CLI.
  *
- * `undo --run` reverts the most recent update run instead (ADR 0074,
+ * `undo --run` reverts the most recent update run instead (ADR 0078,
  * `commands/undo-run.ts`). Plain `undo` keeps its meaning, and refuses the
  * flags that belong to `--run` rather than ignoring them.
  *
@@ -113,7 +113,7 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
 
 /**
  * Which history an `undo` reverts: the applist, or with `--run` the most
- * recent update run (ADR 0074).
+ * recent update run (ADR 0078).
  * @throws ErrUsage when `--dry-run` or `--yes` comes without `--run`. Plain
  * `undo` has no dry run, so ignoring the flag would revert the applist for
  * real.

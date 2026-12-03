@@ -1,4 +1,4 @@
-# ADR 0073: An update defers a package whose app is open, and quits an app only on a person's yes
+# ADR 0077: An update defers a package whose app is open, and quits an app only on a person's yes
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 
@@ -19,7 +19,7 @@ them have an app open, holds those back, and hands the rest to `update()`. No pl
 changes, and `install` defers nothing.
 
 **`Plugin.appBundles?(ctx, refs)` names the bundles.** It is an optional operation, signalled by
-presence (ADR 0039), the same shape as `changes` (ADR 0072): one absolute bundle path or
+presence (ADR 0039), the same shape as `changes` (ADR 0076): one absolute bundle path or
 `undefined` per ref, in order. `brew` reads the `app` artifact of `brew info --json=v2 --cask`,
 one call for every cask in the update: the installed `target` brew reports, else the stanza's
 renamed target, else the app's file name under `/Applications`. A cask with no `app` artifact

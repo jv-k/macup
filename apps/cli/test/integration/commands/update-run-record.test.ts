@@ -1,5 +1,5 @@
 // A single-backend `update` hands what it is about to change to the run
-// recorder before the batch (#252, ADR 0074). Which entries a run records,
+// recorder before the batch (#252, ADR 0078). Which entries a run records,
 // and that a dry run records none, is decided by `recordUpdateRun` and proven
 // at it (test/integration/config/runs.test.ts); `all update` is driven end to
 // end with `undo --run` in test/integration/commands/undo-run.test.ts.

@@ -1,5 +1,5 @@
 // Which built-ins can put a package back to an earlier version, and the
-// command each runs (#252, ADR 0074). Presence of `rollback` is the
+// command each runs (#252, ADR 0078). Presence of `rollback` is the
 // capability (ADR 0039), so a backend that cannot install an earlier version
 // reliably must not declare it.
 

@@ -534,7 +534,7 @@ describe('buildMutationReport: deferred (#254)', () => {
   });
 });
 
-describe('buildUndoReport (#252, ADR 0074)', () => {
+describe('buildUndoReport (#252, ADR 0078)', () => {
   it.each([
     [['reverted'], 0],
     [['planned'], 0],

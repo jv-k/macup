@@ -72,7 +72,7 @@ const VERSION_PROBES: readonly Recording[] = (
   result: { stdout: `${line}\n`, stderr: '', exitCode: 0 },
 }));
 
-// An update asks which apps are open before it runs (#254, ADR 0073): one
+// An update asks which apps are open before it runs (#254, ADR 0077): one
 // `brew info` for the outdated casks' bundles, then one `lsappinfo list`. The
 // plugins' recordings hold neither, so they are here. Nothing is open, so
 // nothing is deferred and the dry run plans every package.

@@ -1,6 +1,6 @@
 /**
  * The command-line half of deferring an update while its app is open (#254,
- * ADR 0073): the spinner around the check, and what `--no-defer` does with
+ * ADR 0077): the spinner around the check, and what `--no-defer` does with
  * the open apps it finds. The operations in `plugins/open-apps.ts` decide
  * and act; this module is where a person is asked, and told.
  *

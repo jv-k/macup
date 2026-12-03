@@ -1,4 +1,4 @@
-// The machine the open-app suites (#254, ADR 0073) run against: what
+// The machine the open-app suites (#254, ADR 0077) run against: what
 // `lsappinfo list` prints, and a runner whose answers to it change over the
 // run, which FixtureExecRunner cannot do. A quit has to make an app go away
 // between one listing and the next.

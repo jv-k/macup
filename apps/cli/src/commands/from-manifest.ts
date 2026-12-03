@@ -126,7 +126,7 @@ interface MutationRun {
   readonly subtype: string | undefined;
   readonly dryRun: boolean;
   readonly showJson: boolean;
-  /** Held back because their app is open (ADR 0073), none of them in `refs`; reported `deferred`. */
+  /** Held back because their app is open (ADR 0077), none of them in `refs`; reported `deferred`. */
   readonly deferred?: readonly DeferredPackage[];
 }
 
@@ -385,7 +385,7 @@ export interface UpdateRun {
   readonly showAll?: boolean;
   readonly dryRun?: boolean;
   readonly showJson?: boolean;
-  /** Hold back a package whose app is open (ADR 0073). On unless `--no-defer`. */
+  /** Hold back a package whose app is open (ADR 0077). On unless `--no-defer`. */
   readonly defer?: boolean;
   /** `--yes`: ask nothing, so `--no-defer` quits no app. */
   readonly yes?: boolean;
@@ -395,7 +395,7 @@ export interface UpdateRun {
 
 /**
  * `macup <plugin> update` for this scope: the plan (#142) with its withheld
- * buckets said first, then the open apps (ADR 0073): held back, or under
+ * buckets said first, then the open apps (ADR 0077): held back, or under
  * `--no-defer` offered a quit, then the apply → verify → report tail.
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).

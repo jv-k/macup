@@ -1,6 +1,6 @@
 /**
  * `macup schedule`: run macup on a schedule through a launchd agent, with a
- * log and a notification, for a machine nobody is watching (#88, ADR 0075).
+ * log and a notification, for a machine nobody is watching (#88, ADR 0079).
  *
  * `schedule install` writes a LaunchAgent plist to `~/Library/LaunchAgents/`
  * and loads it with `launchctl bootstrap`. The job runs `macup outdated` by

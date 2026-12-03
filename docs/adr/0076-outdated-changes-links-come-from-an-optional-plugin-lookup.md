@@ -1,4 +1,4 @@
-# ADR 0072: `outdated --changes` links come from an optional plugin lookup, one link per package
+# ADR 0076: `outdated --changes` links come from an optional plugin lookup, one link per package
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

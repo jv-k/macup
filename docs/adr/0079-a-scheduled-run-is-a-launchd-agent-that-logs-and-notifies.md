@@ -1,4 +1,4 @@
-# ADR 0075: A scheduled run is a launchd agent that runs `outdated`, logs, and notifies
+# ADR 0079: A scheduled run is a launchd agent that runs `outdated`, logs, and notifies
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 
@@ -39,7 +39,7 @@ macup nor a backend resolves, and the name on PATH outlives an upgrade that move
 Install refuses when macup is not on PATH.
 
 **`--yes` on `all install` and `all update` skips the confirmation.** It is the flag ADR 0039
-gave the back-out and ADR 0073 gave `update`. `install` gains it on the verb, so every plugin's
+gave the back-out and ADR 0077 gave `update`. `install` gains it on the verb, so every plugin's
 `install` accepts it, as ADR 0059 keeps a verb's flags the same for every plugin. A single-plugin
 `install` asks nothing today, so there it changes nothing.
 

@@ -1,4 +1,4 @@
-// #254, ADR 0073: `update` holds back a package whose app is open, and
+// #254, ADR 0077: `update` holds back a package whose app is open, and
 // `--no-defer` updates it anyway, asking first on a terminal whether to quit
 // the app. Which apps are open and how the quit loop waits are proven at the
 // operations (test/integration/plugins/open-apps.test.ts), and the deferred

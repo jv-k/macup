@@ -1,6 +1,6 @@
 /**
  * `macup undo --run`: put the packages of the most recent update run back to
- * the versions the run record holds (#252, ADR 0074).
+ * the versions the run record holds (#252, ADR 0078).
  *
  * The record is read, then previewed: each package with the version it goes
  * back to, or why it cannot. After one confirmation, each package whose

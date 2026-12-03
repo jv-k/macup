@@ -1,4 +1,4 @@
-// The run record (#252, ADR 0074): one YAML file per update run under the
+// The run record (#252, ADR 0078): one YAML file per update run under the
 // state directory, the last ten kept, read back newest first by `undo --run`.
 
 import { mkdtemp, readdir, rm } from 'node:fs/promises';

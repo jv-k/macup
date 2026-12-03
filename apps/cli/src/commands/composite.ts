@@ -203,7 +203,7 @@ interface CompositeFlags {
   readonly dryRun: boolean;
   /** Render the end-of-run report as one JSON document on stdout. */
   readonly json: boolean;
-  /** `update` only: hold back a package whose app is open (ADR 0073). On unless `--no-defer`. */
+  /** `update` only: hold back a package whose app is open (ADR 0077). On unless `--no-defer`. */
   readonly defer: boolean;
   /** Ask nothing: skip the confirmation, and under `update --no-defer` quit no app. */
   readonly yes: boolean;
@@ -222,7 +222,7 @@ interface CompositeFlags {
  * backend is not a run at all, so it keeps its own info line rather than a
  * report status. An update holds back every constituent's open apps after
  * planning them all, so one `lsappinfo` call serves the run, and under
- * `--no-defer` asks about the quit after the confirmation (ADR 0073).
+ * `--no-defer` asks about the quit after the confirmation (ADR 0077).
  */
 async function runCompositeMutation(
   constituents: readonly Plugin[],

@@ -1040,7 +1040,7 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
   );
 });
 
-// #254, ADR 0073: `all update` holds back every constituent's open apps
+// #254, ADR 0077: `all update` holds back every constituent's open apps
 // after planning them all, so one lsappinfo call serves the whole run.
 describe('all update defers a package whose app is open (#254)', () => {
   spyOnConsole();

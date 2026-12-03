@@ -21,7 +21,7 @@
  * 0073), so the caller hands those in apart from the runs, and each is
  * `deferred` with the reason, dry run or not.
  *
- * `undo --run` (ADR 0074) reports through the same shape and renderers in
+ * `undo --run` (ADR 0078) reports through the same shape and renderers in
  * its own mode. It classifies its packages itself, since a rollback is
  * judged against the version the run record holds rather than against
  * currency, and hands the entries to {@link buildUndoReport}.
@@ -50,7 +50,7 @@ export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | '
 
 /**
  * Undo outcome, as `CONTEXT.md` defines it: what `undo --run` did with one
- * package from the run record (ADR 0074).
+ * package from the run record (ADR 0078).
  */
 export type UndoOutcome = 'reverted' | 'not-reverted' | 'failed' | 'unavailable' | 'planned';
 
@@ -177,7 +177,7 @@ export interface UpdateReport {
   readonly summary: Readonly<Record<UpdateOutcome, number>>;
 }
 
-/** An `undo --run` report: only undo outcomes can appear in it (ADR 0074). */
+/** An `undo --run` report: only undo outcomes can appear in it (ADR 0078). */
 export interface UndoReport {
   readonly mode: 'undo';
   /** True when the run mutated nothing (ADR 0056); present on every report. */
@@ -298,7 +298,7 @@ function entriesFor<O extends InstallOutcome | UpdateOutcome>(
 /** The reason every `deferred` entry carries, in the text and the JSON alike. */
 export const DEFERRED_REASON = 'app is open';
 
-/** One package an update held back before the batch because its app is open (ADR 0073). */
+/** One package an update held back before the batch because its app is open (ADR 0077). */
 export interface DeferredPackage {
   readonly pluginId: string;
   readonly ref: PackageRef;
@@ -387,14 +387,14 @@ function failedPlugins(report: MutationReport): number {
  * The exit code ADR 0052 rule 4 sets, which owns the rule: non-zero when a
  * package `failed` or a backend `failed` as a whole, at whichever step it
  * failed. `unavailable`, `planned` and `deferred` alone never force it, dry
- * run or not (ADR 0056, ADR 0073). A bundle's named targets are held to the stricter rule, in
- * ADR 0038, not here. An undo report is held to the stricter rule ADR 0074
+ * run or not (ADR 0056, ADR 0077). A bundle's named targets are held to the stricter rule, in
+ * ADR 0038, not here. An undo report is held to the stricter rule ADR 0078
  * sets: any package not put back, or unavailable, is non-zero too.
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
   if (report.mode === 'undo') {
     // An undo is asked to put every package back, so one left where the run
-    // put it, for whatever reason, is a shortfall (ADR 0074).
+    // put it, for whatever reason, is a shortfall (ADR 0078).
     const { summary } = report;
     const left = summary['not-reverted'] + summary.failed + summary.unavailable;
     return left > 0 || failedPlugins(report) > 0 ? 1 : 0;

@@ -1,6 +1,6 @@
 /**
  * The operations behind deferring an update while its app is open (#254,
- * ADR 0073): which of an update's packages have an app running now, and the
+ * ADR 0077): which of an update's packages have an app running now, and the
  * quit loop `--no-defer` runs once a person says yes.
  *
  * The host decides, before the batch, so no plugin's `update()` changes. A

@@ -19,7 +19,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the wizard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0074).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the wizard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -103,19 +103,19 @@ The per-run classification of one package by an update: `updated`, `failed`, `un
 _Avoid_: update status, result, skipped, up-to-date (for a package the run never touched)
 
 **Deferred**:
-The Update outcome of a package whose app is open when the run starts: a cask or App Store app whose update would replace a running app bundle. macup holds it back before the batch, reports it with the reason "app is open", and the next run picks it up, because it stays outdated. A fact about this run, never a failure, so `deferred` alone never forces a non-zero exit. `--no-defer` updates it anyway (ADR 0073).
+The Update outcome of a package whose app is open when the run starts: a cask or App Store app whose update would replace a running app bundle. macup holds it back before the batch, reports it with the reason "app is open", and the next run picks it up, because it stays outdated. A fact about this run, never a failure, so `deferred` alone never forces a non-zero exit. `--no-defer` updates it anyway (ADR 0077).
 _Avoid_: skipped (that is a user choice in the applist), postponed, blocked, held
 
 **Run record**:
-What one update run was about to change, written before the batch: each package with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0074).
+What one update run was about to change, written before the batch: each package with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
 _Avoid_: history, snapshot, lockfile, journal
 
 **Rollback**:
-A plugin putting one package back to the version a Run record holds, by installing that version explicitly. An optional operation, signalled by method presence: npm, pnpm and pip have it, and every other backend does not. Per package and never atomic, like every other verb (ADR 0074).
+A plugin putting one package back to the version a Run record holds, by installing that version explicitly. An optional operation, signalled by method presence: npm, pnpm and pip have it, and every other backend does not. Per package and never atomic, like every other verb (ADR 0078).
 _Avoid_: downgrade, revert (for the plugin operation), restore (that is the applist's backup restore)
 
 **Undo outcome**:
-The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its backend has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0074).
+The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its backend has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
 _Avoid_: rolled back, restored, skipped (for not-reverted)
 
 **Dry run**:

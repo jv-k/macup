@@ -328,7 +328,7 @@ export interface Plugin {
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /**
    * Optional: put one package back to `version`, an earlier version the run
-   * record holds, for `macup undo --run` (ADR 0074). Declared only by a
+   * record holds, for `macup undo --run` (ADR 0078). Declared only by a
    * backend that can install a named earlier version reliably: npm, pnpm and
    * pip. A package whose plugin lacks it is reported not reverted. Under
    * `opts.dryRun` it prints the command and runs nothing, like `update`.
@@ -376,7 +376,7 @@ export interface Plugin {
    * absolute path (`/Applications/iTerm.app`), or `undefined` for a package
    * that installs no app. Answers one entry per ref, in order. The host asks
    * before an update and holds back a package whose app is open, matching
-   * the path against the running apps (ADR 0073). A throw holds back nothing
+   * the path against the running apps (ADR 0077). A throw holds back nothing
    * for this plugin. Presence of this method is the capability signal, the
    * rule ADR 0039 sets for `search`.
    */

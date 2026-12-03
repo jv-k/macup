@@ -1,6 +1,6 @@
 /**
  * The one macOS notification an install, update or outdated run sends when it
- * ends, for a person who is not watching the terminal (#88, ADR 0075).
+ * ends, for a person who is not watching the terminal (#88, ADR 0079).
  *
  * The words come from the report the run already built, so the notification
  * and the report cannot disagree. The notification leaves through

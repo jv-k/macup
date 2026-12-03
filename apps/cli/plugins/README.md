@@ -150,7 +150,7 @@ A backend that can install a named earlier version implements the optional
 `rollback(ctx, ref, version, opts)` method. `macup undo --run` calls it once
 per package in the newest run record, with the version the package had before
 that update run, and reports a package whose plugin lacks the method as not
-reverted (ADR 0074). Build it on `mutateRefs`, so `--dry-run` prints the
+reverted (ADR 0078). Build it on `mutateRefs`, so `--dry-run` prints the
 command and a non-zero exit throws `ErrMutateFailed`. npm, pnpm and pip
 implement it. Declare it only when the backend installs the named version
 reliably. Presence is the signal, as with `search`.
@@ -161,7 +161,7 @@ A ref taken from `list()` keeps the kind the listing reported. An explicit
 `install <name>` has no listing, so the host takes the subtype table's kind,
 or the plugin id for a plugin with no subtypes. A plugin that lists kinds the
 table cannot name implements the optional `kindForName(name)` method, and the
-host asks it first, falling back to the table on `undefined` (ADR 0070).
+host asks it first, falling back to the table on `undefined` (ADR 0072).
 xcode answers `xcode-app` for `Xcode` and `xcode-clt` for
 `Command Line Tools`. Presence is the signal, as with `search`.
 
@@ -176,5 +176,5 @@ links and never fails the command. Presence is the signal, as with `search`.
 The shared rules live in `src/plugins/changes.ts`: `changesFrom` turns the
 homepage, repository and download URLs a backend reports into the page to
 read, with a GitHub source giving its releases page, and `npmViewChanges` is
-the `npm view` lookup npm and pnpm share (ADR 0072). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
+the `npm view` lookup npm and pnpm share (ADR 0076). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
 A backend with nothing to link (appstore, xcode) declares nothing.

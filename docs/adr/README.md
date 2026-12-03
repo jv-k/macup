@@ -97,9 +97,9 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0067](0067-no-ai-surface-json-is-the-agent-interface.md) | macup carries no AI surface, and `--json` is the interface for agents | accepted |
 | [0068](0068-applist-writes-return-the-save-outcome.md) | Applist writes return the save outcome as data, and reads still throw | accepted |
 | [0069](0069-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |
-| [0070](0070-a-ref-keeps-the-kind-its-plugin-reports.md) | A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install | accepted |
-| [0071](0071-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |
-| [0072](0072-outdated-changes-links-come-from-an-optional-plugin-lookup.md) | `outdated --changes` links come from an optional plugin lookup, one link per package | accepted |
-| [0073](0073-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |
-| [0074](0074-undo-run-reverts-an-update-run-through-an-optional-plugin-rollback.md) | `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist | accepted |
-| [0075](0075-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |
+| [0072](0072-a-ref-keeps-the-kind-its-plugin-reports.md) | A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install | accepted |
+| [0073](0073-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |
+| [0076](0076-outdated-changes-links-come-from-an-optional-plugin-lookup.md) | `outdated --changes` links come from an optional plugin lookup, one link per package | accepted |
+| [0077](0077-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |
+| [0078](0078-undo-run-reverts-an-update-run-through-an-optional-plugin-rollback.md) | `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist | accepted |
+| [0079](0079-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |

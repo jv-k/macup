@@ -134,7 +134,7 @@ const appstore: Plugin = {
     await runMasAction(ctx, refs, 'upgrade', opts);
   },
 
-  // The App Store installs an app under the name `mas list` prints (ADR 0073).
+  // The App Store installs an app under the name `mas list` prints (ADR 0077).
   async appBundles(_ctx: PluginContext, refs: readonly PackageRef[]): Promise<string[]> {
     return refs.map((ref) => `/Applications/${ref.name}.app`);
   },

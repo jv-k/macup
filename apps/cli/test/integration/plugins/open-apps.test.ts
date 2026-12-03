@@ -1,4 +1,4 @@
-// #254, ADR 0073: the host decides which packages wait for their app to quit.
+// #254, ADR 0077: the host decides which packages wait for their app to quit.
 // A plugin names the bundle each ref installs, one `lsappinfo list` call
 // says which bundles are running, and the quit loop asks each app to quit
 // and watches `lsappinfo` until it is gone or the time runs out.

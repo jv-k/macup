@@ -30,24 +30,22 @@ describe('bundle install (#348)', () => {
     const r = await cli.run(['bundle', 'install', 'dev'], machine);
 
     expect(r.code).toBe(0);
-    const [preview, report] = r.stdout.split('2 planned, 1 already present');
-    expect(preview).toContain(
-      `  DEV  Dev tools\n  file ${cli.bundleFile('dev')}  ·  extends base\n`,
-    );
+    const [preview, report] = r.stdout.split('2 planned, 1 already installed');
+    expect(preview).toContain(`  DEV  Dev tools\n  file ${cli.bundleFile('dev')}, extends base\n`);
     expect(preview).toContain(
       [
-        '  • brew  jq (formula)    already present',
-        '  ℹ brew  node (formula)  planned          ≤ 22  from base',
+        '  • brew  jq (formula)    already installed',
+        '  ℹ brew  node (formula)  planned            ≤ 22  from base',
         '  ℹ brew  raycast (cask)  planned',
       ].join('\n'),
     );
     expect(report).toContain(
       [
-        '  • brew  jq (formula)    already present',
-        '  ✔ brew  node (formula)  installed        ≤ 22  from base',
+        '  • brew  jq (formula)    already installed',
+        '  ✔ brew  node (formula)  installed          ≤ 22  from base',
         '  ✔ brew  raycast (cask)  installed',
         '',
-        '  2 installed, 1 already present',
+        '  2 installed, 1 already installed',
       ].join('\n'),
     );
     expect(machine.ran('brew install jq')).toBe(false);
@@ -62,7 +60,7 @@ describe('bundle install (#348)', () => {
     expect(r.code).toBe(0);
     const lines = r.stdout.split('\n').filter((l) => l.startsWith('[dry-run] brew install'));
     expect(lines).toEqual(['[dry-run] brew install node', '[dry-run] brew install --cask raycast']);
-    expect(r.stdout).toContain('Dry run: 2 planned, 1 already present');
+    expect(r.stdout).toContain('Dry run: 2 planned, 1 already installed');
     expect(await cli.stateOnDisk()).toBeUndefined();
     expect(await cli.yamlAt(cli.applistPath)).toEqual({});
   });

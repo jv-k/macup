@@ -6,6 +6,10 @@
  * what its check reports. The tab marks and the activity line are read from the
  * same checks, so the three never disagree.
  *
+ * A tab shows one of two views (#331): the tracked packages, or everything
+ * the backend has installed, where a tracked row keeps its pin and an
+ * untracked one is tracked under the subtype of its kind.
+ *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
@@ -17,7 +21,9 @@ import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
+import { spaces } from './layout';
 import { ALL_TAB } from './tabs';
 
 /** One package the applist tracks, as the table needs it before any check. */
@@ -32,6 +38,10 @@ export interface TrackedPackage {
   /** The version ceiling the applist pins it at. */
   readonly pin?: string;
 }
+
+/** Whether a backend can track packages: it declares the verb and has an applist key to write. */
+export const canTrack = (plugin: Plugin): boolean =>
+  plugin.manifest.capabilities.track && plugin.manifest.configKeys.length > 0;
 
 /** The applist reads the table makes: the tracked names and the pins. */
 export type TableStore = TrackedStore & Pick<ConfigStore, 'selectionFor'>;
@@ -69,7 +79,11 @@ export type RowState =
   | 'uncheckable'
   | 'not-installed'
   | 'unavailable'
-  | 'failed';
+  | 'failed'
+  | 'timed-out';
+
+/** Which packages a tab shows: the ones the applist tracks, or everything installed. */
+export type TableView = 'tracked' | 'installed';
 
 /** One row of the package table. */
 export interface Row {
@@ -78,7 +92,7 @@ export interface Row {
   readonly backend: string;
   readonly name: string;
   readonly subtype?: string;
-  /** False for a row a backend with no applist keys reported. */
+  /** Whether the applist tracks it. False for every row of a backend with no applist keys. */
   readonly tracked: boolean;
   /** The version on disk, once the backend says. */
   readonly installed?: string;
@@ -115,9 +129,14 @@ function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined)
 export const rowKey = (backend: string, kind: PackageKind, name: string): string =>
   `${backend}:${kind}:${name}`;
 
-function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: BackendCheck): Row[] {
-  const backend = plugin.manifest.id;
-  if (plugin.manifest.configKeys.length === 0) {
+function rowsFor(
+  plugin: Plugin,
+  tracked: readonly TrackedPackage[],
+  check: BackendCheck,
+  view: TableView,
+): Row[] {
+  const { id: backend, configKeys, subtypes } = plugin.manifest;
+  if (configKeys.length === 0) {
     if (check.state !== 'loaded') return [];
     return check.statuses.map((status) =>
       fromStatus(
@@ -131,28 +150,44 @@ function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: Back
       ),
     );
   }
-  return tracked
-    .filter((t) => t.backend === backend)
-    .map((t): Row => {
-      const base = {
-        key: rowKey(backend, t.kind, t.name),
-        backend,
-        name: t.name,
-        tracked: true,
-        ...(t.subtype === undefined ? {} : { subtype: t.subtype }),
-        ...(t.pin === undefined ? {} : { pin: t.pin }),
-      };
-      if (check.state === 'checking') return { ...base, state: 'checking' };
-      if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
-      return fromStatus(
-        base,
-        check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
-      );
+  const mine = tracked.filter((t) => t.backend === backend);
+  // A row's identity, and its subtype and pin when it has them.
+  const base = (
+    kind: PackageKind,
+    name: string,
+    t: TrackedPackage | undefined,
+    subtype: string | undefined,
+  ): Omit<Row, 'state'> => ({
+    key: rowKey(backend, kind, name),
+    backend,
+    name,
+    tracked: t !== undefined,
+    ...(subtype === undefined ? {} : { subtype }),
+    ...(t?.pin === undefined ? {} : { pin: t.pin }),
+  });
+  // Until the check answers, the installed view can name only the tracked rows.
+  if (view === 'installed' && check.state === 'loaded') {
+    return check.statuses.map((status) => {
+      const { kind, name } = status.ref;
+      const t = mine.find((p) => p.name === name && p.kind === kind);
+      const subtype =
+        t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
+      return fromStatus(base(kind, name, t, subtype), status);
     });
+  }
+  return mine.map((t): Row => {
+    const row = base(t.kind, t.name, t, t.subtype);
+    if (check.state === 'checking') return { ...row, state: 'checking' };
+    if (check.state !== 'loaded') return { ...row, state: check.state, reason: check.reason };
+    return fromStatus(
+      row,
+      check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
+    );
+  });
 }
 
 /**
- * The rows the tab `tab` holds: every backend's on the ALL tab, one
+ * The rows the tab `tab` holds in `view`: every backend's on the ALL tab, one
  * backend's on its own tab, none on any other. `checks` holds one entry for
  * each backend in `plugins`.
  */
@@ -161,19 +196,20 @@ export function tableRows(
   tracked: readonly TrackedPackage[],
   checks: ReadonlyMap<string, BackendCheck>,
   tab: string,
+  view: TableView = 'tracked',
 ): Row[] {
   return plugins
     .filter((p) => tab === ALL_TAB || p.manifest.id === tab)
-    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING));
+    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING, view));
 }
 
 /** The check state a tab shows after its badge, or none once its checks loaded. */
-export type TabMark = 'checking' | 'failed' | 'unavailable';
+export type TabMark = 'checking' | 'failed' | 'unavailable' | 'timed-out';
 
 /**
  * A backend tab shows its own check while it is not loaded. The ALL tab shows
- * checking while any backend is, then failed while any one failed. Any other
- * tab shows nothing.
+ * checking while any backend is, then failed while any one failed, then timed
+ * out while any one timed out. Any other tab shows nothing.
  */
 export function tabMark(
   tab: string,
@@ -182,7 +218,8 @@ export function tabMark(
   if (tab === ALL_TAB) {
     const states = new Set([...checks.values()].map((c) => c.state));
     if (states.has('checking')) return 'checking';
-    return states.has('failed') ? 'failed' : undefined;
+    if (states.has('failed')) return 'failed';
+    return states.has('timed-out') ? 'timed-out' : undefined;
   }
   const state = checks.get(tab)?.state;
   return state === undefined || state === 'loaded' ? undefined : state;
@@ -203,20 +240,51 @@ export function activity(
   const inState = (state: BackendCheck['state']) => all.filter(([, c]) => c.state === state);
   const checking = inState('checking').length;
   if (checking > 0) {
-    return { tone: 'checking', text: `Checking ${checking} of ${all.length} backends` };
+    return {
+      tone: 'checking',
+      text: `Checking ${checking} of ${all.length} backends${GLYPHS.ellipsis}`,
+    };
   }
   const outdated = rows.filter((r) => r.state === 'outdated').length;
   const unavailable = inState('unavailable').length;
   const failed = inState('failed').map(([id]) => id);
-  const parts = [`Checked ${inState('loaded').length} backends`, `${outdated} outdated`];
-  if (unavailable > 0) parts.push(`${unavailable} unavailable`);
-  if (failed.length > 0) parts.push(`${failed.length} failed: ${failed.join(', ')}`);
-  return { tone: failed.length > 0 ? 'warning' : 'good', text: parts.join(', ') };
+  const timedOut = inState('timed-out').map(([id]) => id);
+  const loaded = inState('loaded').length;
+  const counts = [
+    `Checked ${loaded} ${loaded === 1 ? 'backend' : 'backends'}`,
+    `${outdated} outdated`,
+  ];
+  if (unavailable > 0) counts.push(`${unavailable} unavailable`);
+  // Each list of names is a sentence of its own, so one list never reads on into the next.
+  const sentences = [counts.join(', ')];
+  if (failed.length > 0) sentences.push(`${failed.length} failed: ${failed.join(', ')}`);
+  if (timedOut.length > 0) sentences.push(`${timedOut.length} timed out: ${timedOut.join(', ')}`);
+  const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
+  return { tone, text: `${sentences.join('. ')}.` };
 }
 
-/** `text` in exactly `width` cells: padded with spaces, or cut with an ellipsis. */
+/**
+ * `text` in exactly `width` terminal cells: padded with spaces, or cut with an
+ * ellipsis. A wide character (CJK, emoji) counts two cells, and a cut that
+ * would split one ends a cell short and pads it, so the column stays in line.
+ */
 export function fitCell(text: string, width: number): string {
-  if (width <= 0) return '';
-  if (text.length > width) return `${text.slice(0, width - 1)}${GLYPHS.ellipsis}`;
-  return text.padEnd(width);
+  const cells = Math.max(0, width);
+  const fitted = clipToWidth(text, cells);
+  return `${fitted}${spaces(cells - visualWidth(fitted))}`;
+}
+
+/**
+ * `text` in exactly `width` cells, as {@link fitCell} fits it, but a cut ends
+ * at a word: the words that fit, without the comma or stop after the last,
+ * then the ellipsis. A first word too long for the line is cut where the
+ * cells run out.
+ */
+export function fitWords(text: string, width: number): string {
+  if (visualWidth(text) <= width) return fitCell(text, width);
+  const kept = clipToWidth(text, width).slice(0, -GLYPHS.ellipsis.length);
+  // `kept` is a prefix of `text`, so the character after it says whether the cut fell between words.
+  const end = text[kept.length] === ' ' ? kept.length : kept.lastIndexOf(' ');
+  if (end <= 0) return fitCell(text, width);
+  return fitCell(`${kept.slice(0, end).replace(/[\s,.:;]+$/, '')}${GLYPHS.ellipsis}`, width);
 }

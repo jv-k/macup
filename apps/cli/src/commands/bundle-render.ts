@@ -71,7 +71,7 @@ export function previewHeader(plan: BundleInstallPlan, color: boolean): string {
   const parents = plan.extends.length > 0 ? [`extends ${plan.extends.join(', ')}`] : [];
   return [
     `  ${logui.header(plan.name, undefined, color)}${description ? `  ${description}` : ''}`,
-    `  ${p.muted([sourceLine(plan.source), ...parents].join(`  ${logui.GLYPHS.separator}  `))}`,
+    `  ${p.muted([sourceLine(plan.source), ...parents].join(', '))}`,
     ...plan.resolved.warnings.map((w) => logui.warning(w)),
   ].join('\n');
 }

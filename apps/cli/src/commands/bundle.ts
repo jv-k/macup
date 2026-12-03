@@ -227,8 +227,7 @@ async function exists(path: string): Promise<boolean> {
 }
 
 function rowLabel(row: CaptureRow, plan: CreatePlan): string {
-  if (row.kind === 'extends')
-    return `extends ${row.name} ${logui.GLYPHS.separator} ${plural(row.count, 'package')}`;
+  if (row.kind === 'extends') return `extends ${row.name} (${plural(row.count, 'package')})`;
   const pin = capturedPins(plan.pins, [row])[0];
   const marks = [
     ...(row.from === undefined ? [] : [`from ${row.from}`]),

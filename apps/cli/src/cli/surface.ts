@@ -101,6 +101,10 @@ export const OUTDATED_ARGS = {
     type: 'boolean',
     description: 'Emit JSON instead of formatted text.',
   },
+  changes: {
+    type: 'boolean',
+    description: 'List each outdated package with its version step and where to read what changed.',
+  },
 } as const;
 
 /** `macup check`'s args, read by its command factory and the reference. */

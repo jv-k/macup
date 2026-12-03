@@ -39,10 +39,34 @@ When something is outdated the footer points at `macup all update` to upgrade
 everything. See [the all plugin](/docs/reference/all) for how that runs. When
 nothing is outdated the footer reads `Everything up to date.` instead.
 
+## Where to read what changed
+
+`--changes` follows each outdated backend's line with one row per package: its
+version step, a `major` mark when the leading version number goes up, and a
+link to read before you update. macup shows the link and fetches nothing:
+
+```bash
+# Version steps and links for every outdated package
+macup outdated --changes
+```
+
+```text
+  ! npm   (2 outdated)  typescript · eslint
+      typescript  5.3.3 → 5.4.0           https://github.com/microsoft/TypeScript/releases
+      eslint      9.39.2 → 10.2.0  major  https://github.com/eslint/eslint/releases
+```
+
+The link comes from the backend: the releases page for a package with a GitHub
+source, otherwise its homepage or repository. brew reads `brew info`, npm and
+pnpm read `npm view <name> repository.url`, and pip reads `pip3 show`. App
+Store apps and Xcode have no link. A lookup that fails leaves that row without
+a link and never fails the command. Without `--changes`, `outdated` runs none
+of these lookups.
+
 ## JSON for scripting
 
-`--json` is the only flag `outdated` accepts. It emits the full report and
-writes no header or spinner, so stdout stays pristine:
+`--json` emits the full report and writes no header or spinner, so stdout
+stays pristine:
 
 ```bash
 # Pretty-printed JSON report
@@ -65,7 +89,9 @@ The payload shape:
 }
 ```
 
-An unavailable plugin has `available: false` and a `reason` string. See
+An unavailable plugin has `available: false` and a `reason` string. With
+`--changes`, each outdated entry also has a `changesUrl` string when a link is
+known. See
 [Scripting macup](/docs/guides/scripting) for parsing the payload with jq.
 
 ## Per-plugin listings

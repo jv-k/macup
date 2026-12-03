@@ -11,9 +11,19 @@ import { defineCommand } from 'citty';
 import { OUTDATED_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import { probe } from '../plugins/probe';
-import type { PackageStatus, Plugin, PluginContext } from '../plugins/types';
+import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
 import { withSpinner } from './spinner';
+
+/**
+ * One outdated package in the report. Under `--changes` it also carries where
+ * to read what changed, when the plugin knew (#12); otherwise it is the
+ * plugin's `PackageStatus` unchanged, so no field is renamed.
+ */
+export interface OutdatedEntry extends PackageStatus {
+  /** The page to read: a releases page, a homepage, or a repository. */
+  changesUrl?: string;
+}
 
 /** One backend's contribution to the cross-plugin report, including why it could not answer. */
 export interface OutdatedPluginSummary {
@@ -32,7 +42,7 @@ export interface OutdatedPluginSummary {
    */
   checkFailed: boolean;
   /** Outdated packages reported by the plugin (empty when up-to-date). */
-  outdated: readonly PackageStatus[];
+  outdated: readonly OutdatedEntry[];
   /**
    * Packages whose currency the backend couldn't determine (updateStatus
    * 'unknown', e.g. App Store apps mas can't see). Surfaced so `check` won't
@@ -74,6 +84,36 @@ export interface OutdatedReportDeps {
    * Used by the CLI to drive a spinner; tests can omit it.
    */
   readonly onProgress?: (event: OutdatedProgress) => void;
+  /**
+   * `--changes`: ask each plugin that has the optional `changes` lookup where
+   * to read what changed for its outdated packages. Off, no lookup runs, so
+   * the report costs no extra subprocess (#12).
+   */
+  readonly changes?: boolean;
+}
+
+// Attach each plugin's answer to its rows. A lookup that throws leaves every
+// row without a link and the report intact: links are an aid, and a registry
+// that is down must not fail `outdated` (#12).
+async function withChanges(
+  plugin: Plugin,
+  ctx: PluginContext,
+  outdated: readonly PackageStatus[],
+): Promise<OutdatedEntry[]> {
+  if (!plugin.changes || outdated.length === 0) return [...outdated];
+  let answers: ReadonlyArray<PackageChanges | undefined> = [];
+  try {
+    answers = await plugin.changes(
+      ctx,
+      outdated.map((s) => s.ref),
+    );
+  } catch (err) {
+    ctx.log.debug(`${plugin.manifest.id} changes lookup failed: ${String(err)}`);
+  }
+  return outdated.map((s, i) => {
+    const url = answers[i]?.url;
+    return url === undefined ? { ...s } : { ...s, changesUrl: url };
+  });
 }
 
 /**
@@ -96,12 +136,13 @@ export async function buildOutdatedReport(deps: OutdatedReportDeps): Promise<Out
         const outcome = await probe(plugin, ctx, {});
         if (outcome.kind === 'ok') {
           const statuses = outcome.statuses;
+          const outdated = statuses.filter((s) => s.installed && s.updateStatus === 'outdated');
           return {
             pluginId: plugin.manifest.id,
             displayName: plugin.manifest.displayName,
             available: true,
             checkFailed: false,
-            outdated: statuses.filter((s) => s.installed && s.updateStatus === 'outdated'),
+            outdated: deps.changes ? await withChanges(plugin, ctx, outdated) : outdated,
             uncheckable: statuses.filter((s) => s.installed && s.updateStatus === 'unknown'),
           };
         }
@@ -145,6 +186,48 @@ export interface FormatOptions {
    * dozens of outdated entries (brew, mostly).
    */
   maxNames?: number;
+  /**
+   * `--changes`: follow each outdated plugin's line with one row per package,
+   * its version step, a `major` mark, and its link when one is known (#12).
+   */
+  changes?: boolean;
+}
+
+// The leading number of a version string: `10` for `10.2.0` and `v10.2`.
+function majorOf(version: string | undefined): number | undefined {
+  const match = version === undefined ? null : /^v?(\d+)/.exec(version);
+  return match ? Number(match[1]) : undefined;
+}
+
+/**
+ * Whether going from `from` to `to` raises the leading version number, the
+ * step most likely to break something. A version with no leading number is
+ * never marked, since nothing says it is a major step.
+ */
+export function isMajorStep(from: string | undefined, to: string | undefined): boolean {
+  const a = majorOf(from);
+  const b = majorOf(to);
+  return a !== undefined && b !== undefined && b > a;
+}
+
+// The `--changes` rows under one plugin's line: name, step, mark, link, with
+// the columns aligned within the plugin.
+function changesRows(
+  entries: readonly OutdatedEntry[],
+  paint: ReturnType<typeof log.paint>,
+): string[] {
+  const { yellow, dim } = paint;
+  const steps = entries.map((e) => `${e.installedVersion ?? '?'} → ${e.latestVersion ?? '?'}`);
+  const majors = entries.map((e) => isMajorStep(e.installedVersion, e.latestVersion));
+  const nameWidth = Math.max(...entries.map((e) => e.ref.name.length));
+  const stepWidth = Math.max(...steps.map((s) => s.length));
+  const anyMajor = majors.some(Boolean);
+  return entries.map((e, i) => {
+    const mark = anyMajor ? `  ${majors[i] ? yellow('major') : '     '}` : '';
+    const link = e.changesUrl === undefined ? '' : `  ${dim(e.changesUrl)}`;
+    const row = `      ${e.ref.name.padEnd(nameWidth)}  ${(steps[i] as string).padEnd(stepWidth)}${mark}${link}`;
+    return row.trimEnd();
+  });
 }
 
 /**
@@ -160,7 +243,8 @@ export interface FormatOptions {
 export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions = {}): string {
   const color = opts.color ?? false;
   const maxNames = opts.maxNames ?? 6;
-  const { green, yellow, dim } = log.paint(color);
+  const paint = log.paint(color);
+  const { green, yellow, dim } = paint;
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
   // Pad the "(N outdated)" column so the package-name lists start in one
@@ -197,6 +281,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
     const namesStr = `${names.join(' · ')}${more}`;
     const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
     lines.push(`  ${yellow(log.GLYPHS.warning)} ${id}  ${yellow(count)}  ${dim(namesStr)}`);
+    if (opts.changes) lines.push(...changesRows(p.outdated, paint));
   }
 
   lines.push('');
@@ -237,6 +322,7 @@ export function buildOutdatedCommand(deps: CliDeps) {
         const report = await buildOutdatedReport({
           plugins: deps.registry,
           makeCtx: () => deps.pluginContext,
+          changes: Boolean(args.changes),
         });
         console.log(JSON.stringify(report, null, 2));
         return;
@@ -256,9 +342,12 @@ export function buildOutdatedCommand(deps: CliDeps) {
           onProgress: (e) => {
             update(`Checking plugins… (${e.completed}/${e.total}) ${e.displayName}`);
           },
+          changes: Boolean(args.changes),
         }),
       );
-      console.log(formatOutdatedReport(report, { color: deps.color }));
+      console.log(
+        formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
+      );
     },
   });
 }

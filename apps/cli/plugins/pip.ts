@@ -5,11 +5,13 @@
  * @module
  */
 
+import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -93,6 +95,46 @@ async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<P
   return filterOutdated(result, onlyOutdated);
 }
 
+// PEP 503's normalised name, so `PyYAML` from `pip list` meets `pyyaml`.
+function canonical(name: string): string {
+  return name.toLowerCase().replace(/[-_.]+/g, '-');
+}
+
+// `pip3 show --verbose` prints one `Key: value` block per package, split by
+// `---`, with `Project-URLs:` followed by indented `Label, url` lines. The
+// URLs come back in the order they appear: `Home-page` first.
+function parseShow(stdout: string): Map<string, string[]> {
+  const byName = new Map<string, string[]>();
+  for (const block of stdout.split(/^---$/m)) {
+    let name: string | undefined;
+    let inProjectUrls = false;
+    const urls: string[] = [];
+    for (const line of block.split('\n')) {
+      if (!/^\s/.test(line)) inProjectUrls = line.startsWith('Project-URLs:');
+      const field = /^(Name|Home-page):\s*(.*)$/.exec(line);
+      if (field?.[1] === 'Name') name = field[2];
+      else if (field?.[2]) urls.push(field[2]);
+      const projectUrl = inProjectUrls ? /,\s*(https?:\/\/\S+)\s*$/.exec(line) : null;
+      if (projectUrl?.[1]) urls.push(projectUrl[1]);
+    }
+    if (name) byName.set(canonical(name), urls);
+  }
+  return byName;
+}
+
+async function fetchChanges(
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+): Promise<Array<PackageChanges | undefined>> {
+  const r = await ctx.exec.run(PIP, ['show', '--verbose', ...refs.map((ref) => ref.name)], {
+    signal: ctx.signal,
+    kind: 'query',
+  });
+  // pip exits 1 when any name is missing and still prints the ones it found.
+  const byName = parseShow(r.stdout);
+  return refs.map((ref) => changesFrom(byName.get(canonical(ref.name)) ?? []));
+}
+
 // pip has no distinct "update" verb — `install --upgrade` both installs and
 // upgrades. Only update passes --upgrade so a plain add doesn't force an
 // already-satisfied package to the latest.
@@ -138,6 +180,13 @@ const pip: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => pipArgs('update', ref.name));
+  },
+
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return fetchChanges(ctx, refs);
   },
 };
 

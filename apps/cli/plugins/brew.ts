@@ -7,12 +7,14 @@
  */
 
 import { runJson } from '../src/exec/json';
+import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
 import type {
   LeavesOptions,
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -121,6 +123,67 @@ async function fetchCasks(ctx: PluginContext, onlyOutdated: boolean): Promise<Pa
     return status;
   });
   return filterOutdated(result, onlyOutdated);
+}
+
+// The fields of `brew info --json=v2` the changes lookup reads (#12).
+interface InfoFormula {
+  name: string;
+  homepage?: string;
+  urls?: { stable?: { url?: string } };
+}
+
+interface InfoCask {
+  token: string;
+  homepage?: string;
+  url?: string;
+}
+
+interface InfoResponse {
+  formulae?: InfoFormula[];
+  casks?: InfoCask[];
+}
+
+function infoFor(ctx: PluginContext, kind: string, names: readonly string[]) {
+  return runJson<InfoResponse>(ctx.exec, 'brew', ['info', '--json=v2', `--${kind}`, ...names], {
+    signal: ctx.signal,
+    kind: 'query',
+  });
+}
+
+// One `brew info` call per kind, so a name that is both a formula and a cask
+// resolves to the one that is outdated. A name brew does not know fails the
+// whole call, so a failed batch is asked again one name at a time: the
+// unknown name loses its link and the rest keep theirs (#12).
+async function fetchChanges(
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+): Promise<Array<PackageChanges | undefined>> {
+  const byKey = new Map<string, PackageChanges | undefined>();
+  for (const kind of ['formula', 'cask'] as const) {
+    const names = refs.filter((r) => r.kind === kind).map((r) => r.name);
+    if (names.length === 0) continue;
+    const infos = await infoFor(ctx, kind, names).then(
+      (info) => [info],
+      () =>
+        Promise.all(
+          names.map((name) =>
+            infoFor(ctx, kind, [name]).catch((err: unknown): InfoResponse => {
+              ctx.log.debug(`brew info ${name} failed: ${String(err)}`);
+              return {};
+            }),
+          ),
+        ),
+    );
+    for (const info of infos) {
+      for (const f of info.formulae ?? []) {
+        byKey.set(`formula:${f.name}`, changesFrom([f.homepage], [f.urls?.stable?.url]));
+      }
+      for (const c of info.casks ?? []) {
+        byKey.set(`cask:${c.token}`, changesFrom([c.homepage], [c.url]));
+      }
+    }
+  }
+  return refs.map((ref) => byKey.get(`${ref.kind}:${ref.name}`));
 }
 
 // One bare name per line, as `brew leaves` and `brew list --cask` print.
@@ -241,6 +304,13 @@ const brew: Plugin = {
       results.push({ name });
     }
     return results;
+  },
+
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return fetchChanges(ctx, refs);
   },
 
   async leaves(ctx: PluginContext, opts?: LeavesOptions): Promise<PackageRef[]> {

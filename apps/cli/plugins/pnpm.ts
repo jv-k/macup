@@ -5,11 +5,13 @@
  * @module
  */
 
+import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -104,6 +106,14 @@ const pnpm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => ['pnpm', ['update', '-g', ref.name]]);
+  },
+
+  // pnpm installs from the npm registry, so `npm view` answers for it too.
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return npmViewChanges(ctx, refs);
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {

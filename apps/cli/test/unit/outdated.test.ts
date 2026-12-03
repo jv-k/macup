@@ -3,6 +3,7 @@ import {
   type OutdatedReport,
   buildOutdatedReport,
   formatOutdatedReport,
+  isMajorStep,
 } from '../../src/commands/outdated';
 import type { ListOptions, Plugin, PluginContext } from '../../src/plugins/types';
 
@@ -224,5 +225,20 @@ describe('formatOutdatedReport', () => {
     expect(out).not.toContain('up to date');
     expect(out).toContain('2 packages uncheckable');
     expect(out).toContain('appstore');
+  });
+});
+
+describe('isMajorStep (#12)', () => {
+  // Catches a `v` prefix or a version with no leading number marked wrongly,
+  // or a minor step marked as major.
+  it.each([
+    ['9.39.2', '10.2.0', true],
+    ['v1.9.0', 'v2.0.0', true],
+    ['5.3.3', '5.4.0', false],
+    ['2.0.0', '1.9.0', false],
+    ['latest', '2.0.0', false],
+    [undefined, '2.0.0', false],
+  ])('%s → %s is %s', (from, to, expected) => {
+    expect(isMajorStep(from, to)).toBe(expected);
   });
 });

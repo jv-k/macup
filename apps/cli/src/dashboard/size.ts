@@ -14,14 +14,17 @@
 /** A package table column. */
 export type ColumnId = 'name' | 'backend' | 'installed' | 'latest' | 'pin' | 'state';
 
-/** Cells each column takes. `name` is a floor: it takes the room left over. */
+/**
+ * Cells each column takes. `name` is a floor: it takes the room left over.
+ * `state` fits its longest label, an icon and `not installed`.
+ */
 export const COLUMN_WIDTHS: Readonly<Record<ColumnId, number>> = {
   name: 16,
   backend: 10,
-  installed: 11,
-  latest: 11,
+  installed: 10,
+  latest: 10,
   pin: 8,
-  state: 12,
+  state: 15,
 };
 
 /** The columns in the order a row shows them. */
@@ -38,7 +41,7 @@ const DISPLAY_ORDER: readonly ColumnId[] = [
 const DROP_ORDER: readonly ColumnId[] = ['pin', 'backend', 'installed', 'latest'];
 
 /** The cursor and mark cells at the start of every row. */
-const ROW_MARKER = 4;
+export const ROW_MARKER = 4;
 
 /** Cells the rounded frame and its padding take from the terminal's width. */
 export const FRAME_WIDTH = 4;

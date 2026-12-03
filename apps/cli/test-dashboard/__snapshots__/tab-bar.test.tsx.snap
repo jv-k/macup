@@ -2,8 +2,14 @@
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ALL 4  BREW 3   NPM 1   PNPM 0   PIP 0   GO 0   CARGO 0   APPSTORE 0   XCODE   SYSTEM   DOCTOR                                         │
+│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐   DOCTOR                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     name                                                                           backend   installed latest    pin     state           │
+│ ❯   git                                                                            brew      …         …                 ◐ checking      │
+│     ripgrep                                                                        brew      …         …                 ◐ checking      │
+│     iterm2                                                                         brew      …         …                 ◐ checking      │
+│     typescript                                                                     npm       …         …                 ◐ checking      │
+│     turbo                                                                          pnpm      …         …                 ◐ checking      │
 │                                                                                                                                          │
 │                                                                                                                                          │
 │                                                                                                                                          │
@@ -19,25 +25,25 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 │                                                                                                                                          │
 │                                                                                                                                          │
 │                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│ tab next   shift+tab back   q quit                                                                                                       │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│ git   ◐ checking                                                                                                                         │
+│ brew formulas, tracked in the applist                                                                                                    │
+│ ◐ Checking 9 of 9 backends                                                                                                               │
+│ tab next   shift+tab back   ↑↓ move   r check again   q quit                                                                             │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ ALL 4  BREW 3   NPM 1   PNPM 0   PIP 0   GO 0   CARGO 0   APPSTORE 0  …    │
+│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐  …   │
 │ ──────────────────────────────────────────────────────────────────────────── │
+│     name               backend   installed latest    pin     state           │
+│ ❯   git                brew      …         …                 ◐ checking      │
+│     ripgrep            brew      …         …                 ◐ checking      │
+│     iterm2             brew      …         …                 ◐ checking      │
+│     typescript         npm       …         …                 ◐ checking      │
+│     turbo              pnpm      …         …                 ◐ checking      │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -47,17 +53,11 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│ tab next   shift+tab back   q quit                                           │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│ git   ◐ checking                                                             │
+│ brew formulas, tracked in the applist                                        │
+│ ◐ Checking 9 of 9 backends                                                   │
+│ tab next   shift+tab back   ↑↓ move   r check again   q quit                 │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -66,13 +66,13 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 "╭────────────────────╮
 │ ALL  BREW  …     │
 │ ────────────────── │
-│                    │
-│                    │
-│                    │
-│                    │
-│                    │
-│                    │
-│                    │
+│     name           │
+│ ❯   git            │
+│     ripgrep        │
+│     iterm2         │
+│     typescript     │
+│     turbo          │
+│ ◐ Checking 9 of 9… │
 │ tab next   shift+t │
 ╰────────────────────╯
 "

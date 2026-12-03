@@ -36,6 +36,8 @@ export const GLYPHS = {
    *  piped output of #248 had to stay byte-identical, so the dot stays until a
    *  person picks the replacement; this is the one line to change. */
   separator: '·',
+  /** The dashboard's cursor, at the start of the row it is on. */
+  cursor: '❯',
   /** Where text was cut short or lines were left out. */
   ellipsis: '…',
   /** The arrow keys, as the key hints name them. */

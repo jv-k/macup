@@ -1,0 +1,219 @@
+/**
+ * The dashboard's package table as data (ADR 0064, Behaviour and Layout).
+ * Tracked packages come from the applist at once, before any backend answers,
+ * and each backend's {@link BackendCheck} is merged into its rows as it lands.
+ * A backend with no applist keys (Xcode, macOS) tracks nothing, so its rows are
+ * what its check reports. The tab marks and the activity line are read from the
+ * same checks, so the three never disagree.
+ *
+ * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
+ *
+ * @module
+ */
+
+import type { ConfigStore } from '../config/store';
+import type { TrackedStore } from '../plugins/operations';
+import { kindForConfigKey } from '../plugins/subtype-table';
+import type { PackageStatus, Plugin } from '../plugins/types';
+import { GLYPHS } from '../ui/theme';
+import type { BackendCheck } from './checks';
+import { ALL_TAB } from './tabs';
+
+/** One package the applist tracks, as the table needs it before any check. */
+export interface TrackedPackage {
+  /** The plugin id of its backend. */
+  readonly backend: string;
+  readonly name: string;
+  /** Its PackageKind, to match it against the backend's listing. */
+  readonly kind: string;
+  /** The subtype whose applist key holds it, for a backend with subtypes. */
+  readonly subtype?: string;
+  /** The version ceiling the applist pins it at. */
+  readonly pin?: string;
+}
+
+/** The applist reads the table makes: the tracked names and the pins. */
+export type TableStore = TrackedStore & Pick<ConfigStore, 'selectionFor'>;
+
+/** Every package `store` tracks for these backends, in registry order, then key and file order. */
+export function trackedPackages(plugins: readonly Plugin[], store: TableStore): TrackedPackage[] {
+  const out: TrackedPackage[] = [];
+  for (const plugin of plugins) {
+    const { manifest } = plugin;
+    if (manifest.configKeys.length === 0) continue;
+    const policy = store.selectionFor(manifest.id);
+    for (const key of manifest.configKeys) {
+      const subtype = manifest.subtypes?.find((s) => s.configKey === key)?.id;
+      const kind = kindForConfigKey(manifest, key);
+      for (const name of store.list(key)) {
+        const pin =
+          (subtype === undefined ? undefined : policy.bySubtype?.get(subtype)?.pinned.get(name)) ??
+          policy.pinned.get(name);
+        out.push({
+          backend: manifest.id,
+          name,
+          kind,
+          ...(subtype === undefined ? {} : { subtype }),
+          ...(pin === undefined ? {} : { pin }),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** What the state column says about one row. */
+export type RowState =
+  | 'checking'
+  | 'current'
+  | 'outdated'
+  | 'uncheckable'
+  | 'not-installed'
+  | 'unavailable'
+  | 'failed';
+
+/** One row of the package table. */
+export interface Row {
+  /** Unique across the table. */
+  readonly key: string;
+  readonly backend: string;
+  readonly name: string;
+  readonly subtype?: string;
+  /** False for a row a backend with no applist keys reported. */
+  readonly tracked: boolean;
+  /** The version on disk, once the backend says. */
+  readonly installed?: string;
+  /** The newest version the backend offers, once it says. */
+  readonly latest?: string;
+  readonly pin?: string;
+  readonly state: RowState;
+  /** Why the backend's check did not load. */
+  readonly reason?: string;
+}
+
+const STATUS_STATE: Readonly<Record<PackageStatus['updateStatus'], RowState>> = {
+  current: 'current',
+  outdated: 'outdated',
+  unknown: 'uncheckable',
+};
+
+// An update on offer is outdated even with nothing of it installed yet, as a
+// softwareupdate label is: the backend's update status wins over `installed`.
+function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined): Row {
+  if (status === undefined) return { ...base, state: 'not-installed' };
+  if (!status.installed && status.updateStatus !== 'outdated') {
+    return { ...base, state: 'not-installed' };
+  }
+  return {
+    ...base,
+    ...(status.installedVersion === undefined ? {} : { installed: status.installedVersion }),
+    ...(status.latestVersion === undefined ? {} : { latest: status.latestVersion }),
+    state: STATUS_STATE[status.updateStatus],
+  };
+}
+
+function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: BackendCheck): Row[] {
+  const backend = plugin.manifest.id;
+  if (plugin.manifest.configKeys.length === 0) {
+    if (check.state !== 'loaded') return [];
+    return check.statuses.map((status) =>
+      fromStatus(
+        {
+          key: `${backend}:${status.ref.kind}:${status.ref.name}`,
+          backend,
+          name: status.ref.name,
+          tracked: false,
+        },
+        status,
+      ),
+    );
+  }
+  return tracked
+    .filter((t) => t.backend === backend)
+    .map((t): Row => {
+      const base = {
+        key: `${backend}:${t.kind}:${t.name}`,
+        backend,
+        name: t.name,
+        tracked: true,
+        ...(t.subtype === undefined ? {} : { subtype: t.subtype }),
+        ...(t.pin === undefined ? {} : { pin: t.pin }),
+      };
+      if (check.state === 'checking') return { ...base, state: 'checking' };
+      if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
+      return fromStatus(
+        base,
+        check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
+      );
+    });
+}
+
+/**
+ * The rows the tab `tab` holds: every backend's on the ALL tab, one
+ * backend's on its own tab, none on any other. `checks` holds one entry for
+ * each backend in `plugins`.
+ */
+export function tableRows(
+  plugins: readonly Plugin[],
+  tracked: readonly TrackedPackage[],
+  checks: ReadonlyMap<string, BackendCheck>,
+  tab: string,
+): Row[] {
+  return plugins
+    .filter((p) => tab === ALL_TAB || p.manifest.id === tab)
+    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? { state: 'checking' }));
+}
+
+/** The check state a tab shows after its badge, or none once its checks loaded. */
+export type TabMark = 'checking' | 'failed' | 'unavailable';
+
+/**
+ * A backend tab shows its own check while it is not loaded. The ALL tab shows
+ * checking while any backend is, then failed while any one failed. Any other
+ * tab shows nothing.
+ */
+export function tabMark(
+  tab: string,
+  checks: ReadonlyMap<string, BackendCheck>,
+): TabMark | undefined {
+  if (tab === ALL_TAB) {
+    const states = new Set([...checks.values()].map((c) => c.state));
+    if (states.has('checking')) return 'checking';
+    return states.has('failed') ? 'failed' : undefined;
+  }
+  const state = checks.get(tab)?.state;
+  return state === undefined || state === 'loaded' ? undefined : state;
+}
+
+/** The activity line: what the checks are doing or did, and how it reads. */
+export interface Activity {
+  readonly tone: 'checking' | 'good' | 'warning';
+  readonly text: string;
+}
+
+/** The activity line for `checks`, counting outdated packages over `rows`. */
+export function activity(
+  checks: ReadonlyMap<string, BackendCheck>,
+  rows: readonly Row[],
+): Activity {
+  const all = [...checks.entries()];
+  const inState = (state: BackendCheck['state']) => all.filter(([, c]) => c.state === state);
+  const checking = inState('checking').length;
+  if (checking > 0) {
+    return { tone: 'checking', text: `Checking ${checking} of ${all.length} backends` };
+  }
+  const outdated = rows.filter((r) => r.state === 'outdated').length;
+  const unavailable = inState('unavailable').length;
+  const failed = inState('failed').map(([id]) => id);
+  const parts = [`Checked ${inState('loaded').length} backends`, `${outdated} outdated`];
+  if (unavailable > 0) parts.push(`${unavailable} unavailable`);
+  if (failed.length > 0) parts.push(`${failed.length} failed: ${failed.join(', ')}`);
+  return { tone: failed.length > 0 ? 'warning' : 'good', text: parts.join(', ') };
+}
+
+/** `text` in exactly `width` cells: padded with spaces, or cut with an ellipsis. */
+export function fitCell(text: string, width: number): string {
+  if (width <= 0) return '';
+  if (text.length > width) return `${text.slice(0, width - 1)}${GLYPHS.ellipsis}`;
+  return text.padEnd(width);
+}

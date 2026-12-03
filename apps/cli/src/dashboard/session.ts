@@ -19,6 +19,7 @@
 import { stripVTControlCharacters } from 'node:util';
 import {
   type MutationMode,
+  type PackageOutcome,
   type PluginRun,
   buildMutationReport,
   renderText,
@@ -117,10 +118,27 @@ interface Group {
   readonly names: string[];
 }
 
-const VERBING: Readonly<Record<MutateVerb, string>> = {
+/** What each verb is doing while it runs, as the drawer and the activity line say it. */
+export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Installing',
   update: 'Updating',
+  'update-all': 'Updating',
+  track: 'Tracking',
+  untrack: 'Untracking',
 };
+
+/** How each package outcome reads in the drawer, in the tone the report gives it. */
+const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
+  installed: 'good',
+  updated: 'good',
+  'already-present': 'stream',
+  failed: 'bad',
+  unavailable: 'bad',
+};
+
+/** One applist write, as the drawer and the exit report say it. */
+const writeText = ({ verb, key, names }: ApplistChange): string =>
+  `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
 
 /**
  * The dashboard's verbs for one session, and its record of what they did.
@@ -194,10 +212,7 @@ export class DashboardSession {
     if (this.writes.length > 0) {
       blocks.push(
         this.writes
-          .map(({ verb, key, names }) => {
-            const what = verb === 'track' ? `Tracked in ${key}` : `Untracked from ${key}`;
-            return `  ${p.good(log.GLYPHS.success)} ${what}: ${names.join(', ')}`;
-          })
+          .map((change) => `  ${p.good(log.GLYPHS.success)} ${writeText(change)}`)
           .join('\n'),
       );
     }
@@ -280,23 +295,29 @@ export class DashboardSession {
         for (const { plugin, subtype, names } of this.groups(tracked)) {
           wrote = (await this.write('untrack', plugin, names, subtype)) || wrote;
         }
-        return wrote ? { checks: fresh, applist: this.applist() } : { checks: fresh };
+        return this.afterWrite(wrote);
       }
       case 'track': {
         const plugin = this.plugin(request.backend);
         const wrote =
           plugin !== undefined &&
           (await this.write('track', plugin, request.names, request.subtype));
-        return wrote ? { checks: fresh, applist: this.applist() } : { checks: fresh };
+        return this.afterWrite(wrote);
       }
     }
     if (fresh.size === 0) this.say('warning', 'Nothing to do');
     return { checks: fresh };
   }
 
-  private applist(): NonNullable<VerbResult['applist']> {
+  // An applist verb changes nothing on the machine, so no backend is checked
+  // again. When it wrote, the tabs and the tracked rows are read again.
+  private afterWrite(wrote: boolean): VerbResult {
+    if (!wrote) return { checks: new Map() };
     const { plugins, store } = this.deps;
-    return { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) };
+    return {
+      checks: new Map(),
+      applist: { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) },
+    };
   }
 
   // One backend's verb over `refs`: every ref attempted (ADR 0052), then the
@@ -319,7 +340,7 @@ export class DashboardSession {
         healthCheck: false,
         onAttempt: async (ref, index, total, attempt) => {
           changing(rowKey(id, ref.kind, ref.name));
-          this.say('step', `${index}/${total} ${VERBING[verb]} ${ref.name}`);
+          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);
           await attempt();
         },
       }));
@@ -342,9 +363,8 @@ export class DashboardSession {
   private record(mode: MutationMode, run: PluginRun): void {
     this.runs[mode].push(run);
     for (const entry of buildMutationReport(mode, [run]).packages) {
-      const good = entry.outcome !== 'failed' && entry.outcome !== 'unavailable';
       const detail = entry.detail === undefined ? '' : `: ${entry.detail.split('\n')[0]}`;
-      this.say(good ? 'good' : 'bad', `${entry.ref.name} ${entry.outcome}${detail}`);
+      this.say(OUTCOME_TONE[entry.outcome], `${entry.ref.name} ${entry.outcome}${detail}`);
     }
   }
 
@@ -367,11 +387,9 @@ export class DashboardSession {
     const { key } = result.change;
     const done = 'added' in result.change ? result.change.added : result.change.removed;
     if (!result.changed || done.length === 0) return false;
-    this.writes.push({ verb, key, names: done });
-    this.say(
-      'good',
-      `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${done.join(', ')}`,
-    );
+    const change: ApplistChange = { verb, key, names: done };
+    this.writes.push(change);
+    this.say('good', writeText(change));
     return true;
   }
 }

@@ -38,7 +38,13 @@ import {
   tabMark,
   tableRows,
 } from './rows';
-import type { DashboardSession, DrawerLine, DrawerTone, VerbRequest } from './session';
+import {
+  type DashboardSession,
+  type DrawerLine,
+  type DrawerTone,
+  RUNNING,
+  type VerbRequest,
+} from './session';
 import {
   type ColumnId,
   DETAIL_ROWS,
@@ -275,7 +281,7 @@ function TableRow({
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
-  // The marker cells: the cursor, a space, the multi-select's mark, a space.
+  // The mark shares the cursor's marker cells, so a marked row keeps its columns in line.
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`;
   return (
     <text wrapMode="none">
@@ -437,10 +443,10 @@ function useChecks(
   }, [plugins, check, allChecking]);
   useEffect(() => run(), [run]);
   // A verb's listing after it ran is the backend's check from then on.
-  const land = useCallback((fresh: ReadonlyMap<string, BackendCheck>) => {
+  const mergeChecks = useCallback((fresh: ReadonlyMap<string, BackendCheck>) => {
     if (fresh.size > 0) setChecks((prev) => new Map([...prev, ...fresh]));
   }, []);
-  return [checks, run, land];
+  return [checks, run, mergeChecks];
 }
 
 /** The drawer's lines as the session says them, the newest last. */
@@ -452,15 +458,6 @@ function useDrawerLines(session: DashboardSession): readonly DrawerLine[] {
   );
   return lines;
 }
-
-/** What the activity line says while each verb runs. */
-const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
-  install: 'Installing',
-  update: 'Updating',
-  'update-all': 'Updating',
-  track: 'Tracking',
-  untrack: 'Untracking',
-};
 
 /** The whole dashboard surface. */
 export function Dashboard({
@@ -478,7 +475,7 @@ export function Dashboard({
   const [tracked, setTracked] = useState(firstTracked);
   const [selected, setSelected] = useState(0);
   const [cursor, setCursor] = useState(0);
-  const [checks, checkAgain, land] = useChecks(plugins, check);
+  const [checks, checkAgain, mergeChecks] = useChecks(plugins, check);
   const marks = useMultiSelect();
   const lines = useDrawerLines(session);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -513,7 +510,7 @@ export function Dashboard({
     setDrawerOpen(true);
     marks.clear();
     void session.run(request, checks, setChanging).then((result) => {
-      land(result.checks);
+      mergeChecks(result.checks);
       if (result.applist !== undefined) {
         setTabs(result.applist.tabs);
         setTracked(result.applist.tracked);
@@ -542,8 +539,9 @@ export function Dashboard({
     if (key.name === 'a') return setDrawerOpen((open) => !open);
     if (key.name === 'q' || (key.ctrl && key.name === 'c')) return onQuit();
     // One verb at a time, and a check again waits for it too.
-    if (running !== undefined || tabId === DOCTOR_TAB) return;
+    if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
+    if (tabId === DOCTOR_TAB) return;
     if (key.name === 'space') {
       const row = rows[at];
       if (row !== undefined) marks.toggle(row.key);
@@ -568,11 +566,12 @@ export function Dashboard({
   const first = Math.max(0, at - split.table + 1);
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running].toLowerCase()}`;
-  const lastStep = [...lines].reverse().find((l) => l.tone === 'step');
+  // The activity line shows the newest line the verb said, the drawer the ones before it.
+  const newest = lines[lines.length - 1];
   const activityLine: Activity =
     running === undefined
       ? activity(checks, allRows)
-      : { tone: 'checking', text: lastStep?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
+      : { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
 
   return (
     <box

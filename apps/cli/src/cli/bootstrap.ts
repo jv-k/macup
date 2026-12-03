@@ -24,7 +24,7 @@ import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
-import type { UiSink } from '../exec/streaming';
+import { NULL_SINK, type UiSink } from '../exec/streaming';
 import { defaultRegistry } from '../plugins/registry';
 import type { PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
@@ -157,7 +157,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // The sink the runner streams to forwards to whichever sink is current, the
   // terminal's by default, so the dashboard can take the stream while it is
   // open (`streamTo`).
-  let streamTarget: UiSink = new StreamSink();
+  let streamTarget: UiSink = useStreaming ? new StreamSink() : NULL_SINK;
   const streamingSink: UiSink | undefined = useStreaming
     ? {
         onUserAction: (chunk, source) => streamTarget.onUserAction(chunk, source),

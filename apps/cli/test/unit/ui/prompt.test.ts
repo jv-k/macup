@@ -1,0 +1,149 @@
+// macup's own confirm and select (#250), driven over mock streams the way the
+// pager tests drive the pager: the keys are the events readline emits, so a
+// prompt that matches a key the terminal never sends fails here.
+
+import { EventEmitter } from 'node:events';
+import { Readable, Writable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { CANCEL, type PromptIO, confirm, select } from '../../../src/ui/prompt';
+import { stripAnsi } from '../../../src/ui/width';
+
+class MockIn extends Readable {
+  isTTY = true;
+  raw: boolean[] = [];
+  setRawMode(on: boolean): this {
+    this.raw.push(on);
+    return this;
+  }
+  override _read() {}
+}
+
+class MockOut extends Writable {
+  isTTY = true;
+  columns = 80;
+  rows = 24;
+  chunks: string[] = [];
+  override _write(c: Buffer | string, _e: unknown, cb: () => void) {
+    this.chunks.push(String(c));
+    cb();
+  }
+  get text(): string {
+    return stripAnsi(this.chunks.join(''));
+  }
+}
+
+interface Key {
+  name: string;
+  ctrl?: boolean;
+}
+
+const KEYS: Record<string, Key> = {
+  enter: { name: 'return' },
+  esc: { name: 'escape' },
+  'ctrl-c': { name: 'c', ctrl: true },
+  y: { name: 'y' },
+  n: { name: 'n' },
+  right: { name: 'right' },
+  down: { name: 'down' },
+};
+
+// The streams, a process stand-in for SIGINT and exit, and a press() that
+// sends the keys once the prompt is listening.
+function harness() {
+  const input = new MockIn();
+  const output = new MockOut();
+  const signals = new EventEmitter();
+  const io: PromptIO = { input, output, signals, color: false };
+  const press = async (...keys: string[]) => {
+    await new Promise((r) => setImmediate(r));
+    for (const k of keys) input.emit('keypress', undefined, KEYS[k]);
+  };
+  return { input, output, signals, io, press };
+}
+
+describe('confirm', () => {
+  it.each<{
+    keys: string[];
+    initialValue: boolean;
+    answer: boolean | typeof CANCEL;
+    shows: string;
+  }>([
+    { keys: ['enter'], initialValue: true, answer: true, shows: 'Yes' },
+    { keys: ['enter'], initialValue: false, answer: false, shows: 'No' },
+    { keys: ['y'], initialValue: false, answer: true, shows: 'Yes' },
+    { keys: ['n'], initialValue: true, answer: false, shows: 'No' },
+    { keys: ['right', 'enter'], initialValue: true, answer: false, shows: 'No' },
+    { keys: ['esc'], initialValue: true, answer: CANCEL, shows: 'Cancelled' },
+    { keys: ['ctrl-c'], initialValue: true, answer: CANCEL, shows: 'Cancelled' },
+  ])('$keys from $initialValue answers $answer', async ({ keys, initialValue, answer, shows }) => {
+    const { input, output, io, press } = harness();
+    const asked = confirm({ message: 'Delete them?', initialValue, ...io });
+    await press(...keys);
+
+    expect(await asked).toBe(answer);
+    expect(output.text).toContain('? Delete them?');
+    // The pill shows the choice in capitals while it is open.
+    expect(output.text).toContain(initialValue ? 'YES' : 'NO');
+    expect(output.text).toContain(shows);
+    // Raw mode on to read keys, off again once answered.
+    expect(input.raw).toEqual([true, false]);
+  });
+});
+
+describe('select', () => {
+  const options = [
+    { label: 'first', value: 'a' },
+    { label: 'second', value: 'b' },
+  ];
+
+  it.each<{ keys: string[]; answer: string | typeof CANCEL; shows: string }>([
+    { keys: ['enter'], answer: 'a', shows: 'first' },
+    { keys: ['down', 'enter'], answer: 'b', shows: 'second' },
+    { keys: ['esc'], answer: CANCEL, shows: 'Cancelled' },
+    { keys: ['ctrl-c'], answer: CANCEL, shows: 'Cancelled' },
+  ])('$keys answers $answer', async ({ keys, answer, shows }) => {
+    const { input, output, io, press } = harness();
+    const asked = select({ message: 'Pick one:', options, ...io });
+    await press(...keys);
+
+    expect(await asked).toBe(answer);
+    expect(output.text).toContain('? Pick one:');
+    expect(output.text.trimEnd().split('\n').at(-1)).toContain(shows);
+    expect(input.raw).toEqual([true, false]);
+  });
+});
+
+// With no one at a terminal to press a key, a prompt answers at once: confirm
+// with its default, select with a cancel. clack waited for input that never came.
+describe('a prompt with no terminal', () => {
+  it.each([
+    { stdin: false, stdout: true },
+    { stdin: true, stdout: false },
+  ])('stdin TTY $stdin, stdout TTY $stdout: answers without reading a key', async (tty) => {
+    const { input, output, io } = harness();
+    input.isTTY = tty.stdin;
+    output.isTTY = tty.stdout;
+
+    expect(await confirm({ message: 'Go?', initialValue: true, ...io })).toBe(true);
+    expect(await confirm({ message: 'Go?', initialValue: false, ...io })).toBe(false);
+    expect(await select({ message: 'Pick:', options: [{ label: 'x', value: 'x' }], ...io })).toBe(
+      CANCEL,
+    );
+    expect(input.raw).toEqual([]);
+    expect(output.chunks).toEqual([]);
+  });
+});
+
+it('a SIGINT while a prompt is open restores the terminal and cancels', async () => {
+  const { input, output, signals, io } = harness();
+  const asked = confirm({ message: 'Go?', initialValue: true, ...io });
+  await new Promise((r) => setImmediate(r));
+  signals.emit('SIGINT');
+
+  expect(await asked).toBe(CANCEL);
+  expect(input.raw).toEqual([true, false]);
+  // The cursor is hidden while the prompt reads keys, and shown again after.
+  expect(output.chunks.join('').endsWith('\x1b[?25h')).toBe(true);
+  expect(signals.listenerCount('SIGINT')).toBe(0);
+  expect(signals.listenerCount('exit')).toBe(0);
+});

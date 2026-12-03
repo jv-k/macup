@@ -7,9 +7,10 @@
  * @module
  */
 
-import { confirm, isCancel, outro, select } from '@clack/prompts';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
+import * as log from '../ui/log';
+import { confirm, isCancel, select } from '../ui/prompt';
 
 /** Injected so the prompt and output belong to the caller. @see {@link runRestore} */
 export interface RestoreDeps {
@@ -44,7 +45,7 @@ export async function runRestore(deps: RestoreDeps): Promise<BackupEntry | null>
   return picked;
 }
 
-/** Wires {@link runRestore} to the real backup store and clack prompts. */
+/** Wires {@link runRestore} to the real backup store and macup's prompts. */
 export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const backups = new BackupStore(paths);
@@ -70,7 +71,7 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
     },
     print: (s) => console.log(s),
   });
-  outro('Done.');
+  log.print(log.success('Done.'));
 }
 
 /** `macup restore`. */

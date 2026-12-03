@@ -10,7 +10,6 @@
  * @module
  */
 
-import { confirm, isCancel } from '@clack/prompts';
 import {
   type AppTarget,
   type OpenApp,
@@ -22,6 +21,7 @@ import {
 } from '../plugins/open-apps';
 import type { PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
+import { confirm, isCancel } from '../ui/prompt';
 import { type SpinnerDeps, withSpinner } from './spinner';
 
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
@@ -32,7 +32,7 @@ export interface Asker {
   confirm(message: string): Promise<boolean>;
 }
 
-/** The real terminal, through clack. The default answer is no: macup quits nothing unasked. */
+/** The real terminal, through macup's confirm. The default answer is no: macup quits nothing unasked. */
 export const TERMINAL_ASKER: Asker = {
   isTerminal: () => process.stdin.isTTY === true && process.stdout.isTTY === true,
   confirm: async (message) => {

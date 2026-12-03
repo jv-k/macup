@@ -24,7 +24,7 @@ import type { CliDeps } from './types';
  * a grammar the parser rejects (#146).
  */
 export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
-  { label: 'macup', desc: 'Interactive wizard' },
+  { label: 'macup', desc: 'Open the dashboard' },
   { label: 'macup outdated', desc: 'Outdated summary across every plugin' },
   { label: 'macup brew list', desc: 'Show tracked brew formulas' },
   { label: 'macup brew list --all', desc: 'Show all installed formulas' },
@@ -86,7 +86,9 @@ export function buildHelp(deps: CliDeps): string {
 
   // Usage
   say(logui.header('USAGE'));
-  say(`  ${s.bold('macup')} ${s.dim('Runs the interactive wizard to pick a plugin and action.')}`);
+  say(
+    `  ${s.bold('macup')} ${s.dim('Opens the dashboard: every tracked package, with the verbs one key away.')}`,
+  );
   say('');
   say(
     `  ${s.bold('macup')} ${s.dim('<plugin>')} ${s.dim('<action>')} ${s.dim('[options] [packages...]')}`,

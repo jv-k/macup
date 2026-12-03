@@ -24,13 +24,13 @@
  * @module
  */
 
-import { confirm, isCancel } from '@clack/prompts';
 import { defineCommand } from 'citty';
 import { INIT_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore } from '../config/store';
+import { confirm, isCancel } from '../ui/prompt';
 import {
   type ScaffoldStore,
   countDetected,
@@ -148,7 +148,7 @@ export function buildInitCommand(deps: CliDeps) {
 
 /**
  * Wires the scaffolder to the live deps: the registry to scan, the store to
- * write, and clack for the prompt. Mirrors runCleanupAction — the decisions
+ * write, and macup's confirm for the prompt. Mirrors runCleanupAction — the decisions
  * live in a pure function and this only supplies the world.
  */
 async function runInitScaffoldAction(

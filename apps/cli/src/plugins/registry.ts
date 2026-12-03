@@ -48,7 +48,7 @@ export { isOnPath, pathTo };
 
 /**
  * Every plugin macup ships, in the order they appear in help, completions, and
- * the wizard. Closed by design: this list plus one file under `plugins/` is the
+ * the dashboard's tabs. Closed by design: this list plus one file under `plugins/` is the
  * entire cost of adding a package manager, and the only chokepoint between the
  * backends and the rest of the app (`CLAUDE.md`).
  *

@@ -1,0 +1,39 @@
+# Dashboard
+
+Running `macup` with no arguments at a terminal opens the dashboard: a full-screen OpenTUI view of every tracked package across every backend, with the verbs one key away (ADR 0064). It replaced the wizard in #250. The PRD's goal G6 pairs it with explicit args for scripting: every verb the dashboard runs is the same operation the command line runs (ADR 0054).
+
+## Requirements
+
+### Entry and exit
+
+1. Bare `macup` opens the dashboard only when stdin and stdout are both a TTY. Otherwise it prints one line, `macup — N plugin(s). Run with --help or a command.`, and exits 0.
+2. The dashboard is loaded by a dynamic `import()`, so no verb loads OpenTUI or its native library (`test/regression/verbs-do-not-load-opentui.test.ts`).
+3. Outside Bun, the runtime of the compiled binary (ADR 0065), bare `macup` at a terminal fails with `the dashboard runs only in the compiled macup binary`.
+4. An unknown top-level flag (`macup --bogus`) is rejected with exit 1 before the dashboard opens. There is no `--dashboard` flag.
+5. `q` or Ctrl-C quits. On quit the session's mutation report prints to scrollback, and a session that changed nothing prints nothing.
+
+### Layout
+
+6. A tab bar holds an `ALL` tab, one tab for each available backend, and a `DOCTOR` tab. Tab and Shift-Tab move between them.
+7. Below it are one package table, a detail strip for the row at the cursor, and an activity line that opens into a drawer while a verb runs (`a` toggles it).
+8. Tracked packages show at once from the applist, every available backend is checked in parallel, and `r` checks them again.
+
+### Verbs
+
+9. Space marks rows. `u`, `i` and `t` update, install and untrack the marked rows, or the row at the cursor when none is marked. `U` updates everything on the tab, or every backend on the `ALL` tab.
+10. One verb runs at a time. While it runs, the drawer streams the backend's output and the cursor follows the package being changed.
+11. `/` opens the search and track overlay. Tracking from it edits `applist.yaml` only.
+12. A verb that needs root suspends the renderer while `sudo -v` asks for the password on the normal screen, then the dashboard resumes (ADR 0040).
+
+## Source of truth
+
+- apps/cli/src/cli/main.ts (bare `macup`: dashboard or hint)
+- apps/cli/src/dashboard/ (the dashboard itself)
+- apps/cli/test/unit/cli/main.test.ts
+- apps/cli/test-dashboard/ (render tests under `bun test`, ADR 0066)
+- apps/docs/content/docs/getting-started/the-dashboard.mdx
+- docs/adr/0064-opentui-dashboard-replaces-the-wizard.md
+
+## Out of scope
+
+Bundles, which join the dashboard when the bundle core lands (ADR 0064).

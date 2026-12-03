@@ -23,7 +23,7 @@
  *   - src/cli/help.ts          — printVersionSplash, showCustomHelp
  *   - src/cli/types.ts         — CliDeps + ActionCommand shapes
  *   - src/commands/<name>.ts   — each ActionCommand + per-plugin subcommand factory
- *   - src/wizard-runner.ts     — interactive default action
+ *   - src/dashboard/open.tsx   — bare `macup` at a terminal (dynamic import)
  *
  * @module
  */
@@ -51,7 +51,6 @@ import { MacupError } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
-import { runWizard } from '../wizard-runner';
 import { type PreparedArgv, findUnknownTopLevelFlags, hasJsonFlag, prepareArgv } from './argv';
 import { type BootstrapInput, bootstrap } from './bootstrap';
 import { dispatch } from './dispatch';
@@ -178,7 +177,7 @@ async function start(
     // Subcommand help (`macup brew --help`) flows through to citty below.
   }
 
-  const root = buildCommandTree(deps, prepared.dashboard);
+  const root = buildCommandTree(deps);
 
   // Startup: warn for plugins that can't load (missing binaries on the
   // supported OS). Skipped silently for plugins whose `supportedOS` doesn't
@@ -194,7 +193,7 @@ async function start(
   }
 
   // The boundary reaches the ROOT too, not just the subcommand tree: the
-  // wizard runs from the root's own run() and calls deps.getStore(), so a
+  // dashboard opens from the root's own run() and calls deps.getStore(), so a
   // fatal condition there (a named applist that isn't on disk, #17) would
   // otherwise escape to the dispatcher and print a stack trace over the
   // message we wrote for the user. Re-wrapping the already-wrapped
@@ -256,7 +255,7 @@ function subCommandFromAction(action: ActionCommand, deps: CliDeps): CommandDef 
   });
 }
 
-function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
+function buildCommandTree(deps: CliDeps): CommandDef {
   const pluginSubCommands: Record<string, ReturnType<typeof commandsFromManifest>> = {};
   for (const plugin of deps.registry) {
     pluginSubCommands[plugin.manifest.id] = commandsFromManifest(plugin, {
@@ -282,10 +281,10 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
     recordRun: deps.recordRun,
   });
 
-  // Only the tree citty dispatches gets the boundary. The wizard calls the
-  // same verbs directly (wizard-runner.ts, dispatchAction) and reports failures
-  // inline so the session survives — routing it through a boundary that exits
-  // the process would turn one failed action into a lost session.
+  // Only the tree citty dispatches gets the boundary. The dashboard runs the
+  // same verbs through the operations module and reports failures inline so
+  // the session survives: routing it through a boundary that exits the
+  // process would turn one failed action into a lost session.
   const topLevelSubCommands = {
     ...Object.fromEntries(
       Object.entries(pluginSubCommands).map(([name, cmd]) => [name, withErrorBoundary(cmd)]),
@@ -301,7 +300,7 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
 
   // Known top-level flags, for rejecting unknown ones (A-1). citty is
   // permissive about unrecognised --flags on the root command, so we detect
-  // them ourselves before falling through to the wizard. --help/--version are
+  // them ourselves before falling through to the dashboard. --help/--version are
   // intercepted above; the rest are stripped from argv before citty. Every
   // action now owns a subcommand (ADR 0029), so the surface's global flags
   // are the whole top-level flag surface. Nothing is merged in from the
@@ -316,14 +315,14 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
       name: 'macup',
       version: getVersion(),
       description:
-        'macup — macOS package update tool with plugin architecture, pins, skip, interactive wizard, and shell completions.',
+        'macup — macOS package update tool with plugin architecture, pins, skip, a full-screen dashboard, and shell completions.',
     },
     subCommands: topLevelSubCommands,
     /**
      * Handles a bare `macup` with no subcommand: rejects an unknown top-level
-     * flag, opens the dashboard behind its hidden flag, or runs the wizard.
+     * flag, opens the dashboard at a terminal, or prints a one-line hint.
      *
-     * @throws {MacupError} When `--dashboard` runs outside the compiled binary.
+     * @throws {MacupError} When the dashboard would open outside the compiled binary.
      */
     async run({ rawArgs }) {
       // citty calls the parent run() even after a subcommand dispatches.
@@ -333,7 +332,7 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
       if (first && first in topLevelSubCommands) return;
 
       // No flag matched: reject unknown top-level flags (A-1) before falling
-      // through to the wizard, so `macup --bogus` errors instead of exiting 0.
+      // through to the dashboard, so `macup --bogus` errors instead of exiting 0.
       const unknownFlags = findUnknownTopLevelFlags(rawArgs, knownTopLevelFlags);
       if (unknownFlags.length > 0) {
         const flag = unknownFlags[0] as string;
@@ -349,21 +348,21 @@ function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
         return;
       }
 
-      // The dashboard, behind its hidden flag, at a terminal only: a pipe or CI
-      // keeps the wizard's non-TTY hint (ADR 0064). The import is dynamic so no
-      // verb loads OpenTUI or its native library, and OpenTUI runs only under
-      // Bun, the runtime inside the compiled binary (ADR 0065).
-      if (dashboard && process.stdin.isTTY && process.stdout.isTTY) {
-        if (!process.versions.bun) {
-          throw new MacupError('the dashboard runs only in the compiled macup binary');
-        }
-        const { openDashboard } = await import('../dashboard/open');
-        await openDashboard(deps);
+      // A pipe or CI has nobody to drive a full-screen view, so it gets a
+      // one-line hint and exit 0, the same line the wizard printed (ADR 0064).
+      if (!process.stdin.isTTY || !process.stdout.isTTY) {
+        logui.print(`macup — ${deps.registry.length} plugin(s). Run with --help or a command.`);
         return;
       }
 
-      // No flag matched: run the interactive wizard (or print a non-TTY hint).
-      await runWizard(deps);
+      // The import is dynamic so no verb loads OpenTUI or its native library,
+      // and OpenTUI runs only under Bun, the runtime inside the compiled
+      // binary (ADR 0065).
+      if (!process.versions.bun) {
+        throw new MacupError('the dashboard runs only in the compiled macup binary');
+      }
+      const { openDashboard } = await import('../dashboard/open');
+      await openDashboard(deps);
     },
   });
 }

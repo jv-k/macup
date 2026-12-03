@@ -1,6 +1,10 @@
 # ADR 0028: Subclass @clack/core's AutocompletePrompt, and pin core to prompts' version
 
-> Status: accepted · Date: 2026-07-15 · Deciders: John Valai
+> Status: superseded by ADR-0064 · Date: 2026-07-15 · Deciders: John Valai
+
+**Lapsed (2026-12-03, #250).** The dashboard replaced the wizard, and the picker this ADR pins for
+went with it. macup now depends on neither `@clack/core` nor `@clack/prompts` (ADR 0081), so there is
+no subclass and no pin to keep. The record below stands as history.
 
 ## Context
 

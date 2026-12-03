@@ -7,9 +7,13 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LogLevels, consola } from 'consola';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getVersion } from '../../../src/version';
 import { runMain } from '../../fixtures/run-main';
+
+// The dashboard itself needs Bun and a terminal; here it only has to be opened.
+const openDashboard = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../../../src/dashboard/open', () => ({ openDashboard }));
 
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-main-')), 'applist.yaml') };
 
@@ -48,5 +52,45 @@ describe('main', () => {
     } finally {
       process.exitCode = before;
     }
+  });
+
+  // #250: bare `macup` opens the dashboard where someone can use it, and
+  // prints the one-line hint to a pipe or CI, as the wizard did.
+  describe('bare macup', () => {
+    const saved = {
+      stdin: Object.getOwnPropertyDescriptor(process.stdin, 'isTTY'),
+      stdout: Object.getOwnPropertyDescriptor(process.stdout, 'isTTY'),
+    };
+    afterEach(() => {
+      for (const [name, desc] of Object.entries(saved)) {
+        const stream = process[name as 'stdin' | 'stdout'];
+        if (desc) Object.defineProperty(stream, 'isTTY', desc);
+        else Reflect.deleteProperty(stream, 'isTTY');
+      }
+      Reflect.deleteProperty(process.versions, 'bun');
+      openDashboard.mockClear();
+    });
+
+    const HINT = 'Run with --help or a command.';
+    const NO_BUN = 'the dashboard runs only in the compiled macup binary';
+    it.each([
+      { stdin: true, stdout: true, bun: true, code: 0, opens: true, says: '' },
+      { stdin: false, stdout: true, bun: true, code: 0, opens: false, says: HINT },
+      { stdin: true, stdout: false, bun: true, code: 0, opens: false, says: HINT },
+      // Node at a terminal: OpenTUI needs Bun, the compiled binary's runtime.
+      { stdin: true, stdout: true, bun: false, code: 1, opens: false, says: NO_BUN },
+    ])('stdin TTY $stdin, stdout TTY $stdout, Bun $bun: dashboard $opens', async (row) => {
+      Object.defineProperty(process.stdin, 'isTTY', { value: row.stdin, configurable: true });
+      Object.defineProperty(process.stdout, 'isTTY', { value: row.stdout, configurable: true });
+      if (row.bun)
+        Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
+
+      const { code, stdout, stderr } = await runMain([], { env: ENV });
+
+      expect(code).toBe(row.code);
+      expect(openDashboard).toHaveBeenCalledTimes(row.opens ? 1 : 0);
+      expect(`${stdout}${stderr}`).toContain(row.says);
+      expect(stdout.includes(HINT)).toBe(row.says === HINT);
+    });
   });
 });

@@ -76,38 +76,52 @@ export MACUP_CONFIG="${SANDBOX_DIR}/applist.yaml"
 : > "$MACUP_CONFIG"
 
 # Shim `macup` onto PATH so the recording shows a clean command name instead
-# of `node /abs/path/to/dist/cli.mjs`.
+# of `bun /abs/path/to/dist/cli.mjs`. Bun when it is installed, because bare
+# `macup` opens the dashboard and OpenTUI runs only under Bun (ADR 0065);
+# Node otherwise, which runs every verb.
+RUNTIME=node
+command -v bun >/dev/null 2>&1 && RUNTIME=bun
 mkdir -p "$SANDBOX_DIR/bin"
 cat > "$SANDBOX_DIR/bin/macup" <<EOF
 #!/usr/bin/env bash
-exec node "$CLI_ENTRY" "\$@"
+exec $RUNTIME "$CLI_ENTRY" "\$@"
 EOF
 chmod +x "$SANDBOX_DIR/bin/macup"
 export PATH="$SANDBOX_DIR/bin:$PATH"
 
 # --fake-brew: shadow the real Homebrew with a deterministic stand-in and
-# seed the applist with tracked formulas, so recordings (dev/wizard.tape)
+# seed the applist with tracked formulas, so recordings (dev/dashboard.tape)
 # show a stable list/outdated/update flow without touching real packages —
 # and render identically on CI runners. Covers exactly the calls the brew
 # plugin makes (plugins/brew.ts); upgrades sleep so spinners are visible.
 if (( FAKE_BREW )); then
   cat > "$SANDBOX_DIR/bin/brew" <<'EOF'
 #!/usr/bin/env bash
+# Stateful: an upgrade is remembered, so the listing and the outdated check
+# macup reads after it see the new version, as they would with real brew.
+UPGRADED="$(dirname "$0")/../brew-upgraded"
+touch "$UPGRADED"
+upgraded() { grep -qx "$1" "$UPGRADED"; }
 case "$1" in
   --version) echo "Homebrew 4.5.13" ;;
+  doctor) echo "Your system is ready to brew." ;;
   list)
     if [[ "$*" == *"--cask"* ]]; then
       echo "firefox 140.0.2"
     else
-      printf '%s\n' "curl 8.14.1" "git 2.49.0" "jq 1.7.1" "wget 1.25.0"
+      echo "curl 8.14.1"
+      if upgraded git; then echo "git 2.50.1"; else echo "git 2.49.0"; fi
+      if upgraded jq; then echo "jq 1.8.1"; else echo "jq 1.7.1"; fi
+      echo "wget 1.25.0"
     fi
   ;;
   outdated)
-    if [[ "$*" == *"--cask"* ]]; then
-      echo '{"formulae":[],"casks":[]}'
-    else
-      echo '{"formulae":[{"name":"git","installed_versions":["2.49.0"],"current_version":"2.50.1"},{"name":"jq","installed_versions":["1.7.1"],"current_version":"1.8.1"}],"casks":[]}'
+    rows=()
+    if [[ "$*" != *"--cask"* ]]; then
+      upgraded git || rows+=('{"name":"git","installed_versions":["2.49.0"],"current_version":"2.50.1"}')
+      upgraded jq || rows+=('{"name":"jq","installed_versions":["1.7.1"],"current_version":"1.8.1"}')
     fi
+    echo "{\"formulae\":[$(IFS=,; echo "${rows[*]}")],\"casks\":[]}"
   ;;
   upgrade)
     shift
@@ -115,6 +129,7 @@ case "$1" in
     sleep 1
     echo "==> Upgrading $1"
     sleep 0.4
+    echo "$1" >> "$UPGRADED"
   ;;
   *)
     echo "fake brew: unhandled call: brew $*" >&2

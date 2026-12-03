@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 #
 # dev/screenshots.sh — regenerate the README/docs CLI visuals via vhs:
-# img/screenshot.png, img/demo.gif (+ demo-final.png), img/wizard.gif
-# (+ wizard-final.png).
+# img/screenshot.png, img/demo.gif (+ demo-final.png), img/dashboard.gif
+# (+ dashboard-final.png).
 #
 # Usage, from the monorepo root:
 #   pnpm screenshots           # all three
 #   pnpm screenshots:help      # just the --help PNG
 #   pnpm screenshots:demo      # just the direct-CLI demo GIF
-#   pnpm screenshots:wizard    # just the interactive-wizard GIF
+#   pnpm screenshots:dashboard # just the dashboard GIF
 #
-# Or invoke it directly: ./apps/cli/dev/screenshots.sh [help|demo|wizard]
+# Or invoke it directly: ./apps/cli/dev/screenshots.sh [help|demo|dashboard]
 # (./dev/screenshots.sh from apps/cli, which is how apps/cli/package.json
 # spells the same scripts).
 #
 # Requires: vhs (https://github.com/charmbracelet/vhs).  Install: brew install vhs
+# The dashboard recording also needs bun, the runtime OpenTUI runs under.
 # Also builds dist/cli.mjs first so the sandbox shim has something to invoke.
 
 set -eo pipefail
@@ -68,21 +69,21 @@ case "$target" in
     vhs apps/cli/dev/demo.tape
     compress_gif img/demo.gif
   ;;
-  wizard)
-    clean img/wizard.gif img/wizard-final.png
-    vhs apps/cli/dev/wizard.tape
-    compress_gif img/wizard.gif
+  dashboard)
+    clean img/dashboard.gif img/dashboard-final.png
+    vhs apps/cli/dev/dashboard.tape
+    compress_gif img/dashboard.gif
   ;;
   all)
-    clean img/screenshot.png img/tmp/help.gif img/demo.gif img/demo-final.png img/wizard.gif img/wizard-final.png
+    clean img/screenshot.png img/tmp/help.gif img/demo.gif img/demo-final.png img/dashboard.gif img/dashboard-final.png
     vhs apps/cli/dev/help.tape
     vhs apps/cli/dev/demo.tape
     compress_gif img/demo.gif
-    vhs apps/cli/dev/wizard.tape
-    compress_gif img/wizard.gif
+    vhs apps/cli/dev/dashboard.tape
+    compress_gif img/dashboard.gif
   ;;
   *)
-    echo "screenshots: unknown target '$target' (expected: help | demo | wizard | all)" >&2
+    echo "screenshots: unknown target '$target' (expected: help | demo | dashboard | all)" >&2
     exit 2
   ;;
 esac

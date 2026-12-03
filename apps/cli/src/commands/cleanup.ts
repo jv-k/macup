@@ -7,9 +7,9 @@
  * @module
  */
 
-import { confirm, isCancel } from '@clack/prompts';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { BackupStore } from '../config/backup';
+import { confirm, isCancel } from '../ui/prompt';
 
 /** Injected so the confirmation and output are the caller's, keeping the decision logic testable. */
 export interface CleanupDeps {
@@ -42,7 +42,7 @@ export async function runCleanup(deps: CleanupDeps): Promise<number> {
   return count;
 }
 
-/** Wires {@link runCleanup} to the real backup store and a clack prompt. */
+/** Wires {@link runCleanup} to the real backup store and macup's confirm. */
 export async function runCleanupAction(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const backups = new BackupStore(paths);

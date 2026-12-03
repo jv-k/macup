@@ -44,15 +44,16 @@ tree. New code should match, not invent.
 ### CLI / UX discipline
 
 - **User output** goes through the helpers in `src/ui/`, not raw
-  `console.log`. Prompts use `@clack/prompts`; plain output uses the
-  project's log helpers.
+  `console.log`. Prompts use `ui/prompt.ts` and waits use `ui/spinner.ts`
+  (ADR 0081); plain output uses the project's log helpers.
 - **Exit codes** come from `MacupError#exitCode` (see `src/errors.ts`).
   New failure modes add a `MacupError` subclass (e.g.
   `ErrPluginUnavailable`, `ErrInvalidConfig`, `ErrBackupNotFound`)
   rather than throwing a bare `Error`.
-- **TTY-awareness**: interactive wizard runs only when `process.stdin`
-  is a TTY; piped / non-TTY invocations print a one-line hint and return (see `src/wizard-runner.ts`). Never prompt under
-  pipes.
+- **TTY-awareness**: the dashboard opens only when `process.stdin` and
+  `process.stdout` are both a TTY; piped / non-TTY invocations print a
+  one-line hint and return (see `src/cli/main.ts`). Never prompt under
+  pipes: a prompt with no terminal answers at once (ADR 0081).
 - **Errors to stderr, normal output to stdout** so users can pipe
   `list --json` cleanly.
 - **`NO_COLOR` / piping** must strip ANSI. The UI layer already
@@ -195,8 +196,8 @@ Rules:
 - Typed errors flow up to the error boundary every command is wrapped in
   (`src/cli/error-boundary.ts`), which translates them to a
   human-readable message + `exitCode`.
-- Plugin manifests drive completions, help text, and the wizard's
-  option lists. Never hard-code a plugin list outside the registry.
+- Plugin manifests drive completions, help text, and the dashboard's
+  tabs. Never hard-code a plugin list outside the registry.
 - Dry-run is plumbed through the exec wrapper. If a new step touches
   state and doesn't go through `src/exec/run.ts`, it must honour dry-run
   explicitly.
@@ -221,7 +222,7 @@ Rules:
   itself `release:` (see ADR 0025).
 - Scope is conventional, not enforced. Use the area label without its
   prefix (`cli`, `tui`, `config`, `plugins`, `bundles`, `testing`,
-  `docs`, `ci`, `helpsystem`) or the module you touched (`wizard`, `ui`,
+  `docs`, `ci`, `helpsystem`) or the module you touched (`dashboard`, `ui`,
   `exec`, `adr`, `repo`).
 - Imperative mood, lowercase subject, no trailing period, ≤ 70 chars.
 

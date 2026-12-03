@@ -6,12 +6,12 @@ The PRD's macOS-first UX shows curated output by default, streams live subproces
 
 ### Splash and identity
 
-1. The wizard, `--help`, and `--version` open with a splash block (name, version, description, author, homepage); `macup logo` prints the ASCII Apple logo on demand.
+1. `--help` and `--version` open with a splash block (name, version, description, author, homepage); `macup logo` prints the ASCII Apple logo on demand.
 2. Color respects `NO_COLOR` and TTY detection through a single runtime predicate; every renderer takes the resolved flag instead of re-probing.
 
 ### Gutter-streamed activity feedback (ADR 0043)
 
-3. On a TTY, install and update flows open with an activity header, stream their `user-action` subprocess output as gutter lines through the `ui/log.ts` print seam, and close with one completion line, so the output reads as one transcript with the prompts, not as a separate pane. Queries show a clack inline spinner while they run.
+3. On a TTY, install and update flows open with an activity header, stream their `user-action` subprocess output as gutter lines through the `ui/log.ts` print seam, and close with one completion line, so the output reads as one transcript with the prompts, not as a separate pane. Queries show an inline spinner (`ui/spinner.ts`) while they run, which settles to its done or failed line.
 4. One append-only rendering path: no reserved rows, no DECSTBM scroll regions, no capability probe, no SIGWINCH handling, and no `MACUP_STATUS_BAR` escape hatch. The same code path serves rich terminals, dumb terminals, pipes, and CI.
 5. Off a TTY (or under `--debug`), the stream is suppressed and only the result prints; `--debug` hands presentation to the tracing runner.
 

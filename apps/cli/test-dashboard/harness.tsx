@@ -14,7 +14,8 @@
 // The runner streams a user-action's recorded stdout to the dashboard's sink,
 // as a live backend's output would arrive, and once a verb has run, a listing
 // in AFTER_VERB answers in place of its recording, so the listing that judges
-// the verb sees the package changed.
+// the verb sees the package changed. A search answers from SEARCHES, behind
+// the same gate.
 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -49,6 +50,34 @@ const AFTER_VERB: readonly FixtureEntry[] = [
     cmd: 'npm',
     args: ['outdated', '-g', '--json'],
     result: { stdout: '{}', stderr: '', exitCode: 0 },
+  },
+];
+
+/** What the backends' searches find: npm's for `prettier`, and brew's casks for `iterm`. */
+const SEARCHES: readonly FixtureEntry[] = [
+  {
+    cmd: 'npm',
+    args: ['search', '--json', 'prettier'],
+    result: {
+      stdout: JSON.stringify([
+        { name: 'prettier', description: 'Prettier is an opinionated code formatter' },
+        {
+          name: 'eslint-config-prettier',
+          description: 'Turns off rules that conflict with Prettier',
+        },
+        {
+          name: 'typescript',
+          description: 'TypeScript is a language for application-scale JavaScript',
+        },
+      ]),
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'brew',
+    args: ['search', '--cask', 'iterm'],
+    result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
   },
 ];
 
@@ -101,7 +130,7 @@ export async function renderDashboard(width: number, height: number) {
   );
   const runner = new GatedRunner(
     new FixtureExecRunner({
-      fixtures: recordings.flat(),
+      fixtures: [...recordings.flat(), ...SEARCHES],
       // Every built-in backend on the fake PATH, so the bar holds all of them.
       onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
     }),

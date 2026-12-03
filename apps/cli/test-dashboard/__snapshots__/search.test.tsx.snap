@@ -1,0 +1,85 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     SEARCH NPM prettier                                                                                            │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ enter search  esc close                                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;
+
+exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     SEARCH NPM prettier                                                                                            │
+│ ❯   prettier  Prettier is an opinionated code formatter                                                              │
+│     eslint-config-prettier  Turns off rules that conflict with Prettier                                              │
+│     typescript  tracked                                                                                              │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ↑↓ move  space mark  enter track  esc close                                                                          │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;
+
+exports[`the search and track overlay asks for a backend first on the ALL tab 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ALL 5 ✖  BREW 3   NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     SEARCH which backend?                                                                                          │
+│ ❯   brew formulas                                                                                                    │
+│     brew casks                                                                                                       │
+│     npm                                                                                                              │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ ↑↓ move  enter choose  esc close                                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;

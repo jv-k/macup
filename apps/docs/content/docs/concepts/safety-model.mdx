@@ -60,6 +60,27 @@ This updates 12 package(s) across all managers. Continue?
 
 The prompt defaults to yes, so Enter proceeds and declining cancels. Single-manager runs such as `macup brew update` are not gated: their scope is narrow and named. Reach for `--dry-run` first when you want a look at one manager before it runs.
 
+## Root only for a declared operation
+
+macup never runs as root, and you should not run it with `sudo`: Homebrew refuses to run as root, and macup would read root's config instead of yours. A plugin names the operations that need root in its manifest instead. Today that is the `system` plugin's `install` and `update`, because `softwareupdate --install` needs root.
+
+Before such an operation runs, macup asks for your password once. It asks after the `all` confirmation, or before the first spinner for a single-manager run, so the prompt never lands inside the output. Then it runs the command as `sudo -n softwareupdate --install <label> --verbose`.
+
+```bash
+macup system update
+# Password: (asked once, before any output)
+```
+
+If you decline, type a wrong password, or run with no terminal, macup does not stop. Every other manager still runs. The report marks each system update `failed` with the reason, and the run exits 1. With no terminal macup never prompts: it continues only if sudo needs no password, for example from cached credentials.
+
+`--dry-run` asks for no password. It prints the `softwareupdate` command and notes that it would run as root.
+
+<Callout type="warn">
+
+On Apple silicon, `softwareupdate` can also ask for a volume owner's credentials (`--user` and `--stdinpass`) to install a macOS update. macup does not supply these. If an OS update fails for this reason, run `softwareupdate --install <label>` yourself, or use System Settings.
+
+</Callout>
+
 ## Why this split
 
 Config edits are cheap to reverse, so macup makes them reversible automatically. Package upgrades are not cheap to reverse, so macup makes them explicit instead: preview with `--dry-run`, confirm a bulk `all` run, pin anything you cannot afford to move. The guards match the cost of the mistake they prevent.

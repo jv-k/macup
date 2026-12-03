@@ -24,6 +24,7 @@
 import type { ApplistKey } from '../config/schema';
 import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrMutateFailed, type MutateFailure } from '../errors';
+import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
 import { errorMessage, probeOrThrow } from './probe';
 import { type SelectionPolicy, resolveSelection } from './selection';
@@ -401,6 +402,14 @@ export interface ApplyOptions extends MutateOptions {
    * failure. ADR 0056 (a dry run emits the report) retires it.
    */
   readonly stopOnFailure?: boolean;
+  /**
+   * The run's one pre-authorization (`authorizeRun`, ADR 0040). Read only
+   * when the plugin declares this verb in `elevates` and the run is not a
+   * dry run: granted, every command the verb issues runs as `sudo -n`;
+   * declined or absent, the verb is never called and every ref fails with
+   * the reason, so the rest of the run carries on as a shortfall.
+   */
+  readonly elevation?: Elevation;
 }
 
 // The message this ref's attempt carries: the failure named for it, or the
@@ -415,7 +424,9 @@ function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: u
 /**
  * Apply a verb to these refs: one call per ref, every ref attempted whatever
  * happened to the one before it (ADR 0052), each failure recorded with its
- * bounded message, then the plugin's health check when it declares one. The
+ * bounded message, then the plugin's health check when it declares one. A
+ * verb the plugin declares in `elevates` runs as root only under a granted
+ * `opts.elevation`, and otherwise not at all (ADR 0040). The
  * outcomes are not verdicts: the consumer takes its `list()` snapshots and
  * the report classifies against them (ADR 0052 rule 2).
  * @throws Error when the manifest advertises the verb without the method,
@@ -436,12 +447,26 @@ export async function applyRefs(
   const mutateOpts: MutateOptions = { dryRun: opts.dryRun ?? false };
   const around = opts.onAttempt ?? ((_ref, _index, _total, run) => run());
 
+  const elevated = !opts.dryRun && elevates(plugin.manifest, verb);
+  if (elevated && opts.elevation?.granted !== true) {
+    const reason =
+      opts.elevation?.granted === false ? opts.elevation.reason : 'no authorization was requested';
+    const failures = refs.map((ref) => ({ ref, message: declinedMessage(reason) }));
+    return {
+      outcomes: failures.map(({ ref, message }) => ({ ref, durationMs: 0, failure: message })),
+      failures,
+    };
+  }
+  const verbCtx: PluginContext = elevated
+    ? { ...ctx, exec: new ElevatedExecRunner(ctx.exec) }
+    : ctx;
+
   const outcomes: RefOutcome[] = [];
   const failures: MutateFailure[] = [];
   for (const [i, ref] of refs.entries()) {
     const started = performance.now();
     try {
-      await around(ref, i + 1, refs.length, () => mutate(ctx, [ref], mutateOpts));
+      await around(ref, i + 1, refs.length, () => mutate(verbCtx, [ref], mutateOpts));
       outcomes.push({ ref, durationMs: performance.now() - started });
     } catch (err) {
       if (ctx.signal.aborted || opts.stopOnFailure) throw err;

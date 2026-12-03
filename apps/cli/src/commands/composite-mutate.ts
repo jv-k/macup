@@ -10,7 +10,13 @@
 
 import type { ConfigStore } from '../config/store';
 import type { MutateFailure } from '../errors';
-import { applyRefs, mutateFor, planInstall, selectUpdate } from '../plugins/operations';
+import {
+  type ApplyOptions,
+  applyRefs,
+  mutateFor,
+  planInstall,
+  selectUpdate,
+} from '../plugins/operations';
 import { type ProbeOutcome, probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   MutateOptions,
@@ -42,6 +48,12 @@ export interface ConstituentPlan {
   readonly before: readonly PackageStatus[];
   readonly message?: string;
 }
+
+/**
+ * How {@link applyComposite} runs: the dry-run switch and the run's one
+ * pre-authorization, each constituent's `applyRefs` reading both (ADR 0040).
+ */
+export type ApplyCompositeOptions = Pick<ApplyOptions, 'dryRun' | 'elevation'>;
 
 /** What {@link planComposite} needs to know about the run beyond its mode. */
 export interface PlanOptions {
@@ -164,7 +176,9 @@ function planFromProbe(
  * after snapshot, never as a verdict here. The one exception is cancellation:
  * a failure after the signal aborted is what a SIGINT-cancelled subprocess
  * threw, and the run must end there rather than march through the remaining
- * refs and backends. No constituent's health check runs: `all` never ran
+ * refs and backends. A constituent whose verb needs root runs under
+ * `opts.elevation`, or is recorded as failed without running when the run
+ * has none (ADR 0040). No constituent's health check runs: `all` never ran
  * them, and the e2e dry-run guard reads every `[dry-run]` line as a mutating
  * call.
  *
@@ -174,7 +188,7 @@ export async function applyComposite(
   mode: MutationMode,
   plans: readonly ConstituentPlan[],
   makeCtx: () => PluginContext,
-  opts: MutateOptions,
+  opts: ApplyCompositeOptions,
 ): Promise<ConstituentOutcome[]> {
   const outcomes: ConstituentOutcome[] = [];
   for (const plan of plans) {
@@ -189,6 +203,7 @@ export async function applyComposite(
     }
     const { failures } = await applyRefs(plan.plugin, makeCtx(), mode, plan.refs, {
       dryRun: opts.dryRun,
+      elevation: opts.elevation,
       healthCheck: false,
     });
     outcomes.push({

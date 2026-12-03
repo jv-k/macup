@@ -29,6 +29,7 @@
 import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { dryRunElevationNote } from '../plugins/elevation';
 import { mutateFor } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
@@ -46,7 +47,7 @@ import {
   applyComposite,
   planComposite,
 } from './composite-mutate';
-import { type CommandDeps, makeCtx } from './from-manifest';
+import { type CommandDeps, authorizeFor, makeCtx } from './from-manifest';
 import {
   type MutationMode,
   type PluginRun,
@@ -257,16 +258,28 @@ async function runCompositeMutation(
         return;
       }
     }
+  }
+  // The constituents that will act, and of those the ones whose verb needs
+  // root. Pre-authorized once, here at the confirmation step, before the
+  // header and any pane: a refusal is a shortfall for those constituents
+  // alone, and every other one still runs (ADR 0040).
+  const acting = plans
+    .filter((p) => p.status === 'planned' && p.refs.length > 0)
+    .map((p) => p.plugin);
+  const elevation = await authorizeFor(deps, acting, mode, dryRun);
+  if (total > 0) {
     printHuman('');
     printHuman(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
     printHuman('');
   }
-  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun });
+  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun, elevation });
 
   // A dry run mutates nothing, so there is no after snapshot to reconcile and
   // no report to build. The pre-report lines and the zero exit stand.
   if (dryRun) {
     for (const o of outcomes) reportConstituentLine(printHuman, o);
+    const note = dryRunElevationNote(acting, mode);
+    if (note) printHuman(log.info(note));
     if (total === 0) printHuman(log.info(`Nothing to ${mode}.`));
     return;
   }

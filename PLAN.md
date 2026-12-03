@@ -62,28 +62,28 @@ kryso shift --issues "202 181 200 183 123" --base "$BASE"
 kryso shift --issues "210 130 237 5" --base "$BASE"
 ```
 
-- [ ] #202: one `printMutationReport`, one table keyed by mode, one exported `refKey`, no local `installFake`, an `Argv` type.
+- [x] #202: one `printMutationReport`, one table keyed by mode, one exported `refKey`, no local `installFake`, an `Argv` type.
   - Files: `apps/cli/src/commands/mutation-report.ts`, `commands/from-manifest.ts`, `commands/composite.ts`, `plugins/operations.ts`, `plugins/helpers.ts`, `test/integration/commands/composite-mutate.test.ts`.
   - Accept: no snapshot or assertion changes. No `mode === 'update' ?` ternary is left in the command layer.
-- [ ] #181: a dry run emits the mutation report (ADR 0056). `CONTEXT.md` and the `exitCodeFor` JSDoc point at ADR 0052 rule 4.
+- [x] #181: a dry run emits the mutation report (ADR 0056). `CONTEXT.md` and the `exitCodeFor` JSDoc point at ADR 0052 rule 4.
   - Files: `commands/mutation-report.ts`, `commands/from-manifest.ts`, `commands/composite.ts`, `CONTEXT.md`, the scripting and safe-updates guides.
   - Accept: `update --all --json --dry-run` puts exactly one document on stdout with `dryRun: true`.
-- [ ] #200: no health spinner under `--dry-run`, and a test pins the health check before the Verifying probe.
+- [x] #200: no health spinner under `--dry-run`, and a test pins the health check before the Verifying probe.
   - Files: `plugins/operations.ts`, `commands/spinner.ts`.
-- [ ] #183: `update` carries the listed kind, `xcode install "Command Line Tools"` reaches `xcode-clt`, and the `mas` calls go through `runMasAction`.
+- [x] #183: `update` carries the listed kind, `xcode install "Command Line Tools"` reaches `xcode-clt`, and the `mas` calls go through `runMasAction`.
   - Files: `commands/from-manifest.ts`, `plugins/subtype-table.ts`, `plugins/xcode.ts`.
   - Accept: a failed Xcode update reports `failed` and exits 1.
 - [ ] #123: the `--debug` trace header goes through `redactArgs`. The log gains a run record at start-up, with an amendment to ADR 0045.
   - Files: `exec/tracing.ts`, `exec/logging.ts`, `docs/adr/0045-*.md`.
-- [ ] #210: the docs quote the copy that the CLI prints now.
+- [x] #210: the docs quote the copy that the CLI prints now.
   - Accept: `grep -rn "All package managers\|across all managers\|Which package manager" docs/ apps/docs/content` returns nothing.
-- [ ] #130: the JSDoc coverage test reaches `plugins/` and arrow functions.
+- [x] #130: the JSDoc coverage test reaches `plugins/` and arrow functions.
   - Files: `test/unit/jsdoc-coverage.test.ts`, `apps/cli/plugins/*.ts`, `docs/CODING_STANDARDS.md`.
-- [ ] #237: the closer's counter sits at the header's column, and one `expectHangs` helper serves the hang suite.
+- [x] #237: the closer's counter sits at the header's column, and one `expectHangs` helper serves the hang suite.
   - Files: `commands/spinner.ts`, `test/unit/ui/hang.test.ts`.
-- [ ] #5: a tracked marker in `list --all`.
+- [x] #5: a tracked marker in `list --all`.
   - Files: `commands/from-manifest.ts`.
-- [ ] #218: closes when the PR that carries this plan merges. ADR 0068 is the record it asked for.
+- [x] #218: closes when the PR that carries this plan merges. ADR 0068 is the record it asked for.
 - [ ] Merge `integration/181-hardening` into `main`.
 
 ## Wave 2: init and the entry point
@@ -92,13 +92,13 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
 kryso shift --issues "170 150 256" --base "$(kryso integration 170 init-reconcile)"
 ```
 
-- [ ] #170: `init` compares brew names by identity, `--prune` keeps a tracked dependency, and `--dry-run --prune` names the entries.
+- [x] #170: `init` compares brew names by identity, `--prune` keeps a tracked dependency, and `--dry-run --prune` names the entries.
   - Files: `commands/init-scaffold.ts`, `plugins/brew.ts`, `docs/adr/0047-*.md`.
   - Accept: the applist directory is byte-identical after a dry run.
-- [ ] #150: `main(argv, deps)` is exported and the six regression tests run in-process.
+- [x] #150: `main(argv, deps)` is exported and the six regression tests run in-process.
   - Files: `src/cli.ts`, `src/cli/bootstrap.ts`, `test/regression/`.
   - Accept: no test under `test/regression/` starts a real backend.
-- [ ] #256: `macup diff` reports drift in both directions, read-only. It reuses the reconciliation that #170 corrects, so it runs last.
+- [x] #256: `macup diff` reports drift in both directions, read-only. It reuses the reconciliation that #170 corrects, so it runs last.
   - Accept: exit 0 with no drift, exit 1 with drift, and no write to the applist.
 - [ ] Merge `integration/170-init-reconcile` into `main`.
 
@@ -108,14 +108,14 @@ kryso shift --issues "170 150 256" --base "$(kryso integration 170 init-reconcil
 kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
 ```
 
-- [ ] #247: the compiled binary is the only artefact, with an npm launcher (ADR 0065).
+- [x] #247: the compiled binary is the only artefact, with an npm launcher (ADR 0065).
   - Files: `apps/cli/package.json`, `.github/workflows/release.yml`, `apps/cli/scripts/`, `scripts/npm-placeholder/`.
   - Accept: the end-to-end smoke test passes against the launcher.
-- [ ] #255: the tap formula, and the release step that updates it.
+- [x] #255: the tap formula, and the release step that updates it.
 - [ ] Merge `integration/247-binary-release` into `main`.
 - [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_TOKEN` (write access to `jv-k/homebrew-tap`, ADR 0071), set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
-- [ ] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
+- [x] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
 
 ## Wave 4: dashboard
 
@@ -124,14 +124,14 @@ BASE="$(kryso integration 246 dashboard)"
 kryso shift --issues "248 119" --base "$BASE"
 ```
 
-- [ ] #248: theme tokens and the theme set.
+- [x] #248: theme tokens and the theme set.
   - Files: `apps/cli/src/ui/log.ts`, a new tokens module, `config/schema.ts`.
   - Accept: output under a pipe is byte-identical.
-- [ ] #119: the elevation mechanism of ADR 0040, with `elevates: ['install']` on the `system` plugin.
+- [x] #119: the elevation mechanism of ADR 0040, with `elevates: ['install']` on the `system` plugin.
   - Files: `plugins/types.ts`, `exec/run.ts`, `plugins/system.ts`, the host confirmation step.
   - Accept: the fixture tests cover a declined elevation and a run with no terminal.
 - [ ] You: run `macup system update` once against a real pending update. This is the check that #108 asked for.
-- [ ] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
+- [x] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
 
 ```sh
 kryso shift --epic 249 --sweeps 3 --base integration/246-dashboard
@@ -171,8 +171,8 @@ Each issue carries a brief with the decisions I recommend. Read the brief and co
 kryso shift --issues "12 254 252 88" --base "$(kryso integration 88 features)"
 ```
 
-- [ ] #12: `outdated --changes` shows a release-notes link for each outdated package.
-- [ ] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
-- [ ] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
-- [ ] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
+- [x] #12: `outdated --changes` shows a release-notes link for each outdated package.
+- [x] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
+- [x] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
+- [x] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
 - [ ] Merge `integration/88-features` into `main`.

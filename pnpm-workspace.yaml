@@ -7,3 +7,14 @@ onlyBuiltDependencies:
   - "@biomejs/biome"
   - esbuild
   - node-pty
+
+# The release cross-compiles the binary for both Mac architectures
+# (`build:binary --all`, ADR 0065), and OpenTUI ships its native library as one
+# optional package per architecture. Install both, or the build for the other
+# architecture cannot resolve it.
+supportedArchitectures:
+  os:
+    - darwin
+  cpu:
+    - arm64
+    - x64

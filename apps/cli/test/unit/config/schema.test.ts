@@ -15,6 +15,8 @@ describe('ApplistSchema', () => {
       brew: { formulas: [], casks: [] },
       pins: {},
       skip: {},
+      bundles: [],
+      'bundle-definitions': {},
     });
   });
 
@@ -44,7 +46,7 @@ describe('ApplistSchema', () => {
       pins: { npm: { typescript: '5.3.3' } },
       skip: { brew: ['legacy-dep'] },
     };
-    expect(ApplistSchema.parse(input)).toEqual(input);
+    expect(ApplistSchema.parse(input)).toEqual({ ...input, bundles: [], 'bundle-definitions': {} });
   });
 
   it('rejects non-string entries in package lists', () => {

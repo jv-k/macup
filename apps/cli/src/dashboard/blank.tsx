@@ -16,7 +16,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import type { KeyHint } from '../ui/hints';
 import { GLYPHS, type Role } from '../ui/theme';
-import type { BackendCheck } from './checks';
+import { type BackendCheck, type CheckProblem, isProblem } from './checks';
 import { hintRun } from './help';
 import { GLYPH_CELLS, GLYPH_GAP, HINT_GAP, spaces } from './layout';
 import type { Palette } from './pill';
@@ -56,7 +56,7 @@ export interface TableBlankInput {
 }
 
 /** Why a check that did not load left its tab blank, and the key that tries again. */
-function problem(check: Extract<BackendCheck, { readonly reason: string }>): BlankState {
+function problem(check: CheckProblem): BlankState {
   switch (check.state) {
     case 'unavailable':
       // The reason says what is missing and how to install it.
@@ -76,11 +76,12 @@ function problem(check: Extract<BackendCheck, { readonly reason: string }>): Bla
         keys: [CHECK_AGAIN],
       };
     default:
+      // The reason says what failed in plain words, then the backend's own message.
       return {
         glyph: GLYPHS.error,
         role: 'bad',
         title: 'Check failed',
-        why: check.detail ?? check.reason,
+        why: check.reason,
         keys: [CHECK_AGAIN],
       };
   }
@@ -112,8 +113,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       keys: [NEXT_TAB],
     };
   }
-  if (!all && check !== undefined && check.state !== 'loaded' && check.state !== 'checking')
-    return problem(check);
+  if (!all && check !== undefined && isProblem(check)) return problem(check);
   // Xcode and System track nothing: an empty table there means nothing to update.
   if (!all && !input.tracks) {
     return {

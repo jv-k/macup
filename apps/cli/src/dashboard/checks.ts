@@ -40,6 +40,13 @@ export type BackendCheck =
       readonly detail?: string;
     };
 
+/** A check that answered without loading: unavailable, failed or timed out. */
+export type CheckProblem = Extract<BackendCheck, { readonly reason: string }>;
+
+/** Whether `check` answered without loading. */
+export const isProblem = (check: BackendCheck): check is CheckProblem =>
+  check.state !== 'checking' && check.state !== 'loaded';
+
 /** A check that has not answered yet. */
 export const CHECKING: BackendCheck = { state: 'checking' };
 

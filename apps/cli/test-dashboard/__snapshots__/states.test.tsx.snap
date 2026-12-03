@@ -62,7 +62,7 @@ exports[`the blank, loading and error states draws a backend whose check failed 
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                               Installed Latest    Pin     State            │
 │      ✖ Check failed                                                                                                  │
-│        Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                          │
+│        The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust t…  │
 │        r Check again                                                                                                 │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -79,7 +79,7 @@ exports[`the blank, loading and error states draws a backend whose check failed 
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
 │ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -135,7 +135,7 @@ exports[`the blank, loading and error states draws System with nothing pending 1
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
 │ ! Checked 5 backends, 3 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  s Search  r Check  o Output      ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -191,7 +191,7 @@ exports[`the blank, loading and error states draws search on a tab with no searc
 │  Xcode  15.2 → 15.4   ↑ Outdated                                                                                     │
 │  From xcode, not tracked in the applist                                                                              │
 │ ! XCODE has no search. Press s on a tab that tracks packages.                                                        │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  s Search  r Check  o Output      ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

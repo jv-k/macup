@@ -18,7 +18,15 @@ import { errorMessage } from '../plugins/probe';
 import { type FactPart, SYSTEM_TITLE, systemFacts } from '../ui/system-box';
 import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
-import { BOX_PADDING, FACT_GAP, GLYPH_CELLS, GLYPH_GAP, TITLE_GAP, spaces } from './layout';
+import {
+  BLOCK_GAP,
+  BOX_PADDING,
+  FACT_GAP,
+  GLYPH_CELLS,
+  GLYPH_GAP,
+  TITLE_GAP,
+  spaces,
+} from './layout';
 import type { Palette } from './pill';
 
 /** Where the doctor's checks are: not run yet, running, done, or stopped short. */
@@ -71,6 +79,9 @@ const LEVELS: Readonly<Record<CheckLevel, readonly [glyph: string, role: Role]>>
   warn: [GLYPHS.warning, 'warning'],
   error: [GLYPHS.error, 'bad'],
 };
+
+/** The blank lines between two blocks of the report. */
+const gap = (): DoctorLine[] => Array.from({ length: BLOCK_GAP }, () => []);
 
 const cells = (parts: readonly FactPart[]): number =>
   parts.reduce((sum, part) => sum + visualWidth(part.text), 0);
@@ -145,7 +156,7 @@ function sections(report: DoctorReport): DoctorLine[] {
   return report.sections.flatMap((section) => {
     const pad = Math.max(...section.results.map((r) => r.label.length)) + FACT_GAP;
     return [
-      [],
+      ...gap(),
       [{ text: section.title.toUpperCase(), role: 'section', bold: true }],
       ...section.results.flatMap((r): DoctorLine[] => {
         const [glyph, role] = LEVELS[r.level];
@@ -189,7 +200,7 @@ function summary(report: DoctorReport): DoctorLine {
 
 /** The whole report as lines `width` cells wide: the system box, the sections, then the summary. */
 export function doctorLines(report: DoctorReport, width: number): DoctorLine[] {
-  return [...systemBox(report, width), ...sections(report), [], summary(report)];
+  return [...systemBox(report, width), ...sections(report), ...gap(), summary(report)];
 }
 
 /** `rows` lines of the report from `top`. */

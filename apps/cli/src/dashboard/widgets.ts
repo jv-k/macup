@@ -28,13 +28,8 @@ export interface SpinnerTimers {
   clearInterval(handle: TimerHandle): void;
 }
 
-const GLOBAL_TIMERS: SpinnerTimers = {
-  setInterval: (fn, delayMs) => setInterval(fn, delayMs),
-  clearInterval: (handle) => clearInterval(handle),
-};
-
 /** The spinner frame to draw now. It turns on `timers` while `active` and rests on its first frame. */
-export function useSpinner(active: boolean, timers: SpinnerTimers = GLOBAL_TIMERS): string {
+export function useSpinner(active: boolean, timers: SpinnerTimers): string {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     setFrame(0);

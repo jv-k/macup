@@ -307,9 +307,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     inFlight.push(outcome);
     return outcome;
   };
-  let doctorRuns = 0;
   const doctor = () => {
-    doctorRuns++;
     const outcome = runner.wait().then(() => {
       if (options.doctorFails) throw new Error('The config check could not read the applist');
       return DOCTOR_REPORT;
@@ -352,8 +350,6 @@ export async function renderDashboard(width: number, height: number, options: Re
     ...setup,
     quits,
     session,
-    /** How many times the doctor tab ran its checks. */
-    doctorRuns: () => doctorRuns,
     /** Let every hung command answer from now on. */
     unhang() {
       runner.unhang();

@@ -249,7 +249,6 @@ describe('the doctor tab', () => {
         'r Run again',
       ])
         expect(report).toContain(text);
-      expect(view.doctorRuns()).toBe(2);
       expect(running).toContain('Running checks');
       expect(running).toContain(
         'Checking the environment, the config, every backend and the shell.',

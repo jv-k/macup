@@ -712,6 +712,8 @@ export function Dashboard({
   const tracks = (backend: string): boolean =>
     plugins.some((p) => p.manifest.id === backend && canTrack(p));
   const trackable = tabId === ALL_TAB ? plugins.some(canTrack) : tracks(tabId);
+  // s searches only where a backend on the tab can search and track what it finds.
+  const searchable = searchTargets(plugins, tabId).length > 0;
   const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
   const viewRows = tableRows(plugins, tracked, checks, tabId, view);
   const needle = filter.value.toLowerCase();
@@ -885,7 +887,7 @@ export function Dashboard({
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
     if (key.name === 's') {
-      if (searchTargets(plugins, tabId).length > 0) return search.open(tabId);
+      if (searchable) return search.open(tabId);
       const label = (tabs[selected]?.label ?? tabId).toUpperCase();
       return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
     }
@@ -925,7 +927,7 @@ export function Dashboard({
               ? DRAWER_HINTS
               : onDoctor
                 ? DOCTOR_HINTS
-                : keyHints(view, trackable);
+                : keyHints(view, trackable, searchable);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, content);
@@ -1055,7 +1057,7 @@ export function Dashboard({
                   view,
                   filter: viewRows.length > 0 ? filter.value : undefined,
                   trackable,
-                  searchable: searchTargets(plugins, tabId).length > 0,
+                  searchable,
                   spinner,
                 })}
                 rows={split.table}

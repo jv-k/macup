@@ -90,11 +90,8 @@ export function probeOutcomeReason(outcome: Exclude<ProbeOutcome, { kind: 'ok' }
  * can tell a backend that took too long from one that failed.
  */
 export class ProbeTimeoutError extends Error {
-  /** The time the probe had, in milliseconds. */
-  readonly timeoutMs: number;
   constructor(ms: number) {
     super(`probe timed out after ${Math.round(ms / 1000)}s`);
-    this.timeoutMs = ms;
   }
 }
 

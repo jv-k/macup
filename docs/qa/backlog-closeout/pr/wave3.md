@@ -16,5 +16,13 @@ Closes #255
 
 - Add `NPM_TOKEN` and `HOMEBREW_TAP_DISPATCH_TOKEN`, set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - Check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
+\
+\#\#\ Note\ for\ landing\
+\
+This\ branch\ numbers\ its\ new\ ADRs\ from\ 0070\,\ and\ so\ do\ the\ other\ wave\ branches\ \(\#294\,\ \#289\,\ \#277\,\ \#315\,\ \#313\)\.\ Renumber\ the\ ADRs\ of\ whichever\ branch\ lands\ later\,\ and\ run\ \`pnpm\ adr\:check\`\.\
+
+## Note for landing
+
+This branch numbers its new ADRs from 0070, and so do the other wave branches (#294, #289, #277, #315, #313). Renumber the ADRs of whichever branch lands later, and run `pnpm adr:check`.
 
 https://claude.ai/code/session_01H9P8oHnUmJujPsWU1Rb32e

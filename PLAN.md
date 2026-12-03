@@ -115,7 +115,7 @@ kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
 - [ ] Merge `integration/247-binary-release` into `main`.
 - [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_DISPATCH_TOKEN`, set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
-- [x] #34: `macup self-update`. Merged in PR #257.
+- [x] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
 
 ## Wave 4: dashboard
 
@@ -131,7 +131,7 @@ kryso shift --issues "248 119" --base "$BASE"
   - Files: `plugins/types.ts`, `exec/run.ts`, `plugins/system.ts`, the host confirmation step.
   - Accept: the fixture tests cover a declined elevation and a run with no terminal.
 - [ ] You: run `macup system update` once against a real pending update. This is the check that #108 asked for.
-- [ ] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
+- [x] #249: the dashboard behind a hidden flag, with the system information box. The issue says to split it before work starts, and one pass cannot hold it. Split it into sub-issues in a session with `/to-tickets`, then run:
 
 ```sh
 kryso shift --epic 249 --sweeps 3 --base integration/246-dashboard
@@ -171,8 +171,8 @@ Each issue carries a brief with the decisions I recommend. Read the brief and co
 kryso shift --issues "12 254 252 88" --base "$(kryso integration 88 features)"
 ```
 
-- [ ] #12: `outdated --changes` shows a release-notes link for each outdated package.
-- [ ] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
-- [ ] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
-- [ ] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
+- [x] #12: `outdated --changes` shows a release-notes link for each outdated package.
+- [x] #254: a cask or App Store update is deferred while its app is open. New outcome `deferred`.
+- [x] #252: `macup undo --run` reinstalls the versions recorded before the last update run. Needs an ADR, which the pass writes.
+- [x] #88: `macup schedule install|remove|status` with a launchd agent, a log and a notification.
 - [ ] Merge `integration/88-features` into `main`.

@@ -13,5 +13,13 @@ Closes #256
 ## Checks
 
 `pnpm lint && pnpm typecheck && pnpm test` pass on the branch tip `a83e664`: 110 test files passed, 1474 tests passed, 8 skipped.
+\
+\#\#\ Note\ for\ landing\
+\
+This\ branch\ numbers\ its\ new\ ADRs\ from\ 0070\,\ and\ so\ do\ the\ other\ wave\ branches\ \(\#294\,\ \#289\,\ \#277\,\ \#315\,\ \#313\)\.\ Renumber\ the\ ADRs\ of\ whichever\ branch\ lands\ later\,\ and\ run\ \`pnpm\ adr\:check\`\.\
+
+## Note for landing
+
+This branch numbers its new ADRs from 0070, and so do the other wave branches (#294, #289, #277, #315, #313). Renumber the ADRs of whichever branch lands later, and run `pnpm adr:check`.
 
 https://claude.ai/code/session_01H9P8oHnUmJujPsWU1Rb32e

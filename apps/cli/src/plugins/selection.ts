@@ -32,6 +32,19 @@ export interface SelectionPolicy extends SelectionScope {
 }
 
 /**
+ * The pin in force for one package: its subtype layer's pin when it has one,
+ * since a subtype pin is more specific, else the flat pin (ADR 0035).
+ */
+export function pinFor(
+  policy: SelectionPolicy,
+  name: string,
+  subtype: string | undefined,
+): string | undefined {
+  const layer = subtype === undefined ? undefined : policy.bySubtype?.get(subtype);
+  return layer?.pinned.get(name) ?? policy.pinned.get(name);
+}
+
+/**
  * Outdated packages sorted into what will and will not be upgraded, with the
  * reason preserved. Precedence is skip over pin over outdated (`CONTEXT.md`),
  * and each bucket is reported rather than silently dropped so a withheld
@@ -125,7 +138,7 @@ export function resolveSelection(
       continue;
     }
 
-    const pin = layer?.pinned.get(name) ?? policy.pinned.get(name);
+    const pin = pinFor(policy, name, subtype);
     if (pin !== undefined && status.latestVersion !== undefined) {
       const cmp = compare(status.latestVersion, pin);
       if (cmp === null) {

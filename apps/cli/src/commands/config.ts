@@ -11,6 +11,7 @@ import { TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ConfigStore } from '../config/store';
+import { GLYPHS } from '../ui/theme';
 
 /** Everything `macup config` and doctor's Config section report, computed once so the two cannot disagree on what "valid" means. */
 export interface ConfigReport {
@@ -86,7 +87,7 @@ export function formatConfigReport(report: ConfigReport): string {
     lines.push(
       '',
       `legacy config detected at ${report.legacyMigration.from}`,
-      `  → will be migrated to ${report.legacyMigration.to} on first mutation`,
+      `  ${GLYPHS.arrow} will be migrated to ${report.legacyMigration.to} on first mutation`,
     );
   }
   return lines.join('\n');

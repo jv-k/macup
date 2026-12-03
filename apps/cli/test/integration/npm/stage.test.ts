@@ -3,7 +3,15 @@
 // `macup` launcher that lists them. Their versions must move together, or the
 // launcher would pull a binary from another release.
 
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -62,6 +70,11 @@ describe('stageNpmPackages', () => {
       });
       expect(readFileSync(join(pkg, 'bin', 'macup'), 'utf8')).toBe(`binary for ${arch}`);
       expect(statSync(join(pkg, 'bin', 'macup')).mode & 0o111).not.toBe(0);
+      // The binary bundles OpenTUI's native library, so its LGPL text ships too.
+      expect(readFileSync(join(pkg, 'licenses', 'LGPL-2.1.txt'), 'utf8')).toContain(
+        'LESSER GENERAL PUBLIC LICENSE',
+      );
+      expect(existsSync(join(pkg, 'licenses', 'OPENTUI-NATIVE.txt'))).toBe(true);
     }
 
     const launcher = read(join(out, 'macup', 'package.json'));

@@ -20,6 +20,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -28,6 +29,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// The binary bundles OpenTUI's native library, so each binary package carries
+// its LGPL text and the source pointer (#249).
+const LICENSES = join(CLI_ROOT, 'licenses');
 const ARCHES = ['arm64', 'x64'] as const;
 
 /** The fields of apps/cli/package.json the published manifests copy. */
@@ -101,7 +105,7 @@ export function stageNpmPackages(opts: StageOptions): string[] {
       description: `The macup binary for macOS on ${arch}. Install \`macup\`, which picks this package for you.`,
       os: ['darwin'],
       cpu: [arch],
-      files: ['bin/macup', 'README.md', 'LICENSE.md'],
+      files: ['bin/macup', 'licenses', 'README.md', 'LICENSE.md'],
     });
     writeFileSync(
       join(dir, 'README.md'),
@@ -109,6 +113,10 @@ export function stageNpmPackages(opts: StageOptions): string[] {
       'utf8',
     );
     copyFileSync(opts.license, join(dir, 'LICENSE.md'));
+    mkdirSync(join(dir, 'licenses'), { recursive: true });
+    for (const file of readdirSync(LICENSES)) {
+      copyFileSync(join(LICENSES, file), join(dir, 'licenses', file));
+    }
     staged.push(dir);
   }
 

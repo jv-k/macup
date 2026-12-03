@@ -22,6 +22,7 @@
 import type { ArgsDef } from 'citty';
 import type { PathResolution } from '../config/paths';
 import type { ConfigStore } from '../config/store';
+import type { UiSink } from '../exec/streaming';
 import type { Plugin } from '../plugins/types';
 import type { ExecRunner, Logger, PluginContext } from '../plugins/types';
 
@@ -72,6 +73,14 @@ export interface CliDeps {
    * log, signal }` above — bundled for the one shape plugins actually take.
    */
   readonly pluginContext: PluginContext;
+  /**
+   * Send the streamed subprocess output (ADR 0043) to `sink` instead of the
+   * terminal, until the returned function puts the terminal sink back. The
+   * dashboard takes it while it is open, because a line printed to the
+   * terminal would draw over the screen. Absent where nothing streams (a
+   * pipe, `--debug`) and in deps a test builds by hand.
+   */
+  readonly streamTo?: (sink: UiSink) => () => void;
 }
 
 /**

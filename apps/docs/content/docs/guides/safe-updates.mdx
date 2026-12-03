@@ -46,6 +46,9 @@ One that failed while macup planned the run shows as failed, with its reason.
 The exit code follows the same rule as a real run: `1` when a package or a
 backend failed, and `planned` alone never forces it. With `--json`, the report
 is the one document on stdout (see [Scripting](/docs/guides/scripting#dry-runs)).
+A dry run never asks for your password. The `system` commands run as root in a
+real run, so a `system` dry run adds one line saying it would run them as
+`sudo -n <command>`. See [the safety model](/docs/concepts/safety-model).
 
 `--all` (on `update` only) extends the preview to every outdated package, not
 just tracked ones:

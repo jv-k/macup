@@ -356,7 +356,7 @@ export function describeSelfUpdate(result: SelfUpdateResult): string[] {
       ];
     case 'updated':
       return [
-        `Updated macup ${result.current} → ${result.latest} ${binary ? 'in place' : `with ${via}`}.`,
+        `Updated macup ${result.current} ${logui.GLYPHS.arrow} ${result.latest} ${binary ? 'in place' : `with ${via}`}.`,
       ];
   }
 }

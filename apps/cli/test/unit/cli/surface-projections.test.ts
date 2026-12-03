@@ -188,7 +188,9 @@ describe('the help screen lists the surface (#148)', () => {
 
   it('GLOBAL OPTIONS lists exactly the flags the surface gives help copy', () => {
     for (const f of GLOBAL_FLAGS) {
-      const label = f.alias ? `--${f.name}, -${f.alias}` : `--${f.name} <path>`;
+      const label = f.alias
+        ? `--${f.name}, -${f.alias}`
+        : `--${f.name} <${f.value?.hint ?? 'path'}>`;
       if (f.help) expect(screen).toContain(label);
       else expect(screen).not.toContain(label);
     }

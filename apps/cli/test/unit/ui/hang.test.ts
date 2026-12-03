@@ -14,6 +14,7 @@ import {
   traceError,
   warning,
 } from '../../../src/ui/log';
+import { paint } from '../../../src/ui/theme';
 import { stripAnsi, visualWidth } from '../../../src/ui/width';
 
 // Both dials are module state (ADR 0060 puts them beside the frame flag), so
@@ -63,27 +64,37 @@ function reads(rows: string[], message: string): boolean {
   return new RegExp(`^${escaped.join(' ?')}$`).test(message);
 }
 
-/** The SGR codes in `s`, in order. */
-function sgrCodes(s: string): number[] {
+/** The SGR parameters in `s`, in order: `39`, or `38;2;166;226;46` for a 24-bit colour. */
+function sgrCodes(s: string): string[] {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: reading ANSI on purpose
-  return [...s.matchAll(/\x1b\[(\d+)m/g)].map((m) => Number(m[1]));
+  return [...s.matchAll(/\x1b\[([\d;]+)m/g)].map((m) => m[1] as string);
 }
 
-// What closes each SGR open these rows use: dim, and the red, green, yellow
-// and cyan foregrounds.
-const SGR_CLOSE: Record<number, number> = { 2: 22, 31: 39, 32: 39, 33: 39, 36: 39 };
+// The opening sequence of a role in the default theme, which paints in 24-bit
+// colour: the form the wrapper has to carry across a break itself.
+const opener = (style: (s: string) => string): string => style('x').split('x')[0] as string;
+const GOOD = opener(paint(true).good);
+const BAD = opener(paint(true).bad);
+const MUTED = opener(paint(true).muted);
+
+// What closes an SGR open these rows use: bold and dim, or a foreground.
+function closeOf(code: string): string | undefined {
+  if (code === '1' || code === '2') return '22';
+  if (/^(3[0-7]|9[0-7]|38;[\d;]+)$/.test(code)) return '39';
+  return undefined;
+}
 
 /** The SGR opens still unclosed at the end of `row`, so a painted span cannot bleed past it. */
-function openSpans(row: string): number[] {
-  const open: number[] = [];
+function openSpans(row: string): string[] {
+  const open: string[] = [];
   for (const code of sgrCodes(row)) {
-    if (code in SGR_CLOSE) {
+    if (closeOf(code)) {
       open.push(code);
       continue;
     }
     // A close ends the innermost span it matches.
     for (let i = open.length - 1; i >= 0; i--) {
-      if (SGR_CLOSE[open[i] ?? -1] === code) {
+      if (closeOf(open[i] ?? '') === code) {
         open.splice(i, 1);
         break;
       }
@@ -122,7 +133,7 @@ function expectHangs(out: string[], expected: HangExpectation): string[] {
   // Everything `framed` puts before a row, drawn under the same frame and
   // colour state the rows were made in.
   const bar = gutter > 0 ? framed('x').slice(0, -1) : '';
-  expect(sgrCodes(bar), label).not.toContain(2);
+  expect(sgrCodes(bar), label).not.toContain('2');
   for (const row of out) {
     expect(visualWidth(row), `${label} ${row}`).toBeLessThanOrEqual(columns);
     expect(row.startsWith(bar), `${label} ${row}`).toBe(true);
@@ -205,16 +216,16 @@ describe('a coloured notice body', () => {
       const out = rows(success(LONG));
       expectHangs(out, { columns: 40, gutter: 0, indent, text: LONG });
       for (const row of out) {
-        expect(row).toContain('\x1b[32m');
+        expect(row).toContain(GOOD);
         // The last SGR on a row is the foreground reset, so nothing bleeds
         // into the newline or the next row's gutter.
-        expect(sgrCodes(row).at(-1), row).toBe(39);
+        expect(sgrCodes(row).at(-1), row).toBe('39');
       }
       for (const row of out.slice(1)) {
         // Plain spaces first, then the reopened green: the wrapper closes
         // before the newline and the formatter inserts the indent before
         // the reopen.
-        expect(row.startsWith(`${' '.repeat(indent)}\x1b[32m`), row).toBe(true);
+        expect(row.startsWith(`${' '.repeat(indent)}${GOOD}`), row).toBe(true);
       }
     });
   });
@@ -315,16 +326,16 @@ describe('the activity header with a nested counter', () => {
     }
   }
 
-  it('with colour on, keeps the dim counter and the green name inside their rows', () => {
+  it('with colour on, keeps the muted counter and the good name inside their rows', () => {
     withTty(() => {
       const indent = messageColumn(activity) + 2;
       setWrapColumns(40);
       const out = rows(activity(counter(3, 12, 'Updating', NAME)));
-      expect(out[0]).toContain('\x1b[2m3/12\x1b[22m');
+      expect(out[0]).toContain(`${MUTED}3/12\x1b[39m`);
       expectHangs(out, { columns: 40, gutter: 0, indent, text: TEXT });
       for (const row of out.slice(1)) {
-        // Plain cells up to 3/12, then the green the wrapper reopened for the name.
-        expect(row.startsWith(`${' '.repeat(indent)}\x1b[32m`), row).toBe(true);
+        // Plain cells up to 3/12, then the colour the wrapper reopened for the name.
+        expect(row.startsWith(`${' '.repeat(indent)}${GOOD}`), row).toBe(true);
       }
     });
   });
@@ -393,15 +404,15 @@ describe('a trace under a wrapped notice', () => {
     expectHangs(detail, { columns: 40, gutter: 3, indent: traceColumn, text: LONG });
   });
 
-  it('with colour on, keeps the dim detail closed at every row end and reopened after the indent', () => {
+  it('with colour on, keeps the muted detail closed at every row end and reopened after the indent', () => {
     withTty(() => {
       const indent = messageColumn(traceError);
       setWrapColumns(40);
       const out = rows(traceError(LONG));
-      expect(out[0]).toContain('\x1b[31m↳\x1b[39m');
+      expect(out[0]).toContain(`${BAD}↳\x1b[39m`);
       expectHangs(out, { columns: 40, gutter: 0, indent, text: LONG });
       for (const row of out.slice(1)) {
-        expect(row.startsWith(`${' '.repeat(indent)}\x1b[2m`), row).toBe(true);
+        expect(row.startsWith(`${' '.repeat(indent)}${MUTED}`), row).toBe(true);
       }
     });
   });
@@ -509,7 +520,7 @@ describe('a streamed backend line', () => {
     expect(streamLine(PATH)).toBe(`  ${PATH}`);
   });
 
-  it('with colour on, closes the dim span at every row end and reopens it after the indent', () => {
+  it('with colour on, closes the muted span at every row end and reopens it after the indent', () => {
     withTty(() => {
       setFrame(true);
       setWrapColumns(40);
@@ -518,11 +529,11 @@ describe('a streamed backend line', () => {
       // Everything `framed` puts before a row: the bar and its gap, so the
       // gutter can be told apart from the indent the formatter added.
       const gutter = framed('x').slice(0, -1);
-      for (const row of out) expect(row).toContain('\x1b[2m');
+      for (const row of out) expect(row).toContain(MUTED);
       for (const row of out.slice(1)) {
-        // The bar, the gap and the indent are plain cells; the dim the wrapper
+        // The bar, the gap and the indent are plain cells; the colour the wrapper
         // closed at the previous row end reopens only past them.
-        expect(row.startsWith(`${gutter}${' '.repeat(INDENT)}\x1b[2m`), row).toBe(true);
+        expect(row.startsWith(`${gutter}${' '.repeat(INDENT)}${MUTED}`), row).toBe(true);
       }
     });
   });

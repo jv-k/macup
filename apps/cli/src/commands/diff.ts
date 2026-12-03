@@ -145,7 +145,7 @@ export function formatDriftReport(
   registry: readonly Plugin[],
   opts: { color?: boolean } = {},
 ): string {
-  const { green, yellow, red, dim } = log.paint(opts.color ?? false);
+  const { good: green, warning: yellow, bad: red, muted: dim } = log.paint(opts.color ?? false);
   const idPad = Math.max(4, ...report.backends.map((b) => b.pluginId.length));
   const lines: string[] = [];
 

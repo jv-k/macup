@@ -102,3 +102,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0072](0072-a-ref-keeps-the-kind-its-plugin-reports.md) | A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install | accepted |
 | [0073](0073-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |
 | [0074](0074-package-identity-is-an-optional-manifest-rule.md) | `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling | accepted |
+| [0075](0075-elevates-names-each-verb-and-the-host-wraps-its-commands-in-sudo.md) | `elevates` names each verb on its own, and the host wraps that verb's commands in `sudo -n` | accepted |

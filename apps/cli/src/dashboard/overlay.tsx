@@ -1,0 +1,348 @@
+/**
+ * The search and track overlay (ADR 0064, Behaviour): an input, then results
+ * in place of the table. / opens it on a backend tab. On the ALL tab, and on
+ * a backend with subtypes, it first asks which backend or subtype to search.
+ * The query goes into the filter input, the backend's search runs through
+ * the session, and Return tracks the marked results, or the one at the
+ * cursor, with the session's track verb. Escape closes it at any step.
+ *
+ * @module
+ */
+
+import { type KeyEvent, TextAttributes } from '@opentui/core';
+import { type ReactNode, useRef, useState } from 'react';
+import type { Plugin } from '../plugins/types';
+import { GLYPHS } from '../ui/theme';
+import { type Palette, Pill } from './pill';
+import type { TrackedPackage } from './rows';
+import { type SearchTarget, searchTargets } from './search';
+import type { DashboardSession, SearchOutcome } from './session';
+import { ROW_MARKER } from './size';
+import {
+  type FilterInput,
+  type MultiSelect,
+  isReturn,
+  useFilterInput,
+  useMultiSelect,
+} from './widgets';
+
+/** Where the overlay is: picking a target, typing a query, searching, or showing what it found. */
+export type Overlay =
+  | { readonly step: 'pick'; readonly targets: readonly SearchTarget[]; readonly cursor: number }
+  | { readonly step: 'query'; readonly target: SearchTarget }
+  | { readonly step: 'searching'; readonly target: SearchTarget; readonly query: string }
+  | {
+      readonly step: 'results';
+      readonly target: SearchTarget;
+      readonly query: string;
+      readonly outcome: SearchOutcome;
+      readonly cursor: number;
+    };
+
+type Hints = readonly (readonly [key: string, action: string])[];
+
+const CLOSE_ONLY: Hints = [['esc', 'close']];
+
+/** The results the overlay can track from, or undefined while it has none to show. */
+const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefined =>
+  overlay.step === 'results' &&
+  overlay.outcome.kind === 'found' &&
+  overlay.outcome.results.length > 0
+    ? overlay.outcome
+    : undefined;
+
+/** The keys the overlay answers to where it is now, for the hint line. */
+export function overlayHints(overlay: Overlay): Hints {
+  if (overlay.step === 'pick') {
+    return [
+      [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
+      ['enter', 'choose'],
+      ['esc', 'close'],
+    ];
+  }
+  if (overlay.step === 'query') {
+    return [
+      ['enter', 'search'],
+      ['esc', 'close'],
+    ];
+  }
+  if (found(overlay) === undefined) return CLOSE_ONLY;
+  return [
+    [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
+    ['space', 'mark'],
+    ['enter', 'track'],
+    ['esc', 'close'],
+  ];
+}
+
+/** The overlay's state and the keys that drive it. */
+export interface SearchOverlay {
+  /** Where the overlay is, or undefined when it is closed. */
+  readonly overlay: Overlay | undefined;
+  readonly input: FilterInput;
+  /** The results marked to track, by name. */
+  readonly marks: MultiSelect;
+  /** Open the overlay on tab `tabId`. Does nothing on a tab with no backend to search. */
+  open(tabId: string): void;
+  /** Answer one key while the overlay is open. */
+  key(key: KeyEvent): void;
+}
+
+/** The names the applist already tracks under `target`. */
+const trackedUnder = (tracked: readonly TrackedPackage[], target: SearchTarget): Set<string> =>
+  new Set(
+    tracked
+      .filter((t) => t.backend === target.backend && t.subtype === target.subtype)
+      .map((t) => t.name),
+  );
+
+/** One step up or down a list of `length`, kept inside it. */
+const move = (cursor: number, key: KeyEvent, length: number): number => {
+  if (key.name === 'down') return Math.min(length - 1, cursor + 1);
+  if (key.name === 'up') return Math.max(0, cursor - 1);
+  return cursor;
+};
+
+/**
+ * The overlay for one dashboard. `track` runs the track verb for the names
+ * picked under a target, and the overlay closes as it starts.
+ */
+export function useSearchOverlay(
+  session: DashboardSession,
+  plugins: readonly Plugin[],
+  tracked: readonly TrackedPackage[],
+  track: (target: SearchTarget, names: readonly string[]) => void,
+): SearchOverlay {
+  const [overlay, setOverlay] = useState<Overlay | undefined>();
+  const input = useFilterInput();
+  const marks = useMultiSelect();
+  // A search that answers after the overlay moved on is dropped.
+  const round = useRef(0);
+
+  const close = () => {
+    round.current++;
+    setOverlay(undefined);
+    input.clear();
+    marks.clear();
+  };
+  const ask = (target: SearchTarget) => {
+    input.clear();
+    setOverlay({ step: 'query', target });
+  };
+  const search = (target: SearchTarget, query: string) => {
+    const mine = ++round.current;
+    setOverlay({ step: 'searching', target, query });
+    void session.search(target.backend, query, target.subtype).then((outcome) => {
+      if (round.current === mine)
+        setOverlay({ step: 'results', target, query, outcome, cursor: 0 });
+    });
+  };
+
+  const open = (tabId: string) => {
+    const targets = searchTargets(plugins, tabId);
+    const [only] = targets;
+    if (only === undefined) return;
+    if (targets.length === 1) ask(only);
+    else setOverlay({ step: 'pick', targets, cursor: 0 });
+  };
+
+  const key = (pressed: KeyEvent) => {
+    if (overlay === undefined) return;
+    if (overlay.step === 'query') {
+      const edit = input.key(pressed);
+      if (edit.kind === 'cancel') close();
+      else if (edit.kind === 'submit' && edit.value.trim().length > 0)
+        search(overlay.target, edit.value.trim());
+      return;
+    }
+    if (pressed.name === 'escape') return close();
+    const enter = isReturn(pressed);
+    if (overlay.step === 'pick') {
+      const target = overlay.targets[overlay.cursor];
+      if (enter && target !== undefined) return ask(target);
+      return setOverlay({
+        ...overlay,
+        cursor: move(overlay.cursor, pressed, overlay.targets.length),
+      });
+    }
+    // While it searches, and when it found nothing, only Escape does anything.
+    const outcome = found(overlay);
+    if (overlay.step !== 'results' || outcome === undefined) return;
+    const { results } = outcome;
+    const at = results[overlay.cursor];
+    if (pressed.name === 'space' && at !== undefined) return marks.toggle(at.name);
+    if (enter) {
+      const picked =
+        marks.marked.size > 0
+          ? results.filter((r) => marks.marked.has(r.name)).map((r) => r.name)
+          : at === undefined
+            ? []
+            : [at.name];
+      const already = trackedUnder(tracked, overlay.target);
+      const names = picked.filter((name) => !already.has(name));
+      // Every pick is tracked already, so there is nothing to do and the results stay.
+      if (names.length === 0) return;
+      close();
+      track(overlay.target, names);
+      return;
+    }
+    setOverlay({ ...overlay, cursor: move(overlay.cursor, pressed, results.length) });
+  };
+
+  return { overlay, input, marks, open, key };
+}
+
+/** One row of a list in the overlay: the cursor, the mark, then the text. */
+function ListRow({
+  cursor,
+  marked,
+  name,
+  note,
+  noteRole,
+  width,
+  colors,
+}: {
+  cursor: boolean;
+  marked: boolean;
+  name: string;
+  note: string;
+  noteRole: 'muted' | 'good';
+  width: number;
+  colors: Palette;
+}): ReactNode {
+  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
+  const line = `${name}${note === '' ? '' : `  ${note}`}`;
+  const cut = Math.max(0, width - ROW_MARKER);
+  const nameText = name.slice(0, cut);
+  const noteText = line.slice(name.length, cut);
+  return (
+    <text wrapMode="none">
+      <span fg={colors.selection}>{marker}</span>
+      {cursor ? (
+        <span fg={colors.selection} attributes={TextAttributes.BOLD}>
+          {nameText}
+        </span>
+      ) : (
+        <span fg={colors.text}>{nameText}</span>
+      )}
+      <span fg={colors[noteRole]}>{noteText}</span>
+    </text>
+  );
+}
+
+/** What the overlay draws in place of the table, `rows` high and `width` wide. */
+export function SearchOverlayView({
+  search,
+  tracked,
+  spinner,
+  rows,
+  width,
+  roundPills,
+  colors,
+}: {
+  search: SearchOverlay;
+  tracked: readonly TrackedPackage[];
+  spinner: string;
+  rows: number;
+  width: number;
+  roundPills: boolean;
+  colors: Palette;
+}): ReactNode {
+  const { overlay, input, marks } = search;
+  if (overlay === undefined) return null;
+  const indent = ' '.repeat(ROW_MARKER);
+
+  if (overlay.step === 'pick') {
+    return (
+      <>
+        <text wrapMode="none">
+          <span>{indent}</span>
+          <Pill text="SEARCH" roundPills={roundPills} colors={colors} />
+          <span fg={colors.muted}> which backend?</span>
+        </text>
+        {overlay.targets.map((target, i) => (
+          <ListRow
+            key={target.label}
+            cursor={i === overlay.cursor}
+            marked={false}
+            name={target.label}
+            note=""
+            noteRole="muted"
+            width={width}
+            colors={colors}
+          />
+        ))}
+      </>
+    );
+  }
+
+  const typing = overlay.step === 'query';
+  const query = typing ? input.value : overlay.query;
+  const head = (
+    <text wrapMode="none">
+      <span>{indent}</span>
+      <Pill
+        text={`SEARCH ${overlay.target.label.toUpperCase()}`}
+        roundPills={roundPills}
+        colors={colors}
+      />
+      <span fg={colors.text}>{` ${query}`}</span>
+      {typing ? <span attributes={TextAttributes.INVERSE}> </span> : null}
+    </text>
+  );
+  if (overlay.step === 'query') return head;
+  if (overlay.step === 'searching') {
+    return (
+      <>
+        {head}
+        <text wrapMode="none" fg={colors.muted}>
+          {`${indent}${spinner} Searching ${overlay.target.label} for “${query}”${GLYPHS.ellipsis}`}
+        </text>
+      </>
+    );
+  }
+
+  if (overlay.outcome.kind === 'failed') {
+    return (
+      <>
+        {head}
+        <text wrapMode="none" fg={colors.bad}>{`${indent}${overlay.outcome.reason}`}</text>
+      </>
+    );
+  }
+  const { results } = overlay.outcome;
+  if (results.length === 0) {
+    return (
+      <>
+        {head}
+        <text wrapMode="none" fg={colors.muted}>
+          {`${indent}no ${overlay.target.label} package matches “${query}”`}
+        </text>
+      </>
+    );
+  }
+  const already = trackedUnder(tracked, overlay.target);
+  // The head takes one row, and the results scroll to keep the cursor in view.
+  const shown = Math.max(1, rows - 1);
+  const first = Math.max(0, overlay.cursor - shown + 1);
+  return (
+    <>
+      {head}
+      {results.slice(first, first + shown).map((result, i) => {
+        const isTracked = already.has(result.name);
+        return (
+          <ListRow
+            key={result.name}
+            cursor={first + i === overlay.cursor}
+            marked={marks.marked.has(result.name)}
+            name={result.name}
+            note={isTracked ? 'tracked' : (result.description ?? '')}
+            noteRole={isTracked ? 'good' : 'muted'}
+            width={width}
+            colors={colors}
+          />
+        );
+      })}
+    </>
+  );
+}

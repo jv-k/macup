@@ -124,16 +124,28 @@ async function start(
     }
     throw err;
   }
+  // Bootstrap settles the theme (#248), and an unknown --theme is the one error
+  // it raises. Like a missing flag value above, it lands before the boundary.
+  let deps: CliDeps;
+  try {
+    deps = bootstrap({
+      ...input,
+      ...prepared.flags,
+      applist: prepared.applist,
+      log: prepared.log,
+      theme: prepared.theme,
+      json: hasJsonFlag(args),
+    });
+  } catch (err) {
+    if (err instanceof MacupError) {
+      console.error(`error: ${err.message}`);
+      return err.exitCode;
+    }
+    throw err;
+  }
   // The notice goes to stderr so the aliases dispatch but stay out of
-  // `--help` and completions.
+  // `--help` and completions. After bootstrap, so it is drawn in the run's theme.
   if (prepared.deprecatedVerbNotice) console.warn(logui.warning(prepared.deprecatedVerbNotice));
-  const deps = bootstrap({
-    ...input,
-    ...prepared.flags,
-    applist: prepared.applist,
-    log: prepared.log,
-    json: hasJsonFlag(args),
-  });
 
   // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
   // then exit. Registered here (vs at module import) so importing any of
@@ -161,7 +173,7 @@ async function start(
     // Subcommand help (`macup brew --help`) flows through to citty below.
   }
 
-  const root = buildCommandTree(deps);
+  const root = buildCommandTree(deps, prepared.dashboard);
 
   // Startup: warn for plugins that can't load (missing binaries on the
   // supported OS). Skipped silently for plugins whose `supportedOS` doesn't
@@ -238,7 +250,7 @@ function subCommandFromAction(action: ActionCommand, deps: CliDeps): CommandDef 
   });
 }
 
-function buildCommandTree(deps: CliDeps): CommandDef {
+function buildCommandTree(deps: CliDeps, dashboard: boolean): CommandDef {
   const pluginSubCommands: Record<string, ReturnType<typeof commandsFromManifest>> = {};
   for (const plugin of deps.registry) {
     pluginSubCommands[plugin.manifest.id] = commandsFromManifest(plugin, {
@@ -299,6 +311,12 @@ function buildCommandTree(deps: CliDeps): CommandDef {
         'macup — macOS package update tool with plugin architecture, pins, skip, interactive wizard, and shell completions.',
     },
     subCommands: topLevelSubCommands,
+    /**
+     * Handles a bare `macup` with no subcommand: rejects an unknown top-level
+     * flag, opens the dashboard behind its hidden flag, or runs the wizard.
+     *
+     * @throws {MacupError} When `--dashboard` runs outside the compiled binary.
+     */
     async run({ rawArgs }) {
       // citty calls the parent run() even after a subcommand dispatches.
       // If the first raw arg matches a known subcommand, the subcommand
@@ -320,6 +338,19 @@ function buildCommandTree(deps: CliDeps): CommandDef {
           : '';
         console.error(`error: unknown option ${flag}${didYouMean}`);
         process.exitCode = 1;
+        return;
+      }
+
+      // The dashboard, behind its hidden flag, at a terminal only: a pipe or CI
+      // keeps the wizard's non-TTY hint (ADR 0064). The import is dynamic so no
+      // verb loads OpenTUI or its native library, and OpenTUI runs only under
+      // Bun, the runtime inside the compiled binary (ADR 0065).
+      if (dashboard && process.stdin.isTTY && process.stdout.isTTY) {
+        if (!process.versions.bun) {
+          throw new MacupError('the dashboard runs only in the compiled macup binary');
+        }
+        const { openDashboard } = await import('../dashboard/open');
+        await openDashboard(deps);
         return;
       }
 

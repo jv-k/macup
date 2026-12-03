@@ -1,0 +1,27 @@
+OpenTUI native library: licence notice and source pointer
+=========================================================
+
+macup's dashboard draws with OpenTUI 0.9.12 (@opentui/core and
+@opentui/react). OpenTUI's JavaScript is under the MIT licence. Its native
+library, libopentui, statically links a decode-only build of FFmpeg 9.0.2,
+which is under the GNU Lesser General Public License, version 2.1 or later.
+The full text of that licence is in LGPL-2.1.txt beside this file.
+
+The compiled macup binary embeds libopentui. The npm package installs it
+through the @opentui/core-darwin-arm64 or @opentui/core-darwin-x64 package.
+macup does not modify OpenTUI or FFmpeg.
+
+Corresponding source
+--------------------
+
+- OpenTUI 0.9.12: https://github.com/anomalyco/opentui/tree/v0.9.12
+- FFmpeg 9.0.2: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+  SHA-256 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+- The FFmpeg build configuration:
+  https://github.com/anomalyco/opentui/blob/v0.9.12/packages/native/scripts/build-ffmpeg.ts
+
+The OpenTUI source, its build script and the pinned FFmpeg source are what you
+need to rebuild libopentui against a modified FFmpeg and relink it.
+
+This notice goes away when OpenTUI ships its native library without FFmpeg
+(upstream issue #2088, ADR 0064).

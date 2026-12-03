@@ -11,6 +11,7 @@ This document supersedes the three earlier per-model drafts (`TESTING_STRATEGY_C
 - **Language/runtime:** TypeScript, Node ≥ 20, ESM
 - **Monorepo:** pnpm workspaces + Turborepo. The CLI lives in `apps/cli/` and publishes as `macup`; the root package is private (`macup-monorepo`).
 - **Test runner:** [vitest](https://vitest.dev). Root `pnpm test` fans out via `turbo run test`; `pnpm --filter macup test:watch` for one package.
+- **Dashboard render tests:** `bun test` in `apps/cli/test-dashboard/` (ADR 0066). A test that imports OpenTUI belongs there, and no vitest test may import it. `pnpm --filter macup test` runs vitest and then this suite. `pnpm --filter macup test:dashboard` runs this suite alone.
 - **Linter/formatter:** [biome](https://biomejs.dev) (`pnpm lint` = `biome check .`, `pnpm format`).
 - **Type checker:** `tsc --noEmit` (`pnpm typecheck` = `turbo run typecheck`).
 - **Bundler:** `tsup` → `apps/cli/dist/cli.mjs`, the workspace bundle the regression suite and the docs site read. The shipped artefact is the `bun build --compile` binary (ADR 0065), which npm installs through a launcher.
@@ -129,6 +130,10 @@ Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (
 One file per historical bug, named to describe the symptom (see existing examples like [add-remove-sees-packages.test.ts](../apps/cli/test/regression/add-remove-sees-packages.test.ts)). Each test references the issue/PR that introduced it. Never delete a regression test without a PR explaining why.
 
 Regression tests drive the whole entry point in-process through `main(argv, deps)` (`apps/cli/src/cli/main.ts`, #150) with `test/fixtures/run-main.ts`, which injects a `FixtureExecRunner` and the registry it implies and captures what the run wrote. Each sets `MACUP_CONFIG` to a throwaway path under `mkdtemp()`, so a run never reads or migrates the developer's real config (see `subtype-arg.test.ts` and `validate-missing-args-exits-nonzero.test.ts`). Whether the bundle itself starts is the e2e smoke's question (section 3.3), not a regression test's.
+
+### 3.4.1 Dashboard render tests: `apps/cli/test-dashboard/`
+
+Render tests for the dashboard run under `bun test` with OpenTUI's test renderer and frame snapshots (ADR 0066). `harness.tsx` renders the shell at a given size from the same fakes the vitest suite uses: the registry filtered through a `FixtureExecRunner`, and a real `ConfigStore` over a throwaway applist (`test/fixtures/applist-store.ts`). Logic that does not render, such as the size rule, stays in plain modules under `src/dashboard/` and is tested under vitest. Review a changed frame snapshot before you accept it, because it is the check for an OpenTUI upgrade.
 
 ### 3.5 Config and completions
 

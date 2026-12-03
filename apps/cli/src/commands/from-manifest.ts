@@ -22,6 +22,7 @@ import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/su
 import type { ConfigStore } from '../config/store';
 import {
   type ApplistWriteResult,
+  MUTATE_VERBS,
   applyRefs,
   listPackages,
   pinPackage,
@@ -45,15 +46,12 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../plugins/types';
-import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import {
   type MutationMode,
   type RanPlugin,
   buildMutationReport,
-  exitCodeFor,
-  renderJson,
-  renderText,
+  printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
 import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
@@ -132,11 +130,9 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   const { mode, refs, dryRun, showJson } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
-  // way at each: full for install, since a present ref that is up to date
-  // drops out of an outdated listing and would read as freshly installed;
-  // outdated-only for update, whose verdict is "still behind afterwards".
-  const listOpts: ListOptions =
-    mode === 'update' ? { subtype: run.subtype, onlyOutdated: true } : { subtype: run.subtype };
+  // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
+  const { label, listOptions } = MUTATE_VERBS[mode];
+  const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
 
   if (refs.length === 0) {
     // Nothing ran, so text mode has nothing to report; --json still owes its
@@ -150,7 +146,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
         before: snapshot,
         after: snapshot,
       };
-      console.log(renderJson(buildMutationReport(mode, [none])));
+      printMutationReport(buildMutationReport(mode, [none]), true);
     }
     return;
   }
@@ -165,9 +161,8 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
           probeOrThrow(plugin, makeCtx(deps), listOpts),
         ));
 
-  const verb = mode === 'update' ? 'Updating' : 'Installing';
   printHuman('');
-  printHuman(log.header(`${verb} ${manifest.displayName}`, refs.length));
+  printHuman(log.header(`${label} ${manifest.displayName}`, refs.length));
   printHuman('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
   // with the counter line around each and the health check after the batch
@@ -178,7 +173,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     dryRun,
     stopOnFailure: dryRun,
     onAttempt: (ref, index, total, attempt) =>
-      withUserActionSpinner(spinnerDeps, log.counter(index, total, verb, ref.name), attempt),
+      withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
     onHealthCheck: (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
   });
 
@@ -200,15 +195,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     after,
     ...(applied.failures.length > 0 ? { failures: applied.failures } : {}),
   };
-  const report = buildMutationReport(mode, [ran]);
-  if (showJson) {
-    console.log(renderJson(report));
-  } else {
-    log.print('');
-    log.print(renderText(report, { color: useColor() }));
-  }
-  // Never write 0 over a non-zero code an earlier step already set.
-  if (exitCodeFor(report) === 1) process.exitCode = 1;
+  printMutationReport(buildMutationReport(mode, [ran]), showJson);
 }
 
 /** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */

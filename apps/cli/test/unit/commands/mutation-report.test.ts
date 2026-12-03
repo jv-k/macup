@@ -2,11 +2,12 @@
 // update run from a before/after `list()` snapshot, compute the exit code, and
 // render text and JSON. Everything here is canned data; nothing shells out.
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type PluginRun,
   buildMutationReport,
   exitCodeFor,
+  printMutationReport,
   renderJson,
   renderText,
 } from '../../../src/commands/mutation-report';
@@ -393,5 +394,49 @@ describe('renderText', () => {
   it('says there was nothing to do when no package reached the run', () => {
     expect(renderText(buildMutationReport('update', []))).toContain('Nothing to update.');
     expect(renderText(buildMutationReport('install', []))).toContain('Nothing to install.');
+  });
+});
+
+// #202: the one render-and-exit tail the single-plugin verbs and `all` share.
+describe('printMutationReport', () => {
+  const clean = buildMutationReport('install', [
+    { kind: 'ran', pluginId: 'brew', refs: [ref('jq')], before: [], after: [installed('jq')] },
+  ]);
+  let savedExitCode: typeof process.exitCode;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    savedExitCode = process.exitCode;
+    vi.stubEnv('NO_COLOR', '1');
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    process.exitCode = savedExitCode;
+    vi.unstubAllEnvs();
+    logSpy.mockRestore();
+  });
+
+  it.each([
+    { showJson: true, printed: [[renderJson(clean)]] },
+    { showJson: false, printed: [[''], [renderText(clean)]] },
+  ])(
+    'prints the JSON document alone, or a blank line then the text report (json: $showJson)',
+    ({ showJson, printed }) => {
+      printMutationReport(clean, showJson);
+      expect(logSpy.mock.calls).toEqual(printed);
+    },
+  );
+
+  // Setting 1 on a failure is exitCodeFor's rule, covered above and through
+  // every caller's suite; what the printer adds is that a clean report writes
+  // nothing, so an earlier code stands.
+  it.each([
+    { seed: 2, exit: 2 },
+    { seed: undefined, exit: undefined },
+  ])('writes no exit code for a clean report (earlier code: $seed)', ({ seed, exit }) => {
+    process.exitCode = seed;
+    printMutationReport(clean, true);
+    expect(process.exitCode).toBe(exit);
   });
 });

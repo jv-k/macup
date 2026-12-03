@@ -109,7 +109,7 @@ const npm: Plugin = {
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'npm', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['npm', ['doctor']]);
   },
 };
 

@@ -246,7 +246,7 @@ const brew: Plugin = {
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'brew', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['brew', ['doctor']]);
   },
 };
 

@@ -126,7 +126,7 @@ describe('macup schedule install (#88)', () => {
 
     const expected = plist(
       row.args,
-      Object.fromEntries(Object.entries(row.env).map(([k, v]) => [k, v.replace('&', '&amp;')])),
+      Object.fromEntries(Object.entries(row.env).map(([k, v]) => [k, v.replaceAll('&', '&amp;')])),
       row.calendar,
     );
     expect(await readFile(plistPath, 'utf8')).toBe(expected);

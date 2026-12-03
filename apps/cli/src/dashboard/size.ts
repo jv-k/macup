@@ -13,7 +13,7 @@
  * @module
  */
 
-import { PANEL_GAP, RULE_ROWS, TAB_GAP, frameInner, panelInner } from './layout';
+import { FRAME_ROWS, PANEL_GAP, RULE_ROWS, TAB_GAP, frameInner, panelInner } from './layout';
 
 /** A package table column. */
 export type ColumnId = 'name' | 'backend' | 'installed' | 'latest' | 'pin' | 'state';
@@ -48,10 +48,11 @@ const DROP_ORDER: readonly ColumnId[] = ['pin', 'backend', 'installed', 'latest'
 export const ROW_MARKER = 4;
 
 /**
- * Rows the view spends around the table body: the frame (2), the tab bar, the
- * rule under it, the column heads, the activity line and the key hints.
+ * Rows the view spends around the table body: the frame, the rule under the
+ * tab bar, and one row each for the tab bar, the column heads, the activity
+ * line and the key hints.
  */
-const ROWS_AROUND_TABLE = 7;
+const ROWS_AROUND_TABLE = FRAME_ROWS + RULE_ROWS + 4;
 
 /** Package rows the table keeps before the detail strip gives up its rows. */
 const TABLE_FLOOR = 3;
@@ -72,7 +73,7 @@ export interface Fit {
   readonly gap: number;
   /** Whether the tabs carry their badges. */
   readonly badges: boolean;
-  /** Package rows the table body holds, after the detail strip when it shows. */
+  /** Package rows the table body holds, after the detail strip and its gap when it shows. */
   readonly rows: number;
 }
 

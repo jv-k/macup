@@ -13,11 +13,14 @@
 /** Cells between the frame's border and what it holds, each side. */
 export const FRAME_PADDING = 1;
 
-/** Cells the rounded frame's border takes, each side. */
+/** Cells, or rows, the rounded frame's border takes on each side. */
 const FRAME_BORDER = 1;
 
 /** Cells the rounded frame and its padding take from the terminal's width. */
-export const FRAME_WIDTH = 2 * (FRAME_BORDER + FRAME_PADDING);
+const FRAME_WIDTH = 2 * (FRAME_BORDER + FRAME_PADDING);
+
+/** Rows the rounded frame takes from the terminal's height: its top and bottom border. */
+export const FRAME_ROWS = 2 * FRAME_BORDER;
 
 /**
  * Cells of padding inside every panel, each side: the table, the detail
@@ -48,7 +51,7 @@ export const COLUMN_GAP = 1;
 export const HINT_GAP = 2;
 
 /** Cells between a status glyph and the text after it, in the activity line and the drawer. */
-const GLYPH_GAP = 1;
+export const GLYPH_GAP = 1;
 
 /** Cells a status glyph and its gap take before the text of a line. */
 export const GLYPH_CELLS = 1 + GLYPH_GAP;
@@ -72,4 +75,4 @@ export const frameInner = (width: number): number => width - FRAME_WIDTH;
 export const panelInner = (width: number): number => frameInner(width) - 2 * PANEL_PADDING;
 
 /** `cells` blank cells, for a gap inside a line of text. */
-export const spaces = (cells: number): string => ' '.repeat(Math.max(0, cells));
+export const spaces = (cells: number): string => ' '.repeat(cells);

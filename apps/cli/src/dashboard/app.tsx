@@ -35,6 +35,7 @@ import {
   DETAIL_STATE_GAP,
   FRAME_PADDING,
   GLYPH_CELLS,
+  GLYPH_GAP,
   HINT_GAP,
   PANEL_PADDING,
   PILL_PADDING,
@@ -367,6 +368,62 @@ const ACTIVITY: Readonly<Record<Activity['tone'], readonly [glyph: string, role:
   warning: [GLYPHS.warning, 'warning'],
 };
 
+/** A line of `width` cells that opens with a status glyph: the activity line, or a drawer line. */
+function GlyphLine({
+  glyph,
+  glyphColor,
+  text,
+  textColor,
+  width,
+}: {
+  glyph: string;
+  glyphColor: ColorInput | undefined;
+  text: string;
+  textColor: ColorInput | undefined;
+  width: number;
+}): ReactNode {
+  return (
+    <text wrapMode="none">
+      <span fg={glyphColor}>{`${glyph}${spaces(GLYPH_GAP)}`}</span>
+      <span fg={textColor}>{fitCell(text, width - GLYPH_CELLS).trimEnd()}</span>
+    </text>
+  );
+}
+
+/**
+ * A panel: a rule along its top, then its content inside the panel padding,
+ * `gap` blank rows below the panel above it. It takes `height` rows, or the
+ * rows left over when it grows.
+ */
+function Panel({
+  rule,
+  gap = 0,
+  height,
+  grow = false,
+  children,
+}: {
+  rule: ColorInput | undefined;
+  gap?: number;
+  height?: number;
+  grow?: boolean;
+  children: ReactNode;
+}): ReactNode {
+  return (
+    <box
+      {...(height === undefined ? {} : { height })}
+      {...(grow ? { flexGrow: 1 } : {})}
+      marginTop={gap}
+      flexDirection="column"
+      border={['top']}
+      borderColor={rule}
+      paddingLeft={PANEL_PADDING}
+      paddingRight={PANEL_PADDING}
+    >
+      {children}
+    </box>
+  );
+}
+
 function ActivityLine({
   line,
   spinner,
@@ -374,12 +431,14 @@ function ActivityLine({
   colors,
 }: { line: Activity; spinner: string | undefined; width: number; colors: Palette }): ReactNode {
   const [still, role] = ACTIVITY[line.tone];
-  const glyph = spinner ?? still;
   return (
-    <text wrapMode="none">
-      <span fg={colors[role]}>{`${glyph} `}</span>
-      <span fg={colors.text}>{fitCell(line.text, width - GLYPH_CELLS).trimEnd()}</span>
-    </text>
+    <GlyphLine
+      glyph={spinner ?? still}
+      glyphColor={colors[role]}
+      text={line.text}
+      textColor={colors.text}
+      width={width}
+    />
   );
 }
 
@@ -407,15 +466,7 @@ function Drawer({
   colors: Palette;
 }): ReactNode {
   return (
-    <box
-      height={height + RULE_ROWS}
-      marginTop={gap}
-      flexDirection="column"
-      border={['top']}
-      borderColor={colors.muted}
-      paddingLeft={PANEL_PADDING}
-      paddingRight={PANEL_PADDING}
-    >
+    <Panel rule={colors.muted} gap={gap} height={height + RULE_ROWS}>
       {lines.length === 0 ? (
         <text fg={colors.muted}>no output yet</text>
       ) : (
@@ -423,17 +474,19 @@ function Drawer({
           const [glyph, role] = DRAWER[line.tone];
           return (
             // Lines have no identity of their own, and only the newest move.
-            // biome-ignore lint/suspicious/noArrayIndexKey: a line's place in the tail is its identity
-            <text key={i} wrapMode="none">
-              <span fg={colors[role]}>{`${glyph} `}</span>
-              <span fg={line.tone === 'stream' ? colors.muted : colors.text}>
-                {fitCell(line.text, width - GLYPH_CELLS).trimEnd()}
-              </span>
-            </text>
+            <GlyphLine
+              // biome-ignore lint/suspicious/noArrayIndexKey: a line's place in the tail is its identity
+              key={i}
+              glyph={glyph}
+              glyphColor={colors[role]}
+              text={line.text}
+              textColor={line.tone === 'stream' ? colors.muted : colors.text}
+              width={width}
+            />
           );
         })
       )}
-    </box>
+    </Panel>
   );
 }
 
@@ -640,14 +693,7 @@ export function Dashboard({
         roundPills={roundPills}
         colors={theme}
       />
-      <box
-        flexGrow={1}
-        flexDirection="column"
-        border={['top']}
-        borderColor={theme.selection}
-        paddingLeft={PANEL_PADDING}
-        paddingRight={PANEL_PADDING}
-      >
+      <Panel rule={theme.selection} grow>
         {overlay ? (
           <SearchOverlayView
             search={search}
@@ -683,19 +729,11 @@ export function Dashboard({
             )}
           </>
         )}
-      </box>
+      </Panel>
       {detail ? (
-        <box
-          height={DETAIL_ROWS}
-          marginTop={fit.gap}
-          flexDirection="column"
-          border={['top']}
-          borderColor={theme.muted}
-          paddingLeft={PANEL_PADDING}
-          paddingRight={PANEL_PADDING}
-        >
+        <Panel rule={theme.muted} gap={fit.gap} height={DETAIL_ROWS}>
           <DetailStrip row={rows[at]} width={content} colors={theme} />
-        </box>
+        </Panel>
       ) : null}
       {split.drawer > 0 ? (
         <Drawer

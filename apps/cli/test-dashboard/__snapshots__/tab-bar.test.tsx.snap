@@ -121,3 +121,21 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 ╰────────────────────╯
 "
 `;
+
+exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│      name                                                     backend   installed latest    pin     state            │
+│  ❯   git                                                      brew      …         …                 ◐ checking       │
+│      ripgrep                                                  brew      …         …                 ◐ checking       │
+│      iterm2                                                   brew      …         …                 ◐ checking       │
+│                                                                                                                      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  git   ◐ checking                                                                                                    │
+│  brew formulas, tracked in the applist                                                                               │
+│ ◐ Checking 9 of 9 backends                                                                                           │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  a output  r check  q │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;

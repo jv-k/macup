@@ -1,6 +1,6 @@
 // The dashboard's tab bar (ADR 0064, #260): an ALL tab, one tab for each
 // backend and a doctor tab, unselected tabs in capitals, the selected one a
-// pill, and Tab moving between them. Frames at four terminal sizes show the
+// pill, and Tab moving between them. Frames at five terminal sizes show the
 // size rule reach the bar: every badged tab, then a window around the selected
 // tab, then no badges. They show the named spacing too: one cell of padding
 // inside each panel, and a blank row above the detail strip where the height
@@ -17,6 +17,8 @@ describe('tab bar', () => {
     ['large', 120, 40],
     ['standard', 80, 24],
     ['narrow', 22, 12],
+    // A full table, so the blank row above the detail strip shows.
+    ['short', 120, 14],
   ])('draws the bar in a %s terminal (%ix%i)', async (_name, width, height) => {
     const view = await renderDashboard(width, height);
     try {

@@ -58,7 +58,7 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import { type BackendCheck, CHECK_AGAIN, capital, problemText } from './checks';
+import { type BackendCheck, problemText } from './checks';
 import { type Row, type TableStore, type TrackedPackage, rowKey, trackedPackages } from './rows';
 import { type Tab, buildTabs } from './tabs';
 
@@ -230,7 +230,7 @@ export class DashboardSession {
     changing: (key: string) => void,
   ): Promise<VerbResult> {
     const work = this.dispatch(request, checks, changing).catch((err: unknown) => {
-      this.say('bad', errorMessage(err));
+      this.say('bad', `${RUNNING[request.verb]} stopped. ${errorMessage(err)}`);
       return { checks: new Map() };
     });
     this.inFlight = work;
@@ -457,7 +457,7 @@ export class DashboardSession {
     for (const entry of buildMutationReport(mode, [run]).packages) {
       this.say(
         OUTCOME_TONE[entry.outcome],
-        `${capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,
+        `${log.capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,
       );
       const detail = entry.detail?.split('\n')[0];
       if (detail !== undefined && detail !== '') this.say('stream', detail);
@@ -490,10 +490,10 @@ export class DashboardSession {
   }
 }
 
-// The exit report prints after the dashboard closes, so a failed check's
-// reason leaves out the key that would check it again.
+// The exit report prints after the dashboard closes and says "failed" on its
+// own, so it takes the backend's message, not the dashboard's line.
 function reasonOf(check: BackendCheck): string {
   return check.state === 'failed' || check.state === 'unavailable'
-    ? check.reason.replace(` ${CHECK_AGAIN}`, '')
+    ? (check.detail ?? check.reason)
     : 'The check after the verb did not finish';
 }

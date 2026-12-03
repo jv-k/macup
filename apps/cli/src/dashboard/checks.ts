@@ -26,30 +26,24 @@ import type { Logger, PackageStatus, Plugin, PluginContext } from '../plugins/ty
 export type BackendCheck =
   | { readonly state: 'checking' }
   | { readonly state: 'loaded'; readonly statuses: readonly PackageStatus[] }
-  | { readonly state: 'unavailable' | 'failed'; readonly reason: string };
+  | {
+      readonly state: 'unavailable' | 'failed';
+      /** The line the dashboard draws: what happened, then what to do. */
+      readonly reason: string;
+      /** The backend's own message, as the exit report prints it. */
+      readonly detail?: string;
+    };
 
 /** A check that has not answered yet. */
 export const CHECKING: BackendCheck = { state: 'checking' };
 
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
-/** `text` with a capital first, for the start of a line. */
-export const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-
-/** `text` as a sentence: a capital first and a full stop last, unless it ends in one already. */
-export function sentence(text: string): string {
-  const capped = capital(text.trim());
-  return capped === '' || /[.!?]$/.test(capped) ? capped : `${capped}.`;
-}
-
-/** What to do about a failed check, while the dashboard is open to do it. */
-export const CHECK_AGAIN = 'Press r to check again.';
-
 /**
  * What a backend's failed check or search says: what happened, then what to
- * do, then the backend's own message. An unavailable backend names the
- * command it misses, read again from `onPath`, and a backend with no applist
- * key has nothing to remove.
+ * do, then the backend's own message as it gave it. An unavailable backend
+ * names the command it misses, read again from `onPath`, and a backend with
+ * no applist key has nothing to remove.
  */
 export function problemText(
   plugin: Plugin,
@@ -60,16 +54,19 @@ export function problemText(
   const { id, requires, configKeys } = plugin.manifest;
   if (err instanceof ErrPluginUnavailable) {
     const missing = requires.find((bin) => !onPath(bin));
-    if (missing === undefined) return `The ${id} backend is not available. ${sentence(err.reason)}`;
+    const [what, fix] =
+      missing === undefined
+        ? [`The ${id} backend is not available (${err.reason}).`, 'Fix that']
+        : [`The ${missing} command is not installed.`, 'Install it'];
     const todo =
       configKeys.length === 0
-        ? `Install it to check ${id}.`
-        : `Install it, or remove ${id} from the applist.`;
-    return `The ${missing} command is not installed. ${todo}`;
+        ? `${fix} to check ${id}.`
+        : `${fix}, or remove ${id} from the applist.`;
+    return `${what} ${todo}`;
   }
   // What to do comes before the backend's message, so a cut line keeps it.
-  const again = doing === 'check' ? ` ${CHECK_AGAIN}` : '';
-  return `The ${id} ${doing} failed.${again} ${sentence(errorMessage(err))}`;
+  const again = doing === 'check' ? ' Press r to check again.' : '';
+  return `The ${id} ${doing} failed.${again} ${errorMessage(err)}`;
 }
 
 /**
@@ -91,6 +88,7 @@ export async function checkBackend(
     return { state: 'loaded', statuses };
   } catch (err) {
     const state = err instanceof ErrPluginUnavailable ? 'unavailable' : 'failed';
-    return { state, reason: problemText(plugin, err, (cmd) => deps.exec.onPath(cmd)) };
+    const reason = problemText(plugin, err, (cmd) => deps.exec.onPath(cmd));
+    return { state, reason, detail: errorMessage(err) };
   }
 }

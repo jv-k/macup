@@ -53,7 +53,7 @@ export async function authorizeOnNormalScreen(
   try {
     const ids = needs.map((p) => p.manifest.id).join(', ');
     deps.print(
-      `Root is needed to ${verb} ${ids}. Enter your password when sudo asks, and the dashboard comes back.`,
+      `${verb === 'install' ? 'Installing' : 'Updating'} with ${ids} needs root. Enter your password when sudo asks, and the dashboard comes back.`,
     );
     return await run(true);
   } finally {

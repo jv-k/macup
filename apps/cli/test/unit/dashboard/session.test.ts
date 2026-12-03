@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
-import { type BackendCheck, CHECK_AGAIN, checkBackend } from '../../../src/dashboard/checks';
+import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
@@ -129,7 +129,7 @@ describe('DashboardSession', () => {
     expect(said).toEqual(['step 1/1 Updating typescript…', 'good Updated: typescript']);
   });
 
-  it('leaves the check-again key out of the exit report, which prints after the dashboard closes', async () => {
+  it("prints the backend's own message in the exit report, which prints after the dashboard closes", async () => {
     const { checks, rows } = await npmSession(applist);
     const store = await applist.store('npm: [typescript]\n');
     const exec = new FixtureExecRunner({ fixtures: await loadFixtures(NPM_RECORDING) });
@@ -140,7 +140,8 @@ describe('DashboardSession', () => {
       store,
       check: async () => ({
         state: 'failed',
-        reason: `The npm check failed. ${CHECK_AGAIN} Boom.`,
+        reason: 'The npm check failed. Press r to check again. npm ERR! boom',
+        detail: 'npm ERR! boom',
       }),
       authorize: async () => undefined,
     });
@@ -149,13 +150,20 @@ describe('DashboardSession', () => {
     const print = vi.fn();
     session.printReport(false, print);
 
-    expect(print.mock.calls[0]?.[0]).toContain('failed: The npm check failed. Boom.');
+    // The backend's own message, uncapitalised, and no key to press.
+    expect(print.mock.calls[0]?.[0]).toContain('failed: npm ERR! boom');
+    expect(print.mock.calls[0]?.[0]).not.toContain('Press r');
   });
 
   it.each([
     ['a backend that has no search', 'mas', 'Search is not available for mas'],
     // The recording holds no search, so the runner throws a fixture miss.
-    ['a search that throws', 'npm', 'Fixture miss: npm search --json prettier'],
+    // A failed search has no check-again key to offer.
+    [
+      'a search that throws',
+      'npm',
+      'The npm search failed. Fixture miss: npm search --json prettier',
+    ],
   ])('says why it found nothing for %s, and never rejects', async (_case, backend, reason) => {
     const { session } = await npmSession(applist);
 

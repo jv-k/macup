@@ -164,7 +164,7 @@ export async function confirm(opts: ConfirmOptions): Promise<boolean | Cancel> {
   const row = (): string =>
     withHints(
       `    ${choice('Yes', value)} ${choice('No', !value)}`,
-      `${GLYPHS.left}/${GLYPHS.right} choose   y/n answer   enter confirm   esc cancel`,
+      `${GLYPHS.left}/${GLYPHS.right} Choose   y/n Answer   enter Confirm   esc Cancel`,
       io,
     );
 

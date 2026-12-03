@@ -317,6 +317,9 @@ export function markTracked(row: string): string {
   return `${SYM.bullet}${row.slice(1)}`;
 }
 
+/** `text` with a capital first, for the start of a line. */
+export const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
 /** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
 export function trackedLegend(): string {
   return `  ${paint().muted(`${GLYPHS.bullet} Tracked in applist.yaml`)}`;

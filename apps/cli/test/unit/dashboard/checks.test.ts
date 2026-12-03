@@ -8,10 +8,20 @@ import { describe, expect, it } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
 import xcodePlugin from '../../../plugins/xcode';
 import { checkBackend } from '../../../src/dashboard/checks';
+import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import { tempApplist } from '../../fixtures/applist';
 
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
+
+// A backend whose commands are all on PATH, unavailable for a reason of its own.
+const npmTooOld = {
+  ...npmPlugin,
+  manifest: { ...npmPlugin.manifest, id: 'npm-old' },
+  check: async () => {
+    throw new ErrPluginUnavailable('npm-old', 'npm 6 is too old');
+  },
+};
 
 describe('checkBackend', () => {
   const applist = tempApplist();
@@ -39,6 +49,14 @@ describe('checkBackend', () => {
       recorded: false,
       onPath: ['npm'],
       reason: /^The npm check failed\. Press r to check again\. Fixture miss: [^—]+\.$/,
+    },
+    {
+      outcome: 'unavailable',
+      plugin: npmTooOld,
+      recorded: true,
+      onPath: ['npm'],
+      reason:
+        /^The npm-old backend is not available \(npm 6 is too old\)\. Fix that, or remove npm-old from the applist\.$/,
     },
   ])(
     'reads as $outcome for $plugin.manifest.id',

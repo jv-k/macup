@@ -97,4 +97,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0067](0067-no-ai-surface-json-is-the-agent-interface.md) | macup carries no AI surface, and `--json` is the interface for agents | accepted |
 | [0068](0068-applist-writes-return-the-save-outcome.md) | Applist writes return the save outcome as data, and reads still throw | accepted |
 | [0069](0069-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |
-| [0070](0070-package-identity-is-an-optional-manifest-rule.md) | `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling | accepted |
+| [0074](0074-package-identity-is-an-optional-manifest-rule.md) | `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling | accepted |

@@ -1,4 +1,4 @@
-# ADR 0070: `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling
+# ADR 0074: `packageIdentity` is an optional manifest rule, and the applist keeps the user's spelling
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

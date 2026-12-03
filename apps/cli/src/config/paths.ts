@@ -24,11 +24,15 @@ export type PathSource =
   | 'home-macup'
   | 'legacy-home';
 
-/** A pre-1.x config location that will be moved on the next mutation. */
-export interface LegacyMigration {
-  /** Where the pre-1.x config is now. */
+/**
+ * A pre-1.x config found at the predecessor tool's location. macup reads and
+ * writes it in place and never moves it (ADR 0021, amended); `to` is where the
+ * user can move it to adopt the current location.
+ */
+export interface LegacyLocation {
+  /** Where the pre-1.x config is, and where macup keeps reading and writing it. */
   from: string;
-  /** Where it will move on the next mutation. */
+  /** The current default location, for the user to move it to. */
   to: string;
 }
 
@@ -52,8 +56,8 @@ export interface PathResolution {
   explicit: boolean;
   /** Set when the chosen source is deprecated, so the caller can say so once. */
   deprecationWarning?: string;
-  /** Set when a pre-1.x config was found and will be moved. @see {@link LegacyMigration} */
-  legacyMigration?: LegacyMigration;
+  /** Set when the applist is a pre-1.x config at the legacy location. @see {@link LegacyLocation} */
+  legacyLocation?: LegacyLocation;
 }
 
 /**
@@ -164,7 +168,7 @@ export function resolveConfigPaths(opts: ResolveOptions): PathResolution {
   const legacyPath = join(home, '.config', 'macos-updatetool', 'applist.yaml');
   if (exists(legacyPath)) {
     return finalise(legacyPath, 'legacy-home', {
-      legacyMigration: { from: legacyPath, to: newPath },
+      legacyLocation: { from: legacyPath, to: newPath },
     });
   }
 

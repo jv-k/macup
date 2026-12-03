@@ -27,7 +27,7 @@ export interface ConfigReport {
   skipCount: number;
   backupDir: string;
   deprecationWarning?: string;
-  legacyMigration?: PathResolution['legacyMigration'];
+  legacyLocation?: PathResolution['legacyLocation'];
 }
 
 /**
@@ -54,7 +54,7 @@ export async function buildConfigReport(paths: PathResolution): Promise<ConfigRe
     skipCount: found.skips.length,
     backupDir: paths.backupDir,
     deprecationWarning: paths.deprecationWarning,
-    legacyMigration: paths.legacyMigration,
+    legacyLocation: paths.legacyLocation,
   };
 }
 
@@ -82,11 +82,11 @@ export function formatConfigReport(report: ConfigReport): string {
   if (report.deprecationWarning) {
     lines.push('', `warning: ${report.deprecationWarning}`);
   }
-  if (report.legacyMigration) {
+  if (report.legacyLocation) {
     lines.push(
       '',
-      `legacy config detected at ${report.legacyMigration.from}`,
-      `  → will be migrated to ${report.legacyMigration.to} on first mutation`,
+      `legacy config location: ${report.legacyLocation.from}`,
+      `  → macup reads and writes it there; move it to ${report.legacyLocation.to} to adopt the current location`,
     );
   }
   return lines.join('\n');

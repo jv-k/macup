@@ -17,7 +17,7 @@ describe('resolveConfigPaths', () => {
     expect(r.backupDir).toBe('/custom/path/backups');
     expect(r.source).toBe('env-macup');
     expect(r.deprecationWarning).toBeUndefined();
-    expect(r.legacyMigration).toBeUndefined();
+    expect(r.legacyLocation).toBeUndefined();
   });
 
   it('honours $MACOS_UPDATETOOL_CONFIG with a deprecation warning', () => {
@@ -72,7 +72,7 @@ describe('resolveConfigPaths', () => {
     });
     expect(r.applistPath).toBe(legacyPath);
     expect(r.source).toBe('legacy-home');
-    expect(r.legacyMigration).toEqual({
+    expect(r.legacyLocation).toEqual({
       from: legacyPath,
       to: '/home/user/.config/macup/applist.yaml',
     });
@@ -88,7 +88,7 @@ describe('resolveConfigPaths', () => {
     });
     expect(r.applistPath).toBe(newPath);
     expect(r.source).toBe('home-macup');
-    expect(r.legacyMigration).toBeUndefined();
+    expect(r.legacyLocation).toBeUndefined();
   });
 
   it('returns the new path (no migration flag) when neither exists (first run)', () => {
@@ -98,7 +98,7 @@ describe('resolveConfigPaths', () => {
       exists: existsNone,
     });
     expect(r.applistPath).toBe('/home/user/.config/macup/applist.yaml');
-    expect(r.legacyMigration).toBeUndefined();
+    expect(r.legacyLocation).toBeUndefined();
   });
 });
 

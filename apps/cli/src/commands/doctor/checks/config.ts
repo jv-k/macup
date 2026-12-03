@@ -137,11 +137,11 @@ export async function check(deps: CheckDeps): Promise<Section> {
   if (report.deprecationWarning) {
     results.push({ level: 'warn', label: 'Config source', detail: report.deprecationWarning });
   }
-  if (report.legacyMigration) {
+  if (report.legacyLocation) {
     results.push({
       level: 'warn',
       label: 'Legacy config',
-      detail: `${report.legacyMigration.from} will be migrated to ${report.legacyMigration.to} on first mutation`,
+      detail: `${report.legacyLocation.from} is used in place; move it to ${report.legacyLocation.to} to adopt the current location`,
     });
   }
 

@@ -13,9 +13,10 @@
  * the package being changed, onto the ALL tab when the open tab does not
  * hold it. / opens the search and track overlay in place of the table.
  *
- * Every colour comes from the theme tokens through {@link sgrColor}, and every
- * glyph from `GLYPHS`, so a theme restyles this surface and the command line
- * together.
+ * Every colour comes from the theme tokens through {@link sgrColor}, every
+ * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
+ * this surface and the command line together, and the spacing keeps one
+ * rhythm.
  *
  * @module
  */
@@ -27,6 +28,22 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
+import {
+  CLIP_MARK,
+  COLUMN_GAP,
+  DETAIL_GAP,
+  DETAIL_STATE_GAP,
+  FRAME_PADDING,
+  GLYPH_CELLS,
+  HINT_GAP,
+  PANEL_PADDING,
+  PILL_PADDING,
+  RULE_ROWS,
+  TAB_GAP,
+  frameInner,
+  panelInner,
+  spaces,
+} from './layout';
 import { SearchOverlayView, overlayHints, useSearchOverlay } from './overlay';
 import { type Palette, Pill } from './pill';
 import {
@@ -50,7 +67,6 @@ import {
 import {
   type ColumnId,
   DETAIL_ROWS,
-  FRAME_WIDTH,
   ROW_MARKER,
   columnWidths,
   drawerSplit,
@@ -127,9 +143,9 @@ const badgeText = (tab: Tab, mark: TabMark | undefined, badges: boolean): string
   return mark === undefined ? badge : `${badge} ${MARKS[mark][0]}`;
 };
 
-/** Cells one tab takes: its text with one cell either side, for the pill's caps or padding. */
+/** Cells one tab takes: its text with padding either side, for the pill's caps or padding. */
 const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number =>
-  tab.label.length + badgeText(tab, mark, badges).length + 2;
+  tab.label.length + badgeText(tab, mark, badges).length + 2 * PILL_PADDING;
 
 function TabCell({
   tab,
@@ -151,8 +167,10 @@ function TabCell({
   if (selected) return <Pill text={`${label}${badge}`} roundPills={roundPills} colors={colors} />;
   return (
     <>
-      <span fg={colors.text}>{` ${label}`}</span>
-      <span fg={mark === undefined ? colors.muted : colors[MARKS[mark][1]]}>{`${badge} `}</span>
+      <span fg={colors.text}>{`${spaces(PILL_PADDING)}${label}`}</span>
+      <span fg={mark === undefined ? colors.muted : colors[MARKS[mark][1]]}>
+        {`${badge}${spaces(PILL_PADDING)}`}
+      </span>
     </>
   );
 }
@@ -176,13 +194,17 @@ function TabBar({
 }): ReactNode {
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
   let [start, end] = tabWindow(cells, selected, width);
-  // A clipped bar marks each cut side with an ellipsis and a space.
-  if (start > 0 || end < tabs.length) [start, end] = tabWindow(cells, selected, width - 4);
+  // A clipped bar marks each cut side with an ellipsis and a gap.
+  if (start > 0 || end < tabs.length)
+    [start, end] = tabWindow(cells, selected, width - 2 * CLIP_MARK);
   const parts: ReactNode[] = [];
-  if (start > 0) parts.push(<span key="before" fg={colors.muted}>{`${GLYPHS.ellipsis} `}</span>);
+  if (start > 0)
+    parts.push(
+      <span key="before" fg={colors.muted}>{`${GLYPHS.ellipsis}${spaces(TAB_GAP)}`}</span>,
+    );
   for (let i = start; i < end; i++) {
     const tab = tabs[i] as Tab;
-    if (i > start) parts.push(<span key={`gap-${tab.id}`}> </span>);
+    if (i > start) parts.push(<span key={`gap-${tab.id}`}>{spaces(TAB_GAP)}</span>);
     parts.push(
       <TabCell
         key={tab.id}
@@ -196,7 +218,7 @@ function TabBar({
     );
   }
   if (end < tabs.length)
-    parts.push(<span key="after" fg={colors.muted}>{` ${GLYPHS.ellipsis}`}</span>);
+    parts.push(<span key="after" fg={colors.muted}>{`${spaces(TAB_GAP)}${GLYPHS.ellipsis}`}</span>);
   return <text>{parts}</text>;
 }
 
@@ -212,6 +234,10 @@ const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, r
 };
 
 const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
+
+/** `text` in `width` cells of a table column, the column gap last unless the column is. */
+const columnText = (text: string, width: number, last: boolean): string =>
+  last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
 
 /** What one cell of `row` says, and in which role. `changing` is what its state cell says while a verb works on it. */
 function cell(
@@ -247,8 +273,8 @@ function TableHead({
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
-  const heads = columns.map((c) => fitCell(c, widths[c])).join('');
-  return <text wrapMode="none" fg={colors.muted}>{`${' '.repeat(ROW_MARKER)}${heads}`}</text>;
+  const heads = columns.map((c, i) => columnText(c, widths[c], i === columns.length - 1)).join('');
+  return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${heads}`}</text>;
 }
 
 function TableRow({
@@ -273,9 +299,9 @@ function TableRow({
   return (
     <text wrapMode="none">
       <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
-      {columns.map((column) => {
+      {columns.map((column, i) => {
         const [text, role] = cell(row, column, changing);
-        const fitted = fitCell(text, widths[column]);
+        const fitted = columnText(text, widths[column], i === columns.length - 1);
         return column === 'name' && cursor ? (
           <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
             {fitted}
@@ -317,11 +343,13 @@ function DetailStrip({
         <span fg={colors.text} attributes={TextAttributes.BOLD}>
           {row.name}
         </span>
-        {row.installed === undefined ? null : <span fg={colors.muted}>{`  ${row.installed}`}</span>}
+        {row.installed === undefined ? null : (
+          <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${row.installed}`}</span>
+        )}
         {row.state === 'outdated' && row.latest !== undefined ? (
           <span fg={colors.good}>{` ${GLYPHS.arrow} ${row.latest}`}</span>
         ) : null}
-        <span fg={colors[role]}>{`   ${stateText(row.state)}`}</span>
+        <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
       </text>
       <text wrapMode="none" fg={colors.muted}>
         {fitCell(
@@ -350,7 +378,7 @@ function ActivityLine({
   return (
     <text wrapMode="none">
       <span fg={colors[role]}>{`${glyph} `}</span>
-      <span fg={colors.text}>{fitCell(line.text, width - 2).trimEnd()}</span>
+      <span fg={colors.text}>{fitCell(line.text, width - GLYPH_CELLS).trimEnd()}</span>
     </text>
   );
 }
@@ -364,20 +392,30 @@ const DRAWER: Readonly<Record<DrawerTone, readonly [glyph: string, role: Role]>>
   bad: [GLYPHS.error, 'bad'],
 };
 
-/** The drawer: the last `height` lines a verb said, under a rule, the newest at the bottom. */
+/** The drawer: the last `height` lines a verb said, under a rule, the newest at the bottom, `gap` blank rows below the panel above it. */
 function Drawer({
   lines,
   height,
+  gap,
   width,
   colors,
 }: {
   lines: readonly DrawerLine[];
   height: number;
+  gap: number;
   width: number;
   colors: Palette;
 }): ReactNode {
   return (
-    <box height={height + 1} flexDirection="column" border={['top']} borderColor={colors.muted}>
+    <box
+      height={height + RULE_ROWS}
+      marginTop={gap}
+      flexDirection="column"
+      border={['top']}
+      borderColor={colors.muted}
+      paddingLeft={PANEL_PADDING}
+      paddingRight={PANEL_PADDING}
+    >
       {lines.length === 0 ? (
         <text fg={colors.muted}>no output yet</text>
       ) : (
@@ -389,7 +427,7 @@ function Drawer({
             <text key={i} wrapMode="none">
               <span fg={colors[role]}>{`${glyph} `}</span>
               <span fg={line.tone === 'stream' ? colors.muted : colors.text}>
-                {fitCell(line.text, width - 2).trimEnd()}
+                {fitCell(line.text, width - GLYPH_CELLS).trimEnd()}
               </span>
             </text>
           );
@@ -561,15 +599,17 @@ export function Dashboard({
     if (key.name === 't') return start({ verb: 'untrack', rows: targets() });
   });
 
-  const inner = width - FRAME_WIDTH;
+  // The tab bar and the status lines sit in the frame; the panels inside their own padding.
+  const inner = frameInner(width);
+  const content = panelInner(width);
   const doctor = tabId === DOCTOR_TAB;
   const overlay = search.overlay !== undefined;
   const detail = fit.detail && !doctor && !overlay;
   const hints = search.overlay === undefined ? KEY_HINTS : overlayHints(search.overlay);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
-  const widths = columnWidths(columns, inner);
-  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, table: fit.rows };
+  const widths = columnWidths(columns, content);
+  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   const first = Math.max(0, at - split.table + 1);
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running].toLowerCase()}`;
@@ -588,8 +628,8 @@ export function Dashboard({
       border
       borderStyle="rounded"
       borderColor={theme.muted}
-      paddingLeft={1}
-      paddingRight={1}
+      paddingLeft={FRAME_PADDING}
+      paddingRight={FRAME_PADDING}
     >
       <TabBar
         tabs={tabs}
@@ -600,14 +640,21 @@ export function Dashboard({
         roundPills={roundPills}
         colors={theme}
       />
-      <box flexGrow={1} flexDirection="column" border={['top']} borderColor={theme.selection}>
+      <box
+        flexGrow={1}
+        flexDirection="column"
+        border={['top']}
+        borderColor={theme.selection}
+        paddingLeft={PANEL_PADDING}
+        paddingRight={PANEL_PADDING}
+      >
         {overlay ? (
           <SearchOverlayView
             search={search}
             tracked={tracked}
             spinner={spinner}
             rows={split.table}
-            width={inner}
+            width={content}
             roundPills={roundPills}
             colors={theme}
           />
@@ -616,7 +663,7 @@ export function Dashboard({
             <TableHead columns={columns} widths={widths} colors={theme} />
             {rows.length === 0 ? (
               <text wrapMode="none" fg={theme.muted}>
-                {`${' '.repeat(ROW_MARKER)}${fitCell(emptyText(checks.get(tabId)), inner - ROW_MARKER).trimEnd()}`}
+                {`${spaces(ROW_MARKER)}${fitCell(emptyText(checks.get(tabId)), content - ROW_MARKER).trimEnd()}`}
               </text>
             ) : (
               rows
@@ -638,12 +685,26 @@ export function Dashboard({
         )}
       </box>
       {detail ? (
-        <box height={DETAIL_ROWS} flexDirection="column" border={['top']} borderColor={theme.muted}>
-          <DetailStrip row={rows[at]} width={inner} colors={theme} />
+        <box
+          height={DETAIL_ROWS}
+          marginTop={fit.gap}
+          flexDirection="column"
+          border={['top']}
+          borderColor={theme.muted}
+          paddingLeft={PANEL_PADDING}
+          paddingRight={PANEL_PADDING}
+        >
+          <DetailStrip row={rows[at]} width={content} colors={theme} />
         </box>
       ) : null}
       {split.drawer > 0 ? (
-        <Drawer lines={lines} height={split.drawer} width={inner} colors={theme} />
+        <Drawer
+          lines={lines}
+          height={split.drawer}
+          gap={split.gap}
+          width={content}
+          colors={theme}
+        />
       ) : null}
       <ActivityLine
         line={activityLine}
@@ -657,7 +718,9 @@ export function Dashboard({
             <span fg={theme.text} attributes={TextAttributes.BOLD}>
               {key}
             </span>
-            <span fg={theme.muted}>{` ${action}${i < hints.length - 1 ? '  ' : ''}`}</span>
+            <span
+              fg={theme.muted}
+            >{` ${action}${spaces(i < hints.length - 1 ? HINT_GAP : 0)}`}</span>
           </span>
         ))}
       </text>

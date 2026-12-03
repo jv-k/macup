@@ -16,10 +16,15 @@
 // in AFTER_VERB answers in place of its recording, so the listing that judges
 // the verb sees the package changed. A search answers from SEARCHES, behind
 // the same gate.
+//
+// A frame can be read for its style as well as its characters: `styleOf`
+// finds a piece of text in the frame and says the colours and attributes its
+// cells are drawn in, from the renderer's cell buffer.
 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { CapturedFrame, RGBA } from '@opentui/core';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
 import { Dashboard } from '../src/dashboard/app';
@@ -80,6 +85,55 @@ const SEARCHES: readonly FixtureEntry[] = [
     result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
   },
 ];
+
+/** One run of cells drawn in the same style: their text, colours and attributes. */
+export interface StyleRun {
+  readonly text: string;
+  /** `#rrggbb`, with an alpha byte after it when the colour is not opaque. */
+  readonly fg: string;
+  readonly bg: string;
+  /** The `TextAttributes` bits, `BOLD | INVERSE` for example. */
+  readonly attributes: number;
+}
+
+const hex = (color: RGBA): string => {
+  const [r, g, b, a] = color.toInts();
+  const bytes = a === 255 ? [r, g, b] : [r, g, b, a];
+  return `#${bytes.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+};
+
+/**
+ * The style runs that draw the first `text` in `frame`, reading the rows top
+ * to bottom. Text that crosses no style change is one run. Throws when the
+ * frame does not hold `text`, so a test fails on the text and not on a style.
+ */
+function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
+  for (const line of frame.lines) {
+    const start = line.spans
+      .map((s) => s.text)
+      .join('')
+      .indexOf(text);
+    if (start < 0) continue;
+    const end = start + text.length;
+    const runs: StyleRun[] = [];
+    let at = 0;
+    for (const span of line.spans) {
+      const from = Math.max(start, at);
+      const to = Math.min(end, at + span.text.length);
+      if (from < to) {
+        runs.push({
+          text: span.text.slice(from - at, to - at),
+          fg: hex(span.fg),
+          bg: hex(span.bg),
+          attributes: span.attributes,
+        });
+      }
+      at += span.text.length;
+    }
+    return runs;
+  }
+  throw new Error(`The frame does not hold "${text}"`);
+}
 
 /** A runner that waits for its gate before it answers. */
 class GatedRunner implements ExecRunner {
@@ -179,6 +233,10 @@ export async function renderDashboard(width: number, height: number) {
     ...setup,
     quits,
     session,
+    /** The style runs that draw the first `text` in the frame. */
+    styleOf(text: string) {
+      return styleOf(setup.captureSpans(), text);
+    },
     /** Let every check started so far, and the verb running, answer, then draw the frame. */
     async answer() {
       await act(async () => {

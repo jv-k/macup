@@ -13,6 +13,7 @@ import { type KeyEvent, TextAttributes } from '@opentui/core';
 import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
+import { NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { type SearchTarget, searchTargets } from './search';
@@ -211,7 +212,7 @@ function ListRow({
   colors: Palette;
 }): ReactNode {
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
-  const line = `${name}${note === '' ? '' : `  ${note}`}`;
+  const line = `${name}${note === '' ? '' : `${spaces(NOTE_GAP)}${note}`}`;
   const cut = Math.max(0, width - ROW_MARKER);
   const nameText = name.slice(0, cut);
   const noteText = line.slice(name.length, cut);
@@ -250,7 +251,7 @@ export function SearchOverlayView({
 }): ReactNode {
   const { overlay, input, marks } = search;
   if (overlay === undefined) return null;
-  const indent = ' '.repeat(ROW_MARKER);
+  const indent = spaces(ROW_MARKER);
 
   if (overlay.step === 'pick') {
     return (
@@ -322,8 +323,8 @@ export function SearchOverlayView({
     );
   }
   const already = trackedUnder(tracked, overlay.target);
-  // The head takes one row, and the results scroll to keep the cursor in view.
-  const shown = Math.max(1, rows - 1);
+  // The head takes its rows, and the results scroll to keep the cursor in view.
+  const shown = Math.max(1, rows - OVERLAY_HEAD_ROWS);
   const first = Math.max(0, overlay.cursor - shown + 1);
   return (
     <>

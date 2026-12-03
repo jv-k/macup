@@ -1,3 +1,10 @@
+/**
+ * The `pip` backend: Python packages installed with `pip3`, read from its
+ * JSON listings.
+ *
+ * @module
+ */
+
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {

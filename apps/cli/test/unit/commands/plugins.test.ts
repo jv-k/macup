@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CliDeps } from '../../../src/cli/types';
 import { buildPluginsReport, formatPluginsReport, runPlugins } from '../../../src/commands/plugins';
+import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import type { Plugin, PluginCapabilities, PluginManifest } from '../../../src/plugins/types';
 
 const caps = (over: Partial<PluginCapabilities> = {}): PluginCapabilities => ({
@@ -157,34 +158,51 @@ describe('formatPluginsReport', () => {
 });
 
 describe('runPlugins (wiring)', () => {
-  it('renders the report from injected registry, platform, and onPath', async () => {
-    const deps = {
-      registry: [
-        mkPlugin({ id: 'brew', displayName: 'Homebrew', requires: ['brew'] }),
-        mkPlugin({ id: 'npm', displayName: 'npm', requires: ['npm'] }),
-      ],
-      platform: 'darwin',
-      exec: { onPath: (b: string) => b === 'brew' },
-      color: false,
-    } as unknown as CliDeps;
-
+  async function render(deps: CliDeps, plugins?: readonly Plugin[]): Promise<string> {
     const lines: string[] = [];
     const spy = vi.spyOn(console, 'log').mockImplementation((m?: unknown) => {
       lines.push(String(m));
     });
     try {
-      await runPlugins({}, deps);
+      await runPlugins({}, deps, plugins);
     } finally {
       spy.mockRestore();
     }
-    const out = lines.join('\n');
-    // `deps.registry` holds only real backends; the composite `all` is
-    // appended from its own declaration (ADR 0033, ADR 0053), always
-    // available (no requires of its own), which is why the denominator and
-    // available count are one more than the injected registry's length.
+    return lines.join('\n');
+  }
+
+  it('renders the report from the given plugins, platform, and onPath', async () => {
+    const deps = {
+      registry: [],
+      platform: 'darwin',
+      exec: { onPath: (b: string) => b === 'brew' },
+      color: false,
+    } as unknown as CliDeps;
+    const out = await render(deps, [
+      mkPlugin({ id: 'brew', displayName: 'Homebrew', requires: ['brew'] }),
+      mkPlugin({ id: 'npm', displayName: 'npm', requires: ['npm'] }),
+    ]);
+    // The composite `all` is appended from its own declaration (ADR 0033,
+    // ADR 0053) and is always available, so both counts are one higher.
     expect(out).toContain('plugins: 2 / 3 available');
     expect(out).toContain('brew');
     expect(out).toContain('missing: npm');
     expect(out).toMatch(/✔\s+all\s+All backends/);
+  });
+
+  it('lists every built-in, including those the filtered registry dropped', async () => {
+    // deps.registry holds only available backends. Reading it here hid every
+    // backend with a missing binary, which is the one thing the report is for.
+    const deps = {
+      registry: [],
+      platform: 'darwin',
+      exec: { onPath: (b: string) => b !== 'mas' },
+      color: false,
+    } as unknown as CliDeps;
+    const out = await render(deps);
+    // appstore and xcode both need `mas`; `all` is always available.
+    const available = BUILTIN_PLUGINS.filter((p) => !p.manifest.requires.includes('mas')).length;
+    expect(out).toContain(`plugins: ${available + 1} / ${BUILTIN_PLUGINS.length + 1} available`);
+    expect(out).toMatch(/✖\s+appstore\s+.*missing: mas/);
   });
 });

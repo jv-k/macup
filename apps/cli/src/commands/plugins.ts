@@ -9,6 +9,7 @@
  */
 
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
 import { GLYPHS, paint } from '../ui/log';
 import { withComposite } from './composite';
@@ -139,13 +140,18 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
 }
 
 /**
- * `macup plugins`: one line per plugin, flagging any whose binary is missing.
- * `deps.registry` holds only the real backends (ADR 0033, ADR 0053) — the
- * composite `all` is appended from its own declaration so it still shows up
- * here exactly as it did when it lived in the registry.
+ * `macup plugins`: one line per built-in plugin, flagging any whose binary is
+ * missing. It reads `BUILTIN_PLUGINS`, not `deps.registry`: the registry is
+ * already filtered to what is available, so a backend with a missing binary
+ * would never reach the report that exists to name it. The composite `all`
+ * is appended from its own declaration (ADR 0033, ADR 0053).
  */
-export async function runPlugins(_args: ParsedArgs, deps: CliDeps): Promise<void> {
-  const report = buildPluginsReport(withComposite(deps.registry), {
+export async function runPlugins(
+  _args: ParsedArgs,
+  deps: CliDeps,
+  plugins: readonly Plugin[] = BUILTIN_PLUGINS,
+): Promise<void> {
+  const report = buildPluginsReport(withComposite(plugins), {
     platform: deps.platform,
     onPath: (b) => deps.exec.onPath(b),
   });

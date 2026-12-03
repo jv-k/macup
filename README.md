@@ -15,6 +15,9 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 ## Install
 
 ```bash
+# via Homebrew: the compiled binary and its shell completions, no Node
+brew install jv-k/tap/macup
+
 # via npm/pnpm: installs the compiled binary for your Mac's CPU
 pnpm add -g macup
 # or

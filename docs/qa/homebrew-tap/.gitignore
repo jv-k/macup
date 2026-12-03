@@ -1,0 +1,3 @@
+# The compiled binaries, the rendered formula and the fake release download tree
+# that e2e-formula.sh builds.
+.work/

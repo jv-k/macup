@@ -242,6 +242,14 @@ export function print(text: string): void {
   console.log(framed(text));
 }
 
+/**
+ * {@link print} straight to stdout, past `console`. For a full-screen
+ * renderer that captures `console.log` while it runs, as OpenTUI does.
+ */
+export function printDirect(text: string): void {
+  process.stdout.write(`${framed(text)}\n`);
+}
+
 /** console.error through the frame, so wizard-time errors keep the rail. */
 export function printErr(text: string): void {
   console.error(framed(text));

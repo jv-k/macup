@@ -36,6 +36,11 @@ export function elevates(manifest: PluginManifest, operation: ElevatableOperatio
   return manifest.elevates?.includes(operation) ?? false;
 }
 
+/** The plugins that declare `operation` in `elevates`, in the order given. */
+export function elevating(plugins: readonly Plugin[], operation: ElevatableOperation): Plugin[] {
+  return plugins.filter((p) => elevates(p.manifest, operation));
+}
+
 /** How one {@link authorizeRun} call runs. */
 export interface AuthorizeOptions {
   /** Prints and runs nothing, so it never escalates. */
@@ -118,7 +123,7 @@ export function dryRunElevationNote(
   plugins: readonly Plugin[],
   operation: ElevatableOperation,
 ): string | undefined {
-  const ids = plugins.filter((p) => elevates(p.manifest, operation)).map((p) => p.manifest.id);
+  const ids = elevating(plugins, operation).map((p) => p.manifest.id);
   if (ids.length === 0) return undefined;
   return `${ids.join(', ')} ${operation} would run each command above as root, as \`sudo -n <command>\`, after one password check. A dry run asks for none.`;
 }

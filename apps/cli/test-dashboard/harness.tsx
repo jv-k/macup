@@ -156,6 +156,8 @@ export async function renderDashboard(width: number, height: number) {
     signal,
     store,
     check,
+    // No render test elevates: OpenTUI's test renderer cannot suspend.
+    authorize: async () => undefined,
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];

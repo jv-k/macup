@@ -7,6 +7,10 @@
  * subprocess output included, goes to the drawer: {@link DashboardSession.sink}
  * is the `StreamSink` the exec runner feeds while the dashboard is open.
  *
+ * An install or update asks the session's one authorization first (ADR
+ * 0040), over the backends about to act, and runs a backend that declares
+ * the verb in `elevates` under it as `sudo -n`.
+ *
  * The session keeps what each verb did. On exit {@link DashboardSession.printReport}
  * prints the mutation report (ADR 0056) for the session to scrollback through
  * `ui/log.ts`, and prints nothing when nothing changed.
@@ -30,6 +34,7 @@ import {
 } from '../commands/mutation-report';
 import type { ApplistKey } from '../config/schema';
 import type { UiSink } from '../exec/streaming';
+import type { Elevation } from '../plugins/elevation';
 import {
   type ApplistStore,
   type MutateVerb,
@@ -77,6 +82,11 @@ export type VerbRequest =
       /** Update everything outdated on these backends that pins and skips allow. */
       readonly verb: 'update-all';
       readonly backends: readonly string[];
+      /**
+       * Sent from the ALL tab: a backend listed under `skip.all` sits it out,
+       * as it does `macup all update` (ADR 0037).
+       */
+      readonly composite?: boolean;
     }
   | {
       /** Track names under one backend's applist key. */
@@ -112,6 +122,16 @@ export interface SessionDeps {
   readonly store: SessionStore;
   /** Check one backend, as the table does. It is the listing after a verb. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
+  /**
+   * The verb's one pre-authorization over the backends about to act (ADR
+   * 0040), asked before the first command. Resolves undefined when none of
+   * them needs root for the verb. The dashboard suspends its renderer around
+   * it, so sudo asks on the normal screen.
+   */
+  readonly authorize: (
+    plugins: readonly Plugin[],
+    verb: MutateVerb,
+  ) => Promise<Elevation | undefined>;
 }
 
 /** One applist write the session made, for the exit report. */
@@ -119,6 +139,12 @@ interface ApplistChange {
   readonly verb: 'track' | 'untrack';
   readonly key: ApplistKey;
   readonly names: readonly string[];
+}
+
+/** One backend's share of an install or update: the refs its operation applies. */
+interface Job {
+  readonly plugin: Plugin;
+  readonly refs: readonly PackageRef[];
 }
 
 /** The rows of one backend and subtype: one applist key, one call to the operation. */
@@ -281,15 +307,11 @@ export class DashboardSession {
     changing: (key: string) => void,
   ): Promise<VerbResult> {
     const { store } = this.deps;
-    const fresh = new Map<string, BackendCheck>();
     const statuses = (plugin: Plugin): readonly PackageStatus[] => {
       const check = checks.get(plugin.manifest.id);
       return check?.state === 'loaded' ? check.statuses : [];
     };
-    const mutate = async (verb: MutateVerb, plugin: Plugin, refs: readonly PackageRef[]) => {
-      const after = await this.mutate(verb, plugin, refs, statuses(plugin), changing);
-      if (after !== undefined) fresh.set(plugin.manifest.id, after);
-    };
+    const jobs: Job[] = [];
 
     switch (request.verb) {
       case 'update': {
@@ -299,24 +321,30 @@ export class DashboardSession {
           if (plan.unmatched.length > 0) {
             this.say('warning', `Held by a pin or the skip list: ${plan.unmatched.join(', ')}`);
           }
-          await mutate('update', plugin, plan.refs);
+          jobs.push({ plugin, refs: plan.refs });
         }
-        break;
+        return this.apply('update', jobs, statuses, changing);
       }
-      case 'update-all':
+      case 'update-all': {
+        const excluded = request.composite ? store.selectionFor('all').skipped : new Set();
         for (const id of request.backends) {
           const plugin = this.plugin(id);
           if (plugin === undefined || !plugin.manifest.capabilities.update) continue;
-          await mutate('update', plugin, selectUpdate(plugin, statuses(plugin), store, {}).refs);
+          if (excluded.has(id)) {
+            this.say('warning', `Excluded by skip.all: ${id}`);
+            continue;
+          }
+          jobs.push({ plugin, refs: selectUpdate(plugin, statuses(plugin), store, {}).refs });
         }
-        break;
+        return this.apply('update', jobs, statuses, changing);
+      }
       case 'install': {
         const missing = request.rows.filter((r) => r.tracked && r.state === 'not-installed');
         for (const { plugin, subtype, names } of this.groups(missing)) {
           const plan = await planInstall(plugin, async () => store, { names, subtype });
-          await mutate('install', plugin, plan.refs);
+          jobs.push({ plugin, refs: plan.refs });
         }
-        break;
+        return this.apply('install', jobs, statuses, changing);
       }
       case 'untrack': {
         const tracked = request.rows.filter((r) => r.tracked);
@@ -332,6 +360,29 @@ export class DashboardSession {
           plugin !== undefined &&
           (await this.write('track', plugin, request.names, request.subtype));
         return this.afterWrite(wrote);
+      }
+    }
+  }
+
+  // Install or update each backend's refs in turn, under the one
+  // authorization asked for the backends that act, before the first command
+  // (ADR 0040).
+  private async apply(
+    verb: MutateVerb,
+    jobs: readonly Job[],
+    statuses: (plugin: Plugin) => readonly PackageStatus[],
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const acting = jobs.filter((job) => job.refs.length > 0);
+    const fresh = new Map<string, BackendCheck>();
+    if (acting.length > 0) {
+      const elevation = await this.deps.authorize(
+        acting.map((job) => job.plugin),
+        verb,
+      );
+      for (const { plugin, refs } of acting) {
+        const after = await this.mutate(verb, plugin, refs, statuses(plugin), changing, elevation);
+        if (after !== undefined) fresh.set(plugin.manifest.id, after);
       }
     }
     if (fresh.size === 0) this.say('warning', 'Nothing to do');
@@ -360,13 +411,14 @@ export class DashboardSession {
     refs: readonly PackageRef[],
     before: readonly PackageStatus[],
     changing: (key: string) => void,
+    elevation: Elevation | undefined,
   ): Promise<BackendCheck | undefined> {
-    if (refs.length === 0) return undefined;
     const id = plugin.manifest.id;
     let failures: Awaited<ReturnType<typeof applyRefs>>['failures'] = [];
     try {
       ({ failures } = await applyRefs(plugin, this.ctx, verb, refs, {
         healthCheck: false,
+        elevation,
         onAttempt: async (ref, index, total, attempt) => {
           changing(rowKey(id, ref.kind, ref.name));
           this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);

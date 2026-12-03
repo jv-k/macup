@@ -20,6 +20,7 @@
 import { type CommandDef, defineCommand } from 'citty';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import type { ConfigStore } from '../config/store';
+import { authorizeRun, dryRunElevationNote, elevates } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
   applyRefs,
@@ -73,6 +74,18 @@ export interface CommandDeps extends SpinnerDeps {
    * back to assembling the triple from the fields above when it's absent.
    */
   readonly pluginContext?: PluginContext;
+  /**
+   * A person is at a terminal to answer a password prompt. Decides how the
+   * host pre-authorizes an elevated operation (ADR 0040): `sudo -v` when
+   * true, the never-prompting `sudo -n -v` when false. Read from
+   * `process.stdin.isTTY` when unset; a test sets it.
+   */
+  readonly interactive?: boolean;
+}
+
+/** Whether a password prompt can be answered in this run. @see {@link CommandDeps.interactive} */
+export function isInteractive(deps: CommandDeps): boolean {
+  return deps.interactive ?? process.stdin.isTTY === true;
 }
 
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */
@@ -155,6 +168,16 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     return;
   }
 
+  // Pre-authorize here, before the first spinner, if the verb needs root:
+  // the terminal is quiet, so the password prompt cannot land in the
+  // output. A refusal comes back as data and the verb is reported as not
+  // run (ADR 0040). A dry run asks nothing.
+  const elevation = await authorizeRun([plugin], mode, makeCtx(deps).exec, {
+    dryRun,
+    interactive: isInteractive(deps),
+    signal: deps.signal,
+  });
+
   // A dry run prints no report, and the report is the before snapshot's only
   // reader, so a dry run takes none.
   const before =
@@ -176,6 +199,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // the throw is the only way it reaches the user (#188).
   const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
     dryRun,
+    elevation,
     stopOnFailure: dryRun,
     onAttempt: (ref, index, total, attempt) =>
       withUserActionSpinner(spinnerDeps, log.counter(index, total, verb, ref.name), attempt),
@@ -184,7 +208,10 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
 
   // A dry run mutates nothing, so the after snapshot would call every ref
   // failed. Keep the pre-report output and the zero exit instead.
-  if (dryRun) return;
+  if (dryRun) {
+    if (elevates(manifest, mode)) printHuman(log.info(dryRunElevationNote([manifest.id], mode)));
+    return;
+  }
 
   // The verdict is the backend's own listing, not the exit code (ADR 0052
   // rule 2): a ref on disk, or no longer behind, afterwards succeeded whatever

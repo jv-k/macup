@@ -81,6 +81,7 @@ export default brew;
 | `configKeys` | Dotted-path YAML keys in `applist.yaml` that this plugin reads/writes (e.g. `['brew.formulas', 'brew.casks']` or `['npm']`). Two-segment keys resolve to a list nested under a plugin block, and one-segment keys to a top-level list. For a subtyped plugin, derive this from `subtypes` (`SUBTYPES.map((s) => s.configKey)`) rather than declaring it separately. A plugin without subtypes declares it directly. Informational only: `track`/`untrack` are config mutations handled by the store, not the plugin. |
 | `capabilities` | Declares which operations the plugin implements. Must match the methods actually defined. |
 | `compareVersions` | Optional. Override the default semver comparator for non-semver versioning schemes (brew casks, mas, etc.). |
+| `elevates` | Optional. The operations that need root, each named on its own (`['install', 'update']` for `system`). The host asks for the password once before the run and runs every command those operations issue as `sudo -n <command>`. The plugin never calls `sudo` itself. A refusal reports each ref as failed and the rest of the run carries on, and a dry run asks for nothing. See ADR 0040 and ADR 0070. |
 
 ## Cross-platform plugins
 

@@ -29,6 +29,7 @@ import { defineCommand, runMain } from 'citty';
 import {
   extractApplistFlag,
   extractLogFlag,
+  extractThemeFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
   rewriteDeprecatedVerbAliases,
@@ -69,18 +70,23 @@ export { detectShellFromEnv } from './commands/shell';
 // reads and writes, so it belongs to bootstrap, not to any one subcommand
 // (#17, ADR 0044). The only error it can raise is a missing value, and that
 // happens before the error boundary below exists.
-let applistFlag: string | undefined;
-let logFlag: string | undefined;
-try {
-  applistFlag = extractApplistFlag(process.argv);
-  logFlag = extractLogFlag(process.argv);
-} catch (err) {
-  if (err instanceof MacupError) {
-    console.error(`error: ${err.message}`);
-    process.exit(err.exitCode);
+//
+// Startup errors land before the error boundary exists, so this prints one
+// the way the boundary would and exits.
+function orExit<T>(step: () => T): T {
+  try {
+    return step();
+  } catch (err) {
+    if (err instanceof MacupError) {
+      console.error(`error: ${err.message}`);
+      process.exit(err.exitCode);
+    }
+    throw err;
   }
-  throw err;
 }
+const applistFlag = orExit(() => extractApplistFlag(process.argv));
+const logFlag = orExit(() => extractLogFlag(process.argv));
+const themeFlag = orExit(() => extractThemeFlag(process.argv));
 const flags = extractVerbosityFlags(process.argv);
 // After both strippers, for the same reason rewriteDeprecatedVerbAliases runs
 // late: this only inspects argv[2], so a leading global modifier would push
@@ -97,8 +103,13 @@ const trackablePluginIds = new Set(
   BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).map((p) => p.manifest.id),
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
+// Bootstrap settles the theme (#248), and an unknown --theme is the one error
+// it raises; like a missing flag value above, it lands before the boundary.
+const deps = orExit(() =>
+  bootstrap({ ...flags, applist: applistFlag, log: logFlag, theme: themeFlag }),
+);
+// After bootstrap, so the notice is drawn in the run's theme.
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-const deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag });
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
 // then exit. Registered here (vs at module import) so importing any of

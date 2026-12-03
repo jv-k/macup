@@ -19,6 +19,7 @@
 import type { ArgDef, ArgsDef } from 'citty';
 import { SUPPORTED_SHELLS } from '../commands/shell';
 import type { PluginManifest } from '../plugins/types';
+import { DEFAULT_THEME, THEME_NAMES } from '../ui/theme';
 
 // ─── Global flags ────────────────────────────────────────────────────────────
 
@@ -40,6 +41,8 @@ export interface GlobalFlag {
   readonly docs: string;
   /** Present when the flag takes a path: how zsh names the value, and the extensions it offers. */
   readonly path?: { readonly hint: string; readonly extensions?: readonly string[] };
+  /** Present when the flag takes one of a fixed set of words: how the help names the value, and the words the shells offer. */
+  readonly value?: { readonly hint: string; readonly choices: readonly string[] };
 }
 
 /**
@@ -79,6 +82,13 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
     help: 'Append a subprocess log to a file (JSON lines)',
     docs: 'Append a record per subprocess to this file, as JSON lines: the command, its exit code, how long it took, and its output. A side channel — terminal output is unchanged.',
     path: { hint: 'logfile' },
+  },
+  {
+    name: 'theme',
+    description: 'Colour theme for this run',
+    help: `Colour theme for this run (default ${DEFAULT_THEME})`,
+    docs: `The colour theme for this run: ${THEME_NAMES.map((n) => `\`${n}\``).join(', ')}. Outranks \`ui.theme\` in the applist. A theme sets colours only, and \`NO_COLOR\` or a piped stdout still prints without colour.`,
+    value: { hint: 'name', choices: THEME_NAMES },
   },
 ];
 

@@ -21,6 +21,7 @@ import { withComposite } from './commands/composite';
 import { ApplistKeySchema } from './config/schema';
 import { BUILTIN_PLUGINS } from './plugins/registry';
 import type { Plugin } from './plugins/types';
+import { DEFAULT_THEME, PILL_STYLES, THEME_NAMES } from './ui/theme';
 import { getVersion } from './version';
 
 /** One flag and its prose, for the generated reference. */
@@ -135,7 +136,7 @@ const ENV_VARS: EnvVarDoc[] = [
   {
     name: 'MACUP_PILLS',
     description:
-      '`round` or `square`. Sets the ends of the heading pills. Without it, macup rounds them in terminals known to draw powerline glyphs (iTerm2, Ghostty, WezTerm, kitty, the VS Code terminal) and keeps them square elsewhere.',
+      '`round` or `square`. Sets the ends of the heading pills, over `ui.pills` in the applist. Without either, macup rounds them in terminals known to draw powerline glyphs (iTerm2, Ghostty, WezTerm, kitty, the VS Code terminal) and keeps them square elsewhere.',
   },
   {
     name: 'MACUP_LOG',
@@ -279,6 +280,16 @@ export function docsMetadata(): DocsMetadata {
         key: 'skip',
         type: 'Record<plugin, string[]>',
         description: 'Packages excluded from all updates.',
+      },
+      {
+        key: 'ui.theme',
+        type: 'string',
+        description: `The colour theme: ${THEME_NAMES.map((n) => `\`${n}\``).join(', ')}. \`${DEFAULT_THEME}\` by default, and \`--theme\` outranks it. A theme sets colours only.`,
+      },
+      {
+        key: 'ui.pills',
+        type: 'string',
+        description: `The ends of the heading pills: ${PILL_STYLES.map((n) => `\`${n}\``).join(', ')}. \`round\` draws powerline caps, \`square\` plain ends, and \`auto\` rounds them only in terminals known to draw the caps. \`$MACUP_PILLS\` outranks it.`,
       },
     ],
     exitCodes: EXIT_CODES,

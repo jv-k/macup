@@ -9,7 +9,6 @@
 
 import type { Readable, Writable } from 'node:stream';
 import {
-  S_BAR,
   S_BAR_END,
   S_BAR_START,
   S_CHECKBOX_ACTIVE,
@@ -22,10 +21,13 @@ import {
   S_STEP_SUBMIT,
   isCancel as clackIsCancel,
 } from '@clack/prompts';
-import pc from 'picocolors';
 import { visualWidth } from './log';
 import { PageableAutocompletePrompt } from './pageable-prompt';
+import { GLYPHS, paint } from './theme';
 import { clipAnsiToWidth } from './width';
+
+/** The gutter bar the prompt hangs off, in the muted role. */
+const rail = (): string => paint().muted(GLYPHS.bar);
 
 /** One selectable row, carrying its value so the caller gets back a value rather than a label (#50). */
 export interface PickerOption<Value> {
@@ -77,21 +79,21 @@ const opt = (
 ): string => {
   const label = option.label ?? String(option.value);
   const isDisabled = option.disabled === true;
-  const hintFragment = option.hint ? `  ${pc.dim(`(${option.hint})`)}` : '';
+  const hintFragment = option.hint ? `  ${paint().muted(`(${option.hint})`)}` : '';
 
   switch (state) {
     case 'submitted':
-      return pc.dim(label);
+      return paint().muted(label);
     case 'cancelled':
-      return pc.strikethrough(pc.dim(label));
+      return paint().strikethrough(paint().muted(label));
     case 'active':
-      return `${pc.green(S_CHECKBOX_ACTIVE)} ${isDisabled ? pc.dim(label) : label}${hintFragment}`;
+      return `${paint().selection(S_CHECKBOX_ACTIVE)} ${isDisabled ? paint().muted(label) : label}${hintFragment}`;
     case 'selected':
-      return `${pc.green(S_CHECKBOX_SELECTED)} ${pc.dim(label)}${hintFragment}`;
+      return `${paint().selection(S_CHECKBOX_SELECTED)} ${paint().muted(label)}${hintFragment}`;
     case 'active-selected':
-      return `${pc.green(S_CHECKBOX_SELECTED)} ${isDisabled ? pc.dim(label) : label}${hintFragment}`;
+      return `${paint().selection(S_CHECKBOX_SELECTED)} ${isDisabled ? paint().muted(label) : label}${hintFragment}`;
     default:
-      return `${pc.dim(S_CHECKBOX_INACTIVE)} ${pc.dim(label)}${hintFragment}`;
+      return `${paint().muted(S_CHECKBOX_INACTIVE)} ${paint().muted(label)}${hintFragment}`;
   }
 };
 
@@ -100,16 +102,16 @@ const radioOpt = (
   state: 'inactive' | 'active' | 'submitted' | 'cancelled',
 ): string => {
   const label = option.label ?? String(option.value);
-  const hintFragment = option.hint ? `  ${pc.dim(`(${option.hint})`)}` : '';
+  const hintFragment = option.hint ? `  ${paint().muted(`(${option.hint})`)}` : '';
   switch (state) {
     case 'submitted':
-      return pc.dim(label);
+      return paint().muted(label);
     case 'cancelled':
-      return pc.strikethrough(pc.dim(label));
+      return paint().strikethrough(paint().muted(label));
     case 'active':
-      return `${pc.green(S_RADIO_ACTIVE)} ${label}${hintFragment}`;
+      return `${paint().selection(S_RADIO_ACTIVE)} ${label}${hintFragment}`;
     default:
-      return `${pc.dim(S_RADIO_INACTIVE)} ${pc.dim(label)}${hintFragment}`;
+      return `${paint().muted(S_RADIO_INACTIVE)} ${paint().muted(label)}${hintFragment}`;
   }
 };
 
@@ -254,12 +256,9 @@ export async function pageableAutocompleteMultiselect<Value>(
     ...streamOpts(opts),
     validate(value) {
       if (required && (value === undefined || (Array.isArray(value) && value.length === 0))) {
-        return `Please select at least one option.\n${pc.reset(
-          pc.dim(
-            `Press ${pc.gray(pc.bgWhite(pc.inverse(' space ')))} to select, ${pc.gray(
-              pc.bgWhite(pc.inverse(' enter ')),
-            )} to submit`,
-          ),
+        const p = paint();
+        return `Please select at least one option.\n${p.muted(
+          `Press ${p.inverse(' space ')} to select, ${p.inverse(' enter ')} to submit`,
         )}`;
       }
       return undefined;
@@ -269,7 +268,7 @@ export async function pageableAutocompleteMultiselect<Value>(
       // changes (which alter the visible widest label) take effect.
       layout = gridLayout(this.filteredOptions, rowsPerCol, termColumns(opts.output));
 
-      const titleLine = `${pc.gray(S_BAR)}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
+      const titleLine = `${rail()}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
         this.cursor,
         this.filteredOptions.length,
         layout.pageItems,
@@ -283,15 +282,13 @@ export async function pageableAutocompleteMultiselect<Value>(
         const picked = this.selectedValues.map(toOption);
         const rows = picked
           .map((o) => opt(o, this.state === 'submit' ? 'submitted' : 'cancelled'))
-          .join(pc.dim(', '));
+          .join(paint().muted(', '));
         if (this.state === 'submit') {
-          return `${titleLine}${pc.gray(S_BAR)}  ${picked.length > 0 ? rows : pc.dim('(none)')}`;
+          return `${titleLine}${rail()}  ${picked.length > 0 ? rows : paint().muted('(none)')}`;
         }
         // Cancelling with nothing picked leaves no row to strike through,
         // so the trailing bar would frame an empty line.
-        return `${titleLine}${pc.gray(S_BAR)}  ${
-          picked.length > 0 ? `${rows}\n${pc.gray(S_BAR)}` : ''
-        }`;
+        return `${titleLine}${rail()}  ${picked.length > 0 ? `${rows}\n${rail()}` : ''}`;
       }
 
       // Active render: filter input + visible grid of options.
@@ -305,14 +302,16 @@ export async function pageableAutocompleteMultiselect<Value>(
 
       const body =
         this.filteredOptions.length === 0
-          ? `${pc.gray(S_BAR)}  ${pc.dim('No matches.')}`
+          ? `${rail()}  ${paint().muted('No matches.')}`
           : renderColumnGrid(this.filteredOptions, this.cursor, layout, styled)
-              .map((line) => `${pc.gray(S_BAR)}  ${line}`)
+              .map((line) => `${rail()}  ${line}`)
               .join('\n');
 
       const footer = renderHelpFooter(layout.maxRowWidth);
 
-      const errorLine = this.error ? `\n${pc.yellow(S_BAR_END)}  ${pc.yellow(this.error)}` : '';
+      const errorLine = this.error
+        ? `\n${paint().warning(S_BAR_END)}  ${paint().warning(this.error)}`
+        : '';
 
       return `${titleLine}${filterLine}\n${body}\n${footer}${errorLine}`;
     },
@@ -349,7 +348,7 @@ export async function pageableSelect<Value>(
     render(this: PageableAutocompletePrompt<PickerOption<Value>>) {
       layout = gridLayout(this.filteredOptions, rowsPerCol, termColumns(opts.output));
 
-      const titleLine = `${pc.gray(S_BAR)}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
+      const titleLine = `${rail()}\n${getStepSymbol(this.state)}  ${opts.message}${pageIndicator(
         this.cursor,
         this.filteredOptions.length,
         layout.pageItems,
@@ -363,7 +362,7 @@ export async function pageableSelect<Value>(
         const styled = selected
           ? radioOpt(selected, this.state === 'submit' ? 'submitted' : 'cancelled')
           : '';
-        return `${titleLine}${pc.gray(S_BAR)}  ${styled}`;
+        return `${titleLine}${rail()}  ${styled}`;
       }
 
       const styled = (option: PickerOption<Value>, active: boolean): string =>
@@ -371,9 +370,9 @@ export async function pageableSelect<Value>(
 
       const body =
         this.filteredOptions.length === 0
-          ? `${pc.gray(S_BAR)}  ${pc.dim('No matches.')}`
+          ? `${rail()}  ${paint().muted('No matches.')}`
           : renderColumnGrid(this.filteredOptions, this.cursor, layout, styled)
-              .map((line) => `${pc.gray(S_BAR)}  ${line}`)
+              .map((line) => `${rail()}  ${line}`)
               .join('\n');
 
       return `${titleLine}${filterLine}\n${body}\n${renderHelpFooter(layout.maxRowWidth)}`;
@@ -390,18 +389,18 @@ export async function pageableSelect<Value>(
 function getStepSymbol(state: string): string {
   switch (state) {
     case 'submit':
-      return pc.green(S_STEP_SUBMIT);
+      return paint().good(S_STEP_SUBMIT);
     case 'cancel':
-      return pc.red(S_STEP_CANCEL);
+      return paint().bad(S_STEP_CANCEL);
     case 'error':
-      return pc.yellow(S_STEP_ERROR);
+      return paint().warning(S_STEP_ERROR);
     default:
-      return pc.cyan(S_BAR_START);
+      return paint().question(S_BAR_START);
   }
 }
 
 function renderFilterLine(userInputWithCursor: string): string {
-  return `${pc.gray(S_BAR)}  ${pc.dim('filter:')} ${userInputWithCursor}`;
+  return `${rail()}  ${paint().muted('filter:')} ${userInputWithCursor}`;
 }
 
 function pageIndicator(cursor: number, total: number, maxItems: number | undefined): string {
@@ -410,14 +409,22 @@ function pageIndicator(cursor: number, total: number, maxItems: number | undefin
   if (!maxItems || maxItems <= 0 || total <= maxItems) return '';
   const page = Math.floor(cursor / maxItems) + 1;
   const pages = Math.max(1, Math.ceil(total / maxItems));
-  return `  ${pc.dim(`(page ${page}/${pages})`)}`;
+  return `  ${paint().muted(`(page ${page}/${pages})`)}`;
 }
 
 function renderHelpFooter(maxCells: number): string {
   // Clipped like the option rows: on a narrow terminal the full hint list
   // would wrap and throw off clack's line accounting on redraw.
-  const hints = pc.dim(
-    '↑/↓ next · PgUp/PgDn page · Home/End jump · space toggle · enter submit · type to filter',
+  const p = paint();
+  const hints = p.muted(
+    [
+      `${GLYPHS.up}/${GLYPHS.down} next`,
+      'PgUp/PgDn page',
+      'Home/End jump',
+      'space toggle',
+      'enter submit',
+      'type to filter',
+    ].join(` ${GLYPHS.separator} `),
   );
-  return `${pc.gray(S_BAR_END)}  ${clipAnsiToWidth(hints, maxCells)}`;
+  return `${p.muted(S_BAR_END)}  ${clipAnsiToWidth(hints, maxCells)}`;
 }

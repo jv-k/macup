@@ -61,6 +61,10 @@ tree. New code should match, not invent.
   `list --json` cleanly.
 - **`NO_COLOR` / piping** must strip ANSI. The UI layer already
   handles this; new output paths must not bypass it.
+- **Colours and glyphs come from `src/ui/theme.ts`** (ADR 0064). A
+  renderer names a role (`good`, `muted`, `section`) and a `GLYPHS`
+  entry; it never writes an escape code, a picocolors call or a status
+  character of its own, so every theme restyles it.
 - **`--dry-run` is first-class.** Every filesystem / git / network /
   package-manager call must be gated by the dry-run check. No
   exceptions.

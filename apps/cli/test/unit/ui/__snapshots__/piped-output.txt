@@ -1,0 +1,122 @@
+PACKAGES (3)
+--
+CURRENT (2)
+--
+OUTDATED (1)
+--
+FAILED (1)
+--
+EXAMPLES
+--
+macup
+--
+  ✔ ripgrep    14.1.0
+--
+  ! node       20.0.0   → 22.1.0
+--
+  ✖ fd        
+--
+  ? Xcode      15.0
+--
+  ? Pages     
+--
+1.0.0 → 2.0.0
+--
+  3/12 Updating ripgrep
+--
+    ↳ did you mean --applist?
+--
+    ↳ brew exited 1
+--
+  ℹ a fact
+--
+  ✔ done
+--
+  ! careful
+--
+  ✖ broken
+--
+  ◐ Updating homebrew…
+--
+  ==> Pouring ripgrep
+--
+macup v1.2.3
+
+• Author:   Someone
+• Homepage: https://example.com
+
+A plugin-based CLI for tracking and updating developer packages on macOS.
+--
+│    ✔ in the wizard
+│
+│  next
+--
+
+BREW (2)
+
+  UP-TO-DATE (1)      OUTDATED (1)
+  ✔ jq 1.7            ! node 20.0.0 → 22.1.0
+--
+
+BREW (3)
+
+  FORMULAS (2)
+
+    UP-TO-DATE (1)      OUTDATED (1)
+    ✔ jq 1.7            ! fd 9.0 → 10.0
+
+  CASKS (1)
+
+    UP-TO-DATE (1)
+    ✔ iterm2 3.5
+--
+  ! brew      (8 outdated)  deno · gh · netlify-cli · pipenv · a · b +2
+  ✔ npm       up to date
+  ? appstore  1 uncheckable
+  ? pip       unavailable: missing: pip
+
+  8 packages outdated, 1 uncheckable  · run `macup all update` to upgrade
+--
+  ? appstore  1 uncheckable
+
+  1 package uncheckable  · currency could not be determined
+--
+plugins: 1 / 2 available  (platform: darwin)
+
+  ✔ brew      Homebrew         list, install, update, track  [formulas|casks]
+  ✖ appstore  App Store (mas)  missing: mas
+--
+  ✔ brew  jq       installed
+  • brew  ripgrep  already present
+  ✖ brew  fd       failed
+    → Error: no bottle
+  ? pnpm  unavailable: pnpm not on PATH
+
+  1 installed, 1 already present, 1 failed
+--
+PLUGINS:
+  ✔ brew          4.4.0
+  ! mas         
+    ↳ brew install mas
+  ✖ npm         
+
+SUMMARY: 1 ok, 1 warning, 1 error
+--
+  …
+  line 3
+  line 4
+  line 5
+- line 6
++ line six
+  line 7
+  line 8
+  line 9
+  …
+--
+$ brew list
+--
+  out line
+--
+  err line
+--
+  ↳ exit=1 · 0ms

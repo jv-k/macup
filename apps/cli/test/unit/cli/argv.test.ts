@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   extractApplistFlag,
+  extractThemeFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
   rewriteDeprecatedVerbAliases,
@@ -139,6 +140,34 @@ describe('extractApplistFlag (#17)', () => {
     const a = argv('brew', 'track', '--', '--applist', 'x.yaml');
     expect(extractApplistFlag(a)).toBeUndefined();
     expect(a).toEqual(argv('brew', 'track', '--', '--applist', 'x.yaml'));
+  });
+});
+
+// #248: --theme rides the same extraction as --applist, which the block above
+// covers rule by rule. What differs is the name and the word in the error.
+describe('extractThemeFlag (#248)', () => {
+  it.each([
+    ['--theme <name>', ['--theme', 'nord', 'brew', 'list'], 'nord'],
+    ['--theme=<name>', ['brew', 'list', '--theme=nord'], 'nord'],
+  ])('reads %s and strips it', (_spelling, args, theme) => {
+    const a = argv(...args);
+    expect(extractThemeFlag(a)).toBe(theme);
+    expect(a).toEqual(argv('brew', 'list'));
+  });
+
+  it.each([
+    ['a bare --theme', ['--theme']],
+    ['an empty --theme=', ['--theme=']],
+    ['--theme followed by a flag', ['--theme', '--json']],
+  ])('refuses %s, naming a theme name as what is missing', (_case, args) => {
+    try {
+      extractThemeFlag(argv(...args));
+      expect.unreachable('should have thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ErrUsage);
+      expect((err as ErrUsage).exitCode).toBe(1);
+      expect((err as ErrUsage).message).toBe('--theme requires a theme name (e.g. --theme nord)');
+    }
   });
 });
 

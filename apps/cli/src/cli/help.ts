@@ -11,7 +11,6 @@
  * @module
  */
 
-import pc from 'picocolors';
 import { withComposite } from '../commands/composite';
 import * as logui from '../ui/log';
 import { page } from '../ui/pager';
@@ -73,8 +72,8 @@ export function buildHelp(deps: CliDeps): string {
   );
   say('');
 
-  const id = (x: string) => x;
-  const s = color ? pc : { bold: id, cyan: id, dim: id, green: id, yellow: id, underline: id };
+  const p = logui.paint(color);
+  const s = { bold: p.bold, dim: p.muted };
 
   // Size every column block to the terminal, falling back to 80 when the
   // width is unknown (piped / non-TTY). One-shot output, so we size once.
@@ -151,7 +150,7 @@ export function buildHelp(deps: CliDeps): string {
   // leaves out --help and --version since they end a run rather than modify it.
   say(logui.header('GLOBAL OPTIONS'));
   const optionRows: logui.ColumnRow[] = GLOBAL_FLAGS.filter((f) => f.help).map((f) => ({
-    label: f.alias ? `--${f.name}, -${f.alias}` : `--${f.name} <path>`,
+    label: f.alias ? `--${f.name}, -${f.alias}` : `--${f.name} <${f.value?.hint ?? 'path'}>`,
     desc: f.help as string,
   }));
   say(cols(optionRows, s.dim));

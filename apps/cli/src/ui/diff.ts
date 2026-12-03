@@ -7,8 +7,8 @@
  * @module
  */
 
-import pc from 'picocolors';
 import { useColor as defaultUseColor } from '../runtime';
+import { GLYPHS, paint } from './theme';
 
 /** How one line of a diff relates to the change: unchanged, added, or removed. */
 export type DiffTag = 'context' | 'add' | 'del';
@@ -75,7 +75,7 @@ const GLYPH: Record<DiffTag, string> = { context: ' ', add: '+', del: '-' };
 
 /**
  * Render a diff as `+`/`-`/` ` prefixed lines. Context lines beyond
- * `contextLines` away from any change are collapsed to a `…` marker so a
+ * `contextLines` away from any change are collapsed to an ellipsis marker so a
  * large unchanged file doesn't bury the few lines that moved.
  */
 export function formatDiff(
@@ -93,15 +93,16 @@ export function formatDiff(
     if (!l) continue;
     if (!keep[k]) {
       if (!elided) {
-        rendered.push(useColor() ? pc.dim('  …') : '  …');
+        rendered.push(paint(useColor()).muted(`  ${GLYPHS.ellipsis}`));
         elided = true;
       }
       continue;
     }
     elided = false;
     const line = `${GLYPH[l.tag]} ${l.text}`;
-    if (!useColor() || l.tag === 'context') rendered.push(line);
-    else rendered.push(l.tag === 'add' ? pc.green(line) : pc.red(line));
+    const p = paint(useColor());
+    if (l.tag === 'context') rendered.push(line);
+    else rendered.push(l.tag === 'add' ? p.good(line) : p.bad(line));
   }
   return rendered.join('\n');
 }

@@ -13,10 +13,14 @@
  * @module
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { parse as parseYaml } from 'yaml';
+import { z } from 'zod';
 import { expandUserPath, resolveConfigPaths } from '../config/paths';
+import { UiSchema, formatApplistIssueLines } from '../config/schema';
 import { ConfigStore } from '../config/store';
+import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
@@ -25,6 +29,15 @@ import type { PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as logui from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
+import {
+  DEFAULT_THEME,
+  type PillStyle,
+  type ThemeName,
+  isThemeName,
+  setPillStyle,
+  setTheme,
+  unknownThemeMessage,
+} from '../ui/theme';
 import type { CliDeps } from './types';
 
 /**
@@ -42,10 +55,77 @@ export interface BootstrapInput {
   readonly applist?: string;
   /** `--log <path>`, already stripped from argv (#16). */
   readonly log?: string;
+  /** `--theme <name>`, already stripped from argv (#248). Outranks the applist's `ui.theme`. */
+  readonly theme?: string;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
   readonly exists?: (path: string) => boolean;
+}
+
+/** The look a run draws with: the theme and how pill ends are drawn. */
+export interface UiSettings {
+  readonly theme: ThemeName;
+  readonly pills: PillStyle;
+  /** One line per setting the applist's `ui` block got wrong and the run ignored. */
+  readonly ignored: readonly string[];
+}
+
+// The `ui` block at its place in the applist, so a problem's path reads
+// `ui.theme`, the way the store words it.
+const UiBlock = z.object({ ui: UiSchema.optional() });
+
+/**
+ * The applist's `ui` block, read on its own so the look is settled before the
+ * first line prints, even for a command that never loads the store.
+ *
+ * Lenient on purpose: a missing or unreadable file, or YAML that does not
+ * parse, reads as no block, and a setting that fails the schema is ignored
+ * while the valid ones beside it still apply. The ignored settings come back
+ * as lines for a warning. The store still rejects the whole applist for every
+ * command that reads it; failing here as well would stop `macup config` and
+ * `macup doctor`, the commands that diagnose a broken applist.
+ */
+function readUiBlock(applistPath: string): {
+  theme?: ThemeName;
+  pills?: PillStyle;
+  ignored: string[];
+} {
+  let doc: unknown;
+  try {
+    doc = parseYaml(readFileSync(applistPath, 'utf8'));
+  } catch {
+    return { ignored: [] };
+  }
+  const ui = (doc as { ui?: unknown } | null)?.ui;
+  const parsed = UiBlock.safeParse({ ui });
+  if (parsed.success) return { ...parsed.data.ui, ignored: [] };
+  const fields = (ui ?? {}) as Record<string, unknown>;
+  const theme = UiSchema.shape.theme.safeParse(fields.theme);
+  const pills = UiSchema.shape.pills.safeParse(fields.pills);
+  return {
+    theme: theme.success ? theme.data : undefined,
+    pills: pills.success ? pills.data : undefined,
+    ignored: formatApplistIssueLines(parsed.error),
+  };
+}
+
+/**
+ * The run's theme and pill style: `--theme` over the applist's `ui.theme`
+ * over the default, and `ui.pills` over `auto`. (`MACUP_PILLS` outranks
+ * `ui.pills` later, where the pill is drawn.)
+ * @throws ErrUsage when `--theme` names no theme in the set.
+ */
+export function resolveUiSettings(themeFlag: string | undefined, applistPath: string): UiSettings {
+  if (themeFlag !== undefined && !isThemeName(themeFlag)) {
+    throw new ErrUsage(`--theme: ${unknownThemeMessage(themeFlag)}`);
+  }
+  const block = readUiBlock(applistPath);
+  return {
+    theme: themeFlag ?? block.theme ?? DEFAULT_THEME,
+    pills: block.pills ?? 'auto',
+    ignored: block.ignored,
+  };
 }
 
 /**
@@ -56,6 +136,7 @@ export interface BootstrapInput {
  * follows, with no subprocess and no real config.
  *
  * @returns the dependency bag every command receives
+ * @throws ErrUsage when `--theme` names no theme in the set.
  */
 export function bootstrap(input: BootstrapInput): CliDeps {
   const env = input.env ?? process.env;
@@ -107,6 +188,13 @@ export function bootstrap(input: BootstrapInput): CliDeps {
       applist: input.applist,
       cwd: input.cwd,
     });
+
+  // The look is module state, like the colour decision, so it is set here,
+  // once, before any command prints (ADR 0064).
+  const ui = resolveUiSettings(input.theme, resolvePaths().applistPath);
+  setTheme(ui.theme);
+  setPillStyle(ui.pills);
+  for (const line of ui.ignored) console.warn(logui.warning(`applist setting ignored: ${line}`));
 
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR

@@ -8,13 +8,10 @@ import {
   bundleUpdateExitCode,
   planBundleUpdate,
 } from '../../../src/bundles/update';
-import { bundleSandbox, formula, provenance } from '../../fixtures/bundle-sandbox';
+import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
 import { MachineRunner, failed } from '../../fixtures/machine-runner';
 
 const box = bundleSandbox();
-
-const outcomes = (report: { packages: readonly { ref: { name: string }; outcome: string }[] }) =>
-  Object.fromEntries(report.packages.map((p) => [p.ref.name, p.outcome]));
 
 // dev was installed with jq and fd, and macup put both there.
 const installed: Partial<State> = {

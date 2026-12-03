@@ -103,3 +103,11 @@ export const formula = (name: string) => ({ target: 'brew', kind: 'formula', nam
 
 /** A provenance record for a brew formula. */
 export const provenance = (name: string) => ({ ...formula(name), at: '2026-12-01T10:00:00Z' });
+
+/** Each package's outcome in a report, by name. */
+export const outcomes = (report: {
+  readonly packages: readonly {
+    readonly ref: { readonly name: string };
+    readonly outcome: string;
+  }[];
+}) => Object.fromEntries(report.packages.map((p) => [p.ref.name, p.outcome]));

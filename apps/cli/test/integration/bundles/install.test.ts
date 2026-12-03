@@ -12,13 +12,10 @@ import {
 } from '../../../src/bundles/install';
 import { statePath } from '../../../src/bundles/state';
 import { ErrInvalidConfig, ErrStateLocked } from '../../../src/errors';
-import { bundleSandbox, formula } from '../../fixtures/bundle-sandbox';
+import { bundleSandbox, formula, outcomes } from '../../fixtures/bundle-sandbox';
 import { MachineRunner, failed } from '../../fixtures/machine-runner';
 
 const box = bundleSandbox();
-
-const outcomes = (report: { packages: readonly { ref: { name: string }; outcome: string }[] }) =>
-  Object.fromEntries(report.packages.map((p) => [p.ref.name, p.outcome]));
 
 async function install(
   ref: string,
@@ -118,6 +115,7 @@ describe('bundle install (#346)', () => {
     const run = planBundleInstall('dev', deps).then((plan) => applyBundleInstall(plan, deps));
 
     await expect(run).rejects.toBeInstanceOf(error);
+    await expect(run).rejects.toMatchObject({ exitCode: 1 });
     expect(machine.ran('brew install')).toBe(false);
   });
 

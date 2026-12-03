@@ -74,8 +74,6 @@ export interface BundleUpdateOptions {
   readonly prune?: boolean;
   /** With `prune`, remove a surplus cask's support files too. */
   readonly zap?: boolean;
-  /** False for `--no-track`, as for `bundle install`. */
-  readonly track?: boolean;
 }
 
 /** A package the bundle no longer lists, that macup installed and nothing else claims (ADR 0063). */
@@ -128,10 +126,7 @@ export async function planBundleUpdate(
   const dryRun = opts.dryRun ?? false;
   const refresh = opts.refresh ?? false;
   const resolved = await resolveRef(deps, ref, { dryRun, refresh, offline: !refresh });
-  const place = await planResolved(ref, resolved, deps, {
-    dryRun,
-    ...(opts.track === undefined ? {} : { track: opts.track }),
-  });
+  const place = await planResolved(ref, resolved, deps, { dryRun });
   const bundle = place.portable ?? place.name;
   const surplus = place.surplus.map((record) => ({ record, reason: `no longer in ${bundle}` }));
   if (opts.prune !== true || surplus.length === 0) return { place, surplus };
@@ -226,7 +221,7 @@ async function upgrade(
   return buildMutationReport('update', runs, { dryRun: plan.place.dryRun }) as UpdateReport;
 }
 
-async function run(
+async function runPhases(
   plan: BundleUpdatePlan,
   state: State,
   deps: BundleDeps,
@@ -266,9 +261,9 @@ export async function applyBundleUpdate(
   opts: BundleUpdateApplyOptions = {},
 ): Promise<BundleUpdateResult> {
   if (plan.place.dryRun) {
-    return (await run(plan, await readStateForWrite(deps), deps, opts)).result;
+    return (await runPhases(plan, await readStateForWrite(deps), deps, opts)).result;
   }
-  const result = await withStateLock(deps, (state) => run(plan, state, deps, opts));
+  const result = await withStateLock(deps, (state) => runPhases(plan, state, deps, opts));
   await adoptPlan(plan.place, deps);
   return result;
 }

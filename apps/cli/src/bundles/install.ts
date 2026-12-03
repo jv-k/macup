@@ -35,7 +35,7 @@ import {
   buildInstallReport,
 } from '../commands/mutation-report';
 import type { Elevation } from '../plugins/elevation';
-import { type ApplyOptions, applyRefs, refKey } from '../plugins/operations';
+import { applyRefs, refKey } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import { flatRecords } from './adopted';
 import {
@@ -99,7 +99,6 @@ export interface InstallTarget {
 
 /** What {@link planBundleInstall} returns: everything the preview renders and apply acts on. */
 export interface BundleInstallPlan {
-  /** The reference as given. */
   readonly ref: string;
   /** The bundle's name. */
   readonly name: string;
@@ -115,7 +114,6 @@ export interface BundleInstallPlan {
   readonly portable?: string;
   /** Whether apply adopts the bundle and writes its state: tracking is on and the reference is portable. */
   readonly track: boolean;
-  /** Whether this is a dry run. */
   readonly dryRun: boolean;
   /** The resolution, which apply records as the last-known set. */
   readonly resolved: ResolvedBundle;
@@ -131,8 +129,6 @@ export interface BundleInstallPlan {
 export interface BundleApplyOptions {
   /** The run's one pre-authorization, for a target that elevates `install` (ADR 0040). */
   readonly elevation?: Elevation;
-  /** Wraps each ref's attempt, for the command's counter line. @see ApplyOptions.onAttempt */
-  readonly onAttempt?: ApplyOptions['onAttempt'];
 }
 
 /** What {@link applyBundleInstall} returns. */
@@ -147,8 +143,9 @@ export interface BundleInstallResult {
   readonly surplus: readonly PackageRecord[];
 }
 
-/** The warning a path install carries: a path is machine-specific, so it is never adopted (ADR 0041). */
-export function untrackedWarning(ref: string): string {
+// The warning a path install carries: a path is machine-specific, so it is
+// never adopted (ADR 0041).
+function untrackedWarning(ref: string): string {
   return `${ref} is a local path, so this install is untracked: the applist does not adopt it and macup records no provenance for it. Name the bundle by name, URL or GitHub spec to track it.`;
 }
 
@@ -193,8 +190,8 @@ function bundleRefs(
   return out;
 }
 
-/** A report row for one bundle package, with its bundle columns. */
-export function bundleEntry<O extends InstallOutcome>(
+// A report row for one bundle package, with its bundle columns.
+function bundleEntry<O extends InstallOutcome>(
   pluginId: string,
   row: BundleRef,
   outcome: O,
@@ -365,7 +362,6 @@ async function placeTarget(
   const { outcomes } = await applyRefs(plugin, deps.ctx, 'install', refs, {
     dryRun: opts.dryRun,
     ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
-    ...(opts.onAttempt === undefined ? {} : { onAttempt: opts.onAttempt }),
   });
   const failure = (ref: PackageRef) => outcomes.find((o) => refKey(o.ref) === refKey(ref))?.failure;
   if (opts.dryRun) {
@@ -437,24 +433,22 @@ export async function placePlan(
 }
 
 /** The last-known set a resolution records: its packages, pins, source and time (ADR 0080). */
-export function lastKnownOf(
+export function lastKnownSetOf(
   resolved: ResolvedBundle,
   plugins: readonly Plugin[],
   at: string,
 ): LastKnownSet {
   const { packages, pins } = flatRecords(plugins, resolved.flat);
   const { source } = resolved;
-  const origin =
+  // A path reference is never tracked, so it never reaches here as a path.
+  const recorded: LastKnownSet['source'] =
     source.kind === 'inline'
-      ? resolved.name
+      ? { kind: 'inline', origin: resolved.name }
       : source.kind === 'cache'
-        ? source.origin
-        : source.path;
+        ? { kind: 'cache', origin: source.origin }
+        : { kind: 'file', origin: source.path };
   return {
-    source: {
-      kind: source.kind === 'cache' ? 'cache' : source.kind === 'inline' ? 'inline' : 'file',
-      origin,
-    },
+    source: recorded,
     resolvedAt: at,
     packages,
     pins,
@@ -470,7 +464,7 @@ export function recordResolution(plan: BundleInstallPlan, state: State, deps: Bu
   if (!plan.track || plan.portable === undefined) return state;
   const plugins = pluginsOf(deps);
   const identity = identityOf(deps);
-  const set = lastKnownOf(plan.resolved, plugins, stamp(deps));
+  const set = lastKnownSetOf(plan.resolved, plugins, stamp(deps));
   let next = setLastKnown(state, plan.portable, set);
   for (const pkg of set.packages) next = clearResidue(next, pkg, identity);
   return next;

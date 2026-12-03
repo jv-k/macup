@@ -99,7 +99,6 @@ export interface KeptPackage extends BackoutRow {
 
 /** One target with a removal: how it probed, and what it removes. */
 export interface BackoutTarget {
-  /** The target id. */
   readonly target: string;
   /** Its plugin. Absent when this plugin set has none for the target. */
   readonly plugin?: Plugin;
@@ -198,9 +197,28 @@ function summaryOf(target: BackoutTarget): PluginSummary {
 
 // A target that never ran leaves its packages as residue: `unavailable` for
 // a missing backend or a plugin with no `uninstall`, `failed` for a probe
-// that errored.
-function strandedReason(target: BackoutTarget): ResidueReason {
-  return target.probe.status === 'failed' ? 'failed' : 'unavailable';
+// that errored. Undefined for a target that can remove.
+function stranded(
+  target: BackoutTarget,
+): { readonly reason: ResidueReason; readonly message: string } | undefined {
+  const { probe } = target;
+  if (probe.status === 'ok') {
+    return target.plugin === undefined
+      ? { reason: 'unavailable', message: 'no plugin' }
+      : undefined;
+  }
+  return { reason: probe.status === 'failed' ? 'failed' : 'unavailable', message: probe.reason };
+}
+
+// The row of a package that stays: `unavailable` for that residue reason,
+// `failed` for every other, with the reason in `detail` (ADR 0082 decision 2).
+function residueEntry(
+  row: BackoutRow,
+  reason: ResidueReason,
+  message: string,
+): PackageOutcomeEntry<UninstallOutcome> {
+  const outcome = reason === 'unavailable' ? 'unavailable' : 'failed';
+  return entry(row.record.target, row.ref, outcome, `${reason}: ${message}`);
 }
 
 function keptEntries(kept: readonly KeptPackage[]): PackageOutcomeEntry<UninstallOutcome>[] {
@@ -214,10 +232,9 @@ function previewOf(
 ): UninstallReport {
   const entries = targets.flatMap((t) => {
     const rows = [...t.remove, ...t.gone];
-    if (t.probe.status === 'ok') return rows.map((r) => entry(t.target, r.ref, 'planned'));
-    const reason = t.probe.reason;
-    const outcome = strandedReason(t) === 'failed' ? 'failed' : 'unavailable';
-    return rows.map((r) => entry(t.target, r.ref, outcome, reason));
+    const stays = stranded(t);
+    if (stays === undefined) return rows.map((r) => entry(t.target, r.ref, 'planned'));
+    return rows.map((r) => residueEntry(r, stays.reason, stays.message));
   });
   return buildUninstallReport(targets.map(summaryOf), [...entries, ...keptEntries(kept)], {
     dryRun,
@@ -228,7 +245,6 @@ function previewOf(
 export interface PackageBackoutInput {
   /** The bundle the residue names. */
   readonly bundle: string;
-  /** The candidates. */
   readonly packages: readonly PackageRecord[];
   /** Every spelling of the bundle under `bundles:`, left out of the claims. */
   readonly leaveOut: readonly string[];
@@ -389,8 +405,7 @@ export async function backOutPlan(
   const entries: PackageOutcomeEntry<UninstallOutcome>[] = [];
   const residue = (row: BackoutRow, reason: ResidueReason, message: string) => {
     next = addResidue(next, { ...row.record, bundle: plan.bundle, reason, at }, identity);
-    const outcome = reason === 'unavailable' ? 'unavailable' : 'failed';
-    entries.push(entry(row.record.target, row.ref, outcome, `${reason}: ${message}`));
+    entries.push(residueEntry(row, reason, message));
   };
   const removed = (row: BackoutRow) => {
     next = clearResidue(dropProvenance(next, row.record, identity), row.record, identity);
@@ -399,19 +414,12 @@ export async function backOutPlan(
 
   for (const target of plan.targets) {
     const { plugin, probe } = target;
-    if (probe.status !== 'ok' || plugin === undefined) {
-      const reason = probe.status === 'ok' ? 'no plugin' : probe.reason;
+    const stays = stranded(target);
+    if (stays !== undefined || plugin === undefined) {
+      const { reason, message } = stays ?? { reason: 'unavailable' as const, message: 'no plugin' };
       for (const row of [...target.remove, ...target.gone]) {
-        if (plan.dryRun)
-          entries.push(
-            entry(
-              target.target,
-              row.ref,
-              strandedReason(target) === 'failed' ? 'failed' : 'unavailable',
-              reason,
-            ),
-          );
-        else residue(row, strandedReason(target), reason);
+        if (plan.dryRun) entries.push(residueEntry(row, reason, message));
+        else residue(row, reason, message);
       }
       continue;
     }

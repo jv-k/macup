@@ -4,15 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import { applyBackout, planBackout } from '../../../src/bundles/backout';
 import { exitCodeFor } from '../../../src/commands/mutation-report';
+import { ErrUsage } from '../../../src/errors';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import type { Plugin } from '../../../src/plugins/types';
-import { bundleSandbox, formula, provenance } from '../../fixtures/bundle-sandbox';
+import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
 import { MachineRunner, failed } from '../../fixtures/machine-runner';
 
 const box = bundleSandbox();
 
-const outcomes = (report: { packages: readonly { ref: { name: string }; outcome: string }[] }) =>
-  Object.fromEntries(report.packages.map((p) => [p.ref.name, p.outcome]));
 const details = (report: { packages: readonly { ref: { name: string }; detail?: string }[] }) =>
   Object.fromEntries(report.packages.map((p) => [p.ref.name, p.detail]));
 
@@ -135,6 +134,30 @@ describe('bundle back-out (#346)', () => {
     expect(outcomes(report)).toEqual({ wget: 'removed' });
     expect(machine.ran('brew uninstall --formula wget')).toBe(true);
     expect((await box.stateOnDisk())?.bundles).toEqual({});
+  });
+
+  it('removes a cask with its support files under zap', async () => {
+    await box.bundle('a', { brew: { casks: ['iterm2'] } });
+    await box.state({ provenance: [{ target: 'brew', kind: 'cask', name: 'iterm2', at: 'x' }] });
+    const machine = new MachineRunner({ casks: ['iterm2'] });
+    const deps = box.deps(await box.applist({ bundles: ['a'] }), machine);
+    const plan = await planBackout('a', deps, { zap: true });
+
+    const report = await applyBackout(plan, deps);
+
+    expect(plan.casks).toEqual([{ target: 'brew', kind: 'cask', name: 'iterm2' }]);
+    expect(machine.ran('brew uninstall --cask --zap iterm2')).toBe(true);
+    expect(outcomes(report)).toEqual({ iterm2: 'removed' });
+  });
+
+  it('refuses a bundle that is neither adopted nor in state.yaml', async () => {
+    await box.bundle('a', { brew: { formulas: ['wget'] } });
+    const deps = box.deps(await box.applist({}), new MachineRunner());
+
+    const plan = planBackout('a', deps);
+
+    await expect(plan).rejects.toBeInstanceOf(ErrUsage);
+    await expect(plan).rejects.toMatchObject({ exitCode: 1 });
   });
 
   it('plans a dry run: the removal set, no command and no write', async () => {

@@ -75,8 +75,8 @@ export interface BundleDiff {
   readonly source: BundleSource;
   /** One entry per target with a row, in registry order. */
   readonly targets: readonly DiffTarget[];
-  /** The surplus: what `bundle update --prune` would take (ADR 0063). */
-  readonly noLongerListed: readonly PackageRecord[];
+  /** The surplus, which text names "No longer listed": what `bundle update --prune` would take (ADR 0063). */
+  readonly surplus: readonly PackageRecord[];
   /** The resolve warnings, and the damaged-state line. */
   readonly warnings: readonly string[];
 }
@@ -86,12 +86,15 @@ function rowState(status: PackageStatus | undefined): DiffState {
   return status.updateStatus === 'outdated' ? 'outdated' : 'installed';
 }
 
-function probedRow(
+// A row from its target's listing, or `unknown` when the target did not
+// probe and there is no listing to read.
+function diffRow(
   ref: PackageRef,
   marker: RowMarker | undefined,
-  status: PackageStatus | undefined,
+  listing: { readonly status: PackageStatus | undefined } | undefined,
 ): DiffRow {
-  const state = rowState(status);
+  const status = listing?.status;
+  const state = listing === undefined ? 'unknown' : rowState(status);
   return {
     ref,
     state,
@@ -143,11 +146,7 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
         pluginId: id,
         status: probe.status,
         reason: probe.reason,
-        packages: rows.map((r) => ({
-          ref: r.ref,
-          state: 'unknown',
-          ...(r.marker === undefined ? {} : { marker: r.marker }),
-        })),
+        packages: rows.map((r) => diffRow(r.ref, r.marker, undefined)),
       });
       continue;
     }
@@ -155,12 +154,14 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
       pluginId: id,
       status: 'ok',
       packages: rows.map((r) =>
-        probedRow(r.ref, r.marker, findListed(probe.statuses, plugin, r.ref, identity)),
+        diffRow(r.ref, r.marker, {
+          status: findListed(probe.statuses, plugin, r.ref, identity),
+        }),
       ),
     });
   }
 
-  const noLongerListed =
+  const surplus =
     state === undefined || portable === undefined
       ? []
       : surplusOf(lastKnown, fresh, await adoptedWithout(deps, [ref, portable]), state);
@@ -174,7 +175,7 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
     ...(resolved.body.description === undefined ? {} : { description: resolved.body.description }),
     source: resolved.source,
     targets,
-    noLongerListed,
+    surplus,
     warnings: [...resolved.warnings, ...(damaged === undefined ? [] : [damaged])],
   };
 }

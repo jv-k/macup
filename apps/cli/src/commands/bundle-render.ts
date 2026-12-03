@@ -19,6 +19,7 @@ import type { BundleUpdateResult } from '../bundles/update';
 import { refKey } from '../plugins/operations';
 import type { Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
+import { visualWidth } from '../ui/width';
 import {
   type MutationReport,
   type PackageOutcomeEntry,
@@ -27,6 +28,10 @@ import {
   renderTable,
   renderText,
 } from './mutation-report';
+
+/** `text` padded with spaces to `width` terminal columns, for a column of a bundle table. */
+export const pad = (text: string, width: number): string =>
+  `${text}${' '.repeat(Math.max(0, width - visualWidth(text)))}`;
 
 /** Where a bundle definition came from, as the dim line under the header names it. */
 export function sourceLine(source: BundleSource): string {

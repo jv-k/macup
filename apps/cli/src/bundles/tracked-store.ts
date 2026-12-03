@@ -37,8 +37,9 @@ import {
   subtypeForRecord,
 } from './adopted';
 import type { BundleBody } from './body';
+import { recordOf } from './machine';
 import { identityRuleFor } from './resolve';
-import type { PackageRecord } from './state';
+import { type PackageRecord, samePackage } from './state';
 
 /** The applist reads the view needs: the literal store, plus its bundle keys. */
 export interface AdoptingStore extends PolicyStore {
@@ -79,10 +80,10 @@ export function trackedView(
       return withBundlePins(literal.selectionFor(pluginId), pluginId, adopted, plugins);
     },
     marker(pluginId, ref) {
-      const is = (r: PackageRecord) =>
-        r.target === pluginId &&
-        (r.kind === undefined || r.kind === ref.kind) &&
-        identity(pluginId, r.name) === identity(pluginId, ref.name);
+      const plugin = plugins.find((p) => p.manifest.id === pluginId);
+      if (plugin === undefined) return undefined;
+      const listed = recordOf(plugin, ref);
+      const is = (r: PackageRecord) => samePackage(r, listed, identity);
       // Surplus first: a package another bundle added is claimed, so never surplus.
       if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
       if (adopted.bundles.some((b) => b.moved?.added.some(is))) return 'added';

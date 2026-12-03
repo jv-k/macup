@@ -17,13 +17,8 @@ import type { Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
 import { visualWidth } from '../ui/width';
 import { bundleDeps, warnAll } from './bundle-act';
-import { packageLine, recordLabel, sourceLine } from './bundle-render';
+import { packageLine, pad, recordLabel, sourceLine } from './bundle-render';
 import { markerText } from './render-list';
-
-const pad = (text: string, width: number): string =>
-  `${text}${' '.repeat(Math.max(0, width - visualWidth(text)))}`;
-
-const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function rowName(plugins: readonly Plugin[], pluginId: string, row: DiffRow): string {
   return recordLabel(plugins, { target: pluginId, kind: row.ref.kind, name: row.ref.name });
@@ -94,13 +89,11 @@ export function diffText(diff: BundleDiff, plugins: readonly Plugin[], color: bo
   for (const target of diff.targets) lines.push('', ...targetBlock(target, plugins, color));
   if (diff.targets.length === 0) lines.push('', logui.info(`${diff.bundle} lists no packages.`));
   lines.push('', summaryLine(diff, color));
-  if (diff.noLongerListed.length > 0) {
+  if (diff.surplus.length > 0) {
     lines.push(
       '',
-      `  ${logui.subHeader('No longer listed', diff.noLongerListed.length, color)}`,
-      ...diff.noLongerListed.map(
-        (r) => `    ${p.muted(logui.GLYPHS.bullet)} ${packageLine(plugins, r)}`,
-      ),
+      `  ${logui.subHeader('No longer listed', diff.surplus.length, color)}`,
+      ...diff.surplus.map((r) => `    ${p.muted(logui.GLYPHS.bullet)} ${packageLine(plugins, r)}`),
       logui.trace(`Remove them with \`macup bundle update ${diff.ref} --prune\`.`),
     );
   }

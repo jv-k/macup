@@ -91,7 +91,8 @@ the file with this message:
 skip is per-machine intent and belongs in applist.yaml, not in a bundle
 ```
 
-Put the skip in `applist.yaml` on the machine that needs it. See
+Put the skip in `applist.yaml` on the machine that needs it, and `update`
+leaves the package alone there. See
 [selective updates](/docs/concepts/selective-updates).
 
 ## Compose bundles with extends
@@ -119,7 +120,7 @@ brew:
 `frontend-dev` installs `git`, `jq` and `node`. The merge is a union: two
 bundles that both list `git` agree, so `git` installs once. A child cannot
 remove what a parent lists. To leave a parent's package out, split the parent
-into the parts you want, or skip the package in `applist.yaml`.
+into the parts you want, and extend only those.
 
 An `extends` entry is one of two things:
 
@@ -141,7 +142,8 @@ exact version: `update` may bring the package up to the pin, and never past
 it. See [Pin a package](/docs/recipes/pin-a-package) for how a ceiling behaves
 on update.
 
-When two bundles in one chain pin the same package, the nearest one wins:
+Pins act when `update` runs. When two bundles in one chain pin the same
+package, the nearest one wins:
 
 1. A pin in `applist.yaml` beats every bundle.
 2. The bundle you installed beats its parents.

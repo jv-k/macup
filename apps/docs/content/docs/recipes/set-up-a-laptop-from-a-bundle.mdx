@@ -53,8 +53,8 @@ See [installation](/docs/getting-started/installation).
 
 ### Preview the install
 
-The reference is a GitHub spec: `owner/repo/path`, with no `.yaml` on the
-end. macup reads the file from the repo's default branch. A preview never
+The reference is a GitHub spec: `owner/repo/path`. macup adds `.yaml` to the
+path when it is not there, and reads the file from the repo's default branch. A preview never
 reaches the network, so fetch the bundle into the cache first:
 
 ```bash

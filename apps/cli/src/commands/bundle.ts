@@ -33,7 +33,6 @@ import { atomicWriteFile } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
 import * as logui from '../ui/log';
 import { isCancel } from '../ui/prompt';
-import { visualWidth } from '../ui/width';
 import {
   type BundleHandler,
   type ReadSetup,
@@ -48,7 +47,7 @@ import {
 } from './bundle-act';
 import { type BundlePrompts, LIVE_PROMPTS } from './bundle-confirm';
 import { diffVerb } from './bundle-diff';
-import { sourceLine } from './bundle-render';
+import { pad, sourceLine } from './bundle-render';
 
 /**
  * The bundle verbs whose handler is not built yet. Each would exit with a
@@ -62,9 +61,6 @@ export type { BundlePrompts } from './bundle-confirm';
 type BuiltVerb = Exclude<BundleVerbName, (typeof UNBUILT_BUNDLE_VERBS)[number]>;
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-const pad = (text: string, width: number): string =>
-  `${text}${' '.repeat(Math.max(0, width - visualWidth(text)))}`;
 
 function sourceLabel(source: BundleSource): string {
   switch (source.kind) {

@@ -99,7 +99,7 @@ describe('bundle diff (#349)', () => {
         pluginId: string;
         packages: { ref: { name: string }; state: string; marker?: string }[];
       }[];
-      noLongerListed: { name: string }[];
+      surplus: { name: string }[];
     };
     expect(doc.bundle).toBe('dev');
     const rows = Object.fromEntries(
@@ -116,8 +116,9 @@ describe('bundle diff (#349)', () => {
       'brew/bat': ['installed', 'removed'],
       'appstore/Keynote': ['missing', undefined],
     });
-    expect(doc.noLongerListed.map((p) => p.name)).toEqual(['fd']);
-    const mutating = /\b(install|uninstall|upgrade|rm)\b/;
-    expect(machine.calls.filter((c) => mutating.test(c))).toEqual([]);
+    expect(doc.surplus.map((p) => p.name)).toEqual(['fd']);
+    // Every command it ran is one of the two targets' read-only listings.
+    const reads = /^(brew (list|outdated) |mas (list|outdated)$|find )/;
+    expect(machine.calls.filter((c) => !reads.test(c))).toEqual([]);
   });
 });

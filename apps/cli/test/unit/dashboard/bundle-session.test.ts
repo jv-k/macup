@@ -8,7 +8,6 @@ import { BUNDLE_KEYS } from '../../../src/dashboard/bundles';
 import { CHECKING } from '../../../src/dashboard/checks';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
-import type { Plugin } from '../../../src/plugins/types';
 import { type BundleSandbox, bundleSandbox, provenance } from '../../fixtures/bundle-sandbox';
 import { MachineRunner } from '../../fixtures/machine-runner';
 
@@ -20,16 +19,12 @@ const KEYNOTE = '409183694';
 async function bundleSession(sandbox: BundleSandbox, machine: MachineRunner, applist: object) {
   const store = await sandbox.applist(applist);
   const { ctx: _ctx, ...bundles } = sandbox.deps(store, machine);
-  const checked: string[] = [];
   const session = new DashboardSession({
     plugins: BUILTIN_PLUGINS,
     exec: machine,
     signal: new AbortController().signal,
     store,
-    check: async (plugin: Plugin) => {
-      checked.push(plugin.manifest.id);
-      return CHECKING;
-    },
+    check: async () => CHECKING,
     authorize: async (acting, verb) => {
       machine.calls.push(`authorize ${acting.map((p) => p.manifest.id).join(',')} ${verb}`);
       return { granted: true };
@@ -38,7 +33,7 @@ async function bundleSession(sandbox: BundleSandbox, machine: MachineRunner, app
   });
   const said: string[] = [];
   session.listen((line) => said.push(line.text));
-  return { session, checked, said };
+  return { session, said };
 }
 
 /** The request a key makes for bundle `ref`: its preview's, once planned, or update's at once. */
@@ -92,7 +87,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
       await box.bundle('a', { brew: { formulas: ['jq', 'wget'] } });
       await box.state(state);
       const machine = new MachineRunner(setup);
-      const { session, checked, said: lines } = await bundleSession(box, machine, applist);
+      const { session, said: lines } = await bundleSession(box, machine, applist);
 
       const result = await session.run(await requestFor(session, key, 'a'), new Map(), () => {});
 
@@ -100,7 +95,6 @@ describe('DashboardSession bundle verbs (#351)', () => {
       expect((await box.applistOnDisk()).bundles ?? []).toEqual(adopted);
       expect(lines).toContain(said);
       // brew changed, so the table checks it again.
-      expect(checked).toEqual(['brew']);
       expect([...result.checks.keys()]).toEqual(['brew']);
       const printed: string[] = [];
       session.printReport(false, (text) => printed.push(text));

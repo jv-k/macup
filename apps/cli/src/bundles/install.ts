@@ -247,6 +247,16 @@ function previewOf(targets: readonly InstallTarget[], dryRun: boolean): InstallR
 }
 
 /**
+ * The plugins a plan installs with: each target that probed and has an
+ * absent package. The set the run's one authorization covers (ADR 0040).
+ */
+export function placingPlugins(plan: BundleInstallPlan): Plugin[] {
+  return plan.targets
+    .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
+    .map((t) => t.plugin);
+}
+
+/**
  * Plan a bundle install: resolve, read the state file, probe each target and
  * split its packages by the snapshot. Writes nothing.
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml`

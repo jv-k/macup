@@ -22,11 +22,21 @@
 import { applyBackout, planBackout } from '../bundles/backout';
 import { isLabeled } from '../bundles/document';
 import { type BundleEditAction, editBundle } from '../bundles/edit';
-import { applyBundleInstall, bundleExitCode, planBundleInstall } from '../bundles/install';
+import {
+  applyBundleInstall,
+  bundleExitCode,
+  placingPlugins,
+  planBundleInstall,
+} from '../bundles/install';
 import { type BundleDeps, pluginsOf, probeTarget } from '../bundles/machine';
 import { createRemoteSource, fetchBundle } from '../bundles/remote';
 import { type ResolveContext, classifyReference } from '../bundles/resolve';
-import { applyBundleUpdate, bundleUpdateExitCode, planBundleUpdate } from '../bundles/update';
+import {
+  applyBundleUpdate,
+  bundleUpdateExitCode,
+  planBundleUpdate,
+  upgradingPlugins,
+} from '../bundles/update';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { type ApplistRead, ConfigStore } from '../config/store';
@@ -156,9 +166,7 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
   // untracked one. Under --json both go to stderr.
   if (json) warnAll(plan.warnings);
   print(previewHeader(plan, deps.color));
-  const acting = plan.targets
-    .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
-    .map((t) => t.plugin);
+  const acting = placingPlugins(plan);
   let elevation: Elevation | undefined;
   if (plan.dryRun) {
     for (const note of dryRunNotes([[acting, 'install']])) print(note);
@@ -274,9 +282,8 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
   const { place } = plan;
   if (json) warnAll(place.warnings);
   print(previewHeader(place, deps.color));
-  const ok = place.targets.filter((t) => t.probe.status === 'ok');
-  const placing = ok.filter((t) => t.absent.length > 0).map((t) => t.plugin);
-  const updating = ok.filter((t) => t.plugin.update !== undefined).map((t) => t.plugin);
+  const placing = placingPlugins(place);
+  const updating = upgradingPlugins(plan);
   let elevation: Elevation | undefined;
   if (place.dryRun) {
     const notes = dryRunNotes([

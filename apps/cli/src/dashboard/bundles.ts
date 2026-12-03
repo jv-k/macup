@@ -336,7 +336,9 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
     entries.push({
       key: `${entry.name}\0${i}`,
       name: entry.name,
-      ref: adopted?.ref ?? referenceOf(entry),
+      // A shadowed row is reached by its file or origin, never by the bare
+      // name its winner answers to, even when that name is adopted too.
+      ref: entry.shadowed ? referenceOf(entry) : (adopted?.ref ?? entry.name),
       source: sourceLabel(source),
       where: whereOf(source, home),
       ...(entry.description === undefined ? {} : { description: entry.description }),

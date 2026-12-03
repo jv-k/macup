@@ -32,10 +32,17 @@
 
 import { stripVTControlCharacters } from 'node:util';
 import { type BackoutPlan, applyBackout, planBackout } from '../bundles/backout';
-import { type BundleInstallPlan, applyBundleInstall, planBundleInstall } from '../bundles/install';
+import {
+  type BundleInstallPlan,
+  applyBundleInstall,
+  placingPlugins,
+  planBundleInstall,
+} from '../bundles/install';
 import { type BundleDeps, pluginsOf } from '../bundles/machine';
-import { applyBundleUpdate, planBundleUpdate } from '../bundles/update';
-import { bundleReportText, updateTable } from '../commands/bundle-render';
+import type { PackageRecord } from '../bundles/state';
+import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
+import { withElevation } from '../commands/bundle-confirm';
+import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
 import {
   type MutationMode,
   type PackageOutcome,
@@ -319,8 +326,11 @@ export class DashboardSession {
   /**
    * Plan a bundle install or back-out of `ref` for its preview (ADR 0057):
    * resolve, read `state.yaml` and probe each target. Runs nothing that
-   * changes the machine and writes nothing. Never rejects: a reference that
-   * does not resolve, or a back-out of a bundle that is not adopted, says why.
+   * changes the machine. An install of a remote the cache does not hold
+   * fetches it into the cache first, as `bundle install` does (ADR 0082
+   * decision 5), and the cache keeps it after Escape. Never rejects: a
+   * reference that does not resolve, or a back-out of a bundle that is not
+   * adopted, says why.
    */
   planBundle(verb: BundlePreview['verb'], ref: string): Promise<BundlePlanOutcome> {
     const deps = this.bundleDeps();
@@ -478,16 +488,17 @@ export class DashboardSession {
   // asked at the confirmation, before any command (ADR 0040).
   private async bundleInstall(plan: BundleInstallPlan): Promise<VerbResult> {
     const deps = this.bundleDeps();
-    const acting = plan.targets
-      .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
-      .map((t) => t.plugin);
-    const elevation = await this.deps.authorize(acting, 'install');
+    const elevation = await this.deps.authorize(placingPlugins(plan), 'install');
     const bundle = plan.portable ?? plan.name;
     this.say('step', `${RUNNING['bundle-install']} ${bundle}${log.GLYPHS.ellipsis}`);
-    const { report } = await applyBundleInstall(plan, deps, withElevation(elevation));
+    const { report, surplus } = await applyBundleInstall(plan, deps, withElevation(elevation));
     this.sayEntries(report.packages);
+    this.saySurplus(bundle, surplus);
     this.keepBundleReport(`bundle install ${bundle}`, (color) =>
-      bundleReportText(report, pluginsOf(deps), color),
+      [
+        bundleReportText(report, pluginsOf(deps), color),
+        ...surplusSection(bundle, surplus, pluginsOf(deps), color),
+      ].join('\n'),
     );
     return this.checkAgain(plan.targets.map((t) => t.plugin));
   }
@@ -511,20 +522,29 @@ export class DashboardSession {
   private async bundleUpdate(ref: string): Promise<VerbResult> {
     const deps = this.bundleDeps();
     const plan = await planBundleUpdate(ref, deps);
-    const ok = plan.place.targets.filter((t) => t.probe.status === 'ok');
-    const placing = ok.filter((t) => t.absent.length > 0).map((t) => t.plugin);
-    const updating = ok.filter((t) => t.plugin.update !== undefined).map((t) => t.plugin);
     const elevation =
-      (await this.deps.authorize(placing, 'install')) ??
-      (await this.deps.authorize(updating, 'update'));
+      (await this.deps.authorize(placingPlugins(plan.place), 'install')) ??
+      (await this.deps.authorize(upgradingPlugins(plan), 'update'));
     const bundle = plan.place.portable ?? plan.place.name;
     this.say('step', `${RUNNING['bundle-update']} ${bundle}${log.GLYPHS.ellipsis}`);
     const result = await applyBundleUpdate(plan, deps, withElevation(elevation));
     this.sayEntries([...result.place.packages, ...result.upgrade.packages]);
+    const surplus = result.surplus.map((s) => s.record);
+    this.saySurplus(bundle, surplus);
     this.keepBundleReport(`bundle update ${bundle}`, (color) =>
-      updateTable(result, pluginsOf(deps), color),
+      [
+        updateTable(result, pluginsOf(deps), color),
+        ...surplusSection(bundle, surplus, pluginsOf(deps), color),
+      ].join('\n'),
     );
     return this.checkAgain(plan.place.targets.map((t) => t.plugin));
+  }
+
+  // What macup installed for the bundle that it no longer lists (ADR 0063).
+  // The dashboard leaves it installed: `macup bundle update --prune` removes it.
+  private saySurplus(bundle: string, surplus: readonly PackageRecord[]): void {
+    if (surplus.length === 0) return;
+    this.say('warning', `No longer in ${bundle}: ${surplus.map((r) => r.name).join(', ')}`);
   }
 
   private keepBundleReport(title: string, render: (color: boolean) => string): void {
@@ -665,12 +685,6 @@ export class DashboardSession {
     this.say('good', writeText(change));
     return true;
   }
-}
-
-// A bundle operation's options with the run's pre-authorization, left off
-// when nothing needed root.
-function withElevation(elevation: Elevation | undefined): { elevation?: Elevation } {
-  return elevation === undefined ? {} : { elevation };
 }
 
 // The exit report prints after the dashboard closes and says "failed" on its

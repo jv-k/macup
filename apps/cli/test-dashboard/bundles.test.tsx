@@ -121,6 +121,7 @@ describe('bundles tab', () => {
         const at = preview.findIndex((l) =>
           new RegExp(`brew +${kept} \\(formula\\) +kept`).test(l),
         );
+        expect(at).toBeGreaterThan(-1);
         expect(preview[at + 1]).toContain('→ not installed by macup');
       }
       expect(preview.join('\n')).toMatch(/brew +fd \(formula\) +planned/);
@@ -153,6 +154,8 @@ describe('bundles tab', () => {
       await view.pressEscape();
       await view.answer();
       expect(body(view)[0]).toMatch(/Bundle +Source/);
+      // No verb started: the drawer and the activity line never said one.
+      expect(view.captureCharFrame()).not.toContain('Installing');
       expect(await view.applist()).toBe(BUNDLED.applist as string);
       const printed: string[] = [];
       view.session.printReport(false, (text) => printed.push(text));

@@ -46,14 +46,14 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   // verbs act on them through the bundle operations (#351). Their plugin set
   // is the built-ins, unfiltered by PATH, as the CLI's bundle verbs use, so a
   // target whose backend is missing probes unavailable.
-  const where = {
+  const bundleDeps = {
     store,
     applistPath: deps.resolvePaths().applistPath,
     env: deps.env,
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
   };
-  const bundles = () => loadBundles({ ...where, exec: deps.exec });
+  const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec });
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
@@ -70,7 +70,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     tracked: view,
     check,
     authorize,
-    bundles: where,
+    bundles: bundleDeps,
   });
   const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
   const restoreStream = deps.streamTo?.(session.sink);

@@ -945,9 +945,10 @@ export function Dashboard({
         readBundlesAgain();
         return;
       }
-      const verb = key.shift ? undefined : BUNDLE_KEYS[key.name as keyof typeof BUNDLE_KEYS];
+      if (key.shift || !Object.hasOwn(BUNDLE_KEYS, key.name)) return;
+      const verb = BUNDLE_KEYS[key.name as keyof typeof BUNDLE_KEYS];
       const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
-      if (verb === undefined || entry === undefined) return;
+      if (entry === undefined) return;
       if (verb === 'bundle-update') return start({ verb, ref: entry.ref });
       return bundleAction.open(verb, entry);
     }

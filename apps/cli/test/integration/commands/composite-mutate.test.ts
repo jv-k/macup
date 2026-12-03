@@ -83,7 +83,7 @@ function fakePlugin(
         latestVersion: '2',
         updateStatus: 'outdated',
       }));
-      return opts.onlyOutdated ? rows : rows;
+      return rows;
     },
     update: async (_ctx, refs: readonly PackageRef[]) => {
       sink[id] = [...(sink[id] ?? []), ...refs.map((r) => r.name)];

@@ -1,6 +1,6 @@
 # macup
 
-macup is a unified CLI for tracking and updating packages across macOS package sources (Homebrew, npm and pnpm globals, the Mac App Store, Xcode, and system updates) behind one plugin contract and one declarative config. It is a host that orchestrates, and each source's semantics live in a plugin.
+macup is a unified CLI for tracking and updating packages across macOS package sources (Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates) behind one plugin contract and one declarative config. It is a host that orchestrates, and each source's semantics live in a plugin.
 
 ## Language
 
@@ -11,7 +11,7 @@ The macup-side module that drives one backend behind macup's single plugin contr
 _Avoid_: adapter, driver, provider
 
 **Backend**:
-The external tool a plugin drives: `brew`, `npm`, `pnpm`, `softwareupdate`, `xcode-select`, `mas`. Not every backend is a package manager (softwareupdate and xcode-select are not), and the composite plugin has no backend at all.
+The external tool a plugin drives: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `softwareupdate`, `xcode-select`, `mas`. Not every backend is a package manager (softwareupdate and xcode-select are not), and the Composite has no backend at all.
 _Avoid_: package manager, tool
 
 **Manifest**:
@@ -23,7 +23,7 @@ A user-facing verb a plugin declares it supports in its manifest: `list`, `insta
 _Avoid_: feature, permission
 
 **Elevation**:
-An operation a plugin declares needs root, named per operation in its manifest. macup itself never runs as root; it raises privilege for the single declared command and no further (ADR 0040).
+(Planned, ADR 0040.) An operation a plugin declares needs root, named per operation in its manifest. macup itself never runs as root; it raises privilege for the single declared command and no further (ADR 0040).
 _Avoid_: sudo, privilege escalation, admin rights
 
 **Composite**:
@@ -41,7 +41,7 @@ Anything macup tracks or updates, whichever backend it comes from: a formula, ca
 _Avoid_: resource, app, item
 
 **PackageKind**:
-The classification of a package by what it is: `formula`, `cask`, `npm`, `pnpm`, `pip`, `appstore`, `xcode-app`, `xcode-clt`, `system`. Distinguishes an App Store app from a formula within the one Package model.
+The classification of a package by what it is: `formula`, `cask`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`, `xcode-app`, `xcode-clt`, `system`. Distinguishes an App Store app from a formula within the one Package model.
 _Avoid_: type
 
 **Subtype**:
@@ -85,7 +85,7 @@ A package held at a maximum allowed version. macup may upgrade it up to the pin 
 _Avoid_: locked, frozen
 
 **Skipped**:
-A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the `all` pseudo-plugin the same mechanism operates at backend granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a backend like `system` out of `all update` while it stays runnable on its own (ADR 0037).
+A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the Composite the same mechanism operates at backend granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a backend like `system` out of `all update` while it stays runnable on its own (ADR 0037).
 _Avoid_: ignored, excluded
 
 ### Acting on packages
@@ -128,6 +128,8 @@ _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run report
 
 ### Bundles
 
+Bundles are designed (ADRs 0038 to 0041, 0046, 0057, 0061 to 0063) and not yet in the code.
+
 **Bundle**:
 A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A declarative, version-controllable artifact that replaces a setup shell script.
 _Avoid_: group, profile, preset
@@ -145,7 +147,7 @@ A valid bundle definition that shares a bare name with a nearer source and there
 _Avoid_: duplicate, overridden
 
 **Bundle target**:
-A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
+A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
 _Avoid_: bundle plugin, bundle key (the key is a target's in-file form)
 
 **Provenance**:
@@ -183,7 +185,7 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It replaces the wizard.
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It will replace the wizard (ADR 0064, not yet shipped).
 _Avoid_: wizard, TUI, app
 
 **Command line**:

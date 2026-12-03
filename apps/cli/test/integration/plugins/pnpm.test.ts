@@ -1,8 +1,12 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import pnpmPlugin from '../../../plugins/pnpm';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 const FIXTURE_PATH = join(__dirname, '../../fixtures/recordings/pnpm.json');
 
@@ -113,15 +117,18 @@ describe('pnpm plugin — list', () => {
 describe('pnpm plugin — install', () => {
   it('invokes `pnpm add -g <name>`', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       pnpmPlugin.install?.(ctx, [{ kind: 'pnpm', name: 'typescript' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['pnpm', 'add', '-g', 'typescript']);
   });
 });
 
 describe('pnpm plugin — update', () => {
   it('invokes `pnpm update -g <name>` for each ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       pnpmPlugin.update?.(
         ctx,
@@ -132,6 +139,8 @@ describe('pnpm plugin — update', () => {
         {},
       ),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['pnpm', 'update', '-g', 'typescript']);
+    expect(argv(run)).toContainEqual(['pnpm', 'update', '-g', 'next']);
   });
 });
 

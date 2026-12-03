@@ -514,6 +514,33 @@ describe('doctor — Config section names the selected applist (#17)', () => {
   });
 });
 
+// ADR 0021 (amended): a legacy applist is read and written where it is. Doctor
+// used to promise a migration on the first change that no code performs.
+describe('doctor — a legacy applist is used in place', () => {
+  it('warns that the legacy location is in use, without promising a migration', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-legacy-'));
+    const applistPath = join(dir, 'applist.yaml');
+    await writeFile(applistPath, 'version: 1\n', 'utf8');
+    const section = await checkConfig(
+      makeDeps({
+        paths: {
+          applistPath,
+          configDir: dir,
+          backupDir: join(dir, 'backups'),
+          source: 'legacy-home',
+          explicit: false,
+          legacyLocation: { from: applistPath, to: '/new/macup/applist.yaml' },
+        },
+      }),
+    );
+    const row = section.results.find((r) => r.label === 'Legacy config');
+    expect(row?.level).toBe('warn');
+    expect(row?.detail).toContain(`${applistPath} is used in place`);
+    expect(row?.detail).not.toMatch(/migrat/);
+    await rm(dir, { recursive: true, force: true });
+  });
+});
+
 // #17: the label was hard-coded `applist.yaml` back when that was the only
 // possible filename. Under --applist it named a file the run never opened.
 describe('doctor — applist label follows the selected file (#17)', () => {

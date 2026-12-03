@@ -115,7 +115,7 @@ kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
 - [ ] Merge `integration/247-binary-release` into `main`.
 - [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_TOKEN` (write access to `jv-k/homebrew-tap`, ADR 0071), set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
-- [x] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
+- [x] #34: `macup self-update`. Merged in PR #257.
 
 ## Wave 4: dashboard
 

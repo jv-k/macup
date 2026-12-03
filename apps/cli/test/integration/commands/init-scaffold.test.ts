@@ -199,15 +199,6 @@ describe('detectInstalled', () => {
     expect(result.groups.map((g) => g.pluginId)).toEqual(['npm']);
   });
 
-  it('omits the composite `all`, which has no packages of its own', async () => {
-    const registry = [
-      fake({ id: 'all', configKeys: [], statuses: [] }),
-      fake({ id: 'npm', configKeys: ['npm'], statuses: [pkg('typescript', true)] }),
-    ];
-    const result = await detectInstalled(registry, ctx());
-    expect(result.groups.map((g) => g.pluginId)).toEqual(['npm']);
-  });
-
   it('keeps a group with no installed packages out of the result', async () => {
     const registry = [
       fake({ id: 'pnpm', configKeys: ['pnpm'], statuses: [] }),

@@ -15,21 +15,19 @@ tree. New code should match, not invent.
   `@ts-expect-error` with a reason.
 - **Imports:**
   - Node builtins use the `node:` prefix (`import fs from 'node:fs'`).
-  - Relative imports end in `.js` when the project convention requires
-    it (match surrounding files, for consistency with `tsc`/`tsup`
-    output).
+  - Relative imports are extensionless (match surrounding files).
   - No deep imports into `node_modules` subpaths that aren't part of a
     package's declared `exports`.
 - **Naming:**
-  - Files: kebab-case (`registry.ts`, `apply-list.ts`).
+  - Files: kebab-case (`registry.ts`, `init-scaffold.ts`).
   - Types / classes / zod schemas: `PascalCase` (`Plugin`,
-    `BundleSchema`, `ErrPluginUnavailable`).
+    `ApplistSchema`, `ErrPluginUnavailable`).
   - Functions / variables: `camelCase`.
   - Constants that are genuinely module-level config:
     `UPPER_SNAKE_CASE`.
   - CLI flag names: `--kebab-case`.
-  - Applist / YAML config keys: `snake_case` (`brew_formulas`,
-    `npm_apps`), matching the existing schema shape.
+  - Applist keys: lowercase plugin ids, nested by subtype
+    (`brew.formulas`, `npm`), matching `ApplistKeySchema`.
 - **Subprocess:** every shell-out goes through `src/exec/run.ts`. Do
   NOT `import execa` directly in feature code. The wrapper is where
   `--dry-run`, `--log`, and redaction live.
@@ -37,8 +35,7 @@ tree. New code should match, not invent.
   for any mutation of `applist.yaml`. Comment preservation is a shipped
   guarantee (see section 5.2 of the PRD); plain `YAML.parse` →
   `YAML.stringify` drops comments and is a regression.
-- **Schema:** every external input (applist, bundle file, plugin
-  manifest) is validated through a zod schema. Never `JSON.parse` →
+- **Schema:** every external input (applist, plugin manifest) is validated through a zod schema. Never `JSON.parse` →
   cast.
 - **Biome:** runs in CI (`pnpm lint`). Inline `// biome-ignore
   lint/<rule>: <reason>` only with a real reason. Never blanket-disable
@@ -54,8 +51,7 @@ tree. New code should match, not invent.
   `ErrPluginUnavailable`, `ErrInvalidConfig`, `ErrBackupNotFound`)
   rather than throwing a bare `Error`.
 - **TTY-awareness**: interactive wizard runs only when `process.stdin`
-  is a TTY; piped / non-TTY invocations print the logo plus a one-line
-  hint and return (see `src/wizard-runner.ts`). Never prompt under
+  is a TTY; piped / non-TTY invocations print a one-line hint and return (see `src/wizard-runner.ts`). Never prompt under
   pipes.
 - **Errors to stderr, normal output to stdout** so users can pipe
   `list --json` cleanly.
@@ -99,7 +95,7 @@ tree. New code should match, not invent.
   no multi-paragraph docstrings, which is right for a symbol. If a field needs
   two paragraphs, the design is probably the thing to fix. It is wrong for a
   module header, whose whole job is the context that does not fit anywhere else:
-  50 of the 67 headers use more than one paragraph and are better for it. Where
+  most headers use more than one paragraph and are better for it. Where
   a symbol genuinely needs the room (the contracts: `Plugin`, `ConfigStore`,
   `ExecRunner`), take it and expect to justify it in review.
 
@@ -122,8 +118,9 @@ Tests are organised by concern under `test/`:
   completions / zsh edge cases).
 - `test/unit/plugins/conformance.test.ts` is a parameterised suite that
   runs the plugin contract against every built-in. New plugins must pass it.
-- `test/completions/` and `test/config/` cover completion-output and
-  config load/backup behaviour.
+- `test/unit/completions/`, `test/integration/completions/`,
+  `test/unit/config/` and `test/integration/config/` cover completion
+  output and config load/backup behaviour.
 - `test/e2e/` spawns the bun-compiled binary against a PATH of stub backends
   (gated on `MACUP_E2E_BINARY`; see `docs/TESTING_STRATEGY.md`, section 3.3).
 
@@ -162,16 +159,16 @@ src/plugins/         plugin contract + registry (backends live in plugins/)
   types.ts           Plugin interface, manifest schema, shared types
   registry.ts        enumerates built-ins, filters by OS + PATH
   selection.ts       pin/skip resolver (pure)
-  defaults.ts        default applist seed
+  defaults.ts        defaultCheck(): the shared PATH availability probe
 plugins/             one file per backend (sibling of src/, not under it)
-  brew.ts / npm.ts / pnpm.ts / pip.ts / appstore.ts / mas.ts / xcode.ts /
-  system.ts
+  brew.ts / npm.ts / pnpm.ts / pip.ts / go.ts / cargo.ts / appstore.ts /
+  xcode.ts / system.ts (mas.ts is a shared helper, not a plugin)
 src/commands/composite.ts  the `all` host surface: fan-out with per-plugin
                             error isolation, built over the real backends
                             rather than a plugin of its own (ADR 0053)
 src/config/          applist.yaml schema, XDG paths, backup/restore
 src/exec/            subprocess wrapper (run.ts) — central shell-out path
-src/ui/              output helpers, prompt wrappers, log / section / pill
+src/ui/              output helpers, pickers, pager, the stream sink
 src/errors.ts        MacupError + typed subclasses
 ```
 
@@ -181,16 +178,17 @@ Rules:
   goes into a command module or a plugin; the entrypoint just routes.
 - **Adding a package manager = one new file in `plugins/` + one line in
   `src/plugins/registry.ts`'s `BUILTIN_PLUGINS`.** No edits to dispatch,
-  help, completions, or conformance tests.
-- **Config precedence is invariant:** CLI > env > file > default.
-  Enforced by `src/config/` load ordering. Don't reorder. Don't add a
-  fifth tier.
+  help, completions, or conformance tests. A plugin that tracks packages
+  also adds its applist key to `ApplistKeySchema` and `ApplistSchema` in
+  `src/config/schema.ts`.
+- **Config precedence is invariant:** CLI > env > default
+  (`src/config/paths.ts`). Don't reorder.
 - **Backups before mutations:** any write to `applist.yaml` goes
   through the backup-creating helper first. Atomic write via a temp
   file and rename, never in-place truncation.
 - **Plugin availability is typed:** a plugin whose binary is missing or
-  whose OS is unsupported throws `ErrPluginUnavailable`; the composite
-  `all` plugin catches this to skip gracefully. Never silently no-op.
+  whose OS is unsupported throws `ErrPluginUnavailable`; the host's `all`
+  fan-out catches this to skip gracefully. Never silently no-op.
 
 ### Data-flow conventions
 
@@ -219,8 +217,8 @@ Rules:
 - **Conventional Commits**, scoped: `<type>(<scope>): <subject>`.
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
   `build`, `ci`, `chore`, `revert`, enforced per landed commit by
-  `.github/workflows/commits.yml`. Release PRs (`develop` → `main`) may
-  also title themselves `release:` (see ADR 0025).
+  `.github/workflows/commits.yml`. A PR into `main` may also title
+  itself `release:` (see ADR 0025).
 - Scope is conventional, not enforced. Use the area label without its
   prefix (`cli`, `tui`, `config`, `plugins`, `bundles`, `testing`,
   `docs`, `ci`, `helpsystem`) or the module you touched (`wizard`, `ui`,
@@ -254,7 +252,7 @@ Closes #<issue>.   (or "Refs #<issue>." for partial)
 
 - No `--no-verify`. Hooks exist for a reason.
 - Non-release work uses `feat/*`, `fix/*`, `refactor/*`, or `chore/*`
-  branches, opened against `develop`.
+  branches, opened against the wave's `integration/*` branch, or `main`.
 - Keep the PR scoped. If you touch unrelated code while fixing a bug,
   split it into its own PR.
 

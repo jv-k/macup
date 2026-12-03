@@ -38,21 +38,26 @@ leaks onto stdout before the payload.
 ```json
 {
   "totalOutdated": 3,
+  "totalUncheckable": 0,
   "plugins": [
     {
       "pluginId": "brew",
       "displayName": "Homebrew",
       "available": true,
-      "outdated": []
+      "checkFailed": false,
+      "outdated": [],
+      "uncheckable": []
     }
   ]
 }
 ```
 
-`outdated` queries every registered plugin in parallel and isolates per-plugin
-failures: a missing binary yields `available: false` with a `reason` instead of
-aborting the report. The composite `all` plugin is excluded so packages are not
-double-counted. See [Checking what is outdated](/docs/guides/checking-outdated)
+`outdated` queries every available backend in parallel and isolates
+per-backend failures. A backend whose binary is missing is left out of the
+report. One that fails while being queried yields `available: false` with a
+`reason`, and `checkFailed: true` when the failure was unexpected.
+`uncheckable` lists installed packages whose currency the backend could not
+determine. See [Checking what is outdated](/docs/guides/checking-outdated)
 for the rendered, human-readable view.
 
 `<plugin> list --json` emits a `PackageStatus[]` array. By default it lists
@@ -204,6 +209,18 @@ Codes are stable at the coarse level: `0` success, `1` any failure, `130`
 interrupted. The [exit codes reference](/docs/reference/exit-codes) is the
 canonical list.
 
+`macup outdated` exits `0` whether or not anything is outdated. To gate a job,
+use `macup check`, which exits `1` when anything is outdated, uncheckable, or
+could not be checked, and prints one line such as `3 brew, 1 npm outdated`.
+`--quiet` prints nothing and leaves only the exit code:
+
+```bash
+macup check --quiet || echo "something is behind"
+```
+
+`macup self-update --check` exits `1` when a newer macup exists, and
+`macup doctor` exits `1` when a check fails.
+
 On SIGINT, macup cancels in-flight subprocesses, then exits `130`.
 
 A failing subprocess does **not** propagate its own exit code. The runner
@@ -216,7 +233,7 @@ There is no single non-interactive switch. Code paths check different streams,
 so redirecting one changes behavior differently from redirecting another.
 
 - Wizard (no-arg run) checks `stdin`. When stdin is not a TTY, macup prints
-  the Apple logo plus a one-line hint
+  a one-line hint
   (`macup — N plugin(s). Run with --help or a command.`) and returns. The
   interactive picker runs only when stdin is a TTY.
 - `outdated` spinner checks `stdout`. Piped, the report still prints, just
@@ -228,8 +245,8 @@ so redirecting one changes behavior differently from redirecting another.
 
 ## Keeping stdout clean
 
-`--debug` suppresses the bar and routes the full shell-call trace to stderr, so
-stdout stays JSON-only:
+`--debug` turns off the spinner and live output and routes the full shell-call
+trace to stderr, so stdout stays JSON-only:
 
 ```bash
 # Full trace to stderr, JSON on stdout
@@ -257,7 +274,7 @@ macup --log ~/macup.log all update
 Set `MACUP_LOG` instead when passing the flag every time is impractical, in a
 launchd or cron job say. The flag wins when both are set.
 
-Each line is one JSON object (ADR 0045), so multi-line output stays on a single
+Each line is one JSON object, so multi-line output stays on a single
 line and the file is safe to append to from more than one run at once:
 
 ```bash

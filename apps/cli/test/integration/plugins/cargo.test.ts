@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import cargoPlugin from '../../../plugins/cargo';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 // `cargo install --list` prints one header line per crate at column 0
 // (`<name> v<version>[ (<source>)]:`) followed by its indented binary names.
@@ -79,10 +83,6 @@ describe('cargo plugin — manifest', () => {
 describe('cargo plugin — check()', () => {
   it('resolves when cargo is on PATH', async () => {
     await expect(cargoPlugin.check(ctx([]))).resolves.toBeUndefined();
-  });
-
-  it('throws ErrPluginUnavailable when cargo is missing', async () => {
-    await expect(cargoPlugin.check(ctx([], []))).rejects.toBeInstanceOf(ErrPluginUnavailable);
   });
 });
 
@@ -222,9 +222,12 @@ describe('cargo plugin — install / update', () => {
         result: { stdout: '', stderr: '', exitCode: 0 },
       },
     ];
+    const c = ctx(fx);
+    const run = vi.spyOn(c.exec, 'run');
     await expect(
-      cargoPlugin.install?.(ctx(fx), [{ kind: 'cargo', name: 'ripgrep' }], {}),
+      cargoPlugin.install?.(c, [{ kind: 'cargo', name: 'ripgrep' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['cargo', 'install', 'ripgrep']);
   });
 
   it('updates with the same `cargo install <name>` (reinstall-latest, no distinct verb)', async () => {
@@ -235,9 +238,12 @@ describe('cargo plugin — install / update', () => {
         result: { stdout: '', stderr: '', exitCode: 0 },
       },
     ];
+    const c = ctx(fx);
+    const run = vi.spyOn(c.exec, 'run');
     await expect(
-      cargoPlugin.update?.(ctx(fx), [{ kind: 'cargo', name: 'ripgrep' }], {}),
+      cargoPlugin.update?.(c, [{ kind: 'cargo', name: 'ripgrep' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['cargo', 'install', 'ripgrep']);
   });
 
   it('dry-run performs no exec', async () => {

@@ -31,7 +31,8 @@ Tracked in brew.formulas: ripgrep
 
 `track`, `untrack`, `pin`, and `skip` all edit `applist.yaml` and run no
 package-manager command. They exist on the plugins that track config
-(`brew`, `npm`, `pnpm`, `appstore`). `xcode` and `system` track nothing, so
+(`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). `xcode` and
+`system` track nothing, so
 they have no such subcommands.
 
 </Callout>
@@ -79,8 +80,8 @@ npm:
   - typescript
 ```
 
-Pins and skips are keyed by plugin id, not subtype, so a `brew` pin covers
-both formulas and casks. See
+A `brew` pin or skip covers both formulas and casks unless you add `--cask` or
+`--formula`. See
 [Selective updates](/docs/concepts/selective-updates) for how pins and skips
 shape an update.
 

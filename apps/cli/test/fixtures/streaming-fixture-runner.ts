@@ -15,9 +15,8 @@ function argsEqual(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((v, i) => v === b[i]);
 }
 
-// Fixture runner that streams the recorded output (so the box pane fills),
-// then returns the buffered result. Unlike src/exec/fixtures.ts this honours
-// onStdout/onStderr; it is test-only and lives under test/visual.
+// Fixture runner that streams the recorded output, then returns the buffered
+// result. Unlike src/exec/fixtures.ts this honours onStdout/onStderr.
 export class StreamingFixtureRunner implements ExecRunner {
   private readonly fixtures: StreamingFixtureEntry[];
   private readonly pathSet: Set<string>;
@@ -30,10 +29,9 @@ export class StreamingFixtureRunner implements ExecRunner {
   async run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}): Promise<ExecResult> {
     const f = this.fixtures.find((e) => e.cmd === cmd && argsEqual(e.args, args));
     if (!f) throw new Error(`Fixture miss: ${cmd} ${args.join(' ')}`);
-    // Emits the whole recorded stream in one chunk (deterministic for frame
-    // snapshots). The real ExecRunner delivers many partial chunks at arbitrary
-    // byte boundaries; mid-line/CRLF-straddling buffering is covered separately
-    // by test/unit/ui/status-bar-sink.test.ts, not by these frames.
+    // Emits the whole recorded stream in one chunk, so tests are deterministic.
+    // The real ExecRunner delivers partial chunks at arbitrary byte boundaries;
+    // mid-line buffering is covered by test/unit/ui/stream-sink.test.ts.
     if (f.result.stdout) opts.onStdout?.(f.result.stdout);
     if (f.result.stderr) opts.onStderr?.(f.result.stderr);
     return f.result;

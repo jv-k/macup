@@ -2,7 +2,7 @@
 
 > Research asset for wayfinder ticket [#83](https://github.com/jv-k/macup/issues/83), part of bundles map [#80](https://github.com/jv-k/macup/issues/80). It informs one decision: does the `pins:` key in the [#32](https://github.com/jv-k/macup/issues/32) bundle sketch survive into the v1.1 bundle schema, or is it cut?
 >
-> **Where this lives.** The repo has no research-notes convention yet (only `docs/audit/feature-audit.md`). `docs/research/` is the sensible home for primary-source investigations like this one that feed a decision but are not themselves a decision (an ADR) or product intent (the PRD). This file states its own scope at the top so it doesn't get mistaken for either.
+> **Where this lives.** The repo has no research-notes convention yet. `docs/research/` is the sensible home for primary-source investigations like this one that feed a decision but are not themselves a decision (an ADR) or product intent (the PRD). This file states its own scope at the top so it doesn't get mistaken for either.
 >
 > **Verification.** Code claims cite `path:line`. Tool-behavior claims cite official docs or the tool's own `--help` run locally (Homebrew 6.0.12, npm 11.17.0, mas 6.0.1 on darwin). Where a claim is a documented behavior I did not execute end-to-end, it is marked as such.
 

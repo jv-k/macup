@@ -76,6 +76,14 @@ describe('ConfigStore — remove', () => {
     expect(r.missing).toEqual(['nonexistent']);
     expect(s.list('brew.formulas')).toEqual(['curl']);
   });
+
+  it('removes every name of a list and leaves it empty', async () => {
+    await seed('brew:\n  formulas:\n    - git\n    - curl\n    - jq\n');
+    const s = await store();
+    const r = s.remove('brew.formulas', ['git', 'curl', 'jq']);
+    expect(r.removed).toEqual(['git', 'curl', 'jq']);
+    expect(s.list('brew.formulas')).toEqual([]);
+  });
 });
 
 describe('ConfigStore — save', () => {

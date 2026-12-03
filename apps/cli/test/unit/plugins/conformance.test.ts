@@ -48,6 +48,12 @@ describe('plugin conformance — every builtin obeys the contract', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('names the App Store backend `appstore`, never `mas` (the binary it drives)', () => {
+    const ids = BUILTIN_PLUGINS.map((p) => p.manifest.id);
+    expect(ids).toContain('appstore');
+    expect(ids).not.toContain('mas');
+  });
+
   it('every builtin is darwin-only (no linux/win32 claims)', () => {
     for (const p of BUILTIN_PLUGINS) {
       expect(p.manifest.supportedOS).toEqual(['darwin']);

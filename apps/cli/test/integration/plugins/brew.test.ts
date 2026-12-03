@@ -1,8 +1,12 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 const FIXTURE_PATH = join(__dirname, '../../fixtures/recordings/brew.json');
 
@@ -119,32 +123,40 @@ describe('brew plugin — list', () => {
 describe('brew plugin — install', () => {
   it('invokes `brew install <name>` for a formula ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       brewPlugin.install?.(ctx, [{ kind: 'formula', name: 'jq' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['brew', 'install', 'jq']);
   });
 
   it('invokes `brew install --cask <name>` for a cask ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       brewPlugin.install?.(ctx, [{ kind: 'cask', name: 'firefox' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['brew', 'install', '--cask', 'firefox']);
   });
 });
 
 describe('brew plugin — update', () => {
   it('invokes `brew upgrade <name>` for a formula ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       brewPlugin.update?.(ctx, [{ kind: 'formula', name: 'git' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['brew', 'upgrade', 'git']);
   });
 
   it('invokes `brew upgrade --cask <name>` for a cask ref', async () => {
     const ctx = await makeCtx();
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       brewPlugin.update?.(ctx, [{ kind: 'cask', name: 'firefox' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual(['brew', 'upgrade', '--cask', 'firefox']);
   });
 });
 

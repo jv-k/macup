@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main]
 
 # De-duplicate PR runs only. A force-push mid-review (rebases, review fixups)
 # used to leave the superseded matrix running to completion, so pull_request
@@ -11,8 +11,7 @@ on:
 #
 # Pushes get github.run_id, which is unique per run and so puts every one in a
 # group of its own. A shared group with cancel-in-progress: false would not
-# "leave them alone" — it queues them, serializing main/develop behind each
-# other. Every merged commit gets its own concurrent run this way.
+# "leave them alone" — it queues them, serializing main behind itself. Every merged commit gets its own concurrent run this way.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

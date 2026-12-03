@@ -58,9 +58,9 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
   {
     name: 'verbose',
     alias: 'V',
-    description: 'Stream output to scrollback',
-    help: 'Stream user-facing output to scrollback',
-    docs: 'Tee subprocess output to scrollback.',
+    description: 'Reserved for extra detail',
+    help: 'Reserved for extra detail (same as default today)',
+    docs: 'Reserved for extra detail. Today the output is the same as the default.',
   },
   {
     name: 'debug',
@@ -599,6 +599,18 @@ function subtypeArgsFor(manifest: PluginManifest): ArgsDef {
   };
 }
 
+/**
+ * A verb's args for one manifest. `--all` widens the tracked set to every
+ * installed package, so a plugin with no applist keys (`xcode`, `system`, the
+ * composite `all`) already acts on everything and is not offered the flag: it
+ * would be accepted and do nothing (`plugins/operations.ts`).
+ */
+function scopedArgs(args: ArgsDef, manifest: PluginManifest): ArgsDef {
+  if (manifest.configKeys.length > 0 || !('all' in args)) return args;
+  const { all: _all, ...rest } = args;
+  return rest;
+}
+
 function admits(spec: VerbSpec, manifest: PluginManifest): boolean {
   if (spec.admittedBy === 'configKeys') return manifest.configKeys.length > 0;
   // The capability verbs share their name with the capability that admits them.
@@ -616,15 +628,16 @@ export function pluginSurface(manifest: PluginManifest): PluginSurface {
   const shortcuts = flagsOf(subtypeArgs).filter((f) => f.flag !== '--subtype');
   const subtypeFlag: SurfaceFlag[] =
     'subtype' in subtypeArgs ? [{ flag: '--subtype', inCompletions: false }] : [];
-  const verbs = VERBS.filter((spec) => admits(spec, manifest)).map(
-    (spec): Verb => ({
+  const verbs = VERBS.filter((spec) => admits(spec, manifest)).map((spec): Verb => {
+    const args = scopedArgs(spec.args, manifest);
+    return {
       name: spec.name,
       description: spec.description(manifest),
       admittedBy: spec.admittedBy,
-      args: { ...subtypeArgs, ...spec.args },
-      flags: [...flagsOf(spec.args), ...shortcuts, ...subtypeFlag],
-    }),
-  );
+      args: { ...subtypeArgs, ...args },
+      flags: [...flagsOf(args), ...shortcuts, ...subtypeFlag],
+    };
+  });
   return { manifest, verbs };
 }
 

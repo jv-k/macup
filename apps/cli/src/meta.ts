@@ -125,7 +125,7 @@ const EXIT_CODES: ExitCodeDoc[] = [
   {
     code: 1,
     meaning:
-      'Failure: any error, an unknown top-level flag, a usage error, or a failed subprocess.',
+      'Failure: any error, an unknown top-level flag, a usage error, or a failed subprocess. Also the "yes" answer of `macup check` and `macup self-update --check`, and a failing `macup doctor` check.',
   },
   {
     code: 130,
@@ -169,7 +169,13 @@ const ENV_VARS: EnvVarDoc[] = [
   },
   {
     name: 'XDG_DATA_HOME',
-    description: 'Base data directory. Sets where `--install-completions` writes completion files.',
+    description:
+      'Base data directory. Sets where `macup install-completions` writes completion files.',
+  },
+  {
+    name: 'MACUP_CHECKED',
+    description:
+      'Set by the `macup init <shell>` snippet after its first check, so shells started from that one skip the check. Unset it to check again.',
   },
   {
     name: 'npm_config_registry',
@@ -272,6 +278,11 @@ export function docsMetadata(): DocsMetadata {
       bareForm: bareFormFor(`--${f.name}`),
     })),
     config: [
+      {
+        key: 'version',
+        type: 'number',
+        description: 'Schema version. macup writes it; you do not need to set it.',
+      },
       ...ApplistKeySchema.options.map((key) => ({
         key,
         type: 'string[]',
@@ -280,12 +291,14 @@ export function docsMetadata(): DocsMetadata {
       {
         key: 'pins',
         type: 'Record<plugin, Record<pkg, version>>',
-        description: 'Per-package maximum version pins.',
+        description:
+          'Per-package maximum version pins. A plugin entry may instead be a per-subtype map (`pins.brew.casks`).',
       },
       {
         key: 'skip',
         type: 'Record<plugin, string[]>',
-        description: 'Packages excluded from all updates.',
+        description:
+          'Packages excluded from all updates. A plugin entry may instead be a per-subtype map (`skip.brew.casks`). `skip.all` lists backend ids to leave out of `macup all install` and `macup all update`.',
       },
       {
         key: 'notify',

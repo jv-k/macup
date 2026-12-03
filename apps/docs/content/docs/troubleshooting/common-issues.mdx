@@ -8,13 +8,25 @@ description: Concrete fixes for the failures you are most likely to hit running 
 Each entry below pairs a symptom with the fix. Run the diagnostic command, read
 the reason, apply the change.
 
+## Start with macup doctor
+
+`macup doctor` runs a self-diagnostic in five sections: environment, config,
+plugins, data integrity, and shell integration. Each finding names what to fix.
+
+```bash
+macup doctor
+macup doctor --json   # the same report for a script or a bug report
+```
+
+It exits `1` when a check fails, so it also works as a health check in a job.
+
 ## The wizard does not start
 
-You run `macup` with no arguments and it prints a logo and a one-line hint
-instead of the interactive picker:
+You run `macup` with no arguments and it prints a one-line hint instead of the
+interactive picker:
 
 ```text
-macup — 7 plugin(s). Run with --help or a command.
+macup — 9 plugin(s). Run with --help or a command.
 ```
 
 The wizard checks `stdin`. When stdin is not a TTY (piped, redirected, or under
@@ -54,28 +66,29 @@ macup plugins
 The report marks each plugin and names the missing binary:
 
 ```text
-plugins: 6 / 7 available  (platform: darwin)
+plugins: 8 / 10 available  (platform: darwin)
 
-  ✓ brew      Homebrew              list, install, update, add, remove  [formulas|casks]
-  ✗ appstore  Mac App Store         missing: mas
-  ✓ all       All backends          list, install, update
+  ✔ brew      Homebrew                          list, install, update, track, untrack  [formulas|casks]
+  ...
+  ✖ appstore  Mac App Store                     missing: mas
+  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
+  ...
+  ✔ all       All backends                      list, install, update
 ```
 
 `missing: mas` means `mas` is not on `PATH`. Install it (`brew install mas`),
 open a new shell so `PATH` refreshes, then re-run `macup plugins` to confirm
-the plugin flips to `✓`. The [plugins reference](/docs/reference/plugins) lists
+the plugin flips to `✔`. The [plugins reference](/docs/reference/plugins) lists
 each plugin's required binary.
 
 ## A pin is not taking effect
 
-You pinned a package, but `update` upgrades it past the cap anyway. macup
-compares versions with semver. When either the latest version or the pin is not
-valid semver, the comparison treats them as equal and the package upgrades.
-
-The App Store backend (via `mas`) and many brew packages report non-semver
-versions such as date strings or build IDs, so a pin on those backends is
-permissive and will not block an upgrade. This is deliberate. A malformed pin
-should not trap you out of updates.
+You pinned a package, but `update` upgrades it past the cap anyway, after
+printing `Pin not enforceable (upgrading anyway): name@version`. macup compares
+versions with semver, and many brew and App Store versions are not semver, so
+macup cannot order them. See
+[Selective updates](/docs/concepts/selective-updates#how-versions-are-compared)
+for the rule.
 
 To hold a non-semver package at a fixed version, use a skip instead, which
 excludes it regardless of version:
@@ -88,18 +101,21 @@ macup brew pin some-formula 1.2.3
 macup brew skip some-formula
 ```
 
-npm and pnpm report standard semver, so pins there behave as you expect. See
-[Selective updates](/docs/concepts/selective-updates) for how pins and skips are
-resolved.
+npm and pnpm report standard semver, so pins there behave as you expect.
 
 ## Migrating from macos-updatetool
 
 You used the predecessor `macos-updatetool` and want your old config honored.
-macup reads it and migrates it for you. Two cases:
+macup reads it where it is. Two cases:
 
-A legacy config file at `~/.config/macos-updatetool/applist.yaml` is read in
-place and migrated to `~/.config/macup/applist.yaml` on the first mutation. The
-original is copied to a timestamped backup before the rewrite.
+When `~/.config/macup/applist.yaml` does not exist, macup uses
+`~/.config/macos-updatetool/applist.yaml` and keeps reading and writing that
+file. It never moves the file. To adopt the current location, move it yourself:
+
+```bash
+mkdir -p ~/.config/macup
+mv ~/.config/macos-updatetool/applist.yaml ~/.config/macup/applist.yaml
+```
 
 The `$MACOS_UPDATETOOL_CONFIG` environment variable is still honored, with a
 deprecation warning:
@@ -108,7 +124,7 @@ deprecation warning:
 warning: $MACOS_UPDATETOOL_CONFIG is deprecated; use $MACUP_CONFIG instead.
 ```
 
-Inspect what macup resolved, including any migration notice, with `--config`:
+Inspect what macup resolved, including the legacy-location notice, with `macup config`:
 
 ```bash
 macup config
@@ -118,17 +134,19 @@ macup config
 applist:     ~/.config/macos-updatetool/applist.yaml
 source:      legacy-home
 exists:      yes
-schema:      valid
+schema:      valid (v1)
 pins:        0
 skip:        0
 backups dir: ~/.config/macos-updatetool/backups
 
-legacy config detected at ~/.config/macos-updatetool/applist.yaml
-  → will be migrated to ~/.config/macup/applist.yaml on first mutation
+legacy config location: ~/.config/macos-updatetool/applist.yaml
+  → macup reads and writes it there; move it to ~/.config/macup/applist.yaml to adopt the current location
 ```
 
 The flat pre-1.x keys (`brew_formulas`, `brew_casks`, `npm_apps`, `pnpm_apps`,
-`appstore_apps`) are remapped to the current nested shape during the migration.
+`appstore_apps`) are remapped to the current nested shape the first time macup
+loads the file. The original is copied to a timestamped backup before that
+rewrite.
 Point `$MACUP_CONFIG` at a path of your choice to override resolution. The
 [config schema](/docs/reference/config-schema) documents the current keys.
 

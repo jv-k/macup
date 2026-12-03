@@ -40,7 +40,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
         level: 'warn',
         label: 'Completions',
         detail: `${shell} — not installed`,
-        hint: `run: macup --install-completions=${shell}`,
+        hint: `run: macup install-completions ${shell}`,
       };
   return { title, results: [result] };
 }

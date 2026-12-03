@@ -13,7 +13,7 @@
 ## Source of truth
 
 - apps/cli/src/plugins/types.ts (`MutateOptions`)
-- apps/cli/plugins/brew.ts, npm.ts, pnpm.ts, appstore.ts, xcode.ts, system.ts (per-plugin `[dry-run]` guards)
+- apps/cli/plugins/brew.ts, npm.ts, pnpm.ts, pip.ts, go.ts, cargo.ts, appstore.ts, xcode.ts, system.ts (per-plugin `[dry-run]` guards)
 - apps/cli/src/commands/from-manifest.ts (flag plumbing)
 - apps/cli/test/integration/commands/verb-plumbing.test.ts (the flag reaches the operation), apps/cli/test/integration/plugins/operations-mutate.test.ts (the operation runs nothing)
 

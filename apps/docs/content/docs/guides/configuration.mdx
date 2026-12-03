@@ -18,7 +18,7 @@ brew:
 npm:
   - typescript
 appstore:
-  - Xcode
+  - Keynote
 
 pins:
   npm:
@@ -44,8 +44,8 @@ macup init
 
 It merges rather than replaces, so running it again on an existing applist adds
 only what is new and leaves pins, skip lists, and comments intact. A populated
-applist prompts first; under a pipe it refuses rather than rewriting a config
-unattended, and `--force` is how a script says yes in advance (ADR 0047).
+applist prompts first. Under a pipe it refuses rather than rewriting a config
+unattended, and `--force` is how a script says yes in advance.
 
 Merging can only grow the file. To bring it back in line with the machine after
 uninstalling things, add `--prune`:
@@ -63,9 +63,20 @@ counts as found, and so does a tracked `user/tap/foo` that Homebrew lists as
 the script spelling. `macup init --dry-run --prune` lists the same packages and
 changes nothing.
 
-Note `macup init <shell>` is a different command. That one emits shell
-integration code to eval from your rc file, for example
-`eval "$(macup init zsh)"`.
+## Shell integration
+
+`macup init <shell>` is a different command. It prints a snippet for your rc
+file that runs `macup check` in the background once per session and prints one
+line only when something is outdated:
+
+```bash
+eval "$(macup init zsh)"    # in ~/.zshrc
+eval "$(macup init bash)"   # in ~/.bashrc
+macup init fish | source    # in ~/.config/fish/config.fish
+```
+
+The snippet sets `MACUP_CHECKED` after the first check, so shells started from
+that one skip it.
 
 ## Resolution order
 
@@ -75,7 +86,7 @@ integration code to eval from your rc file, for example
 4. `$MACOS_UPDATETOOL_CONFIG` (legacy, emits a deprecation warning)
 5. `$XDG_CONFIG_HOME/macup/applist.yaml`
 6. `~/.config/macup/applist.yaml`
-7. `~/.config/macos-updatetool/applist.yaml` (legacy, auto-migration prompt on first mutation)
+7. `~/.config/macos-updatetool/applist.yaml` (legacy location, read and written in place when nothing newer exists)
 
 ## More than one applist
 
@@ -97,9 +108,9 @@ file first (`touch ~/lists/work.yaml`) to start an empty one.
 
 ## Backups
 
-A timestamped backup is written before every config mutation (`track`,
-`untrack`, `pin`, `skip`). If nothing changed, no backup is written. Manage them
-with `macup cleanup` and `macup restore`.
+A timestamped backup is written before every change to the applist. See
+[Safe updates](/docs/guides/safe-updates#automatic-backups) for which commands
+write one, and for `macup undo`, `macup restore`, and `macup cleanup`.
 
 Backups are scoped to the applist they came from: `work.yaml` snapshots as
 `work_track_<timestamp>.yaml`, so `restore` and `cleanup` under one applist

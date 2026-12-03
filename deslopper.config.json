@@ -8,6 +8,6 @@
   },
   "files": {
     "include": ["**/*.md", "**/*.markdown", "**/*.mdx"],
-    "exclude": [".github/chatmodes/**", "docs/superpowers/**", ".worktrees/**", "node_modules/**"]
+    "exclude": ["docs/superpowers/**", ".worktrees/**", "node_modules/**"]
   }
 }

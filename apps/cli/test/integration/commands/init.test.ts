@@ -89,9 +89,15 @@ describe('macup init — argument handling', () => {
 
   it('bare `macup init --dry-run` still writes nothing', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    await runInit(['--dry-run']);
+    const save = vi.fn(async () => ({ changed: false }));
+    const deps = {
+      ...stubDeps,
+      getStore: async () => ({ list: () => [], add: () => ({ added: [], skipped: [] }), save }),
+    } as unknown as Parameters<typeof buildInitCommand>[0];
+    await runCommand(buildInitCommand(deps) as CommandDef, { rawArgs: ['--dry-run'] });
     expect(process.exitCode).toBe(0);
     expect(logSpy).toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('bare `macup init --prune --force` reaches the store with the stale names (#127)', async () => {

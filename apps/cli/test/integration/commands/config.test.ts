@@ -109,10 +109,10 @@ describe('buildConfigReport', () => {
       ...paths(),
       source: 'legacy-home',
       deprecationWarning: 'legacy env var used',
-      legacyMigration: { from: '/old/path', to: '/new/path' },
+      legacyLocation: { from: '/old/path', to: '/new/path' },
     });
     expect(r.deprecationWarning).toBe('legacy env var used');
-    expect(r.legacyMigration).toEqual({ from: '/old/path', to: '/new/path' });
+    expect(r.legacyLocation).toEqual({ from: '/old/path', to: '/new/path' });
   });
 });
 
@@ -135,7 +135,7 @@ describe('formatConfigReport', () => {
     expect(out).toContain('schema:      valid');
   });
 
-  it('emits the migration section when set', () => {
+  it('names the legacy location and says it is used in place, not migrated', () => {
     const out = formatConfigReport({
       applistPath: '/new',
       source: 'legacy-home',
@@ -145,9 +145,11 @@ describe('formatConfigReport', () => {
       pinsCount: 0,
       skipCount: 0,
       backupDir: '/backups',
-      legacyMigration: { from: '/old/applist.yaml', to: '/new/applist.yaml' },
+      legacyLocation: { from: '/old/applist.yaml', to: '/new/applist.yaml' },
     });
-    expect(out).toContain('legacy config detected at /old/applist.yaml');
+    expect(out).toContain('legacy config location: /old/applist.yaml');
+    expect(out).toContain('macup reads and writes it there; move it to /new/applist.yaml');
+    expect(out).not.toMatch(/migrat/);
   });
 });
 

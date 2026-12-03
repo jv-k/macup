@@ -18,7 +18,7 @@
 ### install
 
 6. `install <names...>` installs the named packages; bare `install` installs the tracked set for the resolved config key, and with nothing tracked prints an informational hint and exits 0.
-7. Installs run one package at a time behind a counter spinner (`n/M Installing <name>`); `--verbose` (`-v`) adds a one-line per-package trace (kind, duration, or the error).
+7. Installs run one package at a time behind a counter spinner (`n/M Installing <name>`); `--verbose` (`-V`) adds a one-line per-package trace (kind, duration, or the error).
 8. After install and update runs, brew, npm, and pnpm get a `doctor` health check.
 
 ### update
@@ -33,10 +33,14 @@
 13. Both report exactly what changed and what did not (`Tracked in brew.formulas: ...`, `Already tracked: ...`, `Not present: ...`) and suggest the natural next command; missing positionals print usage and exit 1.
 14. A failed config save prints a friendly error and sets exit code 1 instead of a stack trace.
 
+### JSON
+
+15. `install` and `update` accept `--json` and print the mutation report as JSON on stdout.
+
 ## Source of truth
 
 - apps/cli/src/commands/from-manifest.ts (the factory), apps/cli/src/commands/render-list.ts, apps/cli/src/commands/subtype.ts, apps/cli/src/commands/spinner.ts
-- apps/cli/test/integration/commands/verb-plumbing.test.ts, apps/cli/test/integration/plugins/operations-mutate.test.ts, apps/cli/test/regression/track-untrack-verbs.test.ts, apps/cli/test/regression/add-remove-sees-packages.test.ts, apps/cli/test/regression/subtype-arg.test.ts, apps/cli/test/regression/validate-missing-args-exits-nonzero.test.ts
+- apps/cli/test/integration/commands/verb-plumbing.test.ts, apps/cli/test/integration/plugins/operations-mutate.test.ts, apps/cli/test/regression/track-untrack-verbs.test.ts, apps/cli/test/regression/subtype-arg.test.ts, apps/cli/test/regression/validate-missing-args-exits-nonzero.test.ts
 - apps/docs/content/docs/reference/brew.mdx and sibling per-plugin reference pages (generated from the manifests)
 
 ## Out of scope

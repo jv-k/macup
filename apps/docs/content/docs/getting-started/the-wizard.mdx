@@ -24,14 +24,14 @@ macup plugins
 ```
 
 That prints a header (`plugins: A / B available  (platform: …)`) and one row
-per plugin: a `✓`/`✗` glyph, the plugin id, the display name, and either its
+per plugin: a `✔`/`✖` glyph, the plugin id, the display name, and either its
 capability list or a red reason (`missing: <bin>` or
 `unsupported on <platform> (needs <os>)`).
 
 ## Non-TTY
 
 If stdin is not a TTY (piped or redirected), the wizard does not run. It prints
-the Apple logo and a one-line hint, then exits:
+a one-line hint, then exits:
 
 ```text
 macup — N plugin(s). Run with --help or a command.
@@ -88,7 +88,8 @@ exactly:
 | -------------------- | -------------------------------------- |
 | `List tracked`       | `list`                                 |
 | `Update tracked`     | `update`                               |
-| `Add/Remove`         | `add` + `remove` + a tracked applist key |
+| `Track/Untrack`      | `track` + `untrack` + a tracked applist key |
+| `Search & track`     | `track` + a tracked applist key + search (`brew`, `npm`) |
 | `Update selectively` | `update` + `outdated`                  |
 | `Install tracked`    | `install`                              |
 
@@ -102,7 +103,7 @@ prompt re-renders so you can run another.
 
 ### 3. Pick packages
 
-`Add/Remove` and `Update selectively` open a paged autocomplete picker. The
+`Track/Untrack` and `Update selectively` open a paged autocomplete picker. The
 keybindings are:
 
 ```text
@@ -113,7 +114,7 @@ The list is a column-major multi-column grid sized to the terminal width. A
 `(page A/B)` indicator appears only when the filtered list spans more than one
 page. The page size is capped to your terminal height.
 
-**Add/Remove** loads installed and tracked packages (already-tracked rows are
+**Track/Untrack** loads installed and tracked packages (already-tracked rows are
 pre-checked). The title shows `N packages · N tracked · N installed`. Per-row
 hints tag `tracked` or `not installed`. On submit, the wizard diffs your
 selection against the current tracked set, writes the adds and removes to
@@ -126,6 +127,10 @@ TRACKED +foo -bar
 
 This is config-only: it edits the manifest, it does not install or uninstall.
 The summary prints after the write. There is no separate confirmation step.
+
+**Search & track** asks for a search term, queries the backend, and lets you
+pick results to track. The picks go to `applist.yaml` the same way as
+Track/Untrack.
 
 **Update selectively** fetches outdated rows (via the plugin behind a spinner).
 If none are outdated it prints `Already up-to-date.` and returns to the action
@@ -144,5 +149,3 @@ one-line notices. Other query output is dropped.
 This is a single append-only path (no reserved rows, no scroll regions), so it
 renders the same on every terminal and is a no-op on non-TTY (only the result
 prints). See [Verbosity](/docs/guides/verbosity) for the three output modes.
-
-See [Verbosity](/docs/guides/verbosity) for the output modes.

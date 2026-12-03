@@ -159,9 +159,14 @@ describe('the shells offer exactly the surface (#148)', () => {
 });
 
 describe('the help screen lists the surface (#148)', () => {
-  // Wide enough that no PLUGINS row wraps, so each is one line to match.
+  // Wide enough that no PLUGINS row wraps, so each is one line to match. The
+  // help is rendered once here, then the real width is put back so later
+  // files in this worker do not inherit it.
+  const saved = Object.getOwnPropertyDescriptor(process.stdout, 'columns');
   Object.defineProperty(process.stdout, 'columns', { value: 200, configurable: true });
   const screen = buildHelp({ registry: backends, color: false } as unknown as CliDeps);
+  if (saved) Object.defineProperty(process.stdout, 'columns', saved);
+  else Reflect.deleteProperty(process.stdout, 'columns');
 
   for (const plugin of withComposite(backends)) {
     const id = plugin.manifest.id;

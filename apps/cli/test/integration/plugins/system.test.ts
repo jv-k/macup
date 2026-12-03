@@ -1,8 +1,12 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import systemPlugin from '../../../plugins/system';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+
+/** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
+const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
+  run.mock.calls.map(([cmd, args]) => [cmd as string, ...(args as string[])]);
 
 async function makeCtx(fixture: string): Promise<PluginContext> {
   const fixtures = await loadFixtures(join(__dirname, `../../fixtures/recordings/${fixture}.json`));
@@ -14,7 +18,7 @@ async function makeCtx(fixture: string): Promise<PluginContext> {
 }
 
 describe('system plugin — manifest', () => {
-  it('declares darwin-only, softwareupdate required, no config keys, no add/remove', () => {
+  it('declares darwin-only, softwareupdate required, no config keys, no track/untrack', () => {
     expect(systemPlugin.manifest.id).toBe('system');
     expect(systemPlugin.manifest.supportedOS).toEqual(['darwin']);
     expect(systemPlugin.manifest.requires).toContain('softwareupdate');
@@ -62,8 +66,15 @@ describe('system plugin — list', () => {
 describe('system plugin — install / update', () => {
   it('invokes `softwareupdate --install <label> --verbose` for each ref', async () => {
     const ctx = await makeCtx('system');
+    const run = vi.spyOn(ctx.exec, 'run');
     await expect(
       systemPlugin.install?.(ctx, [{ kind: 'system', name: 'Safari17.5-20H30SafariSeed1' }], {}),
     ).resolves.toBeUndefined();
+    expect(argv(run)).toContainEqual([
+      'softwareupdate',
+      '--install',
+      'Safari17.5-20H30SafariSeed1',
+      '--verbose',
+    ]);
   });
 });

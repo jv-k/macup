@@ -1,8 +1,6 @@
 # Testing and Quality Strategy
 
-A consolidated testing strategy for `macup`, a TypeScript CLI built on [citty](https://github.com/unjs/citty) that orchestrates Homebrew, `mas`, `npm`, and system updates on macOS. The goal is fast, deterministic, hermetic tests with clear layer boundaries and meaningful assertions.
-
-This document supersedes the three earlier per-model drafts (`TESTING_STRATEGY_COPILOT.md`, `TESTING_STRATEGY_GPT5.md`, `TESTING_STRATEGY_KILO.md`).
+A consolidated testing strategy for `macup`, a TypeScript CLI built on [citty](https://github.com/unjs/citty) that orchestrates nine package backends on macOS (Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode and system updates). The goal is fast, deterministic, hermetic tests with clear layer boundaries and meaningful assertions.
 
 ---
 
@@ -15,7 +13,8 @@ This document supersedes the three earlier per-model drafts (`TESTING_STRATEGY_C
 - **Linter/formatter:** [biome](https://biomejs.dev) (`pnpm lint` = `biome check .`, `pnpm format`).
 - **Type checker:** `tsc --noEmit` (`pnpm typecheck` = `turbo run typecheck`).
 - **Bundler:** `tsup` → `apps/cli/dist/cli.mjs`, the workspace bundle the regression suite and the docs site read. The shipped artefact is the `bun build --compile` binary (ADR 0065), which npm installs through a launcher.
-- **Subprocess layer:** [`execa`](https://github.com/sindresorhus/execa) wrapping `brew`, `mas`, `npm`, `softwareupdate`
+- **Subprocess layer:** [`execa`](https://github.com/sindresorhus/execa), reached only through `ExecRunner` (`apps/cli/src/exec/run.ts`)
+- **Bundle guard:** `apps/cli/test/fixtures/built-cli.ts` stops a test that spawns `dist/cli.mjs` when the bundle is missing or older than `src/` or `plugins/`
 
 ### Existing test layout
 
@@ -28,17 +27,18 @@ apps/cli/test/
 │   ├── config/      # paths, schema
 │   ├── exec/        # ExecRunner, fixtures, streaming, tracing
 │   ├── plugins/     # registry, selection, conformance
-│   └── ui/          # logo, status-bar, wrap-text, terminal-caps
+│   └── ui/          # logo, wrap-text, stream-sink, pager, width, hang
 ├── integration/     # multi-module flows (still hermetic)
 │   ├── commands/    # cleanup, config, restore, the verbs' flag plumbing and rendering, the wizard's dispatch
+│   ├── completions/ # shellcheck of the generated bash script
 │   ├── config/      # backup, store
-│   ├── exec/        # PTY streaming
-│   ├── plugins/     # one file per built-in plugin, driven by recordings
-│   └── ui/          # PTY status bar
+│   ├── exec/        # log file, PTY streaming
+│   └── plugins/     # one file per built-in plugin, driven by recordings
 ├── regression/      # reproduces past bugs so they stay fixed
 ├── e2e/             # the compiled binary, spawned against a PATH of stub backends
-└── fixtures/
-    └── recordings/  # JSON command recordings replayed by FixtureExecRunner
+├── fixtures/        # fake plugins, applists, the stub `brew` and the streaming runner
+│   └── recordings/  # JSON command recordings replayed by FixtureExecRunner
+└── global-setup.ts  # refuses to run against a missing or stale dist/cli.mjs
 ```
 
 ---
@@ -48,7 +48,7 @@ apps/cli/test/
 1. **Hermetic by default.** Tests must not call real `brew`/`mas`/`npm`, hit the network, touch `$HOME`, or depend on the developer's machine state.
 2. **Meaningful assertions.** Check exit codes, stdout/stderr content, file side effects, and argv passed to subprocesses, not only "exit code 0".
 3. **Layered coverage.** Unit for logic, integration for composed flows, e2e for user-visible CLI behavior, regression for historical bugs.
-4. **Fast feedback.** Unit < 1 s per file; full `vitest run` under 30 s locally.
+4. **Fast feedback.** Unit < 1 s per file; full `vitest run` under 60 s locally.
 5. **Deterministic.** No reliance on clock, locale, TTY, color, or network. CI results reproduce locally.
 
 ---
@@ -71,7 +71,7 @@ Target pure modules. No spawning, no filesystem writes outside a temp dir, no re
 **Pattern:** import the unit, pass a `FixtureExecRunner` (or a stub `ctx`) in place of its collaborators, and assert on return values and the argv passed to the fixtures.
 
 ```ts
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 
@@ -79,14 +79,16 @@ describe('brew plugin', () => {
   it('upgrades only outdated tracked packages', async () => {
     const fixtures = await loadFixtures('test/fixtures/recordings/brew.json');
     const ctx = { exec: new FixtureExecRunner({ fixtures, onPath: ['brew'] }), log: silentLog, signal: new AbortController().signal };
-    await brewPlugin.update(ctx, { names: [] });
+    const run = vi.spyOn(ctx.exec, 'run');
+    await brewPlugin.update?.(ctx, [{ kind: 'formula', name: 'git' }], {});
+    expect(run.mock.calls.map(([cmd, args]) => [cmd, ...args])).toContainEqual(['brew', 'upgrade', 'git']);
   });
 });
 ```
 
 ### 3.2 Integration tests: `test/integration/`
 
-Compose real modules together but keep the process boundary hermetic: stub the `execa` wrappers, the `fs` adapter, and any TTY detection.
+Compose real modules together but keep the process boundary hermetic: pass a `FixtureExecRunner`, keep files under `mkdtemp()`, and stub TTY detection.
 
 **Cover:**
 - `parse → plan → execute` pipeline with a real fixture applist
@@ -117,9 +119,9 @@ Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (
 | # | Scenario | Success criteria | Status |
 |---|----------|------------------|--------|
 | 1 | First run: no config present | Tool offers to create default `applist.yaml`; file exists and parses; exit 0 | open |
-| 2 | `macup update` with valid applist | Correct subcommands invoked on each manager in expected order; summary printed; exit 0 | open (the dry-run form is covered by 5) |
-| 3 | Partial failure: brew fails on one formula | Other managers still run; summary reflects the failure; exit code matches policy (see section 10) | open |
-| 4 | Non-interactive mode (`CI=true` or `--yes`) | No prompts emitted; defaults applied; deterministic exit code | open |
+| 2 | `macup all update` with valid applist | Correct subcommands invoked on each manager in expected order; summary printed; exit 0 | open (the dry-run form is covered by 5) |
+| 3 | Partial failure: brew fails on one formula | Other managers still run; summary reflects the failure; exit 1 (ADR 0052) | open |
+| 4 | Non-interactive mode (non-TTY) | No prompts emitted; defaults applied; deterministic exit code | open |
 | 5 | Dry-run | No mutating commands invoked; intended actions are logged | covered: `all update --dry-run` |
 | 6 | Idempotent init | Running `init` twice does not modify an existing applist | open |
 | 7 | Unknown command or flag | Usage printed to stderr; non-zero exit | covered: `--bogus`, `--doctor` |
@@ -127,7 +129,7 @@ Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (
 
 ### 3.4 Regression tests: `apps/cli/test/regression/`
 
-One file per historical bug, named to describe the symptom (see existing examples like [add-remove-sees-packages.test.ts](../apps/cli/test/regression/add-remove-sees-packages.test.ts)). Each test references the issue/PR that introduced it. Never delete a regression test without a PR explaining why.
+One file per historical bug, named to describe the symptom (for example [system-noop-install-reports-success.test.ts](../apps/cli/test/regression/system-noop-install-reports-success.test.ts)). Each test references the issue/PR that introduced it. Never delete a regression test without a PR explaining why.
 
 Regression tests drive the whole entry point in-process through `main(argv, deps)` (`apps/cli/src/cli/main.ts`, #150) with `test/fixtures/run-main.ts`, which injects a `FixtureExecRunner` and the registry it implies and captures what the run wrote. Each sets `MACUP_CONFIG` to a throwaway path under `mkdtemp()`, so a run never reads or migrates the developer's real config (see `subtype-arg.test.ts` and `validate-missing-args-exits-nonzero.test.ts`). Whether the bundle itself starts is the e2e smoke's question (section 3.3), not a regression test's.
 
@@ -137,8 +139,8 @@ Render tests for the dashboard run under `bun test` with OpenTUI's test renderer
 
 ### 3.5 Config and completions
 
-- **Config:** validate that malformed applists (missing `apps`, `apps: null`, duplicate entries, wrong types) produce clear errors and non-zero exit. Idempotent `init` (mtime unchanged on second run).
-- **Completions:** `test/unit/completions/completions.test.ts` builds synthetic plugins, generates bash/zsh/fish output, and asserts on the emitted strings (including per-subcommand flags like `--dry-run`, `--only-outdated`, `--all`, `--cask`). There are no committed golden snapshots.
+- **Config:** validate that malformed applists (wrong types, an unknown `version`, a non-list under a plugin key) produce clear errors and non-zero exit. Idempotent `init` (mtime unchanged on second run).
+- **Completions:** `test/unit/cli/surface-projections.test.ts` asserts that each shell offers exactly the verbs and per-verb flags of `src/cli/surface.ts`, for every built-in and a synthetic subtyped plugin. `test/unit/completions/completions.test.ts` covers the shell-specific parts (headers, global flags, file completion after `--applist` and `--log`, the retired spellings). There are no committed golden snapshots.
 
 ---
 
@@ -157,7 +159,7 @@ const exec = new FixtureExecRunner({ fixtures, onPath: ['brew'] });
 
 A fixture miss throws, so a miswired call fails loudly. `onPath` controls which binaries `check()` sees as installed.
 
-For e2e tests that need to observe real argv, use **PATH stubs**: write a tiny shell script to a temp `bin/` dir, prepend it to `PATH`, and have it log its arguments to a file the test reads back.
+For spawned tests that need to observe real argv, use **PATH stubs**: write a tiny shell script to a temp `bin/` dir, make that dir the whole `PATH`, and have it log its arguments to a file the test reads back (`test/e2e/stub-path.ts`, `test/fixtures/stub-brew.ts`).
 
 ### Filesystem
 
@@ -168,7 +170,7 @@ For e2e tests that need to observe real argv, use **PATH stubs**: write a tiny s
 ### TTY / interactivity
 
 - In tests, stdin/stdout are not TTYs, so non-interactive paths run by default.
-- TTY-dependent rendering (streaming output, status bar) is covered by PTY-backed integration tests using `node-pty` (`*.pty.test.ts`), which skip when `node-pty` is unavailable.
+- TTY-dependent streaming output is covered by `test/integration/exec/streaming.pty.test.ts`, which drives a real pty through `node-pty`. It skips where no pty can be opened, and fails instead when `CI` is set.
 - The prompt driver (`@clack/prompts`) is injected via `apps/cli/src/wizard-runner.ts` so wizard logic can be tested without a live terminal.
 
 ### Network
@@ -191,7 +193,7 @@ Weak tests assert only `exitCode === 0`. Strong tests assert the observable effe
 
 ## 6. CI/CD
 
-Existing workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml).
+Existing workflow: [.github/workflows/ci.yml](../.github/workflows/ci.yml).
 
 **Required stages on every PR:**
 
@@ -200,16 +202,16 @@ Existing workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 3. **Test:** `pnpm test` (turbo run test: unit + integration + regression)
 4. **Build:** `pnpm build` (turbo run build) to catch bundler regressions
 5. **Compile smoke:** `pnpm --filter macup build:binary` then `pnpm --filter macup test:e2e` (the `compile-smoke` job), the one stage that runs the packaged binary
-6. **Coverage:** `vitest run --coverage` via v8 provider; upload to Codecov or as artifact
+6. **Docs visual snapshots:** `pnpm --filter docs test:visual` in the pinned Playwright container (ADR 0019)
 
-**Runner:** `macos-latest`. Optionally matrix across `macos-13` / `macos-14` if behaviour diverges.
+Coverage is not measured in CI today, and no coverage provider is installed.
+
+**Runners:** the test and compile-smoke jobs run on `macos-latest`; lint, build and the docs jobs run on `ubuntu-latest`.
 
 **Nightly (optional):** smoke test that shells out to real `brew --dry-run` to catch upstream changes. Must not run on PRs, nightly only.
 
 **Quality gates on `main`:**
 - All required stages green
-- Coverage not decreasing (set a starting floor, ratchet up)
-- No new files in deprecated dirs (e.g., `_tests/` if/when retired)
 
 ---
 
@@ -236,9 +238,8 @@ Existing workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## 8. Security and supply chain
 
-- **Secret scanning:** gitleaks or GitHub secret scanning on PRs
-- **Dependency audit:** `pnpm audit --prod` in CI; fail on high/critical
 - **Lockfile integrity:** `pnpm install --frozen-lockfile` in CI
+- **Not in CI yet:** secret scanning (gitleaks) and a dependency audit (`pnpm audit --prod`)
 - **Provenance:** if publishing to npm, enable `--provenance`
 
 ---
@@ -248,8 +249,7 @@ Existing workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 - `macup --version` prints semver matching `package.json`
 - Built binary (`apps/cli/dist/cli.mjs`) starts and prints `--help` in under 500 ms
 - Shell completions regenerated when the CLI surface changes
-- Tag build runs the full test suite + coverage before publishing
-- README install snippet kept in sync with current version (simple grep check in CI)
+- Tag build runs the full test suite before publishing
 
 ---
 
@@ -257,10 +257,6 @@ Existing workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 These affect test design and should be resolved and documented:
 
-- **Exit code policy for partial failures:**
-  - A) Non-zero if any manager fails
-  - B) Zero with summary unless `--strict` is passed
-- **Config schema strictness:** accept shorthand strings (`- jq`) and normalize to objects, or require objects only?
 - **Minimum coverage target:** start where current coverage lands and ratchet by +2% per month, or pick an explicit floor (e.g., 75% lines)?
 - **Nightly real-`brew` smoke tests:** enable with `--dry-run` to catch upstream regressions, or stay fully hermetic?
 - **TTY behavior:** if the prompt driver is injected, are interactive tests still valuable, or does unit-level coverage of the prompt driver suffice?
@@ -274,6 +270,5 @@ For any PR that changes behavior:
 - [ ] Unit test added or updated for the new logic
 - [ ] Integration or e2e test covers the user-visible change
 - [ ] `pnpm lint && pnpm typecheck && pnpm test` passes locally
-- [ ] Completion goldens regenerated if CLI surface changed
 - [ ] Regression test added if this fixes a reported bug
 - [ ] No test introduces a real network, real `$HOME`, or real package-manager call

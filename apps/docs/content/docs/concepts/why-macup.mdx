@@ -48,38 +48,41 @@ macup is macOS only by design. The plugins shell out to `brew`, `mas`,
 
 </Callout>
 
-## How macup compares
-
-The same job can be done with the native CLIs, with a run-everything updater
-like topgrade, or with `mas` for the App Store alone. Here is where macup
-differs.
-
-| | macup | Individual tools | topgrade | mas |
-|---|---|---|---|---|
-| Unified interface | Yes | No | Yes | No |
-| Declarative manifest | Yes | No | No | No |
-| Per-package pins and skips | Yes | Partial | No | No |
-| Timestamped backups | Yes | No | No | No |
-| macOS-first | Yes | Varies | No | Yes |
-
-topgrade is the closest in spirit but leans Linux, carries no config-as-code,
-and has no pin or skip semantics. macup treats package management as a stateful,
-auditable workflow, not only "run everything." The native CLIs each do one
-backend well and share nothing. `mas` covers the App Store and stops there.
-
 ## What you get for it
 
-A declarative manifest you commit to dotfiles. See
-[configuration](/docs/guides/configuration).
+macup treats package management as a stateful workflow you can audit, and each
+part of that is a feature you can use on its own.
+
+One view of the whole machine. `macup outdated` asks every backend at once. A
+backend that cannot answer is reported, so a broken probe never looks like a
+clean result. See [checking what is outdated](/docs/guides/checking-outdated).
+
+A declarative manifest you commit to dotfiles. `macup init` writes it from what
+is already installed, edits keep your comments, and `--applist` lets work and
+personal lists live side by side. See [configuration](/docs/guides/configuration).
 
 [Selective updates](/docs/concepts/selective-updates): a pin caps a version, a
-skip excludes a package, and both are keyed by backend.
+skip excludes a package, and both are keyed by backend. A held package never
+blocks the rest of the run.
 
 [Safe updates](/docs/guides/safe-updates): preview a run with `--dry-run`,
-restore from an automatic backup, and confirm before a system-wide change.
+confirm before a system-wide change, and revert a config change with
+`macup undo`, which shows a diff first and is itself undoable.
 
 Scriptable output. `outdated`, `doctor`, `list`, `install` and `update` emit
-`--json`, and exit codes are stable. See [scripting macup](/docs/guides/scripting).
+`--json`, and exit codes are stable. `macup check` exits 1 when anything is
+outdated, so it gates a cron job or a CI step. See
+[scripting macup](/docs/guides/scripting).
+
+A shell that tells you. `eval "$(macup init zsh)"` checks once per session in
+the background and prints one line only when something is outdated.
+
+Self-diagnosis. `macup doctor` checks the environment, the plugins, the config,
+the backup data, and the shell integration, then reports what to fix.
+
+One file to add a backend. A new package manager is one plugin file and one
+registry line, and help, completions, and `macup all` pick it up with no other
+edit.
 
 ## Next
 

@@ -4,7 +4,7 @@ name: PR title
 # This is PR-title hygiene only. The enforcing gate on landed history is commits.yml,
 # which validates each non-merge commit.
 #
-# `release` is included for release PRs (develop -> main), which legitimately title
+# `release` is included for release PRs into main, which legitimately title
 # themselves `release: …`. See ADR 0025.
 
 on:

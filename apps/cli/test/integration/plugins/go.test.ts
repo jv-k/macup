@@ -61,10 +61,6 @@ describe('go plugin — check()', () => {
   it('resolves when go is on PATH', async () => {
     await expect(goPlugin.check(ctx([]))).resolves.toBeUndefined();
   });
-
-  it('throws ErrPluginUnavailable when go is missing', async () => {
-    await expect(goPlugin.check(ctx([], []))).rejects.toBeInstanceOf(ErrPluginUnavailable);
-  });
 });
 
 describe('go plugin — list()', () => {

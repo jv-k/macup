@@ -371,7 +371,7 @@ export interface MutateVerbFacts {
    */
   readonly listOptions: Readonly<ListOptions>;
   /** The plugin method that carries the verb out. */
-  readonly method: 'install' | 'update' | 'uninstall';
+  readonly method: MutateVerb;
   /**
    * Whether the plugin's health check may run after the batch. Not after an
    * uninstall: the back-out removes, and a `brew doctor` there checks nothing

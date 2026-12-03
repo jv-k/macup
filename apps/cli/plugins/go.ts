@@ -176,7 +176,8 @@ const go: Plugin = {
    * in the install directory, with `rm` through the runner (ADR 0082
    * decision 1). A ref whose import path has no binary there fails on its
    * own, and the rest still run.
-   * @throws ErrMutateFailed naming every ref that failed, after every ref was attempted.
+   * @throws ErrMutateFailed naming every ref that failed, in ref order, after every ref was attempted.
+   * @throws Error when `go env` or `go version -m` fails, before any ref is attempted, as `list()` does.
    */
   async uninstall(
     ctx: PluginContext,
@@ -197,7 +198,10 @@ const go: Plugin = {
       if (!(err instanceof ErrMutateFailed)) throw err;
       failures.push(...err.failures);
     }
-    if (failures.length > 0) throw new ErrMutateFailed(failures);
+    if (failures.length > 0) {
+      failures.sort((a, b) => refs.indexOf(a.ref) - refs.indexOf(b.ref));
+      throw new ErrMutateFailed(failures);
+    }
   },
 };
 

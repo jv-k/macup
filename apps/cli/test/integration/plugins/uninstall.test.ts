@@ -39,15 +39,15 @@ function harness(fixtures: FixtureEntry[], onPath: string[] = []) {
   return { ctx, logged, calls };
 }
 
-/** The failures an `uninstall()` threw, or an empty list when it returned. */
+/** The failures an `uninstall()` threw, asserting the error class and its exit code. */
 async function failuresOf(attempt: Promise<void>) {
-  try {
-    await attempt;
-    return [];
-  } catch (err) {
-    if (err instanceof ErrMutateFailed) return err.failures;
-    throw err;
-  }
+  const err = await attempt.then(
+    () => undefined,
+    (e: unknown) => e,
+  );
+  expect(err).toBeInstanceOf(ErrMutateFailed);
+  expect((err as ErrMutateFailed).exitCode).toBe(1);
+  return (err as ErrMutateFailed).failures;
 }
 
 describe('uninstall: the user-level targets', () => {
@@ -161,17 +161,33 @@ describe('uninstall: go deletes the installed binary', () => {
     expect(dry.logged).toEqual([`[dry-run] ${rm}`]);
   });
 
-  it('fails a ref with no binary in the directory, and still removes the next', async () => {
-    const { ctx, calls } = harness([env, scan, ok('rm', ['/Users/me/go/bin/golangci-lint'])]);
+  it('fails a ref with no binary in the directory, still removes the next, and names failures in ref order', async () => {
+    const dlv = ok(
+      'go',
+      ['version', '-m', '/Users/me/go/bin'],
+      `${scan.result.stdout}${[
+        '/Users/me/go/bin/dlv: go1.26.2',
+        '\tpath\tgithub.com/go-delve/delve/cmd/dlv',
+        '',
+      ].join('\n')}`,
+    );
+    const busy = {
+      cmd: 'rm',
+      args: ['/Users/me/go/bin/golangci-lint'],
+      result: { stdout: '', stderr: 'rm: Permission denied', exitCode: 1 },
+    };
+    const { ctx, calls } = harness([env, dlv, busy, ok('rm', ['/Users/me/go/bin/dlv'])]);
     const gone: PackageRef = { kind: 'go', name: 'golang.org/x/tools/gopls' };
+    const delve: PackageRef = { kind: 'go', name: 'github.com/go-delve/delve/cmd/dlv' };
     const failures = await failuresOf(
-      goPlugin.uninstall?.(ctx, [gone, lint], {}) ?? Promise.resolve(),
+      goPlugin.uninstall?.(ctx, [lint, gone, delve], {}) ?? Promise.resolve(),
     );
 
     expect(failures).toEqual([
+      { ref: lint, message: 'rm: Permission denied' },
       { ref: gone, message: 'no binary for golang.org/x/tools/gopls in the go install directory' },
     ]);
-    expect(calls()).toContain(rm);
+    expect(calls()).toContain('rm /Users/me/go/bin/dlv');
   });
 });
 

@@ -12,22 +12,9 @@
 import { probe } from '../../../plugins/probe';
 import { pathTo } from '../../../plugins/registry';
 import type { Plugin } from '../../../plugins/types';
+import { versionLine } from '../../../system-info';
 import type { CheckDeps, CheckResult, Section } from '../report';
 import { missingBinaries } from './probe';
-
-// Best-effort `<bin> --version` for the report line ("Homebrew 4.2.7").
-// Purely decorative: some backends (softwareupdate) have no version
-// flag, so any failure just drops the detail back to the display name.
-async function probeVersion(bin: string, deps: CheckDeps): Promise<string | undefined> {
-  try {
-    const r = await deps.exec.run(bin, ['--version'], { kind: 'check', signal: deps.signal });
-    if (r.exitCode !== 0) return undefined;
-    const first = r.stdout.trim().split('\n')[0]?.trim();
-    return first || undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult> {
   const m = plugin.manifest;
@@ -52,7 +39,9 @@ async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult
   const bin = m.requires[0];
   let detail = m.displayName;
   if (bin) {
-    const version = await probeVersion(bin, deps);
+    // Decorative ("Homebrew 4.2.7"): a backend with no version flag falls
+    // back to its display name.
+    const version = await versionLine(deps.exec, bin, deps.signal);
     const binPath = pathTo(bin, deps.env);
     if (version) detail = binPath ? `${version} (${binPath})` : version;
     else if (binPath) detail = `${m.displayName} (${binPath})`;

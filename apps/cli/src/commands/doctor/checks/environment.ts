@@ -1,7 +1,9 @@
 /**
- * Doctor section 1: Environment — orientation info for bug reports.
- * macOS version, shell, Node (error if < 20, matching the engines
- * field), and the macup version itself.
+ * Doctor section 1: Environment — the checks on the machine: macOS as the
+ * platform, `$SHELL` set, and Node (error if < 20, matching the engines
+ * field). The facts themselves (the macOS release, the shell, macup's own
+ * version) are the system box's, drawn above the sections, so a row here
+ * states only whether its check passed (#262).
  *
  * @module
  */
@@ -10,25 +12,23 @@ import type { CheckDeps, CheckResult, Section } from '../report';
 
 const MIN_NODE_MAJOR = 20;
 
-/** Doctor section: the machine: platform, architecture, Node version, and the terminal. */
+/** Doctor section: the machine's checks: the platform is macOS, `$SHELL` is set, and Node is new enough. */
 export async function check(deps: CheckDeps): Promise<Section> {
   const results: CheckResult[] = [];
 
-  const osDetail = `${deps.platform} ${deps.osRelease} (${deps.arch})`;
   if (deps.platform === 'darwin') {
-    results.push({ level: 'ok', label: 'macOS', detail: osDetail });
+    results.push({ level: 'ok', label: 'macOS' });
   } else {
     results.push({
       level: 'warn',
       label: 'macOS',
-      detail: osDetail,
+      detail: `running on ${deps.platform}`,
       hint: 'macup built-in plugins support macOS (darwin) only',
     });
   }
 
-  const shell = deps.env.SHELL;
-  if (shell) {
-    results.push({ level: 'ok', label: 'Shell', detail: shell });
+  if (deps.env.SHELL) {
+    results.push({ level: 'ok', label: 'Shell' });
   } else {
     results.push({ level: 'warn', label: 'Shell', detail: '$SHELL is not set' });
   }
@@ -45,8 +45,6 @@ export async function check(deps: CheckDeps): Promise<Section> {
       hint: `upgrade Node to ${MIN_NODE_MAJOR} or later`,
     });
   }
-
-  results.push({ level: 'ok', label: 'macup', detail: `v${deps.macupVersion}` });
 
   return { title: 'Environment', results };
 }

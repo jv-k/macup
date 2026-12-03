@@ -35,7 +35,7 @@ import {
   untrackPackages,
 } from '../plugins/operations';
 import { errorMessage, probeOrThrow } from '../plugins/probe';
-import { flagForSubtype, kindForSubtype } from '../plugins/subtype-table';
+import { flagForSubtype } from '../plugins/subtype-table';
 import type {
   ExecRunner,
   ListOptions,
@@ -324,7 +324,7 @@ export async function runInstall(
 
 /** How one `update` runs: the verb's flags and positionals, resolved. */
 export interface UpdateRun {
-  /** The subtype the listing, the tracked read and each ref's kind are bound to; the first declared when unset. */
+  /** The subtype the listing and the tracked read are bound to; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names: only these, and tracked scoping does not apply. */
   readonly names?: readonly string[];
@@ -346,7 +346,6 @@ export interface UpdateRun {
 export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
   const { manifest } = plugin;
   const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
-  const kind = kindForSubtype(manifest, subtype);
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
 
   // The outdated listing, the pin/skip selection over it, and the scoping
@@ -379,12 +378,13 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     printHuman(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
   }
 
-  // Carry the whole plugin-reported ref (id included) — appstore
-  // mutations resolve by Adam ID / bundle ID, and a name-only ref
-  // makes `mas upgrade` fail on any app whose name isn't its ID. The
-  // kind is pinned to the verb's subtype here, as this verb always
-  // did; the plan carries the plugin's own.
-  const refs: PackageRef[] = plan.refs.map((ref) => ({ ...ref, kind }));
+  // Carry the whole plugin-reported ref as listed — appstore mutations
+  // resolve by Adam ID / bundle ID, so a name-only ref makes `mas upgrade`
+  // fail on any app whose name isn't its ID, and the kind is the one the
+  // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
+  // the id `xcode`, and the report matches each ref to its after-snapshot
+  // entry by kind and name.
+  const refs = plan.refs;
   if (refs.length === 0) {
     if (names.length > 0) {
       printHuman(

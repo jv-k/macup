@@ -495,16 +495,6 @@ describe('applyRefs', () => {
     expect(plugin.update).toHaveBeenCalledTimes(2);
   });
 
-  it('stops at the first failure and lets it escape under stopOnFailure', async () => {
-    const boom = new Error('plugin bug under dry-run');
-    const plugin = spyPlugin({ failWith: { a: () => boom }, withHealthCheck: true });
-    await expect(
-      applyRefs(plugin, bareCtx(), 'update', [ref('a'), ref('b')], { stopOnFailure: true }),
-    ).rejects.toBe(boom);
-    expect(plugin.update).toHaveBeenCalledTimes(1);
-    expect(plugin.healthCheck).not.toHaveBeenCalled();
-  });
-
   it('throws when the manifest advertises a verb the plugin lacks', async () => {
     const plugin = spyPlugin({});
     await expect(applyRefs(plugin, bareCtx(), 'install', [ref('a')], {})).rejects.toThrow(

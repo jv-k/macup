@@ -593,7 +593,7 @@ describe('all update continues within and across backends, and reports (#164)', 
         detail: 'jq: checksum mismatch',
       },
     ]);
-    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0 });
+    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0, planned: 0 });
     expect(stderr()).toContain('system: excluded (skip.all)');
     expect(stderr()).toContain('UPDATING ALL');
     expect(process.exitCode).toBe(1);
@@ -609,9 +609,10 @@ describe('all update continues within and across backends, and reports (#164)', 
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
+      dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0 },
     });
     expect(process.exitCode).toBe(savedExitCode);
   });
@@ -636,22 +637,6 @@ describe('all update continues within and across backends, and reports (#164)', 
     expect(stdout()).toMatch(/npm\s+failed: npm registry down/);
     expect(stdout()).toContain('1 backend failed');
     expect(process.exitCode).toBe(1);
-  });
-
-  it('names a ref that failed under --dry-run, where no report follows to name it', async () => {
-    const store = await storeWith('');
-    const brew = mutateFake({
-      verb,
-      id: 'brew',
-      installed: ['git', 'jq'],
-      failWith: { jq: () => new Error('jq: checksum mismatch') },
-    });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--dry-run'] });
-
-    expect(mutatedNames(verb, brew)).toEqual(['git', 'jq']);
-    expect(stdout()).toContain('brew: 1 of 2 package(s) failed');
-    expect(stdout()).toContain('jq: jq: checksum mismatch');
-    expect(stdout()).not.toContain('brew: 2 package(s)');
   });
 
   it("keeps the backend's own message for a ref when its listing after the batch cannot be taken", async () => {
@@ -701,21 +686,6 @@ describe('all update continues within and across backends, and reports (#164)', 
       ['jq', 'jq: checksum mismatch'],
     ]);
     expect(process.exitCode).toBe(1);
-  });
-
-  it('--dry-run threads dryRun, takes no after snapshot, prints no report, and exits 0', async () => {
-    const store = await storeWith('');
-    const brew = mutateFake({ verb, id: 'brew', installed: ['git', 'jq'] });
-    (brew.update as ReturnType<typeof vi.fn>).mockImplementation(async () => {});
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--dry-run'] });
-
-    expect(mutatedNames(verb, brew)).toEqual(['git', 'jq']);
-    for (const call of (brew.update as ReturnType<typeof vi.fn>).mock.calls) {
-      expect(call[2]).toEqual({ dryRun: true });
-    }
-    expect(brew.list).toHaveBeenCalledTimes(1);
-    expect(stdout()).not.toMatch(/git\s+(updated|failed)/);
-    expect(process.exitCode).toBe(savedExitCode);
   });
 });
 
@@ -915,6 +885,7 @@ describe('all install continues within and across backends, distinguishes alread
       'already-present': 1,
       failed: 2,
       unavailable: 1,
+      planned: 0,
     });
     expect(stderr()).toContain('pip: excluded (skip.all)');
     expect(stderr()).toContain('INSTALLING ALL');
@@ -931,31 +902,11 @@ describe('all install continues within and across backends, distinguishes alread
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
+      dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0 },
+      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
     });
-    expect(process.exitCode).toBe(savedExitCode);
-  });
-
-  it('--dry-run threads dryRun, takes no snapshot at either end, prints no report, and names a failed ref', async () => {
-    const store = await storeWith('brew:\n  formulas:\n    - git\n    - jq\n');
-    const brew = mutateFake({
-      verb,
-      id: 'brew',
-      installed: ['git'],
-      failWith: { jq: () => new Error('jq: no bottle available') },
-    });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--dry-run'] });
-
-    expect(mutatedNames(verb, brew)).toEqual(['git', 'jq']);
-    for (const call of (brew.install as ReturnType<typeof vi.fn>).mock.calls) {
-      expect(call[2]).toEqual({ dryRun: true });
-    }
-    expect(brew.list).not.toHaveBeenCalled();
-    expect(stdout()).toContain('brew: 1 of 2 package(s) failed');
-    expect(stdout()).toContain('jq: jq: no bottle available');
-    expect(stdout()).not.toMatch(/git\s+(installed|already present|failed)/);
     expect(process.exitCode).toBe(savedExitCode);
   });
 
@@ -992,4 +943,87 @@ describe('all install continues within and across backends, distinguishes alread
     ]);
     expect(process.exitCode).toBe(1);
   });
+});
+
+// ADR 0056: a dry run reports what would have run, and the backends that
+// could not be planned exactly as a wet run does. Update selects its refs from
+// the backend's own listing, so a backend that never listed names no refs
+// (ADR 0052). Install selects them from the applist and names them all.
+describe('all install and update under --dry-run emit the report (ADR 0056)', () => {
+  spyOnConsole();
+  const npmDown = { pluginId: 'npm', ref: { kind: 'npm', name: 'left-pad' }, outcome: 'failed' };
+
+  it.each([
+    { verb: 'update' as const, listings: 1, neverRan: [] },
+    {
+      verb: 'install' as const,
+      listings: 0,
+      neverRan: [
+        { ...npmDown, detail: 'npm registry down' },
+        { pluginId: 'appstore', ref: { kind: 'appstore', name: '123' }, outcome: 'unavailable' },
+      ],
+    },
+  ])(
+    '$verb --json: planned, failed and unavailable backends in one document, exit 1 only for the failed one',
+    async ({ verb, listings, neverRan }) => {
+      const store = await storeWith(
+        'brew:\n  formulas:\n    - git\n    - jq\n    - fd\nnpm:\n  - left-pad\nappstore:\n  - "123"\n',
+      );
+      const brew = () => mutateFake({ verb, id: 'brew', installed: ['git', 'jq'] });
+      const appstore = () =>
+        mutateFake({
+          verb,
+          id: 'appstore',
+          check: async () => {
+            throw new ErrPluginUnavailable('appstore', 'mas not on PATH');
+          },
+        });
+      const npm = mutateFake({
+        verb,
+        id: 'npm',
+        check: async () => {
+          throw new Error('npm registry down');
+        },
+      });
+      // jq's call throws anyway: recorded against it, and the batch goes on.
+      const planned = mutateFake({
+        verb,
+        id: 'brew',
+        installed: ['git', 'jq', 'fd'],
+        failWith: { jq: () => new Error('plugin bug') },
+      });
+      await runCommand(allCommand(verb, [planned, npm, appstore()], store), {
+        rawArgs: ['--json', '--dry-run'],
+      });
+
+      expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
+      expect(planned.list).toHaveBeenCalledTimes(listings);
+      expect(logSpy).toHaveBeenCalledTimes(1);
+      const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+      expect(report.dryRun).toBe(true);
+      expect(report.plugins).toEqual([
+        { pluginId: 'brew', status: 'ran' },
+        { pluginId: 'npm', status: 'failed', reason: 'npm registry down' },
+        { pluginId: 'appstore', status: 'unavailable', reason: expect.stringContaining('mas') },
+      ]);
+      expect(report.packages).toEqual([
+        { pluginId: 'brew', ref: { kind: 'brew', name: 'git' }, outcome: 'planned' },
+        {
+          pluginId: 'brew',
+          ref: { kind: 'brew', name: 'jq' },
+          outcome: 'failed',
+          detail: 'plugin bug',
+        },
+        { pluginId: 'brew', ref: { kind: 'brew', name: 'fd' }, outcome: 'planned' },
+        ...neverRan,
+      ]);
+      expect(process.exitCode).toBe(1);
+
+      process.exitCode = savedExitCode;
+      await runCommand(allCommand(verb, [brew(), appstore()], store), {
+        rawArgs: ['--json', '--dry-run'],
+      });
+      expect(process.exitCode).toBe(savedExitCode);
+    },
+  );
 });

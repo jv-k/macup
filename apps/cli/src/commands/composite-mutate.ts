@@ -43,7 +43,7 @@ export interface ConstituentPlan {
    * The planning probe's listing, kept so the end-of-run report has a
    * `before` snapshot to pair with its `after` (ADR 0052 rule 2). Empty where
    * planning took no listing: a constituent that never ran, or an `install`
-   * with no report to feed (see {@link PlanOptions.dryRun}).
+   * whose report reads no snapshot (see {@link PlanOptions.dryRun}).
    */
   readonly before: readonly PackageStatus[];
   readonly message?: string;
@@ -52,9 +52,10 @@ export interface ConstituentPlan {
 /** What {@link planComposite} needs to know about the run beyond its mode. */
 export interface PlanOptions {
   /**
-   * A dry run mutates nothing and prints no report, so `install` planning
-   * takes no `before` listing: the report is that listing's only reader.
-   * `update` lists regardless, since selecting its refs needs the listing.
+   * A dry run mutates nothing and its report reads no snapshot (ADR 0056), so
+   * `install` planning takes no `before` listing: a wet report is that
+   * listing's only reader. `update` lists regardless, since selecting its
+   * refs needs the listing.
    */
   readonly dryRun?: boolean;
 }

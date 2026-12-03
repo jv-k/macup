@@ -10,6 +10,8 @@
 
 import { runCommand } from 'citty';
 import { type Mock, describe, expect, it } from 'vitest';
+import { bootstrap } from '../../../src/cli/bootstrap';
+import type { PackageRef, PluginContext } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import {
   attemptedNames,
@@ -71,7 +73,7 @@ describe('update renders the report (#162)', () => {
     expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
-    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0 });
+    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0, planned: 0 });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'updated' },
       {
@@ -95,9 +97,10 @@ describe('update renders the report (#162)', () => {
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
+      dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0 },
     });
     expect(io.stderr()).toContain('up-to-date');
     expect(process.exitCode).toBe(io.savedExitCode);
@@ -112,18 +115,98 @@ describe('update renders the report (#162)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
-  it('--dry-run: no after snapshot, no report, and exit 0', async () => {
+  it('--json --dry-run: one document with every ref planned, and no after snapshot (ADR 0056)', async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
     // A dry run mutates nothing: the fake keeps reporting both outdated, which
-    // the report would otherwise read as two failures.
+    // an after snapshot would read as two failures.
     (plugin.update as Mock).mockImplementation(async () => {});
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--dry-run'] });
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    for (const call of (plugin.update as Mock).mock.calls)
+      expect(call[2]).toEqual({ dryRun: true });
     expect(plugin.list).toHaveBeenCalledTimes(1);
-    expect(io.stdout()).not.toMatch(/alpha\s+(updated|failed)/);
-    // Nothing was updated, so no line may say it was (#188).
-    expect(io.stdout()).not.toContain('Updated 2 packages');
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    expect(report.mode).toBe('update');
+    expect(report.dryRun).toBe(true);
+    expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual([
+      'planned',
+      'planned',
+    ]);
+    expect(report.summary).toEqual({ updated: 0, failed: 0, unavailable: 0, planned: 2 });
     expect(process.exitCode).toBe(io.savedExitCode);
+  });
+
+  it('--json --dry-run with nothing outdated: the empty report still says it was a dry run', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: [] });
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
+
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    expect(report.dryRun).toBe(true);
+    expect(report.summary).toEqual({ updated: 0, failed: 0, unavailable: 0, planned: 0 });
+  });
+
+  it('--dry-run: a ref whose update() throws is reported failed, the rest still attempted, and exit 1', async () => {
+    // The tail used to rethrow under a dry run, since no report followed to
+    // carry the failure (#188). Now one does (ADR 0056 rule 7).
+    const plugin = fakePlugin({
+      verb: 'update',
+      outdated: ['alpha', 'beta'],
+      failWith: { alpha: () => new Error('plugin bug') },
+    });
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
+
+    expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    expect(report.packages).toEqual([
+      {
+        pluginId: 'fake',
+        ref: { kind: 'fake', name: 'alpha' },
+        outcome: 'failed',
+        detail: 'plugin bug',
+      },
+      { pluginId: 'fake', ref: { kind: 'fake', name: 'beta' }, outcome: 'planned' },
+    ]);
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('text --dry-run: the [dry-run] lines, then the table of planned refs named as a dry run', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
+    (plugin.update as Mock).mockImplementation(async (ctx: PluginContext, refs: PackageRef[]) =>
+      ctx.log.info(`[dry-run] fake upgrade ${refs[0]?.name}`),
+    );
+    const { log } = bootstrap({ debug: false, verbose: false, home: '/home/test', env: {} });
+    await runCommand(commandFor(plugin, applist, { log }), { rawArgs: ['--all', '--dry-run'] });
+
+    const out = io.stdout();
+    expect(out.indexOf('[dry-run] fake upgrade beta')).toBeGreaterThan(-1);
+    expect(out.indexOf('[dry-run] fake upgrade beta')).toBeLessThan(out.search(/alpha\s+planned/));
+    expect(out).toMatch(/beta\s+planned/);
+    expect(out).toContain('Dry run: 2 planned');
+    expect(process.exitCode).toBe(io.savedExitCode);
+  });
+
+  it("--json: a plugin's info line goes to stderr, so stdout holds only the document (ADR 0056 rule 6)", async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });
+    const update = plugin.update as Mock;
+    const drain = update.getMockImplementation();
+    update.mockImplementation(async (ctx: PluginContext, refs: PackageRef[]) => {
+      ctx.log.info('hello');
+      await drain?.(ctx, refs);
+    });
+    const { log } = bootstrap({
+      debug: false,
+      verbose: false,
+      json: true,
+      home: '/home/test',
+      env: {},
+    });
+    await runCommand(commandFor(plugin, applist, { log }), { rawArgs: ['--all', '--json'] });
+
+    expect(io.log).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(io.log.mock.calls[0]?.[0] as string).summary.updated).toBe(1);
+    expect(io.stderr()).toContain('hello');
   });
 });

@@ -13,6 +13,10 @@
  * ref caught in a thrown batch is failed, with the per-ref message from
  * `ErrMutateFailed` attached as detail.
  *
+ * A dry run (ADR 0056) builds the same report with no snapshot to read: every
+ * ref it would have attempted is `planned`, and one whose call threw anyway
+ * is `failed` with that detail.
+ *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
  * combination from canned data.
@@ -29,17 +33,11 @@ import * as log from '../ui/log';
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
 export type MutationMode = MutateVerb;
 
-/**
- * Install outcome (`CONTEXT.md`: `installed`, `already-present`, `failed`),
- * plus `unavailable` for a package whose plugin never ran (#158).
- */
-export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable';
+/** Install outcome, as `CONTEXT.md` defines it. */
+export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable' | 'planned';
 
-/**
- * The update-side sibling of {@link InstallOutcome} (#158): no already-present
- * case, since an already-current package never reaches `update()`.
- */
-export type UpdateOutcome = 'updated' | 'failed' | 'unavailable';
+/** Update outcome, as `CONTEXT.md` defines it. */
+export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned';
 
 /** Every outcome either verb can produce. */
 export type PackageOutcome = InstallOutcome | UpdateOutcome;
@@ -72,6 +70,34 @@ export interface RanPlugin {
   readonly failures?: readonly MutateFailure[];
 }
 
+/**
+ * A plugin that ran its batch under a dry run (ADR 0056): no snapshot at
+ * either end, since nothing changed for one to show. Reported `ran`, like
+ * {@link RanPlugin}.
+ */
+export interface DryRanPlugin {
+  readonly kind: 'dry-ran';
+  readonly pluginId: string;
+  /** The refs the run would have acted on; every one gets an entry. */
+  readonly refs: readonly PackageRef[];
+  /** What a ref's call threw anyway, absent when every call returned. */
+  readonly failures?: readonly MutateFailure[];
+}
+
+/**
+ * The {@link DryRanPlugin} for these refs, with `failures` kept off it when
+ * none was recorded, so the dry-run callers spell it one way.
+ */
+export function dryRan(
+  pluginId: string,
+  refs: readonly PackageRef[],
+  failures: readonly MutateFailure[] = [],
+): DryRanPlugin {
+  return failures.length > 0
+    ? { kind: 'dry-ran', pluginId, refs, failures }
+    : { kind: 'dry-ran', pluginId, refs };
+}
+
 /** A plugin whose `check()` threw `ErrPluginUnavailable`, so none of its refs were attempted. */
 export interface UnavailablePlugin {
   readonly kind: 'unavailable';
@@ -99,7 +125,7 @@ export interface FailedPlugin {
 }
 
 /** What the caller knows about one plugin at the end of the run. */
-export type PluginRun = RanPlugin | UnavailablePlugin | FailedPlugin;
+export type PluginRun = RanPlugin | DryRanPlugin | UnavailablePlugin | FailedPlugin;
 
 /**
  * One plugin's line in the report: ran, unavailable and why, or failed and
@@ -115,6 +141,8 @@ export interface PluginSummary {
 /** An install report: only install outcomes can appear in it. */
 export interface InstallReport {
   readonly mode: 'install';
+  /** True when the run mutated nothing (ADR 0056); present on every report. */
+  readonly dryRun: boolean;
   readonly plugins: readonly PluginSummary[];
   readonly packages: readonly PackageOutcomeEntry<InstallOutcome>[];
   readonly summary: Readonly<Record<InstallOutcome, number>>;
@@ -123,6 +151,8 @@ export interface InstallReport {
 /** An update report: only update outcomes can appear in it. */
 export interface UpdateReport {
   readonly mode: 'update';
+  /** True when the run mutated nothing (ADR 0056); present on every report. */
+  readonly dryRun: boolean;
   readonly plugins: readonly PluginSummary[];
   readonly packages: readonly PackageOutcomeEntry<UpdateOutcome>[];
   readonly summary: Readonly<Record<UpdateOutcome, number>>;
@@ -141,14 +171,14 @@ function isInstalledIn(index: ReadonlyMap<string, PackageStatus>, ref: PackageRe
   return index.get(refKey(ref))?.installed === true;
 }
 
-function failureFor(run: RanPlugin, ref: PackageRef): MutateFailure | undefined {
+function failureFor(run: RanPlugin | DryRanPlugin, ref: PackageRef): MutateFailure | undefined {
   return run.failures?.find((f) => refKey(f.ref) === refKey(ref));
 }
 
 // The backend's message only explains a failure; it is kept off the entry
 // entirely when absent so the JSON render carries no `detail: undefined` noise.
 function entry<O extends PackageOutcome>(
-  run: RanPlugin,
+  run: RanPlugin | DryRanPlugin,
   ref: PackageRef,
   outcome: O,
 ): PackageOutcomeEntry<O> {
@@ -191,6 +221,12 @@ function classifyUpdate(run: RanPlugin): PackageOutcomeEntry<UpdateOutcome>[] {
   });
 }
 
+// Nothing changed, so there is nothing to reconcile: a ref is what the run
+// would have done, unless its call threw anyway.
+function classifyDry(run: DryRanPlugin): PackageOutcomeEntry<'planned' | 'failed'>[] {
+  return run.refs.map((ref) => entry(run, ref, failureFor(run, ref) ? 'failed' : 'planned'));
+}
+
 function unavailableEntries(run: UnavailablePlugin): PackageOutcomeEntry<'unavailable'>[] {
   return run.refs.map((ref) => ({ pluginId: run.pluginId, ref, outcome: 'unavailable' }));
 }
@@ -207,18 +243,33 @@ function failedEntries(run: FailedPlugin): PackageOutcomeEntry<'failed'>[] {
 }
 
 function summarizePlugin(run: PluginRun): PluginSummary {
-  return run.kind === 'ran'
+  return run.kind === 'ran' || run.kind === 'dry-ran'
     ? { pluginId: run.pluginId, status: 'ran' }
     : { pluginId: run.pluginId, status: run.kind, reason: run.reason };
 }
 
-// Both modes share the two never-ran cases; only the ran classifier differs.
+// Both modes share the dry and the two never-ran cases; only the ran
+// classifier differs.
 function entriesFor<O extends InstallOutcome | UpdateOutcome>(
   run: PluginRun,
   classify: (r: RanPlugin) => PackageOutcomeEntry<O>[],
-): PackageOutcomeEntry<O | 'failed' | 'unavailable'>[] {
-  if (run.kind === 'ran') return classify(run);
-  return run.kind === 'unavailable' ? unavailableEntries(run) : failedEntries(run);
+): PackageOutcomeEntry<O | 'failed' | 'unavailable' | 'planned'>[] {
+  switch (run.kind) {
+    case 'ran':
+      return classify(run);
+    case 'dry-ran':
+      return classifyDry(run);
+    case 'unavailable':
+      return unavailableEntries(run);
+    case 'failed':
+      return failedEntries(run);
+  }
+}
+
+/** How {@link buildMutationReport} describes the run beyond its plugins. */
+export interface BuildOptions {
+  /** The run mutated nothing (ADR 0056). Sets the report's `dryRun`; false by default. */
+  readonly dryRun?: boolean;
 }
 
 function count<O extends PackageOutcome>(
@@ -237,21 +288,24 @@ function count<O extends PackageOutcome>(
  * clean batch) and calls a ref the backend named `failed`. Update calls a
  * package still `outdated` afterwards `failed` and the rest `updated`. A
  * plugin that never ran contributes an `unavailable` entry per ref it would
- * have acted on, and its own line in `plugins` either way.
+ * have acted on, and its own line in `plugins` either way. A dry run hands in
+ * {@link DryRanPlugin}s, whose refs are `planned`, and sets `dryRun`.
  */
 export function buildMutationReport(
   mode: MutationMode,
   runs: readonly PluginRun[],
+  opts: BuildOptions = {},
 ): MutationReport {
+  const dryRun = opts.dryRun ?? false;
   const plugins = runs.map(summarizePlugin);
   if (mode === 'install') {
     const packages = runs.flatMap((r) => entriesFor(r, classifyInstall));
-    const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0 };
-    return { mode, plugins, packages, summary: count(packages, zero) };
+    const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
+    return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
   }
   const packages = runs.flatMap((r) => entriesFor(r, classifyUpdate));
-  const zero = { updated: 0, failed: 0, unavailable: 0 };
-  return { mode, plugins, packages, summary: count(packages, zero) };
+  const zero = { updated: 0, failed: 0, unavailable: 0, planned: 0 };
+  return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
 }
 
 function failedPlugins(report: MutationReport): number {
@@ -259,11 +313,11 @@ function failedPlugins(report: MutationReport): number {
 }
 
 /**
- * Non-zero exactly when a package failed, or a plugin errored out entirely
- * before it could name one (#164). An unavailable plugin costs nothing: an
- * ordinary install or update names no targets, so a missing backend stays
- * the environmental fact ADR 0033 and ADR 0037 treat it as. A bundle's named
- * targets are held to the stricter rule, in ADR 0038, not here.
+ * The exit code ADR 0052 rule 4 sets, which owns the rule: non-zero when a
+ * package `failed` or a backend `failed` as a whole, at whichever step it
+ * failed. `unavailable` and `planned` alone never force it, dry run or not
+ * (ADR 0056). A bundle's named targets are held to the stricter rule, in
+ * ADR 0038, not here.
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
   return report.summary.failed > 0 || failedPlugins(report) > 0 ? 1 : 0;
@@ -275,10 +329,11 @@ export interface RenderOptions {
   color?: boolean;
 }
 
-// Summary order: what this run achieved first, then what it did not.
+// Summary order: what this run achieved, or would have, first, then what it
+// did not. Only a dry run has `planned`, and it has nothing achieved.
 const OUTCOME_ORDER: Readonly<Record<MutationMode, readonly PackageOutcome[]>> = {
-  install: ['installed', 'already-present', 'failed', 'unavailable'],
-  update: ['updated', 'failed', 'unavailable'],
+  install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
+  update: ['planned', 'updated', 'failed', 'unavailable'],
 };
 
 interface OutcomeStyle {
@@ -294,6 +349,7 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   'already-present': { word: 'already present', glyph: log.GLYPHS.bullet, tone: 'dim' },
   failed: { word: 'failed', glyph: log.GLYPHS.error, tone: 'red' },
   unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'dim' },
+  planned: { word: 'planned', glyph: log.GLYPHS.info, tone: 'cyan' },
 };
 
 /**
@@ -310,6 +366,9 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
  *     ✖ npm   failed: npm registry down
  *
  *     1 installed, 1 already present, 1 failed, 1 unavailable, 1 backend failed
+ *
+ * A dry run's totals line opens with `Dry run:`, so its table of `planned`
+ * rows cannot be read as a wet one.
  */
 export function renderText(report: MutationReport, opts: RenderOptions = {}): string {
   const painter = log.paint(opts.color ?? false);
@@ -347,7 +406,8 @@ export function renderText(report: MutationReport, opts: RenderOptions = {}): st
   if (lines.length > 0) lines.push('');
   const backendsFailed = failedPlugins(report);
   if (report.packages.length === 0 && backendsFailed === 0) {
-    lines.push(`  ${dim(`Nothing to ${report.mode}.`)}`);
+    const { mode } = report;
+    lines.push(`  ${dim(report.dryRun ? `Dry run: nothing to ${mode}.` : `Nothing to ${mode}.`)}`);
     return lines.join('\n');
   }
   const counts: Readonly<Partial<Record<PackageOutcome, number>>> = report.summary;
@@ -359,7 +419,7 @@ export function renderText(report: MutationReport, opts: RenderOptions = {}): st
       paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
     );
   }
-  lines.push(`  ${parts.join(', ')}`);
+  lines.push(`  ${report.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
   return lines.join('\n');
 }
 

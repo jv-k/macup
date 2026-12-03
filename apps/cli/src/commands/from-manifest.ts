@@ -49,8 +49,9 @@ import type {
 import * as log from '../ui/log';
 import {
   type MutationMode,
-  type RanPlugin,
+  type PluginRun,
   buildMutationReport,
+  dryRan,
   printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
@@ -117,13 +118,13 @@ interface MutationRun {
 /**
  * The apply → verify → report tail `install` and `update` share (#188): the
  * header, the apply operation with its counter lines and health check, the
- * dry-run early return, the after probe, the render, and the exit code.
- * Callers plan the refs and print their own pre-run lines; the invariant tail
- * lived in both verbs before.
+ * after probe, the render, and the exit code. A dry run takes no snapshot and
+ * reports every ref `planned` (ADR 0056). Callers plan the refs and print
+ * their own pre-run lines; the invariant tail lived in both verbs before.
  * @throws Error when the manifest advertises the verb without the method, which
  * a capability must not (the conformance suite holds every built-in to it);
  * otherwise whatever `list()` raised from either probe, or a ref's own
- * `install()`/`update()` under cancellation or `--dry-run`.
+ * `install()`/`update()` under cancellation.
  */
 async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRun): Promise<void> {
   const { manifest } = plugin;
@@ -139,20 +140,16 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     // caller a document, and the empty report is that document.
     if (showJson) {
       const snapshot = run.before ?? [];
-      const none: RanPlugin = {
-        kind: 'ran',
-        pluginId: manifest.id,
-        refs: [],
-        before: snapshot,
-        after: snapshot,
-      };
-      printMutationReport(buildMutationReport(mode, [none]), true);
+      const none: PluginRun = dryRun
+        ? dryRan(manifest.id, [])
+        : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
+      printMutationReport(buildMutationReport(mode, [none], { dryRun }), true);
     }
     return;
   }
 
-  // A dry run prints no report, and the report is the before snapshot's only
-  // reader, so a dry run takes none.
+  // The before snapshot's only reader is a wet report, so a dry run takes
+  // none.
   const before =
     run.before ??
     (dryRun
@@ -165,21 +162,23 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   printHuman(log.header(`${label} ${manifest.displayName}`, refs.length));
   printHuman('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
-  // with the counter line around each and the health check after the batch
-  // (#152), all inside the operation. A dry run is the one exception: it
-  // prints no report, so a failure recorded for one would never be seen, and
-  // the throw is the only way it reaches the user (#188).
+  // dry run or not (ADR 0056 rule 7), with the counter line around each and
+  // the health check after the batch (#152), all inside the operation.
   const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
     dryRun,
-    stopOnFailure: dryRun,
     onAttempt: (ref, index, total, attempt) =>
       withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
     onHealthCheck: (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
   });
 
-  // A dry run mutates nothing, so the after snapshot would call every ref
-  // failed. Keep the pre-report output and the zero exit instead.
-  if (dryRun) return;
+  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
+  // A dry run mutates nothing, so an after snapshot would call every ref
+  // failed. Each ref is what the run would have done instead (ADR 0056).
+  if (dryRun) {
+    const planned = dryRan(manifest.id, refs, applied.failures);
+    printMutationReport(buildMutationReport(mode, [planned], { dryRun }), showJson);
+    return;
+  }
 
   // The verdict is the backend's own listing, not the exit code (ADR 0052
   // rule 2): a ref on disk, or no longer behind, afterwards succeeded whatever
@@ -187,14 +186,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   const after = await withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, () =>
     probeOrThrow(plugin, makeCtx(deps), listOpts),
   );
-  const ran: RanPlugin = {
-    kind: 'ran',
-    pluginId: manifest.id,
-    refs,
-    before,
-    after,
-    ...(applied.failures.length > 0 ? { failures: applied.failures } : {}),
-  };
+  const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
   printMutationReport(buildMutationReport(mode, [ran]), showJson);
 }
 
@@ -292,9 +284,8 @@ export interface InstallRun {
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
  * A ref's own `install()` failure is caught and reported rather than thrown,
- * unless the run was cancelled (`deps.signal`) or is a dry run, when
- * {@link finishMutation} rethrows it: Ctrl-C ends the run, and no report
- * would carry the failure.
+ * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
+ * the run.
  */
 export async function runInstall(
   plugin: Plugin,
@@ -346,9 +337,8 @@ export interface UpdateRun {
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
  * A ref's own `update()` failure is caught and reported rather than thrown,
- * unless the run was cancelled (`deps.signal`) or is a dry run, when
- * {@link finishMutation} rethrows it: Ctrl-C ends the run, and no report
- * would carry the failure.
+ * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
+ * the run.
  */
 export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
   const { manifest } = plugin;

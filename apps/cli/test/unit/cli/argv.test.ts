@@ -3,6 +3,7 @@ import {
   extractApplistFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
+  hasJsonFlag,
   rewriteDeprecatedVerbAliases,
   rewriteFlagAliases,
 } from '../../../src/cli/argv';
@@ -14,6 +15,18 @@ const PLUGIN_IDS = new Set(['brew', 'npm']);
 // argv is [node, script, ...userArgs], so the plugin sits at index 2 and the
 // verb at index 3.
 const argv = (...userArgs: string[]): string[] => ['node', 'cli.mjs', ...userArgs];
+
+describe('hasJsonFlag (ADR 0056 rule 6)', () => {
+  it.each([
+    { argv: ['node', 'macup', 'brew', 'update', '--json'], json: true },
+    { argv: ['node', 'macup', 'brew', 'update'], json: false },
+    { argv: ['node', 'macup', 'brew', 'install', '--', '--json'], json: false },
+  ])('$argv → $json, and leaves argv for the command to parse', ({ argv, json }) => {
+    const before = [...argv];
+    expect(hasJsonFlag(argv)).toBe(json);
+    expect(argv).toEqual(before);
+  });
+});
 
 describe('findUnknownTopLevelFlags', () => {
   it('flags an unknown --option (A-1)', () => {

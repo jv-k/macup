@@ -429,14 +429,6 @@ export interface ApplyOptions extends MutateOptions {
    * constituents' checks and the e2e dry-run guard holds it to that.
    */
   readonly healthCheck?: boolean;
-  /**
-   * Stop at the first ref whose verb throws and let the error escape, rather
-   * than recording it and moving on. The single-plugin verbs set it under a
-   * dry run, which prints no report to carry a recorded failure (#188). A
-   * dry run runs nothing, so the throw is a plugin bug, not an ordinary ref
-   * failure. ADR 0056 (a dry run emits the report) retires it.
-   */
-  readonly stopOnFailure?: boolean;
 }
 
 // The message this ref's attempt carries: the failure named for it, or the
@@ -457,8 +449,7 @@ function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: u
  * @throws Error when the manifest advertises the verb without the method,
  * which a capability must not; whatever a ref's verb threw once `ctx.signal`
  * has aborted, since that is what a cancelled subprocess threw and the run
- * must end there; the first ref failure under `stopOnFailure`; and whatever
- * the health check threw.
+ * must end there; and whatever the health check threw.
  */
 export async function applyRefs(
   plugin: Plugin,
@@ -480,7 +471,7 @@ export async function applyRefs(
       await around(ref, i + 1, refs.length, () => mutate(ctx, [ref], mutateOpts));
       outcomes.push({ ref, durationMs: performance.now() - started });
     } catch (err) {
-      if (ctx.signal.aborted || opts.stopOnFailure) throw err;
+      if (ctx.signal.aborted) throw err;
       const named = failuresFor(ref, err);
       failures.push(...named);
       outcomes.push({

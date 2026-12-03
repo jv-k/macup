@@ -261,6 +261,48 @@ describe('buildMutationReport: backend that errored out entirely (#164)', () => 
   });
 });
 
+// ADR 0056: a dry run builds the same report, with what would have run as
+// `planned`. Both modes share the rule, so one table drives them.
+describe('buildMutationReport: dry run', () => {
+  it.each([
+    { mode: 'install' as const, zero: { installed: 0, 'already-present': 0 } },
+    { mode: 'update' as const, zero: { updated: 0 } },
+  ])(
+    '$mode: every attempted ref planned, a thrown one failed with its detail, the others as a wet run has them',
+    ({ mode, zero }) => {
+      const report = buildMutationReport(
+        mode,
+        [
+          {
+            kind: 'dry-ran',
+            pluginId: 'brew',
+            refs: [ref('jq'), ref('fd')],
+            failures: [{ ref: ref('fd'), message: 'plugin bug' }],
+          },
+          { kind: 'unavailable', pluginId: 'pnpm', refs: [ref('turbo', 'pnpm')], reason: 'gone' },
+          { kind: 'failed', pluginId: 'npm', refs: [], reason: 'npm registry down' },
+        ],
+        { dryRun: true },
+      );
+      expect(report).toEqual({
+        mode,
+        dryRun: true,
+        plugins: [
+          { pluginId: 'brew', status: 'ran' },
+          { pluginId: 'pnpm', status: 'unavailable', reason: 'gone' },
+          { pluginId: 'npm', status: 'failed', reason: 'npm registry down' },
+        ],
+        packages: [
+          { pluginId: 'brew', ref: ref('jq'), outcome: 'planned' },
+          { pluginId: 'brew', ref: ref('fd'), outcome: 'failed', detail: 'plugin bug' },
+          { pluginId: 'pnpm', ref: ref('turbo', 'pnpm'), outcome: 'unavailable' },
+        ],
+        summary: { ...zero, failed: 1, unavailable: 1, planned: 1 },
+      });
+    },
+  );
+});
+
 describe('exitCodeFor', () => {
   it('is 1 exactly when at least one package failed', () => {
     const clean = buildMutationReport('install', [
@@ -389,6 +431,27 @@ describe('renderText', () => {
     expect(text).toMatch(/pnpm\s+failed: pnpm: global bin dir not found/);
     expect(text).toMatch(/appstore\s+unavailable: mas not on PATH/);
     expect(text).toContain('1 updated, 1 failed, 1 unavailable, 1 backend failed');
+  });
+
+  it('names a dry run in its totals and gives each planned package its own word', () => {
+    const report = buildMutationReport(
+      'update',
+      [
+        { kind: 'dry-ran', pluginId: 'brew', refs: [ref('jq'), ref('ripgrep')] },
+        { kind: 'unavailable', pluginId: 'mas', refs: [], reason: 'mas not on PATH' },
+      ],
+      { dryRun: true },
+    );
+    expect(renderText(report)).toMatchInlineSnapshot(`
+      "  ℹ brew  jq       planned
+        ℹ brew  ripgrep  planned
+        ? mas   unavailable: mas not on PATH
+
+        Dry run: 2 planned"
+    `);
+    expect(renderText(buildMutationReport('install', [], { dryRun: true }))).toContain(
+      'Dry run: nothing to install.',
+    );
   });
 
   it('says there was nothing to do when no package reached the run', () => {

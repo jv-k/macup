@@ -185,8 +185,8 @@ const BASE_INDENT = 2;
 /** Below this many cells a hang makes rows too short to read, so the indent gives way, then the wrap. */
 const WRAP_FLOOR = 20;
 
-/** The width to wrap at: the forced dial, else stdout's columns when it is a terminal. */
-function terminalColumns(): number | undefined {
+/** The width to fit output to: the forced dial, else stdout's columns when it is a terminal, else `undefined`. */
+export function terminalColumns(): number | undefined {
   if (wrapColumns !== undefined) return wrapColumns;
   return process.stdout.isTTY ? process.stdout.columns : undefined;
 }

@@ -3,7 +3,8 @@
  * disk, the shell, macup itself, and the version of every available backend.
  *
  * Doctor draws them above its sections and carries them under `system` in
- * `--json`; the dashboard header reads the same data. Every fact is read
+ * `--json`. The dashboard header is to read the same data once the dashboard
+ * shell lands (#260); until then doctor is the only reader. Every fact is read
  * through the {@link ExecRunner} or the injected deps, so the fixture runner
  * drives the whole collection. A fact that cannot be read is `null`, which
  * the box shows as unknown: the facts are orientation for a bug report, so a
@@ -12,6 +13,7 @@
  * @module
  */
 
+import { buildRegistry } from './plugins/registry';
 import type { ExecRunner, Plugin } from './plugins/types';
 
 /** The macOS release, as `sw_vers` reports it. */
@@ -55,7 +57,7 @@ export interface SystemInfo {
   backends: BackendVersion[];
 }
 
-/** What collecting the facts needs. Doctor's `CheckDeps` satisfies it, and so will the dashboard's. */
+/** What collecting the facts needs: a subset of doctor's `CheckDeps`, so a caller other than doctor need not build a whole one. */
 export interface SystemInfoDeps {
   readonly exec: ExecRunner;
   readonly env: NodeJS.ProcessEnv;
@@ -88,11 +90,11 @@ export async function versionLine(
   bin: string,
   signal: AbortSignal,
 ): Promise<string | undefined> {
-  return (await read(exec, signal, bin, ['--version']))?.split('\n')[0]?.trim() || undefined;
+  return (await stdoutOf(exec, signal, bin, ['--version']))?.split('\n')[0]?.trim() || undefined;
 }
 
 // Trimmed stdout, or null for any failure: a throw, a non-zero exit, or no output.
-async function read(
+async function stdoutOf(
   exec: ExecRunner,
   signal: AbortSignal,
   cmd: string,
@@ -130,12 +132,14 @@ function parseDf(out: string | null): DiskInfo | null {
   return { freeBytes: free * 1024, totalBytes: total * 1024 };
 }
 
-// The first binary of each plugin whose backend is here, once each: the
-// App Store and Xcode plugins both start with `mas`.
+// The first binary of each plugin the registry finds available here, once
+// each: the App Store and Xcode plugins both start with `mas`.
 function availableBins(deps: SystemInfoDeps): string[] {
-  const bins = deps.plugins
-    .filter((p) => p.manifest.supportedOS.includes(deps.platform))
-    .filter((p) => p.manifest.requires.every((bin) => deps.exec.onPath(bin)))
+  const available = buildRegistry(deps.plugins, {
+    platform: deps.platform,
+    onPath: (bin) => deps.exec.onPath(bin),
+  });
+  const bins = available
     .map((p) => p.manifest.requires[0])
     .filter((bin): bin is string => bin !== undefined);
   return [...new Set(bins)];
@@ -143,7 +147,7 @@ function availableBins(deps: SystemInfoDeps): string[] {
 
 /** Read every fact the system box shows, in parallel. Never throws: an unreadable fact is `null`. */
 export async function collectSystemInfo(deps: SystemInfoDeps): Promise<SystemInfo> {
-  const run = (cmd: string, args: readonly string[]) => read(deps.exec, deps.signal, cmd, args);
+  const run = (cmd: string, args: readonly string[]) => stdoutOf(deps.exec, deps.signal, cmd, args);
   const sysctl = (key: string) => run('sysctl', ['-n', key]);
   const [swVers, model, chip, memsize, df, backends] = await Promise.all([
     run('sw_vers', []),

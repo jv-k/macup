@@ -5,8 +5,9 @@
  * The box takes its natural width and narrows to the terminal when the
  * terminal is narrower, wrapping a long value under its own column rather
  * than cutting it, because a cut-off build number or backend list is worse
- * in a bug report than one more row. Doctor prints it above its sections and
- * the dashboard header reuses it, so it draws only with the theme tokens.
+ * in a bug report than one more row. Doctor prints it above its sections, and
+ * it draws only with the theme tokens so the dashboard header can reuse it
+ * once the dashboard shell lands (#260).
  *
  * @module
  */

@@ -1,18 +1,14 @@
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { runDoctorChecks } from '../../../src/commands/doctor';
+import { describe, expect, it, vi } from 'vitest';
+import type { CliDeps } from '../../../src/cli/types';
+import { runDoctor } from '../../../src/commands/doctor';
 import { check as checkConfig } from '../../../src/commands/doctor/checks/config';
 import { check as checkDataIntegrity } from '../../../src/commands/doctor/checks/data-integrity';
 import { check as checkPlugins } from '../../../src/commands/doctor/checks/plugins';
 import type { CheckDeps } from '../../../src/commands/doctor/report';
-import {
-  buildReport,
-  exitCodeFor,
-  renderJson,
-  renderText,
-} from '../../../src/commands/doctor/report';
+import { buildReport, exitCodeFor } from '../../../src/commands/doctor/report';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type {
@@ -22,6 +18,7 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../../../src/plugins/types';
+import { visualWidth } from '../../../src/ui/width';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 
 const silentLog = { info() {}, warn() {}, error() {}, debug() {} };
@@ -595,10 +592,12 @@ describe('doctor — Config section respects the selected applist (#17)', () => 
 
 // #262: doctor prints the system box above its sections and carries the same
 // facts under one JSON key, and the Environment section keeps its checks
-// without repeating those facts.
+// without repeating those facts. Runs the `doctor` verb itself, so the
+// `--json` switch and the width it fits are under test too.
 describe('doctor — the system box (#262)', () => {
   it('draws the box above the sections in text and carries the facts under `system` in JSON', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-system-'));
+    // No backend on PATH, so no plugin probe runs; the facts come from sw_vers.
     const exec = new FixtureExecRunner({
       fixtures: [
         {
@@ -610,59 +609,48 @@ describe('doctor — the system box (#262)', () => {
             exitCode: 0,
           },
         },
-        {
-          cmd: 'brew',
-          args: ['--version'],
-          result: { stdout: 'Homebrew 7.0.19\n', stderr: '', exitCode: 0 },
-        },
       ],
-      onPath: ['brew'],
+      onPath: [],
     });
+    const deps = {
+      env: { SHELL: '/bin/zsh' },
+      home: dir,
+      resolvePaths: () => ({
+        applistPath: join(dir, 'applist.yaml'),
+        configDir: dir,
+        backupDir: join(dir, 'backups'),
+        source: 'home-macup',
+        explicit: false,
+      }),
+      pluginContext: { exec, log: silentLog, signal: new AbortController().signal },
+    } as unknown as CliDeps;
+    const out = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exitCode = process.exitCode;
     try {
-      const report = await runDoctorChecks(
-        makeDeps({
-          exec,
-          env: { SHELL: '/bin/zsh' },
-          home: dir,
-          plugins: [fakePlugin('brew', ['brew'], async () => [])],
-          macupVersion: '1.4.0',
-          paths: {
-            applistPath: join(dir, 'applist.yaml'),
-            configDir: dir,
-            backupDir: join(dir, 'backups'),
-            source: 'home-macup',
-            explicit: false,
-          },
-        }),
-      );
+      await runDoctor({}, deps);
+      await runDoctor({ json: true }, deps);
+      const [text = '', json = ''] = out.mock.calls.map(([line]) => String(line));
 
-      const text = renderText(report, { width: 80 });
       const [box = '', sections = ''] = text.split('\nENVIRONMENT:');
-      expect(box.split('\n')[0]).toMatch(/^╭─ SYSTEM ─+╮$/);
+      const rows = box.trimEnd().split('\n');
+      expect(rows[0]).toMatch(/^╭─ SYSTEM ─+╮$/);
+      for (const row of rows) expect(visualWidth(row)).toBeLessThanOrEqual(80);
       expect(box).toContain('macOS Tahoe 26.7 (25G227)');
       expect(box).toContain('/bin/zsh');
-      expect(box).toContain('brew 7.0.19');
       const environment = sections.split('\n\n')[0] ?? '';
       expect(environment).toMatch(/macOS/);
-      expect(environment).toMatch(/Node\s+v22\.11\.0/);
-      for (const fact of ['26.7', '/bin/zsh', '1.4.0', 'arm64']) {
+      expect(environment).toMatch(/Node\s+v\d+/);
+      for (const fact of ['26.7', '/bin/zsh', process.arch]) {
         expect(environment).not.toContain(fact);
       }
 
-      const json = JSON.parse(renderJson(report));
-      expect(json.system).toEqual({
-        os: { name: 'macOS Tahoe', version: '26.7', build: '25G227' },
-        model: null,
-        chip: null,
-        arch: 'arm64',
-        memoryBytes: null,
-        disk: null,
-        shell: '/bin/zsh',
-        macupVersion: '1.4.0',
-        backends: [{ bin: 'brew', version: '7.0.19' }],
-      });
-      expect(json.sections.map((s: { title: string }) => s.title)).toContain('Environment');
+      const report = JSON.parse(json);
+      expect(report.system.os).toEqual({ name: 'macOS Tahoe', version: '26.7', build: '25G227' });
+      expect(report.system.shell).toBe('/bin/zsh');
+      expect(report.sections.map((sec: { title: string }) => sec.title)).toContain('Environment');
     } finally {
+      out.mockRestore();
+      process.exitCode = exitCode;
       await rm(dir, { recursive: true, force: true });
     }
   });

@@ -37,6 +37,7 @@ import { describe, expect, it } from 'vitest';
 
 const CLI_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const SRC = resolve(CLI_ROOT, 'src');
+const PLUGINS = resolve(CLI_ROOT, 'plugins');
 
 /**
  * Files whose exports are deliberately undocumented, each with the reason.
@@ -172,6 +173,75 @@ function scan(file: string, checkMembers: boolean): Undocumented[] {
   return missing;
 }
 
+/**
+ * The functions in one file that throw in their own body without `@throws`, as
+ * `<line> <name>`. Scoped to what a caller can reach: exported functions,
+ * public methods, and object-literal members, and only a `throw` in the
+ * function's OWN body. One inside a callback it returns belongs to that
+ * callback.
+ */
+function untaggedThrows(file: string, text: string): string[] {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
+  const missing: string[] = [];
+
+  const throwsDirectly = (body: ts.Node): boolean => {
+    let found = false;
+    const walk = (node: ts.Node) => {
+      if (found) return;
+      if (
+        ts.isFunctionDeclaration(node) ||
+        ts.isFunctionExpression(node) ||
+        ts.isArrowFunction(node) ||
+        ts.isMethodDeclaration(node)
+      ) {
+        return;
+      }
+      if (ts.isThrowStatement(node)) {
+        found = true;
+        return;
+      }
+      ts.forEachChild(node, walk);
+    };
+    ts.forEachChild(body, walk);
+    return found;
+  };
+
+  // `fn.name` is empty for an arrow, so the name comes from what it is
+  // assigned to. getJSDocTags on an arrow reads the block above that
+  // assignment, which is where an editor shows it too.
+  const check = (fn: ts.FunctionLikeDeclaration, name: ts.Node | undefined, reachable: boolean) => {
+    if (!fn.body || !reachable) return;
+    if (!throwsDirectly(fn.body)) return;
+    if (ts.getJSDocTags(fn).some((tag) => tag.tagName.getText(source) === 'throws')) return;
+    const { line } = source.getLineAndCharacterOfPosition((name ?? fn).getStart(source));
+    missing.push(`${line + 1} ${name?.getText(source) ?? '(anonymous)'}`);
+  };
+
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionDeclaration(node)) {
+      check(node, node.name, isExported(node));
+    } else if (ts.isMethodDeclaration(node)) {
+      check(node, node.name, isPubliclyVisible(node));
+    } else if (
+      // `export const f = () => {…}`: reachable when exported, as a declaration is.
+      ts.isVariableDeclaration(node) &&
+      node.initializer &&
+      ts.isArrowFunction(node.initializer) &&
+      ts.isVariableDeclarationList(node.parent) &&
+      node.parent.flags & ts.NodeFlags.Const
+    ) {
+      check(node.initializer, node.name, isExported(node.parent.parent));
+    } else if (ts.isPropertyAssignment(node) && ts.isArrowFunction(node.initializer)) {
+      // `{ check: async () => {…} }`: a member of an object literal, reachable
+      // as a method shorthand is.
+      check(node.initializer, node.name, true);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return missing;
+}
+
 /** Every `.ts` under a directory, recursively. No dependency for one glob. */
 function tsFilesUnder(dir: string): string[] {
   const out: string[] = [];
@@ -183,11 +253,21 @@ function tsFilesUnder(dir: string): string[] {
   return out;
 }
 
-const files = tsFilesUnder(SRC).sort();
+const files = [...tsFilesUnder(SRC), ...tsFilesUnder(PLUGINS)].sort();
 
-describe('JSDoc coverage across src/ (#43)', () => {
+describe('JSDoc coverage across src/ and plugins/ (#43, #130)', () => {
   it('finds source files to check, so a broken glob cannot pass vacuously', () => {
     expect(files.length).toBeGreaterThan(20);
+  });
+
+  it('checks every backend under plugins/, not only src/', () => {
+    // #130. The backends are where a throw reaches the user first, and the
+    // glob once stopped at src/, so nine of them had no header and nothing failed.
+    const backends = readdirSync(PLUGINS)
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => `plugins/${name}`);
+    expect(backends.length).toBeGreaterThan(5);
+    expect(files.map((f) => relative(CLI_ROOT, f))).toEqual(expect.arrayContaining(backends));
   });
 
   it('documents every exported declaration', () => {
@@ -246,62 +326,52 @@ describe('JSDoc coverage across src/ (#43)', () => {
 
   it('tags a function that can throw with @throws', () => {
     // A caller cannot see a throw in a signature, so an untagged one is a
-    // surprise at runtime. Scoped to what a caller can reach: exported functions
-    // and public methods, and only a `throw` in the function's OWN body — one
-    // inside a callback it returns belongs to that callback.
-    const missing: string[] = [];
-
-    for (const file of files) {
-      const text = readFileSync(file, 'utf8');
-      const source = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
-
-      const throwsDirectly = (body: ts.Node): boolean => {
-        let found = false;
-        const walk = (node: ts.Node) => {
-          if (found) return;
-          if (
-            ts.isFunctionDeclaration(node) ||
-            ts.isFunctionExpression(node) ||
-            ts.isArrowFunction(node) ||
-            ts.isMethodDeclaration(node)
-          ) {
-            return;
-          }
-          if (ts.isThrowStatement(node)) {
-            found = true;
-            return;
-          }
-          ts.forEachChild(node, walk);
-        };
-        ts.forEachChild(body, walk);
-        return found;
-      };
-
-      const check = (node: ts.FunctionDeclaration | ts.MethodDeclaration, reachable: boolean) => {
-        if (!node.body || !reachable) return;
-        if (!throwsDirectly(node.body)) return;
-        if (ts.getJSDocTags(node).some((tag) => tag.tagName.getText(source) === 'throws')) return;
-        const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-        missing.push(
-          `${relative(CLI_ROOT, file)}:${line + 1} ${node.name?.getText(source) ?? '(anonymous)'}`,
-        );
-      };
-
-      const visit = (node: ts.Node) => {
-        if (ts.isFunctionDeclaration(node)) {
-          const mods = ts.canHaveModifiers(node) ? ts.getModifiers(node) : undefined;
-          check(node, mods?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false);
-        } else if (ts.isMethodDeclaration(node)) {
-          check(node, isPubliclyVisible(node));
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(source);
-    }
+    // surprise at runtime. What counts as reachable is `untaggedThrows`'s call.
+    const missing = files.flatMap((file) =>
+      untaggedThrows(file, readFileSync(file, 'utf8')).map(
+        (where) => `${relative(CLI_ROOT, file)}:${where}`,
+      ),
+    );
 
     expect(missing, `function(s) that throw without @throws:\n  ${missing.join('\n  ')}`).toEqual(
       [],
     );
+  });
+
+  it('sees a throwing arrow function assigned to a const or an object member', () => {
+    // #130. Every backend method is an object-literal member, and a const
+    // arrow is the other common shape, so a walker that read only declarations
+    // passed a plugin method that throws untagged.
+    const cases: ReadonlyArray<{ shape: string; text: string; expected: string[] }> = [
+      {
+        shape: 'exported const arrow, untagged',
+        text: 'export const f = () => {\n  throw new Error();\n};',
+        expected: ['1 f'],
+      },
+      {
+        shape: 'object member arrow, untagged',
+        text: 'const p = {\n  check: async () => {\n    throw new Error();\n  },\n};',
+        expected: ['2 check'],
+      },
+      {
+        shape: 'exported const arrow, tagged',
+        text: '/** @throws {Error} always. */\nexport const f = () => {\n  throw new Error();\n};',
+        expected: [],
+      },
+      {
+        shape: 'object member arrow, tagged',
+        text: 'const p = {\n  /** @throws {Error} always. */\n  check: () => {\n    throw new Error();\n  },\n};',
+        expected: [],
+      },
+      {
+        shape: 'unexported const arrow, which no caller reaches',
+        text: 'const f = () => {\n  throw new Error();\n};',
+        expected: [],
+      },
+    ];
+    for (const { shape, text, expected } of cases) {
+      expect(untaggedThrows('fixture.ts', text), shape).toEqual(expected);
+    }
   });
 
   it('keeps the exemption list honest, so a skip is a decision with a reason', () => {

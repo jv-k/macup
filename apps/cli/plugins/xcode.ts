@@ -1,3 +1,11 @@
+/**
+ * The `xcode` backend: Xcode.app through `mas`, and the Command Line Tools
+ * through `xcode-select` and `pkgutil`, each reported under its own kind. A
+ * Command Line Tools update is left to the `system` backend.
+ *
+ * @module
+ */
+
 import { defaultCheck } from '../src/plugins/defaults';
 import type {
   ListOptions,

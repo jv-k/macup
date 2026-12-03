@@ -1,3 +1,10 @@
+/**
+ * The `npm` backend: packages installed globally with npm, read from
+ * `npm list -g` and `npm outdated -g`.
+ *
+ * @module
+ */
+
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {

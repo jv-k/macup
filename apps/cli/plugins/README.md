@@ -4,7 +4,9 @@ Each file in this directory is one package-manager plugin. The plugin
 *host* lives in [`src/plugins/`](../src/plugins/). This directory holds
 only implementations. Adding a new plugin is typically:
 
-1. Create `plugins/<id>.ts` exporting a `Plugin` as default.
+1. Create `plugins/<id>.ts` exporting a `Plugin` as default. It opens with
+   a `@module` header, and a method that throws carries `@throws`, as
+   `src/` does ([coding standards](../../../docs/CODING_STANDARDS.md)).
 2. Import and append it to `BUILTIN_PLUGINS` in
    [`src/plugins/registry.ts`](../src/plugins/registry.ts), real backends
    only. The composite `all` is a host surface built over that list, not a
@@ -50,6 +52,7 @@ const brew: Plugin = {
       outdated: true,
     },
   },
+  /** @throws {@link ErrPluginUnavailable} when `brew` is not on PATH. */
   async check(ctx) {
     if (!ctx.exec.onPath('brew')) {
       throw new ErrPluginUnavailable('brew', '`brew` not found on PATH');

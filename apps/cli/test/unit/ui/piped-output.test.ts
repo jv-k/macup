@@ -3,6 +3,10 @@
 // colours and glyphs moved into ui/theme, so any drift in what a pipe sees,
 // a glyph, a separator, a space, fails here. Colour is off the way a pipe turns
 // it off: stdout is not a TTY and NO_COLOR is unset.
+//
+// #328 changed it once, on purpose: the middle dot left piped output too
+// (#281), and an install outcome reads "already installed". Any other drift
+// is still a failure.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderText as renderDoctor } from '../../../src/commands/doctor/report';
@@ -219,7 +223,7 @@ function catalogue(): string[] {
 }
 
 describe('piped output', () => {
-  it('is byte-identical to the output before the theme tokens existed', async () => {
+  it('is byte-identical to the recorded output, changed only on purpose', async () => {
     const text = [...catalogue(), ...(await traced())].join('\n--\n');
     await expect(text).toMatchFileSnapshot('__snapshots__/piped-output.txt');
   });

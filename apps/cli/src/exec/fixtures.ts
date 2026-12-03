@@ -72,7 +72,7 @@ export class FixtureExecRunner implements ExecRunner {
       this.consumed.add(i);
       return f.result;
     }
-    throw new Error(`Fixture miss: ${cmd} ${args.join(' ')} — add a fixture or adjust the call`);
+    throw new Error(`Fixture miss: ${cmd} ${args.join(' ')}. Add a fixture or adjust the call.`);
   }
 
   onPath(cmd: string): boolean {

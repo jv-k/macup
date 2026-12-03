@@ -105,7 +105,7 @@ describe('renderList — the tracked mark (#5)', () => {
     const tracked = new Set(['typescript']);
 
     expect(stripAnsi(renderList('npm', statuses, false, tracked))).toContain(
-      '• tracked in applist.yaml',
+      '• Tracked in applist.yaml',
     );
     const outdatedOnly = stripAnsi(renderList('npm', statuses, true, tracked));
     expect(outdatedOnly).toContain('eslint');

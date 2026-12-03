@@ -2,14 +2,14 @@
 
 exports[`package table draws the table checking 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ ALL 5 ◐  BREW 3 ◐   NPM 1 ◐   PNPM 1 ◐   PIP 0 ◐   GO 0 ◐   CARGO 0 ◐   APPSTORE 0 ◐   XCODE ◐   SYSTEM ◐  …       │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     name                                                       backend   installed latest    pin     state           │
-│ ❯   git                                                        brew      …         …                 ◐ checking      │
-│     ripgrep                                                    brew      …         …                 ◐ checking      │
-│     iterm2                                                     brew      …         …                 ◐ checking      │
-│     typescript                                                 npm       …         …                 ◐ checking      │
-│     turbo                                                      pnpm      …         …                 ◐ checking      │
+│      Name                                                   Backend   Installed  Latest     Pin     State            │
+│  ❯   git                                                    brew      …          …                  ◐ Checking       │
+│      ripgrep                                                brew      …          …                  ◐ Checking       │
+│      iterm2                                                 brew      …          …                  ◐ Checking       │
+│      typescript                                             npm       …          …                  ◐ Checking       │
+│      turbo                                                  pnpm      …          …                  ◐ Checking       │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -20,22 +20,22 @@ exports[`package table draws the table checking 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│ git   ◐ checking                                                                                                     │
-│ brew formulas, tracked in the applist                                                                                │
-│ ◐ Checking 9 of 9 backends                                                                                           │
-│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  a output  r check  q │
+│  git   ◐ Checking                                                                                                    │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ◐ Checking 9 of 9 backends…                                                                                          │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
 
 exports[`package table draws the table loaded 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖  BREW 3  NPM 1   PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     name                                                                 installed latest    pin     state           │
-│ ❯   git                                                                  2.40.0    2.43.0            ↑ outdated      │
-│     ripgrep                                                              14.0.0                      ✔ current       │
-│     iterm2                                                                                           • not installed │
+│      Name                                                             Installed  Latest     Pin     State            │
+│  ❯   git                                                              2.40.0     2.43.0             ↑ Outdated       │
+│      ripgrep                                                          14.0.0                        ✔ Current        │
+│      iterm2                                                                                         • Not installed  │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -48,20 +48,20 @@ exports[`package table draws the table loaded 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│ git  2.40.0 → 2.43.0   ↑ outdated                                                                                    │
-│ brew formulas, tracked in the applist                                                                                │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  a output  r check  q │
+│  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
 
 exports[`package table draws the table failed 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3   NPM 1  PNPM 1 ✖  PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ …   BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│     name                                                                 installed latest    pin     state           │
-│ ❯   turbo                                                                                            ✖ failed        │
+│      Name                                                             Installed  Latest     Pin     State            │
+│  ❯   turbo                                                                                          ✖ Failed         │
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
@@ -76,10 +76,10 @@ exports[`package table draws the table failed 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│ turbo   ✖ failed                                                                                                     │
-│ pnpm: Fixture miss: pnpm list -g --json — add a fixture or adjust the call                                           │
-│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  / search  a output  r check  q │
+│  turbo   ✖ Failed                                                                                                    │
+│  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the…      │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

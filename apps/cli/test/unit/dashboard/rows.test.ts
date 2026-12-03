@@ -12,6 +12,7 @@ import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import {
   activity,
   fitCell,
+  fitWords,
   tabMark,
   tableRows,
   trackedPackages,
@@ -112,6 +113,34 @@ describe('tableRows', () => {
     expect(tableRows(PLUGINS, packages, checks(), 'doctor')).toEqual([]);
   });
 
+  it('lists everything installed in the installed view, tracked rows with their pin, untracked ones under the subtype of their kind', async () => {
+    const brew: BackendCheck = {
+      state: 'loaded',
+      statuses: [status('formula', 'git'), status('formula', 'jq'), status('cask', 'firefox')],
+    };
+    const installed = (check: BackendCheck) =>
+      tableRows(PLUGINS, packages, checks({ brew: check }), 'brew', 'installed').map((r) => [
+        r.name,
+        r.tracked,
+        r.subtype,
+        r.pin,
+        r.state,
+      ]);
+    const packages = await tracked();
+
+    // iterm2 is tracked but not installed, so only the tracked view holds it.
+    expect(installed(brew)).toEqual([
+      ['git', true, 'formulas', '2.40.0', 'current'],
+      ['jq', false, 'formulas', undefined, 'current'],
+      ['firefox', false, 'casks', undefined, 'current'],
+    ]);
+    // Until the check answers, the view holds the tracked rows it can name.
+    expect(installed(CHECKING).map(([name, , , , state]) => [name, state])).toEqual([
+      ['git', 'checking'],
+      ['iterm2', 'checking'],
+    ]);
+  });
+
   it('lists what a backend with no applist keys reports, once its check answers', async () => {
     const packages = await tracked();
     const xcode = (check: BackendCheck) =>
@@ -160,7 +189,7 @@ describe('activity', () => {
       case: 'checking',
       entries: { npm: { state: 'loaded', statuses: [] } },
       tone: 'checking',
-      text: 'Checking 2 of 3 backends',
+      text: 'Checking 2 of 3 backends…',
     },
     {
       case: 'all answered',
@@ -173,17 +202,17 @@ describe('activity', () => {
         xcode: { state: 'unavailable', reason: 'x' },
       },
       tone: 'good',
-      text: 'Checked 2 backends, 1 outdated, 1 unavailable',
+      text: 'Checked 2 backends, 1 outdated, 1 unavailable.',
     },
     {
-      case: 'one failed',
+      case: 'one failed and one timed out',
       entries: {
         brew: { state: 'failed', reason: 'x' },
-        npm: { state: 'loaded', statuses: [] },
+        npm: { state: 'timed-out', reason: 'x' },
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 2 backends, 0 outdated, 1 failed: brew',
+      text: 'Checked 1 backend, 0 outdated. 1 failed: brew. 1 timed out: npm.',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);
@@ -198,11 +227,36 @@ describe('activity', () => {
   });
 });
 
+describe('fitWords', () => {
+  it.each([
+    { case: 'pads text that fits', text: 'git', width: 6, cell: 'git   ' },
+    {
+      case: 'cuts back to the last whole word',
+      text: 'one two three',
+      width: 9,
+      cell: 'one two… ',
+    },
+    {
+      case: 'drops the comma after the last word kept',
+      text: 'failed: pnpm, pip',
+      width: 14,
+      cell: 'failed: pnpm… ',
+    },
+    { case: 'cuts a lone word where the cells end', text: 'typescript', width: 6, cell: 'types…' },
+  ])('$case', ({ text, width, cell }) => {
+    expect(fitWords(text, width)).toBe(cell);
+  });
+});
+
 describe('fitCell', () => {
   it.each([
     { text: 'git', width: 6, cell: 'git   ' },
     { text: 'typescript', width: 6, cell: 'types…' },
     { text: 'git', width: 0, cell: '' },
+    // Wide characters count two cells: padded to the column, and cut on a cell boundary.
+    { text: '日本', width: 6, cell: '日本  ' },
+    { text: '日本語ツール', width: 6, cell: '日本… ' },
+    { text: 'a🎉', width: 4, cell: 'a🎉 ' },
   ])('fits "$text" into $width cells', ({ text, width, cell }) => {
     expect(fitCell(text, width)).toBe(cell);
   });

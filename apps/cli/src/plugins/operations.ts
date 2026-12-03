@@ -26,7 +26,7 @@ import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
-import { errorMessage, probeOrThrow } from './probe';
+import { type ProbeOptions, errorMessage, probeOrThrow } from './probe';
 import { type SelectionPolicy, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
@@ -114,15 +114,18 @@ export interface ListResult {
  * after the probe, and never for a plugin with no applist keys, because
  * opening it is not a read (ADR 0054). Under `showAll` it runs to name the
  * tracked rows rather than to scope them (ADR 0073).
+ * `probeOpts.timeoutMs` bounds the probe, as the dashboard's checks do (#303).
  * @throws whatever `check()` or `list()` threw: `ErrPluginUnavailable` for a
  * missing backend, or the plugin's own error. Unchanged from the direct calls
- * this replaces, so a consumer's error boundary sees the same thing.
+ * this replaces, so a consumer's error boundary sees the same thing. A probe
+ * that ran out of time throws `ProbeTimeoutError`.
  */
 export async function listPackages(
   plugin: Plugin,
   ctx: PluginContext,
   openStore: () => Promise<TrackedStore>,
   scope: ListScope,
+  probeOpts: Pick<ProbeOptions, 'timeoutMs'> = {},
 ): Promise<ListResult> {
   const warnings: string[] = [];
   const observed: PluginContext = {
@@ -137,7 +140,7 @@ export async function listPackages(
   };
 
   const { showAll, ...listOpts } = scope;
-  const statuses = await probeOrThrow(plugin, observed, listOpts);
+  const statuses = await probeOrThrow(plugin, observed, listOpts, probeOpts);
 
   const tracked =
     plugin.manifest.configKeys.length === 0

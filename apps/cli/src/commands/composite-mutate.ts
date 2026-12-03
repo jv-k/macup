@@ -71,8 +71,8 @@ export interface PlanOptions {
 export interface ConstituentOutcome {
   readonly pluginId: string;
   /**
-   * acted: mutate ran, every ref attempted · nothing: no work · excluded:
-   * skip.all · unavailable: backend not installed (ErrPluginUnavailable) ·
+   * acted: mutate ran, every ref attempted. nothing: no work. excluded:
+   * skip.all. unavailable: backend not installed (ErrPluginUnavailable).
    * error: the backend errored out before any ref could be selected.
    */
   readonly status: 'acted' | 'nothing' | 'excluded' | 'unavailable' | 'error';

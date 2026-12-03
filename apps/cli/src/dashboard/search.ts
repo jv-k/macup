@@ -11,6 +11,7 @@
  */
 
 import type { Plugin } from '../plugins/types';
+import { canTrack } from './rows';
 import { ALL_TAB } from './tabs';
 
 /** One backend, and one of its subtypes, that the overlay can search and track into. */
@@ -23,9 +24,7 @@ export interface SearchTarget {
 
 /** Whether a backend can search, and has an applist key to track what it finds under. */
 const searchable = (plugin: Plugin): boolean =>
-  typeof plugin.search === 'function' &&
-  plugin.manifest.capabilities.track &&
-  plugin.manifest.configKeys.length > 0;
+  typeof plugin.search === 'function' && canTrack(plugin);
 
 /** The targets the overlay offers on tab `tabId`: every backend's on the ALL tab, else the tab's own. */
 export function searchTargets(plugins: readonly Plugin[], tabId: string): SearchTarget[] {

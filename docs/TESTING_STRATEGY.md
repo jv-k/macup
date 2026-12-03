@@ -29,7 +29,7 @@ apps/cli/test/
 │   ├── plugins/     # registry, selection, conformance
 │   └── ui/          # logo, wrap-text, stream-sink, pager, width, hang
 ├── integration/     # multi-module flows (still hermetic)
-│   ├── commands/    # cleanup, config, restore, the verbs' flag plumbing and rendering, the wizard's dispatch
+│   ├── commands/    # cleanup, config, restore, the verbs' flag plumbing and rendering
 │   ├── completions/ # shellcheck of the generated bash script
 │   ├── config/      # backup, store
 │   ├── exec/        # log file, PTY streaming
@@ -171,7 +171,7 @@ For spawned tests that need to observe real argv, use **PATH stubs**: write a ti
 
 - In tests, stdin/stdout are not TTYs, so non-interactive paths run by default.
 - TTY-dependent streaming output is covered by `test/integration/exec/streaming.pty.test.ts`, which drives a real pty through `node-pty`. It skips where no pty can be opened, and fails instead when `CI` is set.
-- The prompt driver (`@clack/prompts`) is injected via `apps/cli/src/wizard-runner.ts` so wizard logic can be tested without a live terminal.
+- The prompts (`apps/cli/src/ui/prompt.ts`) take their streams and signal source as arguments, so `test/unit/ui/prompt.test.ts` drives them with injected keys. A command's prompt is injected into its pure function (`runCleanup`, `runRestore`), so its decisions are tested without a terminal.
 
 ### Network
 

@@ -55,7 +55,7 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0025](0025-release-pr-ci-gate-scope.md) | Release PRs exempt from whole-history CI gates | accepted |
 | [0026](0026-adopt-js-tui-stack.md) | Adopt the playbook's JS TUI utility stack | accepted |
 | [0027](0027-retire-sandcastle-orchestration.md) | Retire the Sandcastle orchestration | accepted |
-| [0028](0028-clack-core-subclassing-and-pin.md) | Subclass @clack/core's AutocompletePrompt, and pin core to prompts' version | accepted |
+| [0028](0028-clack-core-subclassing-and-pin.md) | Subclass @clack/core's AutocompletePrompt, and pin core to prompts' version | superseded by ADR-0064 |
 | [0029](0029-command-nouns-are-subcommands.md) | Command nouns are subcommands, not flags | accepted |
 | [0030](0030-pin-is-a-version-ceiling.md) | A pin is a version ceiling, not an exact lock | accepted |
 | [0031](0031-track-untrack-verbs.md) | Applist verbs are track and untrack, not add and remove | accepted |
@@ -107,3 +107,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0077](0077-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |
 | [0078](0078-undo-run-reverts-an-update-run-through-an-optional-plugin-rollback.md) | `undo --run` reverts an update run through an optional plugin rollback, from a run record kept apart from the applist | accepted |
 | [0079](0079-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |
+| [0080](0080-macup-draws-its-own-prompts-and-depends-on-no-clack-package.md) | macup draws its own prompts and spinner, and depends on no clack package | accepted |

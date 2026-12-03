@@ -26,7 +26,6 @@
  * @module
  */
 
-import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { recordUpdateRun } from '../config/runs';
@@ -41,6 +40,7 @@ import type {
   PluginManifest,
 } from '../plugins/types';
 import * as log from '../ui/log';
+import { confirm, isCancel } from '../ui/prompt';
 import {
   type ConstituentOutcome,
   type ConstituentPlan,

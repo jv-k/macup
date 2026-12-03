@@ -1,8 +1,8 @@
 /**
  * Adapter that turns `UiSink` events from the StreamingExecRunner into
  * gutter output (ADR 0043). `user-action` chunks stream line-by-line through
- * the log.ts print seam, so they hang off the wizard gutter (or stay flat for
- * a direct command) like every other line — no reserved rows, no box pane.
+ * the log.ts print seam like every other line, so they join the transcript:
+ * no reserved rows, no box pane.
  * `query`/`check` chunks are dropped *except* lines matching error/warning
  * patterns, which surface as one-line notices so genuine failures aren't
  * swallowed. --debug bypasses this sink entirely (TracingExecRunner owns
@@ -26,14 +26,13 @@ export interface StreamSinkOptions {
   // Surface error/warning lines from query/check calls. Default true. Tests
   // turn it off to assert pure routing.
   readonly surfaceNotices?: boolean;
-  // Override the line emitters for tests. Default to the log.ts seams, which
-  // apply the wizard gutter.
+  // Override the line emitters for tests. Default to the log.ts seams.
   readonly emitStream?: (line: string) => void;
   readonly emitNotice?: (line: string) => void;
 }
 
 /**
- * The default {@link UiSink}: folds live subprocess output into clack's gutter,
+ * The default {@link UiSink}: folds live subprocess output into the transcript,
  * line by line, so streaming shares one design language with the rest of the UI
  * instead of owning a separate pane (ADR 0043).
  */

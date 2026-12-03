@@ -74,7 +74,7 @@ export interface PackageStatus {
 
 /**
  * The user-facing verbs a plugin declares. The set exists to be rendered:
- * help, completions, and the wizard's menus are all projections of it, which
+ * help, completions, and the dashboard's verbs are all projections of it, which
  * is why `list` is required rather than optional — a backend that cannot be
  * listed has nothing to show. Operations with no user-facing verb (`search`,
  * `uninstall`, `healthCheck`, `leaves`) are signalled by method presence
@@ -106,7 +106,7 @@ export interface PluginCapabilities {
  * `formulas`/`casks` mapping by hand (issue #138).
  */
 export interface SubtypeEntry {
-  /** The id named by `--subtype=<id>`, a wizard row's `Target.subtype`, and `PackageRef.subtype`. */
+  /** The id named by `--subtype=<id>`, a search target's `subtype`, and `PackageRef.subtype`. */
   readonly id: string;
   /** @see {@link PackageKind} */
   readonly kind: PackageKind;
@@ -130,7 +130,7 @@ export type ElevatableOperation = 'install' | 'update';
 /**
  * A plugin's self-declaration. Everything the host needs to build the CLI
  * surface without hard-coding per-plugin behaviour: dispatch, help,
- * completions, the wizard, and the docs reference all read this.
+ * completions, the dashboard, and the docs reference all read this.
  */
 export interface PluginManifest {
   /** Stable identifier, and the word the user types: `macup brew list`. */
@@ -143,9 +143,8 @@ export interface PluginManifest {
    */
   readonly subtypes?: readonly SubtypeEntry[];
   /**
-   * Optional ecosystem label used to group plugins in the wizard
-   * (e.g. "Node.js" for npm + pnpm). Plugins without a category get
-   * a solo group named after their displayName.
+   * Optional ecosystem label (e.g. "Node.js" for npm + pnpm), carried into
+   * `macup plugins --json` and the docs reference.
    */
   readonly category?: string;
   /** Platforms this plugin runs on. The 1.0 built-ins are darwin-only (ADR 0008). */
@@ -253,8 +252,8 @@ export interface ExecRunner {
 
 /**
  * Where a plugin writes prose. Routed by the host rather than going straight to
- * the console, so mid-wizard warnings join clack's gutter like every other line
- * (ADR 0042, ADR 0043).
+ * the console, so a warning goes through the same print seams as every other
+ * line (ADR 0043), and the dashboard can take it while it is open.
  */
 export interface Logger {
   /** Neutral progress or result prose. */
@@ -307,7 +306,7 @@ export interface LeavesOptions {
   readonly subtype?: string;
 }
 
-/** One hit from a plugin's package search (the wizard's add flow). */
+/** One hit from a plugin's package search (the dashboard's search and track overlay). */
 export interface SearchResult {
   /** The name to pass back to `track` or `install`. */
   readonly name: string;
@@ -375,7 +374,7 @@ export interface Plugin {
   kindForName?(name: string): PackageKind | undefined;
   /**
    * Optional: search the backend's registry for packages matching `query`.
-   * Powers the wizard's "Search & add" flow so a user who can't recall an
+   * Powers the dashboard's search and track overlay so a user who can't recall an
    * exact name can pick from results. Presence of this method is the
    * capability signal — there is no separate capabilities flag.
    */

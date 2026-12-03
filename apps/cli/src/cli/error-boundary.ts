@@ -22,8 +22,8 @@ import { MacupError } from '../errors';
  * sets the exit code, while anything else keeps its stack trace.
  *
  * Recursive, because citty dispatches subcommands itself rather than through
- * the parent's run(), and applied at the root too — the wizard runs from there
- * and a fatal condition inside it would otherwise print a trace over the
+ * the parent's run(), and applied at the root too — the dashboard opens from
+ * there and a fatal condition inside it would otherwise print a trace over the
  * diagnosis (#17).
  */
 export function withErrorBoundary<A extends ArgsDef>(cmd: CommandDef<A>): CommandDef<A> {

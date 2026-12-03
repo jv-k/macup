@@ -29,7 +29,7 @@ import { ErrPluginUnavailable } from '../src/errors';
 import type { Plugin } from '../src/plugins/types';
 
 // Each entry declares one partition of this plugin's packages: its id (what
-// `--subtype=<id>` and a wizard row name it), its PackageKind, the applist
+// `--subtype=<id>` names it), its PackageKind, the applist
 // key it tracks under, and its CLI shortcut flag (optional — a subtype with
 // none is reached only via `--subtype=<id>`).
 const SUBTYPES = [
@@ -80,7 +80,7 @@ export default brew;
 | Field | Purpose |
 |---|---|
 | `id` | Unique, lowercase. Used on CLI (`macup <id> ...`), in config keys, and in error messages. |
-| `displayName` | Human-readable. Shown in help and wizard. |
+| `displayName` | Human-readable. Shown in help and the dashboard. |
 | `subtypes` | Optional. A table of `SubtypeEntry` (`{ id, kind, configKey, flag? }`), one per partition of this plugin's packages (brew's `formulas`/`casks` are the only ones today). `id` is what `--subtype=<id>` and a wizard row name. `kind` is the `PackageKind` those packages carry. `configKey` is the applist key they track under. `flag`, if declared, is the CLI shortcut (`--cask` for brew's `casks`). Read by the host (the command factory, the wizard, the composite, the completions generators, and the docs metadata) via the helpers in `src/plugins/subtype-table.ts`, so a new subtyped plugin needs no edit to any of them. |
 | `supportedOS` | Array of `NodeJS.Platform`. Registry filters plugins whose host platform isn't listed. |
 | `requires` | PATH binaries that must resolve. Registry filters plugins whose binaries are missing. |

@@ -116,40 +116,37 @@ export function dimmedHeader(text: string, count?: number, color: boolean = useC
 
 /**
  * Inverse-video command badge (` macup `), the sibling of the pill headers:
- * same inverted-bold treatment, good tone. Used by the wizard's dispatch
- * echo and the --version/--help splash so "this is a macup command" always
+ * same inverted-bold treatment, good tone. Used by the --version/--help splash so "this is a macup command" always
  * looks the same.
  */
 export function badge(text: string, color: boolean = useColorFn()): string {
   return pill(text, paint(color).good, color);
 }
 
-// ── Wizard frame (ADR 0042) ─────────────────────────────────────
-// Inside a wizard session, static output joins clack's gutter so the
-// whole session reads as one continuous transcript: prompts (which draw
-// their own bars), spinner results, pills, counters, and dispatched
-// command output all hang off the same gray `│` rail. Direct commands
-// (`macup brew update`) never enable the frame and stay flat.
+// ── Session frame (ADR 0042) ────────────────────────────────────
+// With the frame on, static output hangs off a gray `│` rail so a session
+// reads as one continuous transcript. The wizard turned it on; since the
+// dashboard replaced it (#250) nothing does, and direct commands
+// (`macup brew update`) stay flat.
 //
-// The flag is module state, like the color decision: the wizard turns
-// it on for the session's lifetime, and `print`/`printErr` below apply
-// it at the write seam so command handlers don't need to know whether
-// they're running inside the wizard.
+// The flag is module state, like the color decision, and `print`/`printErr`
+// below apply it at the write seam so command handlers don't need to know
+// whether a frame is on.
 
 let frameOn = false;
 
 /** The two spaces between the gutter bar and a row. */
 const GUTTER_GAP = '  ';
 
-/** Enable/disable the wizard gutter for subsequent print()/printErr() calls. */
+/** Enable/disable the gutter for subsequent print()/printErr() calls. */
 export function setFrame(on: boolean): void {
   frameOn = on;
 }
 
 /**
  * Prefix every line of `text` with the gray gutter bar when the frame is
- * on; identity when off. Empty lines become a bare `│`, matching how
- * clack renders vertical spacing inside a prompt flow.
+ * on; identity when off. Empty lines become a bare `│`, so vertical
+ * spacing keeps the rail.
  */
 export function framed(text: string): string {
   if (!frameOn) return text;
@@ -250,7 +247,7 @@ export function printDirect(text: string): void {
   process.stdout.write(`${framed(text)}\n`);
 }
 
-/** console.error through the frame, so wizard-time errors keep the rail. */
+/** console.error through the frame, so errors keep the rail when it is on. */
 export function printErr(text: string): void {
   console.error(framed(text));
 }
@@ -383,7 +380,7 @@ export function error(msg: string): string {
 // An install/update opens with an `activity()` header, streams the
 // subprocess's own lines through `streamLine()`, and closes with
 // `success()`/`error()`. All of it goes through print()/printErr(), so it
-// hangs off the gutter inside the wizard and stays flat for direct commands
+// stays one append-only transcript for direct commands
 // — one path, no reserved rows.
 
 /**

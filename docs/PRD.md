@@ -71,7 +71,7 @@ Developers who avoid `brew upgrade` because it once broke their setup. They want
 - **G3** Safe-by-default: confirmations, backups, `--dry-run`, `macup restore`
 - **G4** Extensible: adding a new package manager is one file
 - **G5** Scriptable: `--json` output and stable exit codes for automation
-- **G6** Fast: Interactive wizard for exploratory use, explicit args for scripting
+- **G6** Fast: a dashboard for exploratory use, explicit args for scripting
 - **G7** Portable config: commit `applist.yaml` to dotfiles, re-apply on new machines
 
 ### 4.2 Non-goals
@@ -134,19 +134,19 @@ skip:
 - **`macup undo`**: shows a diff and reverts to the most recent backup
 - **Confirmations**: required before bulk operations
 
-### 5.4 Interactive wizard
+### 5.4 Dashboard
 
-Running `macup` with no args drops into a TTY-aware `@clack/prompts` flow:
+Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a full-screen dashboard on OpenTUI. It replaced the interactive wizard, which was deleted in the same release with its picker and the clack dependencies (ADR 0080).
 
-1. **Help / About**: first prompt offers an "About macup" entry rendered via clack `note()`; selecting any other entry falls through to the target picker.
-2. **Pick a target**: plugins are grouped by `category` (e.g. "Node.js" for npm + pnpm, "macOS" for appstore/xcode/system) using a single-pick `select` whose category headers and inter-group spacers are disabled rows the cursor skips.
-3. **Pick an action**: capability-gated submenu (only actions the plugin advertises in its `manifest.capabilities` show up). The chosen target is rendered as a sticky pill above the prompt; Track/Untrack diffs are previewed inline before confirmation.
-4. **Pick packages** (for `track` / `untrack` / scoped `update`): paged autocomplete picker with PgUp/PgDn, page indicator, count summary, and a multi-column grid layout.
-5. **Execute**: subprocess output for `user-action` calls (install/upgrade) streams line-by-line into the gutter (see section 5.6, ADR 0043), so it reads as one transcript with the prompts above it; `query`/`check` chatter (e.g. `--json` data fetches) stays silent unless it emits an `Error:` / `Warning:` line, which surfaces as a one-line notice.
+1. **Tabs**: an `ALL` tab, one tab for each available backend, and a `DOCTOR` tab.
+2. **Table**: one full-width package table with name, installed, latest, pin and state, a detail strip for the row at the cursor, and an activity line. The dashboard drops columns, then the detail strip, then the tab badges as the terminal shrinks.
+3. **Checks**: tracked packages show at once from the applist, every backend is checked in parallel, and each shows a checking state until it answers.
+4. **Verbs**: mark rows, then update, install or untrack them, or update a whole tab. The verbs are the operations the command line runs (ADR 0054). Their output streams into an activity drawer, and the cursor follows the package being changed.
+5. **Search and track**: an overlay on a backend tab searches the registry and tracks the results.
+6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
+7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.
 
-On a non-TTY it prints a one-line hint and exits 0.
-
-**Planned replacement (ADR 0064).** A full-screen dashboard on OpenTUI replaces the wizard as what bare `macup` opens at a terminal. It shows every tracked package across every backend in tabs, runs the same verbs, and streams their output into an activity drawer. The wizard stays until the dashboard covers the same actions, then it is deleted in the same release. Invocations that name a verb keep the append-only output of section 5.6.
+The dashboard runs only in the compiled binary, under Bun (ADR 0065). When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0080).
 
 ### 5.5 Selective updates
 
@@ -162,7 +162,7 @@ On a non-TTY it prints a one-line hint and exits 0.
 - **`--version`, `macup config`, `macup plugins`**: standard introspection (`macup plugins` shows per-plugin availability with reasons when a binary is missing or the OS is unsupported)
 - **`--verbose` / `-V`**: curated user output; the seam kept for future extra detail beyond the default gutter stream.
 - **`--debug` / `-D`**: raw full trace via `TracingExecRunner`. Every shell call (kind included) annotated with `$ cmd args`, line-buffered live stdout/stderr, and a `↳ exit=N · Nms` summary on completion. Output goes to stderr so JSON-piped flows stay clean. Suppresses the activity feedback.
-- **Gutter-streamed activity feedback** (ADR 0043, supersedes the DECSTBM status bar): install/upgrade flows open with an activity header, stream their subprocess output as gutter lines, and close with one completion line; queries show a clack inline spinner. One append-only path (no reserved rows, no capability probe, no SIGWINCH handling), so it renders identically on every terminal, under a pipe, and in CI. On a non-TTY the stream is suppressed and only the result prints.
+- **Gutter-streamed activity feedback** (ADR 0043, supersedes the DECSTBM status bar): install/upgrade flows open with an activity header, stream their subprocess output as gutter lines, and close with one completion line; queries show an inline spinner. One append-only path (no reserved rows, no capability probe, no SIGWINCH handling), so it renders identically on every terminal, under a pipe, and in CI. On a non-TTY the stream is suppressed and only the result prints.
 
 ### 5.7 Distribution
 
@@ -263,7 +263,7 @@ brew:
 - **`--dry-run`**: `macup bundle install <name> --dry-run` shows exactly what would be installed and tracked, with no side effects.
 - **Partial failures** (ADR 0038): a bundle install runs in two phases. Resolve (load the file, flatten `extends`, validate the schema, resolve `bundles:` references, check each target key names a registered plugin) aborts the command on failure, before any write. Install continues and reports, never rolling back: each package is classified `installed`, `already-present`, or `failed`, and a missing backend makes its target an isolated `unavailable`, not an abort. The bundle name is written to `applist.yaml`'s `bundles:` whenever resolve succeeds, even on partial failure, so a re-run or `macup update` later reconciles the stragglers. `state.yaml` provenance records only the packages actually installed. The CLI exits zero only when every resolved package is `installed` or `already-present`, and non-zero on any shortfall.
 - **Inline bundles are read-only via CLI**: Bundles defined inside `applist.yaml` under `bundles:` can be installed and shown, but `bundle add` / `bundle remove` operate on file-based bundles only in v1.1. To edit an inline bundle, edit `applist.yaml` directly.
-- **Wizard**: The TTY wizard gains a top-level "install a bundle" option listing local + cached remote bundles.
+- **Dashboard**: bundles join the dashboard when the bundle core lands (ADR 0064), listing local + cached remote bundles.
 - **Plugin contract**: No changes required. Bundles are a layer above plugins; they resolve to plugin-specific install calls.
 
 ### 5.8.7 Schema
@@ -359,8 +359,8 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 - **Language:** TypeScript strict, ESM, `target: es2022`
 - **Runtime:** Node ≥ 20 primary; Bun ≥ 1.1 for dev + `--compile`. ADR 0065 makes the Bun-compiled binary the only artefact, installed from npm through a launcher, and retires the Node floor.
 - **CLI dispatch:** citty
-- **Interactive prompts:** @clack/prompts, until the dashboard of ADR 0064 (`@opentui/core` + `@opentui/react`) replaces the wizard
-- **Live UI:** gutter-streamed activity feedback through the `ui/log.ts` print seam (ADR 0043) + @clack/prompts inline spinner + picocolors (no third-party screen library, no reserved-row chrome). This holds for the command line. The dashboard is the one surface that uses a screen library (ADR 0064)
+- **Interactive surface:** the dashboard of ADR 0064 (`@opentui/core` + `@opentui/react`), shipped. The command line's few yes/no and pick-one prompts are macup's own (`ui/prompt.ts`, ADR 0080), with no prompt library
+- **Live UI:** gutter-streamed activity feedback through the `ui/log.ts` print seam (ADR 0043) + macup's own inline spinner (`ui/spinner.ts`) + picocolors (no third-party screen library, no reserved-row chrome). This holds for the command line. The dashboard is the one surface that uses a screen library (ADR 0064)
 - **Subprocess:** execa (funnelled through `src/exec/run.ts`, decorated by streaming/tracing runners). `node-pty` is a `devDependency` used only by the pty integration tests in `test/integration/`.
 - **YAML:** `yaml` (CST for comment preservation)
 - **Schema:** zod
@@ -395,7 +395,7 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 ### 7.3 User-facing
 
 - **Cold `macup outdated`**: <5s on a machine with ~200 packages
-- **Wizard time-to-first-action**: <3 keystrokes from `macup` to selecting a plugin
+- **Dashboard time-to-first-action**: <3 keystrokes from `macup` to a backend's tab
 
 ---
 
@@ -479,7 +479,7 @@ v1.0.x polish:
 1. **Plugins own their semantics**: macup is a host, not a package manager
 2. **Declarative over imperative**: YAML manifest is source of truth
 3. **Safe by default**: backups, confirmations, dry-run
-4. **TTY-aware**: wizard when interactive, a one-line hint when piped
+4. **TTY-aware**: the dashboard when interactive, a one-line hint when piped
 5. **No magic**: every subprocess is transparent (`--log` shows exactly what ran)
 
 ### 10.3 References

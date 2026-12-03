@@ -7,9 +7,13 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LogLevels, consola } from 'consola';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getVersion } from '../../../src/version';
 import { runMain } from '../../fixtures/run-main';
+
+// The dashboard itself needs Bun and a terminal; here it only has to be opened.
+const openDashboard = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../../../src/dashboard/open', () => ({ openDashboard }));
 
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-main-')), 'applist.yaml') };
 
@@ -48,5 +52,40 @@ describe('main', () => {
     } finally {
       process.exitCode = before;
     }
+  });
+
+  // #250: bare `macup` opens the dashboard where someone can use it, and
+  // prints the one-line hint to a pipe or CI, as the wizard did.
+  describe('bare macup', () => {
+    const saved = {
+      stdin: Object.getOwnPropertyDescriptor(process.stdin, 'isTTY'),
+      stdout: Object.getOwnPropertyDescriptor(process.stdout, 'isTTY'),
+    };
+    afterEach(() => {
+      for (const [name, desc] of Object.entries(saved)) {
+        const stream = process[name as 'stdin' | 'stdout'];
+        if (desc) Object.defineProperty(stream, 'isTTY', desc);
+        else Reflect.deleteProperty(stream, 'isTTY');
+      }
+      Reflect.deleteProperty(process.versions, 'bun');
+      openDashboard.mockClear();
+    });
+
+    it.each([
+      { stdin: true, stdout: true, opens: true },
+      { stdin: false, stdout: true, opens: false },
+      { stdin: true, stdout: false, opens: false },
+    ])('stdin TTY $stdin, stdout TTY $stdout: dashboard $opens', async (tty) => {
+      Object.defineProperty(process.stdin, 'isTTY', { value: tty.stdin, configurable: true });
+      Object.defineProperty(process.stdout, 'isTTY', { value: tty.stdout, configurable: true });
+      // The compiled binary's runtime, which the dashboard requires.
+      Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
+
+      const { code, stdout } = await runMain([], { env: ENV });
+
+      expect(code).toBe(0);
+      expect(openDashboard).toHaveBeenCalledTimes(tty.opens ? 1 : 0);
+      expect(stdout.includes('Run with --help or a command.')).toBe(!tty.opens);
+    });
   });
 });

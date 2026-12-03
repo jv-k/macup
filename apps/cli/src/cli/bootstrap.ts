@@ -190,13 +190,9 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
 
-  // Frame-aware (ADR 0033): plugin warnings emitted mid-wizard must join
-  // the gutter like every other line, so the Logger writes through the
-  // theme's print seams. Outside the wizard framed() is the identity and
-  // these are plain console writes on the same streams as before. Under
-  // --json, info joins warn and error on stderr, so stdout holds one
-  // document whatever the plugin says (ADR 0056 rule 6). The wizard takes
-  // no --json, so its framed info lines are unchanged.
+  // The Logger writes through the theme's print seams, like every other
+  // line (ADR 0033). Under --json, info joins warn and error on stderr, so
+  // stdout holds one document whatever the plugin says (ADR 0056 rule 6).
   const log = {
     info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
     warn: (m: string) => console.warn(logui.framed(m)),
@@ -204,7 +200,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     debug: () => {},
   };
 
-  // Built once, here, so every command/wizard call site hands a plugin this
+  // Built once, here, so every command and dashboard call site hands a plugin this
   // same object instead of re-assembling the triple by hand (#136).
   const pluginContext: PluginContext = { exec, log, signal: sigintController.signal };
 

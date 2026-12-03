@@ -223,7 +223,6 @@ describe('prepareArgv strips the global modifiers before the alias rewrites', ()
       applist,
       log,
       theme: undefined,
-      dashboard: false,
       flags: flags ?? { debug: false, verbose: false },
       deprecatedVerbNotice: notice,
     });

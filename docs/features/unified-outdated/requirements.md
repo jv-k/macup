@@ -12,7 +12,7 @@
 
 ### Text output
 
-4. On a TTY, an inverse-video `OUTDATED` pill prints before aggregation and a clack spinner shows per-plugin progress (`Checking plugins… (n/total) <displayName>`). Off-TTY, no spinner is used.
+4. On a TTY, an inverse-video `OUTDATED` pill prints before aggregation and an inline spinner shows per-plugin progress (`Checking plugins… (n/total) <displayName>`). Off-TTY, no spinner is used.
 5. Each plugin renders as one row: `!` with `(N outdated)` and up to 6 package names (`+N` suffix beyond that), `✔ up to date`, `? <N> uncheckable` when currency could not be determined (ADR 0036), or `? unavailable: <reason>`.
 6. The summary line reports the total (`N packages outdated`) and hints `run \`macup all update\` to upgrade`; when nothing is outdated it prints `Everything up to date.`.
 

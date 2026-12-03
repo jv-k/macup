@@ -2,7 +2,7 @@
  * Where the search and track overlay can search (ADR 0064, Behaviour). A
  * target is a backend that can search its registry and track what it finds,
  * and one of its subtypes when it has more than one, as the wizard's targets
- * are: brew searches formulas or casks, and a name found under one is tracked
+ * were: brew searches formulas or casks, and a name found under one is tracked
  * under that one's applist key.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).

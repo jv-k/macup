@@ -18,13 +18,14 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { confirm, isCancel, outro } from '@clack/prompts';
 import { UNDO_ARGS } from '../cli/surface';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
 import { computeLineDiff, formatDiff, hasDiff } from '../ui/diff';
+import * as log from '../ui/log';
+import { confirm, isCancel } from '../ui/prompt';
 import { printMutationReport } from './mutation-report';
 import { runUndoRun } from './undo-run';
 
@@ -81,7 +82,7 @@ export async function runUndo(deps: UndoDeps): Promise<BackupEntry | null> {
   return target;
 }
 
-/** Wires {@link runUndo} to the real backup store and clack prompts. */
+/** Wires {@link runUndo} to the real backup store and macup's prompts. */
 export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const backups = new BackupStore(paths);
@@ -108,7 +109,7 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
     },
     print: (s) => console.log(s),
   });
-  outro('Done.');
+  console.log(log.success('Done.'));
 }
 
 /**
@@ -129,7 +130,7 @@ export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
   return 'applist';
 }
 
-/** Wires {@link runUndoRun} to the run records, the registry and clack's confirm. */
+/** Wires {@link runUndoRun} to the run records, the registry and macup's confirm. */
 export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const dryRun = args['dry-run'] === true;
   const yes = args.yes === true;

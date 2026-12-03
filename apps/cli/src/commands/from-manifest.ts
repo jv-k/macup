@@ -10,9 +10,7 @@
  *
  * The verbs are exported because the command tree is one of their two
  * consumers (ADR 0054). Each calls the operation and renders what comes back;
- * the citty `run()` bodies parse the flags into a scope and call one, and the
- * wizard calls the same one with the picked target (#144), so the two surfaces
- * cannot drift.
+ * the citty `run()` bodies parse the flags into a scope and call one (#144).
  *
  * @module
  */
@@ -296,9 +294,8 @@ function subtypeCliFlag(manifest: PluginManifest, subtype: string | undefined): 
 
 // The three backend verbs below are the consumers ADR 0054 names: each calls
 // the operation and renders what comes back. The citty tree hands them its
-// parsed flags and the wizard hands them the picked target (#144), so the
-// two surfaces run the same code and cannot drift. Every field is optional
-// because the wizard sets none of the flags.
+// parsed flags (#144). Every field is optional because a caller may set none
+// of the flags.
 
 /** How one `list` runs: the verb's flags, resolved. */
 export interface ListRun {

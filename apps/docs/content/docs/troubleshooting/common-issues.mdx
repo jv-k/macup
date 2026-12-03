@@ -20,23 +20,23 @@ macup doctor --json   # the same report for a script or a bug report
 
 It exits `1` when a check fails, so it also works as a health check in a job.
 
-## The wizard does not start
+## The dashboard does not open
 
 You run `macup` with no arguments and it prints a one-line hint instead of the
-interactive picker:
+dashboard:
 
 ```text
 macup — 9 plugin(s). Run with --help or a command.
 ```
 
-The wizard checks `stdin`. When stdin is not a TTY (piped, redirected, or under
-a CI runner), macup skips the picker and returns. This is by design, not a
-crash.
+The dashboard needs a terminal at both ends. When stdin or stdout is not a TTY
+(piped, redirected, or under a CI runner), macup skips the dashboard and
+returns. This is by design, not a crash.
 
-Run a command directly instead of the no-arg wizard:
+Run a command directly instead of the no-arg dashboard:
 
 ```bash
-# Use an explicit command rather than the picker
+# Use an explicit command rather than the dashboard
 macup outdated
 
 # Or list what macup can do

@@ -5,7 +5,7 @@ const nextSteps = [
   {
     href: '/docs/getting-started/quick-start',
     title: 'Quick start',
-    body: 'Run the wizard and update safely in five minutes.',
+    body: 'Open the dashboard and update safely in five minutes.',
   },
   {
     href: '/docs/concepts/how-it-works',

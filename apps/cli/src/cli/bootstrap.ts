@@ -40,6 +40,11 @@ export interface BootstrapInput {
   readonly applist?: string;
   /** `--log <path>`, already stripped from argv (#16). */
   readonly log?: string;
+  /**
+   * `--json` is on the command line: stdout belongs to the document, so a
+   * plugin's informational lines go to stderr (ADR 0056 rule 6).
+   */
+  readonly json?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
@@ -93,9 +98,12 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // Frame-aware (ADR 0033): plugin warnings emitted mid-wizard must join
   // the gutter like every other line, so the Logger writes through the
   // theme's print seams. Outside the wizard framed() is the identity and
-  // these are plain console writes on the same streams as before.
+  // these are plain console writes on the same streams as before. Under
+  // --json, info joins warn and error on stderr, so stdout holds one
+  // document whatever the plugin says (ADR 0056 rule 6). The wizard takes
+  // no --json, so its framed info lines are unchanged.
   const log = {
-    info: (m: string) => logui.print(m),
+    info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
     warn: (m: string) => console.warn(logui.framed(m)),
     error: (m: string) => logui.printErr(m),
     debug: () => {},

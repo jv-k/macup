@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderList } from '../../../src/commands/render-list';
 import type { PackageStatus } from '../../../src/plugins/types';
+import { stripAnsi } from '../../../src/ui/width';
 
 function st(
   name: string,
@@ -92,5 +93,22 @@ describe('renderList — uncheckable (updateStatus unknown)', () => {
       false,
     );
     expect(out).toContain('Boop');
+  });
+});
+
+describe('renderList — the tracked mark (#5)', () => {
+  it('draws the legend only when a marked row is drawn, so --only-outdated over a current tracked row has none', () => {
+    const statuses = [
+      st('typescript', { installedVersion: '5.3.3' }),
+      st('eslint', { installedVersion: '8.0.0', latestVersion: '9.0.0' }),
+    ];
+    const tracked = new Set(['typescript']);
+
+    expect(stripAnsi(renderList('npm', statuses, false, tracked))).toContain(
+      '• tracked in applist.yaml',
+    );
+    const outdatedOnly = stripAnsi(renderList('npm', statuses, true, tracked));
+    expect(outdatedOnly).toContain('eslint');
+    expect(outdatedOnly).not.toContain('•');
   });
 });

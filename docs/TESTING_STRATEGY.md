@@ -13,7 +13,7 @@ This document supersedes the three earlier per-model drafts (`TESTING_STRATEGY_C
 - **Test runner:** [vitest](https://vitest.dev). Root `pnpm test` fans out via `turbo run test`; `pnpm --filter macup test:watch` for one package.
 - **Linter/formatter:** [biome](https://biomejs.dev) (`pnpm lint` = `biome check .`, `pnpm format`).
 - **Type checker:** `tsc --noEmit` (`pnpm typecheck` = `turbo run typecheck`).
-- **Bundler:** `tsup` → `apps/cli/dist/cli.mjs`.
+- **Bundler:** `tsup` → `apps/cli/dist/cli.mjs`, the workspace bundle the regression suite and the docs site read. The shipped artefact is the `bun build --compile` binary (ADR 0065), which npm installs through a launcher.
 - **Subprocess layer:** [`execa`](https://github.com/sindresorhus/execa) wrapping `brew`, `mas`, `npm`, `softwareupdate`
 
 ### Existing test layout
@@ -109,7 +109,7 @@ Gating, because the binary is not a `pnpm test` prerequisite:
 | `<path>` (relative to `apps/cli`) | yes | runs against that path |
 | `<path>` | no | the file fails |
 
-Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (tsup cleans it), so under `pnpm test` the binary is never there and the file always skips. `pnpm --filter macup test:e2e` is the way to drive it: it runs only this directory and sets `MACUP_E2E_BINARY` to the current arch's binary when the variable is unset, so a missing binary fails the run rather than skipping it. Locally, `pnpm --filter macup build:binary && pnpm --filter macup test:e2e`. CI's `compile-smoke` job does the same with the variable set explicitly to the target it just built.
+Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (tsup cleans it), so under `pnpm test` the binary is never there and the file always skips. `pnpm --filter macup test:e2e` is the way to drive it: it runs only this directory and sets `MACUP_E2E_BINARY` to the current arch's binary when the variable is unset, so a missing binary fails the run rather than skipping it. Locally, `pnpm --filter macup build:binary && pnpm --filter macup test:e2e`. CI's `compile-smoke` job does the same with the variable set explicitly to the target it just built. It then runs `pnpm --filter macup smoke:npm` (`apps/cli/scripts/npm-smoke.sh`), which stages the three npm packages, dry-runs their publish, installs the launcher and the binary package globally into a throwaway prefix, and runs this suite again with `MACUP_E2E_BINARY` set to the installed `macup`. For a launcher, the suite adds a directory holding only `node` to the sandbox PATH, so the shebang resolves and no other tool comes with it.
 
 **Workflows to cover**, with what the suite holds today:
 

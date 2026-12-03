@@ -51,7 +51,7 @@ import { BUILTIN_PLUGINS } from '../plugins/registry';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
 import { runWizard } from '../wizard-runner';
-import { type PreparedArgv, findUnknownTopLevelFlags, prepareArgv } from './argv';
+import { type PreparedArgv, findUnknownTopLevelFlags, hasJsonFlag, prepareArgv } from './argv';
 import { type BootstrapInput, bootstrap } from './bootstrap';
 import { dispatch } from './dispatch';
 import { withErrorBoundary } from './error-boundary';
@@ -132,6 +132,7 @@ async function start(
     ...prepared.flags,
     applist: prepared.applist,
     log: prepared.log,
+    json: hasJsonFlag(args),
   });
 
   // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,

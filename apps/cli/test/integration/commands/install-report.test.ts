@@ -9,7 +9,7 @@
 // and the applist is a real one on disk.
 
 import { runCommand } from 'citty';
-import { type Mock, describe, expect, it } from 'vitest';
+import { type Mock, describe, expect, it, vi } from 'vitest';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { tempApplist } from '../../fixtures/applist';
 import {
@@ -63,6 +63,7 @@ describe('install renders the report (#163)', () => {
       'already-present': 1,
       failed: 1,
       unavailable: 0,
+      planned: 0,
     });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'already-present' },
@@ -89,9 +90,10 @@ describe('install renders the report (#163)', () => {
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
+      dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0 },
+      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
     });
     expect(io.stderr()).toContain('No packages tracked in npm.');
     expect(process.exitCode).toBe(io.savedExitCode);
@@ -108,16 +110,31 @@ describe('install renders the report (#163)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
-  it('--dry-run: no snapshot, no report, and exit 0', async () => {
+  it('--json --dry-run: one document with every ref planned, and no snapshot at either end (ADR 0056)', async () => {
     const plugin = fakePlugin({ verb: 'install' });
-    // A dry run mutates nothing: the fake keeps listing neither ref, which
-    // the report would otherwise have to guess at.
+    // A dry run mutates nothing, so no snapshot has anything to show.
     (plugin.install as Mock).mockImplementation(async () => {});
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta', '--dry-run'] });
+    await runCommand(commandFor(plugin, applist), {
+      rawArgs: ['alpha', 'beta', '--json', '--dry-run'],
+    });
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
     expect(plugin.list).not.toHaveBeenCalled();
-    expect(io.stdout()).not.toMatch(/alpha\s+(installed|failed)/);
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    expect(report.mode).toBe('install');
+    expect(report.dryRun).toBe(true);
+    expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual([
+      'planned',
+      'planned',
+    ]);
+    expect(report.summary).toEqual({
+      installed: 0,
+      'already-present': 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 2,
+    });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
@@ -139,5 +156,25 @@ describe('install renders the report (#163)', () => {
     expect(plugin.list).not.toHaveBeenCalled();
     expect(unavailable.exitCode).toBe(1);
     expect(io.log).not.toHaveBeenCalled();
+  });
+});
+
+// #216: since #142 the single-plugin health check runs before the "Verifying"
+// probe, the after-batch `list()` the report classifies against. The order
+// within the batch is the operation's (operations-mutate.test.ts); the probe
+// after it is the verb's, so the order is pinned here.
+describe('install runs the health check before the after-batch probe (#216)', () => {
+  const applist = tempApplist();
+  captureConsole();
+
+  it('calls healthCheck before the last list()', async () => {
+    const plugin = fakePlugin({ verb: 'install' });
+    plugin.healthCheck = vi.fn(async () => {});
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha'] });
+
+    const lists = (plugin.list as Mock).mock.invocationCallOrder;
+    const [check] = (plugin.healthCheck as Mock).mock.invocationCallOrder;
+    expect(lists).toHaveLength(2);
+    expect(check).toBeLessThan(lists[1] as number);
   });
 });

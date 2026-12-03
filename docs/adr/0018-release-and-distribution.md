@@ -24,3 +24,4 @@ One release workflow (`.github/workflows/release.yml`), triggered by a published
 - The tap repository regenerates its Formula from the dispatched tag and checksums, so this repo holds no tap credentials.
 - The pipeline stays dormant behind `RELEASE_ENABLED` until the first public release, so the file lands and is reviewed without risk of an accidental publish.
 - The binaries are darwin-only, consistent with ADR 0008.
+- ADR 0071 replaces the `repository_dispatch` with a release job that writes the formula into the tap. Its npm and binary halves stand, and this repository now holds a tap credential.

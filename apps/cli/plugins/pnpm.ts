@@ -1,3 +1,10 @@
+/**
+ * The `pnpm` backend: packages installed globally with pnpm, read from
+ * `pnpm list -g` and `pnpm outdated -g`.
+ *
+ * @module
+ */
+
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
@@ -100,7 +107,7 @@ const pnpm: Plugin = {
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'pnpm', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['pnpm', ['doctor']]);
   },
 };
 

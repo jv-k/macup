@@ -101,7 +101,8 @@ export function applistEffect(
     : logui.info(`untracked: ${plan.portable} is not under bundles: in ${applistPath}`);
 }
 
-function recordLabel(plugins: readonly Plugin[], record: PackageRecord): string {
+/** A package's name, with its kind for a plugin with subtypes: `iterm2 (cask)`. */
+export function recordLabel(plugins: readonly Plugin[], record: PackageRecord): string {
   return hasKinds(plugins, record.target) && record.kind !== undefined
     ? `${record.name} (${record.kind})`
     : record.name;

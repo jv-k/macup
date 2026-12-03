@@ -1,6 +1,6 @@
 // #347: `macup bundle <verb>` through the whole entry point, over mkdtemp
 // config and cache directories and a FixtureExecRunner. The surface parses
-// each verb's flags, the unbuilt verbs refuse, `list`, `show` and `export`
+// each verb's flags, no verb is left unbuilt, `list`, `show` and `export`
 // read offline, and `create` writes one bundle file from the applist and
 // never writes the applist (ADR 0057, ADR 0061, ADR 0062, ADR 0082).
 
@@ -156,10 +156,8 @@ describe('the bundle verbs parse the surface', () => {
     expect(r.stderr).toContain(`Missing required positional argument: ${arg}`);
   });
 
-  it.each(UNBUILT_BUNDLE_VERBS)('%s is not built yet: a usage error, exit 1', async (verb) => {
-    const r = await run(['bundle', verb, 'base', 'brew', 'jq']);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toContain(`error: \`macup bundle ${verb}\` is not built yet`);
+  it('leaves no bundle verb unbuilt (#349)', () => {
+    expect(UNBUILT_BUNDLE_VERBS).toEqual([]);
   });
 });
 

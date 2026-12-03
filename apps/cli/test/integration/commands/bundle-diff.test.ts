@@ -1,0 +1,123 @@
+// #349 part 1: `macup bundle diff` as a user runs it, over a fixture runner
+// with a machine behind it and a mkdtemp sandbox. It prints as `macup list`
+// prints: rows grouped by target, each installed, outdated or missing, the
+// `added` and `removed` markers of a moved bundle, and a final "No longer
+// listed" section naming what `--prune` would take (ADR 0063, ADR 0082
+// decision 8). It probes and never plans a mutation.
+import { describe, expect, it } from 'vitest';
+import type { State } from '../../../src/bundles/state';
+import { bundleCli } from '../../fixtures/bundle-cli';
+import { MachineRunner } from '../../fixtures/machine-runner';
+
+const cli = bundleCli();
+
+const formula = (name: string) => ({ target: 'brew', kind: 'formula', name });
+const cask = (name: string) => ({ target: 'brew', kind: 'cask', name });
+const at = '2026-12-01T10:00:00Z';
+
+// dev was installed with jq, fd and bat, the iterm2 cask and Keynote, and
+// macup put jq, fd and bat there. It has since dropped fd and bat, and gained
+// git and wget. The applist lists bat itself.
+async function movedDev(): Promise<MachineRunner> {
+  await cli.put(cli.applistPath, { brew: { formulas: ['bat'] }, bundles: ['dev'] });
+  await cli.put(cli.bundleFile('dev'), {
+    description: 'Work laptop',
+    brew: { formulas: ['jq', 'git', 'wget'], casks: ['iterm2'] },
+    appstore: { '409183694': 'Keynote' },
+  });
+  const lastKnown: Partial<State> = {
+    provenance: [formula('jq'), formula('fd'), formula('bat')].map((f) => ({ ...f, at })),
+    bundles: {
+      dev: {
+        source: { kind: 'file', origin: 'dev' },
+        resolvedAt: at,
+        packages: [
+          formula('jq'),
+          formula('fd'),
+          formula('bat'),
+          cask('iterm2'),
+          { target: 'appstore', name: 'Keynote' },
+        ],
+        pins: [],
+      },
+    },
+  };
+  await cli.state(lastKnown);
+  return new MachineRunner({
+    formulas: ['jq', 'git', 'fd', 'bat'],
+    casks: ['iterm2'],
+    outdated: { git: '2.0.0' },
+  });
+}
+
+describe('bundle diff (#349)', () => {
+  it('prints the rows grouped by target, each installed, outdated or missing, with both markers', async () => {
+    const machine = await movedDev();
+
+    const r = await cli.run(['bundle', 'diff', 'dev'], machine);
+
+    expect(r.code).toBe(0);
+    const brew = r.stdout.slice(r.stdout.indexOf('BREW'), r.stdout.indexOf('APPSTORE'));
+    expect(brew.split('\n').map((l) => l.trimEnd())).toEqual([
+      'BREW (6)',
+      '    ✔ jq (formula)    1.0.0',
+      '    ! git (formula)   1.0.0 → 2.0.0  added',
+      '    ✖ wget (formula)  missing        added',
+      '    ✔ iterm2 (cask)   1.0.0',
+      '    ✔ fd (formula)    1.0.0          removed',
+      '    ✔ bat (formula)   1.0.0          removed',
+      '',
+      '',
+    ]);
+    expect(r.stdout).toMatch(/APPSTORE \(1\)\n {4}✖ Keynote {2}missing\n/);
+    expect(r.stdout).toContain('2 installed, 1 outdated, 2 missing');
+  });
+
+  it('names only the surplus under No longer listed: a removed package the applist claims stays out', async () => {
+    const machine = await movedDev();
+
+    const r = await cli.run(['bundle', 'diff', 'dev'], machine);
+
+    const tail = r.stdout.slice(r.stdout.indexOf('NO LONGER LISTED'));
+    expect(tail.split('\n').map((l) => l.trimEnd())).toEqual([
+      'NO LONGER LISTED (1)',
+      '    • brew  fd (formula)',
+      '    ↳ Remove them with `macup bundle update dev --prune`.',
+      '',
+    ]);
+  });
+
+  it('--json prints the rows with their markers, and diff runs no mutating command', async () => {
+    const machine = await movedDev();
+
+    const r = await cli.run(['bundle', 'diff', 'dev', '--json'], machine);
+
+    expect(r.code).toBe(0);
+    const doc = JSON.parse(r.stdout) as {
+      bundle: string;
+      targets: {
+        pluginId: string;
+        packages: { ref: { name: string }; state: string; marker?: string }[];
+      }[];
+      noLongerListed: { name: string }[];
+    };
+    expect(doc.bundle).toBe('dev');
+    const rows = Object.fromEntries(
+      doc.targets.flatMap((t) =>
+        t.packages.map((p) => [`${t.pluginId}/${p.ref.name}`, [p.state, p.marker]]),
+      ),
+    );
+    expect(rows).toEqual({
+      'brew/jq': ['installed', undefined],
+      'brew/git': ['outdated', 'added'],
+      'brew/wget': ['missing', 'added'],
+      'brew/iterm2': ['installed', undefined],
+      'brew/fd': ['installed', 'removed'],
+      'brew/bat': ['installed', 'removed'],
+      'appstore/Keynote': ['missing', undefined],
+    });
+    expect(doc.noLongerListed.map((p) => p.name)).toEqual(['fd']);
+    const mutating = /\b(install|uninstall|upgrade|rm)\b/;
+    expect(machine.calls.filter((c) => mutating.test(c))).toEqual([]);
+  });
+});

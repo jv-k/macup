@@ -5,9 +5,9 @@
  *
  * `list`, `show` and `export` read offline and probe nothing (ADR 0057,
  * ADR 0082 decision 5). `create` writes one bundle file and never opens the
- * applist for writing (ADR 0061). The verbs that act live in `bundle-act.ts`.
- * Each verb in {@link UNBUILT_BUNDLE_VERBS} exits with a usage error until its
- * ticket builds it.
+ * applist for writing (ADR 0061). The verbs that act live in `bundle-act.ts`,
+ * and `diff` lives in `bundle-diff.ts`. {@link UNBUILT_BUNDLE_VERBS} is empty
+ * now that every verb is built.
  *
  * @module
  */
@@ -47,14 +47,15 @@ import {
   warnAll,
 } from './bundle-act';
 import { type BundlePrompts, LIVE_PROMPTS } from './bundle-confirm';
+import { diffVerb } from './bundle-diff';
 import { sourceLine } from './bundle-render';
 
 /**
- * The bundle verbs whose handler is not built yet. Each exits with a usage
- * error. A later ticket builds each one and takes it off this list, so the
- * list is empty when the bundle surface is whole.
+ * The bundle verbs whose handler is not built yet. Each would exit with a
+ * usage error. The bundle surface is whole, so the list is empty, and a test
+ * holds it there.
  */
-export const UNBUILT_BUNDLE_VERBS = ['diff'] as const satisfies readonly BundleVerbName[];
+export const UNBUILT_BUNDLE_VERBS = [] as const satisfies readonly BundleVerbName[];
 
 export type { BundlePrompts } from './bundle-confirm';
 
@@ -384,6 +385,7 @@ const BUILT: Readonly<Record<BuiltVerb, BundleHandler>> = {
   fetch: fetchVerb,
   export: exportVerb,
   update: updateVerb,
+  diff: diffVerb,
 };
 
 function handlerFor(verb: BundleVerbName): BundleHandler {

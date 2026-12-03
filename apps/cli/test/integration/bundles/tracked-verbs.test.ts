@@ -127,7 +127,7 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     expect(`${res.stdout}${res.stderr}`).not.toContain('wget');
   });
 
-  it('warns once that a bundle moved on update, on stderr under --json, and not on list', async () => {
+  it('warns once that a bundle moved on update, on stderr under --json', async () => {
     await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
     await state({
       bundles: {
@@ -144,9 +144,41 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     expect(count(update.stderr, 'bundle "dev" has moved')).toBe(1);
     expect(update.stderr).toContain('adds git');
     expect(() => JSON.parse(update.stdout)).not.toThrow();
+  });
+
+  it('marks a moved bundle on its list rows, added and removed, and prints no stderr line (#349)', async () => {
+    // dev gained git and dropped curl, which macup installed and nothing
+    // else claims, so curl keeps a row marked removed.
+    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
+    await state({
+      provenance: [{ ...formula('curl'), at: '2026-12-01T10:00:00Z' }],
+      bundles: {
+        dev: {
+          source: { kind: 'file', origin: 'dev' },
+          resolvedAt: '2026-12-01T10:00:00Z',
+          packages: [formula('jq'), formula('curl')],
+          pins: [],
+        },
+      },
+    });
 
     const list = await runMain(['brew', 'list'], { env, home });
-    expect(list.stderr).not.toContain('has moved');
+
+    expect(list.stderr).not.toContain('bundle "dev"');
+    // Each row's version cell, then its marker.
+    expect(list.stdout).toMatch(/ git +\S+ → \S+ {2}added/);
+    expect(list.stdout).toMatch(/ curl +\S+ {2}removed/);
+    expect(list.stdout).not.toMatch(/ jq +\S+ {2}(added|removed)/);
+    const json = await runMain(['brew', 'list', '--json'], { env, home });
+    const marks = (JSON.parse(json.stdout) as (PackageStatus & { marker?: string })[]).map((s) => [
+      s.ref.name,
+      s.marker,
+    ]);
+    expect(marks.sort()).toEqual([
+      ['curl', 'removed'],
+      ['git', 'added'],
+      ['jq', undefined],
+    ]);
   });
 
   it('warns once about a damaged state file and exits non-zero when an adopted bundle is dangling', async () => {

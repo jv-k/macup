@@ -104,6 +104,8 @@ macup ships with 7 built-in plugins:
 
 A top-level `macup outdated` shows outdated packages across every available plugin in one pane (add `--json` for machine-readable output).
 
+`macup diff` shows the drift between your applist and the machine: for each backend, what is installed but not tracked and what is tracked but not installed, with the command that resolves each. It writes nothing, and exits 1 when there is drift, so a script can gate on it (add `--json` for machine-readable output).
+
 Every plugin also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked in your config.
 
 `<plugin> update` upgrades only tracked, outdated packages by default, the same scope as `install` and `list`. Pass `--all` to upgrade every outdated package, tracked or not. The composite `all update` stays system-wide. Both `install` and `update` accept `--dry-run` to print the commands without running them.

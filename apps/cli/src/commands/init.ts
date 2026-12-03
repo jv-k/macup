@@ -238,7 +238,7 @@ const emptyStore: ScaffoldStore = {
  * @throws ErrApplistNotFound when the user named the applist and it isn't there (ADR 0044).
  * @throws ErrInvalidConfig when the file would fail to load.
  */
-async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
+export async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
   const found = await new ConfigStore(paths).read();
   if (!found.exists && paths.explicit) {
     throw new ErrApplistNotFound(paths.applistPath, selectorLabel(paths));

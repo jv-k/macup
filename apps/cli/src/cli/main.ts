@@ -35,6 +35,7 @@ import { CleanupAction } from '../commands/cleanup';
 import { CompletionsAction } from '../commands/completions';
 import { buildCompositeCommand } from '../commands/composite';
 import { ConfigAction } from '../commands/config';
+import { buildDiffCommand } from '../commands/diff';
 import { DoctorAction } from '../commands/doctor';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { buildInitCommand } from '../commands/init';
@@ -271,6 +272,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
     outdated: withErrorBoundary(buildOutdatedCommand(deps)),
     check: withErrorBoundary(buildCheckCommand(deps)),
     init: withErrorBoundary(buildInitCommand(deps)),
+    diff: withErrorBoundary(buildDiffCommand(deps)),
     ...Object.fromEntries(
       nounActions().map((a) => [a.name, withErrorBoundary(subCommandFromAction(a, deps))]),
     ),

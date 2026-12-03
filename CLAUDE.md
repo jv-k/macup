@@ -29,7 +29,7 @@ Each fact lives in one place. Read it there rather than trusting a copy.
 
 Spec the unit, then add one plugin file plus one `BUILTIN_PLUGINS` line in `apps/cli/src/plugins/registry.ts`, then write an integration test driving the plugin against the FixtureExecRunner (no live subprocess), then run `pnpm lint && pnpm typecheck && pnpm test` from the repo root, then review the diff. Keep each step small enough that the diff is reviewable and the tests prove it.
 
-Adding a package manager is a one-file plus one-line change: a new `apps/cli/plugins/<id>.ts` and its registration. No edits to dispatch, help, completions, or conformance.
+Adding a package manager is a one-file plus one-line change: a new `apps/cli/plugins/<id>.ts` and its registration. No edits to dispatch, help, completions, or conformance. A plugin that tracks packages also adds its applist key in `apps/cli/src/config/schema.ts`.
 
 ## Decisions
 

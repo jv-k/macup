@@ -9,9 +9,11 @@ Run `update` against one plugin to touch that backend alone. Everything else
 stays where it is.
 
 ```bash
-# Upgrade tracked, outdated Homebrew packages only
+# Upgrade tracked, outdated Homebrew formulas only
 macup brew update
 ```
+
+For brew, `update` acts on formulas unless you add `--cask`.
 
 This leaves npm, the App Store, Xcode, and macOS untouched. Swap `brew` for any
 plugin id to scope the run elsewhere: `macup npm update`, `macup pnpm update`,
@@ -27,8 +29,11 @@ set without leaving the plugin.
 # Default: tracked AND outdated
 macup brew update
 
-# Every outdated formula and cask, tracked or not
+# Every outdated formula, tracked or not
 macup brew update --all
+
+# The same for casks
+macup brew update --cask --all
 
 # Named packages only, overriding the default and --all
 macup brew update git ripgrep

@@ -32,18 +32,18 @@ macup npm track typescript prettier
 macup pnpm track eslint
 ```
 
-App Store apps track by their numeric App Store ID, since that is what `mas`
-installs from. Find the ID with `mas list`, then track it:
+App Store apps track by the name `macup appstore list --all` shows. Xcode
+belongs to the `xcode` plugin, not `appstore`.
 
 ```bash
-macup appstore track 497799835
+macup appstore track Keynote
 ```
 
-To capture what is already installed, list it first, then add the names you
-want tracked:
+To capture everything already installed in one step, let `macup init` write the
+applist from what it finds:
 
 ```bash
-macup brew list --all   # every formula and cask Homebrew has installed
+macup init
 ```
 
 </Step>
@@ -60,9 +60,10 @@ cd ~/dotfiles && git add macup/applist.yaml && git commit -m "Track dev packages
 ```
 
 On the new Mac, copy it back to a path macup resolves. macup reads
-`$MACUP_CONFIG` first, then `$XDG_CONFIG_HOME/macup/applist.yaml`, then
-`~/.config/macup/applist.yaml`. See [configuration](/docs/guides/configuration)
-for the full resolution order.
+`$XDG_CONFIG_HOME/macup/applist.yaml`, then `~/.config/macup/applist.yaml`,
+unless `--applist` or an environment variable names another file. See
+[configuration](/docs/guides/configuration#resolution-order) for the full
+order.
 
 </Step>
 

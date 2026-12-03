@@ -50,9 +50,10 @@ macup all update --dry-run
 ## Automatic backups
 
 Every config mutation writes a timestamped copy of your `applist.yaml` before
-overwriting it. The operations that trigger a backup are `add`, `remove`,
-`pin`, `unpin`, `skip`, and `unskip`: the commands that edit the
-[applist](/docs/guides/configuration), not the ones that install packages.
+overwriting it. The operations that trigger a backup are `track`, `untrack`,
+`pin`, `unpin`, `skip`, `unskip`, `init`, `undo`, and the wizard's
+Track/Untrack: the commands that edit the [applist](/docs/guides/configuration),
+not the ones that install packages.
 
 ```bash
 # Each writes applist_<op>_<timestamp>.yaml before saving
@@ -66,14 +67,14 @@ Backup files live in the backup directory and are named for the operation and
 the moment they were taken:
 
 ```text
-applist_add_2026-06-19_14-22-08.yaml
-applist_remove_2026-06-19_14-25-31.yaml
+applist_track_2026-06-19_14-22-08.yaml
+applist_untrack_2026-06-19_14-25-31.yaml
 ```
 
 When a backup is written, macup prints its path:
 
 ```text
-Backup: ~/.config/macup/backups/applist_add_2026-06-19_14-22-08.yaml
+Backup: ~/.config/macup/backups/applist_track_2026-06-19_14-22-08.yaml
 ```
 
 Details that keep backups honest:
@@ -88,6 +89,20 @@ Details that keep backups honest:
   place, so a crash mid-write cannot leave a half-written config.
 - **Collision-proof.** Two same-operation saves in the same second get an
   incrementing suffix rather than overwriting each other.
+
+## Undo the last change
+
+`macup undo` reverts `applist.yaml` to the newest backup. It shows the diff
+first and asks `Revert <applistPath> to <filename>?`, which defaults to **no**.
+
+```bash
+macup undo
+```
+
+Before it overwrites the file, undo saves the current state as
+`applist_undo_<timestamp>.yaml`, so running `macup undo` again redoes the
+change. A successful undo prints `Reverted to <filename>.` With no backups it
+prints `No backups found — nothing to undo.`
 
 ## Restore from a backup
 
@@ -117,7 +132,6 @@ before deleting all of them.
 
 ```bash
 macup cleanup
-# macup cleanup is rewritten to this form
 ```
 
 The confirm prompt `Delete ALL backup files? This cannot be undone.` defaults
@@ -135,11 +149,11 @@ The composite [`all`](/docs/reference/all) plugin asks for confirmation before a
 system-wide `install` or `update`, when stdout is a TTY:
 
 ```text
-This updates 12 package(s) across all managers. Continue?
+This updates 12 package(s) across all backends. Continue?
 ```
 
 The prompt defaults to **yes**, so pressing Enter proceeds. Cancelling prints
-`Update cancelled.` or `Install cancelled.`. Single-manager runs such as
+`Updating cancelled.` or `Installing cancelled.` Single-manager runs such as
 `macup brew update` are not confirmation-gated. Use `--dry-run` first if you
 want a look before they run.
 

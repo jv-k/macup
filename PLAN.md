@@ -65,10 +65,10 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
 - [ ] #202: one `printMutationReport`, one table keyed by mode, one exported `refKey`, no local `installFake`, an `Argv` type.
   - Files: `apps/cli/src/commands/mutation-report.ts`, `commands/from-manifest.ts`, `commands/composite.ts`, `plugins/operations.ts`, `plugins/helpers.ts`, `test/integration/commands/composite-mutate.test.ts`.
   - Accept: no snapshot or assertion changes. No `mode === 'update' ?` ternary is left in the command layer.
-- [ ] #181: a dry run emits the mutation report (ADR 0056). `CONTEXT.md` and the `exitCodeFor` JSDoc point at ADR 0052 rule 4.
+- [x] #181: a dry run emits the mutation report (ADR 0056). `CONTEXT.md` and the `exitCodeFor` JSDoc point at ADR 0052 rule 4.
   - Files: `commands/mutation-report.ts`, `commands/from-manifest.ts`, `commands/composite.ts`, `CONTEXT.md`, the scripting and safe-updates guides.
   - Accept: `update --all --json --dry-run` puts exactly one document on stdout with `dryRun: true`.
-- [ ] #200: no health spinner under `--dry-run`, and a test pins the health check before the Verifying probe.
+- [x] #200: no health spinner under `--dry-run`, and a test pins the health check before the Verifying probe.
   - Files: `plugins/operations.ts`, `commands/spinner.ts`.
 - [ ] #183: `update` carries the listed kind, `xcode install "Command Line Tools"` reaches `xcode-clt`, and the `mas` calls go through `runMasAction`.
   - Files: `commands/from-manifest.ts`, `plugins/subtype-table.ts`, `plugins/xcode.ts`.
@@ -83,7 +83,7 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
   - Files: `commands/spinner.ts`, `test/unit/ui/hang.test.ts`.
 - [ ] #5: a tracked marker in `list --all`.
   - Files: `commands/from-manifest.ts`.
-- [ ] #218: closes when the PR that carries this plan merges. ADR 0068 is the record it asked for.
+- [x] #218: closes when the PR that carries this plan merges. ADR 0068 is the record it asked for.
 - [ ] Merge `integration/181-hardening` into `main`.
 
 ## Wave 2: init and the entry point
@@ -92,7 +92,7 @@ kryso shift --issues "210 130 237 5" --base "$BASE"
 kryso shift --issues "170 150 256" --base "$(kryso integration 170 init-reconcile)"
 ```
 
-- [ ] #170: `init` compares brew names by identity, `--prune` keeps a tracked dependency, and `--dry-run --prune` names the entries.
+- [x] #170: `init` compares brew names by identity, `--prune` keeps a tracked dependency, and `--dry-run --prune` names the entries.
   - Files: `commands/init-scaffold.ts`, `plugins/brew.ts`, `docs/adr/0047-*.md`.
   - Accept: the applist directory is byte-identical after a dry run.
 - [ ] #150: `main(argv, deps)` is exported and the six regression tests run in-process.
@@ -108,14 +108,14 @@ kryso shift --issues "170 150 256" --base "$(kryso integration 170 init-reconcil
 kryso shift --issues "247 255" --base "$(kryso integration 247 binary-release)"
 ```
 
-- [ ] #247: the compiled binary is the only artefact, with an npm launcher (ADR 0065).
+- [x] #247: the compiled binary is the only artefact, with an npm launcher (ADR 0065).
   - Files: `apps/cli/package.json`, `.github/workflows/release.yml`, `apps/cli/scripts/`, `scripts/npm-placeholder/`.
   - Accept: the end-to-end smoke test passes against the launcher.
 - [ ] #255: the tap formula, and the release step that updates it.
 - [ ] Merge `integration/247-binary-release` into `main`.
 - [ ] You: add `NPM_TOKEN` and `HOMEBREW_TAP_DISPATCH_TOKEN`, set the repository variable `RELEASE_ENABLED=true`, and cut a release.
 - [ ] You: check `npm install -g macup` and `brew install jv-k/tap/macup` on a clean machine.
-- [ ] #34: `macup self-update`. The locked worktree `.claude/worktrees/feat-self-update` holds uncommitted work on it. Finish it there after the release is live. Do not queue it, because a pass reads that worktree as another run's lock.
+- [x] #34: `macup self-update`. Merged in PR #257.
 
 ## Wave 4: dashboard
 

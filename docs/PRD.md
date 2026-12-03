@@ -1,14 +1,10 @@
 # macup: Product Requirements Document
 
-> **Status:** v1.0.0 shipped (TypeScript rewrite). Distribution (Phase 8) pending.
-> **Last updated:** 2026-05-02
-> **Owner:** John Valai
-
 ---
 
 ## 1. Overview
 
-**macup** is a unified CLI for tracking and updating packages + apps on macOS. It aggregates Homebrew, npm globals, Mac App Store, Xcode, system updates, and pnpm behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
+**macup** is a unified CLI for tracking and updating packages + apps on macOS. It aggregates Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
 
 ### 1.1 Elevator pitch
 
@@ -98,13 +94,13 @@ macup <plugin> <command> [args]
 
 | Plugin | Capabilities |
 |---|---|
-| `brew` | list, outdated, install, update, add, remove (formulas + casks) |
-| `npm` | list, outdated, install, update, add, remove |
-| `pnpm` | list, outdated, install, update, add, remove |
-| `appstore` | list, outdated, install, update, add, remove |
-| `xcode` | list, outdated, install, update |
-| `system` | list, outdated, install, update (softwareupdate wrapper) |
-| `all` | Composite, fans out across all plugins |
+| `brew` | list, install, update, track, untrack (formulas + casks) |
+| `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore` | list, install, update, track, untrack |
+| `xcode` | list, install, update |
+| `system` | list, install, update (softwareupdate wrapper) |
+| `all` | Composite host surface: list, install, update across every backend |
+
+`outdated` is a capability that feeds `macup outdated`, not a per-plugin verb.
 
 `<plugin> update` upgrades only tracked, outdated packages by default (consistent with `install`/`list`); `--all` upgrades every outdated package; explicit names override. The composite `all update` stays system-wide.
 
@@ -127,14 +123,15 @@ skip:
 - XDG-compliant path resolution (`$XDG_CONFIG_HOME/macup/applist.yaml`)
 - Comment-preserving YAML round-trip (CST-based)
 - Hierarchical layout (e.g. `brew.formulas` / `brew.casks`) with on-load auto-migration from older flat shapes
-- Legacy `~/.config/macos-updatetool/` directory auto-migration
+- Legacy `~/.config/macos-updatetool/applist.yaml` read and written in place when no current config exists (ADR 0021, amended)
 
 ### 5.3 Safety mechanisms
 
-- **Timestamped backups**: automatic before any track/untrack/install
+- **Timestamped backups**: automatic before every applist change (track, untrack, pin, unpin, skip, unskip, init, undo)
 - **Smart backup optimization**: only keeps backups when changes occur
 - **`macup restore`**: interactive restore from any backup
 - **`macup cleanup`**: interactive backup deletion
+- **`macup undo`**: shows a diff and reverts to the most recent backup
 - **Confirmations**: required before bulk operations
 
 ### 5.4 Interactive wizard
@@ -147,7 +144,7 @@ Running `macup` with no args drops into a TTY-aware `@clack/prompts` flow:
 4. **Pick packages** (for `track` / `untrack` / scoped `update`): paged autocomplete picker with PgUp/PgDn, page indicator, count summary, and a multi-column grid layout.
 5. **Execute**: subprocess output for `user-action` calls (install/upgrade) streams line-by-line into the gutter (see section 5.6, ADR 0043), so it reads as one transcript with the prompts above it; `query`/`check` chatter (e.g. `--json` data fetches) stays silent unless it emits an `Error:` / `Warning:` line, which surfaces as a one-line notice.
 
-Falls back to `--help` in non-TTY contexts.
+On a non-TTY it prints a one-line hint and exits 0.
 
 **Planned replacement (ADR 0064).** A full-screen dashboard on OpenTUI replaces the wizard as what bare `macup` opens at a terminal. It shows every tracked package across every backend in tabs, runs the same verbs, and streams their output into an activity drawer. The wizard stays until the dashboard covers the same actions, then it is deleted in the same release. Invocations that name a verb keep the append-only output of section 5.6.
 
@@ -155,14 +152,14 @@ Falls back to `--help` in non-TTY contexts.
 
 - **Pins**: `macup npm pin typescript 5.3.3` prevents upgrade past that version
 - **Skip**: `macup npm skip legacy-pkg` excludes from updates
-- **Plugin-specific comparators**: semver for npm, string-exact for brew/mas
+- **Version comparison**: semver by default. A pin that cannot be compared is reported as unenforceable and the upgrade proceeds (ADR 0023, ADR 0034). A plugin may override `compareVersions`; no built-in does.
 
 ### 5.6 Developer experience
 
 - **Shell completions**: zsh, bash, fish (manifest-driven, auto-extend per plugin)
 - **Context-aware help**: generated from plugin manifests, no dead arrays
-- **`--json` output**: structured output for `list` and `outdated` commands
-- **`--version`, `--config`, `--plugins`**: standard introspection (`--plugins` shows per-plugin availability with reasons when a binary is missing or the OS is unsupported)
+- **`--json` output**: structured output for `list`, `outdated`, `install`, `update` and `doctor`
+- **`--version`, `macup config`, `macup plugins`**: standard introspection (`macup plugins` shows per-plugin availability with reasons when a binary is missing or the OS is unsupported)
 - **`--verbose` / `-V`**: curated user output; the seam kept for future extra detail beyond the default gutter stream.
 - **`--debug` / `-D`**: raw full trace via `TracingExecRunner`. Every shell call (kind included) annotated with `$ cmd args`, line-buffered live stdout/stderr, and a `↳ exit=N · Nms` summary on completion. Output goes to stderr so JSON-piped flows stay clean. Suppresses the activity feedback.
 - **Gutter-streamed activity feedback** (ADR 0043, supersedes the DECSTBM status bar): install/upgrade flows open with an activity header, stream their subprocess output as gutter lines, and close with one completion line; queries show a clack inline spinner. One append-only path (no reserved rows, no capability probe, no SIGWINCH handling), so it renders identically on every terminal, under a pipe, and in CI. On a non-TTY the stream is suppressed and only the result prints.
@@ -324,7 +321,11 @@ apps/cli/src/plugins/defaults.ts   — defaultCheck() helper for the common-shap
 apps/cli/plugins/brew.ts           — One file per backend
 apps/cli/plugins/npm.ts
 apps/cli/plugins/pnpm.ts
+apps/cli/plugins/pip.ts
+apps/cli/plugins/go.ts
+apps/cli/plugins/cargo.ts
 apps/cli/plugins/appstore.ts
+apps/cli/plugins/mas.ts            — shared `mas` helper for appstore and xcode, not a plugin
 apps/cli/plugins/xcode.ts
 apps/cli/plugins/system.ts
 apps/cli/src/commands/composite.ts — `all` host surface: fan-out with per-plugin
@@ -342,14 +343,14 @@ apps/cli/src/commands/from-manifest.ts — Per-plugin citty subcommand factory
 apps/cli/src/commands/render-list.ts   — Pure renderer for `list` output blocks
 apps/cli/src/commands/spinner.ts       — withSpinner / withUserActionSpinner over a SpinnerDeps
 
-apps/cli/src/bundles/              — Bundle host (v1.1)
+apps/cli/src/bundles/              — Bundle host (v1.1, planned, not in the tree)
 ├── schema.ts             — zod schema + parser
 ├── loader.ts             — file/URL/GitHub resolution + extends flattening
 ├── installer.ts          — dispatches bundle contents to plugins
 └── cache.ts              — $XDG_CACHE_HOME/macup/bundles/
 ```
 
-Adding a new package manager = **one new file** in `apps/cli/plugins/` + **one line** in `registry.ts`. No edits to dispatch, help, or completions.
+Adding a new package manager = **one new file** in `apps/cli/plugins/` + **one line** in `registry.ts`. No edits to dispatch, help, or completions. A plugin that tracks packages also adds its applist key to `ApplistKeySchema` and `ApplistSchema` in `apps/cli/src/config/schema.ts`.
 
 Bundles are a **layer above plugins**: they resolve per-plugin package lists and dispatch to existing `plugin.install()` methods. No changes to the plugin contract.
 
@@ -363,7 +364,7 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 - **Subprocess:** execa (funnelled through `src/exec/run.ts`, decorated by streaming/tracing runners). `node-pty` is a `devDependency` used only by the pty integration tests in `test/integration/`.
 - **YAML:** `yaml` (CST for comment preservation)
 - **Schema:** zod
-- **Testing:** vitest (407 tests: unit, integration, regression, conformance); dashboard render tests run under `bun test` (ADR 0066)
+- **Testing:** vitest (unit, integration, regression, conformance); dashboard render tests run under `bun test` (ADR 0066)
 - **Lint/format:** biome
 
 ### 6.3 Testing strategy
@@ -393,7 +394,7 @@ Bundles are a **layer above plugins**: they resolve per-plugin package lists and
 
 ### 7.3 User-facing
 
-- **Cold `macup all list outdated`**: <5s on a machine with ~200 packages
+- **Cold `macup outdated`**: <5s on a machine with ~200 packages
 - **Wizard time-to-first-action**: <3 keystrokes from `macup` to selecting a plugin
 
 ---
@@ -408,27 +409,28 @@ the headline arcs, not the full backlog.
 ### 8.1 Built (v1.0.0 tagged; release gated)
 
 - TypeScript rewrite, plugin architecture
-- 7 built-in plugins (brew, npm, pnpm, appstore, xcode, system, all)
+- 9 built-in plugins (brew, npm, pnpm, pip, go, cargo, appstore, xcode, system) plus the composite `all`
 - Pins + skip lists, backup/restore, XDG paths, wizard, completions
-- `--dry-run` on `install`/`update` (#4); `--json` on `list`/`outdated` (#8)
+- `--dry-run` on `install`/`update` (#4); `--json` on `list`, `outdated`, `install`, `update` and `doctor` (#8)
+- `macup doctor` self-diagnostic (#42, absorbs #11 `macup info`)
+- Shell integration: `eval "$(macup init <shell>)"` with a prompt outdated-check (#24)
+- `macup check` for shell prompts and cron (#9)
+- `macup undo` (#6) and the config schema `version:` field (#7)
+- pip (#10), cargo (#20) and go (#21) plugins
+- Package search in the wizard's Track flow (#37)
+- `macup self-update`, which upgrades through the install channel (#34, ADR 0069)
 - Streaming progress: `StreamingExecRunner` routes user-action subprocess chunks through the gutter `StreamSink` so they stream as transcript lines on a TTY (ADR 0043); `--debug` swaps in `TracingExecRunner` for full annotated traces
 - CI pipeline active; release pipeline scaffolded but gated off (nothing is published to npm or Homebrew yet)
 
 ### 8.2 Near-term: v1.0.0 release gate, then v1.0.x polish
 
-The release gate ([v1.0.0 milestone](https://github.com/jv-k/macup/milestone/1)):
-
-- **#42** `--doctor` self-diagnostic (absorbs #11 `macup info`)
-- **#24** Shell integration (`eval "$(macup init <shell>)"` with a prompt outdated-check)
-
-**#22** then activates the release pipeline (create the tap, set secrets, publish):
+The release gate is the [v1.0.0 milestone](https://github.com/jv-k/macup/milestone/1).
+**#247** (which absorbed #22 and #23) then activates the release pipeline (create the tap, set secrets, publish):
 the step that makes macup installable.
 
 v1.0.x polish:
 
 - **#5** Tracked marker in `list --all` + wizard multiselect (re-scoped; tracked-by-default listing already shipped)
-- **#6** Rollback / undo command
-- **#7** Config schema `version:` field
 - **#14** `macup init`: shipped; scaffolds an applist from what is installed, merging rather than replacing (ADR 0047)
 - **#127** `macup init --prune`: shipped; the opt-in other half, untracking what the scan did not find under the keys it covered (ADR 0047 amendment)
 - **#16** File logging (`--log`, `MACUP_LOG`): shipped; JSON-lines subprocess records, distinct from `--verbose` (ADR 0045)
@@ -436,19 +438,15 @@ v1.0.x polish:
 ### 8.3 Mid-term (v1.1, scriptability + bundles)
 
 - **Bundles**: the headline v1.1 feature (see section 5.8), tracked as epic #32, split into #27 (core) and #29 (surface)
-- **#9** `macup check` for shell prompts / cron (feeds #24's prompt integration)
 - **#12** Changelog / diff view before updates
 
 ### 8.4 Long-term (v1.2+, ecosystem)
 
-- **#10** Python/pip plugin
-- **#20, #21** cargo, go plugins
 - **#88** Unattended operation: `macup schedule` (launchd), with a log and a notification
 - **No AI surface.** macup embeds no LLM and ships no MCP server. `--json`, `--dry-run` and the exit codes are the interface for agents (ADR 0067).
 
 ### 8.5 Speculative (post-1.2)
 
-- **#37** Package search (`brew search` / `npm search`) in the wizard's `track` flow
 - **Third-party plugin ecosystem** (`macup-plugin-*` npm packages)
 
 ---
@@ -481,10 +479,10 @@ v1.0.x polish:
 1. **Plugins own their semantics**: macup is a host, not a package manager
 2. **Declarative over imperative**: YAML manifest is source of truth
 3. **Safe by default**: backups, confirmations, dry-run
-4. **TTY-aware**: wizard when interactive, `--help` when piped
+4. **TTY-aware**: wizard when interactive, a one-line hint when piped
 5. **No magic**: every subprocess is transparent (`--log` shows exactly what ran)
 
 ### 10.3 References
 
 - CLI syntax reference: run `macup --help` (self-documenting)
-- Plugin author contract: `plugins/README.md`
+- Plugin author contract: `apps/cli/plugins/README.md`

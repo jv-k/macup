@@ -7,7 +7,7 @@ body:
     attributes:
       label: Command you ran
       description: The exact macup command.
-      placeholder: "macup update --brew"
+      placeholder: "macup brew update"
     validations:
       required: true
   - type: textarea
@@ -52,6 +52,10 @@ body:
       options:
         - Homebrew
         - npm
+        - pnpm
+        - pip
+        - Go
+        - Cargo
         - App Store
         - Xcode
         - system updates

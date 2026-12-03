@@ -17,6 +17,6 @@ macup has three output modes:
 - `--debug` / `-D`: a full raw trace of every shell call routed to stderr,
   with timing, so you see exactly what each underlying command printed.
 
-Activity feedback is a single append-only path, so it renders identically on
-every terminal, under a pipe, and in CI. There is no capability probe or escape
-hatch to configure.
+Activity feedback is a single append-only path, so it renders the same on every
+terminal. Under a pipe or in CI the live stream is off and only the result
+prints. There is no capability probe or escape hatch to configure.

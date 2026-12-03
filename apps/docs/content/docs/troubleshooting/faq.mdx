@@ -27,14 +27,7 @@ Unavailable plugins carry a reason, such as `missing: <bins>` when a required bi
 
 <Accordion title="Where is my config?">
 
-Your tracked packages live in `applist.yaml`. macup resolves the path in this order, first match wins:
-
-1. `$MACUP_CONFIG`, if set
-2. `$MACOS_UPDATETOOL_CONFIG`, if set (legacy, warns)
-3. `$XDG_CONFIG_HOME/macup/applist.yaml` when `$XDG_CONFIG_HOME` is set, otherwise `~/.config/macup/applist.yaml`
-4. `~/.config/macos-updatetool/applist.yaml`, if it already exists (legacy)
-
-When none of the above resolve, macup falls back to the path from step 3. Run `macup config` to print the active path and tracked counts. See [Configuration](/docs/guides/configuration) for the file shape.
+Your tracked packages live in `applist.yaml`, by default `~/.config/macup/applist.yaml`. `--applist` and a few environment variables can name another file. [Configuration](/docs/guides/configuration#resolution-order) lists the full resolution order. Run `macup config` to print the active path, schema status, and pin and skip counts.
 
 </Accordion>
 
@@ -68,7 +61,7 @@ See [How macup works](/docs/concepts/how-it-works) for the full model.
 
 There is no automatic rollback of packages. To go back, reinstall the prior version through the backend (for example `brew install <formula>@<version>`).
 
-Backups protect your `applist.yaml`, not your installed packages. Every config mutation writes a timestamped copy you can restore with `macup restore`. See [Safe updates](/docs/guides/safe-updates) for what is and is not reversible.
+Backups protect your `applist.yaml`, not your installed packages. Every config mutation writes a timestamped copy. `macup undo` reverts the latest change, and `macup restore` picks any backup. See [Safe updates](/docs/guides/safe-updates) for what is and is not reversible.
 
 </Accordion>
 

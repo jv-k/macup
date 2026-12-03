@@ -14,6 +14,6 @@ You can sponsor me directly through GitHub Sponsors. This is a great way to prov
 
 A one-time donation is also greatly appreciated!
 
-- [**Buy Me a Coffee**](https://www.buymeacoffee.com/jv-k)
+- [**Buy Me a Coffee**](https://www.buymeacoffee.com/johnvalai)
 
 Thank you for your support!

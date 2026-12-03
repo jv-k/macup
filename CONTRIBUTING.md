@@ -1,7 +1,7 @@
 # Contributing
 
-macup is a plugin-based CLI for updating macOS dev packages (Homebrew, npm, pnpm, App
-Store, Xcode, system updates). It is TypeScript, ESM, pnpm, Node >= 20, and darwin-only.
+macup is a plugin-based CLI for updating macOS dev packages (Homebrew, npm, pnpm, pip,
+Go, Cargo, App Store, Xcode, system updates). It is TypeScript, ESM, pnpm, Node >= 20, and darwin-only.
 Read [CLAUDE.md](CLAUDE.md) first: it is the map to where every fact lives. Read
 [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) for the code rules.
 This file covers how a change moves from intent to a merged commit.
@@ -39,7 +39,9 @@ A new plugin obeys the `Plugin` interface and the manifest schema. A change to t
 config shape changes the Zod schema first, then the code that reads it. Adding a package
 manager is a one-file plus one-line change: a new `apps/cli/plugins/<id>.ts` and its registration
 in [apps/cli/src/plugins/registry.ts](apps/cli/src/plugins/registry.ts). See
-[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract.
+[apps/cli/plugins/README.md](apps/cli/plugins/README.md) for the plugin author contract. A plugin
+that tracks packages also adds its key to `ApplistKeySchema` and `ApplistSchema` in
+`schema.ts`, and its description in `apps/cli/src/meta.ts`.
 
 ## Dev commands
 
@@ -51,10 +53,10 @@ Install with `pnpm install`. Run these before opening a PR:
 | `pnpm typecheck` | `tsc --noEmit`, strict mode |
 | `pnpm test` | vitest: unit, integration, regression, conformance |
 | `pnpm build` | `tsup` bundle to `dist/cli.mjs`, catches bundler regressions |
-| `pnpm shellcheck` | shellcheck on tracked `*.sh` files (completions, dev scripts) |
+| `pnpm shellcheck` | shellcheck on tracked `*.sh` files (dev and QA scripts) |
 
-`pnpm lint:fix` and `pnpm format` apply fixes. `pnpm dev` runs the CLI from source via
-`tsx`. The definition of done for a behavior change is a green test, not an opinion: see
+`pnpm lint:fix` and `pnpm format` apply fixes. `pnpm --filter macup dev -- <args>` runs the
+CLI from source via `tsx`. The definition of done for a behavior change is a green test, not an opinion: see
 the contributor checklist in [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
 
 Open issues and PRs through the templates in `.github/ISSUE_TEMPLATE/` and
@@ -66,7 +68,8 @@ the spec or issue it closes.
 Commits use [Conventional Commits](https://www.conventionalcommits.org):
 `type(scope): summary`. A CI gate in
 [.github/workflows/commits.yml](.github/workflows/commits.yml) enforces the format
-per-commit on every PR. Merge commits are skipped by the gate, so all merge methods
+per-commit on every PR. The one exception is an `integration/*` branch merging into `main`,
+whose commits already passed the gate on their own PRs (ADR 0025). Merge commits are skipped by the gate, so all merge methods
 (merge, squash, rebase) stay enabled on the repository. The check runs against the
 individual commits in the branch, not the merge.
 
@@ -74,10 +77,11 @@ Keep each PR to one logical change.
 
 ## Deslop hook
 
-This project is adopting a de-slop writing gate. The local pre-commit hook and
+This project has a de-slop writing gate. The local pre-commit hook and
 `pnpm deslop:lint` run the deslopper, which needs `uv`/`uvx` on PATH. Install it
 ([uv install docs](https://docs.astral.sh/uv/getting-started/installation/)) if you want
-the hook to run. Contributors without `uv` can still commit with `git commit --no-verify`:
-the CI gate is the real check, and it runs the same lint on every PR. Write prose in the
+the hook to run. Do not skip the hook with `--no-verify`
+([CODING_STANDARDS.md](docs/CODING_STANDARDS.md)). The CI gate runs the same lint on every
+PR except an `integration/*` branch merging into `main`. Write prose in the
 de-slop style in
 [writing-style.md](https://github.com/jv-k/engineering-playbook/blob/main/conventions/writing-style.md).

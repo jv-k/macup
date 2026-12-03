@@ -6,7 +6,7 @@ Running `macup` with no arguments starts a TTY-aware `@clack/prompts` flow for e
 
 ### Entry and exit
 
-1. Bare `macup` on a TTY prints the splash block (version, description, author, homepage) and enters the wizard; on a non-TTY stdin it prints the ASCII logo plus a one-line hint (`Run with --help or a command.`) and exits 0 without prompting.
+1. Bare `macup` on a TTY prints the splash block (version, description, author, homepage) and enters the wizard; on a non-TTY stdin it prints a one-line hint (`macup — N plugin(s). Run with --help or a command.`) and exits 0 without prompting.
 2. The wizard is a two-level loop: Esc at the action submenu returns to the target picker, Esc at the target picker exits the wizard.
 3. A failed action prints an indented, dimmed error block and returns to the submenu; `process.exitCode` is reset to 0 between submenu actions so one failure does not poison the next.
 
@@ -18,11 +18,11 @@ Running `macup` with no arguments starts a TTY-aware `@clack/prompts` flow for e
 
 ### Actions
 
-7. The action submenu is capability-gated from `manifest.capabilities`: List tracked, Update tracked, Add/Remove (requires add + remove + a config key), Update selectively (requires update + outdated), Install tracked.
+7. The action submenu is capability-gated from `manifest.capabilities`: List tracked, Update tracked, Track/Untrack (requires track + untrack + a config key), Search & track (requires track, a config key, and a plugin `search()` method), Update selectively (requires update + outdated), Install tracked.
 8. A sticky inverted-pill header naming the chosen category (plus subtype) prints above every action prompt.
 9. "Update selectively" fetches outdated packages behind a spinner, then offers a paged autocomplete multiselect (PgUp/PgDn, count summary, current-to-latest version hints); the picked names dispatch as `update <names>`.
-10. "Add/Remove" shows the union of installed and tracked packages with tracked rows pre-checked and `tracked` / `not installed` hints; on submit, the diff is applied to applist.yaml in a single save and echoed as a `TRACKED` line with `+added` and `-removed` names.
-11. Dispatch actions echo the equivalent command line (a `macup` badge plus `<plugin> <command> [--subtype=...] [packages]`) before running it through the same citty subcommand as direct invocation.
+10. "Track/Untrack" shows the union of installed and tracked packages with tracked rows pre-checked and `tracked` / `not installed` hints; on submit, the diff is applied to applist.yaml in a single save and echoed as a `TRACKED` line with `+added` and `-removed` names.
+11. Dispatch actions echo the equivalent command line (a `macup` badge plus `<plugin> <command> [--subtype=...] [packages]`) before calling the same verb function the command tree runs (`runList`, `runInstall`, `runUpdate`).
 
 ## Source of truth
 
@@ -34,4 +34,4 @@ Running `macup` with no arguments starts a TTY-aware `@clack/prompts` flow for e
 
 ## Out of scope
 
-Package discovery or search inside the wizard (PRD non-goal NG3; a wizard search flow is listed as speculative post-1.2).
+Package discovery as a primary workflow (PRD non-goal NG3). The wizard's Search & track action is the one search entry point.

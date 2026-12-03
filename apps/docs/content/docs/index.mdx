@@ -5,10 +5,34 @@ description: A plugin-based CLI for tracking and updating developer packages on 
 
 # macup
 
-A plugin-based CLI for tracking and updating developer packages on macOS. It
-manages Homebrew formulas and casks, npm and pnpm globals, Mac App Store apps,
-Xcode, and system updates, with version pins, skip lists, and an interactive
-wizard.
+One command shows every outdated package on your Mac, and one command updates
+them. macup puts Homebrew, npm, pnpm, pip, Go, Cargo, the Mac App Store, Xcode,
+and macOS system updates behind a single interface, and keeps your whole setup
+in one YAML file you can commit to dotfiles.
+
+## What macup does
+
+- **One view of the whole machine.** [`macup outdated`](/docs/guides/checking-outdated)
+  asks every backend at once and shows the answer in one pane.
+- **Nine backends, one vocabulary.** Every backend takes the same `list`,
+  `install`, and `update`, and `macup all update` runs them together. A failure
+  in one backend does not stop the others.
+- **Your setup in one file.** The [applist](/docs/guides/configuration) records
+  what you track. `macup init` writes it from what is already installed, and a
+  new Mac is `macup all install` away.
+- **Updates you control.** [Pins and skips](/docs/concepts/selective-updates)
+  hold one package back without blocking the rest of the run.
+- **Nothing runs unseen.** `--dry-run` prints every command and runs none of
+  them. See [safe updates](/docs/guides/safe-updates).
+- **Every config change can be undone.** macup writes a backup before each
+  change. `macup undo` shows a diff and reverts the latest one.
+- **Built for scripts.** Clean `--json`, stable exit codes, and `macup check`
+  for cron jobs and CI. See [scripting](/docs/guides/scripting).
+- **A shell that tells you.** `eval "$(macup init zsh)"` prints one line when
+  something is outdated and nothing when the machine is current.
+- **Self-diagnosis.** `macup doctor` checks the environment, the config, the
+  plugins, the backup data, and the shell integration, then reports what to
+  fix.
 
 Start with [Installation](/docs/getting-started/installation) and the
 [Quick start](/docs/getting-started/quick-start). The

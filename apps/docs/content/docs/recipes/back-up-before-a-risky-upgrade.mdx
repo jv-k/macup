@@ -9,7 +9,7 @@ Upgrade cautiously: look before you run, run the upgrade, and recover your confi
 
 <Callout type="info">
 
-macup writes automatic backups before it mutates your `applist.yaml` (add, remove, pin, unpin, skip, unskip), not before a package upgrade. A backup protects your tracked-package list, not the installed binaries. To roll a package back, use the package manager's own pin or reinstall.
+macup writes automatic backups before it mutates your `applist.yaml` (track, untrack, pin, unpin, skip, unskip), not before a package upgrade. A backup protects your tracked-package list, not the installed binaries. To roll a package back, use the package manager's own pin or reinstall.
 
 </Callout>
 
@@ -39,7 +39,7 @@ When the preview looks right, drop the flag.
 macup brew update
 ```
 
-This upgrades the brew packages you track that are outdated. To extend it to every outdated formula and cask, add `--all`.
+This upgrades the tracked, outdated formulas. Add `--cask` for casks, and `--all` to include untracked ones.
 
 </Step>
 
@@ -47,21 +47,19 @@ This upgrades the brew packages you track that are outdated. To extend it to eve
 
 ### Recover the applist if a config edit went wrong
 
-A bad `pin`, `skip`, or `remove` is recoverable. macup copied `applist.yaml` to a timestamped backup before the edit. List the backups, pick one, and confirm.
+A bad `pin`, `skip`, or `untrack` is recoverable. macup copied `applist.yaml` to a timestamped backup before the edit. To revert the latest change, with a diff first:
+
+```bash
+macup undo
+```
+
+To pick an older backup instead:
 
 ```bash
 macup restore
 ```
 
-The picker labels each entry `<timestamp>  (<operation>)`, newest first. The confirm prompt defaults to no, so a successful restore is deliberate. macup prints `Restored from <filename>.`
-
-To clear old backups once you no longer need them:
-
-```bash
-macup cleanup
-```
-
-Cleanup is all-or-nothing and asks for one confirmation before deleting every backup file.
+To clear old backups once you no longer need them, run `macup cleanup`. [Safe updates](/docs/guides/safe-updates) covers each prompt.
 
 </Step>
 

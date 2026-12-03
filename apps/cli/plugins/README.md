@@ -13,7 +13,9 @@ only implementations. Adding a new plugin is typically:
    exercises `list` / `install` / `update` against recorded fixtures.
 
 That's it: no edits to dispatch, help, or completion code. The
-registry drives everything.
+registry drives everything. A plugin that tracks packages also adds its key
+to `ApplistKeySchema` and `ApplistSchema` in `src/config/schema.ts`, and a
+description in `src/meta.ts`.
 
 ## The contract
 
@@ -21,6 +23,7 @@ A plugin is a TypeScript module that exports a `Plugin` conforming to
 [`src/plugins/types.ts`](../src/plugins/types.ts):
 
 ```ts
+import { ErrPluginUnavailable } from '../src/errors';
 import type { Plugin } from '../src/plugins/types';
 
 // Each entry declares one partition of this plugin's packages: its id (what
@@ -78,7 +81,7 @@ export default brew;
 | `subtypes` | Optional. A table of `SubtypeEntry` (`{ id, kind, configKey, flag? }`), one per partition of this plugin's packages (brew's `formulas`/`casks` are the only ones today). `id` is what `--subtype=<id>` and a wizard row name. `kind` is the `PackageKind` those packages carry. `configKey` is the applist key they track under. `flag`, if declared, is the CLI shortcut (`--cask` for brew's `casks`). Read by the host (the command factory, the wizard, the composite, the completions generators, and the docs metadata) via the helpers in `src/plugins/subtype-table.ts`, so a new subtyped plugin needs no edit to any of them. |
 | `supportedOS` | Array of `NodeJS.Platform`. Registry filters plugins whose host platform isn't listed. |
 | `requires` | PATH binaries that must resolve. Registry filters plugins whose binaries are missing. |
-| `configKeys` | Dotted-path YAML keys in `applist.yaml` that this plugin reads/writes (e.g. `['brew.formulas', 'brew.casks']` or `['npm']`). Two-segment keys resolve to a list nested under a plugin block, and one-segment keys to a top-level list. For a subtyped plugin, derive this from `subtypes` (`SUBTYPES.map((s) => s.configKey)`) rather than declaring it separately. A plugin without subtypes declares it directly. Informational only: `track`/`untrack` are config mutations handled by the store, not the plugin. |
+| `configKeys` | Dotted-path YAML keys in `applist.yaml` that this plugin reads/writes (e.g. `['brew.formulas', 'brew.casks']` or `['npm']`). Two-segment keys resolve to a list nested under a plugin block, and one-segment keys to a top-level list. For a subtyped plugin, derive this from `subtypes` (`SUBTYPES.map((s) => s.configKey)`) rather than declaring it separately. A plugin without subtypes declares it directly. The host reads it: a plugin with at least one key gets `pin`/`unpin`/`skip`/`unskip`. `track`/`untrack` are config mutations handled by the store, not the plugin. |
 | `capabilities` | Declares which operations the plugin implements. Must match the methods actually defined. |
 | `compareVersions` | Optional. Override the default semver comparator for non-semver versioning schemes (brew casks, mas, etc.). |
 
@@ -106,9 +109,9 @@ Any other errors propagate and abort the current command with exit 1.
 Pin enforcement uses semver by default. For non-semver versioning
 schemes (e.g. brew's calendar-style pseudo-versions, or mas's
 App-Store-reported versions), the plugin should set `compareVersions`
-on its manifest. If comparison is not feasible at all, fall back to
-string equality and log a warning. `src/plugins/selection.ts`
-treats uncomparable pairs as "allow upgrade."
+on its manifest. `src/plugins/selection.ts` routes an incomparable pair to
+`pinUnenforceable`: the upgrade proceeds and the host reports the pin
+as unenforceable (ADR 0034).
 
 `track` / `untrack` / `pin` / `unpin` / `skip` / `unskip` are
 config-file operations. Plugins do not implement them; they are

@@ -1,8 +1,22 @@
 # macup
 
-A plugin-based CLI for tracking and updating developer packages on macOS. Manages Homebrew formulas and casks, npm globals, Mac App Store apps, Xcode, and system updates, with version pins, skip lists, and an interactive wizard.
+One command shows every outdated package on your Mac, and one command updates them. macup puts Homebrew, npm, pnpm, pip, Go, Cargo, the Mac App Store, Xcode, and macOS system updates behind a single interface, and keeps your whole setup in one YAML file you can commit to dotfiles.
 
 See [docs/README.md](docs/README.md) for the full documentation index.
+
+## What macup does
+
+- **One view of the whole machine.** `macup outdated` asks every backend at once and shows the answer in one pane. A backend that cannot answer is reported, so a broken probe never looks like a clean result.
+- **Nine backends, one vocabulary.** Every backend takes the same `list`, `install`, and `update`, and `macup all update` runs them together. A failure in one backend does not stop the others.
+- **Your setup in one file.** `applist.yaml` records what you track. Commit it, and a new Mac is `macup all install` away. `macup init` writes the first version from what is already installed, and edits keep your comments.
+- **Updates you control.** Pin a package to a maximum version, or skip it. A held package never blocks the rest of the run.
+- **Nothing runs unseen.** `--dry-run` prints every command and runs none of them. A system-wide update asks before it starts.
+- **Every config change can be undone.** macup writes a timestamped backup before each change. `macup undo` shows a diff and reverts the latest one, and `macup restore` picks any earlier one. An undo is itself undoable.
+- **Built for scripts.** Commands emit `--json` on a clean stdout with stable exit codes. `macup check` exits 1 when anything is outdated, so it gates a cron job or a CI step. `--log` records every subprocess as JSON lines with credentials masked.
+- **A shell that tells you.** `eval "$(macup init zsh)"` checks once per session in the background. It prints one line when something is outdated and nothing when the machine is current.
+- **Self-diagnosis.** `macup doctor` checks the environment, the plugins, the config, the backup data, and the shell integration, then reports what to fix.
+- **Completions that stay correct.** zsh, bash, and fish completions are generated from the plugin manifests, so they always match the commands you have.
+- **One file to add a backend.** A new package manager is one plugin file and one registry line. Help, completions, and the `all` composite pick it up with no other edit.
 
 <p align="center">
   <img src="img/screenshot.png" alt="macup --help" width="640">
@@ -73,7 +87,7 @@ Three modes:
 - **`--verbose` / `-V`**: the same, retained as the seam for future extra detail.
 - **`--debug` / `-D`**: full raw trace of every shell call (`$ cmd args  exit=N · Nms` + line-buffered live stdout/stderr), routed to stderr, so you see the same thing you would see if you ran each underlying command yourself, plus timing.
 
-Activity feedback is a single append-only path, so it renders identically on every terminal, under a pipe, and in CI. There is no capability probe or escape hatch to tune.
+Activity feedback is a single append-only path, so it renders the same on every terminal. Under a pipe or in CI the live stream is off and only the result prints. There is no capability probe or escape hatch to tune.
 
 ### Logging a run to disk
 
@@ -90,21 +104,24 @@ Each line is one JSON object (ADR 0045), so multi-line output stays on one line 
 
 ## Plugins
 
-macup ships with 7 built-in plugins:
+macup ships with 9 built-in plugins, plus the composite `all` that runs across them:
 
 | Plugin | What it manages | Key commands |
 | --- | --- | --- |
-| `brew` | Homebrew formulas + casks | `list`, `install`, `update`, `add`, `remove` (use `--cask` for casks) |
-| `npm` | Global npm packages | `list`, `install`, `update`, `add`, `remove` |
-| `pnpm` | Global pnpm packages | `list`, `install`, `update`, `add`, `remove` |
-| `appstore` | Mac App Store apps (via `mas`) | `list`, `install`, `update`, `add`, `remove` |
+| `brew` | Homebrew formulas + casks | `list`, `install`, `update`, `track`, `untrack` (use `--cask` for casks) |
+| `npm` | Global npm packages | `list`, `install`, `update`, `track`, `untrack` |
+| `pnpm` | Global pnpm packages | `list`, `install`, `update`, `track`, `untrack` |
+| `pip` | Global pip packages | `list`, `install`, `update`, `track`, `untrack` |
+| `go` | Global Go binaries | `list`, `install`, `update`, `track`, `untrack` |
+| `cargo` | Global Cargo crates | `list`, `install`, `update`, `track`, `untrack` |
+| `appstore` | Mac App Store apps (via `mas`) | `list`, `install`, `update`, `track`, `untrack` |
 | `xcode` | Xcode.app + Command Line Tools | `list`, `install`, `update` |
 | `system` | macOS system updates (`softwareupdate`) | `list`, `install`, `update` |
 | `all` | Composite, fans across all plugins | `list`, `install`, `update` (partial-failure isolated) |
 
 A top-level `macup outdated` shows outdated packages across every available plugin in one pane (add `--json` for machine-readable output).
 
-Every plugin also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked in your config.
+Every plugin that tracks packages (all except `xcode`, `system` and `all`) also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked in your config.
 
 `<plugin> update` upgrades only tracked, outdated packages by default, the same scope as `install` and `list`. Pass `--all` to upgrade every outdated package, tracked or not. The composite `all update` stays system-wide. Both `install` and `update` accept `--dry-run` to print the commands without running them.
 
@@ -113,17 +130,19 @@ Every plugin also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked
 `macup plugins` prints a one-line status per plugin, flagging anything whose required binary isn't on your PATH:
 
 ```text
-plugins: 6 / 7 available  (platform: darwin)
+plugins: 8 / 10 available  (platform: darwin)
 
-  ✓ brew      Homebrew                          list, install, update, add, remove  [formulas|casks]
-  ✓ npm       npm (global)                      list, install, update, add, remove
-  ✗ appstore  Mac App Store                     missing: mas
+  ✔ brew      Homebrew                          list, install, update, track, untrack  [formulas|casks]
+  ✔ npm       npm (global)                      list, install, update, track, untrack
+  ...
+  ✖ appstore  Mac App Store                     missing: mas
+  ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
   ...
 ```
 
 ### Adding a plugin
 
-See [`apps/cli/plugins/README.md`](apps/cli/plugins/README.md) for the authoring contract. Adding a new backend (e.g. `pip`, `cargo`, `go`) is one file in `apps/cli/plugins/` plus one registry line.
+See [`apps/cli/plugins/README.md`](apps/cli/plugins/README.md) for the authoring contract. Adding a new backend is one file in `apps/cli/plugins/` plus one registry line. A backend that tracks packages also adds its applist key to `apps/cli/src/config/schema.ts`.
 
 ## Configuration
 
@@ -164,7 +183,7 @@ skip:
 4. `$MACOS_UPDATETOOL_CONFIG` (legacy; emits deprecation warning)
 5. `$XDG_CONFIG_HOME/macup/applist.yaml`
 6. `~/.config/macup/applist.yaml`
-7. `~/.config/macos-updatetool/applist.yaml` (legacy; auto-migration prompt on first mutation)
+7. `~/.config/macos-updatetool/applist.yaml` (legacy location, read and written in place when nothing newer exists)
 
 ### More than one applist
 

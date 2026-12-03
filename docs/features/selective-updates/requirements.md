@@ -6,17 +6,17 @@ Pins and skips solve the PRD's selectivity problem: upgrade most things while ho
 
 ### Commands
 
-1. Every plugin with config keys (brew, npm, pnpm, appstore) exposes `pin <name> <version>`, `unpin <name>`, `skip <name...>`, and `unskip <name...>` subcommands; plugins without config keys (xcode, system, all) do not.
+1. Every plugin with config keys (brew, npm, pnpm, pip, go, cargo, appstore) exposes `pin <name> <version>`, `unpin <name>`, `skip <name...>`, and `unskip <name...>` subcommands; plugins without config keys (xcode, system, all) do not.
 2. `pin` records the version under `pins.<plugin>.<name>` in applist.yaml; `skip` appends unique names to `skip.<plugin>`. Both save through the config store, so backups and atomic writes apply.
 3. `pin` with fewer than two positionals prints usage and exits 1.
 
 ### Update-time classification
 
-4. During `update`, outdated statuses are classified by `resolveSelection` into upgradable, pinned-blocked, and skipped buckets; only upgradable packages are upgraded.
+4. During `update`, outdated statuses are classified by `resolveSelection` into upgradable, pinned-blocked, pin-unenforceable, uncheckable and skipped buckets; upgradable and pin-unenforceable packages are upgraded.
 5. A name in the skip set is excluded no matter what, winning over pins and outdated state.
 6. A pinned package is blocked when the comparator says the latest version exceeds the pin; when the latest is at or below the pin it stays upgradable and carries `pinnedAt`.
-7. Blocked and skipped packages are announced before the update run (`Pinned (skipping): name@version`, `Skipped: name`), so the user sees what was withheld.
-8. The default comparator is semver. When either side is not valid semver it treats the versions as equal, deliberately permissive so a malformed pin never traps the user out of upgrades. The `Plugin` contract lets a plugin override this via `manifest.compareVersions`; no builtin currently does.
+7. Blocked and skipped packages are announced before the update run (`Pinned (skipping): name@version`, `Skipped: name`, `Pin not enforceable (upgrading anyway): name@version`), so the user sees what was withheld.
+8. The default comparator is semver. When either side cannot be compared it returns "cannot compare": the package lands in `pinUnenforceable`, the upgrade proceeds, and `update` reports the pin as unenforceable (ADR 0034). The `Plugin` contract lets a plugin override this via `manifest.compareVersions`; no builtin currently does.
 
 ## Source of truth
 

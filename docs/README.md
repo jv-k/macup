@@ -1,14 +1,15 @@
 # macup docs
 
-This index maps the docs tree to the four Diataxis modes (tutorial, how-to, reference,
-explanation), plus the spec, decision, and template sets that sit alongside them. One fact
-has one home; everything else links to it.
+This index lists the contributor docs. One fact has one home; everything else links to it.
+The user-facing docs site lives in `apps/docs/content/docs/`.
 
 ## Spec and PRD
 
 What macup does and why, with acceptance conditions.
 
 - [PRD.md](PRD.md): the product requirements, scope, and acceptance for the CLI.
+- [features/](features/README.md): one testable requirements file per shipped feature.
+- [../CONTEXT.md](../CONTEXT.md): the domain glossary, the words to use and to avoid.
 
 ## Reference
 
@@ -24,7 +25,9 @@ Lookup material: contracts, manifests, and the command surface.
 Task-oriented steps for getting something done.
 
 - [Quick start](../README.md#quick-start): the common flows (wizard, list outdated,
-  update everything, add and pin packages, config status, restore a backup).
+  update everything, track and pin packages, config status, restore a backup).
+- [CODING_STANDARDS.md](CODING_STANDARDS.md): the code, test, and pull-request rules.
+- [agents/](agents/): how coding agents use the issue tracker, triage labels, and domain docs.
 
 ## Strategy
 
@@ -32,6 +35,8 @@ How the project decides what to test and how.
 
 - [TESTING_STRATEGY.md](TESTING_STRATEGY.md): the testing approach across unit,
   integration, and regression layers.
+- [qa/](qa/): manual proof scripts that stay out of `pnpm test`, such as the
+  `self-update` end-to-end runs in `qa/self-update/`.
 
 ## Decisions
 
@@ -39,6 +44,7 @@ The decision trail. One numbered record per significant decision: context, decis
 alternatives, consequences.
 
 - [adr/](adr/): the Architecture Decision Records.
+- [research/](research/): primary-source investigations that feed a decision.
 
 ## Templates
 
@@ -50,7 +56,7 @@ Starting points for new docs. Copied verbatim from the engineering playbook.
 
 ## Working notes
 
-Specs and plans produced during feature work with the superpowers workflow.
+Specs and plans produced during feature work.
 
 - [superpowers/specs/](superpowers/specs/): design specs from feature work.
 - [superpowers/plans/](superpowers/plans/): implementation plans from feature work.

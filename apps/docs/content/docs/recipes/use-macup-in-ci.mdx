@@ -28,41 +28,24 @@ macup outdated --json | jq '.totalOutdated'
 
 ## Gate a job on outdated packages
 
-Fail the build when anything tracked is behind:
+`macup check` fails the build when anything is behind. It exits `1` when
+anything is outdated, uncheckable, or could not be checked, and prints one line
+such as `3 brew, 1 npm outdated`:
 
 ```bash
-# Exit non-zero if any package is outdated
-count=$(macup outdated --json | jq '.totalOutdated')
-if [ "$count" -gt 0 ]; then
-  echo "$count package(s) outdated"
-  exit 1
-fi
+macup check
 ```
 
-`outdated` isolates per-plugin failures. A missing binary yields
-`available: false` with a `reason` instead of aborting the report, so the count
-stays meaningful on a partial runner.
+Add `--quiet` to keep only the exit code. A backend whose binary is missing on
+the runner is left out of the check, so a partial runner still gives a
+meaningful answer.
 
-## Exit codes
+## Exit codes and non-TTY behavior
 
-Codes are stable at the coarse level: `0` success, `1` any failure, `130`
-interrupted. Branch on these, not on a subprocess's own status: a failing
-subprocess does not propagate its own exit code. The runner throws a generic
-error and macup exits `1`. The
-[exit codes reference](/docs/reference/exit-codes) is the canonical list.
-
-## Non-TTY behavior
-
-There is no single non-interactive switch. Different code paths check different
-streams, so each behaves on its own.
-
-- The wizard checks stdin. With stdin not a TTY, the no-arg run prints a one-line
-  hint and returns instead of opening the picker.
-- The `outdated` spinner checks stdout. Piped, the report still prints, without
-  the spinner.
-- The `all` confirmation checks stdout. Piped, `macup all update` and
-  `macup all install` proceed without the `Continue?` prompt.
-- Color is auto-disabled when stdout is not a TTY or when `NO_COLOR` is set.
+Exit codes are stable at the coarse level: `0` success, `1` any failure, `130`
+interrupted. Without a terminal the wizard prints a one-line hint, spinners
+stay off, and `macup all` runs without its `Continue?` prompt.
+[Scripting macup](/docs/guides/scripting#exit-codes) covers both in full.
 
 <Callout type="warn">
 
@@ -73,8 +56,8 @@ skip risky packages first, or preview with `macup all update --dry-run`.
 
 ## Keep stdout JSON-only
 
-`--debug` suppresses the bar and routes the full shell-call trace to stderr, so
-stdout carries only the JSON payload:
+`--debug` turns off the spinner and live output and routes the full shell-call
+trace to stderr, so stdout carries only the JSON payload:
 
 ```bash
 # Full trace to stderr, JSON on stdout

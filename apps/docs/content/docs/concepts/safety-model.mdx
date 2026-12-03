@@ -21,23 +21,9 @@ Backups and restore cover the manifest only. Use Time Machine or a manager's own
 
 ## Backups guard config edits
 
-Every command that edits `applist.yaml` writes a timestamped copy first, then saves. The manifest-editing commands are `track`, `untrack`, `pin`, `unpin`, `skip`, and `unskip`. The package commands, `install` and `update`, never touch the manifest and so write no backup.
+Every command that edits `applist.yaml` writes a timestamped copy first, then saves. The package commands, `install` and `update`, never touch the manifest and so write no backup. An edit that changes nothing, and the first save of a new file, write no backup either: there is nothing to protect.
 
-```bash
-# Writes applist_<op>_<timestamp>.yaml, then saves
-macup brew track cmake ripgrep
-macup npm pin typescript 5.3.3
-macup brew skip legacy-dep
-```
-
-The backup is the file as it was before the edit. If an edit goes wrong, you can [restore](/docs/guides/safe-updates) the prior state.
-
-Two cases write no backup, by design:
-
-- A no-op edit. If the serialized YAML is byte-for-byte identical to what is on disk, macup saves nothing and writes no backup. A cosmetic reflow alone does not count as a change.
-- The first save. With no `applist.yaml` on disk yet, there is nothing to copy.
-
-This is smart-backup: a copy only when an actual change is about to overwrite an existing file. The backup directory stays free of duplicates and empty saves.
+The backup is the file as it was before the edit, so `macup undo` or `macup restore` can put it back. [Safe updates](/docs/guides/safe-updates) lists which commands back up and how to recover.
 
 ## --dry-run guards execution
 
@@ -52,13 +38,7 @@ Each line prints as `[dry-run] <cmd>`. Use it to read exactly what an upgrade wi
 
 ## Confirmation guards bulk runs
 
-The composite [`all`](/docs/reference/all) plugin asks before a system-wide `install` or `update` when stdout is a TTY:
-
-```text
-This updates 12 package(s) across all managers. Continue?
-```
-
-The prompt defaults to yes, so Enter proceeds and declining cancels. Single-manager runs such as `macup brew update` are not gated: their scope is narrow and named. Reach for `--dry-run` first when you want a look at one manager before it runs.
+The composite [`all`](/docs/reference/all) plugin asks before a system-wide `install` or `update` when stdout is a TTY. See [safe updates](/docs/guides/safe-updates#confirm-bulk-operations) for the prompt. Single-manager runs such as `macup brew update` are not gated: their scope is narrow and named. Reach for `--dry-run` first when you want a look at one manager before it runs.
 
 ## Why this split
 

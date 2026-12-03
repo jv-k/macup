@@ -1,5 +1,5 @@
-// #43: every exported symbol in src/ carries JSDoc, checked rather than
-// asserted in a review.
+// #43, #130: every exported symbol in src/ and plugins/ carries JSDoc, checked
+// rather than asserted in a review.
 //
 // A docs task with no test decays the day after it lands: the next PR adds an
 // undocumented export and nobody notices. This walks the real TypeScript AST
@@ -9,7 +9,7 @@
 // Two levels, deliberately different in reach.
 //
 // DECLARATIONS are required everywhere. Every exported function, class,
-// interface, type, and const in `src/` needs a block.
+// interface, type, and const in `src/` and `plugins/` needs a block.
 //
 // MEMBERS — the fields and methods inside an exported interface or class — are
 // required in the contract files listed in MEMBER_CHECKED below. #43 asks for
@@ -209,7 +209,11 @@ function untaggedThrows(file: string, text: string): string[] {
   // `fn.name` is empty for an arrow, so the name comes from what it is
   // assigned to. getJSDocTags on an arrow reads the block above that
   // assignment, which is where an editor shows it too.
-  const check = (fn: ts.FunctionLikeDeclaration, name: ts.Node | undefined, reachable: boolean) => {
+  const reportIfUntagged = (
+    fn: ts.FunctionLikeDeclaration,
+    name: ts.Node | undefined,
+    reachable: boolean,
+  ) => {
     if (!fn.body || !reachable) return;
     if (!throwsDirectly(fn.body)) return;
     if (ts.getJSDocTags(fn).some((tag) => tag.tagName.getText(source) === 'throws')) return;
@@ -219,9 +223,9 @@ function untaggedThrows(file: string, text: string): string[] {
 
   const visit = (node: ts.Node) => {
     if (ts.isFunctionDeclaration(node)) {
-      check(node, node.name, isExported(node));
+      reportIfUntagged(node, node.name, isExported(node));
     } else if (ts.isMethodDeclaration(node)) {
-      check(node, node.name, isPubliclyVisible(node));
+      reportIfUntagged(node, node.name, isPubliclyVisible(node));
     } else if (
       // `export const f = () => {…}`: reachable when exported, as a declaration is.
       ts.isVariableDeclaration(node) &&
@@ -230,11 +234,11 @@ function untaggedThrows(file: string, text: string): string[] {
       ts.isVariableDeclarationList(node.parent) &&
       node.parent.flags & ts.NodeFlags.Const
     ) {
-      check(node.initializer, node.name, isExported(node.parent.parent));
+      reportIfUntagged(node.initializer, node.name, isExported(node.parent.parent));
     } else if (ts.isPropertyAssignment(node) && ts.isArrowFunction(node.initializer)) {
       // `{ check: async () => {…} }`: a member of an object literal, reachable
       // as a method shorthand is.
-      check(node.initializer, node.name, true);
+      reportIfUntagged(node.initializer, node.name, true);
     }
     ts.forEachChild(node, visit);
   };

@@ -10,10 +10,14 @@
 import type { PackageStatus } from '../plugins/types';
 import * as log from '../ui/log';
 
+/** One row as drawn, given the status it renders: marked when the applist tracks it. */
+type Mark = (s: PackageStatus, row: string) => string;
+
 function renderStatusBlock(
   label: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
+  mark: Mark,
 ): string[] {
   const upToDate = statuses.filter((s) => s.installed && s.updateStatus === 'current');
   const outdated = statuses.filter((s) => s.installed && s.updateStatus === 'outdated');
@@ -38,7 +42,9 @@ function renderStatusBlock(
   if (showUpToDate) {
     upToDateBlock.push(`  ${log.subHeader('Up-to-date', upToDate.length)}`);
     for (const s of upToDate) {
-      upToDateBlock.push(log.pkgUpToDate(s.ref.name, s.installedVersion ?? '', upToDateWidth));
+      upToDateBlock.push(
+        mark(s, log.pkgUpToDate(s.ref.name, s.installedVersion ?? '', upToDateWidth)),
+      );
     }
   }
 
@@ -49,12 +55,15 @@ function renderStatusBlock(
     outdatedBlock.push(`  ${log.outdatedHeader('Outdated', outdated.length)}`);
     for (const s of outdated) {
       outdatedBlock.push(
-        log.pkgOutdated(
-          s.ref.name,
-          s.installedVersion ?? '?',
-          s.latestVersion ?? '?',
-          outdatedWidth,
-          curWidth,
+        mark(
+          s,
+          log.pkgOutdated(
+            s.ref.name,
+            s.installedVersion ?? '?',
+            s.latestVersion ?? '?',
+            outdatedWidth,
+            curWidth,
+          ),
         ),
       );
     }
@@ -97,7 +106,7 @@ function renderStatusBlock(
     lines.push('');
     lines.push(`  ${log.errorHeader('Not installed', notInstalled.length)}`);
     for (const s of notInstalled) {
-      lines.push(log.pkgNotInstalled(s.ref.name, notInstalledWidth));
+      lines.push(mark(s, log.pkgNotInstalled(s.ref.name, notInstalledWidth)));
     }
   }
 
@@ -107,7 +116,9 @@ function renderStatusBlock(
     lines.push('');
     lines.push(`  ${log.dimmedHeader('Uncheckable', uncheckable.length)}`);
     for (const s of uncheckable) {
-      lines.push(log.pkgUncheckable(s.ref.name, s.installedVersion ?? '', uncheckableWidth));
+      lines.push(
+        mark(s, log.pkgUncheckable(s.ref.name, s.installedVersion ?? '', uncheckableWidth)),
+      );
     }
   }
 
@@ -123,22 +134,49 @@ function kindLabel(kind: string): string {
   return `${kind}s`.toUpperCase();
 }
 
-/** The shared package-listing renderer, so `list` output is identical whichever plugin produced it. */
+/**
+ * The shared package-listing renderer, so `list` output is identical whichever
+ * plugin produced it. `tracked` names the rows to mark, which `list --all`
+ * passes (#5); a listing with no marked row gets no legend either.
+ */
 export function renderList(
   pluginName: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
+  tracked: ReadonlySet<string> = new Set(),
 ): string {
   if (statuses.length === 0) {
     return [log.info(`No ${pluginName} packages found.`)].join('\n');
   }
 
+  // The legend follows a mark that was drawn, not one a hidden row would
+  // have had, so `--only-outdated` over a current tracked row gets neither.
+  let marked = false;
+  const mark: Mark = (s, row) => {
+    if (!tracked.has(s.ref.name)) return row;
+    marked = true;
+    return log.markTracked(row);
+  };
+  const lines = renderBlocks(pluginName, statuses, onlyOutdated, mark);
+  if (marked) {
+    lines.push('');
+    lines.push(log.trackedLegend());
+  }
+  return lines.join('\n');
+}
+
+function renderBlocks(
+  pluginName: string,
+  statuses: PackageStatus[],
+  onlyOutdated: boolean,
+  mark: Mark,
+): string[] {
   const distinctKinds = Array.from(new Set(statuses.map((s) => s.ref.kind)));
   const lines: string[] = [];
 
   if (distinctKinds.length <= 1) {
-    lines.push(...renderStatusBlock(pluginName, statuses, onlyOutdated));
-    return lines.join('\n');
+    lines.push(...renderStatusBlock(pluginName, statuses, onlyOutdated, mark));
+    return lines;
   }
 
   // Multi-kind: top-level plugin header, then a nested block per kind.
@@ -149,9 +187,9 @@ export function renderList(
 
   for (const kind of distinctKinds) {
     const group = statuses.filter((s) => s.ref.kind === kind);
-    const block = renderStatusBlock(kindLabel(kind), group, onlyOutdated);
+    const block = renderStatusBlock(kindLabel(kind), group, onlyOutdated, mark);
     lines.push(...indentBlock(block, 2));
   }
 
-  return lines.join('\n');
+  return lines;
 }

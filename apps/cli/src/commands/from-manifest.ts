@@ -30,6 +30,7 @@ import {
   planUpdate,
   skipPackages,
   trackPackages,
+  trackedNames,
   unpinPackage,
   unskipPackages,
   untrackPackages,
@@ -248,6 +249,15 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     listPackages(plugin, makeCtx(deps), deps.getStore, { subtype, onlyOutdated, showAll }),
   );
 
+  // `--all` marks what the applist tracks (#5). The operation leaves the
+  // applist closed under `showAll`, so the read is here, after the probe,
+  // and never for a plugin with no applist keys, which tracks nothing.
+  const tracked = showAll
+    ? new Set(
+        manifest.configKeys.length > 0 ? trackedNames(plugin, await deps.getStore(), subtype) : [],
+      )
+    : undefined;
+
   if (result.fellBackToAll) {
     // Advice for a human, not part of the payload.
     printHuman(
@@ -260,14 +270,16 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   if (showJson) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
-    // (#51). The success path keeps the documented PackageStatus[] shape.
+    // (#51). The success path keeps the documented PackageStatus[] shape,
+    // and under `--all` each entry gains `tracked` (#5).
+    const packages = tracked
+      ? result.statuses.map((s) => ({ ...s, tracked: tracked.has(s.ref.name) }))
+      : result.statuses;
     const payload =
-      result.warnings.length > 0
-        ? { error: result.warnings.join('; '), packages: result.statuses }
-        : result.statuses;
+      result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
     console.log(JSON.stringify(payload, null, 2));
   } else {
-    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated));
+    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated, tracked));
   }
 }
 

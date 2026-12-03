@@ -10,7 +10,7 @@
 
 import { runCommand } from 'citty';
 import type { CommandDef, SubCommandsDef } from 'citty';
-import { type Mock, describe, expect, it, vi } from 'vitest';
+import { type Mock, describe, expect, it } from 'vitest';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { tempApplist } from '../../fixtures/applist';
 import {
@@ -27,10 +27,14 @@ describe('each flag reaches the operation (#144)', () => {
   const applist = tempApplist();
   captureConsole();
 
-  it('list: the subtype shortcut and --only-outdated scope the listing, and --all never opens the applist', async () => {
+  // `--all` reads the applist since #5, to mark the tracked rows; that
+  // read is proven in list-json-error.
+  it('list: the subtype shortcut and --only-outdated scope the listing', async () => {
     const plugin = fakeSubtypedPlugin({ outdated: ['alpha'] });
-    const getStore = vi.fn(applist.open('brew:\n  casks:\n    - tracked\n'));
-    const tree = commandsFromManifest(plugin, { ...fakeDeps(applist), getStore });
+    const tree = commandsFromManifest(
+      plugin,
+      fakeDeps(applist, { applist: 'brew:\n  casks:\n    - tracked\n' }),
+    );
     const list = (tree.subCommands as SubCommandsDef).list as CommandDef;
 
     await runCommand(list, { rawArgs: ['--cask', '--only-outdated', '--all'] });
@@ -39,7 +43,6 @@ describe('each flag reaches the operation (#144)', () => {
       subtype: 'casks',
       onlyOutdated: true,
     });
-    expect(getStore).not.toHaveBeenCalled();
   });
 
   it('install: the positionals become refs of the subtype and --dry-run reaches each attempt; with no positional, the tracked applist does', async () => {

@@ -5,13 +5,16 @@
 // surfaces them as { error, packages } instead of a bare []. Tracked scoping
 // and the fell-back verdict are proven at the operation in
 // test/integration/plugins/operations.test.ts; the table itself in
-// test/unit/commands/render-list.test.ts.
+// test/unit/commands/render-list.test.ts. The mark `--all` puts on a
+// tracked row, and the `tracked` field it adds to --json (#5), are here,
+// because the applist read behind them is the command's.
 
 import { runCommand } from 'citty';
 import type { CommandDef, SubCommandsDef } from 'citty';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import type { Plugin, PluginContext, PluginManifest } from '../../../src/plugins/types';
+import { stripAnsi } from '../../../src/ui/width';
 import { tempApplist } from '../../fixtures/applist';
 import { fakeDeps } from '../../fixtures/fake-plugin';
 
@@ -132,5 +135,78 @@ describe('list renders the listing', () => {
     expect(text).toContain('macup fake track <name...>');
     expect(text).toContain('alpha');
     expect(text).toContain('1.0.0');
+  });
+});
+
+// `list --all` marks what the applist tracks (#5): the tracked names come
+// from the applist through `trackedNames`, one row of each kind here.
+describe('list --all marks the tracked packages', () => {
+  const applist = tempApplist();
+  afterEach(() => vi.restoreAllMocks());
+
+  function twoPackagePlugin(configKeys: PluginManifest['configKeys']): Plugin {
+    return {
+      manifest: { ...manifest, configKeys },
+      check: async () => {},
+      list: async () => [
+        {
+          ref: { kind: 'fake', name: 'alpha' },
+          installed: true,
+          installedVersion: '1.0.0',
+          updateStatus: 'current',
+        },
+        {
+          ref: { kind: 'fake', name: 'beta' },
+          installed: true,
+          installedVersion: '2.0.0',
+          updateStatus: 'current',
+        },
+      ],
+    };
+  }
+
+  async function run(plugin: Plugin, rawArgs: string[]): Promise<string> {
+    const tree = commandsFromManifest(plugin, fakeDeps(applist, { applist: 'npm:\n  - alpha\n' }));
+    const out = captureStdout();
+    try {
+      await runCommand((tree.subCommands as SubCommandsDef).list as CommandDef, { rawArgs });
+    } finally {
+      out.restore();
+    }
+    return stripAnsi(out.lines.join('\n'));
+  }
+
+  it('text: a mark on the tracked row only, and one legend line that explains it', async () => {
+    const text = await run(twoPackagePlugin(['npm']), ['--all']);
+
+    expect(text).toMatch(/• ✔ alpha/);
+    expect(text).toMatch(/ {2}✔ beta/);
+    expect(text).not.toMatch(/• ✔ beta/);
+    expect(text.match(/• tracked in applist\.yaml/g)).toHaveLength(1);
+  });
+
+  it.each([
+    { plugin: 'one with applist keys', configKeys: ['npm'], tracked: [true, false] },
+    { plugin: 'one with no applist keys', configKeys: [], tracked: [false, false] },
+  ] as const)(
+    '--json: each entry carries tracked, for $plugin',
+    async ({ configKeys, tracked }) => {
+      const parsed = JSON.parse(
+        await run(twoPackagePlugin([...configKeys]), ['--all', '--json']),
+      ) as { tracked: boolean }[];
+
+      expect(parsed.map((p) => p.tracked)).toEqual(tracked);
+    },
+  );
+
+  it.each([
+    { scope: 'list without --all', configKeys: ['npm'], args: [] },
+    { scope: 'a plugin with no applist keys', configKeys: [], args: ['--all'] },
+  ] as const)('no mark and no legend for $scope', async ({ configKeys, args }) => {
+    const text = await run(twoPackagePlugin([...configKeys]), [...args]);
+
+    expect(text).toContain('alpha');
+    expect(text).not.toContain('•');
+    expect(text).not.toContain('tracked in applist.yaml');
   });
 });

@@ -95,6 +95,18 @@ By default `list` shows only packages tracked in your
 [applist.yaml](/docs/guides/configuration). If you track none, it falls back to
 showing everything installed and suggests `macup <id> track <name...>`.
 
+With `--all`, a `•` at the start of a row marks a package your applist tracks,
+and a dim legend line under the listing says so. A plugin with no applist keys,
+such as `system` or `xcode`, tracks nothing, so its rows carry no mark:
+
+```text
+  UP-TO-DATE (2)
+• ✔ ripgrep 14.1.0
+  ✔ wget    1.24.5
+
+  • tracked in applist.yaml
+```
+
 Homebrew adds subtype scoping. Without a subtype flag, `list` shows every
 subtype:
 

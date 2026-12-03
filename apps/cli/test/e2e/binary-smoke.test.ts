@@ -73,7 +73,7 @@ function isScript(path: string): boolean {
     closeSync(fd);
   }
 }
-const LAUNCHER = PRESENT && isScript(BINARY);
+const THROUGH_LAUNCHER = PRESENT && isScript(BINARY);
 
 const VERSION = (
   JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }
@@ -120,7 +120,7 @@ function sandbox(): Sandbox {
   const applist = join(home, 'applist.yaml');
   writeFileSync(applist, 'version: 1\n', 'utf8');
   const path = [stubs.bin];
-  if (LAUNCHER) {
+  if (THROUGH_LAUNCHER) {
     const node = join(dir, 'node');
     mkdirSync(node);
     symlinkSync(process.execPath, join(node, 'node'));

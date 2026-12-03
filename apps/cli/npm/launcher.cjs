@@ -5,6 +5,8 @@
 // and this file runs it with the same arguments and exits with its code.
 //
 // Plain CommonJS with no dependencies, so it starts on any Node a user has.
+// It holds no macup code, so it starts the binary with `child_process`
+// directly: the ExecRunner rule in CLAUDE.md governs macup's own calls.
 // `scripts/stage-npm.ts` copies it into the published package as bin/macup.cjs.
 
 'use strict';

@@ -127,8 +127,8 @@ jobs:
     # Builds the binaries, then drives them as a child process against a PATH
     # of stub backends (apps/cli/test/e2e). The vitest suites prove the
     # sources; this is the only job that proves the shipped artefact boots,
-    # dispatches, and exits right (ADR 0065). It runs the suite twice: against
-    # the binary the release and the Homebrew tap ship, and against `macup`
+    # dispatches, and exits right (ADR 0065). It runs the suite against each
+    # binary the release and the Homebrew tap ship, then against `macup`
     # installed by npm from the staged packages, after a dry publish of all
     # three. MACUP_E2E_BINARY makes the suite require what it names, so it can
     # never pass here by skipping.
@@ -151,4 +151,8 @@ jobs:
         env:
           # Relative to apps/cli, which is where the filtered script runs.
           MACUP_E2E_BINARY: dist/macup-darwin-arm64
+      # The Intel binary, under Rosetta on the Apple silicon runner.
+      - run: pnpm --filter macup test:e2e
+        env:
+          MACUP_E2E_BINARY: dist/macup-darwin-x64
       - run: pnpm --filter macup smoke:npm

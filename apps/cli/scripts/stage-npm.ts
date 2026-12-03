@@ -25,23 +25,23 @@ import {
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { z } from 'zod';
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ARCHES = ['arm64', 'x64'] as const;
 
 /** The fields of apps/cli/package.json the published manifests copy. */
-export interface CliManifest {
-  readonly name: string;
-  readonly version: string;
-  readonly description?: string;
-  readonly keywords?: readonly string[];
-  readonly author?: string;
-  readonly license?: string;
-  readonly repository?: unknown;
-  readonly bugs?: unknown;
-  readonly homepage?: string;
-  readonly [field: string]: unknown;
-}
+const CliManifest = z.looseObject({
+  version: z.string().min(1),
+  description: z.string().optional(),
+  keywords: z.array(z.string()).optional(),
+  author: z.string().optional(),
+  license: z.string().optional(),
+  repository: z.unknown().optional(),
+  bugs: z.unknown().optional(),
+  homepage: z.string().optional(),
+});
+export type CliManifest = z.infer<typeof CliManifest>;
 
 export interface StageOptions {
   /** apps/cli/package.json, parsed. */
@@ -52,8 +52,6 @@ export interface StageOptions {
   readonly license: string;
   /** Emptied, then filled with one directory per package. */
   readonly out: string;
-  /** The launcher source. Defaults to apps/cli/npm/launcher.cjs. */
-  readonly launcher?: string;
 }
 
 function writeJson(path: string, value: unknown): void {
@@ -115,10 +113,7 @@ export function stageNpmPackages(opts: StageOptions): string[] {
   }
 
   const dir = join(out, 'macup');
-  copyExecutable(
-    opts.launcher ?? join(CLI_ROOT, 'npm', 'launcher.cjs'),
-    join(dir, 'bin', 'macup.cjs'),
-  );
+  copyExecutable(join(CLI_ROOT, 'npm', 'launcher.cjs'), join(dir, 'bin', 'macup.cjs'));
   writeJson(join(dir, 'package.json'), {
     name: 'macup',
     ...shared,
@@ -142,7 +137,7 @@ export function stageNpmPackages(opts: StageOptions): string[] {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const repo = resolve(CLI_ROOT, '..', '..');
   const staged = stageNpmPackages({
-    manifest: JSON.parse(readFileSync(join(CLI_ROOT, 'package.json'), 'utf8')) as CliManifest,
+    manifest: CliManifest.parse(JSON.parse(readFileSync(join(CLI_ROOT, 'package.json'), 'utf8'))),
     binaries: join(CLI_ROOT, 'dist'),
     readme: join(repo, 'README.md'),
     license: join(repo, 'LICENSE.md'),

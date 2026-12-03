@@ -98,6 +98,7 @@ jobs:
         working-directory: apps/cli
         run: |
           MACUP_E2E_BINARY=dist/macup-darwin-arm64 pnpm test:e2e
+          MACUP_E2E_BINARY=dist/macup-darwin-x64 pnpm test:e2e
           pnpm smoke:npm
 
       # Packed here so the publish job uploads exactly these bytes. A tarball
@@ -144,10 +145,16 @@ jobs:
         with:
           name: npm-packs
           path: npm-packs
+      # A package already at this version was published by an earlier run
+      # that failed part-way, so a re-run skips it and finishes the set.
       - name: Publish macup-darwin-arm64, macup-darwin-x64, then macup
         run: |
           VERSION=$(node -p "require('./apps/cli/package.json').version")
           for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+            if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
+              echo "$pkg@$VERSION is already on npm, skipping"
+              continue
+            fi
             npm publish "npm-packs/$pkg-$VERSION.tgz" --access public --provenance
           done
         env:

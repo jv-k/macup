@@ -103,6 +103,15 @@ export const TITLE_GAP = 1;
 /** Cells between two parts of the words set into the table's rule: its view, its filter and its position. */
 export const TITLE_PART_GAP = 2;
 
+/** Cells between a box's side and what it holds, as in the doctor tab's system box. */
+export const BOX_PADDING = 1;
+
+/** Cells between a label and what follows it on the doctor tab: a fact's value, a finding's detail. */
+export const FACT_GAP = 2;
+
+/** Blank rows between two blocks of the doctor tab's report. */
+export const BLOCK_GAP = 1;
+
 /** Rows the scrolled-back drawer's new-lines marker takes at its foot. */
 export const MARKER_ROWS = 1;
 

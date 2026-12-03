@@ -40,7 +40,8 @@ Promote the doctor's probe to the plugin layer (`src/plugins/probe.ts`) as
 first step: `check()` then `list()`, one outcome vocabulary
 (`ok | unavailable | timeout | failed`), one call. `opts.timeoutMs` is
 optional. Only the doctor's deep checks pass one, and every other consumer
-takes none, matching what each already did. `opts.skipCheck` lets the
+takes none, matching what each already did. (Amended below, #332: the
+dashboard's checks pass one too.) `opts.skipCheck` lets the
 doctor keep its own `missingBinaries` gate and skip the now-redundant
 `check()` call, preserving both its existing report line and its existing
 test fixtures (several of which are deliberately incomplete `Plugin`
@@ -115,3 +116,7 @@ Alternatives considered for the amendment:
 
 - Keep the bypass and share only the classification, exporting a `classify(err)` from the probe. Removes the duplicate split but leaves two call paths into `check()`, one of them without the probe's abort chaining.
 - Make `skipList` a narrower type, an `ok` outcome without a `statuses` field. Truer to what ran, and a second outcome shape for every consumer to narrow over, for one caller that wants an empty `before` anyway.
+
+## Amendment: the dashboard's checks take a time limit (2026-12-03, #303, #332)
+
+The decision for #303 puts a time limit on the dashboard's backend checks and nowhere else: 30 seconds for each backend, and 90 for brew, whose `brew outdated` asks the network. The dashboard's check is `listPackages` under `showAll`, so `listPackages` now takes `timeoutMs` and hands it to `probeOrThrow`, which throws its `ProbeTimeoutError` when the time runs out. The dashboard catches that class and shows the tab as timed out, a state of its own apart from failed. Every other consumer still passes no limit, so the command line waits for a slow backend as it always did.

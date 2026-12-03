@@ -58,7 +58,7 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import { type BackendCheck, problemText } from './checks';
+import { type BackendCheck, isProblem, problemText } from './checks';
 import {
   type Row,
   type TableStore,
@@ -513,7 +513,7 @@ export class DashboardSession {
 // The exit report prints after the dashboard closes and says "failed" on its
 // own, so it takes the backend's message, not the dashboard's line.
 function reasonOf(check: BackendCheck): string {
-  return check.state === 'failed' || check.state === 'unavailable'
+  return isProblem(check)
     ? (check.detail ?? check.reason)
     : 'The check after the verb did not finish';
 }

@@ -26,6 +26,8 @@ export const GLYPHS = {
   /** In-progress marker for the activity header (ADR 0043). Static: the
    *  streamed output lines below it are the motion, not an animated glyph. */
   activity: '◐',
+  /** A check that ran out of time, in the dashboard: a clock face, apart from a failure's cross. */
+  timeout: '◷',
   bullet: '•',
   arrow: '→',
   question: '?',

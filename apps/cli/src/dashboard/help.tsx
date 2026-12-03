@@ -35,9 +35,13 @@ import { ROW_MARKER } from './size';
  * drop rank is its place in the order it leaves a narrowing line: shift+tab
  * first, the arrows last. `? Help` and `q Quit` never leave. `a` names the
  * view it switches to, `t` what it does in the view on show, and a tab that cannot track (Xcode, System, doctor)
- * offers neither `a` nor `t` (#331).
+ * offers neither `a` nor `t` (#331). A tab with no backend to search offers no `s` (#332).
  */
-export function keyHints(view: TableView, trackable: boolean): readonly KeyHint[] {
+export function keyHints(
+  view: TableView,
+  trackable: boolean,
+  searchable: boolean,
+): readonly KeyHint[] {
   return [
     { key: 'tab', action: 'Next', drop: 8 },
     { key: 'shift+tab', action: 'Back', drop: 1 },
@@ -49,7 +53,7 @@ export function keyHints(view: TableView, trackable: boolean): readonly KeyHint[
     { key: 'i', action: 'Install', drop: 5 },
     // In the tracked view every row is tracked, so t there untracks.
     ...(trackable ? [{ key: 't', action: view === 'tracked' ? 'Untrack' : 'Track', drop: 9 }] : []),
-    { key: 's', action: 'Search', drop: 6 },
+    ...(searchable ? [{ key: 's', action: 'Search', drop: 6 }] : []),
     { key: 'r', action: 'Check', drop: 3 },
     ...(trackable
       ? [{ key: 'a', action: view === 'tracked' ? 'Installed' : 'Tracked', drop: 7 }]
@@ -70,6 +74,19 @@ export const FILTER_HINTS: readonly KeyHint[] = [
 export const CONFIRM_HINTS: readonly KeyHint[] = [
   { key: 'y', action: 'Untrack' },
   { key: 'esc', action: 'Cancel' },
+];
+
+/**
+ * The hint line on the doctor tab: the scroll keys move its report, and r
+ * runs the checks again.
+ */
+export const DOCTOR_HINTS: readonly KeyHint[] = [
+  { key: 'tab', action: 'Next', drop: 4 },
+  { key: 'shift+tab', action: 'Back', drop: 1 },
+  { key: ARROW_KEYS, action: 'Scroll', drop: 3 },
+  { key: 'r', action: 'Run again', drop: 2 },
+  { key: '?', action: 'Help' },
+  { key: 'q', action: 'Quit' },
 ];
 
 /** The hint line while the help is open: Escape or ? closes it, and Escape drops first. */
@@ -166,8 +183,8 @@ function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
   );
 }
 
-/** A run of hints, {@link HINT_GAP} cells apart. */
-const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
+/** A run of hints, {@link HINT_GAP} cells apart: the hint line's, and a blank panel's keys. */
+export const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
   hints.map((hint, i) => (
     <span key={hint.key}>
       {i > 0 ? spaces(HINT_GAP) : ''}

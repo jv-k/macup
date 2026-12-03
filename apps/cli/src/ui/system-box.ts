@@ -13,10 +13,11 @@
  */
 
 import type { SystemInfo } from '../system-info';
-import { GLYPHS, type Painter, paint } from './theme';
+import { GLYPHS, type Painter, type Role, paint } from './theme';
 import { visualWidth, wrapAnsiToWidth } from './width';
 
-const TITLE = 'SYSTEM';
+/** The title in the box's top border. */
+export const SYSTEM_TITLE = 'SYSTEM';
 const UNKNOWN = 'Unknown';
 /** Cells between the label column and the value column. */
 const GAP = 2;
@@ -41,39 +42,74 @@ function gigabytes(bytes: number, unit: number): string {
   return `${shown} GB`;
 }
 
-function rows(info: SystemInfo, p: Painter): [string, string][] {
-  const value = (fact: string | null, missing = UNKNOWN): string =>
-    fact === null ? p.muted(missing) : p.good(fact);
-  // Items join with a comma, never a middle dot (ADR 0064, Look).
-  const comma = p.muted(', ');
+/** One run of a fact's value, in the role it is drawn in, or unstyled. */
+export interface FactPart {
+  readonly text: string;
+  readonly role?: Role;
+}
+
+/** One row of the system box: its label, and its value as styled runs. */
+export interface SystemFact {
+  readonly label: string;
+  readonly value: readonly FactPart[];
+}
+
+/**
+ * The box's rows from collected facts, each value as runs in their roles, so
+ * the command line paints them and the dashboard's doctor tab draws them in
+ * its own spans.
+ */
+export function systemFacts(info: SystemInfo): readonly SystemFact[] {
+  const value = (fact: string | null, missing = UNKNOWN): FactPart =>
+    fact === null ? { text: missing, role: 'muted' } : { text: fact, role: 'good' };
   const { name, version, build } = info.os;
   const osParts = [name, version].filter((s): s is string => s !== null);
   if (build !== null) osParts.push(`(${build})`);
 
   return [
-    ['macOS', value(osParts.length > 0 ? osParts.join(' ') : null)],
-    ['Model', value(info.model)],
-    ['Chip', `${value(info.chip)} ${p.good(`(${info.arch})`)}`],
-    ['Memory', value(info.memoryBytes === null ? null : gigabytes(info.memoryBytes, 2 ** 30))],
-    [
-      'Disk',
-      value(
-        info.disk === null
-          ? null
-          : `${gigabytes(info.disk.freeBytes, 1e9)} free of ${gigabytes(info.disk.totalBytes, 1e9)}`,
-      ),
-    ],
-    ['Shell', value(info.shell)],
-    ['macup', value(info.macupVersion)],
-    [
-      'Backends',
-      info.backends.length === 0
-        ? p.muted('None available')
-        : info.backends
-            .map((b) => `${p.text(b.bin)} ${value(b.version, 'version unknown')}`)
-            .join(comma),
-    ],
+    { label: 'macOS', value: [value(osParts.length > 0 ? osParts.join(' ') : null)] },
+    { label: 'Model', value: [value(info.model)] },
+    {
+      label: 'Chip',
+      value: [value(info.chip), { text: ' ' }, { text: `(${info.arch})`, role: 'good' }],
+    },
+    {
+      label: 'Memory',
+      value: [value(info.memoryBytes === null ? null : gigabytes(info.memoryBytes, 2 ** 30))],
+    },
+    {
+      label: 'Disk',
+      value: [
+        value(
+          info.disk === null
+            ? null
+            : `${gigabytes(info.disk.freeBytes, 1e9)} free of ${gigabytes(info.disk.totalBytes, 1e9)}`,
+        ),
+      ],
+    },
+    { label: 'Shell', value: [value(info.shell)] },
+    { label: 'macup', value: [value(info.macupVersion)] },
+    {
+      label: 'Backends',
+      value:
+        info.backends.length === 0
+          ? [{ text: 'None available', role: 'muted' }]
+          : info.backends.flatMap((b, i): FactPart[] => [
+              // Items join with a comma, never a middle dot (ADR 0064, Look).
+              ...(i > 0 ? [{ text: ', ', role: 'muted' as const }] : []),
+              { text: b.bin, role: 'text' },
+              { text: ' ' },
+              value(b.version, 'version unknown'),
+            ]),
+    },
   ];
+}
+
+function rows(info: SystemInfo, p: Painter): [string, string][] {
+  return systemFacts(info).map(({ label, value }) => [
+    label,
+    value.map((part) => (part.role === undefined ? part.text : p[part.role](part.text))).join(''),
+  ]);
 }
 
 /** Draw the system box from collected facts, as many lines as it needs, fitted to `width`. */
@@ -99,8 +135,8 @@ export function renderSystemBox(info: SystemInfo, opts: SystemBoxOptions = {}): 
   });
 
   // The title sits in the top border: `╭─ SYSTEM ───╮`.
-  const titleCells = `${GLYPHS.rule} ${TITLE} `.length;
-  const top = `${p.muted(`${GLYPHS.cornerTopLeft}${GLYPHS.rule}`)} ${p.bold(p.section(TITLE))} ${p.muted(
+  const titleCells = `${GLYPHS.rule} ${SYSTEM_TITLE} `.length;
+  const top = `${p.muted(`${GLYPHS.cornerTopLeft}${GLYPHS.rule}`)} ${p.bold(p.section(SYSTEM_TITLE))} ${p.muted(
     `${GLYPHS.rule.repeat(inner + EDGE - titleCells)}${GLYPHS.cornerTopRight}`,
   )}`;
   const bottom = p.muted(

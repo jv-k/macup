@@ -1,13 +1,15 @@
 // One backend's check for the dashboard (ADR 0064, #261): the list operation
 // over the backend, classified so a missing backend is unavailable and any
 // other error is a failure, and neither stops the rest of the dashboard. A
-// check that did not load says what happened and what to do (#328).
+// check that did not load says what happened and what to do (#328). Each
+// check has a time limit, longer for brew (#303).
 
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import xcodePlugin from '../../../plugins/xcode';
-import { checkBackend } from '../../../src/dashboard/checks';
+import { checkBackend, checkTimeoutMs } from '../../../src/dashboard/checks';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import { tempApplist } from '../../fixtures/applist';
@@ -88,4 +90,12 @@ describe('checkBackend', () => {
       }
     },
   );
+});
+
+describe('checkTimeoutMs', () => {
+  it('gives brew 90 seconds for brew outdated, and every other backend 30', () => {
+    expect([brewPlugin, npmPlugin, xcodePlugin].map(checkTimeoutMs)).toEqual([
+      90_000, 30_000, 30_000,
+    ]);
+  });
 });

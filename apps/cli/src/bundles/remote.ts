@@ -25,11 +25,14 @@ import { ErrInvalidConfig } from '../errors';
 import { boundedFailureMessage } from '../plugins/helpers';
 import type { ExecRunner } from '../plugins/types';
 import {
+  BUNDLE_FILE_EXT,
   type CachedRemote,
   type NameContext,
   type RemoteBody,
   type RemoteSource,
   bundleFileStem,
+  checkExtends,
+  classifyReference,
   lookupName,
   parseBundleText,
 } from './resolve';
@@ -52,7 +55,7 @@ export interface RemoteOptions {
   readonly offline?: boolean;
 }
 
-const isUrl = (ref: string) => /^https?:\/\//.test(ref);
+const isUrl = (ref: string) => classifyReference(ref) === 'url';
 
 function parseSpec(spec: string): { owner: string; repo: string; file: string } {
   const [owner, repo, ...rest] = spec.split('/');
@@ -64,7 +67,7 @@ function parseSpec(spec: string): { owner: string; repo: string; file: string } 
   return {
     owner: owner as string,
     repo: repo as string,
-    file: /\.ya?ml$/.test(path) ? path : `${path}.yaml`,
+    file: BUNDLE_FILE_EXT.test(path) ? path : `${path}.yaml`,
   };
 }
 
@@ -125,7 +128,7 @@ async function readCached(path: string): Promise<string | undefined> {
     return await readFile(path, 'utf8');
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
-    throw err;
+    throw new ErrInvalidConfig(path, `cannot read the cached bundle: ${(err as Error).message}`);
   }
 }
 
@@ -169,7 +172,8 @@ async function obtain(ref: string, opts: RemoteOptions): Promise<Obtained> {
     };
   }
   // Validate before the write, so the cache never holds a body that fails resolve.
-  parseBundleText(result.stdout, url, bundleFileStem(path));
+  const name = bundleFileStem(path);
+  checkExtends(parseBundleText(result.stdout, url, name), name, 'cache', url);
   await mkdir(dirname(path), { recursive: true });
   await atomicWriteFile(path, result.stdout);
   return { path, text: result.stdout, warnings: [], fetched: true };
@@ -189,11 +193,11 @@ async function cachedNamed(cacheDir: string, name: string): Promise<CachedRemote
     entries = await readdir(cacheDir, { recursive: true });
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
-    throw err;
+    throw new ErrInvalidConfig(cacheDir, `cannot read the bundle cache: ${(err as Error).message}`);
   }
   // Sorted path order decides between two origins with one stem (ADR 0082 decision 13).
   return entries
-    .filter((rel) => /\.ya?ml$/.test(rel) && bundleFileStem(rel) === name)
+    .filter((rel) => BUNDLE_FILE_EXT.test(rel) && bundleFileStem(rel) === name)
     .filter((rel) => rel.startsWith(`github${sep}`) || rel.startsWith(`url${sep}`))
     .sort()
     .map((rel) => ({ path: join(cacheDir, rel), origin: originOf(rel) }));
@@ -243,7 +247,9 @@ export async function fetchBundle(
   deps: FetchDeps,
 ): Promise<FetchResult> {
   const path = remoteCachePath(ref, deps.cacheDir);
-  if (deps.dryRun) {
+  // A dry run plans the fetch a real run would make: none on a cache hit
+  // without a refresh, which reads the cache as a real run does.
+  if (deps.dryRun && (options.refresh || (await readCached(path)) === undefined)) {
     return { path, fetched: false, planned: dryRunLine(remoteUrl(ref)), warnings: [] };
   }
   const remoteOpts = { ...deps, refresh: options.refresh ?? false };

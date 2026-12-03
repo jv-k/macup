@@ -31,6 +31,9 @@ import type { PackageRef, Plugin } from '../plugins/types';
 import { type BundleBody, BundleSchema, LABELED_TARGETS } from './schema';
 import type { IdentityRule } from './state';
 
+/** The extensions of a bundle file, which also mark a reference as a path. */
+export const BUNDLE_FILE_EXT = /\.ya?ml$/;
+
 /** What a reference string names, by its spelling alone. */
 export type ReferenceKind = 'path' | 'url' | 'spec' | 'name';
 
@@ -41,7 +44,7 @@ export type ReferenceKind = 'path' | 'url' | 'spec' | 'name';
  */
 export function classifyReference(ref: string): ReferenceKind {
   if (/^https?:\/\//.test(ref)) return 'url';
-  if (/\.ya?ml$/.test(ref) || /^(\/|\.\/|\.\.\/|~)/.test(ref)) return 'path';
+  if (BUNDLE_FILE_EXT.test(ref) || /^(\/|\.\/|\.\.\/|~)/.test(ref)) return 'path';
   if (ref.includes('/')) return 'spec';
   return 'name';
 }
@@ -119,8 +122,6 @@ export interface ResolveContext {
   readonly cwd: string;
   /** The URL, spec and cache rungs. */
   readonly remote: RemoteSource;
-  /** How package names compare (ADR 0074). Defaults to the built-in plugins' rules. */
-  readonly identity?: IdentityRule;
 }
 
 /** One package in a flattened bundle, under its target key, with the first bundle that supplied it. */
@@ -153,7 +154,7 @@ export interface FlatPin {
 export interface FlatBundle {
   /** The union of every package list, most-inherited first. */
   readonly packages: readonly FlatPackage[];
-  /** The pins, nearest first. */
+  /** The pins in the order each first appears, each with its nearest value. */
   readonly pins: readonly FlatPin[];
 }
 
@@ -205,7 +206,7 @@ export function identityRuleFor(plugins: readonly Plugin[]): IdentityRule {
 
 /** The bundle name a file answers to: its base name without `.yaml` or `.yml`. */
 export function bundleFileStem(path: string): string {
-  return basename(path).replace(/\.ya?ml$/, '');
+  return basename(path).replace(BUNDLE_FILE_EXT, '');
 }
 
 /**
@@ -239,16 +240,24 @@ async function exists(path: string): Promise<boolean> {
   );
 }
 
-async function loadFile(kind: 'file' | 'path', path: string): Promise<Loaded> {
-  let text: string;
+// Any read failure is a config error, a missing file and a directory alike
+// (ADR 0038).
+async function readBundleFile(path: string): Promise<string> {
   try {
-    text = await readFile(path, 'utf8');
+    return await readFile(path, 'utf8');
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      throw new ErrInvalidConfig(path, 'no bundle file here');
-    }
-    throw err;
+    const code = (err as NodeJS.ErrnoException).code;
+    throw new ErrInvalidConfig(
+      path,
+      code === 'ENOENT'
+        ? 'no bundle file here'
+        : `cannot read the bundle file: ${(err as Error).message}`,
+    );
   }
+}
+
+async function loadFile(kind: 'file' | 'path', path: string): Promise<Loaded> {
+  const text = await readBundleFile(path);
   const name = bundleFileStem(path);
   return { key: path, name, source: { kind, path }, body: parseBundleText(text, path, name) };
 }
@@ -321,7 +330,7 @@ async function loadSource(
     case 'inline':
       return { key: `inline:${name}`, name, source, body: ctx.definitions[name] as BundleBody };
     case 'cache': {
-      const text = await readFile(source.path, 'utf8');
+      const text = await readBundleFile(source.path);
       const body = parseBundleText(text, source.path, name);
       return { key: source.path, name, source, body };
     }
@@ -362,6 +371,41 @@ function whereOf(source: BundleSource): string {
 // An `extends` entry is a bare name or a path relative to the extending file
 // (ADR 0041). The network and the cache are out of reach, so a chain
 // resolves the same offline as on.
+function extendsRefusal(entry: string, from: BundleSource['kind']): string | undefined {
+  const kind = classifyReference(entry);
+  if (kind === 'url') return 'a URL is not allowed';
+  if (kind === 'spec') return 'a GitHub spec is not allowed';
+  if (kind === 'name') return undefined;
+  if (isAbsolute(entry) || entry.startsWith('~')) return 'an absolute path is not allowed';
+  if (from === 'inline' || from === 'cache') {
+    return `a relative path needs a bundle file to be relative to, and this one is ${from}`;
+  }
+  return undefined;
+}
+
+/**
+ * Refuse a bundle whose `extends` holds an entry its source may not use: a
+ * URL, a spec or an absolute path anywhere, and a relative path in an inline
+ * or cached bundle. The remote source runs it before a body reaches the cache.
+ * @throws ErrInvalidConfig naming the first entry refused.
+ */
+export function checkExtends(
+  body: Pick<BundleBody, 'extends'>,
+  name: string,
+  from: BundleSource['kind'],
+  where: string,
+): void {
+  for (const entry of body.extends) {
+    const why = extendsRefusal(entry, from);
+    if (why !== undefined) {
+      throw new ErrInvalidConfig(
+        where,
+        `${name} extends "${entry}": ${why}; extends takes a bundle name or a path relative to the extending file`,
+      );
+    }
+  }
+}
+
 async function loadParent(
   child: Loaded,
   entry: string,
@@ -369,22 +413,10 @@ async function loadParent(
   warnings: Set<string>,
 ): Promise<Loaded> {
   const where = whereOf(child.source);
-  const refuse = (why: string) =>
-    new ErrInvalidConfig(
-      where,
-      `${child.name} extends "${entry}": ${why}; extends takes a bundle name or a path relative to the extending file`,
-    );
-  const kind = classifyReference(entry);
-  if (kind === 'url') throw refuse('a URL is not allowed');
-  if (kind === 'spec') throw refuse('a GitHub spec is not allowed');
-  if (kind === 'name') return loadName(entry, ctx, false, warnings, where);
-  if (isAbsolute(entry) || entry.startsWith('~')) throw refuse('an absolute path is not allowed');
-  if (child.source.kind === 'inline' || child.source.kind === 'cache') {
-    throw refuse(
-      `a relative path needs a bundle file to be relative to, and this one is ${child.source.kind}`,
-    );
-  }
-  return loadFile('path', resolvePath(dirname(child.source.path), entry));
+  checkExtends({ extends: [entry] }, child.name, child.source.kind, where);
+  if (classifyReference(entry) === 'name') return loadName(entry, ctx, false, warnings, where);
+  // checkExtends has refused a relative path from an inline or cached bundle.
+  return loadFile('path', resolvePath(dirname(whereOf(child.source)), entry));
 }
 
 // Depth first, left to right, parents before the child. The visited set
@@ -511,7 +543,7 @@ export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<R
   const warnings = new Set<string>();
   const { root, portable } = await loadReference(ref, ctx, warnings);
   const order = await traverse(root, ctx, warnings);
-  const flat = merge(order, ctx.identity ?? identityRuleFor(BUILTIN_PLUGINS), warnings);
+  const flat = merge(order, identityRuleFor(BUILTIN_PLUGINS), warnings);
   return {
     name: root.name,
     source: root.source,
@@ -542,7 +574,7 @@ export function resolvedPackages(
   const out: Record<string, BundlePackage[]> = {};
   for (const pkg of flat.packages) {
     const manifest = plugins.find((p) =>
-      p.manifest.configKeys.includes(pkg.key as never),
+      (p.manifest.configKeys as readonly string[]).includes(pkg.key),
     )?.manifest;
     // The bundle schema derives its keys from the same manifests, so a key
     // with no plugin only arises from a caller passing a narrower set.

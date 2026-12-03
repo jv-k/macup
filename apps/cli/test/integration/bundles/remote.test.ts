@@ -16,8 +16,8 @@ import {
 import { type ResolveContext, resolveBundle } from '../../../src/bundles/resolve';
 import { bundleCacheDir, bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
-import { ErrInvalidConfig } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { expectConfigError } from './config-error';
 
 const SPEC = 'jv-k/bundles/base';
 const RAW = 'https://raw.githubusercontent.com/jv-k/bundles/HEAD/base.yaml';
@@ -136,13 +136,17 @@ describe('remote bundles: the cache (ADR 0082)', () => {
     ],
     ['curl missing from PATH', ok({}), [], /curl is not on PATH/],
     ['a fetched body that fails the schema', ok({ xcode: ['16.0'] }), ['curl'], /Unrecognized key/],
+    [
+      'a fetched body whose extends a cached bundle cannot use',
+      ok({ extends: ['./common.yaml'] }),
+      ['curl'],
+      /a relative path needs a bundle file to be relative to, and this one is cache/,
+    ],
   ])(
     'fails resolve with a config error, and caches nothing, for %s',
     async (_label, result, onPath, message) => {
       const { exec } = runner(result, onPath);
-      const failure = resolveBundle(SPEC, context({ exec }));
-      await expect(failure).rejects.toBeInstanceOf(ErrInvalidConfig);
-      await expect(failure).rejects.toThrow(message);
+      await expectConfigError(resolveBundle(SPEC, context({ exec })), message);
       expect(await exists(cachedSpec())).toBe(false);
     },
   );
@@ -160,7 +164,7 @@ describe('remote bundles: the cache (ADR 0082)', () => {
     ],
   ])('makes no curl call and writes no cache on a miss under %s', async (_label, mode, message) => {
     const { exec, run } = runner();
-    await expect(resolveBundle(SPEC, context({ exec, ...mode }))).rejects.toThrow(message);
+    await expectConfigError(resolveBundle(SPEC, context({ exec, ...mode })), message);
     expect(run).not.toHaveBeenCalled();
     expect(await exists(cacheDir)).toBe(false);
   });
@@ -184,7 +188,10 @@ describe('remote bundles: the cache (ADR 0082)', () => {
 
   it('refuses a spec with no path, and shows the expected form', () => {
     expect(() => remoteUrl('jv-k/bundles')).toThrow(
-      /owner\/repo\/path, such as jv-k\/bundles\/base/,
+      expect.objectContaining({
+        exitCode: 1,
+        message: expect.stringMatching(/owner\/repo\/path, such as jv-k\/bundles\/base/),
+      }),
     );
   });
 });
@@ -246,8 +253,8 @@ describe('fetchBundle', () => {
       shadow: `bundle "base" is defined in 2 places; using inline in ${applistPath}, which shadows cached ${SPEC} at ${cachedSpec()}`,
       warnings: [],
     });
-    expect((await fetchBundle(SPEC, {}, deps)).fetched).toBe(false);
-    expect((await fetchBundle(SPEC, { refresh: true }, deps)).fetched).toBe(true);
-    expect(run).toHaveBeenCalledTimes(2);
+    // Once cached, a dry run plans nothing, because a real run would fetch nothing.
+    expect((await fetchBundle(SPEC, {}, { ...deps, dryRun: true })).planned).toBeUndefined();
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });

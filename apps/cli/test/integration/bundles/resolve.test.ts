@@ -14,7 +14,7 @@ import {
 } from '../../../src/bundles/resolve';
 import { bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
-import { ErrInvalidConfig } from '../../../src/errors';
+import { expectConfigError } from './config-error';
 
 let home: string;
 let dir: string;
@@ -82,7 +82,7 @@ describe('resolveBundle: extends (ADR 0046)', () => {
     await file('a', { extends: ['b'] });
     await file('b', { extends: ['c'] });
     await file('c', { extends: ['a'] });
-    await expect(resolveBundle('a', context())).rejects.toThrow(/extends cycle: a -> b -> c -> a/);
+    await expectConfigError(resolveBundle('a', context()), /extends cycle: a -> b -> c -> a/);
   });
 
   it('resolves pins nearest first, and warns once for a different value and never for an equal one', async () => {
@@ -113,9 +113,7 @@ describe('resolveBundle: extends (ADR 0046)', () => {
   ])('refuses %s as the file loads', async (_label, parent, message) => {
     await file('base', parent);
     await file('dev', { extends: ['base'] });
-    const failure = resolveBundle('dev', context());
-    await expect(failure).rejects.toBeInstanceOf(ErrInvalidConfig);
-    await expect(failure).rejects.toThrow(message);
+    await expectConfigError(resolveBundle('dev', context()), message);
   });
 
   it.each([
@@ -136,7 +134,7 @@ describe('resolveBundle: extends (ADR 0046)', () => {
       where === 'inline'
         ? context({ definitions: { dev: inline({ extends: [entry] }) } })
         : context();
-    await expect(resolveBundle('dev', ctx)).rejects.toThrow(message);
+    await expectConfigError(resolveBundle('dev', ctx), message);
   });
 });
 
@@ -195,7 +193,12 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
 
   it('fails a URL or spec with a config error when the remote source is the null one', async () => {
     for (const ref of ['https://example.com/team.yaml', 'jv-k/bundles/team']) {
-      await expect(resolveBundle(ref, context())).rejects.toBeInstanceOf(ErrInvalidConfig);
+      await expectConfigError(resolveBundle(ref, context()), /there is no remote source/);
     }
+  });
+
+  it('fails a path it cannot read with a config error, as it fails a missing one', async () => {
+    await expectConfigError(resolveBundle('~', context()), /cannot read the bundle file: EISDIR/);
+    await expectConfigError(resolveBundle('./none.yaml', context()), /no bundle file here/);
   });
 });

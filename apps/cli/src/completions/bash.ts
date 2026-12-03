@@ -27,6 +27,15 @@ export function generateBashCompletions(plugins: readonly Plugin[]): string {
   // wherever a flag can go, since both are usable alongside plugin/action args.
   const pathFlags = GLOBAL_FLAGS.filter((f) => f.path).map((f) => `--${f.name}`);
   const prevIsPath = pathFlags.map((f) => `"$prev" == "${f}"`).join(' || ');
+  // The word-valued flags: bash offers the flag's words after it.
+  const valueFlags = GLOBAL_FLAGS.filter((f) => f.value);
+  const valueCases = valueFlags
+    .map(
+      (f) =>
+        `    --${f.name}) COMPREPLY=( $(compgen -W "${f.value?.choices.join(' ')}" -- "$cur") ); return ;;`,
+    )
+    .join('\n');
+  const anywhereFlags = [...pathFlags, ...valueFlags.map((f) => `--${f.name}`)];
 
   const surfaces = plugins.map((p) => pluginSurface(p.manifest));
   const pluginCases = surfaces
@@ -76,6 +85,11 @@ _macup() {
     return
   fi
 
+  # These take one of a fixed set of words.
+  case "$prev" in
+${valueCases}
+  esac
+
   if [[ \${COMP_CWORD} -eq 1 ]]; then
     COMPREPLY=( $(compgen -W "${ids.join(' ')} ${globalFlags}" -- "$cur") )
     return
@@ -93,9 +107,9 @@ ${nounFlagCases}
     case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
 ${flagCases}
     esac
-    # --applist is usable alongside plugin/action args, so offer it here too,
-    # appended rather than replacing the per-command flags above.
-    COMPREPLY+=( $(compgen -W "${pathFlags.join(' ')}" -- "$cur") )
+    # --applist and --theme are usable alongside plugin/action args, so offer
+    # them here too, appended rather than replacing the per-command flags above.
+    COMPREPLY+=( $(compgen -W "${anywhereFlags.join(' ')}" -- "$cur") )
     return
   fi
 }

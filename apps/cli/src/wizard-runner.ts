@@ -48,11 +48,11 @@ function pickerMaxItems(total: number): number {
   return Math.min(total, cap);
 }
 
-// Composes the autocomplete picker's prompt: title plus a dim count
+// Composes the autocomplete picker's prompt: title plus a muted count
 // summary. Keyboard hints (PgUp/PgDn, type-to-filter) live in the
 // picker's own dim help footer below the option list.
 function pickerMessage(title: string, summary: string, color: boolean): string {
-  return `${title}  ${logui.paint(color).dim(`· ${summary}`)}`;
+  return `${title}  ${logui.paint(color).muted(`${logui.GLYPHS.separator} ${summary}`)}`;
 }
 
 // "About macup" panel rendered via clack note() when the user picks the
@@ -60,9 +60,9 @@ function pickerMessage(title: string, summary: string, color: boolean): string {
 // to pickTarget() afterward.
 function printAboutScreen(color: boolean): void {
   const c = logui.paint(color);
-  const dim = c.dim;
+  const dim = c.muted;
   const code = c.bold;
-  const head = (t: string) => c.bold(c.cyan(t));
+  const head = (t: string) => c.bold(c.section(t));
 
   const lines: string[] = [];
   lines.push('macup tracks and updates developer packages on macOS — Homebrew formulas/casks,');
@@ -97,7 +97,7 @@ function pluginCategoryFor(target: Target, plugins: readonly Plugin[]): string {
   const plugin = plugins.find((p) => p.manifest.id === target.pluginId);
   if (!plugin) return target.pluginId;
   const cat = plugin.manifest.category ?? plugin.manifest.displayName;
-  if (target.subtype) return `${cat} · ${target.subtype}`;
+  if (target.subtype) return `${cat} ${logui.GLYPHS.separator} ${target.subtype}`;
   return cat;
 }
 
@@ -181,7 +181,8 @@ async function promptTrackedSetPicker(
   const total = packages.length;
   const installedCount = packages.filter((p) => p.installed).length;
   const trackedCount = tracked.length;
-  const summary = `${total} ${total === 1 ? 'package' : 'packages'} · ${trackedCount} tracked · ${installedCount} installed`;
+  const sep = logui.GLYPHS.separator;
+  const summary = `${total} ${total === 1 ? 'package' : 'packages'} ${sep} ${trackedCount} tracked ${sep} ${installedCount} installed`;
   const choice = await pageableAutocompleteMultiselect<string>({
     message: pickerMessage(`Tracked packages for ${label}`, summary, deps.color),
     options,
@@ -248,7 +249,7 @@ async function promptSearchAndPick(
       if (tracked.has(r.name)) tags.push('tracked');
       if (r.description) tags.push(r.description);
       const opt: { label: string; value: string; hint?: string } = { label: r.name, value: r.name };
-      if (tags.length > 0) opt.hint = tags.join(' · ');
+      if (tags.length > 0) opt.hint = tags.join(` ${logui.GLYPHS.separator} `);
       return opt;
     }),
     maxItems: pickerMaxItems(total),
@@ -297,8 +298,8 @@ async function applySyncTracked(
   }
   const c = logui.paint(deps.color);
   const parts: string[] = [];
-  for (const a of adds) parts.push(c.green(`+${a}`));
-  for (const r of removes) parts.push(c.red(`-${r}`));
+  for (const a of adds) parts.push(c.good(`+${a}`));
+  for (const r of removes) parts.push(c.bad(`-${r}`));
   logui.print(`\n${logui.header('TRACKED')} ${parts.join(' ')}`);
 }
 
@@ -401,15 +402,15 @@ export async function dispatchAction(action: DispatchedAction, deps: CliDeps): P
     await runVerb(plugin, deps, action);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    // Indent + dim the failure block so it visually sits under the
+    // Indent + mute the failure block so it visually sits under the
     // spinner's `◇  N/M Updating <pkg>` line rather than barging out
-    // at column 0. First line gets a dim ↳ arrow at the
+    // at column 0. First line gets a muted trace arrow at the
     // command-content column; continuation lines (e.g. multi-line
     // stderr from brew's xcrun + Warning + Error blocks) sit one
     // indent deeper.
     const c = logui.paint(deps.color);
-    const dim = c.dim;
-    const arrow = c.dim('↳');
+    const dim = c.muted;
+    const arrow = c.muted(logui.GLYPHS.trace);
     const lines = msg.split('\n');
     const head = lines[0] ?? msg;
     logui.printErr(`  ${arrow} ${dim(`${target.pluginId} ${command} failed: ${head}`)}`);

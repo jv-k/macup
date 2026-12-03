@@ -8,8 +8,8 @@
  * @module
  */
 
-import pc from 'picocolors';
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../plugins/types';
+import { GLYPHS, paint } from '../ui/theme';
 
 /** @see {@link TracingExecRunner} */
 export interface TracingOptions {
@@ -46,10 +46,7 @@ export class TracingExecRunner implements ExecRunner {
   }
 
   async run(cmd: string, args: readonly string[], opts?: ExecRunOptions): Promise<ExecResult> {
-    const dim = (s: string) => (this.color ? pc.dim(s) : s);
-    const red = (s: string) => (this.color ? pc.red(s) : s);
-    const green = (s: string) => (this.color ? pc.green(s) : s);
-    const cyan = (s: string) => (this.color ? pc.cyan(s) : s);
+    const { muted: dim, bad: red, good: green, info: cyan } = paint(this.color);
     const cmdLine = args.length > 0 ? `${cmd} ${args.join(' ')}` : cmd;
     const cap = Math.max(20, this.maxLineWidth - 2);
 
@@ -101,7 +98,7 @@ export class TracingExecRunner implements ExecRunner {
     }
 
     const status = result.exitCode === 0 ? green('exit=0') : red(`exit=${result.exitCode}`);
-    this.print(`  ${dim(`↳ ${status} · ${ms}ms`)}`);
+    this.print(`  ${dim(`${GLYPHS.trace} ${status} ${GLYPHS.separator} ${ms}ms`)}`);
     return result;
   }
 
@@ -145,7 +142,7 @@ function clip(line: string, max: number): string {
   if (line.length <= max) return line;
   // Reserve 2 chars for the ellipsis + count overhead won't fit on tiny
   // caps — but `cap` is floored at 20 so this is always safe.
-  const ellipsis = ` … (+${line.length - max + 1} chars)`;
+  const ellipsis = ` ${GLYPHS.ellipsis} (+${line.length - max + 1} chars)`;
   return `${line.slice(0, max - ellipsis.length)}${ellipsis}`;
 }
 

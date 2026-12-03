@@ -21,10 +21,12 @@ import type { Plugin } from '../plugins/types';
 const esc = (s: string): string => s.replace(/'/g, "'\\''");
 
 // One `_arguments` spec per global flag: an aliased modifier excludes its own
-// pair; a path flag carries a `_files` value spec, narrowed to the declared
-// extensions when the surface names any.
+// pair; a word-valued flag offers its words; a path flag carries a `_files`
+// value spec, narrowed to the declared extensions when the surface names any.
 function globalSpec(f: GlobalFlag): string {
   if (f.alias) return `'(-${f.alias} --${f.name})'{-${f.alias},--${f.name}}'[${f.description}]'`;
+  if (f.value)
+    return `'--${f.name}[${f.description}]:${f.value.hint}:(${f.value.choices.join(' ')})'`;
   const glob = f.path?.extensions ? ` -g "*.(${f.path.extensions.join('|')})"` : '';
   return `'--${f.name}[${f.description}]:${f.path?.hint ?? 'value'}:_files${glob}'`;
 }

@@ -24,6 +24,7 @@ import type { MutateFailure } from '../errors';
 import type { MutateVerb } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import * as log from '../ui/log';
+import type { Role } from '../ui/theme';
 
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
 export type MutationMode = MutateVerb;
@@ -291,15 +292,15 @@ interface OutcomeStyle {
   /** The prose form: the JSON keeps `already-present`, the user reads "already present". */
   readonly word: string;
   readonly glyph: string;
-  readonly tone: keyof log.Painter;
+  readonly tone: Role;
 }
 
 const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
-  installed: { word: 'installed', glyph: log.GLYPHS.success, tone: 'green' },
-  updated: { word: 'updated', glyph: log.GLYPHS.success, tone: 'green' },
-  'already-present': { word: 'already present', glyph: log.GLYPHS.bullet, tone: 'dim' },
-  failed: { word: 'failed', glyph: log.GLYPHS.error, tone: 'red' },
-  unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'dim' },
+  installed: { word: 'installed', glyph: log.GLYPHS.success, tone: 'good' },
+  updated: { word: 'updated', glyph: log.GLYPHS.success, tone: 'good' },
+  'already-present': { word: 'already present', glyph: log.GLYPHS.bullet, tone: 'muted' },
+  failed: { word: 'failed', glyph: log.GLYPHS.error, tone: 'bad' },
+  unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'muted' },
 };
 
 /**
@@ -319,7 +320,7 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
  */
 export function renderText(report: MutationReport, opts: RenderOptions = {}): string {
   const painter = log.paint(opts.color ?? false);
-  const { dim } = painter;
+  const { muted } = painter;
   const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
 
   const idPad = Math.max(0, ...report.plugins.map((p) => p.pluginId.length));
@@ -335,7 +336,7 @@ export function renderText(report: MutationReport, opts: RenderOptions = {}): st
     );
     if (p.detail) {
       for (const line of p.detail.split('\n')) {
-        lines.push(`    ${dim(`${log.GLYPHS.arrow} ${line}`)}`);
+        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
       }
     }
   }
@@ -353,7 +354,7 @@ export function renderText(report: MutationReport, opts: RenderOptions = {}): st
   if (lines.length > 0) lines.push('');
   const backendsFailed = failedPlugins(report);
   if (report.packages.length === 0 && backendsFailed === 0) {
-    lines.push(`  ${dim(`Nothing to ${report.mode}.`)}`);
+    lines.push(`  ${muted(`Nothing to ${report.mode}.`)}`);
     return lines.join('\n');
   }
   const counts: Readonly<Partial<Record<PackageOutcome, number>>> = report.summary;

@@ -126,7 +126,8 @@ export function splitLeadingSpaces(s: string): { opens: string; lead: string; re
 /**
  * Wrap `text` into rows of at most `maxCells`, ANSI-aware: escape sequences
  * cost nothing, an SGR span open at a row end is closed there and reopened on
- * the next row, and fullwidth codepoints count two cells. Breaks fall at
+ * the next row (a 24-bit or 256-colour foreground included), and fullwidth
+ * codepoints count two cells. Breaks fall at
  * spaces; `hard` also splits a single word wider than `maxCells` by cells.
  * A break that lands on a space consumes it, so no continuation row opens
  * one cell off its column, and a row that was only that space (between two
@@ -144,8 +145,36 @@ export function wrapAnsiToWidth(
 ): string[] {
   const options = { hard: opts.hard ?? false, trim: false, wordWrap: true };
   return text.split('\n').flatMap((paragraph) => {
-    const [first = '', ...rest] = wrapAnsi(paragraph, maxCells, options).split('\n');
+    const rows = carryExtendedForeground(wrapAnsi(paragraph, maxCells, options).split('\n'));
+    const [first = '', ...rest] = rows;
     return [first, ...rest.map(consumeSeparator).filter((row) => stripAnsi(row) !== '')];
+  });
+}
+
+// Every SGR sequence, with its parameters: `39`, `38;2;166;226;46`.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching ANSI on purpose
+const SGR = /\x1b\[([0-9;]*)m/g;
+
+// fast-wrap-ansi carries only a one-number SGR code across a break, so a 256-
+// or 24-bit foreground (`38;5;n`, `38;2;r;g;b`), the form the themes paint in,
+// would run past the row end into the next row's gutter and indent. This
+// closes such a span at each row end and reopens it at the start of the next
+// row, the same treatment the wrapper gives a one-number code.
+function carryExtendedForeground(rows: readonly string[]): string[] {
+  let open: string | undefined;
+  return rows.map((row) => {
+    const head = open ? `${open}${row}` : row;
+    for (const [sequence, params = ''] of row.matchAll(SGR)) {
+      if (params.startsWith('38;')) open = sequence;
+      else if (
+        params === '' ||
+        params === '0' ||
+        params === '39' ||
+        /^(3[0-7]|9[0-7])$/.test(params)
+      )
+        open = undefined;
+    }
+    return open ? `${head}\x1b[39m` : head;
   });
 }
 

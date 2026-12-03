@@ -29,6 +29,7 @@ import { defineCommand, runMain } from 'citty';
 import {
   extractApplistFlag,
   extractLogFlag,
+  extractThemeFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
   rewriteDeprecatedVerbAliases,
@@ -71,9 +72,11 @@ export { detectShellFromEnv } from './commands/shell';
 // happens before the error boundary below exists.
 let applistFlag: string | undefined;
 let logFlag: string | undefined;
+let themeFlag: string | undefined;
 try {
   applistFlag = extractApplistFlag(process.argv);
   logFlag = extractLogFlag(process.argv);
+  themeFlag = extractThemeFlag(process.argv);
 } catch (err) {
   if (err instanceof MacupError) {
     console.error(`error: ${err.message}`);
@@ -97,8 +100,20 @@ const trackablePluginIds = new Set(
   BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).map((p) => p.manifest.id),
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
+// Bootstrap settles the theme (#248), and an unknown --theme is the one error
+// it raises; like a missing flag value above, it lands before the boundary.
+let deps: ReturnType<typeof bootstrap>;
+try {
+  deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag, theme: themeFlag });
+} catch (err) {
+  if (err instanceof MacupError) {
+    console.error(`error: ${err.message}`);
+    process.exit(err.exitCode);
+  }
+  throw err;
+}
+// After bootstrap, so the notice is drawn in the run's theme.
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-const deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag });
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
 // then exit. Registered here (vs at module import) so importing any of

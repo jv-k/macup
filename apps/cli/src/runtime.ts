@@ -27,16 +27,22 @@ const ROUND_PILL_PROGRAMS = new Set(['iTerm.app', 'ghostty', 'WezTerm', 'kitty',
  * square ends (ADR 0064). The caps sit in the Private Use Area, so a terminal
  * draws them only when it paints powerline glyphs itself or its font carries
  * them; anywhere else they show as a missing-glyph box. This returns true for
- * terminals known to draw them and false otherwise. `MACUP_PILLS=round` or
- * `MACUP_PILLS=square` overrides the guess.
+ * terminals known to draw them and false otherwise. The applist's `ui.pills`
+ * (`configured`) overrides the guess, and `MACUP_PILLS=round` or
+ * `MACUP_PILLS=square` overrides both, as an environment variable outranks a
+ * config file.
  *
  * tmux and screen replace `TERM_PROGRAM`, so the check also reads the
  * variables the outer terminal leaves behind (`LC_TERMINAL`, session ids).
  */
-export function useRoundPills(env: NodeJS.ProcessEnv = process.env): boolean {
+export function useRoundPills(
+  env: NodeJS.ProcessEnv = process.env,
+  configured: 'auto' | 'round' | 'square' = 'auto',
+): boolean {
   const override = env.MACUP_PILLS?.toLowerCase();
   if (override === 'round') return true;
   if (override === 'square') return false;
+  if (configured !== 'auto') return configured === 'round';
 
   const program = env.TERM_PROGRAM ?? '';
   const term = env.TERM ?? '';

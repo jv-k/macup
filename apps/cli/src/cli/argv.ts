@@ -16,9 +16,10 @@
  *      without being registered as citty subcommands — which keeps them out
  *      of per-plugin `--help` and the generated completions.
  *
- *   4) Pull `--applist <path>` out of argv, for the same reason as (2): it
- *      selects the config the whole run reads and writes, so it is consumed
- *      at bootstrap rather than by any one subcommand (#17, ADR 0044).
+ *   4) Pull `--applist <path>`, `--log <path>` and `--theme <name>` out of
+ *      argv, for the same reason as (2): each sets something the whole run
+ *      uses, so it is consumed at bootstrap rather than by any one
+ *      subcommand (#17, ADR 0044, #16, #248).
  *
  * All are pure transforms over argv, exported so cli.ts and any future
  * in-process tests can drive them deterministically without spawning.
@@ -125,9 +126,15 @@ export function findUnknownTopLevelFlags(
  * usage error rather than a silent fallback: the whole point of these flags is
  * to redirect something away from its default, so guessing is worse than
  * stopping.
+ * `what` names the value in that error: a path unless the caller says otherwise.
  * @throws ErrUsage when the flag is present with no value, or with a value that looks like another flag.
  */
-export function extractPathFlag(argv: string[], name: string, hint: string): string | undefined {
+export function extractPathFlag(
+  argv: string[],
+  name: string,
+  hint: string,
+  what = 'a path',
+): string | undefined {
   const flag = `--${name}`;
   const inlinePrefix = `${flag}=`;
   let value: string | undefined;
@@ -151,7 +158,7 @@ export function extractPathFlag(argv: string[], name: string, hint: string): str
       // flag is a filename. The `=` spelling is the escape hatch for a value
       // that really does start with a dash.
       if (next === undefined || next === '' || next.startsWith('-')) {
-        throw new ErrUsage(`${flag} requires a path (e.g. ${hint})`);
+        throw new ErrUsage(`${flag} requires ${what} (e.g. ${hint})`);
       }
       value = next;
       i++;
@@ -160,7 +167,7 @@ export function extractPathFlag(argv: string[], name: string, hint: string): str
     if (tok.startsWith(inlinePrefix)) {
       const inline = tok.slice(inlinePrefix.length);
       if (inline === '') {
-        throw new ErrUsage(`${flag} requires a path (e.g. ${hint})`);
+        throw new ErrUsage(`${flag} requires ${what} (e.g. ${hint})`);
       }
       value = inline;
       continue;
@@ -183,6 +190,11 @@ export function extractApplistFlag(argv: string[]): string | undefined {
 /** `--log <path>`: the file this run appends its subprocess log to (#16). */
 export function extractLogFlag(argv: string[]): string | undefined {
   return extractPathFlag(argv, 'log', '--log ~/macup.log');
+}
+
+/** `--theme <name>`: the colour theme this run draws with (#248, ADR 0064). */
+export function extractThemeFlag(argv: string[]): string | undefined {
+  return extractPathFlag(argv, 'theme', '--theme nord', 'a theme name');
 }
 
 /**

@@ -17,6 +17,10 @@
  * ref it would have attempted is `planned`, and one whose call threw anyway
  * is `failed` with that detail.
  *
+ * An update holds back a package whose app is open before the batch (ADR
+ * 0073), so the caller hands those in apart from the runs, and each is
+ * `deferred` with the reason, dry run or not.
+ *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
  * combination from canned data.
@@ -37,7 +41,7 @@ export type MutationMode = MutateVerb;
 export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable' | 'planned';
 
 /** Update outcome, as `CONTEXT.md` defines it. */
-export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned';
+export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | 'deferred';
 
 /** Every outcome either verb can produce. */
 export type PackageOutcome = InstallOutcome | UpdateOutcome;
@@ -47,7 +51,11 @@ export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> 
   readonly pluginId: string;
   readonly ref: PackageRef;
   readonly outcome: O;
-  /** The bounded per-ref message the run recorded (from `ErrMutateFailed`, or a bare Error the command loop bounded), present only on a `failed` entry. */
+  /**
+   * Why: on a `failed` entry, the bounded per-ref message the run recorded
+   * (from `ErrMutateFailed`, or a bare Error the command loop bounded); on a
+   * `deferred` entry, {@link DEFERRED_REASON}. Absent on every other outcome.
+   */
   readonly detail?: string;
 }
 
@@ -266,10 +274,25 @@ function entriesFor<O extends InstallOutcome | UpdateOutcome>(
   }
 }
 
+/** The reason every `deferred` entry carries, in the text and the JSON alike. */
+export const DEFERRED_REASON = 'app is open';
+
+/** One package an update held back before the batch because its app is open (ADR 0073). */
+export interface DeferredPackage {
+  readonly pluginId: string;
+  readonly ref: PackageRef;
+}
+
 /** How {@link buildMutationReport} describes the run beyond its plugins. */
 export interface BuildOptions {
   /** The run mutated nothing (ADR 0056). Sets the report's `dryRun`; false by default. */
   readonly dryRun?: boolean;
+  /**
+   * The packages an update held back because their app is open, none of
+   * them in any run's refs. Each is `deferred`, after the runs' entries.
+   * Update only: an install defers nothing, so an install report ignores it.
+   */
+  readonly deferred?: readonly DeferredPackage[];
 }
 
 function count<O extends PackageOutcome>(
@@ -303,8 +326,16 @@ export function buildMutationReport(
     const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
     return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
   }
-  const packages = runs.flatMap((r) => entriesFor(r, classifyUpdate));
-  const zero = { updated: 0, failed: 0, unavailable: 0, planned: 0 };
+  const deferred = (opts.deferred ?? []).map(
+    ({ pluginId, ref }): PackageOutcomeEntry<'deferred'> => ({
+      pluginId,
+      ref,
+      outcome: 'deferred',
+      detail: DEFERRED_REASON,
+    }),
+  );
+  const packages = [...runs.flatMap((r) => entriesFor(r, classifyUpdate)), ...deferred];
+  const zero = { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 };
   return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
 }
 
@@ -315,8 +346,8 @@ function failedPlugins(report: MutationReport): number {
 /**
  * The exit code ADR 0052 rule 4 sets, which owns the rule: non-zero when a
  * package `failed` or a backend `failed` as a whole, at whichever step it
- * failed. `unavailable` and `planned` alone never force it, dry run or not
- * (ADR 0056). A bundle's named targets are held to the stricter rule, in
+ * failed. `unavailable`, `planned` and `deferred` alone never force it, dry
+ * run or not (ADR 0056, ADR 0073). A bundle's named targets are held to the stricter rule, in
  * ADR 0038, not here.
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
@@ -333,7 +364,7 @@ export interface RenderOptions {
 // did not. Only a dry run has `planned`, and it has nothing achieved.
 const OUTCOME_ORDER: Readonly<Record<MutationMode, readonly PackageOutcome[]>> = {
   install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
-  update: ['planned', 'updated', 'failed', 'unavailable'],
+  update: ['planned', 'updated', 'deferred', 'failed', 'unavailable'],
 };
 
 interface OutcomeStyle {
@@ -350,6 +381,7 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   failed: { word: 'failed', glyph: log.GLYPHS.error, tone: 'red' },
   unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'dim' },
   planned: { word: 'planned', glyph: log.GLYPHS.info, tone: 'cyan' },
+  deferred: { word: 'deferred', glyph: log.GLYPHS.warning, tone: 'yellow' },
 };
 
 /**

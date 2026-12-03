@@ -266,7 +266,7 @@ describe('buildMutationReport: backend that errored out entirely (#164)', () => 
 describe('buildMutationReport: dry run', () => {
   it.each([
     { mode: 'install' as const, zero: { installed: 0, 'already-present': 0 } },
-    { mode: 'update' as const, zero: { updated: 0 } },
+    { mode: 'update' as const, zero: { updated: 0, deferred: 0 } },
   ])(
     '$mode: every attempted ref planned, a thrown one failed with its detail, the others as a wet run has them',
     ({ mode, zero }) => {
@@ -501,5 +501,33 @@ describe('printMutationReport', () => {
     process.exitCode = seed;
     printMutationReport(clean, true);
     expect(process.exitCode).toBe(exit);
+  });
+});
+
+// #254: a package whose app is open is held back before the batch, so it
+// reaches the report as deferred, with the reason, and never as a failure.
+describe('buildMutationReport: deferred (#254)', () => {
+  it('lists a deferred package with the reason, counts it, and exits 0 when it is the only outcome', () => {
+    const iterm = ref('iterm2', 'cask');
+    const report = buildMutationReport(
+      'update',
+      [{ kind: 'ran', pluginId: 'brew', refs: [], before: [], after: [] }],
+      { deferred: [{ pluginId: 'brew', ref: iterm }] },
+    );
+    expect(report.packages).toEqual([
+      { pluginId: 'brew', ref: iterm, outcome: 'deferred', detail: 'app is open' },
+    ]);
+    expect(report.summary).toEqual({
+      updated: 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 0,
+      deferred: 1,
+    });
+    expect(exitCodeFor(report)).toBe(0);
+    const text = renderText(report);
+    expect(text).toMatch(/iterm2\s+deferred/);
+    expect(text).toContain('app is open');
+    expect(text).toContain('1 deferred');
   });
 });

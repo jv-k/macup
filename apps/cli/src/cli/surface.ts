@@ -257,10 +257,15 @@ export interface SurfaceFlag {
 }
 
 // The non-positional entries of an arg def, `--`-spelled, in declaration order.
+// A boolean that is on by default is typed in its negated form, `--no-defer`,
+// which is the spelling citty parses into `defer: false` and prints in help.
 function flagsOf(args: ArgsDef): SurfaceFlag[] {
   return Object.entries(args)
     .filter(([, def]) => def.type !== 'positional')
-    .map(([name]) => ({ flag: `--${name}`, inCompletions: true }));
+    .map(([name, def]) => ({
+      flag: def.type === 'boolean' && def.default === true ? `--no-${name}` : `--${name}`,
+      inCompletions: true,
+    }));
 }
 
 /** A noun's flags, for the shells and the reference; positionals excluded. */
@@ -365,6 +370,16 @@ const VERBS: readonly VerbSpec[] = [
       json: {
         type: 'boolean',
         description: 'Emit the end-of-run report as JSON instead of text.',
+      },
+      defer: {
+        type: 'boolean',
+        default: true,
+        description:
+          'Update a package even while its app is open. On a terminal, asks first whether to quit the app.',
+      },
+      yes: {
+        type: 'boolean',
+        description: 'Ask nothing: skip the confirmation, and quit no open app.',
       },
     },
   },

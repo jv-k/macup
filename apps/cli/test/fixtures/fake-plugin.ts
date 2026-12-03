@@ -22,9 +22,16 @@
 import type { CommandDef, SubCommandsDef } from 'citty';
 import { type Mock, type MockInstance, afterEach, beforeEach, vi } from 'vitest';
 import { type CommandDeps, commandsFromManifest } from '../../src/commands/from-manifest';
+import type { Asker } from '../../src/commands/open-apps';
 import { ErrMutateFailed } from '../../src/errors';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
-import type { Logger, PackageRef, Plugin, PluginManifest } from '../../src/plugins/types';
+import type {
+  ExecRunner,
+  Logger,
+  PackageRef,
+  Plugin,
+  PluginManifest,
+} from '../../src/plugins/types';
 import type { TempApplist } from './applist';
 
 /** The two mutating verbs the fake can carry, one per plugin. */
@@ -36,6 +43,8 @@ interface FakeCommonOptions {
   readonly failWith?: Readonly<Record<string, (ref: PackageRef) => unknown>>;
   /** Makes `check()` throw, for the unavailable-backend case. */
   readonly check?: () => Promise<void>;
+  /** The app bundle a name installs; given, the fake has `appBundles()` (#254). */
+  readonly apps?: Readonly<Record<string, string>>;
 }
 
 /** An install plugin: `list()` enumerates only what is installed. */
@@ -84,7 +93,17 @@ function listing(name: string, updateStatus: 'current' | 'outdated') {
  * test can count calls and read their order.
  */
 export function fakePlugin(opts: FakePluginOptions): Plugin {
-  const base = { manifest: fakeManifest(opts.verb), check: opts.check ?? (async () => {}) };
+  const { apps } = opts;
+  const base = {
+    manifest: fakeManifest(opts.verb),
+    check: opts.check ?? (async () => {}),
+    ...(apps
+      ? {
+          appBundles: async (_ctx: unknown, refs: readonly PackageRef[]) =>
+            refs.map((r) => apps[r.name]),
+        }
+      : {}),
+  };
   // Walks the refs one call at a time, the way the host's continue-past-failure
   // loop hands them over, and throws whatever `failWith` names for a ref.
   const mutate = (onSuccess: (name: string) => void) =>
@@ -190,6 +209,10 @@ export interface FakeCommandOptions {
   readonly log?: Logger;
   /** Whether the status bar and spinners are suppressed; true by default. */
   readonly suppressBar?: boolean;
+  /** The subprocess runner; a FixtureExecRunner with no fixtures by default. */
+  readonly exec?: ExecRunner;
+  /** The terminal `--no-defer` asks; the real one by default. */
+  readonly ask?: Asker;
 }
 
 /**
@@ -198,11 +221,12 @@ export interface FakeCommandOptions {
  */
 export function fakeDeps(applist: TempApplist, opts: FakeCommandOptions = {}): CommandDeps {
   return {
-    exec: new FixtureExecRunner({ fixtures: [], onPath: ['fake'] }),
+    exec: opts.exec ?? new FixtureExecRunner({ fixtures: [], onPath: ['fake'] }),
     log: opts.log ?? { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: applist.open(opts.applist ?? ''),
     suppressBar: opts.suppressBar ?? true,
     signal: opts.signal ?? new AbortController().signal,
+    ...(opts.ask ? { ask: opts.ask } : {}),
   };
 }
 

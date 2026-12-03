@@ -11,6 +11,7 @@ import { ConfigStore } from '../../../src/config/store';
 import { ErrMutateFailed, ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type {
+  ExecRunner,
   ListOptions,
   PackageRef,
   PackageStatus,
@@ -411,9 +412,10 @@ function allCommand(
   verb: MutationMode,
   constituents: readonly Plugin[],
   store: ConfigStore,
+  exec: ExecRunner = new FixtureExecRunner({ fixtures: [], onPath: [] }),
 ): CommandDef {
   const cmd = buildCompositeCommand(constituents, {
-    exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
+    exec,
     log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: async () => store,
     suppressBar: true,
@@ -593,7 +595,13 @@ describe('all update continues within and across backends, and reports (#164)', 
         detail: 'jq: checksum mismatch',
       },
     ]);
-    expect(report.summary).toEqual({ updated: 1, failed: 1, unavailable: 0, planned: 0 });
+    expect(report.summary).toEqual({
+      updated: 1,
+      failed: 1,
+      unavailable: 0,
+      planned: 0,
+      deferred: 0,
+    });
     expect(stderr()).toContain('system: excluded (skip.all)');
     expect(stderr()).toContain('UPDATING ALL');
     expect(process.exitCode).toBe(1);
@@ -612,7 +620,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
     });
     expect(process.exitCode).toBe(savedExitCode);
   });
@@ -1026,4 +1034,45 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       expect(process.exitCode).toBe(savedExitCode);
     },
   );
+});
+
+// #254, ADR 0073: `all update` holds back every constituent's open apps
+// after planning them all, so one lsappinfo call serves the whole run.
+describe('all update defers a package whose app is open (#254)', () => {
+  spyOnConsole();
+
+  it('defers each backend’s open app off one lsappinfo call, updates the rest, and exits 0', async () => {
+    const store = await storeWith('');
+    const bundles =
+      (map: Record<string, string>): Plugin['appBundles'] =>
+      async (_ctx, refs) =>
+        refs.map((r) => map[r.name]);
+    const brew = {
+      ...mutateFake({ verb: 'update', id: 'brew', installed: ['git', 'iterm2'] }),
+      appBundles: bundles({ iterm2: '/Applications/iTerm.app' }),
+    };
+    const appstore = {
+      ...mutateFake({ verb: 'update', id: 'appstore', installed: ['Things'] }),
+      appBundles: bundles({ Things: '/Applications/Things.app' }),
+    };
+    const running = ['/Applications/iTerm.app', '/Applications/Things.app']
+      .map((p) => `    bundle path="${p}"`)
+      .join('\n');
+    // strictConsume: a second lsappinfo call would throw.
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        { cmd: 'lsappinfo', args: ['list'], result: { stdout: running, stderr: '', exitCode: 0 } },
+      ],
+      strictConsume: true,
+    });
+    await runCommand(allCommand('update', [brew, appstore], store, exec), { rawArgs: [] });
+
+    expect(mutatedNames('update', brew)).toEqual(['git']);
+    expect(appstore.update).not.toHaveBeenCalled();
+    const out = stdout();
+    expect(out).toMatch(/iterm2\s+deferred/);
+    expect(out).toMatch(/Things\s+deferred/);
+    expect(out).toContain('1 updated, 2 deferred');
+    expect(process.exitCode).toBe(savedExitCode);
+  });
 });

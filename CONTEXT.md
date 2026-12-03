@@ -99,8 +99,12 @@ The per-run classification of one package by an install: `installed` (macup put 
 _Avoid_: install status, result, skipped (for already-present)
 
 **Update outcome**:
-The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, or `planned` (a Dry run would have attempted it). The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
+The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, `planned` (a Dry run would have attempted it), or `deferred`. The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
 _Avoid_: update status, result, skipped, up-to-date (for a package the run never touched)
+
+**Deferred**:
+The Update outcome of a package whose app is open when the run starts: a cask or App Store app whose update would replace a running app bundle. macup holds it back before the batch, reports it with the reason "app is open", and the next run picks it up, because it stays outdated. A fact about this run, never a failure, so `deferred` alone never forces a non-zero exit. `--no-defer` updates it anyway (ADR 0073).
+_Avoid_: skipped (that is a user choice in the applist), postponed, blocked, held
 
 **Dry run**:
 An install or update that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056).

@@ -258,10 +258,12 @@ export async function takeStateLock(
  */
 export type IdentityRule = (target: string, name: string) => string;
 
-// One package, whichever spelling each side used: same target, same kind (a
-// brew formula and cask sharing a name are two packages, ADR 0035), same
-// identity.
-function samePackage(a: PackageRecord, b: PackageRecord, identity: IdentityRule): boolean {
+/**
+ * Whether two records name one package, whichever spelling each side used:
+ * same target, same kind (a brew formula and cask sharing a name are two
+ * packages, ADR 0035), same identity.
+ */
+export function samePackage(a: PackageRecord, b: PackageRecord, identity: IdentityRule): boolean {
   return (
     a.target === b.target &&
     a.kind === b.kind &&

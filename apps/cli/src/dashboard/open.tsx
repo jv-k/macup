@@ -28,14 +28,17 @@ import { buildTabs } from './tabs';
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps): Promise<void> {
   const store = await deps.getStore();
-  const tabs = buildTabs(deps.registry, store);
-  const tracked = trackedPackages(deps.registry, store);
+  // The table, the badges and the plans read the adopted bundles too (#81),
+  // and the warnings print here, before the screen is taken (ADR 0063).
+  const view = deps.trackedView ? await deps.trackedView(store, 'act') : store;
+  const tabs = buildTabs(deps.registry, view);
+  const tracked = trackedPackages(deps.registry, view);
   // Quitting stops the checks and the verb still running, so a slow backend
   // does not hold the shell after the screen is gone. Ctrl-C reaches them
   // through deps.signal.
   const stop = new AbortController();
   const signal = AbortSignal.any([deps.signal, stop.signal]);
-  const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, store);
+  const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, view);
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const authorize = (plugins: readonly Plugin[], verb: UserMutateVerb) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
@@ -49,6 +52,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     exec: deps.exec,
     signal,
     store,
+    tracked: view,
     check,
     authorize,
   });

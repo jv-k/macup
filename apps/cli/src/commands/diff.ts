@@ -227,10 +227,20 @@ export function buildDiffCommand(deps: CliDeps) {
       // The strict read: it refuses a broken or missing named applist, as
       // load() would, and never migrates or writes (ADR 0058).
       const applist = await new ConfigStore(deps.resolvePaths()).readStrict();
-      process.exitCode = await runDiff({
+      const literal = {
+        list: (key: ApplistKey) => applist.tracked.filter((t) => t.key === key).map((t) => t.name),
+        // diff compares names only, so the pin and skip policy plays no part.
+        selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
+        adoptedBundles: () => applist.bundles,
+        bundleDefinitions: () => applist.bundleDefinitions,
+      };
+      // The adopted bundles count as tracked (#81). A read verb prints no
+      // bundle warning but the damaged state file's (ADR 0063).
+      const store = deps.trackedView ? await deps.trackedView(literal, 'read') : literal;
+      const code = await runDiff({
         registry: deps.registry,
         ctx: deps.pluginContext,
-        tracked: (key) => applist.tracked.filter((t) => t.key === key).map((t) => t.name),
+        tracked: (key) => store.list(key),
         json,
         print: (s) => console.log(s),
         color: deps.color,
@@ -241,6 +251,9 @@ export function buildDiffCommand(deps: CliDeps) {
               during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
             }),
       });
+      // The view may already have failed the run (ADR 0080), and no drift
+      // must not undo that.
+      process.exitCode = Math.max(code, Number(process.exitCode ?? 0));
     },
   });
 }

@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
+import { createTrackedOpener } from '../bundles/tracked-store';
 import { expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
 import { UiSchema, formatApplistIssueLines } from '../config/schema';
@@ -243,6 +244,20 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     return store;
   };
 
+  // One adopted-set resolve per run, offline, with its warnings on stderr
+  // whatever `--json` says (ADR 0056 rule 6).
+  const trackedView = createTrackedOpener({
+    env,
+    home,
+    cwd: input.cwd ?? process.cwd(),
+    exec,
+    applistPath: () => resolvePaths().applistPath,
+    warn: (line) => console.warn(logui.warning(line)),
+    fail: () => {
+      process.exitCode = 1;
+    },
+  });
+
   // The run record is a safety net for `undo --run` (ADR 0078), so a state
   // directory macup cannot write warns and lets the update go ahead.
   const runs = new RunStore(runsDir(env, home));
@@ -264,6 +279,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     registry,
     resolvePaths,
     getStore,
+    trackedView,
     env,
     home,
     platform: process.platform,

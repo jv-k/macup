@@ -236,7 +236,10 @@ async function runCompositeMutation(
   const { deps: runDeps, printHuman } = routeOutput(deps, showJson);
   const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
-  const planned = await planComposite(mode, constituents, store, () => makeCtx(deps), { dryRun });
+  const tracked = deps.trackedView === undefined ? store : await deps.trackedView(store, 'act');
+  const planned = await planComposite(mode, constituents, tracked, () => makeCtx(deps), {
+    dryRun,
+  });
   const open =
     mode === 'update'
       ? await checkOpenApps(

@@ -119,7 +119,13 @@ export interface SessionDeps {
   /** The runner whose stream sink is {@link DashboardSession.sink}. */
   readonly exec: ExecRunner;
   readonly signal: AbortSignal;
+  /** The literal applist, which `track` and `untrack` write. */
   readonly store: SessionStore;
+  /**
+   * What the table and the plans read: the literal applist with the adopted
+   * bundles over it (#81). The literal store when absent.
+   */
+  readonly tracked?: TableStore & PolicyStore;
   /** Check one backend, as the table does. It is the listing after a verb. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
   /**
@@ -310,7 +316,7 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const { store } = this.deps;
+    const store = this.deps.tracked ?? this.deps.store;
     const statuses = (plugin: Plugin): readonly PackageStatus[] => {
       const check = checks.get(plugin.manifest.id);
       return check?.state === 'loaded' ? check.statuses : [];
@@ -397,7 +403,8 @@ export class DashboardSession {
   // again. When it wrote, the tabs and the tracked rows are read again.
   private afterWrite(wrote: boolean): VerbResult {
     if (!wrote) return { checks: new Map() };
-    const { plugins, store } = this.deps;
+    const { plugins } = this.deps;
+    const store = this.deps.tracked ?? this.deps.store;
     return {
       checks: new Map(),
       applist: { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) },

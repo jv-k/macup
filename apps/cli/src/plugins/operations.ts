@@ -324,9 +324,45 @@ export type MutateVerb = 'install' | 'update';
 /** The signature `install()` and `update()` share. */
 export type MutateFn = NonNullable<Plugin['install']>;
 
+/** What a {@link MutateVerb} means wherever a caller would otherwise branch on it. */
+export interface MutateVerbFacts {
+  /** The progressive form a header, counter line or cancel notice reads in. */
+  readonly label: string;
+  /**
+   * What the verb adds to the `list()` that plans and verifies it: update
+   * reads only the outdated set, install the full listing, since a present
+   * ref that is up to date drops out of an outdated one and would read as
+   * freshly installed.
+   */
+  readonly listOptions: Readonly<ListOptions>;
+  /** The plugin method that carries the verb out. */
+  readonly method: 'install' | 'update';
+}
+
+/**
+ * One row per verb, so a caller looks the verb up rather than branching on
+ * it (#202). It lives here, in the plugin layer, because {@link mutateFor}
+ * reads it and the command layer imports from this one, never the reverse.
+ */
+export const MUTATE_VERBS: Readonly<Record<MutateVerb, MutateVerbFacts>> = {
+  install: { label: 'Installing', listOptions: {}, method: 'install' },
+  update: { label: 'Updating', listOptions: { onlyOutdated: true }, method: 'update' },
+};
+
 /** The verb's method on a plugin, or undefined where the plugin lacks it. */
 export function mutateFor(verb: MutateVerb, plugin: Plugin): MutateFn | undefined {
-  return verb === 'update' ? plugin.update : plugin.install;
+  return plugin[MUTATE_VERBS[verb].method];
+}
+
+/**
+ * One package's identity as a string, for indexing a listing or matching a
+ * failure to its ref. A formula and a cask sharing a name are different
+ * packages (ADR 0035), and `kind` is what separates them, so the key holds
+ * both. A kind never contains '/', so the key is unambiguous whatever the
+ * name holds.
+ */
+export function refKey(ref: PackageRef): string {
+  return `${ref.kind}/${ref.name}`;
 }
 
 /**
@@ -408,7 +444,7 @@ export interface ApplyOptions extends MutateOptions {
 // nothing at all. Always set when the verb threw, so a consumer can tell a
 // throw from a return by it.
 function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: unknown): string {
-  const own = named.find((f) => f.ref.kind === ref.kind && f.ref.name === ref.name);
+  const own = named.find((f) => refKey(f.ref) === refKey(ref));
   return own?.message ?? named[0]?.message ?? boundFailureText(errorMessage(err));
 }
 

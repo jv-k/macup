@@ -100,7 +100,7 @@ const pnpm: Plugin = {
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'pnpm', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['pnpm', ['doctor']]);
   },
 };
 

@@ -2,11 +2,12 @@
 // update run from a before/after `list()` snapshot, compute the exit code, and
 // render text and JSON. Everything here is canned data; nothing shells out.
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type PluginRun,
   buildMutationReport,
   exitCodeFor,
+  printMutationReport,
   renderJson,
   renderText,
 } from '../../../src/commands/mutation-report';
@@ -393,5 +394,57 @@ describe('renderText', () => {
   it('says there was nothing to do when no package reached the run', () => {
     expect(renderText(buildMutationReport('update', []))).toContain('Nothing to update.');
     expect(renderText(buildMutationReport('install', []))).toContain('Nothing to install.');
+  });
+});
+
+// #202: the one render-and-exit tail the single-plugin verbs and `all` share.
+describe('printMutationReport', () => {
+  const clean = buildMutationReport('install', [
+    { kind: 'ran', pluginId: 'brew', refs: [ref('jq')], before: [], after: [installed('jq')] },
+  ]);
+  const failed = buildMutationReport('install', [
+    {
+      kind: 'ran',
+      pluginId: 'brew',
+      refs: [ref('fd')],
+      before: [],
+      after: [],
+      failures: [{ ref: ref('fd'), message: 'Error: fd: no bottle available' }],
+    },
+  ]);
+  let savedExitCode: typeof process.exitCode;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    savedExitCode = process.exitCode;
+    vi.stubEnv('NO_COLOR', '1');
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    process.exitCode = savedExitCode;
+    vi.unstubAllEnvs();
+    logSpy.mockRestore();
+  });
+
+  it.each([
+    { showJson: true, printed: [[renderJson(clean)]] },
+    { showJson: false, printed: [[''], [renderText(clean)]] },
+  ])(
+    'prints the JSON document alone, or a blank line then the text report (json: $showJson)',
+    ({ showJson, printed }) => {
+      printMutationReport(clean, showJson);
+      expect(logSpy.mock.calls).toEqual(printed);
+    },
+  );
+
+  it.each([
+    { name: 'a failed package sets 1', report: failed, seed: undefined, exit: 1 },
+    { name: 'a clean report leaves an earlier non-zero code', report: clean, seed: 2, exit: 2 },
+    { name: 'a clean report writes no 0', report: clean, seed: undefined, exit: undefined },
+  ])('exit code: $name', ({ report, seed, exit }) => {
+    process.exitCode = seed;
+    printMutationReport(report, true);
+    expect(process.exitCode).toBe(exit);
   });
 });

@@ -10,7 +10,13 @@
 
 import type { ConfigStore } from '../config/store';
 import type { MutateFailure } from '../errors';
-import { applyRefs, mutateFor, planInstall, selectUpdate } from '../plugins/operations';
+import {
+  MUTATE_VERBS,
+  applyRefs,
+  mutateFor,
+  planInstall,
+  selectUpdate,
+} from '../plugins/operations';
 import { type ProbeOutcome, probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   MutateOptions,
@@ -110,11 +116,12 @@ export async function planComposite(
       continue;
     }
     const ctx = makeCtx();
+    const { listOptions } = MUTATE_VERBS[mode];
     if (mode === 'update') {
       // `all update` is the "update everything outdated" command, so it is
       // not scoped to the tracked applist (`showAll`), but skip and pin still
       // bind (ADR 0033), and unenforceable pins upgrade anyway (ADR 0034).
-      const outcome = await probe(plugin, ctx, { onlyOutdated: true });
+      const outcome = await probe(plugin, ctx, listOptions);
       plans.push(
         planFromProbe(
           plugin,
@@ -130,7 +137,7 @@ export async function planComposite(
     // and `all install` would silently no-op.
     const { refs } = await planInstall(plugin, async () => store, {});
     const skipList = opts.dryRun || refs.length === 0;
-    plans.push(planFromProbe(plugin, await probe(plugin, ctx, {}, { skipList }), refs));
+    plans.push(planFromProbe(plugin, await probe(plugin, ctx, listOptions, { skipList }), refs));
   }
   return plans;
 }

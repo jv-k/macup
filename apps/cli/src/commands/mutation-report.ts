@@ -21,8 +21,9 @@
  */
 
 import type { MutateFailure } from '../errors';
-import type { MutateVerb } from '../plugins/operations';
+import { type MutateVerb, refKey } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
+import { useColor } from '../runtime';
 import * as log from '../ui/log';
 
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
@@ -129,13 +130,6 @@ export interface UpdateReport {
 
 /** The whole report, shared by the exit-code predicate and both renderers so they cannot diverge. */
 export type MutationReport = InstallReport | UpdateReport;
-
-// A formula and a cask sharing a name are different packages (ADR 0035), and
-// `kind` is what separates them in a ref, so the snapshot index keys on both.
-// A kind never contains '/', so the key is unambiguous whatever the name holds.
-function refKey(ref: PackageRef): string {
-  return `${ref.kind}/${ref.name}`;
-}
 
 function indexSnapshot(snapshot: readonly PackageStatus[]): ReadonlyMap<string, PackageStatus> {
   return new Map(snapshot.map((s) => [refKey(s.ref), s]));
@@ -372,4 +366,20 @@ export function renderText(report: MutationReport, opts: RenderOptions = {}): st
 /** The same report for `--json`: plain and uniform across environments, so a script can parse it back. */
 export function renderJson(report: MutationReport): string {
   return JSON.stringify(report, null, 2);
+}
+
+/**
+ * The end of every install and update run, single-plugin and `all` alike:
+ * the JSON document alone on stdout under `--json`, otherwise a blank line
+ * and the text report, then the exit code. A clean report writes no code, so
+ * a non-zero one an earlier step set stands.
+ */
+export function printMutationReport(report: MutationReport, showJson: boolean): void {
+  if (showJson) {
+    console.log(renderJson(report));
+  } else {
+    log.print('');
+    log.print(renderText(report, { color: useColor() }));
+  }
+  if (exitCodeFor(report) === 1) process.exitCode = 1;
 }

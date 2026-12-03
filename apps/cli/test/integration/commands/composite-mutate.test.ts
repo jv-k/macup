@@ -234,40 +234,13 @@ describe('fanOutComposite — install', () => {
     const store = await storeWith(
       'brew:\n  formulas:\n    - jq\n    - fd\nnpm:\n  - left-pad\nskip:\n  all:\n    - npm\n',
     );
-    const installed: Record<string, string[]> = {};
-    const installFake = (id: string, configKeys: readonly ApplistKey[]): Plugin => ({
-      manifest: {
-        id,
-        displayName: id,
-        supportedOS: ['darwin'],
-        requires: [],
-        configKeys,
-        capabilities: {
-          list: true,
-          install: true,
-          update: true,
-          track: true,
-          untrack: true,
-          outdated: true,
-        },
-      },
-      check: async () => {},
-      list: async () => [],
-      install: async (_ctx, refs) => {
-        installed[id] = [...(installed[id] ?? []), ...refs.map((r) => r.name)];
-      },
-    });
+    const brew = mutateFake({ verb: 'install', id: 'brew', configKeys: ['brew.formulas'] });
+    const npm = mutateFake({ verb: 'install', id: 'npm', configKeys: ['npm'] });
 
-    await fanOutComposite(
-      'install',
-      [installFake('brew', ['brew.formulas']), installFake('npm', ['npm'])],
-      store,
-      makeCtx,
-      {},
-    );
+    await fanOutComposite('install', [brew, npm], store, makeCtx, {});
 
-    expect(installed.brew).toEqual(['jq', 'fd']);
-    expect(installed.npm).toBeUndefined(); // excluded via skip.all
+    expect(mutatedNames('install', brew)).toEqual(['jq', 'fd']);
+    expect(npm.install).not.toHaveBeenCalled(); // excluded via skip.all
   });
 
   it('plans install with a full before listing per constituent that has tracked refs, never onlyOutdated (#165)', async () => {

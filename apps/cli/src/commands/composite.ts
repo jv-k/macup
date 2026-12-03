@@ -29,7 +29,7 @@
 import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
-import { mutateFor } from '../plugins/operations';
+import { MUTATE_VERBS, mutateFor } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   ListOptions,
@@ -38,7 +38,6 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../plugins/types';
-import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import {
   type ConstituentOutcome,
@@ -51,9 +50,7 @@ import {
   type MutationMode,
   type PluginRun,
   buildMutationReport,
-  exitCodeFor,
-  renderJson,
-  renderText,
+  printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
 import { routeOutput, withSpinner } from './spinner';
@@ -195,7 +192,7 @@ async function compositeRunFor(
   const after = await withSpinner(
     deps,
     `Verifying ${plan.plugin.manifest.displayName} packages…`,
-    () => probe(plan.plugin, makeCtx(deps), mode === 'update' ? { onlyOutdated: true } : {}),
+    () => probe(plan.plugin, makeCtx(deps), MUTATE_VERBS[mode].listOptions),
   );
   const failures = o.failures ? { failures: o.failures } : {};
   if (after.kind !== 'ok') {
@@ -239,7 +236,7 @@ async function runCompositeMutation(
   const { dryRun } = flags;
   const showJson = flags.json;
   const { deps: runDeps, printHuman } = routeOutput(deps, showJson);
-  const verb = mode === 'update' ? 'Updating' : 'Installing';
+  const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
   const plans = await planComposite(mode, constituents, store, () => makeCtx(deps), { dryRun });
   // Only what will run counts toward the prompt: a backend that never runs
@@ -279,15 +276,7 @@ async function runCompositeMutation(
     const run = plan && (await compositeRunFor(runDeps, mode, plan, o));
     if (run) runs.push(run);
   }
-  const report = buildMutationReport(mode, runs);
-  if (showJson) {
-    console.log(renderJson(report));
-  } else {
-    log.print('');
-    log.print(renderText(report, { color: useColor() }));
-  }
-  // Never write 0 over a non-zero code an earlier step already set.
-  if (exitCodeFor(report) === 1) process.exitCode = 1;
+  printMutationReport(buildMutationReport(mode, runs), showJson);
 }
 
 /**

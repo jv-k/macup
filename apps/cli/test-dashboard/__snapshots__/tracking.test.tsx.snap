@@ -51,7 +51,7 @@ exports[`tracking from the full list filters the table by a part of the name, sh
 │  ripgrep  14.0.0   ✔ Current                                                                                         │
 │  Tracked in the applist under brew formulas                                                                          │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Installed   ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

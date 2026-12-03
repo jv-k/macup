@@ -150,6 +150,20 @@ function rowsFor(
     );
   }
   const mine = tracked.filter((t) => t.backend === backend);
+  // A row's identity, and its subtype and pin when it has them.
+  const base = (
+    kind: PackageKind,
+    name: string,
+    t: TrackedPackage | undefined,
+    subtype: string | undefined,
+  ): Omit<Row, 'state'> => ({
+    key: rowKey(backend, kind, name),
+    backend,
+    name,
+    tracked: t !== undefined,
+    ...(subtype === undefined ? {} : { subtype }),
+    ...(t?.pin === undefined ? {} : { pin: t.pin }),
+  });
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
     return check.statuses.map((status) => {
@@ -157,32 +171,15 @@ function rowsFor(
       const t = mine.find((p) => p.name === name && p.kind === kind);
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
-      return fromStatus(
-        {
-          key: rowKey(backend, kind, name),
-          backend,
-          name,
-          tracked: t !== undefined,
-          ...(subtype === undefined ? {} : { subtype }),
-          ...(t?.pin === undefined ? {} : { pin: t.pin }),
-        },
-        status,
-      );
+      return fromStatus(base(kind, name, t, subtype), status);
     });
   }
   return mine.map((t): Row => {
-    const base = {
-      key: rowKey(backend, t.kind, t.name),
-      backend,
-      name: t.name,
-      tracked: true,
-      ...(t.subtype === undefined ? {} : { subtype: t.subtype }),
-      ...(t.pin === undefined ? {} : { pin: t.pin }),
-    };
-    if (check.state === 'checking') return { ...base, state: 'checking' };
-    if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
+    const row = base(t.kind, t.name, t, t.subtype);
+    if (check.state === 'checking') return { ...row, state: 'checking' };
+    if (check.state !== 'loaded') return { ...row, state: check.state, reason: check.reason };
     return fromStatus(
-      base,
+      row,
       check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
     );
   });

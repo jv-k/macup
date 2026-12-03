@@ -58,6 +58,10 @@ describe('scrolling', () => {
       const tail = view.captureCharFrame();
       expect(tail).toContain('Newer 3');
       expect(tail).not.toContain('new lines');
+
+      // o a third time hides the drawer.
+      await view.press(() => view.mockInput.pressKey('o'));
+      expect(view.captureCharFrame()).not.toContain('Newer 3');
     } finally {
       await view.dispose();
     }

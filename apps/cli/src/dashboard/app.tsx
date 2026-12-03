@@ -265,19 +265,19 @@ const trackedMark = (row: Row): string =>
 
 /**
  * What one cell of `row` says, and in which role. `changing` is what its
- * state cell says while a verb works on it, and `marks` puts the tracked mark
+ * state cell says while a verb works on it, and `showTracked` puts the tracked mark
  * before the name.
  */
 function cell(
   row: Row,
   column: ColumnId,
   changing: string | undefined,
-  marks: boolean,
+  showTracked: boolean,
 ): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
     case 'name':
-      return [marks ? `${trackedMark(row)}${row.name}` : row.name, 'text'];
+      return [showTracked ? `${trackedMark(row)}${row.name}` : row.name, 'text'];
     case 'backend':
       return [row.backend, 'muted'];
     case 'installed':
@@ -296,17 +296,17 @@ function cell(
 function TableHead({
   columns,
   widths,
-  marks,
+  showTracked,
   colors,
 }: {
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
-  marks: boolean;
+  showTracked: boolean;
   colors: Palette;
 }): ReactNode {
   // The name's head sits over the names, past the tracked mark.
   const head = (c: ColumnId) =>
-    c === 'name' && marks ? `${spaces(GLYPH_CELLS)}${HEADS[c]}` : HEADS[c];
+    c === 'name' && showTracked ? `${spaces(GLYPH_CELLS)}${HEADS[c]}` : HEADS[c];
   const heads = columns
     .map((c, i) => columnText(head(c), widths[c], i === columns.length - 1))
     .join('');
@@ -318,7 +318,7 @@ function TableRow({
   cursor,
   marked,
   changing,
-  marks,
+  showTracked,
   columns,
   widths,
   colors,
@@ -327,7 +327,7 @@ function TableRow({
   cursor: boolean;
   marked: boolean;
   changing: string | undefined;
-  marks: boolean;
+  showTracked: boolean;
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
@@ -338,7 +338,7 @@ function TableRow({
     <text wrapMode="none">
       <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
       {columns.map((column, i) => {
-        const [text, role] = cell(row, column, changing, marks);
+        const [text, role] = cell(row, column, changing, showTracked);
         const fitted = columnText(text, widths[column], i === columns.length - 1);
         return column === 'name' && cursor ? (
           <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
@@ -370,8 +370,11 @@ function emptyText(
 }
 
 /** What the activity line asks before t untracks `rows`. */
-const confirmText = (rows: readonly Row[]): string =>
-  `Untrack ${rows.length === 1 ? (rows[0] as Row).name : `${rows.length} packages`}? Nothing is uninstalled.`;
+function confirmText(rows: readonly Row[]): string {
+  const [only] = rows;
+  const what = rows.length === 1 && only !== undefined ? only.name : `${rows.length} packages`;
+  return `Untrack ${what}? Nothing is uninstalled.`;
+}
 
 function DetailStrip({
   row,
@@ -679,9 +682,9 @@ export function Dashboard({
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   // The ALL tab can track when any backend can. Xcode, System and doctor cannot.
-  const trackable = plugins.some(
-    (p) => (tabId === ALL_TAB || p.manifest.id === tabId) && canTrack(p),
-  );
+  const tracks = (backend: string): boolean =>
+    plugins.some((p) => p.manifest.id === backend && canTrack(p));
+  const trackable = tabId === ALL_TAB ? plugins.some(canTrack) : tracks(tabId);
   const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
   const viewRows = tableRows(plugins, tracked, checks, tabId, view);
   const needle = filter.value.toLowerCase();
@@ -692,6 +695,12 @@ export function Dashboard({
   // The table scrolls only when the cursor would leave it.
   const first = useWindow(at, split.table, rows.length);
 
+  // Clear the filter and stop typing it, wherever the cursor is.
+  const dropFilter = useCallback(() => {
+    filter.clear();
+    setFiltering(false);
+  }, [filter.clear]);
+
   // Follow the package being changed: the cursor moves to its row, on the ALL
   // tab when the open tab does not hold it.
   const followAt = changing === undefined ? -1 : rows.findIndex((r) => r.key === changing);
@@ -700,8 +709,7 @@ export function Dashboard({
     if (followAt >= 0) setCursor(followAt);
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
-      filter.clear();
-      setFiltering(false);
+      dropFilter();
       setSelected(
         Math.max(
           0,
@@ -709,7 +717,7 @@ export function Dashboard({
         ),
       );
     }
-  }, [changing, followAt, tabId, tabs, filter.clear]);
+  }, [changing, followAt, tabId, tabs, dropFilter]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -746,14 +754,11 @@ export function Dashboard({
   const trackOrUntrack = () => {
     const picked = targets();
     if (picked.length === 0) return;
-    const fixed = [
-      ...new Set(
-        picked
-          .filter((r) => !plugins.some((p) => p.manifest.id === r.backend && canTrack(p)))
-          .map((r) => r.backend),
-      ),
+    const untrackable = [
+      ...new Set(picked.filter((r) => !tracks(r.backend)).map((r) => r.backend)),
     ];
-    if (fixed.length > 0) return setNotice(`Packages from ${fixed.join(', ')} cannot be tracked`);
+    if (untrackable.length > 0)
+      return setNotice(`Packages from ${untrackable.join(', ')} cannot be tracked`);
     const untracked = picked.filter((r) => !r.tracked).length;
     if (untracked === picked.length) return start({ verb: 'track', rows: picked });
     if (untracked > 0)
@@ -762,8 +767,7 @@ export function Dashboard({
   };
 
   const clearFilter = () => {
-    filter.clear();
-    setFiltering(false);
+    dropFilter();
     setCursor(0);
   };
 
@@ -776,8 +780,10 @@ export function Dashboard({
     if (key.ctrl && key.name === 'c') return onQuit();
     // A notice lasts until the next key.
     setNotice(undefined);
-    // An untrack waiting to be confirmed takes the next key: y untracks, any other cancels.
+    // An untrack waiting to be confirmed takes the next key: y untracks, q
+    // still quits, and any other key cancels.
     if (confirming !== undefined) {
+      if (key.name === 'q') return onQuit();
       setConfirming(undefined);
       if (key.name === 'y') start({ verb: 'untrack', rows: confirming });
       return;
@@ -957,7 +963,12 @@ export function Dashboard({
           />
         ) : doctor ? null : (
           <>
-            <TableHead columns={columns} widths={widths} marks={marksTracked} colors={theme} />
+            <TableHead
+              columns={columns}
+              widths={widths}
+              showTracked={marksTracked}
+              colors={theme}
+            />
             {rows.length === 0 ? (
               <text wrapMode="none" fg={theme.muted}>
                 {`${spaces(ROW_MARKER)}${fitCell(
@@ -979,7 +990,7 @@ export function Dashboard({
                     cursor={first + i === at}
                     marked={marks.marked.has(row.key)}
                     changing={row.key === changing ? changingText : undefined}
-                    marks={marksTracked}
+                    showTracked={marksTracked}
                     columns={columns}
                     widths={widths}
                     colors={theme}

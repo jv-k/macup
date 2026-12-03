@@ -34,7 +34,7 @@ import { ROW_MARKER } from './size';
  * The hint line on the table, in the order the help lists the keys. A hint's
  * drop rank is its place in the order it leaves a narrowing line: shift+tab
  * first, the arrows last. `? Help` and `q Quit` never leave. `a` names the
- * view it switches to, and a tab that cannot track (Xcode, System, doctor)
+ * view it switches to, `t` what it does in the view on show, and a tab that cannot track (Xcode, System, doctor)
  * offers neither `a` nor `t` (#331).
  */
 export function keyHints(view: TableView, trackable: boolean): readonly KeyHint[] {
@@ -45,10 +45,11 @@ export function keyHints(view: TableView, trackable: boolean): readonly KeyHint[
     { key: 'space', action: 'Mark', drop: 12 },
     { key: '/', action: 'Filter', drop: 10 },
     { key: 'u', action: 'Update', drop: 11 },
-    { key: 'U', action: 'All', drop: 5 },
-    { key: 'i', action: 'Install', drop: 6 },
-    ...(trackable ? [{ key: 't', action: 'Track', drop: 9 }] : []),
-    { key: 's', action: 'Search', drop: 4 },
+    { key: 'U', action: 'All', drop: 4 },
+    { key: 'i', action: 'Install', drop: 5 },
+    // In the tracked view every row is tracked, so t there untracks.
+    ...(trackable ? [{ key: 't', action: view === 'tracked' ? 'Untrack' : 'Track', drop: 9 }] : []),
+    { key: 's', action: 'Search', drop: 6 },
     { key: 'r', action: 'Check', drop: 3 },
     ...(trackable
       ? [{ key: 'a', action: view === 'tracked' ? 'Installed' : 'Tracked', drop: 7 }]

@@ -23,7 +23,7 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Installed   ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

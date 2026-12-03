@@ -69,9 +69,13 @@ describe('tracking from the full list', () => {
       await view.press(() => view.mockInput.pressEnter());
       const filtered = view.captureCharFrame();
       await view.pressEscape();
+      const cleared = view.captureCharFrame();
+      await view.press(() => view.mockInput.pressKey('/'));
+      await type(view, 'zzz');
 
       expect(filtered).toMatchSnapshot();
-      expect(view.captureCharFrame()).toBe(table);
+      expect(cleared).toBe(table);
+      expect(view.captureCharFrame()).toContain('No package matches "zzz"');
     } finally {
       await view.dispose();
     }
@@ -131,6 +135,26 @@ describe('tracking from the full list', () => {
       expect(view.captureCharFrame()).toContain(
         '! Mark only tracked or only untracked packages, then press t again',
       );
+      expect(await view.applist()).toBe(before);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  it('switches the ALL tab too, and tracks nothing from a backend that cannot track', async () => {
+    const view = await renderDashboard(120, 24);
+    try {
+      await view.answer();
+      const before = await view.applist();
+      await view.press(() => view.mockInput.pressKey('a'));
+      const installed = view.captureCharFrame();
+      // The last row is the System backend's.
+      await view.press(() => view.mockInput.pressKey('END'));
+      await view.press(() => view.mockInput.pressKey('t'));
+
+      expect(installed).toContain('All installed, • tracked');
+      expect(installed).toMatch(/ {2}nodemon +npm /);
+      expect(view.captureCharFrame()).toContain('! Packages from system cannot be tracked');
       expect(await view.applist()).toBe(before);
     } finally {
       await view.dispose();

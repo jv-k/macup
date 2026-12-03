@@ -26,6 +26,13 @@
  * judged against the version the run record holds rather than against
  * currency, and hands the entries to {@link buildUndoReport}.
  *
+ * The bundle back-out (ADR 0039, ADR 0082 decision 2) reports in a mode of
+ * its own, `uninstall`, the same way: `bundles/backout.ts` classifies and
+ * hands its entries to {@link buildUninstallReport}. A bundle install
+ * classifies by package identity (ADR 0074) and hands its entries to
+ * {@link buildInstallReport}, and its rows carry the two bundle columns,
+ * `pin` and `from` (ADR 0057), which an ordinary report leaves unset.
+ *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
  * combination from canned data.
@@ -55,8 +62,14 @@ export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | '
  */
 export type UndoOutcome = 'reverted' | 'not-reverted' | 'failed' | 'unavailable' | 'planned';
 
+/**
+ * Back-out outcome, as `CONTEXT.md` defines it: what `bundle uninstall` did
+ * with one package the bundle resolves to (ADR 0082 decision 2).
+ */
+export type UninstallOutcome = 'removed' | 'kept' | 'failed' | 'unavailable' | 'planned';
+
 /** Every outcome any report can carry. */
-export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome;
+export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome | UninstallOutcome;
 
 /** One package's verdict, with the backend's own words when it failed. */
 export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> {
@@ -66,9 +79,18 @@ export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> 
   /**
    * Why: on a `failed` entry, the bounded per-ref message the run recorded
    * (from `ErrMutateFailed`, or a bare Error the command loop bounded); on a
-   * `deferred` entry, {@link DEFERRED_REASON}. Absent on every other outcome.
+   * `deferred` entry, {@link DEFERRED_REASON}. On a back-out entry, why it
+   * was kept or why it is residue. Absent on every other outcome.
    */
   readonly detail?: string;
+  /** A bundle report's pin column: the version ceiling the bundle sets (ADR 0057). Unset elsewhere. */
+  readonly pin?: string;
+  /**
+   * A bundle report's provenance column: the parent bundle that first listed
+   * the package, unset for the bundle's own packages and in every ordinary
+   * report (ADR 0057).
+   */
+  readonly from?: string;
 }
 
 /** A plugin that ran its batch: what it was asked, its `list()` before and after, and any per-ref failure detail. */
@@ -188,8 +210,18 @@ export interface UndoReport {
   readonly summary: Readonly<Record<UndoOutcome, number>>;
 }
 
+/** A bundle back-out report: only back-out outcomes can appear in it (ADR 0082 decision 2). */
+export interface UninstallReport {
+  readonly mode: 'uninstall';
+  /** True when the run mutated nothing (ADR 0056); present on every report. */
+  readonly dryRun: boolean;
+  readonly plugins: readonly PluginSummary[];
+  readonly packages: readonly PackageOutcomeEntry<UninstallOutcome>[];
+  readonly summary: Readonly<Record<UninstallOutcome, number>>;
+}
+
 /** The whole report, shared by the exit-code predicate and both renderers so they cannot diverge. */
-export type MutationReport = InstallReport | UpdateReport | UndoReport;
+export type MutationReport = InstallReport | UpdateReport | UndoReport | UninstallReport;
 
 function indexSnapshot(snapshot: readonly PackageStatus[]): ReadonlyMap<string, PackageStatus> {
   return new Map(snapshot.map((s) => [refKey(s.ref), s]));
@@ -380,6 +412,42 @@ export function buildUndoReport(
   };
 }
 
+/**
+ * An install report from entries the caller classified: the bundle install,
+ * which matches its snapshots by package identity (ADR 0074) rather than by
+ * the text of the name.
+ */
+export function buildInstallReport(
+  plugins: readonly PluginSummary[],
+  packages: readonly PackageOutcomeEntry<InstallOutcome>[],
+  opts: Pick<BuildOptions, 'dryRun'> = {},
+): InstallReport {
+  const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
+  return {
+    mode: 'install',
+    dryRun: opts.dryRun ?? false,
+    plugins,
+    packages,
+    summary: count(packages, zero),
+  };
+}
+
+/** The report for a bundle back-out, from entries the caller classified (ADR 0082 decision 2). */
+export function buildUninstallReport(
+  plugins: readonly PluginSummary[],
+  packages: readonly PackageOutcomeEntry<UninstallOutcome>[],
+  opts: Pick<BuildOptions, 'dryRun'> = {},
+): UninstallReport {
+  const zero = { removed: 0, kept: 0, failed: 0, unavailable: 0, planned: 0 };
+  return {
+    mode: 'uninstall',
+    dryRun: opts.dryRun ?? false,
+    plugins,
+    packages,
+    summary: count(packages, zero),
+  };
+}
+
 function failedPlugins(report: MutationReport): number {
   return report.plugins.filter((p) => p.status === 'failed').length;
 }
@@ -390,9 +458,16 @@ function failedPlugins(report: MutationReport): number {
  * failed. `unavailable`, `planned` and `deferred` alone never force it, dry
  * run or not (ADR 0056, ADR 0077). A bundle's named targets are held to the stricter rule, in
  * ADR 0038, not here. An undo report is held to the stricter rule ADR 0078
- * sets: any package not put back, or unavailable, is non-zero too.
+ * sets: any package not put back, or unavailable, is non-zero too. A back-out
+ * report is non-zero when a package `failed` or is `unavailable`, and a
+ * `kept` package never forces it, because a keep is the rule working
+ * (ADR 0039, ADR 0082 decision 2).
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
+  if (report.mode === 'uninstall') {
+    const { summary } = report;
+    return summary.failed + summary.unavailable > 0 || failedPlugins(report) > 0 ? 1 : 0;
+  }
   if (report.mode === 'undo') {
     // An undo is asked to put every package back, so one left where the run
     // put it, for whatever reason, is a shortfall (ADR 0078).
@@ -415,6 +490,7 @@ const OUTCOME_ORDER: Readonly<Record<MutationReport['mode'], readonly PackageOut
   install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
   update: ['planned', 'updated', 'deferred', 'failed', 'unavailable'],
   undo: ['planned', 'reverted', 'not-reverted', 'failed', 'unavailable'],
+  uninstall: ['planned', 'removed', 'kept', 'failed', 'unavailable'],
 };
 
 interface OutcomeStyle {
@@ -434,6 +510,8 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   deferred: { word: 'deferred', glyph: log.GLYPHS.warning, tone: 'warning' },
   reverted: { word: 'reverted', glyph: log.GLYPHS.success, tone: 'good' },
   'not-reverted': { word: 'not reverted', glyph: log.GLYPHS.warning, tone: 'warning' },
+  removed: { word: 'removed', glyph: log.GLYPHS.success, tone: 'good' },
+  kept: { word: 'kept', glyph: log.GLYPHS.bullet, tone: 'muted' },
 };
 
 /**

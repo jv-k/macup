@@ -172,7 +172,12 @@ export function subtypeForRecord(
   return manifestFor(plugins, record.target)?.subtypes?.find((s) => s.kind === record.kind)?.id;
 }
 
-function flatRecords(
+/**
+ * A flattened bundle as `state.yaml` records it: its packages and its pins,
+ * each with the kind its plugin's subtype gives it. What a last-known set
+ * stores (ADR 0080).
+ */
+export function flatRecords(
   plugins: readonly Plugin[],
   flat: FlatBundle,
 ): { packages: PackageRecord[]; pins: PinRecord[] } {

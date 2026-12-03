@@ -180,6 +180,8 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   deferred: 'warning',
   reverted: 'good',
   'not-reverted': 'warning',
+  removed: 'good',
+  kept: 'stream',
 };
 
 /** One applist write, as the drawer and the exit report say it. */

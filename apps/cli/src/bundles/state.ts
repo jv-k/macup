@@ -286,6 +286,14 @@ export function addProvenance(
   return { ...state, provenance: [...state.provenance, record] };
 }
 
+/** Forget that macup installed a package, as a back-out does once the package is gone. */
+export function dropProvenance(state: State, pkg: PackageRecord, identity: IdentityRule): State {
+  return {
+    ...state,
+    provenance: state.provenance.filter((r) => !samePackage(r, pkg, identity)),
+  };
+}
+
 /** Record residue. It replaces an earlier record for the same package from the same bundle. */
 export function addResidue(state: State, record: ResidueRecord, identity: IdentityRule): State {
   const others = state.residue.filter(

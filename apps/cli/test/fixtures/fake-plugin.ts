@@ -188,6 +188,8 @@ export interface FakeCommandOptions {
   readonly verb?: 'list' | FakeVerb;
   /** The logger the plugin context carries; a silent one by default. */
   readonly log?: Logger;
+  /** Whether the status bar and spinners are suppressed; true by default. */
+  readonly suppressBar?: boolean;
 }
 
 /**
@@ -199,7 +201,7 @@ export function fakeDeps(applist: TempApplist, opts: FakeCommandOptions = {}): C
     exec: new FixtureExecRunner({ fixtures: [], onPath: ['fake'] }),
     log: opts.log ?? { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     getStore: applist.open(opts.applist ?? ''),
-    suppressBar: true,
+    suppressBar: opts.suppressBar ?? true,
     signal: opts.signal ?? new AbortController().signal,
   };
 }

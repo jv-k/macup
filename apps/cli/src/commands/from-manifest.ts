@@ -163,12 +163,15 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   printHuman('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
   // dry run or not (ADR 0056 rule 7), with the counter line around each and
-  // the health check after the batch (#152), all inside the operation.
+  // the health check after the batch (#152), all inside the operation. A dry
+  // health check runs nothing, so no spinner frames its `[dry-run]` line (#200).
   const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
     dryRun,
     onAttempt: (ref, index, total, attempt) =>
       withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
-    onHealthCheck: (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
+    onHealthCheck: dryRun
+      ? (check) => check()
+      : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
   });
 
   const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};

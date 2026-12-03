@@ -103,6 +103,14 @@ export const OUTDATED_ARGS = {
   },
 } as const;
 
+/** `macup diff`'s args, read by its command factory and the reference. */
+export const DIFF_ARGS = {
+  json: {
+    type: 'boolean',
+    description: 'Emit the report as JSON instead of text.',
+  },
+} as const;
+
 /** `macup check`'s args, read by its command factory and the reference. */
 export const CHECK_ARGS = {
   quiet: {
@@ -190,6 +198,11 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     name: 'check',
     description: 'Exit 0 if everything is current, 1 if anything is outdated',
     args: CHECK_ARGS,
+  },
+  {
+    name: 'diff',
+    description: 'Show packages installed but not tracked, and tracked but not installed',
+    args: DIFF_ARGS,
   },
   {
     name: 'init',

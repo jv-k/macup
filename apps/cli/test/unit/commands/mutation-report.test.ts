@@ -402,16 +402,6 @@ describe('printMutationReport', () => {
   const clean = buildMutationReport('install', [
     { kind: 'ran', pluginId: 'brew', refs: [ref('jq')], before: [], after: [installed('jq')] },
   ]);
-  const failed = buildMutationReport('install', [
-    {
-      kind: 'ran',
-      pluginId: 'brew',
-      refs: [ref('fd')],
-      before: [],
-      after: [],
-      failures: [{ ref: ref('fd'), message: 'Error: fd: no bottle available' }],
-    },
-  ]);
   let savedExitCode: typeof process.exitCode;
   let logSpy: ReturnType<typeof vi.spyOn>;
 
@@ -438,13 +428,15 @@ describe('printMutationReport', () => {
     },
   );
 
+  // Setting 1 on a failure is exitCodeFor's rule, covered above and through
+  // every caller's suite; what the printer adds is that a clean report writes
+  // nothing, so an earlier code stands.
   it.each([
-    { name: 'a failed package sets 1', report: failed, seed: undefined, exit: 1 },
-    { name: 'a clean report leaves an earlier non-zero code', report: clean, seed: 2, exit: 2 },
-    { name: 'a clean report writes no 0', report: clean, seed: undefined, exit: undefined },
-  ])('exit code: $name', ({ report, seed, exit }) => {
+    { seed: 2, exit: 2 },
+    { seed: undefined, exit: undefined },
+  ])('writes no exit code for a clean report (earlier code: $seed)', ({ seed, exit }) => {
     process.exitCode = seed;
-    printMutationReport(report, true);
+    printMutationReport(clean, true);
     expect(process.exitCode).toBe(exit);
   });
 });

@@ -130,9 +130,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   const { mode, refs, dryRun, showJson } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
-  // way at each: full for install, since a present ref that is up to date
-  // drops out of an outdated listing and would read as freshly installed;
-  // outdated-only for update, whose verdict is "still behind afterwards".
+  // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
   const { label, listOptions } = MUTATE_VERBS[mode];
   const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
 

@@ -52,11 +52,13 @@ import * as log from '../ui/log';
 import {
   type DeferredPackage,
   type MutationMode,
+  type MutationReport,
   type PluginRun,
   buildMutationReport,
   dryRan,
   printMutationReport,
 } from './mutation-report';
+import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
@@ -134,12 +136,17 @@ interface MutationRun {
  * after probe, the render, and the exit code. A dry run takes no snapshot and
  * reports every ref `planned` (ADR 0056). Callers plan the refs and print
  * their own pre-run lines; the invariant tail lived in both verbs before.
+ * @returns the report, printed or not, so the caller can notify from it (#88).
  * @throws Error when the manifest advertises the verb without the method, which
  * a capability must not (the conformance suite holds every built-in to it);
  * otherwise whatever `list()` raised from either probe, or a ref's own
  * `install()`/`update()` under cancellation.
  */
-async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRun): Promise<void> {
+async function finishMutation(
+  deps: CommandDeps,
+  plugin: Plugin,
+  run: MutationRun,
+): Promise<MutationReport> {
   const { manifest } = plugin;
   const { mode, refs, dryRun, showJson } = run;
   const reportOpts = { dryRun, deferred: run.deferred ?? [] };
@@ -153,14 +160,13 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     // Nothing ran, so text mode has nothing to report unless a package was
     // held back; --json still owes its caller a document, and the empty
     // report is that document.
-    if (showJson || reportOpts.deferred.length > 0) {
-      const snapshot = run.before ?? [];
-      const none: PluginRun = dryRun
-        ? dryRan(manifest.id, [])
-        : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
-      printMutationReport(buildMutationReport(mode, [none], reportOpts), showJson);
-    }
-    return;
+    const snapshot = run.before ?? [];
+    const none: PluginRun = dryRun
+      ? dryRan(manifest.id, [])
+      : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
+    const report = buildMutationReport(mode, [none], reportOpts);
+    if (showJson || reportOpts.deferred.length > 0) printMutationReport(report, showJson);
+    return report;
   }
 
   // The before snapshot's only reader is a wet report, so a dry run takes
@@ -194,8 +200,9 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // failed. Each ref is what the run would have done instead (ADR 0056).
   if (dryRun) {
     const planned = dryRan(manifest.id, refs, applied.failures);
-    printMutationReport(buildMutationReport(mode, [planned], reportOpts), showJson);
-    return;
+    const report = buildMutationReport(mode, [planned], reportOpts);
+    printMutationReport(report, showJson);
+    return report;
   }
 
   // The verdict is the backend's own listing, not the exit code (ADR 0052
@@ -205,7 +212,9 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     probeOrThrow(plugin, makeCtx(deps), listOpts),
   );
   const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
-  printMutationReport(buildMutationReport(mode, [ran], reportOpts), showJson);
+  const report = buildMutationReport(mode, [ran], reportOpts);
+  printMutationReport(report, showJson);
+  return report;
 }
 
 /** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */
@@ -298,6 +307,8 @@ export interface InstallRun {
   readonly names?: readonly string[];
   readonly dryRun?: boolean;
   readonly showJson?: boolean;
+  /** `--notify`: send one notification when the run ends (#88). The applist's `notify: true` asks too. */
+  readonly notify?: boolean;
 }
 
 /**
@@ -332,13 +343,22 @@ export async function runInstall(
     printHuman(log.info(`No packages tracked in ${plan.emptyKey}.`));
     printHuman(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
   }
-  await finishMutation(deps, plugin, {
+  const report = await finishMutation(deps, plugin, {
     mode: 'install',
     refs: plan.refs,
     subtype,
     dryRun,
     showJson,
   });
+  await notifyIfAsked(
+    makeCtx(deps),
+    {
+      flag: run.notify ?? false,
+      ...(names.length === 0 ? { getStore: deps.getStore } : {}),
+      dryRun,
+    },
+    () => mutationNotificationText(report),
+  );
 }
 
 /** How one `update` runs: the verb's flags and positionals, resolved. */
@@ -355,6 +375,8 @@ export interface UpdateRun {
   readonly defer?: boolean;
   /** `--yes`: ask nothing, so `--no-defer` quits no app. */
   readonly yes?: boolean;
+  /** `--notify`: send one notification when the run ends (#88). The applist's `notify: true` asks too. */
+  readonly notify?: boolean;
 }
 
 /**
@@ -433,7 +455,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     [{ pluginId: manifest.id, refs, before: plan.statuses }],
     dryRun,
   );
-  await finishMutation(deps, plugin, {
+  const report = await finishMutation(deps, plugin, {
     mode: 'update',
     refs,
     before: plan.statuses,
@@ -442,6 +464,15 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     showJson,
     deferred,
   });
+  await notifyIfAsked(
+    makeCtx(deps),
+    {
+      flag: run.notify ?? false,
+      ...(names.length === 0 ? { getStore: deps.getStore } : {}),
+      dryRun,
+    },
+    () => mutationNotificationText(report),
+  );
 }
 
 /**
@@ -504,6 +535,7 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           names: rawArgs.filter((a) => !a.startsWith('-')),
           dryRun: Boolean(args['dry-run']),
           showJson: Boolean(args.json),
+          notify: Boolean(args.notify),
         });
       },
     });
@@ -525,6 +557,7 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           showJson: Boolean(args.json),
           defer: args.defer !== false,
           yes: Boolean(args.yes),
+          notify: Boolean(args.notify),
         });
       },
     });

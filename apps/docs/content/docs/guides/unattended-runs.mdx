@@ -1,0 +1,121 @@
+---
+title: Unattended runs
+description: Run macup on a schedule with launchd, keep a log, and get a notification when it ends.
+---
+
+# Unattended runs
+
+`macup schedule` installs a launchd agent that runs macup for you once a day or once a week.
+Each run writes a log and sends one macOS notification when it ends, so a run nobody watched
+still leaves a record and still tells you what it did.
+
+## Install a schedule
+
+```bash
+# Check for outdated packages every day at 09:00
+macup schedule install
+
+# Check once a week, on Monday at 09:00
+macup schedule install --interval weekly
+
+# Upgrade instead of only checking
+macup schedule install --update
+```
+
+By default the job runs `macup outdated`. It changes nothing on the machine: it finds what is
+outdated and tells you. With `--update` the job runs `macup all update --yes`, which upgrades
+every outdated package that your pins and skip lists allow.
+
+`macup schedule install` writes the agent to
+`~/Library/LaunchAgents/io.github.jv-k.macup.plist` and loads it with `launchctl`. Run it again
+to change the interval or the command. The new agent replaces the old one.
+
+If the Mac is asleep at 09:00, launchd runs the job when the Mac wakes.
+
+## See what is scheduled
+
+```bash
+macup schedule
+```
+
+The command prints whether a schedule is installed, how often it runs, the command it runs,
+and where its log goes.
+
+## Remove the schedule
+
+```bash
+macup schedule remove
+```
+
+The command unloads the agent and deletes the plist.
+
+## Preview before you change anything
+
+```bash
+macup schedule install --update --dry-run
+macup schedule remove --dry-run
+```
+
+`--dry-run` prints the plist and the `launchctl` commands. It writes no file and runs no
+command.
+
+## The log
+
+The job always passes `--log` with a file in the state directory:
+`$XDG_STATE_HOME/macup/schedule.log`, or `~/.local/state/macup/schedule.log` when
+`XDG_STATE_HOME` is not set. The file holds one JSON record per subprocess, and each run adds
+to it. See [Scripting](/docs/guides/scripting) for the record format and a `jq` query that
+finds the failed commands.
+
+What the job prints goes to `schedule-output.log` in the same directory.
+
+## Notifications
+
+The job always passes `--notify`. When the run ends, macOS shows one notification:
+
+- After an update: "Updated 4 packages across 2 backends. 1 failed."
+- After a check: "6 packages outdated across 3 backends. 0 failed."
+
+You can ask for the same notification from a run you start yourself:
+
+```bash
+macup all update --notify
+macup outdated --notify
+```
+
+To get it from every install, update and outdated run, set `notify` in the applist:
+
+```yaml
+notify: true
+```
+
+A run that names its packages, such as `macup brew install jq`, notifies only when you pass
+`--notify`. A dry run sends no notification.
+
+macup sends the notification through
+[`terminal-notifier`](https://github.com/julienXX/terminal-notifier) when it is on your PATH,
+and through `osascript` when it is not. macOS shows notifications from `osascript` as coming
+from Script Editor. If you see no notification, install `terminal-notifier` with
+`brew install terminal-notifier`, or allow notifications for Script Editor in System Settings.
+When macup cannot send a notification, it prints one hint and finishes the run. A notification
+never changes the exit code.
+
+## The environment the job runs in
+
+launchd starts an agent with a short PATH that does not include Homebrew or your Node
+installation. So the agent records the PATH of the shell that ran `macup schedule install`,
+and starts `macup` through that PATH. It also records `XDG_CONFIG_HOME`, `XDG_STATE_HOME`,
+`MACUP_APPLIST` and `MACUP_CONFIG` when they are set. The job reads the same applist your
+shell does.
+
+If you change your PATH or point `MACUP_APPLIST` at another file, run
+`macup schedule install` again so the job gets the change.
+
+`macup schedule install` stops with an error when `macup` is not on your PATH, because launchd
+could not start it either. Install macup with Homebrew or npm first.
+
+## Confirmation prompts
+
+`macup all update` and `macup all install` ask for a confirmation on a terminal. A scheduled
+job has no terminal, so the job passes `--yes`, which skips the confirmation. Pass `--yes`
+yourself to run either command from another script without a prompt.

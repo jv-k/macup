@@ -111,7 +111,9 @@ const FLAG_DESCRIPTIONS: Record<string, string> = {
   '--no-defer':
     'Update a cask or App Store app even while its app is open. On a terminal, macup first asks whether to quit the open apps.',
   '--yes':
-    'Ask nothing, for unattended use: skip the confirmation, and quit no open app under `--no-defer`.',
+    'Ask nothing, for unattended use: skip the confirmation, and quit no open app under `update --no-defer`.',
+  '--notify':
+    'Send one macOS notification when the run ends, with what it changed or found and how many failed. A dry run sends none.',
 };
 
 // The stable process exit codes. A hand-maintained mirror of the exit
@@ -283,6 +285,12 @@ export function docsMetadata(): DocsMetadata {
         key: 'skip',
         type: 'Record<plugin, string[]>',
         description: 'Packages excluded from all updates.',
+      },
+      {
+        key: 'notify',
+        type: 'boolean',
+        description:
+          'Send one macOS notification when an install, update or outdated run ends, as `--notify` does. Off when absent.',
       },
     ],
     exitCodes: EXIT_CODES,

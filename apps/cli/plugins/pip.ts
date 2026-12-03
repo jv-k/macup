@@ -5,7 +5,7 @@
  * @module
  */
 
-import { changesUrl, githubReleasesUrl } from '../src/plugins/changes';
+import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
@@ -122,7 +122,6 @@ function parseShow(stdout: string): Map<string, string[]> {
   return byName;
 }
 
-// A GitHub source wins, as its releases page, over a homepage, as for brew.
 async function fetchChanges(
   ctx: PluginContext,
   refs: readonly PackageRef[],
@@ -133,11 +132,7 @@ async function fetchChanges(
   });
   // pip exits 1 when any name is missing and still prints the ones it found.
   const byName = parseShow(r.stdout);
-  return refs.map((ref) => {
-    const urls = byName.get(canonical(ref.name)) ?? [];
-    const url = urls.map(githubReleasesUrl).find(Boolean) ?? urls.map(changesUrl).find(Boolean);
-    return url === undefined ? undefined : { url };
-  });
+  return refs.map((ref) => changesFrom(byName.get(canonical(ref.name)) ?? []));
 }
 
 // pip has no distinct "update" verb — `install --upgrade` both installs and

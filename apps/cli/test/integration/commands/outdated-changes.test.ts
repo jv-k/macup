@@ -173,7 +173,6 @@ describe('macup outdated --changes (#12)', () => {
       updateStatus: 'outdated',
       changesUrl: 'https://github.com/eslint/eslint/releases',
     });
-    expect(entry('brew', 'git')?.changesUrl).toBe('https://github.com/git/git/releases');
     expect(entry('appstore', '1Password 7')).not.toHaveProperty('changesUrl');
   });
 

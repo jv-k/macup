@@ -7,9 +7,9 @@
  */
 
 import { runJson } from '../src/exec/json';
-import { changesUrl, githubReleasesUrl } from '../src/plugins/changes';
+import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
 import type {
   LeavesOptions,
   ListOptions,
@@ -143,15 +143,17 @@ interface InfoResponse {
   casks?: InfoCask[];
 }
 
-// The releases page when the source download is on GitHub, else the homepage.
-function infoChanges(source: string | undefined, homepage: string | undefined) {
-  const url = githubReleasesUrl(source) ?? changesUrl(homepage);
-  return url === undefined ? undefined : { url };
+function infoFor(ctx: PluginContext, kind: string, names: readonly string[]) {
+  return runJson<InfoResponse>(ctx.exec, 'brew', ['info', '--json=v2', `--${kind}`, ...names], {
+    signal: ctx.signal,
+    kind: 'query',
+  });
 }
 
 // One `brew info` call per kind, so a name that is both a formula and a cask
 // resolves to the one that is outdated. A name brew does not know fails the
-// whole call, which leaves that kind's rows without links.
+// whole call, so a failed batch is asked again one name at a time: the
+// unknown name loses its link and the rest keep theirs (#12).
 async function fetchChanges(
   ctx: PluginContext,
   refs: readonly PackageRef[],
@@ -160,16 +162,25 @@ async function fetchChanges(
   for (const kind of ['formula', 'cask'] as const) {
     const names = refs.filter((r) => r.kind === kind).map((r) => r.name);
     if (names.length === 0) continue;
-    const r = await ctx.exec.run('brew', ['info', '--json=v2', `--${kind}`, ...names], {
-      signal: ctx.signal,
-      kind: 'query',
-    });
-    const info = safeParseJson<InfoResponse>(r.stdout) ?? {};
-    for (const f of info.formulae ?? []) {
-      byKey.set(`formula:${f.name}`, infoChanges(f.urls?.stable?.url, f.homepage));
-    }
-    for (const c of info.casks ?? []) {
-      byKey.set(`cask:${c.token}`, infoChanges(c.url, c.homepage));
+    const infos = await infoFor(ctx, kind, names).then(
+      (info) => [info],
+      () =>
+        Promise.all(
+          names.map((name) =>
+            infoFor(ctx, kind, [name]).catch((err: unknown): InfoResponse => {
+              ctx.log.debug(`brew info ${name} failed: ${String(err)}`);
+              return {};
+            }),
+          ),
+        ),
+    );
+    for (const info of infos) {
+      for (const f of info.formulae ?? []) {
+        byKey.set(`formula:${f.name}`, changesFrom([f.homepage], [f.urls?.stable?.url]));
+      }
+      for (const c of info.casks ?? []) {
+        byKey.set(`cask:${c.token}`, changesFrom([c.homepage], [c.url]));
+      }
     }
   }
   return refs.map((ref) => byKey.get(`${ref.kind}:${ref.name}`));

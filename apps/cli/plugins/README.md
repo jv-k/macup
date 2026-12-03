@@ -162,8 +162,8 @@ the plugin's outdated refs and expects one `PackageChanges | undefined` per
 ref, in the same order. The host calls it only under that flag, so `outdated`
 without it runs no extra subprocess. A throw costs this plugin's rows their
 links and never fails the command. Presence is the signal, as with `search`.
-The shared rules live in `src/plugins/changes.ts`: `changesUrl` turns a
-repository or homepage URL into the page to read, with a GitHub source giving
-its releases page, and `npmViewChanges` is the `npm view` lookup npm and pnpm
-share. brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
+The shared rules live in `src/plugins/changes.ts`: `changesFrom` turns the
+homepage, repository and download URLs a backend reports into the page to
+read, with a GitHub source giving its releases page, and `npmViewChanges` is
+the `npm view` lookup npm and pnpm share (ADR 0072). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
 A backend with nothing to link (appstore, xcode) declares nothing.

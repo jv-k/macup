@@ -34,7 +34,7 @@ function normalise(raw: string): string | undefined {
  * other host, which is what lets brew prefer a GitHub source and fall back to
  * the homepage.
  */
-export function githubReleasesUrl(raw: string | undefined): string | undefined {
+function githubReleasesUrl(raw: string | undefined): string | undefined {
   const url = raw === undefined ? undefined : normalise(raw);
   const match = url && /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)/.exec(url);
   return match ? `https://github.com/${match[1]}/${match[2]}/releases` : undefined;
@@ -45,9 +45,26 @@ export function githubReleasesUrl(raw: string | undefined): string | undefined {
  * is on GitHub, otherwise the URL itself in its `https://` form. `undefined`
  * for anything that is not a web URL after normalising.
  */
-export function changesUrl(raw: string | undefined): string | undefined {
+function changesUrl(raw: string | undefined): string | undefined {
   if (raw === undefined) return undefined;
   return githubReleasesUrl(raw) ?? normalise(raw);
+}
+
+/**
+ * The link for one package from what its backend reports: the releases page
+ * of the first URL on GitHub, sources and pages alike, else the first page
+ * that is a web URL. A source (a download URL, say a tarball) only ever
+ * contributes its GitHub releases page, never itself. This is the one place
+ * a GitHub source wins over a homepage, for every plugin that reads both.
+ */
+export function changesFrom(
+  pages: readonly (string | undefined)[],
+  sources: readonly (string | undefined)[] = [],
+): PackageChanges | undefined {
+  const url =
+    [...sources, ...pages].map(githubReleasesUrl).find(Boolean) ??
+    pages.map(changesUrl).find(Boolean);
+  return url === undefined ? undefined : { url };
 }
 
 /**
@@ -65,8 +82,7 @@ export async function npmViewChanges(
         signal: ctx.signal,
         kind: 'query',
       });
-      const url = r.exitCode === 0 ? changesUrl(r.stdout) : undefined;
-      return url === undefined ? undefined : { url };
+      return r.exitCode === 0 ? changesFrom([r.stdout]) : undefined;
     }),
   );
 }

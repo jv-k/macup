@@ -204,7 +204,7 @@ function majorOf(version: string | undefined): number | undefined {
  * step most likely to break something. A version with no leading number is
  * never marked, since nothing says it is a major step.
  */
-function isMajorStep(from: string | undefined, to: string | undefined): boolean {
+export function isMajorStep(from: string | undefined, to: string | undefined): boolean {
   const a = majorOf(from);
   const b = majorOf(to);
   return a !== undefined && b !== undefined && b > a;

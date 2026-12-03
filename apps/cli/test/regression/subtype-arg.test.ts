@@ -1,46 +1,33 @@
-import { exec as execCb } from 'node:child_process';
+// `--subtype` on a plugin verb: an unknown value is a usage error naming the
+// valid ones, and a valid one reaches the backend. Driven in-process through
+// `main` (#150) against the committed brew recording, so no real `brew` runs
+// (ADR 0012, #198) and the valid case can assert what was listed.
+
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { CLI, ROOT } from '../fixtures/built-cli';
-import { stubBrewPath } from '../fixtures/stub-brew';
+import { runMain } from '../fixtures/run-main';
 
-const exec = promisify(execCb);
-
-// Isolation (T-1): MACUP_CONFIG points at a throwaway path so the spawned CLI
-// never reads or migrates the real config, and PATH holds only a stub `brew`
-// so no real backend runs.
-const SANDBOX = mkdtempSync(join(tmpdir(), 'macup-rt-'));
-const ENV = {
-  ...process.env,
-  MACUP_CONFIG: join(SANDBOX, 'applist.yaml'),
-  PATH: stubBrewPath(SANDBOX),
-};
-const NODE = process.execPath;
+// Isolation (T-1): never let a run read or migrate the real config.
+const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml') };
 
 describe('--subtype CLI flag', () => {
   it('`macup brew list --subtype=bogus` exits 1 with a clear error', async () => {
-    const run = exec(`"${NODE}" "${CLI}" brew list --subtype=bogus`, {
-      timeout: 10_000,
-      cwd: ROOT,
-      env: ENV,
-    });
-    await expect(run).rejects.toMatchObject({ code: 1 });
-    const { stderr } = (await run.catch((e) => e)) as { stderr: string };
+    const { code, stderr } = await runMain(['brew', 'list', '--subtype=bogus'], { env: ENV });
+    expect(code).toBe(1);
     expect(stderr).toContain('unknown subtype "bogus"');
     expect(stderr).toContain('formulas');
     expect(stderr).toContain('casks');
-  }, 15_000);
+  });
 
-  it('`macup brew list --subtype=formulas` is accepted and lists the formulas', async () => {
-    const { stdout, stderr } = await exec(`"${NODE}" "${CLI}" brew list --subtype=formulas`, {
-      timeout: 15_000,
-      cwd: ROOT,
+  it('`macup brew list --subtype=formulas` lists the formulas and not the casks', async () => {
+    const { code, stdout, stderr } = await runMain(['brew', 'list', '--subtype=formulas'], {
       env: ENV,
     });
     expect(stderr).not.toContain('unknown subtype');
+    expect(code).toBe(0);
     expect(stdout).toContain('ripgrep');
-  }, 20_000);
+    expect(stdout).not.toContain('firefox');
+  });
 });

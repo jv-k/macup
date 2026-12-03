@@ -52,7 +52,7 @@ Install with `pnpm install`. Run these before opening a PR:
 | `pnpm lint` | biome lint and format check across the repo |
 | `pnpm typecheck` | `tsc --noEmit`, strict mode |
 | `pnpm test` | vitest: unit, integration, regression, conformance |
-| `pnpm build` | `tsup` bundle to `dist/cli.mjs`, catches bundler regressions |
+| `pnpm build` | `tsup` workspace bundle to `dist/cli.mjs`, which the regression suite and the docs site read |
 | `pnpm shellcheck` | shellcheck on tracked `*.sh` files (dev and QA scripts) |
 
 `pnpm lint:fix` and `pnpm format` apply fixes. `pnpm --filter macup dev -- <args>` runs the

@@ -148,7 +148,7 @@ describe('pluginSurface — args and flags', () => {
 });
 
 describe('GLOBAL_FLAGS', () => {
-  it('declares the six global flags with their aliases', () => {
+  it('declares the seven global flags with their aliases', () => {
     expect(GLOBAL_FLAGS.map((f) => [f.name, f.alias])).toEqual([
       ['help', 'h'],
       ['version', 'v'],
@@ -156,6 +156,7 @@ describe('GLOBAL_FLAGS', () => {
       ['debug', 'D'],
       ['applist', undefined],
       ['log', undefined],
+      ['theme', undefined],
     ]);
   });
 
@@ -169,6 +170,7 @@ describe('GLOBAL_FLAGS', () => {
       'debug',
       'applist',
       'log',
+      'theme',
     ]);
   });
 });

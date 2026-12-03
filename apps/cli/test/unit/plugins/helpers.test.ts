@@ -209,7 +209,7 @@ describe('runUnlessDryRun', () => {
       ...ctxWith(runner),
       log: { info: (m) => lines.push(m), warn: () => {}, error: () => {}, debug: () => {} },
     };
-    await expect(runUnlessDryRun(ctx, {}, 'brew', ['doctor'])).resolves.toBeUndefined();
+    await expect(runUnlessDryRun(ctx, {}, ['brew', ['doctor']])).resolves.toBeUndefined();
     expect(lines).toEqual([]);
   });
 
@@ -222,7 +222,7 @@ describe('runUnlessDryRun', () => {
       log: { info: (m) => lines.push(m), warn: () => {}, error: () => {}, debug: () => {} },
     };
     await expect(
-      runUnlessDryRun(ctx, { dryRun: true }, 'brew', ['doctor']),
+      runUnlessDryRun(ctx, { dryRun: true }, ['brew', ['doctor']]),
     ).resolves.toBeUndefined();
     expect(lines).toEqual(['[dry-run] brew doctor']);
   });

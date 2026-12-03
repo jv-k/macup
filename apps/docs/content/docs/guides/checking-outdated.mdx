@@ -42,17 +42,42 @@ nothing is outdated the footer reads `Everything up to date.` instead, or
 `N packages uncheckable · currency could not be determined` when some packages
 could not be checked.
 
+## Where to read what changed
+
+`--changes` follows each outdated backend's line with one row per package: its
+version step, a `major` mark when the leading version number goes up, and a
+link to read before you update. macup shows the link and fetches nothing:
+
+```bash
+# Version steps and links for every outdated package
+macup outdated --changes
+```
+
+```text
+  ! npm   (2 outdated)  typescript · eslint
+      typescript  5.3.3 → 5.4.0           https://github.com/microsoft/TypeScript/releases
+      eslint      9.39.2 → 10.2.0  major  https://github.com/eslint/eslint/releases
+```
+
+The link comes from the backend: the releases page for a package with a GitHub
+source, otherwise its homepage or repository. brew reads `brew info`, npm and
+pnpm read `npm view <name> repository.url`, and pip reads `pip3 show`. App
+Store apps and Xcode have no link. A lookup that fails leaves that row without
+a link and never fails the command. Without `--changes`, `outdated` runs none
+of these lookups.
+
 ## JSON for scripting
 
-`--json` is the only flag `outdated` accepts. It emits the full report and
-writes no header or spinner, so stdout stays clean:
+`--json` emits the full report and writes no header or spinner, so stdout
+stays pristine:
 
 ```bash
 macup outdated --json
 ```
 
 [Scripting macup](/docs/guides/scripting#json-output) documents the payload and
-how to parse it with jq.
+how to parse it with jq. With `--changes`, each outdated entry also has a
+`changesUrl` string when a link is known.
 
 ## Per-plugin listings
 
@@ -80,6 +105,19 @@ not-installed blocks are suppressed. If nothing is outdated you get
 By default `list` shows only packages tracked in your
 [applist.yaml](/docs/guides/configuration). If you track none, it falls back to
 showing everything installed and suggests `macup <id> track <name...>`.
+
+With `--all`, a `•` in the margin before a row's status glyph marks a package
+your applist tracks, and a dim legend line under the listing says so. A plugin
+with no applist keys, such as `system` or `xcode`, tracks nothing, so its rows
+carry no mark:
+
+```text
+  UP-TO-DATE (2)
+• ✔ ripgrep 14.1.0
+  ✔ wget    1.24.5
+
+  • tracked in applist.yaml
+```
 
 Homebrew adds subtype scoping. Without a subtype flag, `list` shows every
 subtype:

@@ -1,8 +1,17 @@
+/**
+ * The `pnpm` backend: packages installed globally with pnpm, read from
+ * `pnpm list -g` and `pnpm outdated -g`.
+ *
+ * @module
+ */
+
+import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -99,8 +108,26 @@ const pnpm: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => ['pnpm', ['update', '-g', ref.name]]);
   },
 
+  /** @throws ErrMutateFailed when `pnpm add -g` fails. */
+  async rollback(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, [ref], opts, (r) => ['pnpm', ['add', '-g', `${r.name}@${version}`]]);
+  },
+
+  // pnpm installs from the npm registry, so `npm view` answers for it too.
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return npmViewChanges(ctx, refs);
+  },
+
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'pnpm', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['pnpm', ['doctor']]);
   },
 };
 

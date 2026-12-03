@@ -168,7 +168,7 @@ On a non-TTY it prints a one-line hint and exits 0.
 
 - **npm package** (`macup`): `npx macup`, `pnpm add -g macup`
 - **Single binary** (via `bun build --compile`): `darwin-arm64`, `darwin-x64`
-- **Homebrew tap** (planned Phase 8): `brew install jv-k/tap/macup`
+- **Homebrew tap**: `brew install jv-k/tap/macup` installs the compiled binary and its completions. The release writes the formula into the tap (ADR 0071).
 
 ---
 

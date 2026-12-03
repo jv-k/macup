@@ -3,34 +3,48 @@
  * status bar, picks the right exec runner via the buildExecRunner
  * factory, and assembles a CliDeps bag for everything downstream.
  *
- * Kept here (vs inline in cli.ts) so the entry point can stay declarative:
- *   const flags = extractVerbosityFlags(process.argv);
- *   const deps  = bootstrap(flags);
- *   …register commands, run main…
- * The bootstrap is also the natural seam for tests that want to drive
- * the CLI in-process with stubbed deps.
+ * Kept here (vs inline in main.ts) so the entry point can stay declarative:
+ * main() strips the global flags from argv, hands them and its own
+ * overrides to bootstrap(), and builds the command tree over the result.
  *
  * @module
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { parse as parseYaml } from 'yaml';
+import { z } from 'zod';
 import { expandUserPath, resolveConfigPaths } from '../config/paths';
+import { type RecordRun, RunStore, runsDir } from '../config/runs';
+import { UiSchema, formatApplistIssueLines } from '../config/schema';
 import { ConfigStore } from '../config/store';
+import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
+import { NULL_SINK, type UiSink } from '../exec/streaming';
+import { errorMessage } from '../plugins/probe';
 import { defaultRegistry } from '../plugins/registry';
-import type { PluginContext } from '../plugins/types';
+import type { ExecRunner, Plugin, PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as logui from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
+import {
+  DEFAULT_THEME,
+  type PillStyle,
+  type ThemeName,
+  isThemeName,
+  setPillStyle,
+  setTheme,
+  unknownThemeMessage,
+} from '../ui/theme';
 import type { CliDeps } from './types';
 
 /**
- * What bootstrap needs from the outside world. The env, home, cwd, and
- * existence probe are all overridable so the whole startup path can be driven
- * in-process by a test rather than only by spawning the binary.
+ * What bootstrap needs from the outside world. The env, home, cwd, existence
+ * probe, registry, and exec runner are all overridable so the whole startup
+ * path can be driven in-process by a test rather than only by spawning the
+ * binary (#150).
  */
 export interface BootstrapInput {
   readonly debug: boolean;
@@ -42,10 +56,90 @@ export interface BootstrapInput {
   readonly applist?: string;
   /** `--log <path>`, already stripped from argv (#16). */
   readonly log?: string;
+  /** `--theme <name>`, already stripped from argv (#248). Outranks the applist's `ui.theme`. */
+  readonly theme?: string;
+  /**
+   * `--json` is on the command line: stdout belongs to the document, so a
+   * plugin's informational lines go to stderr (ADR 0056 rule 6).
+   */
+  readonly json?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
   readonly exists?: (path: string) => boolean;
+  /** The plugins this run dispatches to; defaults to the built-ins on this OS and PATH. */
+  readonly registry?: readonly Plugin[];
+  /**
+   * The runner every subprocess goes through, before the --debug, streaming,
+   * and --log decorators wrap it; defaults to the live execa runner. A test
+   * passes a FixtureExecRunner here so nothing real is spawned.
+   */
+  readonly exec?: ExecRunner;
+}
+
+/** The look a run draws with: the theme and how pill ends are drawn. */
+export interface UiSettings {
+  readonly theme: ThemeName;
+  readonly pills: PillStyle;
+  /** One line per setting the applist's `ui` block got wrong and the run ignored. */
+  readonly ignored: readonly string[];
+}
+
+// The `ui` block at its place in the applist, so a problem's path reads
+// `ui.theme`, the way the store words it.
+const UiBlock = z.object({ ui: UiSchema.optional() });
+
+/**
+ * The applist's `ui` block, read on its own so the look is settled before the
+ * first line prints, even for a command that never loads the store.
+ *
+ * Lenient on purpose: a missing or unreadable file, or YAML that does not
+ * parse, reads as no block, and a setting that fails the schema is ignored
+ * while the valid ones beside it still apply. The ignored settings come back
+ * as lines for a warning. The store still rejects the whole applist for every
+ * command that reads it; failing here as well would stop `macup config` and
+ * `macup doctor`, the commands that diagnose a broken applist.
+ */
+function readUiBlock(applistPath: string): {
+  theme?: ThemeName;
+  pills?: PillStyle;
+  ignored: string[];
+} {
+  let doc: unknown;
+  try {
+    doc = parseYaml(readFileSync(applistPath, 'utf8'));
+  } catch {
+    return { ignored: [] };
+  }
+  const ui = (doc as { ui?: unknown } | null)?.ui;
+  const parsed = UiBlock.safeParse({ ui });
+  if (parsed.success) return { ...parsed.data.ui, ignored: [] };
+  const fields = (ui ?? {}) as Record<string, unknown>;
+  const theme = UiSchema.shape.theme.safeParse(fields.theme);
+  const pills = UiSchema.shape.pills.safeParse(fields.pills);
+  return {
+    theme: theme.success ? theme.data : undefined,
+    pills: pills.success ? pills.data : undefined,
+    ignored: formatApplistIssueLines(parsed.error),
+  };
+}
+
+/**
+ * The run's theme and pill style: `--theme` over the applist's `ui.theme`
+ * over the default, and `ui.pills` over `auto`. (`MACUP_PILLS` outranks
+ * `ui.pills` later, where the pill is drawn.)
+ * @throws ErrUsage when `--theme` names no theme in the set.
+ */
+export function resolveUiSettings(themeFlag: string | undefined, applistPath: string): UiSettings {
+  if (themeFlag !== undefined && !isThemeName(themeFlag)) {
+    throw new ErrUsage(`--theme: ${unknownThemeMessage(themeFlag)}`);
+  }
+  const block = readUiBlock(applistPath);
+  return {
+    theme: themeFlag ?? block.theme ?? DEFAULT_THEME,
+    pills: block.pills ?? 'auto',
+    ignored: block.ignored,
+  };
 }
 
 /**
@@ -56,6 +150,7 @@ export interface BootstrapInput {
  * follows, with no subprocess and no real config.
  *
  * @returns the dependency bag every command receives
+ * @throws ErrUsage when `--theme` names no theme in the set.
  */
 export function bootstrap(input: BootstrapInput): CliDeps {
   const env = input.env ?? process.env;
@@ -69,10 +164,21 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // piped output isn't polluted, and under --debug the tracer owns output.
   const useStreaming = !input.debug && process.stdout.isTTY === true;
 
-  const registry = defaultRegistry();
+  const registry = input.registry ?? defaultRegistry();
   const sigintController = new AbortController();
-  const baseExec = new ExecaExecRunner();
-  const streamingSink = useStreaming ? new StreamSink() : undefined;
+  const baseExec = input.exec ?? new ExecaExecRunner();
+  // The sink the runner streams to forwards to whichever sink is current, the
+  // terminal's by default, so the dashboard can take the stream while it is
+  // open (`streamTo`).
+  let streamTarget: UiSink = useStreaming ? new StreamSink() : NULL_SINK;
+  const streamingSink: UiSink | undefined = useStreaming
+    ? {
+        onUserAction: (chunk, source) => streamTarget.onUserAction(chunk, source),
+        onQuery: (chunk, source) => streamTarget.onQuery(chunk, source),
+        onCheck: (chunk, source) => streamTarget.onCheck(chunk, source),
+        flush: (kind) => streamTarget.flush?.(kind),
+      }
+    : undefined;
 
   // File logging (#16, ADR 0045). The flag wins over the env var, matching
   // --applist / $MACUP_APPLIST. Absent both, no sink is built and the runner
@@ -87,9 +193,12 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // Frame-aware (ADR 0033): plugin warnings emitted mid-wizard must join
   // the gutter like every other line, so the Logger writes through the
   // theme's print seams. Outside the wizard framed() is the identity and
-  // these are plain console writes on the same streams as before.
+  // these are plain console writes on the same streams as before. Under
+  // --json, info joins warn and error on stderr, so stdout holds one
+  // document whatever the plugin says (ADR 0056 rule 6). The wizard takes
+  // no --json, so its framed info lines are unchanged.
   const log = {
-    info: (m: string) => logui.print(m),
+    info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
     warn: (m: string) => console.warn(logui.framed(m)),
     error: (m: string) => logui.printErr(m),
     debug: () => {},
@@ -108,6 +217,13 @@ export function bootstrap(input: BootstrapInput): CliDeps {
       cwd: input.cwd,
     });
 
+  // The look is module state, like the colour decision, so it is set here,
+  // once, before any command prints (ADR 0064).
+  const ui = resolveUiSettings(input.theme, resolvePaths().applistPath);
+  setTheme(ui.theme);
+  setPillStyle(ui.pills);
+  for (const line of ui.ignored) console.warn(logui.warning(`applist setting ignored: ${line}`));
+
   const getStore = async (): Promise<ConfigStore> => {
     // The store refuses a named-but-missing applist itself (ADR 0044, ADR
     // 0058); the diagnostics read through the same store without loading.
@@ -118,6 +234,17 @@ export function bootstrap(input: BootstrapInput): CliDeps {
       console.log(logui.info(`migrated applist.yaml to new layout${suffix}`));
     }
     return store;
+  };
+
+  // The run record is a safety net for `undo --run` (ADR 0078), so a state
+  // directory macup cannot write warns and lets the update go ahead.
+  const runs = new RunStore(runsDir(env, home));
+  const recordRun: RecordRun = async (packages) => {
+    try {
+      await runs.write(packages);
+    } catch (err) {
+      log.warn(logui.warning(`Could not record this run for \`undo --run\`: ${errorMessage(err)}`));
+    }
   };
 
   return {
@@ -136,5 +263,17 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     signal: sigintController.signal,
     abort: () => sigintController.abort(),
     pluginContext,
+    recordRun,
+    ...(useStreaming
+      ? {
+          streamTo: (sink: UiSink) => {
+            const previous = streamTarget;
+            streamTarget = sink;
+            return () => {
+              streamTarget = previous;
+            };
+          },
+        }
+      : {}),
   };
 }

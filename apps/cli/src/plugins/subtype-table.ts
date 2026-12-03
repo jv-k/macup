@@ -39,10 +39,12 @@ export function configKeyForSubtype(
 /**
  * Resolve a subtype (or `undefined`, meaning the first entry) to its
  * PackageKind. Falls back to the plugin's own id for a plugin with no
- * subtypes table (formulas/casks aside, every other built-in's kind is its
- * plugin id).
+ * subtypes table. That fallback is not every such plugin's listed kind:
+ * xcode lists `xcode-app` and `xcode-clt` under the id `xcode`, so a ref
+ * taken from a listing keeps the listed kind (#183), and an explicit name
+ * asks the plugin's `kindForName` first (#213).
  */
-export function kindForSubtype(manifest: PluginManifest, subtype: string | undefined): PackageKind {
+function kindForSubtype(manifest: PluginManifest, subtype: string | undefined): PackageKind {
   return entryFor(manifest, subtype)?.kind ?? manifest.id;
 }
 

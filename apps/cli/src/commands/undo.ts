@@ -10,14 +10,23 @@
  * The core (runUndo) takes injected deps so tests drive every branch
  * without a real filesystem or TTY; runUndoAction wires it to the CLI.
  *
+ * `undo --run` reverts the most recent update run instead (ADR 0078,
+ * `commands/undo-run.ts`). Plain `undo` keeps its meaning, and refuses the
+ * flags that belong to `--run` rather than ignoring them.
+ *
  * @module
  */
 
 import { readFile } from 'node:fs/promises';
 import { confirm, isCancel, outro } from '@clack/prompts';
+import { UNDO_ARGS } from '../cli/surface';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
+import { RunStore, runsDir } from '../config/runs';
+import { ErrUsage } from '../errors';
 import { computeLineDiff, formatDiff, hasDiff } from '../ui/diff';
+import { printMutationReport } from './mutation-report';
+import { runUndoRun } from './undo-run';
 
 /** Injected so the diff, prompt, and output belong to the caller. @see {@link runUndo} */
 export interface UndoDeps {
@@ -102,7 +111,50 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
   outro('Done.');
 }
 
-/** `macup undo`. */
+/**
+ * Which history an `undo` reverts: the applist, or with `--run` the most
+ * recent update run (ADR 0078).
+ * @throws ErrUsage when `--dry-run` or `--yes` comes without `--run`. Plain
+ * `undo` has no dry run, so ignoring the flag would revert the applist for
+ * real.
+ */
+export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
+  if (args.run === true) return 'run';
+  const stray = (['dry-run', 'yes'] as const).filter((f) => args[f] === true);
+  if (stray.length > 0) {
+    throw new ErrUsage(
+      `${stray.map((f) => `--${f}`).join(' and ')} applies to \`undo --run\` only.`,
+    );
+  }
+  return 'applist';
+}
+
+/** Wires {@link runUndoRun} to the run records, the registry and clack's confirm. */
+export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
+  const dryRun = args['dry-run'] === true;
+  const yes = args.yes === true;
+  const report = await runUndoRun(
+    {
+      runs: new RunStore(runsDir(deps.env, deps.home)),
+      registry: deps.registry,
+      ctx: deps.pluginContext,
+      // Never prompt under a pipe; `all update` proceeds the same way.
+      confirm: async (count) => {
+        if (yes || !process.stdout.isTTY) return true;
+        const ans = await confirm({
+          message: `Put ${count} package(s) back to the versions they had before the run?`,
+          initialValue: false,
+        });
+        return !isCancel(ans) && ans === true;
+      },
+      print: (s) => console.log(s),
+    },
+    { dryRun },
+  );
+  if (report) printMutationReport(report, false);
+}
+
+/** `macup undo`, and `macup undo --run`. */
 export class UndoAction implements ActionCommand {
   readonly name = 'undo';
   readonly description = 'Revert the applist to the most recent backup (with a diff preview).';
@@ -111,7 +163,10 @@ export class UndoAction implements ActionCommand {
       type: 'boolean' as const,
       description: 'Revert the applist to the most recent backup (with a diff preview).',
     },
+    ...UNDO_ARGS,
   };
 
-  run = runUndoAction;
+  /** @throws ErrUsage from {@link undoTarget}. */
+  run = (args: ParsedArgs, deps: CliDeps): Promise<void> =>
+    undoTarget(args) === 'run' ? runUndoRunAction(args, deps) : runUndoAction(args, deps);
 }

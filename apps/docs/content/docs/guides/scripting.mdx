@@ -62,7 +62,9 @@ for the rendered, human-readable view.
 
 `<plugin> list --json` emits a `PackageStatus[]` array. By default it lists
 tracked packages from your applist. Pass `--all` for every installed package,
-and `--only-outdated` to keep only outdated entries.
+and `--only-outdated` to keep only outdated entries. Under `--all`, each entry
+also has `tracked: true` or `tracked: false`, so you can tell which installed
+packages your applist names.
 
 ```bash
 # JSON of every installed brew package, not just tracked ones
@@ -70,6 +72,9 @@ macup brew list --json --all
 
 # Outdated tracked brew packages only
 macup brew list --json --only-outdated
+
+# Installed brew packages your applist does not track
+macup brew list --json --all | jq -r '.[] | select(.tracked | not) | .ref.name'
 ```
 
 ## Parsing with jq
@@ -87,14 +92,19 @@ macup brew list --json --only-outdated | jq -r '.[].ref.name'
 
 `<plugin> update --json` emits the end-of-run report: one entry per package the
 run attempted, its outcome (`updated` or `failed`, with the backend's message as
-`detail` on a failure), and a `summary` of counts. Every outdated package in
+`detail` on a failure), and a `summary` of counts. A cask or App Store app whose
+app is open is not attempted: its outcome is `deferred`, with `"detail": "app is
+open"`, and it never forces a non-zero exit (see
+[Safe updates](/docs/guides/safe-updates#open-apps-wait-for-the-next-run)). Every outdated package in
 scope is attempted even when one fails, and the exit code is `1` iff at least
 one package `failed`. Progress lines and notices go to stderr, so a piped stdout
-holds only the document. `--dry-run` prints what would run, and no report.
+holds only the document. `--dry-run` emits the same document, with each package
+the run would have attempted `planned` (see [Dry runs](#dry-runs)).
 
 ```json
 {
   "mode": "update",
+  "dryRun": false,
   "plugins": [{ "pluginId": "brew", "status": "ran" }],
   "packages": [
     { "pluginId": "brew", "ref": { "kind": "formula", "name": "jq" }, "outcome": "updated" },
@@ -105,7 +115,7 @@ holds only the document. `--dry-run` prints what would run, and no report.
       "detail": "Error: fd: no bottle available"
     }
   ],
-  "summary": { "updated": 1, "failed": 1, "unavailable": 0 }
+  "summary": { "updated": 1, "failed": 1, "unavailable": 0, "planned": 0, "deferred": 0 }
 }
 ```
 
@@ -128,11 +138,13 @@ was there before the run started, as the backend's own listing showed) or
 attempted even when one fails, and the exit code is `1` iff at least one
 package `failed`. An already-present package is not a failure. With no package
 named and nothing tracked, the report is empty and the exit code `0`.
-`--dry-run` prints what would run, and no report.
+`--dry-run` emits the same document, with each package the run would have
+attempted `planned`.
 
 ```json
 {
   "mode": "install",
+  "dryRun": false,
   "plugins": [{ "pluginId": "brew", "status": "ran" }],
   "packages": [
     { "pluginId": "brew", "ref": { "kind": "formula", "name": "jq" }, "outcome": "installed" },
@@ -144,7 +156,7 @@ named and nothing tracked, the report is empty and the exit code `0`.
       "detail": "Error: fd: no bottle available"
     }
   ],
-  "summary": { "installed": 1, "already-present": 1, "failed": 1, "unavailable": 0 }
+  "summary": { "installed": 1, "already-present": 1, "failed": 1, "unavailable": 0, "planned": 0 }
 }
 ```
 
@@ -161,6 +173,32 @@ the outcome `unavailable`. One that errored out as a whole names each as
 so is every package of a backend that could be listed. The exit code is `1`
 iff a package or a backend `failed`. An unavailable backend or an
 already-present package never forces it.
+
+### Dry runs
+
+`install --json --dry-run` and `update --json --dry-run` emit the same document
+for a run that changes nothing. `dryRun` is `true`, and each package the run
+would have attempted has the outcome `planned`. A backend that is not on this
+machine, or that failed while macup planned the run, appears exactly as in a
+real run. The exit code follows the same rule, so a dry run exits `1` when a
+backend could not be planned. `planned` alone never forces it. The
+`[dry-run] <cmd>` lines go to stderr, so stdout holds only the document.
+
+```json
+{
+  "mode": "update",
+  "dryRun": true,
+  "plugins": [{ "pluginId": "brew", "status": "ran" }],
+  "packages": [
+    { "pluginId": "brew", "ref": { "kind": "formula", "name": "jq" }, "outcome": "planned" }
+  ],
+  "summary": { "updated": 0, "failed": 0, "unavailable": 0, "planned": 1, "deferred": 0 }
+}
+```
+
+Every report carries `dryRun` and `summary.planned`. A real run has `false`
+and `0`. Every update report also carries `summary.deferred`, `0` when no
+package was held back.
 
 Flag spellings are exact: `--json`, `--all`, `--only-outdated` (hyphenated, not
 `--onlyOutdated`).

@@ -16,11 +16,13 @@
  *      without being registered as citty subcommands — which keeps them out
  *      of per-plugin `--help` and the generated completions.
  *
- *   4) Pull `--applist <path>` out of argv, for the same reason as (2): it
- *      selects the config the whole run reads and writes, so it is consumed
- *      at bootstrap rather than by any one subcommand (#17, ADR 0044).
+ *   4) Pull `--applist <path>`, `--log <path>` and `--theme <name>` out of
+ *      argv, for the same reason as (2): each sets something the whole run
+ *      uses, so it is consumed at bootstrap rather than by any one
+ *      subcommand (#17, ADR 0044, #16, #248). The hidden `--dashboard` goes
+ *      the same way (#260).
  *
- * All are pure transforms over argv, exported so cli.ts and any future
+ * All are pure transforms over argv, exported so main.ts and any future
  * in-process tests can drive them deterministically without spawning.
  *
  * @module
@@ -71,7 +73,7 @@ export const DEPRECATED_VERB_ALIASES: Readonly<Record<string, string>> = {
 
 /**
  * If argv spells `macup <plugin> add|remove …`, rewrite the verb in place to
- * its track/untrack replacement and return the one-line notice for cli.ts to
+ * its track/untrack replacement and return the one-line notice for main.ts to
  * print to stderr; otherwise return null. Gated on `pluginIds` so an
  * `add`/`remove` that lands after a non-plugin command (or as a package name
  * further along) is left alone — only the verb slot, argv[3], is rewritten.
@@ -125,9 +127,15 @@ export function findUnknownTopLevelFlags(
  * usage error rather than a silent fallback: the whole point of these flags is
  * to redirect something away from its default, so guessing is worse than
  * stopping.
+ * `what` names the value in that error: a path unless the caller says otherwise.
  * @throws ErrUsage when the flag is present with no value, or with a value that looks like another flag.
  */
-export function extractPathFlag(argv: string[], name: string, hint: string): string | undefined {
+export function extractPathFlag(
+  argv: string[],
+  name: string,
+  hint: string,
+  what = 'a path',
+): string | undefined {
   const flag = `--${name}`;
   const inlinePrefix = `${flag}=`;
   let value: string | undefined;
@@ -151,7 +159,7 @@ export function extractPathFlag(argv: string[], name: string, hint: string): str
       // flag is a filename. The `=` spelling is the escape hatch for a value
       // that really does start with a dash.
       if (next === undefined || next === '' || next.startsWith('-')) {
-        throw new ErrUsage(`${flag} requires a path (e.g. ${hint})`);
+        throw new ErrUsage(`${flag} requires ${what} (e.g. ${hint})`);
       }
       value = next;
       i++;
@@ -160,7 +168,7 @@ export function extractPathFlag(argv: string[], name: string, hint: string): str
     if (tok.startsWith(inlinePrefix)) {
       const inline = tok.slice(inlinePrefix.length);
       if (inline === '') {
-        throw new ErrUsage(`${flag} requires a path (e.g. ${hint})`);
+        throw new ErrUsage(`${flag} requires ${what} (e.g. ${hint})`);
       }
       value = inline;
       continue;
@@ -185,6 +193,37 @@ export function extractLogFlag(argv: string[]): string | undefined {
   return extractPathFlag(argv, 'log', '--log ~/macup.log');
 }
 
+/** `--theme <name>`: the colour theme this run draws with (#248, ADR 0064). */
+export function extractThemeFlag(argv: string[]): string | undefined {
+  return extractPathFlag(argv, 'theme', '--theme nord', 'a theme name');
+}
+
+/**
+ * `--dashboard`: open the dashboard instead of the wizard (ADR 0064, #249).
+ * Hidden: it stays out of help, completions and the docs until the dashboard
+ * replaces the wizard, so it is stripped here and never reaches the surface's
+ * flag list. Scanning stops at `--`, as for the other global flags.
+ */
+export function extractDashboardFlag(argv: string[]): boolean {
+  const end = argv.indexOf('--');
+  const head = end === -1 ? argv : argv.slice(0, end);
+  if (!head.includes('--dashboard')) return false;
+  const kept = [...head.filter((a) => a !== '--dashboard'), ...(end === -1 ? [] : argv.slice(end))];
+  argv.length = 0;
+  argv.push(...kept);
+  return true;
+}
+
+/**
+ * Whether `--json` is on the command line, before any `--` that ends the
+ * flags. Read, not stripped: each command still parses it, and bootstrap only
+ * needs to know stdout belongs to a document (ADR 0056 rule 6).
+ */
+export function hasJsonFlag(argv: readonly string[]): boolean {
+  const end = argv.indexOf('--');
+  return (end === -1 ? argv : argv.slice(0, end)).includes('--json');
+}
+
 /**
  * Inspect argv for --debug/-D/--verbose/-V, return the parsed flags, and
  * strip the matched tokens from argv so citty sees a clean tail.
@@ -200,4 +239,45 @@ export function extractVerbosityFlags(argv: string[]): VerbosityFlags {
     argv.push(...filtered);
   }
   return { debug, verbose };
+}
+
+/** What {@link prepareArgv} pulled out of argv for bootstrap and the entry point. */
+export interface PreparedArgv {
+  /** `--applist <path>`, if given (#17). */
+  readonly applist: string | undefined;
+  /** `--log <path>`, if given (#16). */
+  readonly log: string | undefined;
+  /** `--theme <name>`, if given (#248). Bootstrap checks the name. */
+  readonly theme: string | undefined;
+  /** The hidden `--dashboard` flag, until the dashboard replaces the wizard (ADR 0064, #250). */
+  readonly dashboard: boolean;
+  /** `--debug` / `--verbose`, after being stripped. */
+  readonly flags: VerbosityFlags;
+  /** The stderr line for a deprecated `add`/`remove`, or null when none was rewritten. */
+  readonly deprecatedVerbNotice: string | null;
+}
+
+/**
+ * Run every argv step the entry point takes before citty parses, in the one
+ * order that works (#150). The global modifiers come out first: `--applist`
+ * selects the config the whole run reads, so it belongs to bootstrap rather
+ * than any subcommand (#17, ADR 0044), and the two rewrites after it only
+ * inspect fixed slots. `rewriteFlagAliases` reads argv[2], so a leading
+ * `--applist w.yaml` left in place would make `macup --applist w.yaml version`
+ * fall through to the help screen, and `rewriteDeprecatedVerbAliases` needs
+ * the plugin at argv[2] for `macup --debug brew add rg`.
+ *
+ * Mutates `argv` in place, like the steps it runs.
+ * @param pluginIds the track-capable plugin ids, so `macup all add` (no track verb) is not rewritten into a notice pointing at a verb it lacks.
+ * @throws ErrUsage when `--applist`, `--log` or `--theme` is present with no value.
+ */
+export function prepareArgv(argv: string[], pluginIds: ReadonlySet<string>): PreparedArgv {
+  const applist = extractApplistFlag(argv);
+  const log = extractLogFlag(argv);
+  const theme = extractThemeFlag(argv);
+  const flags = extractVerbosityFlags(argv);
+  const dashboard = extractDashboardFlag(argv);
+  rewriteFlagAliases(argv);
+  const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(argv, pluginIds);
+  return { applist, log, theme, dashboard, flags, deprecatedVerbNotice };
 }

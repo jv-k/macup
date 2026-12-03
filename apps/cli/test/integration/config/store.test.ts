@@ -145,6 +145,7 @@ describe('ConfigStore — save', () => {
   it('preserves comments across add/remove round-trip', async () => {
     const original = [
       '# Top-level comment',
+      'notify: true # ping me when a run ends',
       'brew:',
       '  formulas:',
       '    - git # my git',
@@ -161,6 +162,8 @@ describe('ConfigStore — save', () => {
     await s.save('edit');
 
     const written = await readFile(applistPath, 'utf8');
+    expect(s.notify()).toBe(true);
+    expect(written).toContain('notify: true # ping me when a run ends');
     expect(written).toContain('# Top-level comment');
     expect(written).toContain('# my git');
     expect(written).toContain('# Casks section');
@@ -426,5 +429,20 @@ describe('ConfigStore — schema version (#7)', () => {
     await seed('version: 999\nnpm:\n  - typescript\n');
     const s = new ConfigStore({ applistPath, backupDir });
     await expect(s.load()).rejects.toThrow(/newer than this macup/);
+  });
+});
+
+// #248: the `ui` block is a new applist field. The schema accepts it, and an
+// edit elsewhere leaves its lines exactly as the user wrote them.
+describe('ConfigStore: the ui block (#248)', () => {
+  it('accepts a ui block and writes its lines back byte for byte after a list edit', async () => {
+    const ui = 'ui:\n  theme: nord # cooler\n  pills: square\n';
+    await seed(`npm:\n  - typescript\n${ui}`);
+    const s = await store();
+    s.add('npm', ['eslint']);
+    await s.save('edit');
+    const written = await readFile(applistPath, 'utf8');
+    expect(written).toContain(ui);
+    expect(written).toContain('- eslint');
   });
 });

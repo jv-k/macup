@@ -267,6 +267,19 @@ describe('system — the exit-0 "No such update" no-op is one failure among the 
   });
 });
 
+/** A fixture runner that also records the env each call was given. */
+class OptionRecordingRunner extends FixtureExecRunner {
+  readonly envs: (Readonly<Record<string, string>> | undefined)[] = [];
+  override async run(
+    cmd: string,
+    args: readonly string[],
+    opts?: ExecRunOptions,
+  ): Promise<ExecResult> {
+    this.envs.push(opts?.env);
+    return super.run(cmd, args);
+  }
+}
+
 // xcode: only the mas-backed refs join the continue-and-collect loop. The
 // `xcode-clt` branches keep their pre-#160 behaviour, pinned here so the
 // change to the mas path cannot quietly widen to them.
@@ -339,21 +352,24 @@ describe('xcode — the xcode-clt branches are unchanged', () => {
   });
 });
 
+// xcode's mas-backed refs go through the shared `runMasAction` (#179), so the
+// call carries MAS_ENV, and a ref with no id still targets Xcode's App Store
+// id rather than its display name.
+describe.each(['install', 'update'] as const)('xcode %s — the mas path', (verb) => {
+  it("targets Xcode's App Store id for an xcode-app ref with no id, with MAS_ENV set", async () => {
+    const action = verb === 'install' ? 'install' : 'upgrade';
+    const runner = new OptionRecordingRunner({
+      fixtures: [{ cmd: 'mas', args: [action, '497799835'], result: ok }],
+      strictConsume: true,
+    });
+    await mutator(xcodePlugin, verb)(ctxWith(runner), [{ kind: 'xcode-app', name: 'Xcode' }], {});
+    expect(runner.envs).toEqual([{ MAS_NO_AUTO_INDEX: '1' }]);
+  });
+});
+
 // mas: the brief's reason for not folding runMasAction onto mutateRefs is the
 // env it must pass. Pin that the collect-and-continue rewrite kept it.
 describe('mas — runMasAction still passes MAS_NO_AUTO_INDEX on every call', () => {
-  class OptionRecordingRunner extends FixtureExecRunner {
-    readonly envs: (Readonly<Record<string, string>> | undefined)[] = [];
-    override async run(
-      cmd: string,
-      args: readonly string[],
-      opts?: ExecRunOptions,
-    ): Promise<ExecResult> {
-      this.envs.push(opts?.env);
-      return super.run(cmd, args);
-    }
-  }
-
   it('sets the env on the succeeding and the failing ref alike', async () => {
     const runner = new OptionRecordingRunner({
       fixtures: [

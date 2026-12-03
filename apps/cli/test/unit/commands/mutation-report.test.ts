@@ -2,11 +2,14 @@
 // update run from a before/after `list()` snapshot, compute the exit code, and
 // render text and JSON. Everything here is canned data; nothing shells out.
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type PluginRun,
+  type UndoOutcome,
   buildMutationReport,
+  buildUndoReport,
   exitCodeFor,
+  printMutationReport,
   renderJson,
   renderText,
 } from '../../../src/commands/mutation-report';
@@ -260,6 +263,48 @@ describe('buildMutationReport: backend that errored out entirely (#164)', () => 
   });
 });
 
+// ADR 0056: a dry run builds the same report, with what would have run as
+// `planned`. Both modes share the rule, so one table drives them.
+describe('buildMutationReport: dry run', () => {
+  it.each([
+    { mode: 'install' as const, zero: { installed: 0, 'already-present': 0 } },
+    { mode: 'update' as const, zero: { updated: 0, deferred: 0 } },
+  ])(
+    '$mode: every attempted ref planned, a thrown one failed with its detail, the others as a wet run has them',
+    ({ mode, zero }) => {
+      const report = buildMutationReport(
+        mode,
+        [
+          {
+            kind: 'dry-ran',
+            pluginId: 'brew',
+            refs: [ref('jq'), ref('fd')],
+            failures: [{ ref: ref('fd'), message: 'plugin bug' }],
+          },
+          { kind: 'unavailable', pluginId: 'pnpm', refs: [ref('turbo', 'pnpm')], reason: 'gone' },
+          { kind: 'failed', pluginId: 'npm', refs: [], reason: 'npm registry down' },
+        ],
+        { dryRun: true },
+      );
+      expect(report).toEqual({
+        mode,
+        dryRun: true,
+        plugins: [
+          { pluginId: 'brew', status: 'ran' },
+          { pluginId: 'pnpm', status: 'unavailable', reason: 'gone' },
+          { pluginId: 'npm', status: 'failed', reason: 'npm registry down' },
+        ],
+        packages: [
+          { pluginId: 'brew', ref: ref('jq'), outcome: 'planned' },
+          { pluginId: 'brew', ref: ref('fd'), outcome: 'failed', detail: 'plugin bug' },
+          { pluginId: 'pnpm', ref: ref('turbo', 'pnpm'), outcome: 'unavailable' },
+        ],
+        summary: { ...zero, failed: 1, unavailable: 1, planned: 1 },
+      });
+    },
+  );
+});
+
 describe('exitCodeFor', () => {
   it('is 1 exactly when at least one package failed', () => {
     const clean = buildMutationReport('install', [
@@ -390,8 +435,123 @@ describe('renderText', () => {
     expect(text).toContain('1 updated, 1 failed, 1 unavailable, 1 backend failed');
   });
 
+  it('names a dry run in its totals and gives each planned package its own word', () => {
+    const report = buildMutationReport(
+      'update',
+      [
+        { kind: 'dry-ran', pluginId: 'brew', refs: [ref('jq'), ref('ripgrep')] },
+        { kind: 'unavailable', pluginId: 'mas', refs: [], reason: 'mas not on PATH' },
+      ],
+      { dryRun: true },
+    );
+    expect(renderText(report)).toMatchInlineSnapshot(`
+      "  ℹ brew  jq       planned
+        ℹ brew  ripgrep  planned
+        ? mas   unavailable: mas not on PATH
+
+        Dry run: 2 planned"
+    `);
+    expect(renderText(buildMutationReport('install', [], { dryRun: true }))).toContain(
+      'Dry run: nothing to install.',
+    );
+  });
+
   it('says there was nothing to do when no package reached the run', () => {
     expect(renderText(buildMutationReport('update', []))).toContain('Nothing to update.');
     expect(renderText(buildMutationReport('install', []))).toContain('Nothing to install.');
   });
+});
+
+// #202: the one render-and-exit tail the single-plugin verbs and `all` share.
+describe('printMutationReport', () => {
+  const clean = buildMutationReport('install', [
+    { kind: 'ran', pluginId: 'brew', refs: [ref('jq')], before: [], after: [installed('jq')] },
+  ]);
+  let savedExitCode: typeof process.exitCode;
+  let logSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    savedExitCode = process.exitCode;
+    vi.stubEnv('NO_COLOR', '1');
+    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    process.exitCode = savedExitCode;
+    vi.unstubAllEnvs();
+    logSpy.mockRestore();
+  });
+
+  it.each([
+    { showJson: true, printed: [[renderJson(clean)]] },
+    { showJson: false, printed: [[''], [renderText(clean)]] },
+  ])(
+    'prints the JSON document alone, or a blank line then the text report (json: $showJson)',
+    ({ showJson, printed }) => {
+      printMutationReport(clean, showJson);
+      expect(logSpy.mock.calls).toEqual(printed);
+    },
+  );
+
+  // Setting 1 on a failure is exitCodeFor's rule, covered above and through
+  // every caller's suite; what the printer adds is that a clean report writes
+  // nothing, so an earlier code stands.
+  it.each([
+    { seed: 2, exit: 2 },
+    { seed: undefined, exit: undefined },
+  ])('writes no exit code for a clean report (earlier code: $seed)', ({ seed, exit }) => {
+    process.exitCode = seed;
+    printMutationReport(clean, true);
+    expect(process.exitCode).toBe(exit);
+  });
+});
+
+// #254: a package whose app is open is held back before the batch, so it
+// reaches the report as deferred, with the reason, and never as a failure.
+describe('buildMutationReport: deferred (#254)', () => {
+  it('lists a deferred package with the reason, counts it, and exits 0 when it is the only outcome', () => {
+    const iterm = ref('iterm2', 'cask');
+    const report = buildMutationReport(
+      'update',
+      [{ kind: 'ran', pluginId: 'brew', refs: [], before: [], after: [] }],
+      { deferred: [{ pluginId: 'brew', ref: iterm }] },
+    );
+    expect(report.packages).toEqual([
+      { pluginId: 'brew', ref: iterm, outcome: 'deferred', detail: 'app is open' },
+    ]);
+    expect(report.summary).toEqual({
+      updated: 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 0,
+      deferred: 1,
+    });
+    expect(exitCodeFor(report)).toBe(0);
+    const text = renderText(report);
+    expect(text).toMatch(/iterm2\s+deferred/);
+    expect(text).toContain('app is open');
+    expect(text).toContain('1 deferred');
+  });
+});
+
+describe('buildUndoReport (#252, ADR 0078)', () => {
+  it.each([
+    [['reverted'], 0],
+    [['planned'], 0],
+    [['reverted', 'not-reverted'], 1],
+    [['reverted', 'failed'], 1],
+    [['unavailable'], 1],
+  ] as const)(
+    '%o exits %i: any package left where the run put it is non-zero',
+    (outcomes, code) => {
+      const packages = outcomes.map((outcome: UndoOutcome, i) => ({
+        pluginId: 'npm',
+        ref: ref(`p${i}`, 'npm'),
+        outcome,
+      }));
+      const report = buildUndoReport([{ pluginId: 'npm', status: 'ran' }], packages);
+      expect(report.summary[outcomes[0]]).toBeGreaterThan(0);
+      expect(exitCodeFor(report)).toBe(code);
+    },
+  );
 });

@@ -101,7 +101,7 @@ export interface FormatOptions {
  */
 export function formatPluginsReport(report: PluginsReport, opts: FormatOptions = {}): string {
   const color = opts.color ?? false;
-  const { green, red, dim } = paint(color);
+  const { good, bad, muted } = paint(color);
 
   const idPad = Math.max(4, ...report.statuses.map((s) => s.id.length));
   const namePad = Math.max(4, ...report.statuses.map((s) => s.displayName.length));
@@ -113,13 +113,13 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
   lines.push('');
 
   for (const s of report.statuses) {
-    const glyph = s.available ? green(GLYPHS.success) : red(GLYPHS.error);
+    const glyph = s.available ? good(GLYPHS.success) : bad(GLYPHS.error);
     const id = s.id.padEnd(idPad);
     const name = s.displayName.padEnd(namePad);
 
     let trailing: string;
     if (!s.available) {
-      trailing = red(s.reason ?? 'unavailable');
+      trailing = bad(s.reason ?? 'unavailable');
     } else {
       const cmds: string[] = [];
       if (s.capabilities.list) cmds.push('list');
@@ -127,9 +127,9 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
       if (s.capabilities.update) cmds.push('update');
       if (s.capabilities.track) cmds.push('track');
       if (s.capabilities.untrack) cmds.push('untrack');
-      trailing = dim(cmds.join(', '));
+      trailing = muted(cmds.join(', '));
       if (s.subtypes && s.subtypes.length > 1) {
-        trailing += dim(`  [${s.subtypes.join('|')}]`);
+        trailing += muted(`  [${s.subtypes.join('|')}]`);
       }
     }
 

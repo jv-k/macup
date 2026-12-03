@@ -153,3 +153,17 @@ describe('appstore plugin — install / update', () => {
     expect(argv(run)).toContainEqual(['mas', 'upgrade', '497799835']);
   });
 });
+
+describe('appstore plugin — appBundles (#254)', () => {
+  it('names /Applications/<name>.app from the name `mas list` printed, and runs nothing', async () => {
+    const ctx: PluginContext = {
+      exec: new FixtureExecRunner({ fixtures: [], onPath: ['mas'] }),
+      log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
+      signal: new AbortController().signal,
+    };
+    const refs = [{ kind: 'appstore', name: 'Things 3', id: '904280696' }];
+    await expect(appstorePlugin.appBundles?.(ctx, refs)).resolves.toEqual([
+      '/Applications/Things 3.app',
+    ]);
+  });
+});

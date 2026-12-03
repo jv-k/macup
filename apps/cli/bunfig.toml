@@ -1,0 +1,5 @@
+# The dashboard's render tests run under bun test (ADR 0066). They live in
+# their own directory, outside vitest's include glob, and every other test
+# stays on vitest. The root keeps bun test from collecting the vitest files.
+[test]
+root = "./test-dashboard"

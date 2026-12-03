@@ -169,16 +169,16 @@ describe('listPackages', () => {
     expect(result.statuses).toEqual([]);
   });
 
-  it('never opens the applist under showAll', async () => {
+  it('under showAll, lists everything installed and names the tracked set rather than scoping to it', async () => {
+    const store = await storeFrom('npm:\n  - typescript\n');
     const result = await listPackages(
       npmPlugin,
       await ctxFrom('npm.json', 'npm'),
-      async () => {
-        throw new Error('the applist must not be opened for --all');
-      },
+      async () => store,
       { showAll: true },
     );
     expect(result.statuses).toHaveLength(4);
+    expect(result.tracked).toEqual(new Set(['typescript']));
     expect(result.fellBackToAll).toBe(false);
   });
 

@@ -24,7 +24,7 @@
 
 import { emitKeypressEvents } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
-import pc from 'picocolors';
+import { GLYPHS, paint } from './theme';
 import { wrapAnsiToWidth } from './width';
 
 const ENTER_ALT_SCREEN = '\x1b[?1049h';
@@ -59,9 +59,9 @@ function toRows(text: string, columns: number): string[] {
 
 function statusLine(bottom: number, total: number, color: boolean): string {
   const pos = bottom >= total ? 'END' : `${Math.round((bottom / total) * 100)}%`;
-  const keys = '↑/↓ scroll   space/b page   g/G top/bottom   q quit';
-  const text = `── ${pos} ── ${keys} `;
-  return color ? pc.dim(text) : text;
+  const keys = `${GLYPHS.up}/${GLYPHS.down} scroll   space/b page   g/G top/bottom   q quit`;
+  const rule = GLYPHS.rule.repeat(2);
+  return paint(color).muted(`${rule} ${pos} ${rule} ${keys} `);
 }
 
 /**

@@ -1,3 +1,11 @@
+/**
+ * The `system` backend: macOS software updates through `softwareupdate`.
+ * A label that matches nothing exits 0, so the output is read to tell that no-op
+ * apart from a real install (#120).
+ *
+ * @module
+ */
+
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
 import { boundedFailureMessage } from '../src/plugins/helpers';
@@ -110,6 +118,12 @@ const system: Plugin = {
       untrack: false,
       outdated: true,
     },
+    // `softwareupdate --install` needs root, and both verbs run it through
+    // `runInstall`. The host pre-authorizes and adds `sudo -n`; this plugin
+    // never calls sudo itself (ADR 0040). On Apple silicon an OS update may
+    // also want a volume owner's credential (`--user`, `--stdinpass`), which
+    // macup does not supply.
+    elevates: ['install', 'update'],
   },
 
   check: defaultCheck('system', ['softwareupdate']),

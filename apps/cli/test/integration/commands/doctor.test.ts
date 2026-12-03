@@ -1,7 +1,9 @@
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { CliDeps } from '../../../src/cli/types';
+import { runDoctor } from '../../../src/commands/doctor';
 import { check as checkConfig } from '../../../src/commands/doctor/checks/config';
 import { check as checkDataIntegrity } from '../../../src/commands/doctor/checks/data-integrity';
 import { check as checkPlugins } from '../../../src/commands/doctor/checks/plugins';
@@ -16,6 +18,7 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../../../src/plugins/types';
+import { visualWidth } from '../../../src/ui/width';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 
 const silentLog = { info() {}, warn() {}, error() {}, debug() {} };
@@ -91,7 +94,6 @@ function makeDeps(overrides: Partial<CheckDeps>): CheckDeps {
     },
     platform: 'darwin',
     arch: 'arm64',
-    osRelease: '25.2.0',
     nodeVersion: 'v22.11.0',
     macupVersion: '1.0.0',
     probeTimeoutMs: 5_000,
@@ -612,5 +614,71 @@ describe('doctor — Config section respects the selected applist (#17)', () => 
     expect(row?.level).toBe('error');
     expect(row?.hint).toContain('--applist');
     await rm(dir, { recursive: true, force: true });
+  });
+});
+
+// #262: doctor prints the system box above its sections and carries the same
+// facts under one JSON key, and the Environment section keeps its checks
+// without repeating those facts. Runs the `doctor` verb itself, so the
+// `--json` switch and the width it fits are under test too.
+describe('doctor — the system box (#262)', () => {
+  it('draws the box above the sections in text and carries the facts under `system` in JSON', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-system-'));
+    // No backend on PATH, so no plugin probe runs; the facts come from sw_vers.
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'sw_vers',
+          args: [],
+          result: {
+            stdout: 'ProductName:\tmacOS\nProductVersion:\t26.7\nBuildVersion:\t25G227\n',
+            stderr: '',
+            exitCode: 0,
+          },
+        },
+      ],
+      onPath: [],
+    });
+    const deps = {
+      env: { SHELL: '/bin/zsh' },
+      home: dir,
+      resolvePaths: () => ({
+        applistPath: join(dir, 'applist.yaml'),
+        configDir: dir,
+        backupDir: join(dir, 'backups'),
+        source: 'home-macup',
+        explicit: false,
+      }),
+      pluginContext: { exec, log: silentLog, signal: new AbortController().signal },
+    } as unknown as CliDeps;
+    const out = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const exitCode = process.exitCode;
+    try {
+      await runDoctor({}, deps);
+      await runDoctor({ json: true }, deps);
+      const [text = '', json = ''] = out.mock.calls.map(([line]) => String(line));
+
+      const [box = '', sections = ''] = text.split('\nENVIRONMENT:');
+      const rows = box.trimEnd().split('\n');
+      expect(rows[0]).toMatch(/^╭─ SYSTEM ─+╮$/);
+      for (const row of rows) expect(visualWidth(row)).toBeLessThanOrEqual(80);
+      expect(box).toContain('macOS Tahoe 26.7 (25G227)');
+      expect(box).toContain('/bin/zsh');
+      const environment = sections.split('\n\n')[0] ?? '';
+      expect(environment).toMatch(/macOS/);
+      expect(environment).toMatch(/Node\s+v\d+/);
+      for (const fact of ['26.7', '/bin/zsh', process.arch]) {
+        expect(environment).not.toContain(fact);
+      }
+
+      const report = JSON.parse(json);
+      expect(report.system.os).toEqual({ name: 'macOS Tahoe', version: '26.7', build: '25G227' });
+      expect(report.system.shell).toBe('/bin/zsh');
+      expect(report.sections.map((sec: { title: string }) => sec.title)).toContain('Environment');
+    } finally {
+      out.mockRestore();
+      process.exitCode = exitCode;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

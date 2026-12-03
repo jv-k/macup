@@ -1,3 +1,11 @@
+/**
+ * The `appstore` backend: Mac App Store apps through the `mas` CLI, with
+ * Xcode left to the `xcode` backend so it is not reported twice. When `mas list`
+ * comes back empty, it falls back to the receipts on disk.
+ *
+ * @module
+ */
+
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ErrPluginUnavailable } from '../src/errors';
@@ -23,10 +31,12 @@ import {
 // filesystem fallback).
 const XCODE_IDS: ReadonlySet<string> = new Set(['497799835', 'com.apple.dt.Xcode']);
 
-// Default install locations for App Store apps. The filesystem fallback
-// (used when `mas list` returns nothing) walks these for `_MASReceipt`-
-// bearing `.app` bundles. Exported so tests can register fixtures for
-// the same paths.
+/**
+ * Default install locations for App Store apps. The filesystem fallback
+ * (used when `mas list` returns nothing) walks these for `_MASReceipt`-
+ * bearing `.app` bundles. Exported so tests can register fixtures for
+ * the same paths.
+ */
 export const APP_STORE_SEARCH_DIRS: readonly string[] = [
   '/Applications',
   join(homedir(), 'Applications'),
@@ -94,6 +104,7 @@ const appstore: Plugin = {
     },
   },
 
+  /** @throws {@link ErrPluginUnavailable} when `mas` is not on PATH. */
   async check(ctx: PluginContext): Promise<void> {
     if (!ctx.exec.onPath('mas')) {
       throw new ErrPluginUnavailable(
@@ -121,6 +132,11 @@ const appstore: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await runMasAction(ctx, refs, 'upgrade', opts);
+  },
+
+  // The App Store installs an app under the name `mas list` prints (ADR 0077).
+  async appBundles(_ctx: PluginContext, refs: readonly PackageRef[]): Promise<string[]> {
+    return refs.map((ref) => `/Applications/${ref.name}.app`);
   },
 };
 

@@ -156,3 +156,44 @@ describe('pip plugin — install / update', () => {
     ).rejects.toThrow(/externally-managed-environment/);
   });
 });
+
+describe('pip plugin — changes (#12)', () => {
+  // Catches pip metadata read wrong: a name pip spells differently, a
+  // GitHub Project-URL that loses to the homepage, a package pip cannot
+  // find, or a classifier line mistaken for a link.
+  it('answers each ref from `pip3 show --verbose`, preferring a GitHub source', async () => {
+    const show: FixtureEntry = {
+      cmd: 'pip3',
+      args: ['show', '--verbose', 'requests', 'PyYAML', 'ruff', 'gone'],
+      result: {
+        stdout: [
+          'Name: requests',
+          'Version: 2.28.1',
+          'Home-page: https://requests.readthedocs.io',
+          'Classifiers:',
+          '  Topic :: Internet, and/or more',
+          'Project-URLs:',
+          '  Documentation, https://requests.readthedocs.io',
+          '  Source, https://github.com/psf/requests',
+          '---',
+          'Name: pyyaml',
+          'Home-page: https://pyyaml.org/',
+          '---',
+          'Name: ruff',
+          'Home-page: ',
+          'Classifiers:',
+          '  Topic :: Internet, and/or more',
+        ].join('\n'),
+        stderr: 'WARNING: Package(s) not found: gone',
+        exitCode: 1,
+      },
+    };
+    const refs = ['requests', 'PyYAML', 'ruff', 'gone'].map((name) => ({ kind: 'pip', name }));
+    await expect(pipPlugin.changes?.(ctx([show]), refs)).resolves.toEqual([
+      { url: 'https://github.com/psf/requests/releases' },
+      { url: 'https://pyyaml.org/' },
+      undefined,
+      undefined,
+    ]);
+  });
+});

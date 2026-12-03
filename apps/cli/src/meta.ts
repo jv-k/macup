@@ -21,6 +21,7 @@ import { withComposite } from './commands/composite';
 import { ApplistKeySchema } from './config/schema';
 import { BUILTIN_PLUGINS } from './plugins/registry';
 import type { Plugin } from './plugins/types';
+import { DEFAULT_THEME, PILL_STYLES, THEME_NAMES } from './ui/theme';
 import { getVersion } from './version';
 
 /** One flag and its prose, for the generated reference. */
@@ -108,10 +109,16 @@ const FLAG_DESCRIPTIONS: Record<string, string> = {
   '--formula': 'Scope the command to Homebrew formulas.',
   '--subtype': 'Scope the command to one subtype by name (e.g. `--subtype=casks`).',
   '--force': 'Proceed without the confirmation prompts, for unattended use.',
+  '--no-defer':
+    'Update a cask or App Store app even while its app is open. On a terminal, macup first asks whether to quit the open apps.',
+  '--yes':
+    'Ask nothing, for unattended use: skip the confirmation, and quit no open app under `update --no-defer`.',
+  '--notify':
+    'Send one macOS notification when the run ends, with what it changed or found and how many failed. A dry run sends none.',
 };
 
 // The stable process exit codes. A hand-maintained mirror of the exit
-// paths in src/cli.ts (0 on success, 130 on SIGINT, 1 otherwise) —
+// paths in src/cli/main.ts (0 on success, 130 on SIGINT, 1 otherwise) —
 // update alongside any change there.
 const EXIT_CODES: ExitCodeDoc[] = [
   { code: 0, meaning: 'Success, including `--help` and `--version`.' },
@@ -135,7 +142,7 @@ const ENV_VARS: EnvVarDoc[] = [
   {
     name: 'MACUP_PILLS',
     description:
-      '`round` or `square`. Sets the ends of the heading pills. Without it, macup rounds them in terminals known to draw powerline glyphs (iTerm2, Ghostty, WezTerm, kitty, the VS Code terminal) and keeps them square elsewhere.',
+      '`round` or `square`. Sets the ends of the heading pills, over `ui.pills` in the applist. Without either, macup rounds them in terminals known to draw powerline glyphs (iTerm2, Ghostty, WezTerm, kitty, the VS Code terminal) and keeps them square elsewhere.',
   },
   {
     name: 'MACUP_LOG',
@@ -225,7 +232,7 @@ function pluginDoc(plugin: Plugin): PluginDoc {
 }
 
 // Bare spelling for flags argv rewrites (`macup version` → `--version`),
-// derived from the same list cli.ts rewrites with.
+// derived from the same list the entry point rewrites with.
 function bareFormFor(flag: string): string | undefined {
   const word = flag.replace(/^--/, '');
   return (FLAG_COMMAND_ALIASES as readonly string[]).includes(word) ? `macup ${word}` : undefined;
@@ -292,6 +299,22 @@ export function docsMetadata(): DocsMetadata {
         type: 'Record<plugin, string[]>',
         description:
           'Packages excluded from all updates. A plugin entry may instead be a per-subtype map (`skip.brew.casks`). `skip.all` lists backend ids to leave out of `macup all install` and `macup all update`.',
+      },
+      {
+        key: 'notify',
+        type: 'boolean',
+        description:
+          'Send one macOS notification when an install, update or outdated run ends, as `--notify` does. Off when absent.',
+      },
+      {
+        key: 'ui.theme',
+        type: 'string',
+        description: `The colour theme: ${THEME_NAMES.map((n) => `\`${n}\``).join(', ')}. \`${DEFAULT_THEME}\` by default, and \`--theme\` outranks it. A theme sets colours only.`,
+      },
+      {
+        key: 'ui.pills',
+        type: 'string',
+        description: `The ends of the heading pills: ${PILL_STYLES.map((n) => `\`${n}\``).join(', ')}. \`round\` draws powerline caps, \`square\` plain ends, and \`auto\` rounds them only in terminals known to draw the caps. \`$MACUP_PILLS\` outranks it.`,
       },
     ],
     exitCodes: EXIT_CODES,

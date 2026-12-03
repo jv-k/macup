@@ -1,0 +1,209 @@
+// The dashboard's package table as data (ADR 0064, #261): tracked packages
+// from the applist at once, each backend's check merged into its rows as it
+// answers, the rows a tab holds, the check mark on each tab, the activity
+// line, and the cell fitting every column uses. Pure, so it is proved here
+// and the render suite keeps to frames (ADR 0066).
+
+import { describe, expect, it } from 'vitest';
+import brewPlugin from '../../../plugins/brew';
+import npmPlugin from '../../../plugins/npm';
+import xcodePlugin from '../../../plugins/xcode';
+import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
+import {
+  activity,
+  fitCell,
+  tabMark,
+  tableRows,
+  trackedPackages,
+} from '../../../src/dashboard/rows';
+import type { PackageStatus } from '../../../src/plugins/types';
+import { tempApplist } from '../../fixtures/applist';
+
+const PLUGINS = [brewPlugin, npmPlugin, xcodePlugin];
+
+const APPLIST = [
+  'brew:',
+  '  formulas: [git]',
+  '  casks: [iterm2]',
+  'npm: [typescript]',
+  'pins:',
+  '  brew:',
+  '    git: 2.40.0',
+  '',
+].join('\n');
+
+const status = (kind: string, name: string, extra: Partial<PackageStatus> = {}): PackageStatus => ({
+  ref: { kind, name },
+  installed: true,
+  installedVersion: '1.0.0',
+  updateStatus: 'current',
+  ...extra,
+});
+
+const checks = (entries: Record<string, BackendCheck> = {}): Map<string, BackendCheck> =>
+  new Map(PLUGINS.map((p) => [p.manifest.id, entries[p.manifest.id] ?? CHECKING]));
+
+describe('tableRows', () => {
+  const applist = tempApplist();
+  const tracked = async () => trackedPackages(PLUGINS, await applist.store(APPLIST));
+
+  it('shows every tracked package at once, checking, in registry and applist order', async () => {
+    const rows = tableRows(PLUGINS, await tracked(), checks(), 'all');
+
+    expect(rows.map((r) => [r.backend, r.name, r.subtype, r.pin, r.state])).toEqual([
+      ['brew', 'git', 'formulas', '2.40.0', 'checking'],
+      ['brew', 'iterm2', 'casks', undefined, 'checking'],
+      ['npm', 'typescript', undefined, undefined, 'checking'],
+    ]);
+  });
+
+  it.each<{
+    check: BackendCheck;
+    state: string;
+    installed?: string;
+    latest?: string;
+    reason?: string;
+  }>([
+    {
+      check: { state: 'loaded', statuses: [status('npm', 'typescript')] },
+      state: 'current',
+      installed: '1.0.0',
+    },
+    {
+      check: {
+        state: 'loaded',
+        statuses: [
+          status('npm', 'typescript', { updateStatus: 'outdated', latestVersion: '2.0.0' }),
+        ],
+      },
+      state: 'outdated',
+      installed: '1.0.0',
+      latest: '2.0.0',
+    },
+    {
+      check: {
+        state: 'loaded',
+        statuses: [status('npm', 'typescript', { updateStatus: 'unknown' })],
+      },
+      state: 'uncheckable',
+      installed: '1.0.0',
+    },
+    // Tracked but absent from the backend's listing.
+    { check: { state: 'loaded', statuses: [] }, state: 'not-installed' },
+    { check: { state: 'failed', reason: 'npm exited 1' }, state: 'failed', reason: 'npm exited 1' },
+    {
+      check: { state: 'unavailable', reason: 'npm is not on PATH' },
+      state: 'unavailable',
+      reason: 'npm is not on PATH',
+    },
+  ])('reads a $check.state check as $state', async ({ check, ...want }) => {
+    const [row] = tableRows(PLUGINS, await tracked(), checks({ npm: check }), 'npm');
+
+    expect(row).toMatchObject({ name: 'typescript', ...want });
+  });
+
+  it('holds only its own rows on a backend tab, and none on the doctor tab', async () => {
+    const packages = await tracked();
+
+    expect(tableRows(PLUGINS, packages, checks(), 'brew').map((r) => r.name)).toEqual([
+      'git',
+      'iterm2',
+    ]);
+    expect(tableRows(PLUGINS, packages, checks(), 'doctor')).toEqual([]);
+  });
+
+  it('lists what a backend with no applist keys reports, once its check answers', async () => {
+    const packages = await tracked();
+    const xcode = (check: BackendCheck) =>
+      tableRows(PLUGINS, packages, checks({ xcode: check }), 'xcode').map((r) => [r.name, r.state]);
+
+    expect(xcode(CHECKING)).toEqual([]);
+    expect(
+      xcode({
+        state: 'loaded',
+        statuses: [
+          status('xcode-clt', 'Command Line Tools'),
+          // An update on offer is outdated, though nothing of it is installed yet.
+          status('xcode-app', 'Xcode', { installed: false, updateStatus: 'outdated' }),
+        ],
+      }),
+    ).toEqual([
+      ['Command Line Tools', 'current'],
+      ['Xcode', 'outdated'],
+    ]);
+  });
+});
+
+describe('tabMark', () => {
+  const loaded: BackendCheck = { state: 'loaded', statuses: [] };
+  const failed: BackendCheck = { state: 'failed', reason: 'x' };
+
+  it.each([
+    { tab: 'npm', npm: CHECKING, brew: loaded, mark: 'checking' },
+    { tab: 'npm', npm: failed, brew: loaded, mark: 'failed' },
+    { tab: 'npm', npm: { state: 'unavailable', reason: 'x' }, brew: loaded, mark: 'unavailable' },
+    { tab: 'npm', npm: loaded, brew: CHECKING, mark: undefined },
+    // ALL is checking while any backend is, then failed while any one failed.
+    { tab: 'all', npm: loaded, brew: CHECKING, mark: 'checking' },
+    { tab: 'all', npm: failed, brew: loaded, mark: 'failed' },
+    { tab: 'doctor', npm: failed, brew: CHECKING, mark: undefined },
+  ] as const)('marks $tab $mark', ({ tab, npm, brew, mark }) => {
+    expect(tabMark(tab, checks({ npm, brew, xcode: loaded }))).toBe(mark);
+  });
+});
+
+describe('activity', () => {
+  const applist = tempApplist();
+
+  it.each<{ case: string; entries: Record<string, BackendCheck>; tone: string; text: string }>([
+    {
+      case: 'checking',
+      entries: { npm: { state: 'loaded', statuses: [] } },
+      tone: 'checking',
+      text: 'Checking 2 of 3 backends',
+    },
+    {
+      case: 'all answered',
+      entries: {
+        brew: { state: 'loaded', statuses: [] },
+        npm: {
+          state: 'loaded',
+          statuses: [status('npm', 'typescript', { updateStatus: 'outdated' })],
+        },
+        xcode: { state: 'unavailable', reason: 'x' },
+      },
+      tone: 'good',
+      text: 'Checked 2 backends, 1 outdated, 1 unavailable',
+    },
+    {
+      case: 'one failed',
+      entries: {
+        brew: { state: 'failed', reason: 'x' },
+        npm: { state: 'loaded', statuses: [] },
+        xcode: { state: 'loaded', statuses: [] },
+      },
+      tone: 'warning',
+      text: 'Checked 2 backends, 0 outdated, 1 failed: brew',
+    },
+  ])('says what the checks did when $case', async ({ entries, tone, text }) => {
+    const all = checks(entries);
+    const rows = tableRows(
+      PLUGINS,
+      trackedPackages(PLUGINS, await applist.store(APPLIST)),
+      all,
+      'all',
+    );
+
+    expect(activity(all, rows)).toEqual({ tone, text });
+  });
+});
+
+describe('fitCell', () => {
+  it.each([
+    { text: 'git', width: 6, cell: 'git   ' },
+    { text: 'typescript', width: 6, cell: 'types…' },
+    { text: 'git', width: 0, cell: '' },
+  ])('fits "$text" into $width cells', ({ text, width, cell }) => {
+    expect(fitCell(text, width)).toBe(cell);
+  });
+});

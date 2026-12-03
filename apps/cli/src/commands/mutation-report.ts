@@ -21,6 +21,11 @@
  * 0073), so the caller hands those in apart from the runs, and each is
  * `deferred` with the reason, dry run or not.
  *
+ * `undo --run` (ADR 0074) reports through the same shape and renderers in
+ * its own mode. It classifies its packages itself, since a rollback is
+ * judged against the version the run record holds rather than against
+ * currency, and hands the entries to {@link buildUndoReport}.
+ *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
  * combination from canned data.
@@ -43,8 +48,14 @@ export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unava
 /** Update outcome, as `CONTEXT.md` defines it. */
 export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | 'deferred';
 
-/** Every outcome either verb can produce. */
-export type PackageOutcome = InstallOutcome | UpdateOutcome;
+/**
+ * Undo outcome, as `CONTEXT.md` defines it: what `undo --run` did with one
+ * package from the run record (ADR 0074).
+ */
+export type UndoOutcome = 'reverted' | 'not-reverted' | 'failed' | 'unavailable' | 'planned';
+
+/** Every outcome any report can carry. */
+export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome;
 
 /** One package's verdict, with the backend's own words when it failed. */
 export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> {
@@ -166,8 +177,18 @@ export interface UpdateReport {
   readonly summary: Readonly<Record<UpdateOutcome, number>>;
 }
 
+/** An `undo --run` report: only undo outcomes can appear in it (ADR 0074). */
+export interface UndoReport {
+  readonly mode: 'undo';
+  /** True when the run mutated nothing (ADR 0056); present on every report. */
+  readonly dryRun: boolean;
+  readonly plugins: readonly PluginSummary[];
+  readonly packages: readonly PackageOutcomeEntry<UndoOutcome>[];
+  readonly summary: Readonly<Record<UndoOutcome, number>>;
+}
+
 /** The whole report, shared by the exit-code predicate and both renderers so they cannot diverge. */
-export type MutationReport = InstallReport | UpdateReport;
+export type MutationReport = InstallReport | UpdateReport | UndoReport;
 
 function indexSnapshot(snapshot: readonly PackageStatus[]): ReadonlyMap<string, PackageStatus> {
   return new Map(snapshot.map((s) => [refKey(s.ref), s]));
@@ -339,6 +360,25 @@ export function buildMutationReport(
   return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
 }
 
+/**
+ * The report for `undo --run`, from entries the caller classified: one per
+ * package in the run record, and one summary per plugin it names.
+ */
+export function buildUndoReport(
+  plugins: readonly PluginSummary[],
+  packages: readonly PackageOutcomeEntry<UndoOutcome>[],
+  opts: Pick<BuildOptions, 'dryRun'> = {},
+): UndoReport {
+  const zero = { reverted: 0, 'not-reverted': 0, failed: 0, unavailable: 0, planned: 0 };
+  return {
+    mode: 'undo',
+    dryRun: opts.dryRun ?? false,
+    plugins,
+    packages,
+    summary: count(packages, zero),
+  };
+}
+
 function failedPlugins(report: MutationReport): number {
   return report.plugins.filter((p) => p.status === 'failed').length;
 }
@@ -348,9 +388,17 @@ function failedPlugins(report: MutationReport): number {
  * package `failed` or a backend `failed` as a whole, at whichever step it
  * failed. `unavailable`, `planned` and `deferred` alone never force it, dry
  * run or not (ADR 0056, ADR 0073). A bundle's named targets are held to the stricter rule, in
- * ADR 0038, not here.
+ * ADR 0038, not here. An undo report is held to the stricter rule ADR 0074
+ * sets: any package not put back, or unavailable, is non-zero too.
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
+  if (report.mode === 'undo') {
+    // An undo is asked to put every package back, so one left where the run
+    // put it, for whatever reason, is a shortfall (ADR 0074).
+    const { summary } = report;
+    const left = summary['not-reverted'] + summary.failed + summary.unavailable;
+    return left > 0 || failedPlugins(report) > 0 ? 1 : 0;
+  }
   return report.summary.failed > 0 || failedPlugins(report) > 0 ? 1 : 0;
 }
 
@@ -362,9 +410,10 @@ export interface RenderOptions {
 
 // Summary order: what this run achieved, or would have, first, then what it
 // did not. Only a dry run has `planned`, and it has nothing achieved.
-const OUTCOME_ORDER: Readonly<Record<MutationMode, readonly PackageOutcome[]>> = {
+const OUTCOME_ORDER: Readonly<Record<MutationReport['mode'], readonly PackageOutcome[]>> = {
   install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
   update: ['planned', 'updated', 'deferred', 'failed', 'unavailable'],
+  undo: ['planned', 'reverted', 'not-reverted', 'failed', 'unavailable'],
 };
 
 interface OutcomeStyle {
@@ -382,6 +431,8 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   unavailable: { word: 'unavailable', glyph: log.GLYPHS.question, tone: 'dim' },
   planned: { word: 'planned', glyph: log.GLYPHS.info, tone: 'cyan' },
   deferred: { word: 'deferred', glyph: log.GLYPHS.warning, tone: 'yellow' },
+  reverted: { word: 'reverted', glyph: log.GLYPHS.success, tone: 'green' },
+  'not-reverted': { word: 'not reverted', glyph: log.GLYPHS.warning, tone: 'yellow' },
 };
 
 /**

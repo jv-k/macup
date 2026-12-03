@@ -23,6 +23,7 @@ import type { CommandDef, SubCommandsDef } from 'citty';
 import { type Mock, type MockInstance, afterEach, beforeEach, vi } from 'vitest';
 import { type CommandDeps, commandsFromManifest } from '../../src/commands/from-manifest';
 import type { Asker } from '../../src/commands/open-apps';
+import type { RecordRun } from '../../src/config/runs';
 import { ErrMutateFailed } from '../../src/errors';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
 import type {
@@ -213,6 +214,8 @@ export interface FakeCommandOptions {
   readonly exec?: ExecRunner;
   /** The terminal `--no-defer` asks; the real one by default. */
   readonly ask?: Asker;
+  /** Where an update hands its run record; none by default, so nothing is recorded. */
+  readonly recordRun?: RecordRun;
 }
 
 /**
@@ -227,6 +230,7 @@ export function fakeDeps(applist: TempApplist, opts: FakeCommandOptions = {}): C
     suppressBar: opts.suppressBar ?? true,
     signal: opts.signal ?? new AbortController().signal,
     ...(opts.ask ? { ask: opts.ask } : {}),
+    ...(opts.recordRun ? { recordRun: opts.recordRun } : {}),
   };
 }
 

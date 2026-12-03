@@ -199,6 +199,7 @@ for (const plugin of deps.registry) {
     suppressBar: deps.suppressBar,
     signal: deps.signal,
     pluginContext: deps.pluginContext,
+    recordRun: deps.recordRun,
   });
 }
 // The composite `all` is a host surface, not a plugin (ADR 0033, ADR 0053,
@@ -211,6 +212,7 @@ pluginSubCommands.all = buildCompositeCommand(deps.registry, {
   suppressBar: deps.suppressBar,
   signal: deps.signal,
   pluginContext: deps.pluginContext,
+  recordRun: deps.recordRun,
 });
 
 // Only the tree citty dispatches gets the boundary. The wizard calls the

@@ -144,6 +144,17 @@ implements it with `brew leaves` for formulas and the names-only cask listing
 for casks, and turns a non-zero exit into a throw so `init` records a failed
 backend rather than an empty list.
 
+## Rollback
+
+A backend that can install a named earlier version implements the optional
+`rollback(ctx, ref, version, opts)` method. `macup undo --run` calls it once
+per package in the newest run record, with the version the package had before
+that update run, and reports a package whose plugin lacks the method as not
+reverted (ADR 0074). Build it on `mutateRefs`, so `--dry-run` prints the
+command and a non-zero exit throws `ErrMutateFailed`. npm, pnpm and pip
+implement it. Declare it only when the backend installs the named version
+reliably. Presence is the signal, as with `search`.
+
 ## Kinds for explicit names
 
 A ref taken from `list()` keeps the kind the listing reported. An explicit

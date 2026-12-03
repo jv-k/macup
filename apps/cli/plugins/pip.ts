@@ -182,6 +182,16 @@ const pip: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => pipArgs('update', ref.name));
   },
 
+  /** @throws ErrMutateFailed when `pip3 install` fails. */
+  async rollback(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, [ref], opts, (r) => [PIP, ['install', `${r.name}==${version}`]]);
+  },
+
   async changes(
     ctx: PluginContext,
     refs: readonly PackageRef[],

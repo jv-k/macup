@@ -19,6 +19,7 @@
 
 import { type CommandDef, defineCommand } from 'citty';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { type RecordRun, recordUpdateRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import {
   type ApplistWriteResult,
@@ -70,6 +71,11 @@ export interface CommandDeps extends SpinnerDeps {
   readonly signal: AbortSignal;
   /** The terminal `update --no-defer` asks before it quits an app; the real one when absent. */
   readonly ask?: Asker;
+  /**
+   * Where an update hands what it is about to change, for `undo --run` (ADR
+   * 0074). Absent, nothing is recorded: a test's deps block, unless it asks.
+   */
+  readonly recordRun?: RecordRun;
   /**
    * The shared plugin context built once at bootstrap (`CliDeps.pluginContext`,
    * #136). Optional so a test can hand this factory a hand-rolled
@@ -421,6 +427,12 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
       printHuman(log.success(`All ${manifest.displayName} packages are up-to-date!`));
     }
   }
+  // Before the batch, so a run cut short still leaves what it started from.
+  await recordUpdateRun(
+    deps.recordRun,
+    [{ pluginId: manifest.id, refs, before: plan.statuses }],
+    dryRun,
+  );
   await finishMutation(deps, plugin, {
     mode: 'update',
     refs,

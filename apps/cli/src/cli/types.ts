@@ -21,6 +21,7 @@
 
 import type { ArgsDef } from 'citty';
 import type { PathResolution } from '../config/paths';
+import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import type { Plugin } from '../plugins/types';
 import type { ExecRunner, Logger, PluginContext } from '../plugins/types';
@@ -72,6 +73,12 @@ export interface CliDeps {
    * log, signal }` above — bundled for the one shape plugins actually take.
    */
   readonly pluginContext: PluginContext;
+  /**
+   * Where an update hands what it is about to change, for `undo --run` (ADR
+   * 0074). Optional so a test's hand-built deps record nothing unless it asks;
+   * `bootstrap` always sets it.
+   */
+  readonly recordRun?: RecordRun;
 }
 
 /**

@@ -161,6 +161,27 @@ export const SELF_UPDATE_ARGS = {
   },
 } as const;
 
+/**
+ * `macup undo`'s args beyond its trigger, spread into its subcommand by
+ * cli.ts. `--run` selects the update-run history (ADR 0074); the other two
+ * apply to it alone, and plain `undo` refuses them.
+ */
+export const UNDO_ARGS = {
+  run: {
+    type: 'boolean',
+    description:
+      'Put the packages of the most recent update run back to the versions they had before it.',
+  },
+  'dry-run': {
+    type: 'boolean',
+    description: 'With --run: print the commands that would run, and run none of them.',
+  },
+  yes: {
+    type: 'boolean',
+    description: 'With --run: ask nothing, and put the packages back.',
+  },
+} as const;
+
 /** One command that sits where a plugin id would go: `macup restore`, not `macup --restore` (ADR 0029). */
 export interface TopLevelCommand {
   readonly name: string;
@@ -211,7 +232,7 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   { name: 'plugins', description: 'List built-in plugins and their availability' },
   { name: 'cleanup', description: 'Delete all backup files' },
   { name: 'restore', description: 'Restore the applist from a backup' },
-  { name: 'undo', description: 'Revert to the most recent backup (diff first)' },
+  { name: 'undo', description: 'Revert to the most recent backup (diff first)', args: UNDO_ARGS },
   {
     name: 'completions',
     description: 'Emit shell completions to stdout',

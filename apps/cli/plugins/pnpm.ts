@@ -108,6 +108,16 @@ const pnpm: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => ['pnpm', ['update', '-g', ref.name]]);
   },
 
+  /** @throws ErrMutateFailed when `pnpm add -g` fails. */
+  async rollback(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, [ref], opts, (r) => ['pnpm', ['add', '-g', `${r.name}@${version}`]]);
+  },
+
   // pnpm installs from the npm registry, so `npm view` answers for it too.
   async changes(
     ctx: PluginContext,

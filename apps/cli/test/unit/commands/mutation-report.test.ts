@@ -5,7 +5,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type PluginRun,
+  type UndoOutcome,
   buildMutationReport,
+  buildUndoReport,
   exitCodeFor,
   printMutationReport,
   renderJson,
@@ -530,4 +532,26 @@ describe('buildMutationReport: deferred (#254)', () => {
     expect(text).toContain('app is open');
     expect(text).toContain('1 deferred');
   });
+});
+
+describe('buildUndoReport (#252, ADR 0074)', () => {
+  it.each([
+    [['reverted'], 0],
+    [['planned'], 0],
+    [['reverted', 'not-reverted'], 1],
+    [['reverted', 'failed'], 1],
+    [['unavailable'], 1],
+  ] as const)(
+    '%o exits %i: any package left where the run put it is non-zero',
+    (outcomes, code) => {
+      const packages = outcomes.map((outcome: UndoOutcome, i) => ({
+        pluginId: 'npm',
+        ref: ref(`p${i}`, 'npm'),
+        outcome,
+      }));
+      const report = buildUndoReport([{ pluginId: 'npm', status: 'ran' }], packages);
+      expect(report.summary[outcomes[0]]).toBeGreaterThan(0);
+      expect(exitCodeFor(report)).toBe(code);
+    },
+  );
 });

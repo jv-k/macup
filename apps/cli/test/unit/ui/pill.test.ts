@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useRoundPills } from '../../../src/runtime';
 import { badge, dimmedHeader, header, outdatedHeader } from '../../../src/ui/log';
+import { paint } from '../../../src/ui/theme';
 import { stripAnsi, visualWidth } from '../../../src/ui/width';
 
 const LEFT = '';
@@ -27,9 +28,30 @@ describe('useRoundPills', () => {
     expect(useRoundPills(env)).toBe(true);
   });
 
-  it('lets MACUP_PILLS override the terminal check in both directions', () => {
-    expect(useRoundPills({ TERM_PROGRAM: 'iTerm.app', MACUP_PILLS: 'square' })).toBe(false);
-    expect(useRoundPills({ TERM_PROGRAM: 'Apple_Terminal', MACUP_PILLS: 'round' })).toBe(true);
+  it.each([
+    ['the applist rounds pills in a terminal that is not known', {}, 'round', true],
+    [
+      'the applist squares pills in a known terminal',
+      { TERM_PROGRAM: 'iTerm.app' },
+      'square',
+      false,
+    ],
+    ['the applist leaves the terminal check to auto', { TERM_PROGRAM: 'ghostty' }, 'auto', true],
+    [
+      'MACUP_PILLS squares pills over the terminal',
+      { TERM_PROGRAM: 'iTerm.app', MACUP_PILLS: 'square' },
+      'auto',
+      false,
+    ],
+    [
+      'MACUP_PILLS rounds pills over the terminal',
+      { TERM_PROGRAM: 'Apple_Terminal', MACUP_PILLS: 'round' },
+      'auto',
+      true,
+    ],
+    ['MACUP_PILLS outranks the applist', { MACUP_PILLS: 'square' }, 'round', false],
+  ] as const)('overrides the terminal check: %s', (_name, env, configured, round) => {
+    expect(useRoundPills(env, configured)).toBe(round);
   });
 });
 
@@ -47,8 +69,9 @@ describe('pill ends', () => {
   it('gives the caps and the body of a dimmed pill one colour, never the dim attribute', () => {
     vi.stubEnv('MACUP_PILLS', 'round');
     const out = dimmedHeader('Examples', undefined, true);
+    const muted = paint(true).muted('x').split('x')[0] as string;
     expect(out).not.toContain('\x1b[2m');
-    expect(out.split('\x1b[37m')).toHaveLength(4);
+    expect(out.split(muted)).toHaveLength(4);
   });
 
   it('pads a pill with spaces when pills are square', () => {

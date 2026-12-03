@@ -61,6 +61,10 @@ tree. New code should match, not invent.
   `list --json` cleanly.
 - **`NO_COLOR` / piping** must strip ANSI. The UI layer already
   handles this; new output paths must not bypass it.
+- **Colours and glyphs come from `src/ui/theme.ts`** (ADR 0064). A
+  renderer names a role (`good`, `muted`, `section`) and a `GLYPHS`
+  entry; it never writes an escape code, a picocolors call or a status
+  character of its own, so every theme restyles it.
 - **`--dry-run` is first-class.** Every filesystem / git / network /
   package-manager call must be gated by the dry-run check. No
   exceptions.
@@ -151,7 +155,8 @@ Tests are organised by concern under `test/`:
 ### Module boundaries
 
 ```text
-src/cli.ts           entrypoint: arg parsing + dispatch; does not implement
+src/cli.ts           process adapter: exits with what main() resolves to
+src/cli/main.ts      entrypoint: arg parsing + dispatch; does not implement
 src/commands/        one file per subcommand; thin glue to plugins/config
 src/plugins/         plugin contract + registry (backends live in plugins/)
   types.ts           Plugin interface, manifest schema, shared types
@@ -172,7 +177,7 @@ src/errors.ts        MacupError + typed subclasses
 
 Rules:
 
-- **`src/cli.ts` dispatches; it does not implement.** New behaviour
+- **`src/cli/main.ts` dispatches; it does not implement.** New behaviour
   goes into a command module or a plugin; the entrypoint just routes.
 - **Adding a package manager = one new file in `plugins/` + one line in
   `src/plugins/registry.ts`'s `BUILTIN_PLUGINS`.** No edits to dispatch,
@@ -189,7 +194,8 @@ Rules:
 
 ### Data-flow conventions
 
-- Typed errors flow up to `src/cli.ts`, which translates them to a
+- Typed errors flow up to the error boundary every command is wrapped in
+  (`src/cli/error-boundary.ts`), which translates them to a
   human-readable message + `exitCode`.
 - Plugin manifests drive completions, help text, and the wizard's
   option lists. Never hard-code a plugin list outside the registry.

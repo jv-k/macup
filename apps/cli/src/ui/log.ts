@@ -8,10 +8,9 @@
  * @module
  */
 
-import { S_BAR } from '@clack/prompts';
-import pc from 'picocolors';
-import { useColor as useColorFn, useRoundPills } from '../runtime';
+import { useColor as useColorFn } from '../runtime';
 import { renderAppleLogo } from './logo';
+import { GLYPHS, type Style, paint, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 
 // Re-exported so existing importers (ui/pager, ui/picker, tests) keep importing
@@ -19,94 +18,38 @@ import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 // with the status bar so there is one ANSI-strip + width definition.
 export { visualWidth };
 
-// ── Theme tokens ────────────────────────────────────────────────
-// This module is the single design language for every view: the glyph
-// vocabulary, the gated palette, the pill headers, and the package-row
-// grammar all live here. Renderers (list, outdated, plugins, picker,
-// wizard, status bar) compose these tokens rather than styling by hand,
-// so the three surfaces stay one app.
+// The theme tokens live in ui/theme (ADR 0064): this module composes them
+// into the pills, notices and package rows every view prints, and draws no
+// colour or glyph of its own. Re-exported so renderers that already import
+// this module reach the tokens through it.
+export { GLYPHS, paint };
+export type { Painter } from './theme';
 
-/** The one glyph vocabulary. Every view uses these characters. */
-export const GLYPHS = {
-  success: '✔',
-  warning: '!',
-  error: '✖',
-  info: 'ℹ',
-  /** In-progress marker for the activity header (ADR 0043). Static — the
-   *  streamed output lines below it are the motion, not an animated glyph. */
-  activity: '◐',
-  bullet: '•',
-  arrow: '→',
-  question: '?',
-  /** The clack gutter bar — clack's own constant, so the rail can't drift. */
-  bar: S_BAR,
-} as const;
-
-// Force-enabled palette. `paint()` gates on the resolved boolean instead of
-// letting picocolors second-guess with its own TTY detection — that would
-// drop escapes when a pure formatter is asked for color under a pipe or in
-// tests. (Absorbed from the former ui/color.ts, so the palette and the rest
-// of the theme live in one module.)
-const forced = pc.createColors(true);
-
-/** The colour functions a renderer needs, injected so output can be styled or plain without branching at each call. */
-export interface Painter {
-  green(s: string): string;
-  yellow(s: string): string;
-  red(s: string): string;
-  cyan(s: string): string;
-  dim(s: string): string;
-  bold(s: string): string;
-  inverse(s: string): string;
-}
-
-/**
- * A colour painter gated on an already-resolved boolean. Pure formatters
- * that receive the colour decision as data (`CliDeps.color`, resolved once
- * in bootstrap) paint through this; ambient callers omit the argument and
- * get the live `useColor()` answer.
- */
-export function paint(enabled: boolean = useColorFn()): Painter {
-  const gate =
-    (fn: (s: string) => string) =>
-    (s: string): string =>
-      enabled ? fn(s) : s;
-  return {
-    green: gate(forced.green),
-    yellow: gate(forced.yellow),
-    red: gate(forced.red),
-    cyan: gate(forced.cyan),
-    dim: gate(forced.dim),
-    bold: gate(forced.bold),
-    inverse: gate(forced.inverse),
-  };
-}
-
-// Lazy boolean read on every styled-glyph emit, so this module can be
-// imported before stdout/NO_COLOR are settled (e.g. in test harnesses).
-// All references below use the local `useColor` boolean evaluated per
-// call site rather than caching at module load.
+// The status glyphs in their role colours. Getters, so the colour decision
+// and the theme are read on every emit rather than fixed at import, and this
+// module can be imported before stdout and NO_COLOR are settled (tests).
 const SYM = {
   get success() {
-    return useColorFn() ? forced.green(GLYPHS.success) : GLYPHS.success;
+    return paint().good(GLYPHS.success);
   },
   get warning() {
-    return useColorFn() ? forced.yellow(GLYPHS.warning) : GLYPHS.warning;
+    return paint().warning(GLYPHS.warning);
   },
   get error() {
-    return useColorFn() ? forced.red(GLYPHS.error) : GLYPHS.error;
+    return paint().bad(GLYPHS.error);
   },
   get info() {
-    return useColorFn() ? forced.cyan(GLYPHS.info) : GLYPHS.info;
+    return paint().info(GLYPHS.info);
   },
   get bullet() {
-    return useColorFn() ? forced.magenta(GLYPHS.bullet) : GLYPHS.bullet;
+    // The question role is the palette's magenta, the colour the bullet has always had.
+    return paint().question(GLYPHS.bullet);
   },
   get arrow() {
-    return useColorFn() ? forced.dim(GLYPHS.arrow) : GLYPHS.arrow;
+    return paint().muted(GLYPHS.arrow);
   },
   get question() {
-    return useColorFn() ? forced.yellow(GLYPHS.question) : GLYPHS.question;
+    return paint().accent(GLYPHS.question);
   },
 };
 
@@ -117,73 +60,68 @@ const SYM = {
 // to draw them, and a single-space pad elsewhere (ADR 0064). Both ends
 // take one cell, so a pill is the same width in either style.
 
-/** Powerline half-circles, drawn in the pill's tone so they close its ends. */
-const PILL_CAP = { left: '\ue0b6', right: '\ue0b4' } as const;
-
 /**
  * One inverted pill around `label`. `tone` sets the pill colour; pass the
  * identity function for a pill in the terminal's default foreground.
  */
-function pill(label: string, tone: (s: string) => string, color: boolean): string {
+function pill(label: string, tone: Style, color: boolean): string {
   if (!color) return label;
-  if (!useRoundPills()) return tone(forced.inverse(forced.bold(` ${label} `)));
-  const body = tone(forced.inverse(forced.bold(label)));
-  return `${tone(PILL_CAP.left)}${body}${tone(PILL_CAP.right)}`;
+  const p = paint(true);
+  if (!roundPills()) return tone(p.inverse(p.bold(` ${label} `)));
+  const body = tone(p.inverse(p.bold(label)));
+  return `${tone(GLYPHS.pillLeft)}${body}${tone(GLYPHS.pillRight)}`;
 }
 
 function invertedLabel(
   text: string,
   count: number | undefined,
-  tone: (s: string) => string,
+  tone: Style,
   color: boolean,
 ): string {
   const countStr = count !== undefined ? ` (${count})` : '';
   return pill(`${text.toUpperCase()}${countStr}`, tone, color);
 }
 
-/** Section pill for what the command is about. Cyan. `count` renders as a parenthesised suffix. */
+/** Section pill for what the command is about. The section role. `count` renders as a parenthesised suffix. */
 export function header(text: string, count?: number, color: boolean = useColorFn()): string {
-  return invertedLabel(text, count, forced.cyan, color);
+  return invertedLabel(text, count, paint(color).section, color);
 }
 
-/** Section pill for a completed group inside a section. Green. `count` renders as a parenthesised suffix. */
+/** Section pill for a completed group inside a section. The good role. `count` renders as a parenthesised suffix. */
 export function subHeader(text: string, count?: number, color: boolean = useColorFn()): string {
-  return invertedLabel(text, count, forced.green, color);
+  return invertedLabel(text, count, paint(color).good, color);
 }
 
-/** Section pill for a group needing action. Yellow. `count` renders as a parenthesised suffix. */
+/** Section pill for a group needing action. The accent role. `count` renders as a parenthesised suffix. */
 export function outdatedHeader(
   text: string,
   count?: number,
   color: boolean = useColorFn(),
 ): string {
-  return invertedLabel(text, count, forced.yellow, color);
+  return invertedLabel(text, count, paint(color).accent, color);
 }
 
-/** Section pill for a group that failed. Red. `count` renders as a parenthesised suffix. */
+/** Section pill for a group that failed. The bad role. `count` renders as a parenthesised suffix. */
 export function errorHeader(text: string, count?: number, color: boolean = useColorFn()): string {
-  return invertedLabel(text, count, forced.red, color);
+  return invertedLabel(text, count, paint(color).bad, color);
 }
 
-/** Section pill for a group that is present but not the point. Dim. `count` renders as a parenthesised suffix. */
+/** Section pill for a group that is present but not the point. The muted role. `count` renders as a parenthesised suffix. */
 export function dimmedHeader(text: string, count?: number, color: boolean = useColorFn()): string {
-  // Terminals dim the text of an inverted cell but not its fill, so a dim cap
-  // does not match a dim pill body. The round style takes white, a real colour
-  // that the caps and the body share. Normal white is a light gray in most
-  // themes, close to the fill that dim gave; bright black was too dark. The
-  // square style has no caps and keeps dim.
-  const tone = useRoundPills() ? forced.white : forced.dim;
-  return invertedLabel(text, count, tone, color);
+  // Muted is a real colour in every theme, never the dim attribute: terminals
+  // dim the text of an inverted cell but not its fill, so a dim cap would not
+  // match a dim pill body. One colour serves the caps and the body.
+  return invertedLabel(text, count, paint(color).muted, color);
 }
 
 /**
  * Inverse-video command badge (` macup `), the sibling of the pill headers:
- * same inverted-bold treatment, green tone. Used by the wizard's dispatch
+ * same inverted-bold treatment, good tone. Used by the wizard's dispatch
  * echo and the --version/--help splash so "this is a macup command" always
  * looks the same.
  */
 export function badge(text: string, color: boolean = useColorFn()): string {
-  return pill(text, forced.green, color);
+  return pill(text, paint(color).good, color);
 }
 
 // ── Wizard frame (ADR 0042) ─────────────────────────────────────
@@ -215,7 +153,7 @@ export function setFrame(on: boolean): void {
  */
 export function framed(text: string): string {
   if (!frameOn) return text;
-  const bar = useColorFn() ? forced.gray(GLYPHS.bar) : GLYPHS.bar;
+  const bar = paint().muted(GLYPHS.bar);
   return text
     .split('\n')
     .map((line) => (line.length > 0 ? `${bar}${GUTTER_GAP}${line}` : bar))
@@ -247,8 +185,8 @@ const BASE_INDENT = 2;
 /** Below this many cells a hang makes rows too short to read, so the indent gives way, then the wrap. */
 const WRAP_FLOOR = 20;
 
-/** The width to wrap at: the forced dial, else stdout's columns when it is a terminal. */
-function terminalColumns(): number | undefined {
+/** The width to fit output to: the forced dial, else stdout's columns when it is a terminal, else `undefined`. */
+export function terminalColumns(): number | undefined {
   if (wrapColumns !== undefined) return wrapColumns;
   return process.stdout.isTTY ? process.stdout.columns : undefined;
 }
@@ -304,6 +242,14 @@ export function print(text: string): void {
   console.log(framed(text));
 }
 
+/**
+ * {@link print} straight to stdout, past `console`. For a full-screen
+ * renderer that captures `console.log` while it runs, as OpenTUI does.
+ */
+export function printDirect(text: string): void {
+  process.stdout.write(`${framed(text)}\n`);
+}
+
 /** console.error through the frame, so wizard-time errors keep the rail. */
 export function printErr(text: string): void {
   console.error(framed(text));
@@ -314,23 +260,22 @@ export function printErr(text: string): void {
 /**
  * The one rendering of "current → latest". Every surface that shows a
  * version bump (list rows, picker hints, outdated summary) goes through
- * this so the colours and the arrow always match: yellow current, dim
- * arrow, green latest.
+ * this so the colours and the arrow always match: accent current, muted
+ * arrow, good latest.
  */
 export function versionTransition(
   current: string,
   latest: string,
   color: boolean = useColorFn(),
 ): string {
-  // Styled inline (not via paint()) — this runs once per rendered row.
-  if (!color) return `${current} ${GLYPHS.arrow} ${latest}`;
-  return `${forced.yellow(current)} ${forced.dim(GLYPHS.arrow)} ${forced.green(latest)}`;
+  const p = paint(color);
+  return `${p.accent(current)} ${p.muted(GLYPHS.arrow)} ${p.good(latest)}`;
 }
 
 /** A package row that needs nothing. `pad` right-pads the name so a block of rows aligns. */
 export function pkgUpToDate(name: string, version: string, pad: number): string {
-  const padded = name.padEnd(pad);
-  return `  ${SYM.success} ${useColorFn() ? forced.bold(padded) : padded} ${useColorFn() ? forced.green(version) : version}`;
+  const p = paint();
+  return `  ${SYM.success} ${p.bold(name.padEnd(pad))} ${p.good(version)}`;
 }
 
 /**
@@ -344,25 +289,24 @@ export function pkgOutdated(
   pad: number,
   curPad = 0,
 ): string {
-  const padded = name.padEnd(pad);
-  return `  ${SYM.warning} ${useColorFn() ? forced.bold(padded) : padded} ${versionTransition(current.padEnd(curPad), latest)}`;
+  return `  ${SYM.warning} ${paint().bold(name.padEnd(pad))} ${versionTransition(current.padEnd(curPad), latest)}`;
 }
 
-/** A tracked package that is absent from the machine: dimmed and italic, since it is intent rather than state. */
+/** A tracked package that is absent from the machine: muted and italic, since it is intent rather than state. */
 export function pkgNotInstalled(name: string, pad: number): string {
-  const padded = name.padEnd(pad);
-  return `  ${SYM.error} ${useColorFn() ? forced.italic(forced.dim(padded)) : padded}`;
+  const p = paint();
+  return `  ${SYM.error} ${p.italic(p.muted(name.padEnd(pad)))}`;
 }
 
 /**
  * Installed, but currency couldn't be determined (updateStatus 'unknown').
- * A yellow `?` (SYM.question) marks it as "not verified", distinct from the
- * green up-to-date glyph (ADR 0036).
+ * An accent `?` (SYM.question) marks it as "not verified", distinct from the
+ * good up-to-date glyph (ADR 0036).
  */
 export function pkgUncheckable(name: string, version: string, pad: number): string {
-  const padded = name.padEnd(pad);
-  const nm = useColorFn() ? pc.dim(padded) : padded;
-  const ver = useColorFn() ? pc.dim(version) : version;
+  const p = paint();
+  const nm = p.muted(name.padEnd(pad));
+  const ver = p.muted(version);
   return version ? `  ${SYM.question} ${nm} ${ver}` : `  ${SYM.question} ${nm}`;
 }
 
@@ -376,10 +320,9 @@ export function markTracked(row: string): string {
   return `${SYM.bullet}${row.slice(1)}`;
 }
 
-/** The one dim line under a listing with {@link markTracked} rows that says what the mark means. */
+/** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
 export function trackedLegend(): string {
-  const text = `${GLYPHS.bullet} tracked in applist.yaml`;
-  return `  ${useColorFn() ? forced.dim(text) : text}`;
+  return `  ${paint().muted(`${GLYPHS.bullet} tracked in applist.yaml`)}`;
 }
 
 // ── Per-package progress counter ────────────────────────────────
@@ -390,28 +333,26 @@ export function trackedLegend(): string {
  * composes the text and leaves the wrap to the formatter that prints it.
  */
 export function counter(idx: number, total: number, action: string, name: string): string {
-  const prefix = useColorFn() ? forced.dim(`${idx}/${total}`) : `${idx}/${total}`;
-  const styled = useColorFn() ? forced.green(name) : name;
-  return `  ${prefix} ${action} ${styled}`;
+  const p = paint();
+  return `  ${p.muted(`${idx}/${total}`)} ${action} ${p.good(name)}`;
 }
 
 // ── Secondary trace lines (one dim line under a message) ────────
 
-// The shape both traces share: four spaces, the arrow, the dim detail, hung
+// The shape both traces share: four spaces, the arrow, the muted detail, hung
 // under the detail text, which is two cells past where the notice above hangs.
 function traceRow(arrow: string, detail: string): string {
-  const body = useColorFn() ? forced.dim(detail) : detail;
-  return hang(`    ${arrow} `, body);
+  return hang(`    ${arrow} `, paint().muted(detail));
 }
 
-/** A dim secondary line under a message: doctor's per-finding hints, and the "did you mean" on an unknown flag. */
+/** A muted secondary line under a message: doctor's per-finding hints, and the "did you mean" on an unknown flag. */
 export function trace(detail: string): string {
-  return traceRow(useColorFn() ? forced.dim('↳') : '↳', detail);
+  return traceRow(paint().muted(GLYPHS.trace), detail);
 }
 
-/** {@link trace} for a failure: same dim secondary shape, red tone. */
+/** {@link trace} for a failure: same muted secondary shape, the arrow in the bad role. */
 export function traceError(detail: string): string {
-  return traceRow(useColorFn() ? forced.red('↳') : '↳', detail);
+  return traceRow(paint().bad(GLYPHS.trace), detail);
 }
 
 // ── Message types ───────────────────────────────────────────────
@@ -420,22 +361,22 @@ export function traceError(detail: string): string {
 
 /** Notice with no verdict attached: progress, or a fact the user should see. */
 export function info(msg: string): string {
-  return hang(`  ${SYM.info} `, useColorFn() ? forced.cyan(msg) : msg);
+  return hang(`  ${SYM.info} `, paint().info(msg));
 }
 
 /** Notice that an operation completed. Paired with the success glyph. */
 export function success(msg: string): string {
-  return hang(`  ${SYM.success} `, useColorFn() ? forced.green(msg) : msg);
+  return hang(`  ${SYM.success} `, paint().good(msg));
 }
 
 /** Notice that something needs attention without having failed the run, so the exit code is unaffected. */
 export function warning(msg: string): string {
-  return hang(`  ${SYM.warning} `, useColorFn() ? forced.yellow(msg) : msg);
+  return hang(`  ${SYM.warning} `, paint().warning(msg));
 }
 
 /** Failure notice. Callers route it to stderr, so piped stdout stays parseable. */
 export function error(msg: string): string {
-  return hang(`  ${SYM.error} `, useColorFn() ? forced.red(msg) : msg);
+  return hang(`  ${SYM.error} `, paint().bad(msg));
 }
 
 // ── Activity + streamed output (ADR 0043) ───────────────────────
@@ -451,12 +392,11 @@ export function error(msg: string): string {
  * step folds them into the indent, so a wrapped header continues under `3/12`.
  */
 export function activity(msg: string): string {
-  const glyph = useColorFn() ? forced.cyan(GLYPHS.activity) : GLYPHS.activity;
-  return hang(`  ${glyph} `, msg);
+  return hang(`  ${paint().accent(GLYPHS.activity)} `, msg);
 }
 
 /**
- * One line of raw subprocess output, dimmed so it reads as subordinate
+ * One line of raw subprocess output, muted so it reads as subordinate
  * detail beneath the activity header and counters. Hangs like a notice, at
  * the base indent plus any leading spaces of its own, with soft breaks: the
  * text folds at spaces, and a token wider than the row (a URL, a hash) is
@@ -464,7 +404,7 @@ export function activity(msg: string): string {
  * so it stays one token a person can copy or grep for.
  */
 export function streamLine(line: string): string {
-  return hang('  ', useColorFn() ? forced.dim(line) : line, { hard: false });
+  return hang('  ', paint().muted(line), { hard: false });
 }
 
 export { SYM };
@@ -637,8 +577,9 @@ export function splashBlock(opts: {
     : Math.max(24, termWidth - 2);
 
   const versionBadge = badge(`macup v${opts.version}`, color);
-  const homepage = color ? forced.underline(opts.homepage) : opts.homepage;
-  const descLines = wrapText(opts.description, rightWidth).map((l) => (color ? forced.dim(l) : l));
+  const p = paint(color);
+  const homepage = p.underline(opts.homepage);
+  const descLines = wrapText(opts.description, rightWidth).map((l) => p.muted(l));
 
   const header = [
     versionBadge,

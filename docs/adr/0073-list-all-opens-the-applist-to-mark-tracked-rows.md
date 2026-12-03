@@ -1,4 +1,4 @@
-# ADR 0071: `list --all` opens the applist to mark the tracked rows
+# ADR 0073: `list --all` opens the applist to mark the tracked rows
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

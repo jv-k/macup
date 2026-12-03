@@ -1,3 +1,7 @@
+// The workspace bundle. Nothing publishes it: the compiled binary is the only
+// artefact (ADR 0065). It stays because the regression suite spawns
+// dist/cli.mjs and the docs site imports `macup/meta` (dist/meta.mjs) through
+// the pnpm workspace.
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
@@ -11,7 +15,10 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   shims: false,
-  splitting: false,
+  // The dashboard is a dynamic import() (ADR 0064). Without splitting, esbuild
+  // inlines it and hoists its package imports to the top of cli.mjs, so every
+  // verb would load OpenTUI. Splitting keeps it in a chunk of its own.
+  splitting: true,
   minify: false,
   onSuccess: 'chmod +x dist/cli.mjs',
 });

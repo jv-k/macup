@@ -20,9 +20,27 @@
 //     compile smoke job sets it explicitly, so an e2e run can never pass as
 //     a green one by skipping. Locally:
 //       pnpm --filter macup build:binary && pnpm --filter macup test:e2e
+//
+// The same suite proves both ways the binary is installed (ADR 0065): the
+// file the Homebrew tap and the release ship, and `macup` from an npm install,
+// which is a node launcher that runs it. `scripts/npm-smoke.sh` installs the
+// staged npm packages and points `MACUP_E2E_BINARY` at the installed launcher.
+// A launcher needs `node` from PATH for its shebang, so for a script the
+// sandbox PATH gains one directory that holds `node` and nothing else.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +61,19 @@ if (REQUESTED !== undefined && !PRESENT) {
     `MACUP_E2E_BINARY names ${BINARY}, which does not exist. Build it with \`pnpm --filter macup build:binary\`.`,
   );
 }
+
+/** Whether the file starts with `#!`: the npm launcher, not the binary itself. */
+function isScript(path: string): boolean {
+  const fd = openSync(path, 'r');
+  try {
+    const head = Buffer.alloc(2);
+    readSync(fd, head, 0, 2, 0);
+    return head.toString('latin1') === '#!';
+  } finally {
+    closeSync(fd);
+  }
+}
+const THROUGH_LAUNCHER = PRESENT && isScript(BINARY);
 
 const VERSION = (
   JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string }
@@ -109,6 +140,13 @@ function sandbox(): Sandbox {
   mkdirSync(home);
   const applist = join(home, 'applist.yaml');
   writeFileSync(applist, 'version: 1\n', 'utf8');
+  const path = [stubs.bin];
+  if (THROUGH_LAUNCHER) {
+    const node = join(dir, 'node');
+    mkdirSync(node);
+    symlinkSync(process.execPath, join(node, 'node'));
+    path.push(node);
+  }
   return {
     dir,
     stubs,
@@ -116,7 +154,7 @@ function sandbox(): Sandbox {
     // that the only backends the binary can find are the stubs. The rest is
     // the determinism set TESTING_STRATEGY §4 and §7 prescribe.
     env: {
-      PATH: stubs.bin,
+      PATH: path.join(':'),
       HOME: home,
       XDG_CONFIG_HOME: join(dir, 'xdg'),
       SHELL: '/bin/zsh',

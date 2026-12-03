@@ -423,3 +423,18 @@ describe('ConfigStore — schema version (#7)', () => {
     await expect(s.load()).rejects.toThrow(/newer than this macup/);
   });
 });
+
+// #248: the `ui` block is a new applist field. The schema accepts it, and an
+// edit elsewhere leaves its lines exactly as the user wrote them.
+describe('ConfigStore: the ui block (#248)', () => {
+  it('accepts a ui block and writes its lines back byte for byte after a list edit', async () => {
+    const ui = 'ui:\n  theme: nord # cooler\n  pills: square\n';
+    await seed(`npm:\n  - typescript\n${ui}`);
+    const s = await store();
+    s.add('npm', ['eslint']);
+    await s.save('edit');
+    const written = await readFile(applistPath, 'utf8');
+    expect(written).toContain(ui);
+    expect(written).toContain('- eslint');
+  });
+});

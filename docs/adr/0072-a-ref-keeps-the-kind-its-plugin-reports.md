@@ -1,4 +1,4 @@
-# ADR 0070: A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install
+# ADR 0072: A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install
 
 > Status: accepted · Date: 2026-12-03 · Deciders: John Valai
 

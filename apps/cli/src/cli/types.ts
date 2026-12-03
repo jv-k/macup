@@ -6,12 +6,12 @@
  * paths, color/verbose/debug flags). It's threaded through every
  * ActionCommand.run(); each action grabs what it needs and ignores the
  * rest. A single deps shape keeps the wiring trivial — no per-action
- * wiring in cli.ts.
+ * wiring in main.ts.
  *
  * `ActionCommand` covers the stand-alone commands: `macup cleanup`,
  * `restore`, `logo`, `plugins`, `config`, `completions`,
  * `install-completions`, `undo`, `doctor`, `self-update`. Each carries its own `args`
- * schema and a `run()`; cli.ts adapts them into citty subcommands
+ * schema and a `run()`; main.ts adapts them into citty subcommands
  * (ADR 0029). They were `FlagAction`s — flag-triggered actions on the
  * main command with a `matches()` predicate — back when they were
  * spelled `--restore`.
@@ -23,6 +23,7 @@ import type { ArgsDef } from 'citty';
 import type { PathResolution } from '../config/paths';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
+import type { UiSink } from '../exec/streaming';
 import type { Plugin } from '../plugins/types';
 import type { ExecRunner, Logger, PluginContext } from '../plugins/types';
 
@@ -63,7 +64,7 @@ export interface CliDeps {
   readonly home: string;
   /** Host platform, resolved once at startup so commands don't read process.platform. */
   readonly platform: NodeJS.Platform;
-  /** Process-wide cancellation signal. Aborted on SIGINT by cli.ts. */
+  /** Process-wide cancellation signal. Aborted on SIGINT by main.ts. */
   readonly signal: AbortSignal;
   /** Trip the cancellation signal. Used by the SIGINT handler. */
   readonly abort: () => void;
@@ -79,6 +80,14 @@ export interface CliDeps {
    * `bootstrap` always sets it.
    */
   readonly recordRun?: RecordRun;
+  /**
+   * Send the streamed subprocess output (ADR 0043) to `sink` instead of the
+   * terminal, until the returned function puts the terminal sink back. The
+   * dashboard takes it while it is open, because a line printed to the
+   * terminal would draw over the screen. Absent where nothing streams (a
+   * pipe, `--debug`) and in deps a test builds by hand.
+   */
+  readonly streamTo?: (sink: UiSink) => () => void;
 }
 
 /**
@@ -94,7 +103,7 @@ export interface ActionCommand {
   /**
    * The action's own arg schema. The entry keyed by `name` is the trigger:
    * `boolean` for a plain command, `string` when the command takes a value
-   * (the shell, for the completion commands). cli.ts reads that type to
+   * (the shell, for the completion commands). main.ts reads that type to
    * decide the subcommand's shape, so keep the two in step.
    */
   readonly args: ArgsDef;

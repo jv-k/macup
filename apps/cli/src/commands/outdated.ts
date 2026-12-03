@@ -217,7 +217,7 @@ function changesRows(
   entries: readonly OutdatedEntry[],
   paint: ReturnType<typeof log.paint>,
 ): string[] {
-  const { yellow, dim } = paint;
+  const { warning: yellow, muted: dim } = paint;
   const steps = entries.map((e) => `${e.installedVersion ?? '?'} → ${e.latestVersion ?? '?'}`);
   const majors = entries.map((e) => isMajorStep(e.installedVersion, e.latestVersion));
   const nameWidth = Math.max(...entries.map((e) => e.ref.name.length));
@@ -245,7 +245,8 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
   const color = opts.color ?? false;
   const maxNames = opts.maxNames ?? 6;
   const paint = log.paint(color);
-  const { green, yellow, dim } = paint;
+  const { good, accent, warning, muted } = paint;
+  const sep = log.GLYPHS.separator;
 
   const idPad = Math.max(4, ...report.plugins.map((p) => p.pluginId.length));
   // Pad the "(N outdated)" column so the package-name lists start in one
@@ -262,7 +263,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
     const id = p.pluginId.padEnd(idPad);
     if (!p.available) {
       lines.push(
-        `  ${dim(log.GLYPHS.question)} ${id}  ${dim(`unavailable: ${p.reason ?? 'unknown'}`)}`,
+        `  ${muted(log.GLYPHS.question)} ${id}  ${muted(`unavailable: ${p.reason ?? 'unknown'}`)}`,
       );
       continue;
     }
@@ -270,34 +271,34 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
       // Don't claim "up to date" when currency couldn't be verified (ADR 0036).
       if (p.uncheckable.length > 0) {
         lines.push(
-          `  ${yellow(log.GLYPHS.question)} ${id}  ${dim(`${p.uncheckable.length} uncheckable`)}`,
+          `  ${accent(log.GLYPHS.question)} ${id}  ${muted(`${p.uncheckable.length} uncheckable`)}`,
         );
       } else {
-        lines.push(`  ${green(log.GLYPHS.success)} ${id}  ${dim('up to date')}`);
+        lines.push(`  ${good(log.GLYPHS.success)} ${id}  ${muted('up to date')}`);
       }
       continue;
     }
     const names = p.outdated.slice(0, maxNames).map((s) => s.ref.name);
     const more = p.outdated.length > maxNames ? ` +${p.outdated.length - maxNames}` : '';
-    const namesStr = `${names.join(' · ')}${more}`;
+    const namesStr = `${names.join(` ${sep} `)}${more}`;
     const count = `(${p.outdated.length} outdated)`.padEnd(countPad);
-    lines.push(`  ${yellow(log.GLYPHS.warning)} ${id}  ${yellow(count)}  ${dim(namesStr)}`);
+    lines.push(`  ${warning(log.GLYPHS.warning)} ${id}  ${accent(count)}  ${muted(namesStr)}`);
     if (opts.changes) lines.push(...changesRows(p.outdated, paint));
   }
 
   lines.push('');
   if (report.totalOutdated === 0 && report.totalUncheckable === 0) {
-    lines.push(`  ${green('Everything up to date.')}`);
+    lines.push(`  ${good('Everything up to date.')}`);
   } else if (report.totalOutdated === 0) {
     const noun = report.totalUncheckable === 1 ? 'package' : 'packages';
     lines.push(
-      `  ${yellow(`${report.totalUncheckable} ${noun} uncheckable`)}  ${dim('· currency could not be determined')}`,
+      `  ${accent(`${report.totalUncheckable} ${noun} uncheckable`)}  ${muted(`${sep} currency could not be determined`)}`,
     );
   } else {
     const noun = report.totalOutdated === 1 ? 'package' : 'packages';
     const unk = report.totalUncheckable > 0 ? `, ${report.totalUncheckable} uncheckable` : '';
     lines.push(
-      `  ${yellow(`${report.totalOutdated} ${noun} outdated${unk}`)}  ${dim('· run `macup all update` to upgrade')}`,
+      `  ${accent(`${report.totalOutdated} ${noun} outdated${unk}`)}  ${muted(`${sep} run \`macup all update\` to upgrade`)}`,
     );
   }
 
@@ -306,7 +307,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
 
 /**
  * Citty CommandDef factory for the cross-plugin `macup outdated` subcommand.
- * Lives here (not in cli.ts) so the dispatch + spinner orchestration sits
+ * Lives here (not in cli/main.ts) so the dispatch + spinner orchestration sits
  * alongside the report builder/formatter it drives.
  */
 export function buildOutdatedCommand(deps: CliDeps) {

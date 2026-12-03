@@ -121,6 +121,13 @@ export interface SubtypeEntry {
 }
 
 /**
+ * An operation a plugin can declare as needing root in
+ * {@link PluginManifest.elevates}: one of the mutating methods the host calls.
+ * The App Store back-out adds `uninstall` when that method exists (ADR 0039).
+ */
+export type ElevatableOperation = 'install' | 'update';
+
+/**
  * A plugin's self-declaration. Everything the host needs to build the CLI
  * surface without hard-coding per-plugin behaviour: dispatch, help,
  * completions, the wizard, and the docs reference all read this.
@@ -154,8 +161,23 @@ export interface PluginManifest {
   readonly configKeys: readonly ApplistKey[];
   /** @see {@link PluginCapabilities} */
   readonly capabilities: PluginCapabilities;
+  /**
+   * The operations that need root, one name per operation (ADR 0040). The
+   * host pre-authorizes once before a run that calls one of them, then runs
+   * every command the operation issues as `sudo -n <command>`; the plugin
+   * itself never calls `sudo`. Each operation is named on its own, so the
+   * whole elevated surface is this list (ADR 0075). Absent means none.
+   */
+  readonly elevates?: readonly ElevatableOperation[];
   /** Optional: plugin-specific version comparator. Default uses semver. */
   compareVersions?(a: string, b: string): -1 | 0 | 1;
+  /**
+   * Optional: the package a name denotes, for comparing a tracked spelling
+   * with the name the backend lists. brew lists a tapped formula as `foo`
+   * while the applist may track `user/tap/foo` (#170). Default: the name
+   * itself. The host compares with it and never rewrites the user's spelling.
+   */
+  packageIdentity?(name: string): string;
 }
 
 /**

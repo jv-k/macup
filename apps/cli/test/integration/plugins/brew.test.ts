@@ -36,6 +36,16 @@ describe('brew plugin — manifest', () => {
     ]);
     expect(brewPlugin.manifest).not.toHaveProperty('configKeyFor');
   });
+
+  // #170: brew lists a tapped formula or cask by its bare name, so a tracked
+  // `user/tap/foo` has to denote the same package as the listed `foo`.
+  it.each([
+    ['jv-k/tap/foo', 'foo'],
+    ['homebrew/cask/firefox', 'firefox'],
+    ['ripgrep', 'ripgrep'],
+  ])('reads %s as the package %s', (spelling, identity) => {
+    expect(brewPlugin.manifest.packageIdentity?.(spelling)).toBe(identity);
+  });
 });
 
 describe('brew plugin — check()', () => {

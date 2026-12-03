@@ -7,11 +7,12 @@
 // tracked read those objects faked is an operation with a real store behind
 // it now, so the tests see the store the CLI sees.
 
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
-import { ConfigStore } from '../../src/config/store';
+import type { ConfigStore } from '../../src/config/store';
+import { writeApplistStore } from './applist-store';
 
 /** This test's applist. See {@link tempApplist}. */
 export interface TempApplist {
@@ -42,13 +43,7 @@ export function tempApplist(): TempApplist {
     await rm(dir, { recursive: true, force: true });
   });
 
-  const store = async (yaml: string): Promise<ConfigStore> => {
-    const applistPath = join(dir, 'applist.yaml');
-    await writeFile(applistPath, yaml, 'utf8');
-    const loaded = new ConfigStore({ applistPath, backupDir: join(dir, 'backups') });
-    await loaded.load();
-    return loaded;
-  };
+  const store = (yaml: string): Promise<ConfigStore> => writeApplistStore(dir, yaml);
 
   return {
     store,

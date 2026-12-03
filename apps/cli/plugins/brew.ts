@@ -252,6 +252,13 @@ async function fetchCaskLeaves(ctx: PluginContext): Promise<PackageRef[]> {
   return parseNames(result.stdout).map((name) => ({ kind: 'cask', name, subtype: 'casks' }));
 }
 
+// `user/tap/foo` names the formula or cask that brew lists as `foo` (#170):
+// a fully qualified name is the tap's two segments and then the package.
+function packageIdentity(name: string): string {
+  const parts = name.split('/');
+  return parts.length === 3 && parts.every((p) => p.length > 0) ? (parts[2] as string) : name;
+}
+
 // brew needs --cask for cask refs; formulas take the bare name.
 function brewArgs(action: string, ref: PackageRef): readonly [string, readonly string[]] {
   return ['brew', ref.kind === 'cask' ? [action, '--cask', ref.name] : [action, ref.name]];
@@ -283,6 +290,7 @@ const brew: Plugin = {
       untrack: true,
       outdated: true,
     },
+    packageIdentity,
   },
 
   check: defaultCheck('brew', ['brew']),

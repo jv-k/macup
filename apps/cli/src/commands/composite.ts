@@ -30,6 +30,7 @@ import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { recordUpdateRun } from '../config/runs';
+import { dryRunElevationNote } from '../plugins/elevation';
 import { MUTATE_VERBS, mutateFor, refKey } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
@@ -46,7 +47,7 @@ import {
   applyComposite,
   planComposite,
 } from './composite-mutate';
-import { type CommandDeps, makeCtx } from './from-manifest';
+import { type CommandDeps, authorizeFor, makeCtx } from './from-manifest';
 import {
   type MutationMode,
   type PluginRun,
@@ -274,6 +275,16 @@ async function runCompositeMutation(
         dryRun,
       });
     }
+  }
+  // The constituents that will act, and of those the ones whose verb needs
+  // root. Pre-authorized once, here at the confirmation step, before the
+  // header and any pane: a refusal is a shortfall for those constituents
+  // alone, and every other one still runs (ADR 0040).
+  const acting = plans
+    .filter((p) => p.status === 'planned' && p.refs.length > 0)
+    .map((p) => p.plugin);
+  const elevation = await authorizeFor(deps, acting, mode, dryRun);
+  if (total > 0) {
     printHuman('');
     printHuman(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
     printHuman('');
@@ -285,7 +296,14 @@ async function runCompositeMutation(
       .map((p) => ({ pluginId: p.plugin.manifest.id, refs: p.refs, before: p.before }));
     await recordUpdateRun(deps.recordRun, batches, dryRun);
   }
-  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun });
+  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun, elevation });
+
+  // A dry run that would run commands as root says so once, above the
+  // report (ADR 0040). It asks for nothing.
+  if (dryRun) {
+    const note = dryRunElevationNote(acting, mode);
+    if (note) printHuman(log.info(note));
+  }
 
   const planFor = new Map(plans.map((p) => [p.plugin.manifest.id, p]));
   const runs: PluginRun[] = [];

@@ -9,6 +9,7 @@
  */
 
 import { z } from 'zod';
+import { PILL_STYLES, THEME_NAMES, unknownThemeMessage } from '../ui/theme';
 
 /**
  * The applist schema version this build reads and writes. Bump only on a
@@ -74,6 +75,22 @@ export const BrewListSchema = z
   .default({ formulas: [], casks: [] });
 
 /**
+ * The `ui` block: how the command line looks (ADR 0064). `theme` picks one of
+ * the theme set and `pills` how pill ends are drawn. Both are optional, and
+ * the block too, so an applist written before it existed still parses and is
+ * written back without one. `--theme` outranks `theme`, and `MACUP_PILLS`
+ * outranks `pills`.
+ */
+export const UiSchema = z.object({
+  theme: z
+    .enum(THEME_NAMES, { error: (issue) => unknownThemeMessage(String(issue.input)) })
+    .optional(),
+  pills: z.enum(PILL_STYLES).optional(),
+});
+/** @see {@link UiSchema} */
+export type UiConfig = z.infer<typeof UiSchema>;
+
+/**
  * The whole applist: which packages each machine tracks, plus the pin and skip
  * policy over them. Every list defaults to empty, so a nearly-blank file is
  * valid and macup fills it in as the user tracks things.
@@ -99,6 +116,7 @@ export const ApplistSchema = z.object({
   // Send one macOS notification when an install, update or outdated run
   // ends, as `--notify` does for one run (#88, ADR 0079). Absent means off.
   notify: z.boolean().optional(),
+  ui: UiSchema.optional(),
 });
 
 /** @see {@link ApplistSchema} */

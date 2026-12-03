@@ -28,10 +28,14 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     // it (-F): the file said `complete -c macup -f` at the top, which would
     // otherwise suppress path completion for the applist too. The modifiers
     // are offered only in the subcommand position.
+    // A word-valued flag takes an argument and offers its words, wherever a
+    // path flag can go.
     ...GLOBAL_FLAGS.map((f) =>
       f.path
         ? `complete -c macup -l ${f.name} -r -F -d "${f.description}"`
-        : `complete -c macup -n "__fish_use_subcommand" -l ${f.name} -d "${f.description}"`,
+        : f.value
+          ? `complete -c macup -l ${f.name} -x -a "${f.value.choices.join(' ')}" -d "${f.description}"`
+          : `complete -c macup -n "__fish_use_subcommand" -l ${f.name} -d "${f.description}"`,
     ),
     '',
     // Nouns, not flags (ADR 0029) — so they complete as subcommands,

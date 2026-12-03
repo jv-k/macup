@@ -40,14 +40,13 @@ When none of the above resolve, macup falls back to the path from step 3. Run `m
 
 <Accordion title="Is there a Homebrew tap?">
 
-Not yet. The tap (`brew install jv-k/tap/macup`) is planned, not live. Install macup through npm, pnpm, or npx instead:
+Yes. The `jv-k/tap` tap installs the compiled binary, with no Node, and adds the zsh, bash and fish completions:
 
 ```bash
-npx macup
-pnpm add -g macup
+brew install jv-k/tap/macup
 ```
 
-See [Installation](/docs/getting-started/installation) for the current options.
+`macup self-update` then upgrades it through Homebrew. See [Installation](/docs/getting-started/installation) for the other options.
 
 </Accordion>
 

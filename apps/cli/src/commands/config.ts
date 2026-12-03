@@ -11,6 +11,7 @@ import { TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ConfigStore } from '../config/store';
+import { GLYPHS } from '../ui/theme';
 
 /** Everything `macup config` and doctor's Config section report, computed once so the two cannot disagree on what "valid" means. */
 export interface ConfigReport {
@@ -86,7 +87,7 @@ export function formatConfigReport(report: ConfigReport): string {
     lines.push(
       '',
       `legacy config detected at ${report.legacyMigration.from}`,
-      `  → will be migrated to ${report.legacyMigration.to} on first mutation`,
+      `  ${GLYPHS.arrow} will be migrated to ${report.legacyMigration.to} on first mutation`,
     );
   }
   return lines.join('\n');
@@ -102,7 +103,7 @@ export async function runConfig(_args: ParsedArgs, deps: CliDeps): Promise<void>
 // The one description, held by the nouns registry (src/cli/commands.ts) so the
 // help screen, the shells, and citty's per-command help agree on it (#146). A
 // missing row is a wiring error, so it fails at import rather than rendering
-// an empty line. The trigger arg carries none: cli.ts drops it from the schema.
+// an empty line. The trigger arg carries none: cli/main.ts drops it from the schema.
 function registryDescription(): string {
   const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'config');
   if (!entry) throw new Error('`config` is missing from TOP_LEVEL_COMMANDS');

@@ -109,3 +109,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0079](0079-a-scheduled-run-is-a-launchd-agent-that-logs-and-notifies.md) | A scheduled run is a launchd agent that runs `outdated`, logs, and notifies | accepted |
 | [0080](0080-state-yaml-is-a-record-list-the-bundle-verbs-write-under-a-lock.md) | `state.yaml` is a versioned record list that the bundle verbs write under a lock, and `doctor` reports bundle drift without repairing it | accepted |
 | [0081](0081-macup-draws-its-own-prompts-and-depends-on-no-clack-package.md) | macup draws its own prompts and spinner, and depends on no clack package | accepted |
+| [0082](0082-the-bundle-build-settles-thirteen-gaps-the-bundle-adrs-left-open.md) | The bundle build settles thirteen gaps that the bundle ADRs left open | accepted |

@@ -37,8 +37,8 @@ import type { UiSink } from '../exec/streaming';
 import type { Elevation } from '../plugins/elevation';
 import {
   type ApplistStore,
-  type MutateVerb,
   type PolicyStore,
+  type UserMutateVerb,
   applyRefs,
   planInstall,
   selectUpdate,
@@ -130,7 +130,7 @@ export interface SessionDeps {
    */
   readonly authorize: (
     plugins: readonly Plugin[],
-    verb: MutateVerb,
+    verb: UserMutateVerb,
   ) => Promise<Elevation | undefined>;
 }
 
@@ -372,7 +372,7 @@ export class DashboardSession {
   // authorization asked for the backends that act, before the first command
   // (ADR 0040).
   private async apply(
-    verb: MutateVerb,
+    verb: UserMutateVerb,
     jobs: readonly Job[],
     statuses: (plugin: Plugin) => readonly PackageStatus[],
     changing: (key: string) => void,
@@ -410,7 +410,7 @@ export class DashboardSession {
   // check after is the one the table shows next, or undefined when the verb
   // failed before there was one.
   private async mutate(
-    verb: MutateVerb,
+    verb: UserMutateVerb,
     plugin: Plugin,
     refs: readonly PackageRef[],
     before: readonly PackageStatus[],

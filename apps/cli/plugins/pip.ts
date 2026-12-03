@@ -16,6 +16,7 @@ import type {
   PackageStatus,
   Plugin,
   PluginContext,
+  UninstallOptions,
 } from '../src/plugins/types';
 
 // `pip3 list --format=json` → [{ name, version }, …]
@@ -180,6 +181,17 @@ const pip: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, refs, opts, (ref) => pipArgs('update', ref.name));
+  },
+
+  // `-y` only answers pip's confirmation prompt, which would hang an
+  // unattended run. It widens nothing (ADR 0039).
+  /** @throws ErrMutateFailed naming every ref whose removal failed. */
+  async uninstall(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+    opts: UninstallOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, refs, opts, (ref) => [PIP, ['uninstall', '-y', ref.name]]);
   },
 
   /** @throws ErrMutateFailed when `pip3 install` fails. */

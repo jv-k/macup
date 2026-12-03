@@ -12,7 +12,7 @@
  */
 
 import { type Elevation, authorizeRun, elevating } from '../plugins/elevation';
-import type { MutateVerb } from '../plugins/operations';
+import type { UserMutateVerb } from '../plugins/operations';
 import type { ExecRunner, Plugin } from '../plugins/types';
 
 /** What the dashboard draws on: the OpenTUI renderer, which can leave the terminal and come back. */
@@ -40,7 +40,7 @@ export interface ElevateDeps {
 export async function authorizeOnNormalScreen(
   screen: Screen,
   plugins: readonly Plugin[],
-  verb: MutateVerb,
+  verb: UserMutateVerb,
   deps: ElevateDeps,
 ): Promise<Elevation | undefined> {
   const needs = elevating(plugins, verb);

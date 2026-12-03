@@ -7,7 +7,7 @@
  */
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
-import { boundedFailureMessage } from '../src/plugins/helpers';
+import { boundFailureText, boundedFailureMessage } from '../src/plugins/helpers';
 import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../src/plugins/types';
 
 // Suppress mas v6's auto-indexing hook: it walks `_MASReceipt`-bearing
@@ -141,22 +141,40 @@ export async function discoverInstalledMasApps(
   return result;
 }
 
+// What `mas` is given for a ref: its Adam ID. Install and upgrade fall back to
+// the display name; uninstall never does, since a name can match an app other
+// than the one macup put on the machine.
+function masTarget(ref: PackageRef, action: MasAction): string | undefined {
+  return action === 'uninstall' ? ref.id || undefined : (ref.id ?? ref.name);
+}
+
+/** The `mas` subcommands {@link runMasAction} runs. */
+export type MasAction = 'install' | 'upgrade' | 'uninstall';
+
 /**
- * Run `mas install|upgrade` once per ref. Not folded onto `mutateRefs` because
+ * Run `mas install|upgrade|uninstall` once per ref. Not folded onto `mutateRefs` because
  * that helper cannot pass `MAS_ENV`; the loop is otherwise the same contract:
- * every ref is attempted, and the batch reports its failures together.
+ * every ref is attempted, and the batch reports its failures together. An
+ * uninstall ref with no Adam ID fails without running anything.
  * @throws {@link ErrMutateFailed} once, after every ref has been attempted,
  * when one or more exited non-zero (#160).
  */
 export async function runMasAction(
   ctx: PluginContext,
   refs: readonly PackageRef[],
-  action: 'install' | 'upgrade',
+  action: MasAction,
   opts: MutateOptions,
 ): Promise<void> {
   const failures: MutateFailure[] = [];
   for (const ref of refs) {
-    const target = ref.id ?? ref.name;
+    const target = masTarget(ref, action);
+    if (target === undefined) {
+      failures.push({
+        ref,
+        message: boundFailureText(`no App Store id for ${ref.name}, so mas cannot remove it`),
+      });
+      continue;
+    }
     if (opts.dryRun) {
       ctx.log.info(`[dry-run] mas ${action} ${target}`);
       continue;

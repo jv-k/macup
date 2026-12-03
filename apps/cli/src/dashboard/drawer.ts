@@ -3,7 +3,8 @@
  * last {@link DRAWER_KEEP} lines a verb said, each wrapped to the drawer's
  * width rather than cut, and follows the tail as they arrive. Once the person
  * scrolls it back it holds its place while new lines arrive below, and counts
- * them, until End or a scroll to the bottom returns it to the tail. It
+ * the lines that arrived since, until End or a scroll to the bottom returns it
+ * to the tail. It
  * scrolls through the window helper (`scroll.ts`), with the pager's keys.
  *
  * Imports nothing from OpenTUI.
@@ -13,7 +14,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { wrapAnsiToWidth } from '../ui/width';
-import { GLYPH_CELLS } from './layout';
+import { GLYPH_CELLS, MARKER_ROWS } from './layout';
 import { type ScrollKey, scrollKey } from './scroll';
 import type { DashboardSession, DrawerLine, DrawerTone } from './session';
 
@@ -34,8 +35,10 @@ export interface DrawerRow {
 export interface DrawerView {
   /** The rows in view, the oldest first. */
   readonly rows: readonly DrawerRow[];
-  /** Lines below the view while it is scrolled back. Zero while it follows the tail. */
-  readonly below: number;
+  /** Whether the person scrolled it back from the tail, so its marker shows. */
+  readonly back: boolean;
+  /** Lines that arrived since the person scrolled it back. */
+  readonly arrived: number;
 }
 
 /** The drawer for one session. */
@@ -44,7 +47,7 @@ export interface Drawer {
   readonly newest: DrawerLine | undefined;
   /** Whether the session has said nothing yet. */
   readonly empty: boolean;
-  /** What the drawer shows, `height` rows tall, the marker row included. */
+  /** What the drawer shows, `height` rows tall, the marker's rows included. */
   readonly view: DrawerView;
   /** Scroll the drawer for one key. False when the key does not scroll. */
   key(key: ScrollKey): boolean;
@@ -52,10 +55,11 @@ export interface Drawer {
   follow(): void;
 }
 
-/** Where a scrolled-back drawer holds: a row of one line. */
+/** Where a scrolled-back drawer holds: a row of one line, and how many lines the session had said when it was scrolled back. */
 interface Place {
   readonly line: number;
   readonly row: number;
+  readonly seen: number;
 }
 
 /** The kept lines, and how many older ones were let go to keep them. */
@@ -98,25 +102,29 @@ export function useDrawer(session: DashboardSession, width: number, height: numb
     [kept.lines, kept.dropped, width],
   );
 
+  // Every line the session said, the let-go ones included.
+  const said = kept.dropped + kept.lines.length;
   const tail = Math.max(0, rows.length - height);
   const start = place === undefined ? -1 : rows.findIndex((r) => r.line === place.line);
   // A held line that was let go to keep the newest holds the oldest row instead.
   const held = place === undefined ? tail : start < 0 ? 0 : start + place.row;
   const top = Math.min(tail, held);
   const back = top < tail;
-  // The marker takes the bottom row while the drawer is scrolled back.
-  const shown = back ? Math.max(0, height - 1) : height;
+  // The marker takes the foot of the drawer while it is scrolled back, so a page is the rows above it.
+  const page = Math.max(0, height - MARKER_ROWS);
   const view: DrawerView = {
-    rows: rows.slice(top, top + shown),
-    below: back ? new Set(rows.slice(top + shown).map((r) => r.line)).size : 0,
+    rows: rows.slice(top, top + (back ? page : height)),
+    back,
+    arrived: back && place !== undefined ? said - place.seen : 0,
   };
 
   const key = (pressed: ScrollKey): boolean => {
-    const to = scrollKey(pressed, top, tail + 1, height);
+    const to = scrollKey(pressed, top, tail + 1, page);
     if (to === undefined) return false;
     const row = rows[to];
     if (to >= tail || row === undefined) setPlace(undefined);
-    else setPlace({ line: row.line, row: row.part });
+    // Lines count as new from the moment the person first scrolls back.
+    else setPlace({ line: row.line, row: row.part, seen: back ? (place?.seen ?? said) : said });
     return true;
   };
   const follow = useCallback(() => setPlace(undefined), []);

@@ -44,7 +44,6 @@ import {
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
-  OVERLAY_HEAD_ROWS,
   PANEL_PADDING,
   PILL_CAP,
   PILL_PADDING,
@@ -57,7 +56,7 @@ import {
   pillCells,
   spaces,
 } from './layout';
-import { SearchOverlayView, overlayHints, useSearchOverlay } from './overlay';
+import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
 import { type Palette, Pill } from './pill';
 import {
   type Activity,
@@ -471,13 +470,15 @@ const DRAWER: Readonly<Record<DrawerTone, readonly [glyph: string, role: Role]>>
   bad: [GLYPHS.error, 'bad'],
 };
 
-/** What the last row of a scrolled-back drawer says after its arrow: how many lines wait below. */
-const newLinesText = (below: number): string => `${below} new ${below === 1 ? 'line' : 'lines'}`;
+/** What the marker of a scrolled-back drawer says after its arrow: how many lines arrived since. */
+const newLinesText = (arrived: number): string =>
+  arrived === 0 ? 'No new lines' : `${arrived} new ${arrived === 1 ? 'line' : 'lines'}`;
 
 /**
  * The drawer: the lines a verb said, under a rule, the newest at the bottom,
  * `gap` blank rows below the panel above it. It follows the tail until the
- * person scrolls it back, when its last row counts the lines below. While it
+ * person scrolls it back, when its last row counts the lines that arrived
+ * since. While it
  * takes the scroll keys, its rule is drawn as the table's is and its title
  * carries the cursor.
  */
@@ -527,11 +528,11 @@ function Drawer({
           );
         })
       )}
-      {view.below > 0 ? (
+      {view.back ? (
         <GlyphLine
           glyph={GLYPHS.down}
           glyphColor={colors.accent}
-          text={newLinesText(view.below)}
+          text={newLinesText(view.arrived)}
           textColor={colors.accent}
           width={width}
         />
@@ -619,7 +620,7 @@ export function Dashboard({
         names,
         ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
       }),
-    Math.max(1, split.table - OVERLAY_HEAD_ROWS),
+    overlayListRows(split.table),
   );
   const spinner = useSpinner(running !== undefined || search.overlay?.step === 'searching');
   const theme = palette(colors);

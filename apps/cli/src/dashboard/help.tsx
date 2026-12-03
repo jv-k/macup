@@ -113,7 +113,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
       ['a', 'Show the output'],
       ['o', 'Scroll the output, or stop'],
       ['?', 'Show this help'],
-      ['esc', 'Close the search or help'],
+      ['esc', 'Leave search, help or output'],
       ['q', 'Quit, as ctrl+c does'],
     ],
   },

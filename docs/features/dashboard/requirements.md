@@ -28,7 +28,7 @@ Running `macup` with no arguments at a terminal opens the dashboard: a full-scre
 ### Scrolling
 
 13. A list longer than its view scrolls only when the cursor would leave it, and keeps two rows of context above and below the cursor. The table's top rule says which rows show (`12–30 of 214`). The arrows and `j`/`k` move, PgUp and PgDn page, and Home/End or `g`/`G` jump, as in the pager.
-14. The drawer follows the tail until `o` gives it the scroll keys and the person scrolls it back. While it is scrolled back its last row counts the lines below (`↓ 12 new lines`), and End returns it to the tail. It keeps the last 500 lines and wraps long ones.
+14. The drawer follows the tail until `o` gives it the scroll keys and the person scrolls it back. While it is scrolled back it holds its place, its last row counts the lines that arrived since (`↓ 12 new lines`), and End returns it to the tail. It keeps the last 500 lines and wraps long ones.
 
 ## Source of truth
 

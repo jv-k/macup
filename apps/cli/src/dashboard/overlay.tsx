@@ -228,6 +228,9 @@ function ListRow({
   );
 }
 
+/** Rows the overlay's lists show under its head, in a view `rows` tall. They page by as many. */
+export const overlayListRows = (rows: number): number => Math.max(1, rows - OVERLAY_HEAD_ROWS);
+
 /** What the overlay draws in place of the table, `rows` high and `width` wide. */
 export function SearchOverlayView({
   search,
@@ -248,7 +251,7 @@ export function SearchOverlayView({
 }): ReactNode {
   const { overlay, input, marks } = search;
   // The head takes its rows, and the lists scroll to keep the cursor in view.
-  const shown = Math.max(1, rows - OVERLAY_HEAD_ROWS);
+  const shown = overlayListRows(rows);
   const list =
     overlay?.step === 'pick'
       ? { cursor: overlay.cursor, length: overlay.targets.length }

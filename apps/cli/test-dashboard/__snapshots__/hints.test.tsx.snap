@@ -25,7 +25,7 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │      space      Mark the row           a    Show the output                  │
 │      enter      Track in the search    o    Scroll the output, or stop       │
 │                                        ?    Show this help                   │
-│                                        esc  Close the search or help         │
+│                                        esc  Leave search, help or output     │
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
 │                                                                              │

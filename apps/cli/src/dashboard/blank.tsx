@@ -20,7 +20,7 @@ import { type BackendCheck, type CheckProblem, isProblem } from './checks';
 import { hintRun } from './help';
 import { GLYPH_CELLS, GLYPH_GAP, HINT_GAP, spaces } from './layout';
 import type { Palette } from './pill';
-import { type TableView, fitCell } from './rows';
+import { type TableView, fitWords } from './rows';
 import { ALL_TAB } from './tabs';
 
 /** One designed state: its glyph and role, a short title, why, and the keys that help. */
@@ -236,7 +236,7 @@ export function Blank({
       </text>
       {rows >= 2 ? (
         <text wrapMode="none" fg={colors.muted}>
-          {`${under}${fitCell(state.why, width - indent - GLYPH_CELLS).trimEnd()}`}
+          {`${under}${fitWords(state.why, width - indent - GLYPH_CELLS).trimEnd()}`}
         </text>
       ) : null}
       {rows >= 3 && keys !== null ? (

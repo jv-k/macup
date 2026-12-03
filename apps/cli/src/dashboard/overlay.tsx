@@ -16,13 +16,13 @@ import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { Blank, noResults, searchFailed } from './blank';
-import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, RESULT_NAME_SHARE, spaces } from './layout';
+import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { scrollKey, useWindow } from './scroll';
 import { type SearchTarget, searchTargets } from './search';
 import type { DashboardSession, SearchOutcome } from './session';
-import { ROW_MARKER } from './size';
+import { ROW_MARKER, resultNameCells } from './size';
 import {
   type FilterInput,
   type MultiSelect,
@@ -213,13 +213,13 @@ function ListRow({
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
   // Cut in terminal cells, on a cell boundary: the name to its column, then
   // the note in what the column leaves.
-  const column = Math.min(nameCells ?? width, width - ROW_MARKER);
-  const nameText = clipToWidth(name, column);
+  const nameWidth = Math.min(nameCells ?? width, width - ROW_MARKER);
+  const nameText = clipToWidth(name, nameWidth);
   const noteText =
     note === ''
       ? ''
       : clipToWidth(
-          `${spaces(column - visualWidth(nameText) + NOTE_GAP)}${note}`,
+          `${spaces(nameWidth - visualWidth(nameText) + NOTE_GAP)}${note}`,
           width - ROW_MARKER - visualWidth(nameText),
         );
   return (
@@ -342,10 +342,9 @@ export function SearchOverlayView({
   }
   const { results } = outcome;
   const already = trackedUnder(tracked, overlay.target);
-  // The names take the cells the longest needs, up to their share of the row, and the notes line up after them.
-  const nameCells = Math.min(
-    Math.max(...results.map((r) => visualWidth(r.name))),
-    Math.floor((width - ROW_MARKER) * RESULT_NAME_SHARE),
+  const nameCells = resultNameCells(
+    results.map((r) => r.name),
+    width,
   );
   return (
     <>

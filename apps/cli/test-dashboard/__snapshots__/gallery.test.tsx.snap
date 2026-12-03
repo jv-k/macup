@@ -88,7 +88,7 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                           │
 │  Tracked in the applist under brew formulas                                  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -116,7 +116,7 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -144,7 +144,7 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                                                                                                   │
 │  Tracked in the applist under brew formulas                                                                                                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -175,7 +175,7 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                           │
 │  Tracked in the applist under brew formulas                                  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -211,7 +211,7 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -247,7 +247,7 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                                                                                                   │
 │  Tracked in the applist under brew formulas                                                                                                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Tracked  o Output                                                  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -269,7 +269,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                           │
 │  Tracked in the applist under brew formulas                                  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -291,7 +291,7 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -313,7 +313,7 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                                                                                                   │
 │  Tracked in the applist under brew formulas                                                                                                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -333,7 +333,7 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  typescript  5.3.3 → 5.4.0   ↑ Outdated                                      │
 │  Tracked in the applist under npm                                            │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -353,7 +353,7 @@ exports[`the gallery draws NPM, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  typescript  5.3.3 → 5.4.0   ↑ Outdated                                                                              │
 │  Tracked in the applist under npm                                                                                    │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -373,7 +373,7 @@ exports[`the gallery draws NPM, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  typescript  5.3.3 → 5.4.0   ↑ Outdated                                                                                                                                                              │
 │  Tracked in the applist under npm                                                                                                                                                                    │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -393,7 +393,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  turbo   ✖ Failed                                                            │
 │  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g…  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -412,8 +412,8 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
   28 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  turbo   ✖ Failed                                                                                                    │
-│  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the cal…  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the…      │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -433,7 +433,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  turbo   ✖ Failed                                                                                                                                                                                    │
 │  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                                                 │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -448,14 +448,14 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
-│        The pip check failed. Press r to check again. Fixture miss: pip3 li…  │
+│        The pip check failed. Press r to check again. Fixture miss: pip3…     │
 │        r Check again                                                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -471,14 +471,14 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
-│        The pip check failed. Press r to check again. Fixture miss: pip3 list --format=json. Add a fixture or adjus…  │
+│        The pip check failed. Press r to check again. Fixture miss: pip3 list --format=json. Add a fixture or…        │
 │        r Check again                                                                                                 │
 │                                                                                                                      │
   26 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -501,7 +501,7 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -517,14 +517,14 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
-│        The go check failed. Press r to check again. Fixture miss: go env G…  │
+│        The go check failed. Press r to check again. Fixture miss: go env…    │
 │        r Check again                                                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -547,7 +547,7 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -570,7 +570,7 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -593,7 +593,7 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -616,7 +616,7 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -639,7 +639,7 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -662,7 +662,7 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -685,7 +685,7 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -708,7 +708,7 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -730,7 +730,7 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  Xcode  15.2 → 15.4   ↑ Outdated                                             │
 │  From xcode, not tracked in the applist                                      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -751,7 +751,7 @@ exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  Xcode  15.2 → 15.4   ↑ Outdated                                                                                     │
 │  From xcode, not tracked in the applist                                                                              │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -772,7 +772,7 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  Xcode  15.2 → 15.4   ↑ Outdated                                                                                                                                                                     │
 │  From xcode, not tracked in the applist                                                                                                                                                              │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -793,7 +793,7 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  macOS Sequoia 15.4-24E5228e   ↑ Outdated                                    │
 │  From system, not tracked in the applist                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -814,7 +814,7 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  macOS Sequoia 15.4-24E5228e   ↑ Outdated                                                                            │
 │  From system, not tracked in the applist                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -835,7 +835,7 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  macOS Sequoia 15.4-24E5228e   ↑ Outdated                                                                                                                                                            │
 │  From system, not tracked in the applist                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -860,7 +860,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                           │
 │  Tracked in the applist under brew formulas                                  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -885,7 +885,7 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -910,7 +910,7 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                                                                                                   │
 │  Tracked in the applist under brew formulas                                                                                                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Tracked  o Output                                                  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -941,7 +941,7 @@ exports[`the gallery draws DOCTOR at 80x24 1`] = `
 │                                                                              │
 │  PLUGINS                                                                     │
 │  ✖ pnpm  list probe failed: exit 1                                           │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -976,7 +976,7 @@ exports[`the gallery draws DOCTOR at 120x40 1`] = `
 │  ✖ 1 ok, 1 warning, 1 error                                                                                          │
 │                                                                                                                      │
   13 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1011,7 +1011,7 @@ exports[`the gallery draws DOCTOR at 200x60 1`] = `
 │  ✖ 1 ok, 1 warning, 1 error                                                                                                                                                                          │
 │                                                                                                                                                                                                      │
   33 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                                                                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1029,7 +1029,7 @@ exports[`the gallery draws DOCTOR, failed at 80x24 1`] = `
 │    r Run again                                                               │
 │                                                                              │
   14 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1048,7 +1048,7 @@ exports[`the gallery draws DOCTOR, failed at 120x40 1`] = `
 │    r Run again                                                                                                       │
 │                                                                                                                      │
   30 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1067,7 +1067,7 @@ exports[`the gallery draws DOCTOR, failed at 200x60 1`] = `
 │    r Run again                                                                                                                                                                                       │
 │                                                                                                                                                                                                      │
   50 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                                                                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1090,7 +1090,7 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1113,7 +1113,7 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1136,7 +1136,7 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1152,14 +1152,14 @@ exports[`the gallery draws not available at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ! Not available                                                         │
-│        The npm command is not installed. Install it, or remove npm from th…  │
+│        The npm command is not installed. Install it, or remove npm from…     │
 │        r Check again                                                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, c… │
+│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go…    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1182,7 +1182,7 @@ exports[`the gallery draws not available at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo                                      │
+│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1205,7 +1205,7 @@ exports[`the gallery draws not available at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo                                                                                                                      │
+│ ! Checked 4 backends, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                                                                                                     │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1228,7 +1228,7 @@ exports[`the gallery draws timed out at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed o… │
+│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed…   │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1251,7 +1251,7 @@ exports[`the gallery draws timed out at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm                                   │
+│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                  │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1274,7 +1274,7 @@ exports[`the gallery draws timed out at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm                                                                                                                   │
+│ ! Checked 4 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                                                                                                  │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1297,7 +1297,7 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1320,7 +1320,7 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1343,7 +1343,7 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                                ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1365,7 +1365,7 @@ exports[`the gallery draws filter at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ripgrep  14.0.0   ✔ Current                                                 │
 │  Tracked in the applist under brew formulas                                  │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ enter Keep                                                         esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1386,7 +1386,7 @@ exports[`the gallery draws filter at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ripgrep  14.0.0   ✔ Current                                                                                         │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ enter Keep                                                                                                 esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1407,7 +1407,7 @@ exports[`the gallery draws filter at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ripgrep  14.0.0   ✔ Current                                                                                                                                                                         │
 │  Tracked in the applist under brew formulas                                                                                                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ enter Keep                                                                                                                                                                                 esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1429,7 +1429,7 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ enter Keep                                                         esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1452,7 +1452,7 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ enter Keep                                                                                                 esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1475,7 +1475,7 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ enter Keep                                                                                                                                                                                 esc Clear │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1495,7 +1495,7 @@ exports[`the gallery draws search, pick a backend at 80x24 1`] = `
 │      npm                                                                     │
 │                                                                              │
   13 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ ↑↓ Move  enter Choose                                              esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1514,7 +1514,7 @@ exports[`the gallery draws search, pick a backend at 120x40 1`] = `
 │      npm                                                                                                             │
 │                                                                                                                      │
   29 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ ↑↓ Move  enter Choose                                                                                      esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1533,7 +1533,7 @@ exports[`the gallery draws search, pick a backend at 200x60 1`] = `
 │      npm                                                                                                                                                                                             │
 │                                                                                                                                                                                                      │
   49 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ ↑↓ Move  enter Choose                                                                                                                                                                      esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1549,7 +1549,7 @@ exports[`the gallery draws search, query at 80x24 1`] = `
 │       SEARCH NPM  prettier                                                 │
 │                                                                              │
   16 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ enter Search                                                       esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1565,7 +1565,7 @@ exports[`the gallery draws search, query at 120x40 1`] = `
 │       SEARCH NPM  prettier                                                                                         │
 │                                                                                                                      │
   32 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ enter Search                                                                                               esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1581,7 +1581,7 @@ exports[`the gallery draws search, query at 200x60 1`] = `
 │       SEARCH NPM  prettier                                                                                                                                                                         │
 │                                                                                                                                                                                                      │
   52 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ enter Search                                                                                                                                                                               esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1600,7 +1600,7 @@ exports[`the gallery draws search, results at 80x24 1`] = `
 │      typescript              Tracked                                         │
 │                                                                              │
   13 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ ↑↓ Move  space Mark  enter Track                                   esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1619,7 +1619,7 @@ exports[`the gallery draws search, results at 120x40 1`] = `
 │      typescript              Tracked                                                                                 │
 │                                                                                                                      │
   29 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ ↑↓ Move  space Mark  enter Track                                                                           esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1638,7 +1638,7 @@ exports[`the gallery draws search, results at 200x60 1`] = `
 │      typescript              Tracked                                                                                                                                                                 │
 │                                                                                                                                                                                                      │
   49 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ ↑↓ Move  space Mark  enter Track                                                                                                                                                           esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1657,7 +1657,7 @@ exports[`the gallery draws search, no results at 80x24 1`] = `
 │        esc Close                                                             │
 │                                                                              │
   13 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │                                                                    esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1677,7 +1677,7 @@ exports[`the gallery draws search, no results at 120x40 1`] = `
 │        esc Close                                                                                                     │
 │                                                                                                                      │
   29 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1697,7 +1697,7 @@ exports[`the gallery draws search, no results at 200x60 1`] = `
 │        esc Close                                                                                                                                                                                     │
 │                                                                                                                                                                                                      │
   49 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │                                                                                                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1713,11 +1713,11 @@ exports[`the gallery draws search, failed at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │       SEARCH NPM  zzz                                                      │
 │      ✖ Search failed                                                         │
-│        The npm search failed. Fixture miss: npm search --json zzz. Add a f…  │
+│        The npm search failed. Fixture miss: npm search --json zzz. Add a…    │
 │        esc Close                                                             │
 │                                                                              │
   13 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │                                                                    esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1737,7 +1737,7 @@ exports[`the gallery draws search, failed at 120x40 1`] = `
 │        esc Close                                                                                                     │
 │                                                                                                                      │
   29 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1757,7 +1757,7 @@ exports[`the gallery draws search, failed at 200x60 1`] = `
 │        esc Close                                                                                                                                                                                     │
 │                                                                                                                                                                                                      │
   49 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │                                                                                                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1851,7 +1851,7 @@ exports[`the gallery draws help at 80x24 1`] = `
 │                                        q    Quit, as ctrl+c does             │
 │                                                                              │
   2 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -1894,7 +1894,7 @@ exports[`the gallery draws help at 120x40 1`] = `
 │                                        q    Quit, as ctrl+c does                                                     │
 │                                                                                                                      │
   18 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ esc Close                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1930,7 +1930,7 @@ exports[`the gallery draws help at 200x60 1`] = `
 │      end G      Jump to the bottom                                  r  Check again                                                                                                                   │
 │                                                                                                                                                                                                      │
   45 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ esc Close                                                                                                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -1968,7 +1968,7 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
 │    u Update  i Install                                                       │
 │                                                                              │
   1 more row the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -2004,7 +2004,7 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
 │    u Update  i Install                                                                                               │
 │                                                                                                                      │
   9 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -2040,7 +2040,7 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
 │    u Update  i Install                                                                                                                                                                               │
 │                                                                                                                                                                                                      │
   19 more rows the same as the one above
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -2143,7 +2143,7 @@ exports[`the gallery draws drawer, a verb done at 80x24 1`] = `
 │  ✔ Updated: typescript                                                       │
 │                                                                              │
   1 more row the same as the one above
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo             │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
@@ -2170,7 +2170,7 @@ exports[`the gallery draws drawer, a verb done at 120x40 1`] = `
 │  ✔ Updated: typescript                                                                                               │
 │                                                                                                                      │
   9 more rows the same as the one above
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
@@ -2197,7 +2197,7 @@ exports[`the gallery draws drawer, a verb done at 200x60 1`] = `
 │  ✔ Updated: typescript                                                                                                                                                                               │
 │                                                                                                                                                                                                      │
   19 more rows the same as the one above
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo                                                                                                                                     │
+│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 

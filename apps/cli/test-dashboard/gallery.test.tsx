@@ -10,65 +10,20 @@
 
 import { describe, expect, it } from 'bun:test';
 import type { ThemeName } from '../src/ui/theme';
-import { type RenderOptions, renderDashboard } from './harness';
-
-type View = Awaited<ReturnType<typeof renderDashboard>>;
-
-/** The tabs in bar order: ALL, the backends in registry order, then DOCTOR. */
-const TAB = {
-  brew: 1,
-  npm: 2,
-  pnpm: 3,
-  pip: 4,
-  go: 5,
-  cargo: 6,
-  appstore: 7,
-  xcode: 8,
-  system: 9,
-} as const;
-
-/** The applist with nothing tracked under npm or pnpm. */
-const BREW_ONLY = 'brew:\n  formulas: [git]\n';
-
-/** What softwareupdate says when nothing is pending. */
-const NO_SYSTEM_UPDATES = [
-  {
-    cmd: 'softwareupdate',
-    args: ['-l'],
-    result: {
-      stdout: 'Software Update Tool\n\nFinding available software\nNo new software available.\n',
-      stderr: '',
-      exitCode: 0,
-    },
-  },
-];
-
-const tabTo = (view: View, tabs: number) =>
-  view.press(() => {
-    for (let i = 0; i < tabs; i++) view.mockInput.pressTab();
-  });
-
-const typeText = async (view: View, text: string) => {
-  for (const char of text) await view.press(() => view.mockInput.pressKey(char));
-};
+import {
+  BREW_ONLY,
+  NO_SYSTEM_UPDATES,
+  type RenderOptions,
+  TAB,
+  type View,
+  openDoctor,
+  openTab,
+  renderDashboard,
+  searchNpm,
+  typeText,
+} from './harness';
 
 const key = (view: View, name: string) => view.press(() => view.mockInput.pressKey(name));
-
-/** Open the tab `tabs` places right of ALL, once every check has answered. */
-const openTab = async (view: View, tabs: number) => {
-  await view.answer();
-  await tabTo(view, tabs);
-};
-
-/** Search npm for `query` from its tab, and let the search answer. */
-const searchNpm = async (view: View, query: string) => {
-  await openTab(view, TAB.npm);
-  await key(view, 's');
-  await typeText(view, query);
-  view.hold();
-  await view.press(() => view.mockInput.pressEnter());
-  await view.answer();
-};
 
 /** One view: how to reach it, and the applist and backends it starts from. */
 interface Scene {
@@ -100,18 +55,12 @@ const SCENES: readonly Scene[] = [
   },
   {
     name: 'DOCTOR',
-    steps: async (view) => {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
-      await view.answer();
-    },
+    steps: openDoctor,
   },
   {
     name: 'DOCTOR, failed',
     options: { doctorFails: true },
-    steps: async (view) => {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
-      await view.answer();
-    },
+    steps: openDoctor,
   },
   {
     name: 'nothing tracked',

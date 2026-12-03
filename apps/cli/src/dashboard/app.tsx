@@ -100,6 +100,7 @@ import {
   activity,
   canTrack,
   fitCell,
+  fitWords,
   tabMark,
   tableRows,
 } from './rows';
@@ -437,7 +438,7 @@ function DetailStrip({
         <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
       </text>
       <text wrapMode="none" fg={colors.muted}>
-        {fitCell(row.reason ?? where, width).trimEnd()}
+        {fitWords(row.reason ?? where, width).trimEnd()}
       </text>
     </>
   );
@@ -466,7 +467,7 @@ function GlyphLine({
   return (
     <text wrapMode="none">
       <span fg={glyphColor}>{`${glyph}${spaces(GLYPH_GAP)}`}</span>
-      <span fg={textColor}>{fitCell(text, width - GLYPH_CELLS).trimEnd()}</span>
+      <span fg={textColor}>{fitWords(text, width - GLYPH_CELLS).trimEnd()}</span>
     </text>
   );
 }

@@ -55,7 +55,7 @@ In scripts, call a command directly instead.
 - **The activity line.** What macup is doing now. Once the checks answer, it
   counts the backends checked and the outdated packages, then names each
   backend that failed or timed out, such as
-  `Checked 5 backends, 5 outdated. 1 failed: pnpm`. While a verb runs it
+  `Checked 5 backends, 5 outdated. 1 failed: pnpm.` While a verb runs it
   opens into a drawer that shows the backend's own output.
 
 A table longer than the terminal scrolls only when the cursor would leave the
@@ -168,9 +168,9 @@ Press `s` to open the search overlay. On the `ALL` tab, or on a backend with
 subtypes such as Homebrew's formulas and casks, it first asks where to search.
 Type a name and press Enter, and the results replace the table, each name
 with its description beside it, or `Tracked` when the applist already tracks
-it. A tab with nothing to search, such as Xcode, says so on the activity line. Mark results
-with `space` and press Enter to track them in `applist.yaml`, or press Enter
-on one result to track only that one. This edits the manifest only. It does
+it. A tab with nothing to search, such as Xcode, says so on the activity
+line. Mark results with `space` and press Enter to track them in
+`applist.yaml`, or press Enter on one result to track only that one. This edits the manifest only. It does
 not install anything. Escape closes the overlay at any step.
 
 ## Updates that need root

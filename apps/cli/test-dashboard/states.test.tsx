@@ -6,38 +6,20 @@
 
 import { describe, expect, it } from 'bun:test';
 import { SPINNER_FRAMES } from '../src/ui/theme';
-import { APPLIST, type RenderOptions, renderDashboard } from './harness';
-
-/** The tabs in bar order: ALL, the backends in registry order, then DOCTOR. */
-const TAB = { npm: 2, pnpm: 3, xcode: 8, system: 9 } as const;
+import {
+  APPLIST,
+  BREW_ONLY,
+  NO_SYSTEM_UPDATES,
+  type RenderOptions,
+  TAB,
+  type View,
+  renderDashboard,
+  searchNpm,
+  tabTo,
+} from './harness';
 
 /** How long one spinner frame shows, and a little more. */
 const SPINNER_FRAME_MS = 150;
-
-/** The applist with nothing tracked under npm or pnpm. */
-const BREW_ONLY = 'brew:\n  formulas: [git]\n';
-
-type View = Awaited<ReturnType<typeof renderDashboard>>;
-
-const tabTo = (view: View, tabs: number) =>
-  view.press(() => {
-    for (let i = 0; i < tabs; i++) view.mockInput.pressTab();
-  });
-
-const typeText = async (view: View, text: string) => {
-  for (const char of text) await view.press(() => view.mockInput.pressKey(char));
-};
-
-/** Search npm for `query` from its tab, and let the search answer. */
-const searchNpm = async (view: View, query: string) => {
-  await view.answer();
-  await tabTo(view, TAB.npm);
-  await view.press(() => view.mockInput.pressKey('s'));
-  await typeText(view, query);
-  view.hold();
-  await view.press(() => view.mockInput.pressEnter());
-  await view.answer();
-};
 
 /** The activity line: two rows above the frame's foot, without the frame's side. */
 const activityLine = (frame: string): string => {
@@ -101,20 +83,7 @@ describe('the blank, loading and error states', () => {
     },
     {
       state: 'System with nothing pending',
-      options: {
-        fixtures: [
-          {
-            cmd: 'softwareupdate',
-            args: ['-l'],
-            result: {
-              stdout:
-                'Software Update Tool\n\nFinding available software\nNo new software available.\n',
-              stderr: '',
-              exitCode: 0,
-            },
-          },
-        ],
-      },
+      options: { fixtures: NO_SYSTEM_UPDATES },
       steps: async (view) => {
         await view.answer();
         await tabTo(view, TAB.system);
@@ -177,8 +146,8 @@ describe('the blank, loading and error states', () => {
     try {
       await steps(view);
       const frame = view.captureCharFrame();
+      // The gallery keeps each of these frames whole.
       for (const line of says) expect(frame).toContain(line);
-      expect(frame).toMatchSnapshot();
     } finally {
       await view.dispose();
     }

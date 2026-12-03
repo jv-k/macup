@@ -13,10 +13,12 @@
  * @module
  */
 
+import { visualWidth } from '../ui/width';
 import {
   COLUMN_GAP,
   FRAME_ROWS,
   PANEL_GAP,
+  RESULT_NAME_SHARE,
   RULE_ROWS,
   TAB_GAP,
   frameInner,
@@ -151,7 +153,7 @@ export type ColumnWants = Readonly<Partial<Record<ColumnId, number>>>;
 export function columnWidths(
   columns: readonly ColumnId[],
   inner: number,
-  wants: ColumnWants = {},
+  wants: ColumnWants,
 ): Readonly<Record<ColumnId, number>> {
   const widths = { ...COLUMN_WIDTHS };
   let spare = inner - rowWidth(columns);
@@ -163,6 +165,18 @@ export function columnWidths(
     spare -= grow;
   }
   return { ...widths, name: widths.name + Math.max(0, spare) };
+}
+
+/**
+ * Cells the names' column takes in a search overlay `width` cells wide, so
+ * the notes line up after it: what the longest of `names` needs, up to the
+ * names' share of the row past its markers.
+ */
+export function resultNameCells(names: readonly string[], width: number): number {
+  return Math.min(
+    Math.max(0, ...names.map(visualWidth)),
+    Math.floor((width - ROW_MARKER) * RESULT_NAME_SHARE),
+  );
 }
 
 /**

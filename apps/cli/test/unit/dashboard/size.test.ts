@@ -4,7 +4,13 @@
 // (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
-import { columnWidths, drawerSplit, fitView, tabWindow } from '../../../src/dashboard/size';
+import {
+  columnWidths,
+  drawerSplit,
+  fitView,
+  resultNameCells,
+  tabWindow,
+} from '../../../src/dashboard/size';
 
 describe('fitView', () => {
   it.each([
@@ -127,6 +133,16 @@ describe('columnWidths', () => {
       latest,
       state: 15,
     });
+  });
+});
+
+describe('resultNameCells', () => {
+  it.each([
+    // The row past its 4 marker cells is 36 cells, so names may take 18.
+    { case: 'fits the longest name', names: ['git', 'prettier'], cells: 8 },
+    { case: 'stops at half the row', names: ['a-name-of-twenty-six-cells'], cells: 18 },
+  ])('$case', ({ names, cells }) => {
+    expect(resultNameCells(names, 40)).toBe(cells);
   });
 });
 

@@ -219,7 +219,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 
 | Command | Behaviour |
 |---|---|
-| `macup bundle list` | List every bundle with a source column (inline, file, or cached with its origin), and mark a shadowed one (ADR 0062). Mark a moved bundle's rows `added` and `removed` (ADR 0063). |
+| `macup bundle list` | List every bundle with a source column (inline, file, or cached with its origin), and mark a shadowed one (ADR 0062). |
 | `macup bundle show <name>` | Print the bundle as written, with a "resolves to N packages across M targets" line. It never probes the machine (ADR 0057). |
 | `macup bundle show <name> --resolved` | Print the flattened bundle as standalone YAML with no `extends`, which can be saved and installed as-is (ADR 0046, ADR 0057) |
 | `macup bundle install <name>` | Resolve, preview, and install every absent package, then adopt the bundle into `applist.yaml`'s `bundles:` (ADR 0038, ADR 0057). A re-run is idempotent: it places absent packages only, reports surplus, and never prunes (ADR 0063). |
@@ -232,16 +232,17 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 | `macup bundle add <name> <plugin> <pkg>` | Add a package to a bundle in the bundles directory. An inline or cached hit refuses (ADR 0062). |
 | `macup bundle remove <name> <plugin> <pkg>` | Remove a package from a bundle in the bundles directory, under the same rule as `add` (ADR 0062) |
 | `macup bundle fetch <gh-spec>` | Download a bundle from GitHub (for example `user/repo/bundle-name`) into the cache. Supports `--refresh`. A fetch onto a name already defined locally is reported as a shadow at the next resolve (ADR 0062). |
-| `macup bundle export <name>` | Print bundle YAML to stdout, for piping and sharing (ADR 0061) |
+| `macup bundle export <name>` | Print bundle YAML to stdout, for piping and sharing |
 | `macup bundle update <name>` | Reconcile up: install every absent resolved package, then run `update` over the resolved set under the ordinary pin and skip policy (ADR 0063) |
 | `macup bundle update <name> --prune` | Also back out surplus packages, under the back-out's rule and confirmation (ADR 0063) |
-| `macup bundle update <name> --dry-run` | The plan: the mutation report before the fact (ADR 0057, ADR 0063) |
+| `macup bundle update <name> --refresh` | Re-fetch a remote bundle before reconciling. Without it, `bundle update` reads the cache (ADR 0063). |
+| `macup bundle update <name> --dry-run` | A dry run that reports the plan: the mutation report before the fact (ADR 0057, ADR 0063) |
 | `macup bundle diff <name>` | The status view: `macup list` scoped to the bundle's resolved set, each row installed, outdated, or missing, with `added` and `removed` markers and a `no longer listed` section. It probes and plans no mutation (ADR 0063). |
 
 ### 5.8.4 Storage & resolution
 
-- **Local bundles**: `$XDG_CONFIG_HOME/macup/bundles/<name>.yaml`, one file per bundle. The filename is the identity, so a bundle is shareable by copy (ADR 0041).
-- **Inline definitions**: `applist.yaml`'s `bundle-definitions:` map holds bundle bodies keyed by name, for users who prefer a single-file config. Defining a bundle there does not adopt it (ADR 0041).
+- **Local bundles**: `$XDG_CONFIG_HOME/macup/bundles/<name>.yaml`, one file per bundle, shareable by copy (ADR 0041).
+- **Inline definitions**: `applist.yaml`'s `bundle-definitions:` map holds bundle definitions keyed by name, for users who prefer a single-file config. Defining a bundle there does not adopt it (ADR 0041).
 - **Adopted bundles**: `applist.yaml`'s `bundles:` list holds reference strings. Each entry records the portable form of what resolved: the bare name for an inline or file hit, and the origin spec for a name only the cache answered (ADR 0062). A local filesystem path is refused (ADR 0041). Both keys are additive, so `SCHEMA_VERSION` stays 1 (ADR 0041).
 - **Remote bundles**: fetched by `macup bundle fetch` and cached under `$XDG_CACHE_HOME/macup/bundles/<origin>/<name>.yaml`
 - **Per-machine state**: `$XDG_STATE_HOME/macup/state.yaml` (ADR 0080), described below
@@ -254,7 +255,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
   6. Cached remote bundle
 - An inline definition beats a file of the same name, because the applist must mean the same thing on every machine (ADR 0062).
 - An `extends` bare name stops at the file and never reaches the cache (ADR 0062).
-- A bare name that matches more than one source is shadowed. Resolve warns once per run, naming every source that matched and which won, and never aborts (ADR 0062).
+- When a bare name matches more than one source, the definitions it does not reach are shadowed. Resolve warns once per run, naming every source that matched and which won, and never aborts (ADR 0062).
 
 `state.yaml` is one versioned document with three record lists (ADR 0080):
 
@@ -282,7 +283,8 @@ bundles:
 - The refcount is never stored. It is derived from `applist.yaml` and bundle resolution (ADR 0039).
 - Names are stored as the backend's `list()` reports them and compared through the plugin's `packageIdentity` rule (ADR 0074, ADR 0080).
 - Only `bundle install`, `bundle update`, and `bundle uninstall` write the file, each under an exclusive `state.yaml.lock`. Every other verb only reads (ADR 0080).
-- A damaged file stops the three writers at resolve and never reads as empty. A read-only verb warns and skips the moved and dangling checks (ADR 0080).
+- A damaged file stops the three writers at resolve and never reads as empty. A read-only verb warns, skips the moved and dangling checks, and exits non-zero if an adopted bundle is dangling (ADR 0080).
+- A file that declares a newer `version` is refused, as the applist is. A migration runs on read and reaches the disk at the next write (ADR 0080).
 
 ### 5.8.5 Composition
 
@@ -299,7 +301,7 @@ brew:
 - Merging a target key is a union with dedupe. Two parents naming one package agree, so a package list has no conflict to resolve (ADR 0046).
 - Traversal is depth-first, left to right, parents before the extending file, with a visited set on resolved identity. A diamond expands once, and the bundle's own additions land last (ADR 0046).
 - A circular `extends` aborts at resolve, naming the path that closed it. There is no depth cap (ADR 0046).
-- A pin collision resolves nearest-first and warns: `applist.yaml`, then the installed bundle, then its parents nearest first (ADR 0046).
+- A pin collision resolves nearest-first: `applist.yaml`, then the installed bundle, then its parents nearest first. Differing pins between bundles warn at resolve, naming both bundles and both versions (ADR 0046).
 - `appstore` dedupes by id. A differing display name resolves nearest-first without a warning (ADR 0046).
 - A child cannot subtract from a parent in v1.1. Split the parent, or use the applist's `skip:` on one machine (ADR 0046).
 - No envelope field inherits. Each file's format `version` is validated on its own as it loads (ADR 0046).
@@ -309,22 +311,22 @@ brew:
 
 - **Pins**: a bundle pin is a version ceiling read by `update`, never by `install` (ADR 0030). Bundle pins are not merged into `applist.yaml`. They take effect through the precedence in section 5.8.5, so a local pin wins (ADR 0046). `pins.appstore` parses and warns as inert (ADR 0041).
 - **Skips**: a bundle cannot declare `skip:`, which is per-machine intent. The key aborts at resolve with an error that points at `applist.yaml` (ADR 0041).
-- **Backups**: `applist.yaml` is backed up before every mutation, as for `track` and `untrack` (ADR 0039 amendment).
+- **Backups**: `applist.yaml` is backed up before every mutation, as for `track` and `untrack`.
 - **Preview and `--dry-run`**: the preview, the dry run, and the end-of-run report are one mutation report at three moments. Rows read `planned`, `already-present`, or `unavailable` before the run, then `installed` or `failed`. Each row carries a dim `≤ <ceiling>` pin and a `from <bundle>` provenance column. An info line states the applist effect (ADR 0057).
 - **Only new packages reach `install()`**: the bundle path takes each target's `list()` snapshot first and hands the plugin only the absent refs, so a bundle dry run prints a `[dry-run]` line only for a package it would install (ADR 0057).
 - **Partial failures**: a bundle install runs in two phases (ADR 0038).
   - Resolve aborts. Loading the file, flattening `extends`, validating the schema, resolving `bundles:` references, and checking each target key all happen before any write. A failure aborts the command with a config error and touches neither the machine nor the applist nor the state.
   - Install continues and reports, and never rolls back. Each package is classified `installed`, `already-present`, or `failed`. A missing backend makes its target an isolated `unavailable`, not an abort.
-  - The intent rule: the bundle name is written to `bundles:` whenever resolve succeeds, even on partial or total install failure, so a re-run or `bundle update` places the stragglers.
+  - The intent rule: the bundle name is written to `bundles:` whenever resolve succeeds, even on partial or total install failure, so a re-run or `bundle update` places the stragglers (ADR 0063).
   - Provenance records only packages macup installed this run, never `already-present`, never `failed`.
   - Classification is host-side, by reconciling `list()` after a batch that throws. The `Plugin` contract does not change for it.
   - The command exits zero only when the bundle is fully realized, meaning every resolved package is `installed` or `already-present`. A failed package, or one stranded under an unavailable target, exits non-zero.
-- **Back-out** (`bundle uninstall`): leave no trace. macup removes only what provenance says it installed and the refcount no longer claims, and passes no flag that widens what a removal deletes (ADR 0039). A back-out proceeds and reports. The name leaves `bundles:` whatever the machine outcome, and what could not be removed is residue (ADR 0039). `--dry-run` previews the resolved removal set. The confirmation lists the packages and defaults to no, and a non-TTY run that would remove anything aborts unless `--yes` (ADR 0039).
+- **Back-out** (`bundle uninstall`): leave no trace. macup removes only what provenance says it installed and the refcount no longer claims, and passes no flag that widens what a removal deletes (ADR 0039). A back-out proceeds and reports. The name leaves `bundles:` whatever the machine outcome, and what could not be removed is residue (ADR 0039). A back-out's dry run reports the resolved removal set, never the bundle's raw package list. The confirmation lists the packages and defaults to no, and a non-TTY run that would remove anything aborts unless `--yes` (ADR 0039).
 - **Elevation**: macup never runs as root. The App Store plugin names `uninstall` in its manifest's `elevates` list. The host pre-authorizes once with `sudo -v` (or `sudo -n -v` with no terminal) and runs that verb's commands as `sudo -n` through `ExecRunner`. A declined elevation is a shortfall, not an abort, and a dry run never elevates (ADR 0040, ADR 0075).
-- **Moved and dangling bundles**: when an adopted bundle's fresh resolution differs from its last-known set, `update`, `install`, and the dashboard warn once per run, naming the additions and the surplus and pointing at `bundle update <name>` (ADR 0063). Only `bundle install` and `bundle update` advance the last-known set, whenever resolve succeeds, so the warning persists until acted on (ADR 0063). A dangling reference degrades to its last-known set, pins included (ADR 0063, ADR 0080).
+- **Moved and dangling bundles**: when an adopted bundle's fresh resolution differs from its last-known set, `update`, `install`, and the dashboard warn once per run, naming the additions and the surplus and pointing at `bundle update <name>` (ADR 0063, ADR 0064). `macup list` and `bundle diff` mark the rows `added` and `removed` instead of warning (ADR 0063). Only `bundle install` and `bundle update` advance the last-known set, whenever resolve succeeds, so the warning persists until acted on (ADR 0063). A dangling reference is an adopted name that no longer resolves. It degrades to its last-known set, pins included (ADR 0063, ADR 0080).
 - **Surplus**: a package is surplus when provenance ties it to the bundle, the current resolution no longer lists it, and nothing else claims it. It is reported as `no longer in <bundle>` and removed only with `--prune`. Surplus never forces a non-zero exit (ADR 0063, ADR 0080).
-- **`doctor`**: a read-only Bundles section reports bundle drift, one `CheckResult` per finding, and repairs nothing. An unreadable `state.yaml` and a dangling reference with no last-known set are errors. A dangling reference that still has a last-known set, shadowed names, moved bundles, surplus, residue, and applist-against-state disagreements are warnings, each with a hint that names the command that acts on it (ADR 0080).
-- **Inline definitions are read-only via the CLI** in v1.1, because a bundle body is a nested document and a CST (concrete syntax tree) editor for it is work no v1.1 use case asks for. `bundle add` and `bundle remove` act only on a name that lands in the bundles directory. `bundle uninstall` never touches `bundle-definitions:`. To edit an inline definition, edit `applist.yaml` directly (ADR 0062).
+- **`doctor`**: a read-only Bundles section reports on adopted bundles, one `CheckResult` per finding, and repairs nothing. Two findings are errors: an unreadable `state.yaml`, and a dangling reference with no last-known set. Every other finding is a warning. The warnings cover a dangling reference that still has a last-known set, shadowed names, moved bundles, surplus, residue, and disagreement between the applist and the state. Each finding's hint names the command that acts on it (ADR 0080).
+- **Inline definitions are read-only via the CLI** in v1.1, because a bundle definition is a nested document and a CST (concrete syntax tree) editor for it is work no v1.1 use case asks for. `bundle add` and `bundle remove` act only on a name that lands in the bundles directory. `bundle uninstall` never touches `bundle-definitions:`. To edit an inline definition, edit `applist.yaml` directly (ADR 0062).
 - **`bundle create` on an inline name** gets the existing-file guard: a TTY prompts, a pipe refuses and names `--force` (ADR 0061, ADR 0062).
 - **Dashboard**: bundles join the dashboard when the bundle core lands (ADR 0064). Its bundle picker lists every bundle with its source column (ADR 0062).
 - **Plugin contract**: `uninstall` is the one addition. It is signalled by an optional `uninstall?()` method, not a capability flag, because `PluginCapabilities` is the user-facing verb surface and there is no `macup <plugin> uninstall` (ADR 0039). The App Store plugin implements it too, behind elevation (ADR 0039, ADR 0040).
@@ -368,9 +370,8 @@ export const BundleSchema = z.object({
 - **Versioning of bundles themselves**: bundles don't have semver; users rely on git for bundle repos. The `version` field is the file format, not the content (ADR 0041).
 - **Signing / verification**: remote bundles are trust-on-first-use; signing is a v1.2+ consideration
 - **Package manager lockfiles**: bundles specify *what* to install, not exact resolved trees. A pin is a ceiling for `update`, not an install-time lock (ADR 0030).
-- **Dependency resolution across plugins**: e.g., "install node via brew before running npm". No target short-circuits another (ADR 0038). The existing plugin ordering in the `all` host fan-out (`src/commands/composite.ts`) handles this implicitly
+- **Dependency resolution across plugins**: e.g., "install node via brew before running npm". No target short-circuits another (ADR 0038). The existing plugin ordering in the `all` host fan-out (`src/commands/composite.ts`) handles this implicitly.
 - **Subtraction in `extends`**: a child cannot remove a parent's package (ADR 0046)
-- **Editing inline definitions from the CLI** (ADR 0062)
 - **A user-facing `uninstall` verb**: `uninstall` is back-out plumbing only (ADR 0039)
 
 ### 5.8.9 Open questions

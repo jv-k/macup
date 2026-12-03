@@ -40,13 +40,15 @@ export function sourceLine(source: BundleSource): string {
   }
 }
 
+// Whether a plugin's packages name their kind, `raycast (cask)`: true where
+// a formula and a cask can share a name (ADR 0035).
+function hasKinds(plugins: readonly Plugin[], id: string): boolean {
+  return (plugins.find((p) => p.manifest.id === id)?.manifest.subtypes?.length ?? 0) > 1;
+}
+
 /** The render options a bundle report takes: colour, and the kind suffix for a plugin with subtypes. */
 export function bundleRenderOptions(plugins: readonly Plugin[], color: boolean): RenderOptions {
-  return {
-    color,
-    kindSuffix: (id) =>
-      (plugins.find((p) => p.manifest.id === id)?.manifest.subtypes?.length ?? 0) > 1,
-  };
+  return { color, kindSuffix: (id) => hasKinds(plugins, id) };
 }
 
 /** A bundle's report as text, with the bundle columns and the kind suffix. */
@@ -100,9 +102,9 @@ export function applistEffect(
 }
 
 function recordLabel(plugins: readonly Plugin[], record: PackageRecord): string {
-  const subtyped =
-    (plugins.find((p) => p.manifest.id === record.target)?.manifest.subtypes?.length ?? 0) > 1;
-  return subtyped && record.kind !== undefined ? `${record.name} (${record.kind})` : record.name;
+  return hasKinds(plugins, record.target) && record.kind !== undefined
+    ? `${record.name} (${record.kind})`
+    : record.name;
 }
 
 /** One package as the confirmation and the surplus section list it: `brew  wget (formula)`. */

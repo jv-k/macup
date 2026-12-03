@@ -50,6 +50,11 @@ describe('bundle add and remove (#348)', () => {
     expect(await text(cli.bundleFile('dev'))).toBe(COMMENTED);
   });
 
+  const fileScene = async () => {
+    await cli.put(cli.applistPath, {});
+    await cli.put(cli.bundleFile('dev'), COMMENTED);
+  };
+
   it.each([
     {
       where: 'an inline name',
@@ -66,11 +71,23 @@ describe('bundle add and remove (#348)', () => {
       refusal:
         /"dev" is a cached copy of acme\/kit\/dev, and `macup bundle fetch` writes the cache again/,
     },
-  ])('refuses $where and writes nothing', async ({ setup, refusal }) => {
+    {
+      where: 'a plugin that is not a bundle target',
+      setup: fileScene,
+      argv: ['system', 'macOS'],
+      refusal: /system is not a bundle target\. The targets are brew, /,
+    },
+    {
+      where: '--formula with --cask',
+      setup: fileScene,
+      argv: ['brew', 'jq', '--formula', '--cask'],
+      refusal: /--formula and --cask are mutually exclusive/,
+    },
+  ])('refuses $where and writes nothing', async ({ setup, argv = ['npm', 'tsx'], refusal }) => {
     await setup();
     const before = await text(cli.applistPath);
 
-    const r = await cli.run(['bundle', 'add', 'dev', 'npm', 'tsx'], quiet());
+    const r = await cli.run(['bundle', 'add', 'dev', ...argv], quiet());
 
     expect(r.code).toBe(1);
     expect(r.stderr).toMatch(refusal);

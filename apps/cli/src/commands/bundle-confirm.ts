@@ -54,7 +54,7 @@ export interface RemovalConsent {
   readonly deps: CliDeps;
   /** The plugins in the whole plan, for the kind suffix. */
   readonly plugins: readonly Plugin[];
-  /** `--json`: the `--zap` line goes to stderr, so stdout holds the document alone. */
+  /** `--json`: the list and the `--zap` line go to stderr, so stdout holds the document alone. */
   readonly json?: boolean;
 }
 
@@ -96,6 +96,11 @@ export function authorizeBundle(
   });
 }
 
+/** A run's options with its pre-authorization, left off when nothing needed root. */
+export function withElevation(elevation: Elevation | undefined): Consent {
+  return elevation === undefined ? {} : { elevation };
+}
+
 /**
  * Confirm a back-out before it removes anything, then pre-authorize root for
  * it. A plan that removes nothing needs no confirmation. Never call it for a
@@ -112,8 +117,9 @@ export async function confirmRemoval(
   const rows = removing(plan);
   if (rows.length === 0) return {};
   const zap = zapLine(plan);
+  const print = consent.json === true ? logui.printErr : logui.print;
   if (consent.yes) {
-    if (zap !== undefined) (consent.json ? logui.printErr : logui.print)(logui.warning(zap));
+    if (zap !== undefined) print(logui.warning(zap));
   } else {
     if (!prompts.tty()) {
       throw new MacupError(
@@ -121,7 +127,7 @@ export async function confirmRemoval(
       );
     }
     const p = logui.paint(deps.color);
-    logui.print(
+    print(
       [
         `  ${logui.subHeader('remove', rows.length, deps.color)}`,
         ...rows.map((r) => `    ${p.bad(logui.GLYPHS.bullet)} ${packageLine(plugins, r.record)}`),
@@ -145,6 +151,5 @@ export async function confirmRemoval(
     });
     if (answer !== true) return null;
   }
-  const elevation = await authorizeBundle(plan.elevating, 'uninstall', prompts, deps);
-  return elevation === undefined ? {} : { elevation };
+  return withElevation(await authorizeBundle(plan.elevating, 'uninstall', prompts, deps));
 }

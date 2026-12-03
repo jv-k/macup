@@ -342,24 +342,12 @@ const BUNDLE_YES_ARG = {
   description: 'Ask nothing: skip the confirmation.',
 } as const;
 
-// The subtype shortcuts of the bundle targets, `--formula` and `--cask`, read
-// from the manifests as `track` reads them, so a new subtyped target needs no
-// edit here.
+// The subtype shortcuts of the bundle targets, `--formula` and `--cask`, as
+// every plugin verb declares them, so a new subtyped target needs no edit
+// here. `add` and `remove` take no `--subtype`.
 const BUNDLE_SUBTYPE_ARGS: ArgsDef = Object.fromEntries(
   BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).flatMap((p) =>
-    (p.manifest.subtypes ?? []).flatMap((s) =>
-      s.flag === undefined
-        ? []
-        : [
-            [
-              s.flag,
-              {
-                type: 'boolean',
-                description: `With ${p.manifest.id}: the package is a ${s.kind}.`,
-              } satisfies ArgDef,
-            ],
-          ],
-    ),
+    Object.entries(subtypeArgsFor(p.manifest)).filter(([name]) => name !== 'subtype'),
   ),
 );
 

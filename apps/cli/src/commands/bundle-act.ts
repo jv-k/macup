@@ -35,7 +35,12 @@ import { type Elevation, dryRunElevationNote } from '../plugins/elevation';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
-import { type BundlePrompts, authorizeBundle, confirmRemoval } from './bundle-confirm';
+import {
+  type BundlePrompts,
+  authorizeBundle,
+  confirmRemoval,
+  withElevation,
+} from './bundle-confirm';
 import {
   applistEffect,
   bundleReportText,
@@ -53,7 +58,7 @@ export type BundleHandler = (
   prompts: BundlePrompts,
 ) => Promise<void>;
 
-/** What the verbs that only read share: the applist as a read that never writes, and an offline resolve context over it. */
+/** What a verb that resolves offline reads: the applist as a read that never writes, and an offline resolve context over it. `list`, `show`, `export`, `create`, `add`, `remove` and `fetch` share it. */
 export interface ReadSetup {
   readonly applist: ApplistRead;
   readonly applistPath: string;
@@ -129,9 +134,6 @@ function dryRunNotes(acting: readonly [readonly Plugin[], ElevatableOperation][]
   });
 }
 
-const elevated = (elevation: Elevation | undefined) =>
-  elevation === undefined ? {} : { elevation };
-
 // ─── install ─────────────────────────────────────────────────────────────────
 
 /**
@@ -150,7 +152,9 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
     track: args.track !== false,
     refresh: flag(args, 'refresh'),
   });
-  if (json) warnAll(plan.resolved.warnings);
+  // The header carries the resolve warnings, and the effect line the
+  // untracked one. Under --json both go to stderr.
+  if (json) warnAll(plan.warnings);
   print(previewHeader(plan, deps.color));
   const acting = plan.targets
     .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
@@ -163,7 +167,7 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
     print(bundleReportText(plan.preview, plugins, deps.color));
     elevation = await authorizeBundle(acting, 'install', prompts, deps);
   }
-  const result = await applyBundleInstall(plan, bdeps, elevated(elevation));
+  const result = await applyBundleInstall(plan, bdeps, withElevation(elevation));
   if (json) {
     console.log(renderJson(result.report));
   } else {
@@ -220,12 +224,12 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
       json,
     });
     if (consent === null) {
-      logui.print(logui.info('Nothing removed.'));
+      (json ? logui.printErr : logui.print)(logui.info('Nothing removed.'));
       return;
     }
     elevation = consent.elevation;
   }
-  const report = await applyBackout(plan, bdeps, elevated(elevation));
+  const report = await applyBackout(plan, bdeps, withElevation(elevation));
   if (json) {
     console.log(renderJson(report));
   } else {
@@ -268,7 +272,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
     prune,
   });
   const { place } = plan;
-  if (json) warnAll(place.resolved.warnings);
+  if (json) warnAll(place.warnings);
   print(previewHeader(place, deps.color));
   const ok = place.targets.filter((t) => t.probe.status === 'ok');
   const placing = ok.filter((t) => t.absent.length > 0).map((t) => t.plugin);
@@ -292,7 +296,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
         json,
       });
       if (consent === null) {
-        logui.print(logui.info('Nothing changed.'));
+        (json ? logui.printErr : logui.print)(logui.info('Nothing changed.'));
         return;
       }
       elevation = consent.elevation;
@@ -301,7 +305,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       (await authorizeBundle(placing, 'install', prompts, deps)) ??
       (await authorizeBundle(updating, 'update', prompts, deps));
   }
-  const result = await applyBundleUpdate(plan, bdeps, elevated(elevation));
+  const result = await applyBundleUpdate(plan, bdeps, withElevation(elevation));
   if (json) {
     const { warnings: _warnings, ...document } = result;
     console.log(JSON.stringify(document, null, 2));
@@ -374,12 +378,18 @@ function editVerb(action: BundleEditAction): BundleHandler {
     const plugin = bundleTarget(String(args.plugin));
     const key = targetKey(plugin, args);
     const labeled = isLabeled(key.split('.')[0] as string);
-    const label = labeled && action === 'add' ? await appLabel(plugin, pkg, deps) : undefined;
+    let label: string | undefined;
     const setup = await readSetup(deps);
     const dryRun = flag(args, 'dry-run');
+    // The label is read only once the name has landed on a bundle file and
+    // the app is not there yet, so a refusal never waits on the App Store.
+    const labelOf = async () => {
+      label = await appLabel(plugin, pkg, deps);
+      return label;
+    };
     const result = await editBundle(
       action,
-      { name, plugin, key, pkg, ...(label === undefined ? {} : { label }) },
+      { name, plugin, key, pkg, ...(labeled ? { label: labelOf } : {}) },
       setup.resolve,
       { dryRun },
     );

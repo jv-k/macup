@@ -113,22 +113,19 @@ describe('bundle install (#348)', () => {
   });
 
   it.each([
-    { case: 'every package placed', machine: () => new MachineRunner(), code: 0 },
     {
       case: 'a failed package',
       machine: () => new MachineRunner({ fail: { 'brew install node': failed('no bottle') } }),
-      code: 1,
     },
     {
       case: 'an unavailable target',
       machine: () => new MachineRunner({ onPath: ['mas'] }),
-      code: 1,
     },
-  ])('exits $code for $case', async ({ machine, code }) => {
+  ])('exits 1 for $case, where full realization (the first test) exits 0', async ({ machine }) => {
     await scene();
 
     const r = await cli.run(['bundle', 'install', 'dev'], machine());
 
-    expect(r.code).toBe(code);
+    expect(r.code).toBe(1);
   });
 });

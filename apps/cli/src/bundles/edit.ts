@@ -41,8 +41,8 @@ export interface BundleEdit {
   readonly key: string;
   /** The package name, or an App Store app's id. */
   readonly pkg: string;
-  /** An App Store app's label, which `add` writes beside its id. */
-  readonly label?: string;
+  /** An App Store app's label, which `add` writes beside its id. Asked only when the add would write. */
+  readonly label?: () => Promise<string>;
 }
 
 /** What {@link editBundle} did, or under a dry run would do. */
@@ -115,8 +115,12 @@ function nodeAt(doc: Document, key: string): unknown {
 const scalarText = (node: unknown): string =>
   String(isScalar(node) ? node.value : (node as unknown));
 
-// Stage the edit on the document. True when the document changed.
-function stage(doc: Document, action: BundleEditAction, edit: BundleEdit): boolean {
+// Make the edit on the document in memory. True when the document changed.
+async function stageEdit(
+  doc: Document,
+  action: BundleEditAction,
+  edit: BundleEdit,
+): Promise<boolean> {
   const { key, pkg, plugin } = edit;
   const head = key.split('.')[0] as string;
   if (isLabeled(head)) {
@@ -126,7 +130,8 @@ function stage(doc: Document, action: BundleEditAction, edit: BundleEdit): boole
     const has = pairs.some((pair) => scalarText(pair.key) === pkg);
     if (action === 'add') {
       if (has) return false;
-      (ensureNode(doc, key, 'map') as YAMLMap).set(pkg, edit.label ?? pkg);
+      const label = edit.label === undefined ? pkg : await edit.label();
+      (ensureNode(doc, key, 'map') as YAMLMap).set(pkg, label);
       return true;
     }
     if (!has || !(map instanceof YAMLMap)) return false;
@@ -170,7 +175,7 @@ export async function editBundle(
   }
   parseBundleText(text, path, edit.name);
   const doc = parseDocument(text, { keepSourceTokens: true });
-  if (!stage(doc, action, edit)) return { path, changed: false, text };
+  if (!(await stageEdit(doc, action, edit))) return { path, changed: false, text };
   const next = doc.toString();
   parseBundleText(next, path, edit.name);
   if (opts.dryRun !== true) await atomicWriteFile(path, next);

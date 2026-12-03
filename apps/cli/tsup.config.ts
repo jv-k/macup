@@ -11,7 +11,10 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   shims: false,
-  splitting: false,
+  // The dashboard is a dynamic import() (ADR 0064). Without splitting, esbuild
+  // inlines it and hoists its package imports to the top of cli.mjs, so every
+  // verb would load OpenTUI. Splitting keeps it in a chunk of its own.
+  splitting: true,
   minify: false,
   onSuccess: 'chmod +x dist/cli.mjs',
 });

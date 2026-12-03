@@ -239,6 +239,11 @@ export function setTheme(name: ThemeName): void {
   activeTheme = name;
 }
 
+/** The theme later paints use, for a surface that draws without `paint()`, such as the dashboard. */
+export function currentTheme(): ThemeName {
+  return activeTheme;
+}
+
 /** Select how later pills end: `auto`, `round` or `square`. */
 export function setPillStyle(style: PillStyle): void {
   pillStyle = style;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Bun-compile helper. Requires Bun >= 1.1 at runtime.
+// Bun-compile helper. Requires Bun >= 1.3.14, the floor OpenTUI sets (ADR 0064).
 import { $ } from 'bun';
 
 type Target = 'darwin-arm64' | 'darwin-x64';

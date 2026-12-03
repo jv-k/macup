@@ -30,7 +30,7 @@ import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { dryRunElevationNote } from '../plugins/elevation';
-import { mutateFor } from '../plugins/operations';
+import { MUTATE_VERBS, mutateFor } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   ListOptions,
@@ -39,7 +39,6 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../plugins/types';
-import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import {
   type ConstituentOutcome,
@@ -52,9 +51,8 @@ import {
   type MutationMode,
   type PluginRun,
   buildMutationReport,
-  exitCodeFor,
-  renderJson,
-  renderText,
+  dryRan,
+  printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
 import { routeOutput, withSpinner } from './spinner';
@@ -139,27 +137,6 @@ export async function listComposite(
   return statuses;
 }
 
-// One line per constituent, for the one path that prints no report: a dry
-// run. A ref failure the per-ref loop recorded is named here, since no report
-// follows to name it. 'planned' and 'nothing' say nothing.
-function reportConstituentLine(print: (line: string) => void, o: ConstituentOutcome): void {
-  if (o.status === 'acted') {
-    const failed = o.failures ?? [];
-    if (failed.length === 0) {
-      print(log.success(`${o.pluginId}: ${o.refs.length} package(s)`));
-      return;
-    }
-    print(log.warning(`${o.pluginId}: ${failed.length} of ${o.refs.length} package(s) failed`));
-    for (const f of failed) print(log.warning(`  ${f.ref.name}: ${f.message}`));
-  } else if (o.status === 'excluded') {
-    print(log.info(`${o.pluginId}: excluded (skip.all)`));
-  } else if (o.status === 'unavailable') {
-    print(log.info(`${o.pluginId}: unavailable`));
-  } else if (o.status === 'error') {
-    print(log.warning(`${o.pluginId}: failed: ${o.message}`));
-  }
-}
-
 // What one constituent of `all install` or `all update` contributes to the
 // combined report, or nothing for one that is not a run at all: excluded by
 // skip.all, or with no verb to run. A backend that ran gets its after
@@ -172,12 +149,16 @@ function reportConstituentLine(print: (line: string) => void, o: ConstituentOutc
 // the report could classify: it must not read as `updated` or `installed` on
 // an empty listing. `nothing` is a backend that ran and had no work, so its
 // planning listing stands in for both snapshots, and it is not probed a
-// second time for a report that has nothing to reconcile.
+// second time for a report that has nothing to reconcile. Under a dry run a
+// backend that ran is reported dry, with no snapshot at either end and every
+// ref it would have attempted `planned` (ADR 0056). An excluded, unavailable
+// or failed backend reports as it does in a wet run.
 async function compositeRunFor(
   deps: CommandDeps,
   mode: MutationMode,
   plan: ConstituentPlan,
   o: ConstituentOutcome,
+  dryRun: boolean,
 ): Promise<PluginRun | undefined> {
   const pluginId = plan.plugin.manifest.id;
   switch (o.status) {
@@ -189,14 +170,16 @@ async function compositeRunFor(
       return { kind: 'failed', pluginId, refs: plan.refs, reason: o.message ?? 'error' };
     case 'nothing':
       if (!mutateFor(mode, plan.plugin)) return undefined;
+      if (dryRun) return dryRan(pluginId, []);
       return { kind: 'ran', pluginId, refs: [], before: plan.before, after: plan.before };
     case 'acted':
       break;
   }
+  if (dryRun) return dryRan(pluginId, o.refs, o.failures);
   const after = await withSpinner(
     deps,
     `Verifying ${plan.plugin.manifest.displayName} packages…`,
-    () => probe(plan.plugin, makeCtx(deps), mode === 'update' ? { onlyOutdated: true } : {}),
+    () => probe(plan.plugin, makeCtx(deps), MUTATE_VERBS[mode].listOptions),
   );
   const failures = o.failures ? { failures: o.failures } : {};
   if (after.kind !== 'ok') {
@@ -240,7 +223,7 @@ async function runCompositeMutation(
   const { dryRun } = flags;
   const showJson = flags.json;
   const { deps: runDeps, printHuman } = routeOutput(deps, showJson);
-  const verb = mode === 'update' ? 'Updating' : 'Installing';
+  const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
   const plans = await planComposite(mode, constituents, store, () => makeCtx(deps), { dryRun });
   // Only what will run counts toward the prompt: a backend that never runs
@@ -274,33 +257,22 @@ async function runCompositeMutation(
   }
   const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun, elevation });
 
-  // A dry run mutates nothing, so there is no after snapshot to reconcile and
-  // no report to build. The pre-report lines and the zero exit stand.
+  // A dry run that would run commands as root says so once, above the
+  // report (ADR 0040). It asks for nothing.
   if (dryRun) {
-    for (const o of outcomes) reportConstituentLine(printHuman, o);
     const note = dryRunElevationNote(acting, mode);
     if (note) printHuman(log.info(note));
-    if (total === 0) printHuman(log.info(`Nothing to ${mode}.`));
-    return;
   }
 
   const planFor = new Map(plans.map((p) => [p.plugin.manifest.id, p]));
   const runs: PluginRun[] = [];
   for (const o of outcomes) {
-    if (o.status === 'excluded') reportConstituentLine(printHuman, o);
+    if (o.status === 'excluded') printHuman(log.info(`${o.pluginId}: excluded (skip.all)`));
     const plan = planFor.get(o.pluginId);
-    const run = plan && (await compositeRunFor(runDeps, mode, plan, o));
+    const run = plan && (await compositeRunFor(runDeps, mode, plan, o, dryRun));
     if (run) runs.push(run);
   }
-  const report = buildMutationReport(mode, runs);
-  if (showJson) {
-    console.log(renderJson(report));
-  } else {
-    log.print('');
-    log.print(renderText(report, { color: useColor() }));
-  }
-  // Never write 0 over a non-zero code an earlier step already set.
-  if (exitCodeFor(report) === 1) process.exitCode = 1;
+  printMutationReport(buildMutationReport(mode, runs, { dryRun }), showJson);
 }
 
 /**

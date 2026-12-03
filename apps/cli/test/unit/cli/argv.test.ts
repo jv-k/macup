@@ -4,6 +4,8 @@ import {
   extractThemeFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
+  hasJsonFlag,
+  prepareArgv,
   rewriteDeprecatedVerbAliases,
   rewriteFlagAliases,
 } from '../../../src/cli/argv';
@@ -15,6 +17,18 @@ const PLUGIN_IDS = new Set(['brew', 'npm']);
 // argv is [node, script, ...userArgs], so the plugin sits at index 2 and the
 // verb at index 3.
 const argv = (...userArgs: string[]): string[] => ['node', 'cli.mjs', ...userArgs];
+
+describe('hasJsonFlag (ADR 0056 rule 6)', () => {
+  it.each([
+    { argv: ['node', 'macup', 'brew', 'update', '--json'], json: true },
+    { argv: ['node', 'macup', 'brew', 'update'], json: false },
+    { argv: ['node', 'macup', 'brew', 'install', '--', '--json'], json: false },
+  ])('$argv → $json, and leaves argv for the command to parse', ({ argv, json }) => {
+    const before = [...argv];
+    expect(hasJsonFlag(argv)).toBe(json);
+    expect(argv).toEqual(before);
+  });
+});
 
 describe('findUnknownTopLevelFlags', () => {
   it('flags an unknown --option (A-1)', () => {
@@ -171,23 +185,48 @@ describe('extractThemeFlag (#248)', () => {
   });
 });
 
-// #17: `macup --applist w.yaml version` has to reach the version flag. The
-// bare-word alias rewrite only inspects argv[2], so it has to run after the
-// global modifiers are stripped — the ordering rewriteDeprecatedVerbAliases
-// already relies on.
-describe('bare-word aliases survive a preceding global flag', () => {
-  it('finds `version` once --applist has been stripped', () => {
-    const a = argv('--applist', 'w.yaml', 'version');
-    extractApplistFlag(a);
-    rewriteFlagAliases(a);
-    expect(a).toEqual(argv('--version'));
-  });
-
-  it('finds `version` once the verbosity flags have been stripped', () => {
-    const a = argv('--debug', 'version');
-    extractVerbosityFlags(a);
-    rewriteFlagAliases(a);
-    expect(a).toEqual(argv('--version'));
+// The startup order (#150): the global modifiers come out of argv before
+// either alias rewrite reads its slot. Both rewrites inspect fixed positions
+// (argv[2], argv[3]), so a leading `--applist w.yaml` or `--verbose` left in
+// place would push the word they look for out of reach.
+describe('prepareArgv strips the global modifiers before the alias rewrites', () => {
+  it.each([
+    {
+      given: ['--applist', 'w.yaml', 'version'],
+      args: ['--version'],
+      applist: 'w.yaml',
+      notice: null,
+    },
+    {
+      given: ['--debug', 'version'],
+      args: ['--version'],
+      flags: { debug: true, verbose: false },
+      notice: null,
+    },
+    {
+      given: ['--verbose', 'brew', 'add', 'rg'],
+      args: ['brew', 'track', 'rg'],
+      flags: { debug: false, verbose: true },
+      notice: 'add is deprecated; use track',
+    },
+    {
+      given: ['--log', 'x.log', 'brew', 'remove', 'rg'],
+      args: ['brew', 'untrack', 'rg'],
+      log: 'x.log',
+      notice: 'remove is deprecated; use untrack',
+    },
+  ])('$given', ({ given, args, applist, log, flags, notice }) => {
+    const a = argv(...given);
+    const prepared = prepareArgv(a, PLUGIN_IDS);
+    expect(a).toEqual(argv(...args));
+    expect(prepared).toEqual({
+      applist,
+      log,
+      theme: undefined,
+      dashboard: false,
+      flags: flags ?? { debug: false, verbose: false },
+      deprecatedVerbNotice: notice,
+    });
   });
 });
 

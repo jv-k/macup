@@ -1,3 +1,7 @@
+// The workspace bundle. Nothing publishes it: the compiled binary is the only
+// artefact (ADR 0065). It stays because the regression suite spawns
+// dist/cli.mjs and the docs site imports `macup/meta` (dist/meta.mjs) through
+// the pnpm workspace.
 import { defineConfig } from 'tsup';
 
 export default defineConfig({

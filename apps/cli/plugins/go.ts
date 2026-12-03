@@ -1,3 +1,11 @@
+/**
+ * The `go` backend: binaries installed with `go install`, found by scanning
+ * the install directory. A go binary names no registry, so its currency is
+ * always `unknown` (ADR 0036).
+ *
+ * @module
+ */
+
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {

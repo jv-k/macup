@@ -15,7 +15,10 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 ## Install
 
 ```bash
-# via npm/pnpm (requires Node >= 20)
+# via Homebrew: the compiled binary and its shell completions, no Node
+brew install jv-k/tap/macup
+
+# via npm/pnpm: installs the compiled binary for your Mac's CPU
 pnpm add -g macup
 # or
 npx macup
@@ -103,6 +106,8 @@ macup ships with 7 built-in plugins:
 | `all` | Composite, fans across all plugins | `list`, `install`, `update` (partial-failure isolated) |
 
 A top-level `macup outdated` shows outdated packages across every available plugin in one pane (add `--json` for machine-readable output).
+
+`macup diff` shows the drift between your applist and the machine: for each backend, what is installed but not tracked and what is tracked but not installed, with the command that resolves each. It writes nothing, and exits 1 when there is drift, so a script can gate on it (add `--json` for machine-readable output).
 
 Every plugin also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked in your config.
 

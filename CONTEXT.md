@@ -68,6 +68,10 @@ _Avoid_: present
 An installed package a person chose, as against one its backend pulled in as a dependency of another. Only a backend with a dependency closure can tell the two apart (Homebrew formulas). Where there is no closure, every installed package is a leaf. Bare `init` tracks leaves, because a dependency is a consequence of intent rather than the intent itself (ADR 0051).
 _Avoid_: top-level, explicit install, on-request, root package
 
+**Drift**:
+The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
+_Avoid_: mismatch, out of sync, stale (for drift as a whole)
+
 **Outdated**:
 One of three update-status values (`updateStatus`, alongside `current` and `unknown`): the backend reports a newer version than the one installed. A fact about versions, independent of pin or skip policy. (Whether an outdated package will actually be upgraded is a separate question: see Pinned and Skipped.)
 _Avoid_: stale
@@ -99,7 +103,7 @@ The per-run classification of one package by an install: `installed` (macup put 
 _Avoid_: install status, result, skipped (for already-present)
 
 **Update outcome**:
-The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, or `planned` (a Dry run would have attempted it). The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). A run exits non-zero iff at least one package `failed` or a backend errored out entirely before it could name one, and `unavailable` alone never does.
+The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, or `planned` (a Dry run would have attempted it). The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
 _Avoid_: update status, result, skipped, up-to-date (for a package the run never touched)
 
 **Dry run**:

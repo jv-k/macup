@@ -39,6 +39,13 @@ Each line is printed in the form `[dry-run] <cmd>`:
 
 No subprocess executes: each plugin returns before reaching the runner.
 
+After those lines comes the end-of-run report, as for a real run. Each package
+the run would have attempted shows as `planned`, and the totals line starts
+with `Dry run:`. A backend that is not on this machine shows as unavailable.
+One that failed while macup planned the run shows as failed, with its reason.
+The exit code follows the same rule as a real run: `1` when a package or a
+backend failed, and `planned` alone never forces it. With `--json`, the report
+is the one document on stdout (see [Scripting](/docs/guides/scripting#dry-runs)).
 A dry run never asks for your password. The `system` commands run as root in a
 real run, so a `system` dry run adds one line saying it would run them as
 `sudo -n <command>`. See [the safety model](/docs/concepts/safety-model).
@@ -139,7 +146,7 @@ The composite [`all`](/docs/reference/all) plugin asks for confirmation before a
 system-wide `install` or `update`, when stdout is a TTY:
 
 ```text
-This updates 12 package(s) across all managers. Continue?
+This updates 12 package(s) across all backends. Continue?
 ```
 
 The prompt defaults to **yes**, so pressing Enter proceeds. Cancelling prints

@@ -310,6 +310,21 @@ export function pkgUncheckable(name: string, version: string, pad: number): stri
   return version ? `  ${SYM.question} ${nm} ${ver}` : `  ${SYM.question} ${nm}`;
 }
 
+/**
+ * A package row the applist tracks, as `list --all` shows it (#5): the theme's
+ * bullet (U+2022, never a middle dot) takes the first cell of the row's
+ * two-space gutter, the way `git branch` marks the current branch, so a
+ * marked row keeps its width and its columns.
+ */
+export function markTracked(row: string): string {
+  return `${SYM.bullet}${row.slice(1)}`;
+}
+
+/** The one muted line under a listing with {@link markTracked} rows that says what the mark means. */
+export function trackedLegend(): string {
+  return `  ${paint().muted(`${GLYPHS.bullet} tracked in applist.yaml`)}`;
+}
+
 // ── Per-package progress counter ────────────────────────────────
 
 /**

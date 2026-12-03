@@ -170,6 +170,7 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   'already-present': 'stream',
   failed: 'bad',
   unavailable: 'bad',
+  planned: 'step',
 };
 
 /** One applist write, as the drawer and the exit report say it. */

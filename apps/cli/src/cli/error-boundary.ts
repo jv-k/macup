@@ -8,9 +8,8 @@
  * MacupError at each command's edge, print just the message, and set the
  * exit code. Anything else still escapes with its trace intact.
  *
- * Lives in its own module (rather than inline in cli.ts) so it can be
- * exercised directly — cli.ts runs the whole CLI on import, so anything
- * defined there is untestable without spawning a process.
+ * Lives in its own module (rather than inline in main.ts) so it can be
+ * exercised directly, without building the whole command tree.
  *
  * @module
  */

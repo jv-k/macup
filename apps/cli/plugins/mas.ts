@@ -1,6 +1,10 @@
-// Shared helpers for the `mas` (Mac App Store) binary. Not a registered
-// plugin itself — consumed by /plugins/appstore.ts (all App Store apps)
-// and /plugins/xcode.ts (Xcode.app specifically).
+/**
+ * Shared helpers for the `mas` (Mac App Store) binary. Not a registered
+ * plugin itself — consumed by /plugins/appstore.ts (all App Store apps)
+ * and /plugins/xcode.ts (Xcode.app specifically).
+ *
+ * @module
+ */
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { boundedFailureMessage } from '../src/plugins/helpers';
@@ -12,22 +16,26 @@ import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../sr
 // `mas list` come back empty (we use `discoverInstalledMasApps` for that).
 const MAS_ENV: Readonly<Record<string, string>> = { MAS_NO_AUTO_INDEX: '1' };
 
+/** Run `mas` with its auto-indexing hook switched off (see `MAS_ENV`). */
 export function runMas(ctx: PluginContext, args: readonly string[]): Promise<ExecResult> {
   return ctx.exec.run('mas', args, { signal: ctx.signal, env: MAS_ENV });
 }
 
+/** One App Store app, as `mas list` or the receipt fallback reports it. */
 export interface MasEntry {
   id: string;
   name: string;
   version: string;
 }
 
+/** The `Info.plist` keys the receipt fallback reads to build a `MasEntry`. */
 export interface InfoPlistMinimal {
   CFBundleIdentifier?: string;
   CFBundleName?: string;
   CFBundleShortVersionString?: string;
 }
 
+/** One app from `mas outdated`, with the version it would update to. */
 export interface MasOutdatedEntry extends MasEntry {
   latest: string;
 }
@@ -38,6 +46,7 @@ const LIST_RE = /^(\d+)\s+(.+?)\s+\(([^()]+)\)\s*$/;
 // "497799835 Xcode (15.2 -> 15.4)" — current and latest separated by "->" or "→".
 const OUTDATED_RE = /^(\d+)\s+(.+?)\s+\(([^()]+?)\s*(?:->|→)\s*([^()]+?)\)\s*$/;
 
+/** Parse `mas list` output. A line that does not match is skipped. */
 export function parseMasList(stdout: string): MasEntry[] {
   const result: MasEntry[] = [];
   for (const line of stdout.split('\n')) {
@@ -53,6 +62,7 @@ export function parseMasList(stdout: string): MasEntry[] {
   return result;
 }
 
+/** Parse `mas outdated` output. A line that does not match is skipped. */
 export function parseMasOutdated(stdout: string): MasOutdatedEntry[] {
   const result: MasOutdatedEntry[] = [];
   for (const line of stdout.split('\n')) {
@@ -69,6 +79,7 @@ export function parseMasOutdated(stdout: string): MasOutdatedEntry[] {
   return result;
 }
 
+/** Build a `MasEntry` from a bundle's `Info.plist`, or null when a key is missing. */
 export function masEntryFromInfoPlist(plist: InfoPlistMinimal): MasEntry | null {
   const id = plist.CFBundleIdentifier;
   const name = plist.CFBundleName;
@@ -77,18 +88,20 @@ export function masEntryFromInfoPlist(plist: InfoPlistMinimal): MasEntry | null 
   return { id, name, version };
 }
 
-// Filesystem fallback used when `mas list` returns nothing — typically
-// because mas v6 requires Spotlight metadata (`kMDItemAppStoreAdamID`)
-// that isn't populated on every system. We enumerate `_MASReceipt`-bearing
-// `.app` bundles directly and read their `Info.plist`. The resulting
-// MasEntry uses the bundle identifier (e.g. `com.okatbest.boop`) in place
-// of the numeric Adam ID. That id is fine for display and identity, but mas
-// upgrade/install take an Adam ID, not a bundle id — so a fallback-discovered
-// app's currency is undeterminable and the appstore plugin reports it as
-// `unknown` (ADR 0036), which keeps it out of the update set entirely rather
-// than shelling `mas upgrade <bundle-id>` into a guaranteed failure.
 const APP_BUNDLE_FROM_RECEIPT_RE = /^(.+\.app)\/Contents\/_MASReceipt\/?$/;
 
+/**
+ * Filesystem fallback used when `mas list` returns nothing — typically
+ * because mas v6 requires Spotlight metadata (`kMDItemAppStoreAdamID`)
+ * that isn't populated on every system. We enumerate `_MASReceipt`-bearing
+ * `.app` bundles directly and read their `Info.plist`. The resulting
+ * MasEntry uses the bundle identifier (e.g. `com.okatbest.boop`) in place
+ * of the numeric Adam ID. That id is fine for display and identity, but mas
+ * upgrade/install take an Adam ID, not a bundle id — so a fallback-discovered
+ * app's currency is undeterminable and the appstore plugin reports it as
+ * `unknown` (ADR 0036), which keeps it out of the update set entirely rather
+ * than shelling `mas upgrade <bundle-id>` into a guaranteed failure.
+ */
 export async function discoverInstalledMasApps(
   ctx: PluginContext,
   searchDirs: readonly string[],

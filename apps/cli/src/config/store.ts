@@ -449,6 +449,22 @@ export class ConfigStore {
   }
 
   /**
+   * {@link ConfigStore.read}, refusing what {@link ConfigStore.load} would refuse, and still never migrating or writing. For the paths that must write nothing but must not read a broken or missing named applist as an empty one: `init --dry-run --prune` and `diff`.
+   * @throws ErrApplistNotFound when the user named the applist and it isn't there (ADR 0044).
+   * @throws ErrInvalidConfig when the file would fail to load.
+   */
+  async readStrict(): Promise<ApplistRead> {
+    const found = await this.read();
+    if (!found.exists && this.paths.explicit) {
+      throw new ErrApplistNotFound(this.paths.applistPath, selectorLabel(this.paths));
+    }
+    if (found.issues.length > 0) {
+      throw new ErrInvalidConfig(this.paths.applistPath, found.issues.join('\n'));
+    }
+    return found;
+  }
+
+  /**
    * The applist as this store's working state: {@link ConfigStore.read} followed by the migrate-and-stamp step. Migrating a pre-1.x layout rewrites the file, which is the one side effect a read can have, so a dry-run path must not call this.
    * @throws ErrApplistNotFound when the user named the applist and it isn't there (ADR 0044).
    * @throws ErrInvalidConfig when the file does not parse, does not satisfy the schema, or declares a newer version than this build understands.

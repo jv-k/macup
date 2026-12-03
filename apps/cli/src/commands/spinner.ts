@@ -62,10 +62,12 @@ type SpinnerWork<T> = (update: (message: string) => void) => Promise<T>;
 const TRAILING_ELLIPSIS = /(\.{3}|…)$/;
 
 // One completion voice: "<title> done." / "<title> failed.". Leading
-// whitespace is trimmed too — counter messages ("  1/2 Updating gh") carry
-// indent for their own line, and log.success adds its own.
+// whitespace is kept: a counter message ("  1/2 Updating gh") carries two
+// spaces past the header's glyph, and the closer keeps them so its "1/2"
+// sits at the header's column (#237). That is safe for withSpinner, whose
+// messages all start with text.
 function titleOf(message: string): string {
-  return message.replace(TRAILING_ELLIPSIS, '').trim();
+  return message.replace(TRAILING_ELLIPSIS, '').trimEnd();
 }
 
 /**

@@ -77,7 +77,7 @@ export function trackedNames(plugin: Plugin, store: TrackedStore, subtype?: stri
 
 /** How one {@link listPackages} call is scoped: the plugin's own `ListOptions`, plus the host-side switch. */
 export interface ListScope extends ListOptions {
-  /** Everything installed, with no tracked scoping and no applist read. */
+  /** Everything installed, with no tracked scoping; the tracked names come back as {@link ListResult.tracked}. */
   readonly showAll?: boolean;
 }
 
@@ -97,15 +97,22 @@ export interface ListResult {
    * otherwise indistinguishable from one with nothing installed (#51).
    */
   readonly warnings: string[];
+  /**
+   * Under `showAll` only, the names the applist tracks for the scope, so a
+   * consumer can mark them among everything installed (#5). Empty for a
+   * plugin with no applist keys, which tracks nothing.
+   */
+  readonly tracked?: ReadonlySet<string>;
 }
 
 /**
  * List this plugin for this scope: one availability probe (ADR 0050), then
  * tracked scoping unless `showAll`, with every warning the plugin logs on the
  * way recorded as data. Each warning still reaches `ctx.log.warn`, so where
- * and whether it shows stays the host logger's decision. `openStore` runs only
- * when scoping needs the applist, never under `showAll` and never for a plugin
- * with no applist keys, because opening it is not a read (ADR 0054).
+ * and whether it shows stays the host logger's decision. `openStore` runs
+ * after the probe, and never for a plugin with no applist keys, because
+ * opening it is not a read (ADR 0054). Under `showAll` it runs to name the
+ * tracked rows rather than to scope them (ADR 0073).
  * @throws whatever `check()` or `list()` threw: `ErrPluginUnavailable` for a
  * missing backend, or the plugin's own error. Unchanged from the direct calls
  * this replaces, so a consumer's error boundary sees the same thing.
@@ -131,11 +138,16 @@ export async function listPackages(
   const { showAll, ...listOpts } = scope;
   const statuses = await probeOrThrow(plugin, observed, listOpts);
 
-  if (showAll || plugin.manifest.configKeys.length === 0) {
+  const tracked =
+    plugin.manifest.configKeys.length === 0
+      ? new Set<string>()
+      : new Set(trackedNames(plugin, await openStore(), scope.subtype));
+  if (showAll) {
+    return { statuses, fellBackToAll: false, warnings, tracked };
+  }
+  if (plugin.manifest.configKeys.length === 0) {
     return { statuses, fellBackToAll: false, warnings };
   }
-
-  const tracked = new Set(trackedNames(plugin, await openStore(), scope.subtype));
   if (tracked.size === 0) {
     return { statuses, fellBackToAll: true, warnings };
   }
@@ -301,7 +313,7 @@ export async function planInstall(
   const { manifest } = plugin;
   const { subtype, names = [] } = scope;
   if (names.length > 0) {
-    return { refs: names.map((name) => packageRefForSubtype(manifest, name, subtype)) };
+    return { refs: names.map((name) => explicitRef(plugin, name, subtype)) };
   }
   const keys = trackedKeys(manifest, subtype);
   if (keys.length === 0) return { refs: [] };
@@ -319,15 +331,59 @@ export async function planInstall(
   return refs.length > 0 ? { refs } : { refs, emptyKey: keys[0] };
 }
 
+// An explicit name's ref: the kind the plugin names for it, when it names one
+// (#213), else the subtype table's.
+function explicitRef(plugin: Plugin, name: string, subtype: string | undefined): PackageRef {
+  const ref = packageRefForSubtype(plugin.manifest, name, subtype);
+  const kind = plugin.kindForName?.(name);
+  return kind === undefined ? ref : { ...ref, kind };
+}
+
 /** The two backend verbs that act on the machine (`CONTEXT.md`: Install / Update). */
 export type MutateVerb = 'install' | 'update';
 
 /** The signature `install()` and `update()` share. */
 export type MutateFn = NonNullable<Plugin['install']>;
 
+/** What a {@link MutateVerb} means wherever a caller would otherwise branch on it. */
+export interface MutateVerbFacts {
+  /** The progressive form a header, counter line or cancel notice reads in. */
+  readonly label: string;
+  /**
+   * What the verb adds to the `list()` that plans and verifies it: update
+   * reads only the outdated set, install the full listing, since a present
+   * ref that is up to date drops out of an outdated one and would read as
+   * freshly installed.
+   */
+  readonly listOptions: Readonly<ListOptions>;
+  /** The plugin method that carries the verb out. */
+  readonly method: 'install' | 'update';
+}
+
+/**
+ * One row per verb, so a caller looks the verb up rather than branching on
+ * it (#202). It lives here, in the plugin layer, because {@link mutateFor}
+ * reads it and the command layer imports from this one, never the reverse.
+ */
+export const MUTATE_VERBS: Readonly<Record<MutateVerb, MutateVerbFacts>> = {
+  install: { label: 'Installing', listOptions: {}, method: 'install' },
+  update: { label: 'Updating', listOptions: { onlyOutdated: true }, method: 'update' },
+};
+
 /** The verb's method on a plugin, or undefined where the plugin lacks it. */
 export function mutateFor(verb: MutateVerb, plugin: Plugin): MutateFn | undefined {
-  return verb === 'update' ? plugin.update : plugin.install;
+  return plugin[MUTATE_VERBS[verb].method];
+}
+
+/**
+ * One package's identity as a string, for indexing a listing or matching a
+ * failure to its ref. A formula and a cask sharing a name are different
+ * packages (ADR 0035), and `kind` is what separates them, so the key holds
+ * both. A kind never contains '/', so the key is unambiguous whatever the
+ * name holds.
+ */
+export function refKey(ref: PackageRef): string {
+  return `${ref.kind}/${ref.name}`;
 }
 
 /**
@@ -395,14 +451,6 @@ export interface ApplyOptions extends MutateOptions {
    */
   readonly healthCheck?: boolean;
   /**
-   * Stop at the first ref whose verb throws and let the error escape, rather
-   * than recording it and moving on. The single-plugin verbs set it under a
-   * dry run, which prints no report to carry a recorded failure (#188). A
-   * dry run runs nothing, so the throw is a plugin bug, not an ordinary ref
-   * failure. ADR 0056 (a dry run emits the report) retires it.
-   */
-  readonly stopOnFailure?: boolean;
-  /**
    * The run's one pre-authorization (`authorizeRun`, ADR 0040). Read only
    * when the plugin declares this verb in `elevates` and the run is not a
    * dry run: granted, every command the verb issues runs as `sudo -n`;
@@ -417,7 +465,7 @@ export interface ApplyOptions extends MutateOptions {
 // nothing at all. Always set when the verb threw, so a consumer can tell a
 // throw from a return by it.
 function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: unknown): string {
-  const own = named.find((f) => f.ref.kind === ref.kind && f.ref.name === ref.name);
+  const own = named.find((f) => refKey(f.ref) === refKey(ref));
   return own?.message ?? named[0]?.message ?? boundFailureText(errorMessage(err));
 }
 
@@ -432,8 +480,7 @@ function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: u
  * @throws Error when the manifest advertises the verb without the method,
  * which a capability must not; whatever a ref's verb threw once `ctx.signal`
  * has aborted, since that is what a cancelled subprocess threw and the run
- * must end there; the first ref failure under `stopOnFailure`; and whatever
- * the health check threw.
+ * must end there; and whatever the health check threw.
  */
 export async function applyRefs(
   plugin: Plugin,
@@ -469,7 +516,7 @@ export async function applyRefs(
       await around(ref, i + 1, refs.length, () => mutate(verbCtx, [ref], mutateOpts));
       outcomes.push({ ref, durationMs: performance.now() - started });
     } catch (err) {
-      if (ctx.signal.aborted || opts.stopOnFailure) throw err;
+      if (ctx.signal.aborted) throw err;
       const named = failuresFor(ref, err);
       failures.push(...named);
       outcomes.push({

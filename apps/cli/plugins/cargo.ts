@@ -1,3 +1,10 @@
+/**
+ * The `cargo` backend: crates installed with `cargo install`, listed from
+ * `cargo install --list` and compared against the registry's latest version.
+ *
+ * @module
+ */
+
 import semver from 'semver';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';

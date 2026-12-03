@@ -1,3 +1,11 @@
+/**
+ * The `system` backend: macOS software updates through `softwareupdate`.
+ * A label that matches nothing exits 0, so the output is read to tell that no-op
+ * apart from a real install (#120).
+ *
+ * @module
+ */
+
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
 import { boundedFailureMessage } from '../src/plugins/helpers';

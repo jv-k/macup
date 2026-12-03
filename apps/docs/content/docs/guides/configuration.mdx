@@ -57,8 +57,11 @@ macup init --prune
 It lists the tracked packages the scan did not find and asks before untracking
 them. Only keys the scan covered are touched, so a backend that is missing this
 run (no `mas`, say) never loses its entries, and pins and skip lists stay as
-they are. Under a pipe it refuses like the merge does, and `--prune --force` is
-the script spelling.
+they are. A package that is installed only as a dependency of another still
+counts as found, and so does a tracked `user/tap/foo` that Homebrew lists as
+`foo`. Under a pipe it refuses like the merge does, and `--prune --force` is
+the script spelling. `macup init --dry-run --prune` lists the same packages and
+changes nothing.
 
 Note `macup init <shell>` is a different command. That one emits shell
 integration code to eval from your rc file, for example

@@ -110,32 +110,53 @@ export function detectChannel(paths: readonly string[]): InstallChannel | undefi
 }
 
 /**
- * The paths this process runs from: the entry script with symlinks resolved,
- * the entry script as it was given, then the executable with symlinks
- * resolved. The script comes first because under Node the executable is `node`
- * itself. Its unresolved form is kept because pnpm 11 and later link a global
- * package into the shared store, so only the path the bin shim named still
- * says "global". In the compiled binary the script path is virtual and does
- * not resolve, so the executable is the one that counts.
+ * The paths this process runs from: the npm launcher's script when one started
+ * it, the entry script, then the executable. Each script path is listed with
+ * symlinks resolved and then as it was given, and the executable resolved. The
+ * script comes before the executable because under Node the executable is
+ * `node` itself. The unresolved form is kept because pnpm 11 and later link a
+ * global package into the shared store, so only the path the bin shim named
+ * still says "global". In the compiled binary the script path is virtual and
+ * does not resolve, so the executable is the one that counts, unless the
+ * launcher passed its own path on.
  */
 export function runningPaths(
   argv: readonly string[] = process.argv,
   execPath: string = process.execPath,
+  launcher?: string,
 ): string[] {
   const paths: string[] = [];
-  const script = argv[1];
-  for (const candidate of [script, execPath]) {
+  const scripts = [launcher, argv[1]];
+  for (const candidate of [...scripts, execPath]) {
     if (!candidate) continue;
     try {
       const resolved = realpathSync(candidate);
       paths.push(resolved);
       const given = resolve(candidate);
-      if (candidate === script && given !== resolved) paths.push(given);
+      if (scripts.includes(candidate) && given !== resolved) paths.push(given);
     } catch {
       // Not on disk (the compiled binary's virtual entry): nothing to classify.
     }
   }
   return paths;
+}
+
+/**
+ * What self-update reads about the running copy. The npm launcher (ADR 0065)
+ * sets `MACUP_LAUNCHER` to the path its bin shim named before it starts the
+ * compiled binary. That binary is a package manager's, never an unowned one
+ * for macup to replace, even where no channel rule knows the layout.
+ */
+export function runningCopy(
+  argv: readonly string[] = process.argv,
+  execPath: string = process.execPath,
+  env: NodeJS.ProcessEnv = process.env,
+): { paths: string[]; compiled: boolean } {
+  const launcher = env.MACUP_LAUNCHER || undefined;
+  return {
+    paths: runningPaths(argv, execPath, launcher),
+    compiled: isCompiledBinary(argv) && launcher === undefined,
+  };
 }
 
 /**
@@ -151,13 +172,13 @@ export function isCompiledBinary(argv: readonly string[] = process.argv): boolea
 export interface SelfUpdateDeps {
   readonly exec: ExecRunner;
   readonly signal: AbortSignal;
-  /** Resolved paths this process runs from. @see {@link runningPaths} */
+  /** Resolved paths this process runs from. @see {@link runningCopy} */
   readonly paths: readonly string[];
   /** The running version. */
   readonly currentVersion: string;
   /** Read for `npm_config_registry` and `MACUP_RELEASES_URL`, so a mirror or a test source is honoured. */
   readonly env: NodeJS.ProcessEnv;
-  /** Whether this process is the compiled binary. @see {@link isCompiledBinary} */
+  /** Whether this process is the compiled binary, started by no launcher. @see {@link runningCopy} */
   readonly compiled: boolean;
   /** `process.arch`, which names the release binary to download. */
   readonly arch: string;
@@ -350,10 +371,9 @@ export async function runSelfUpdateAction(args: ParsedArgs, deps: CliDeps): Prom
     {
       exec: deps.exec,
       signal: deps.signal,
-      paths: runningPaths(),
+      ...runningCopy(process.argv, process.execPath, deps.env),
       currentVersion: getVersion(),
       env: deps.env,
-      compiled: isCompiledBinary(),
       arch: process.arch,
     },
     { check: args.check === true, dryRun: args['dry-run'] === true },

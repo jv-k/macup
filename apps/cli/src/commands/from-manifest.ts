@@ -23,6 +23,7 @@ import type { ConfigStore } from '../config/store';
 import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
+  MUTATE_VERBS,
   applyRefs,
   listPackages,
   pinPackage,
@@ -35,7 +36,7 @@ import {
   untrackPackages,
 } from '../plugins/operations';
 import { errorMessage, probeOrThrow } from '../plugins/probe';
-import { flagForSubtype, kindForSubtype } from '../plugins/subtype-table';
+import { flagForSubtype } from '../plugins/subtype-table';
 import type {
   ExecRunner,
   ListOptions,
@@ -46,15 +47,13 @@ import type {
   PluginContext,
   PluginManifest,
 } from '../plugins/types';
-import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import {
   type MutationMode,
-  type RanPlugin,
+  type PluginRun,
   buildMutationReport,
-  exitCodeFor,
-  renderJson,
-  renderText,
+  dryRan,
+  printMutationReport,
 } from './mutation-report';
 import { renderList } from './render-list';
 import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
@@ -144,38 +143,32 @@ interface MutationRun {
 /**
  * The apply → verify → report tail `install` and `update` share (#188): the
  * header, the apply operation with its counter lines and health check, the
- * dry-run early return, the after probe, the render, and the exit code.
- * Callers plan the refs and print their own pre-run lines; the invariant tail
- * lived in both verbs before.
+ * after probe, the render, and the exit code. A dry run takes no snapshot and
+ * reports every ref `planned` (ADR 0056). Callers plan the refs and print
+ * their own pre-run lines; the invariant tail lived in both verbs before.
  * @throws Error when the manifest advertises the verb without the method, which
  * a capability must not (the conformance suite holds every built-in to it);
  * otherwise whatever `list()` raised from either probe, or a ref's own
- * `install()`/`update()` under cancellation or `--dry-run`.
+ * `install()`/`update()` under cancellation.
  */
 async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRun): Promise<void> {
   const { manifest } = plugin;
   const { mode, refs, dryRun, showJson } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
-  // way at each: full for install, since a present ref that is up to date
-  // drops out of an outdated listing and would read as freshly installed;
-  // outdated-only for update, whose verdict is "still behind afterwards".
-  const listOpts: ListOptions =
-    mode === 'update' ? { subtype: run.subtype, onlyOutdated: true } : { subtype: run.subtype };
+  // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
+  const { label, listOptions } = MUTATE_VERBS[mode];
+  const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
 
   if (refs.length === 0) {
     // Nothing ran, so text mode has nothing to report; --json still owes its
     // caller a document, and the empty report is that document.
     if (showJson) {
       const snapshot = run.before ?? [];
-      const none: RanPlugin = {
-        kind: 'ran',
-        pluginId: manifest.id,
-        refs: [],
-        before: snapshot,
-        after: snapshot,
-      };
-      console.log(renderJson(buildMutationReport(mode, [none])));
+      const none: PluginRun = dryRun
+        ? dryRan(manifest.id, [])
+        : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
+      printMutationReport(buildMutationReport(mode, [none], { dryRun }), true);
     }
     return;
   }
@@ -186,8 +179,8 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // run (ADR 0040). A dry run asks nothing.
   const elevation = await authorizeFor(deps, [plugin], mode, dryRun);
 
-  // A dry run prints no report, and the report is the before snapshot's only
-  // reader, so a dry run takes none.
+  // The before snapshot's only reader is a wet report, so a dry run takes
+  // none.
   const before =
     run.before ??
     (dryRun
@@ -196,29 +189,31 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
           probeOrThrow(plugin, makeCtx(deps), listOpts),
         ));
 
-  const verb = mode === 'update' ? 'Updating' : 'Installing';
   printHuman('');
-  printHuman(log.header(`${verb} ${manifest.displayName}`, refs.length));
+  printHuman(log.header(`${label} ${manifest.displayName}`, refs.length));
   printHuman('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
-  // with the counter line around each and the health check after the batch
-  // (#152), all inside the operation. A dry run is the one exception: it
-  // prints no report, so a failure recorded for one would never be seen, and
-  // the throw is the only way it reaches the user (#188).
+  // dry run or not (ADR 0056 rule 7), with the counter line around each and
+  // the health check after the batch (#152), all inside the operation. A dry
+  // health check runs nothing, so no spinner frames its `[dry-run]` line (#200).
   const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
     dryRun,
     elevation,
-    stopOnFailure: dryRun,
     onAttempt: (ref, index, total, attempt) =>
-      withUserActionSpinner(spinnerDeps, log.counter(index, total, verb, ref.name), attempt),
-    onHealthCheck: (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
+      withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
+    onHealthCheck: dryRun
+      ? undefined
+      : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
   });
 
-  // A dry run mutates nothing, so the after snapshot would call every ref
-  // failed. Keep the pre-report output and the zero exit instead.
+  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
+  // A dry run mutates nothing, so an after snapshot would call every ref
+  // failed. Each ref is what the run would have done instead (ADR 0056).
   if (dryRun) {
     const note = dryRunElevationNote([plugin], mode);
     if (note) printHuman(log.info(note));
+    const planned = dryRan(manifest.id, refs, applied.failures);
+    printMutationReport(buildMutationReport(mode, [planned], { dryRun }), showJson);
     return;
   }
 
@@ -228,23 +223,8 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   const after = await withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, () =>
     probeOrThrow(plugin, makeCtx(deps), listOpts),
   );
-  const ran: RanPlugin = {
-    kind: 'ran',
-    pluginId: manifest.id,
-    refs,
-    before,
-    after,
-    ...(applied.failures.length > 0 ? { failures: applied.failures } : {}),
-  };
-  const report = buildMutationReport(mode, [ran]);
-  if (showJson) {
-    console.log(renderJson(report));
-  } else {
-    log.print('');
-    log.print(renderText(report, { color: useColor() }));
-  }
-  // Never write 0 over a non-zero code an earlier step already set.
-  if (exitCodeFor(report) === 1) process.exitCode = 1;
+  const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
+  printMutationReport(buildMutationReport(mode, [ran]), showJson);
 }
 
 /** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */
@@ -296,8 +276,9 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   const { subtype, onlyOutdated = false, showAll = false, showJson = false } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
 
-  // Tracked scoping, the fell-back verdict, and the plugin's warnings all
-  // come back as data from the operation (#141).
+  // Tracked scoping, the fell-back verdict, the plugin's warnings, and
+  // `--all`'s tracked names all come back as data from the operation
+  // (#141, #5).
   const result = await withSpinner(spinnerDeps, `Fetching ${manifest.displayName} packages…`, () =>
     listPackages(plugin, makeCtx(deps), deps.getStore, { subtype, onlyOutdated, showAll }),
   );
@@ -314,14 +295,17 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   if (showJson) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
-    // (#51). The success path keeps the documented PackageStatus[] shape.
+    // (#51). The success path keeps the documented PackageStatus[] shape,
+    // and under `--all` each entry gains `tracked` (#5).
+    const { tracked } = result;
+    const packages = tracked
+      ? result.statuses.map((s) => ({ ...s, tracked: tracked.has(s.ref.name) }))
+      : result.statuses;
     const payload =
-      result.warnings.length > 0
-        ? { error: result.warnings.join('; '), packages: result.statuses }
-        : result.statuses;
+      result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
     console.log(JSON.stringify(payload, null, 2));
   } else {
-    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated));
+    log.print(renderList(manifest.displayName, result.statuses, onlyOutdated, result.tracked));
   }
 }
 
@@ -341,9 +325,8 @@ export interface InstallRun {
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
  * A ref's own `install()` failure is caught and reported rather than thrown,
- * unless the run was cancelled (`deps.signal`) or is a dry run, when
- * {@link finishMutation} rethrows it: Ctrl-C ends the run, and no report
- * would carry the failure.
+ * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
+ * the run.
  */
 export async function runInstall(
   plugin: Plugin,
@@ -379,7 +362,7 @@ export async function runInstall(
 
 /** How one `update` runs: the verb's flags and positionals, resolved. */
 export interface UpdateRun {
-  /** The subtype the listing, the tracked read and each ref's kind are bound to; the first declared when unset. */
+  /** The subtype the listing and the tracked read are bound to; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names: only these, and tracked scoping does not apply. */
   readonly names?: readonly string[];
@@ -395,14 +378,12 @@ export interface UpdateRun {
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
  * A ref's own `update()` failure is caught and reported rather than thrown,
- * unless the run was cancelled (`deps.signal`) or is a dry run, when
- * {@link finishMutation} rethrows it: Ctrl-C ends the run, and no report
- * would carry the failure.
+ * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
+ * the run.
  */
 export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
   const { manifest } = plugin;
   const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
-  const kind = kindForSubtype(manifest, subtype);
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
 
   // The outdated listing, the pin/skip selection over it, and the scoping
@@ -435,12 +416,13 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     printHuman(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
   }
 
-  // Carry the whole plugin-reported ref (id included) — appstore
-  // mutations resolve by Adam ID / bundle ID, and a name-only ref
-  // makes `mas upgrade` fail on any app whose name isn't its ID. The
-  // kind is pinned to the verb's subtype here, as this verb always
-  // did; the plan carries the plugin's own.
-  const refs: PackageRef[] = plan.refs.map((ref) => ({ ...ref, kind }));
+  // Carry the whole plugin-reported ref as listed — appstore mutations
+  // resolve by Adam ID / bundle ID, so a name-only ref makes `mas upgrade`
+  // fail on any app whose name isn't its ID, and the kind is the one the
+  // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
+  // the id `xcode`, and the report matches each ref to its after-snapshot
+  // entry by kind and name.
+  const refs = plan.refs;
   if (refs.length === 0) {
     if (names.length > 0) {
       printHuman(

@@ -112,7 +112,7 @@ const FLAG_DESCRIPTIONS: Record<string, string> = {
 };
 
 // The stable process exit codes. A hand-maintained mirror of the exit
-// paths in src/cli.ts (0 on success, 130 on SIGINT, 1 otherwise) —
+// paths in src/cli/main.ts (0 on success, 130 on SIGINT, 1 otherwise) —
 // update alongside any change there.
 const EXIT_CODES: ExitCodeDoc[] = [
   { code: 0, meaning: 'Success, including `--help` and `--version`.' },
@@ -220,7 +220,7 @@ function pluginDoc(plugin: Plugin): PluginDoc {
 }
 
 // Bare spelling for flags argv rewrites (`macup version` → `--version`),
-// derived from the same list cli.ts rewrites with.
+// derived from the same list the entry point rewrites with.
 function bareFormFor(flag: string): string | undefined {
   const word = flag.replace(/^--/, '');
   return (FLAG_COMMAND_ALIASES as readonly string[]).includes(word) ? `macup ${word}` : undefined;

@@ -1,103 +1,72 @@
 // End-to-end coverage for #14 / ADR 0047: bare `macup init` scaffolds an
 // applist from what is installed, while `macup init <shell>` keeps emitting
 // shell integration (#24). The two share a verb and nothing else, so the
-// dispatch between them is worth pinning against the real binary.
+// dispatch between them is worth pinning through the entry point.
 //
-// PATH is replaced with a directory holding one stub `brew`. The registry
-// filters plugins by what is on PATH, so that leaves exactly one backend to
-// scan: the run is fast, hermetic, and — because the stub decides what is
-// "installed" — the generated applist can be asserted exactly rather than
-// merely "bigger than before". Scanning the machine's real backends took ~9s
-// per spawn, which is how spawned suites end up timing out on a loaded runner.
+// Drives the whole entry point in-process (#150) with a fixture runner that
+// has one backend, `brew`, on PATH. The registry is filtered by what is on
+// PATH, so that leaves exactly one backend to scan: the run is fast, hermetic,
+// and, because the fixtures decide what is "installed", the generated applist
+// can be asserted exactly rather than merely "bigger than before".
 //
 // MACUP_CONFIG points at a throwaway applist so the real config is never
-// touched (T-1). Runs are non-TTY under `exec`, which is exactly the path that
+// touched (T-1). Vitest's stdin is not a TTY, which is exactly the path that
 // must refuse rather than prompt.
 
-import { exec as execCb } from 'node:child_process';
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { FixtureEntry } from '../../src/exec/fixtures';
+import { type MainRun, runMain } from '../fixtures/run-main';
 
-const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
+const ok = (stdout: string) => ({ stdout, stderr: '', exitCode: 0 });
 
 // Answers every brew invocation the scan makes. `leaves` is what init files
-// for formulas (#128, ADR 0051), so the stub's `list` carries a dependency
-// (pcre2, pulled in by ripgrep) that `leaves` leaves out: the assertions
-// below prove the closure is filtered, not merely tolerated. Anything else
-// exits 0 with empty output, so an added call shows up as a missing package
-// rather than a hang.
-const BREW_STUB = `#!/bin/sh
-case "$*" in
-  "list --versions")            printf 'ripgrep 14.1.0\\nfd 10.1.0\\npcre2 10.44\\n' ;;
-  "leaves")                     printf 'ripgrep\\nfd\\n' ;;
-  "outdated --json=v2 --formula") printf '{"formulae":[],"casks":[]}' ;;
-  "list --cask --versions")     printf 'firefox 130.0\\n' ;;
-  "list --cask")                printf 'firefox\\n' ;;
-  "outdated --json=v2 --cask")  printf '{"formulae":[],"casks":[]}' ;;
-  *)                            : ;;
-esac
-exit 0
-`;
-
-interface Run {
-  stdout: string;
-  stderr: string;
-  code: number;
-}
+// for formulas (#128, ADR 0051), so `list` carries a dependency (pcre2, pulled
+// in by ripgrep) that `leaves` leaves out: the assertions below prove the
+// closure is filtered, not merely tolerated. Any other call is a fixture miss,
+// so an added call fails loudly rather than reading as "nothing installed".
+const BREW: readonly FixtureEntry[] = [
+  {
+    cmd: 'brew',
+    args: ['list', '--versions'],
+    result: ok('ripgrep 14.1.0\nfd 10.1.0\npcre2 10.44\n'),
+  },
+  { cmd: 'brew', args: ['leaves'], result: ok('ripgrep\nfd\n') },
+  {
+    cmd: 'brew',
+    args: ['outdated', '--json=v2', '--formula'],
+    result: ok('{"formulae":[],"casks":[]}'),
+  },
+  { cmd: 'brew', args: ['list', '--cask', '--versions'], result: ok('firefox 130.0\n') },
+  { cmd: 'brew', args: ['list', '--cask'], result: ok('firefox\n') },
+  {
+    cmd: 'brew',
+    args: ['outdated', '--json=v2', '--cask'],
+    result: ok('{"formulae":[],"casks":[]}'),
+  },
+];
 
 function sandbox(seed = 'version: 1\n'): { dir: string; env: NodeJS.ProcessEnv; applist: string } {
   const dir = mkdtempSync(join(tmpdir(), 'macup-init-'));
-  const bin = join(dir, 'bin');
-  mkdirSync(bin);
-  const brew = join(bin, 'brew');
-  writeFileSync(brew, BREW_STUB, 'utf8');
-  chmodSync(brew, 0o755);
-
   const applist = join(dir, 'applist.yaml');
   writeFileSync(applist, seed, 'utf8');
-
-  return {
-    dir,
-    applist,
-    // PATH is ONLY the stub directory. Leaving /usr/bin:/bin on it was not
-    // hermetic: CI found 10 packages where this machine found 3, because a
-    // macOS runner ships trackable backends there (pip3 among them) and the
-    // set differs per image. macup resolves binaries by scanning PATH with fs
-    // (src/exec/on-path.ts) rather than shelling out, and the interpreter is
-    // named absolutely below, so nothing here needs the system directories.
-    env: { ...process.env, MACUP_CONFIG: applist, PATH: bin },
-  };
+  return { dir, applist, env: { MACUP_CONFIG: applist } };
 }
 
-async function run(env: NodeJS.ProcessEnv, args: string): Promise<Run> {
-  try {
-    // process.execPath, not `node`: PATH is deliberately stripped down to the
-    // stub, so the interpreter has to be named absolutely.
-    const { stdout, stderr } = await exec(`"${process.execPath}" "${CLI}" ${args}`, {
-      timeout: 30_000,
-      cwd: ROOT,
-      env,
-    });
-    return { stdout, stderr, code: 0 };
-  } catch (err) {
-    const e = err as { stdout?: string; stderr?: string; code?: number };
-    return { stdout: e.stdout ?? '', stderr: e.stderr ?? '', code: e.code ?? 1 };
+const run = (env: NodeJS.ProcessEnv, args: string): Promise<MainRun> =>
+  runMain(args.split(' '), { env, fixtures: BREW, onPath: ['brew'] });
+
+/** Every file under `dir` with its bytes, to prove a run changed nothing there. */
+function snapshot(dir: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    files[path] = readFileSync(path, 'base64');
   }
+  return files;
 }
 
 /** An applist that already tracks something, without paying for a scan. */
@@ -275,12 +244,28 @@ describe('`macup init --prune` untracks what the scan did not find (#127)', () =
     expect(readFileSync(applist, 'utf8')).toBe(seed);
   });
 
-  it('writes nothing under --dry-run --prune', async () => {
-    const { env, applist } = sandbox(STALE);
+  it('names the entries under --dry-run --prune and leaves the directory byte-identical (#171)', async () => {
+    // jq is stale. pcre2 is a dependency the stub lists but does not report
+    // as a leaf (#178), and jv-k/tap/fd is the tapped spelling of the fd it
+    // lists (#170): neither is stale. The legacy layout is one the store's
+    // load() would migrate and back up, so a dry run that opened the store
+    // the writing way would change the directory.
+    const seed =
+      'brew_formulas:\n  - jq\n  - pcre2\n  - jv-k/tap/fd\n  - ripgrep\nbrew_casks:\n  - firefox\n';
+    const { dir, env } = sandbox(seed);
+    const before = snapshot(dir);
     const { stdout, code } = await run(env, 'init --dry-run --prune');
     expect(code).toBe(0);
-    expect(stdout).toMatch(/dry-run.*untrack/i);
-    expect(readFileSync(applist, 'utf8')).toBe(STALE);
+    expect(stdout).toMatch(/\[dry-run\] would untrack 1 tracked package/);
+    expect(snapshot(dir)).toEqual(before);
+
+    // The live prune loads the same file the writing way and, under a pipe,
+    // lists its entries before refusing. The merge has nothing to add, so it
+    // does not refuse first. Its list is the dry run's.
+    const live = await run(sandbox(seed).env, 'init --prune');
+    const entries = (out: string) => out.split('\n').filter((l) => /^ {2}brew\.\w+: \D/.test(l));
+    expect(entries(stdout)).toEqual(['  brew.formulas: jq']);
+    expect(entries(live.stdout)).toEqual(entries(stdout));
   });
 
   it('is a no-op once the applist matches the machine', async () => {

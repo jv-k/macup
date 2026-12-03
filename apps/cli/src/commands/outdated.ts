@@ -221,7 +221,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
 
 /**
  * Citty CommandDef factory for the cross-plugin `macup outdated` subcommand.
- * Lives here (not in cli.ts) so the dispatch + spinner orchestration sits
+ * Lives here (not in cli/main.ts) so the dispatch + spinner orchestration sits
  * alongside the report builder/formatter it drives.
  */
 export function buildOutdatedCommand(deps: CliDeps) {

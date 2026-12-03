@@ -98,6 +98,12 @@ const pkg = (name: string, installed: boolean, subtype?: string): PackageStatus 
     updateStatus: 'current',
   }) as PackageStatus;
 
+// A naming rule like brew's (#170): a tap-qualified `user/tap/foo` is `foo`.
+const tapless = (name: string): string => {
+  const parts = name.split('/');
+  return parts.length === 3 ? (parts[2] as string) : name;
+};
+
 function ctx(): PluginContext {
   return {
     exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
@@ -329,7 +335,6 @@ describe('detectInstalled', () => {
   // the scan it runs on also records the full listing and each key's naming
   // rule. The leaves are still what gets filed.
   it("records each key's full listing and naming rule when asked, and still files leaves", async () => {
-    const bare = (name: string) => name.split('/').pop() ?? name;
     const registry = [
       fake({
         id: 'brew',
@@ -337,13 +342,13 @@ describe('detectInstalled', () => {
         subtypes: [{ id: 'formulas', configKey: 'brew.formulas' }],
         statuses: [pkg('ripgrep', true, 'formulas'), pkg('pcre2', true, 'formulas')],
         leaves: [{ kind: 'formula', name: 'ripgrep', subtype: 'formulas' }],
-        packageIdentity: bare,
+        packageIdentity: tapless,
       }),
     ];
     const result = await detectInstalled(registry, ctx(), { fullListing: true });
     expect(result.groups.map((g) => g.names)).toEqual([['ripgrep']]);
     expect(result.listings?.['brew.formulas']?.installed).toEqual(['pcre2', 'ripgrep']);
-    expect(result.listings?.['brew.formulas']?.identity).toBe(bare);
+    expect(result.listings?.['brew.formulas']?.identity).toBe(tapless);
   });
 
   it('leaves a key unscanned when its full listing fails, so a prune cannot act on it', async () => {
@@ -743,7 +748,7 @@ describe('runInitScaffold --prune (#127)', () => {
     listings: {
       'brew.formulas': {
         installed,
-        identity: (n: string) => n.split('/').pop() ?? n,
+        identity: tapless,
       },
     },
   });

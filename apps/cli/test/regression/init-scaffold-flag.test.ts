@@ -293,14 +293,22 @@ describe('`macup init --prune` untracks what the scan did not find (#127)', () =
     // lists (#170): neither is stale. The legacy layout is one the store's
     // load() would migrate and back up, so a dry run that opened the store
     // the writing way would change the directory.
-    const seed = 'brew_formulas:\n  - jq\n  - pcre2\n  - jv-k/tap/fd\n  - ripgrep\n';
+    const seed =
+      'brew_formulas:\n  - jq\n  - pcre2\n  - jv-k/tap/fd\n  - ripgrep\nbrew_casks:\n  - firefox\n';
     const { dir, env } = sandbox(seed);
     const before = snapshot(dir);
     const { stdout, code } = await run(env, 'init --dry-run --prune');
     expect(code).toBe(0);
     expect(stdout).toMatch(/\[dry-run\] would untrack 1 tracked package/);
-    expect(stdout).toContain('  brew.formulas: jq\n');
     expect(snapshot(dir)).toEqual(before);
+
+    // The live prune loads the same file the writing way and, under a pipe,
+    // lists its entries before refusing. The merge has nothing to add, so it
+    // does not refuse first. Its list is the dry run's.
+    const live = await run(sandbox(seed).env, 'init --prune');
+    const entries = (out: string) => out.split('\n').filter((l) => /^ {2}brew\.\w+: \D/.test(l));
+    expect(entries(stdout)).toEqual(['  brew.formulas: jq']);
+    expect(entries(live.stdout)).toEqual(entries(stdout));
   });
 
   it('is a no-op once the applist matches the machine', async () => {

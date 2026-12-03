@@ -123,7 +123,7 @@ async function askInstalled(
 
 // Sorted and de-duplicated: the same machine should scaffold the same file
 // twice, and a backend listing a name twice is not the user's problem.
-function tidy(names: readonly string[]): string[] {
+function sortedUnique(names: readonly string[]): string[] {
   return [...new Set(names)].sort();
 }
 
@@ -189,7 +189,7 @@ export async function detectInstalled(
         failed.push({ pluginId: m.id, reason: asked.reason });
         continue;
       }
-      const names = tidy(asked.names);
+      const names = sortedUnique(asked.names);
       if (names.length > 0) {
         groups.push({
           pluginId: m.id,
@@ -210,7 +210,7 @@ export async function detectInstalled(
           failed.push({ pluginId: m.id, reason: all.reason });
           continue;
         }
-        installed = tidy(all.names);
+        installed = sortedUnique(all.names);
       }
       // Recorded whatever the count: an empty listing still covers the key.
       scanned.push(key);
@@ -300,6 +300,17 @@ function identityOf(plan: DetectionPlan, key: ApplistKey): (name: string) => str
   return plan.listings?.[key]?.identity ?? ((name) => name);
 }
 
+// The names whose package is not among `others`. Both directions of the
+// reconciliation ask this: found but not tracked, and tracked but not found.
+function absentFrom(
+  names: readonly string[],
+  others: readonly string[],
+  identity: (name: string) => string,
+): string[] {
+  const present = new Set(others.map(identity));
+  return names.filter((n) => !present.has(identity(n)));
+}
+
 /**
  * What `--prune` would untrack: for each key the scan covered, the tracked
  * names it did not find installed. Keys the scan did not cover are not
@@ -314,10 +325,8 @@ function staleUnderScannedKeys(plan: DetectionPlan, store: ScaffoldStore): Stale
   for (const g of plan.groups) filed.set(g.key, g.names);
   return plan.scanned
     .map((key) => {
-      const id = identityOf(plan, key);
       const installed = plan.listings?.[key]?.installed ?? filed.get(key) ?? [];
-      const present = new Set(installed.map(id));
-      return { key, names: store.list(key).filter((n) => !present.has(id(n))) };
+      return { key, names: absentFrom(store.list(key), installed, identityOf(plan, key)) };
     })
     .filter((g) => g.names.length > 0);
 }
@@ -408,9 +417,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // "running it again adds only what is new" (ADR 0047).
   const pending = plan.groups
     .map((group) => {
-      const id = identityOf(plan, group.key);
-      const tracked = new Set(input.store.list(group.key).map(id));
-      return { group, fresh: group.names.filter((n) => !tracked.has(id(n))) };
+      const tracked = input.store.list(group.key);
+      return { group, fresh: absentFrom(group.names, tracked, identityOf(plan, group.key)) };
     })
     .filter((p) => p.fresh.length > 0);
   const stale = pruning ? staleUnderScannedKeys(plan, input.store) : [];

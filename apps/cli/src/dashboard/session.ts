@@ -1,0 +1,399 @@
+/**
+ * The dashboard's verbs and the session's record of them (ADR 0064,
+ * Behaviour). Install, update the marked packages, update all, track and
+ * untrack each run through the operations module (ADR 0054), so the dashboard
+ * selects, applies and writes exactly as the command line does. A verb tells
+ * the table which package it is changing, and every line it has to say,
+ * subprocess output included, goes to the drawer: {@link DashboardSession.sink}
+ * is the `StreamSink` the exec runner feeds while the dashboard is open.
+ *
+ * The session keeps what each verb did. On exit {@link DashboardSession.printReport}
+ * prints the mutation report (ADR 0056) for the session to scrollback through
+ * `ui/log.ts`, and prints nothing when nothing changed.
+ *
+ * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
+ *
+ * @module
+ */
+
+import { stripVTControlCharacters } from 'node:util';
+import {
+  type MutationMode,
+  type PackageOutcome,
+  type PluginRun,
+  buildMutationReport,
+  renderText,
+} from '../commands/mutation-report';
+import type { ApplistKey } from '../config/schema';
+import type { UiSink } from '../exec/streaming';
+import {
+  type ApplistStore,
+  type MutateVerb,
+  type PolicyStore,
+  applyRefs,
+  planInstall,
+  selectUpdate,
+  trackPackages,
+  untrackPackages,
+} from '../plugins/operations';
+import { errorMessage } from '../plugins/probe';
+import type {
+  ExecRunner,
+  Logger,
+  PackageRef,
+  PackageStatus,
+  Plugin,
+  PluginContext,
+} from '../plugins/types';
+import * as log from '../ui/log';
+import { StreamSink } from '../ui/stream-sink';
+import type { BackendCheck } from './checks';
+import { type Row, type TableStore, type TrackedPackage, rowKey, trackedPackages } from './rows';
+import { type Tab, buildTabs } from './tabs';
+
+/** How a drawer line reads. */
+export type DrawerTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
+
+/** One line of the drawer the activity line opens into while a verb runs. */
+export interface DrawerLine {
+  readonly tone: DrawerTone;
+  /** Plain text: no ANSI, because the renderer styles it from {@link tone}. */
+  readonly text: string;
+}
+
+/** What a key asked the session to do. */
+export type VerbRequest =
+  | {
+      /** Install, update or untrack these rows. A row the verb does not apply to is passed over. */
+      readonly verb: 'install' | 'update' | 'untrack';
+      readonly rows: readonly Row[];
+    }
+  | {
+      /** Update everything outdated on these backends that pins and skips allow. */
+      readonly verb: 'update-all';
+      readonly backends: readonly string[];
+    }
+  | {
+      /** Track names under one backend's applist key. */
+      readonly verb: 'track';
+      readonly backend: string;
+      readonly names: readonly string[];
+      readonly subtype?: string;
+    };
+
+/** What a verb left for the dashboard to draw. */
+export interface VerbResult {
+  /** A fresh check for each backend the verb changed, from the listing that judged it. */
+  readonly checks: ReadonlyMap<string, BackendCheck>;
+  /** The tabs and the tracked packages again, when the verb wrote the applist. */
+  readonly applist?: { readonly tabs: Tab[]; readonly tracked: TrackedPackage[] };
+}
+
+/** The applist a session reads and writes. */
+export type SessionStore = TableStore & PolicyStore & ApplistStore;
+
+/** What a session runs its verbs with. */
+export interface SessionDeps {
+  /** The backends, in registry order. */
+  readonly plugins: readonly Plugin[];
+  /** The runner whose stream sink is {@link DashboardSession.sink}. */
+  readonly exec: ExecRunner;
+  readonly signal: AbortSignal;
+  readonly store: SessionStore;
+  /** Check one backend, as the table does. It is the listing after a verb. */
+  readonly check: (plugin: Plugin) => Promise<BackendCheck>;
+}
+
+/** One applist write the session made, for the exit report. */
+interface ApplistChange {
+  readonly verb: 'track' | 'untrack';
+  readonly key: ApplistKey;
+  readonly names: readonly string[];
+}
+
+/** The rows of one backend and subtype: one applist key, one call to the operation. */
+interface Group {
+  readonly plugin: Plugin;
+  readonly subtype: string | undefined;
+  readonly names: string[];
+}
+
+/** What each verb is doing while it runs, as the drawer and the activity line say it. */
+export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
+  install: 'Installing',
+  update: 'Updating',
+  'update-all': 'Updating',
+  track: 'Tracking',
+  untrack: 'Untracking',
+};
+
+/** How each package outcome reads in the drawer, in the tone the report gives it. */
+const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
+  installed: 'good',
+  updated: 'good',
+  'already-present': 'stream',
+  failed: 'bad',
+  unavailable: 'bad',
+};
+
+/** One applist write, as the drawer and the exit report say it. */
+const writeText = ({ verb, key, names }: ApplistChange): string =>
+  `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
+
+/**
+ * The dashboard's verbs for one session, and its record of what they did.
+ * One verb runs at a time: the dashboard starts the next only after
+ * {@link run} settles.
+ */
+export class DashboardSession {
+  /** The `StreamSink` that feeds subprocess lines into the drawer. */
+  readonly sink: UiSink;
+  private readonly listeners = new Set<(line: DrawerLine) => void>();
+  private readonly runs: Record<MutationMode, PluginRun[]> = { install: [], update: [] };
+  private readonly writes: ApplistChange[] = [];
+  private inFlight: Promise<unknown> = Promise.resolve();
+  private readonly ctx: PluginContext;
+
+  constructor(private readonly deps: SessionDeps) {
+    this.sink = new StreamSink({
+      emitStream: (text) => this.say('stream', text),
+      // A notice comes styled for the terminal. The drawer styles its own.
+      emitNotice: (text) => this.say('warning', stripVTControlCharacters(text).trim()),
+    });
+    // A plugin's own warnings go to the drawer too: printed, they would draw
+    // over the dashboard.
+    const logger: Logger = {
+      info: (m) => this.say('stream', m),
+      warn: (m) => this.say('warning', m),
+      error: (m) => this.say('bad', m),
+      debug() {},
+    };
+    this.ctx = { exec: deps.exec, signal: deps.signal, log: logger };
+  }
+
+  /** Hear every drawer line from now on. Returns the function that stops it. */
+  listen(listener: (line: DrawerLine) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Run one verb. `checks` is what the table shows now, and an install or
+   * update reads its before listing from it. `changing` hears the row key of
+   * each package as the verb starts on it. Never rejects: a backend that fails
+   * mid-verb is recorded, said in the drawer, and keeps its last check.
+   */
+  run(
+    request: VerbRequest,
+    checks: ReadonlyMap<string, BackendCheck>,
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const work = this.dispatch(request, checks, changing).catch((err: unknown) => {
+      this.say('bad', errorMessage(err));
+      return { checks: new Map() };
+    });
+    this.inFlight = work;
+    return work;
+  }
+
+  /** Resolves once the verb in flight, if any, has finished. */
+  async settled(): Promise<void> {
+    await this.inFlight;
+  }
+
+  /**
+   * Print the session's report to scrollback: the applist writes, then the
+   * install and the update report. Prints nothing when no verb acted on a
+   * package and the applist was not written.
+   */
+  printReport(color: boolean, print: (text: string) => void = log.print): void {
+    const p = log.paint(color);
+    const blocks: string[] = [];
+    if (this.writes.length > 0) {
+      blocks.push(
+        this.writes
+          .map((change) => `  ${p.good(log.GLYPHS.success)} ${writeText(change)}`)
+          .join('\n'),
+      );
+    }
+    for (const mode of ['install', 'update'] as const) {
+      if (this.runs[mode].length === 0) continue;
+      const report = buildMutationReport(mode, this.runs[mode]);
+      blocks.push(`${log.header(mode, undefined, color)}\n${renderText(report, { color })}`);
+    }
+    if (blocks.length > 0) print(blocks.join('\n\n'));
+  }
+
+  private say(tone: DrawerTone, text: string): void {
+    for (const listener of this.listeners) listener({ tone, text });
+  }
+
+  private plugin(id: string): Plugin | undefined {
+    return this.deps.plugins.find((p) => p.manifest.id === id);
+  }
+
+  // The rows of each backend and subtype, in table order.
+  private groups(rows: readonly Row[]): Group[] {
+    const out = new Map<string, Group>();
+    for (const row of rows) {
+      const plugin = this.plugin(row.backend);
+      if (plugin === undefined) continue;
+      const id = `${row.backend}\0${row.subtype ?? ''}`;
+      const group = out.get(id) ?? { plugin, subtype: row.subtype, names: [] };
+      group.names.push(row.name);
+      out.set(id, group);
+    }
+    return [...out.values()];
+  }
+
+  private async dispatch(
+    request: VerbRequest,
+    checks: ReadonlyMap<string, BackendCheck>,
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const { store } = this.deps;
+    const fresh = new Map<string, BackendCheck>();
+    const statuses = (plugin: Plugin): readonly PackageStatus[] => {
+      const check = checks.get(plugin.manifest.id);
+      return check?.state === 'loaded' ? check.statuses : [];
+    };
+    const mutate = async (verb: MutateVerb, plugin: Plugin, refs: readonly PackageRef[]) => {
+      const after = await this.mutate(verb, plugin, refs, statuses(plugin), changing);
+      if (after !== undefined) fresh.set(plugin.manifest.id, after);
+    };
+
+    switch (request.verb) {
+      case 'update': {
+        const outdated = request.rows.filter((r) => r.state === 'outdated');
+        for (const { plugin, names } of this.groups(outdated)) {
+          const plan = selectUpdate(plugin, statuses(plugin), store, { names });
+          if (plan.unmatched.length > 0) {
+            this.say('warning', `Held by a pin or the skip list: ${plan.unmatched.join(', ')}`);
+          }
+          await mutate('update', plugin, plan.refs);
+        }
+        break;
+      }
+      case 'update-all':
+        for (const id of request.backends) {
+          const plugin = this.plugin(id);
+          if (plugin === undefined || !plugin.manifest.capabilities.update) continue;
+          await mutate('update', plugin, selectUpdate(plugin, statuses(plugin), store, {}).refs);
+        }
+        break;
+      case 'install': {
+        const missing = request.rows.filter((r) => r.tracked && r.state === 'not-installed');
+        for (const { plugin, subtype, names } of this.groups(missing)) {
+          const plan = await planInstall(plugin, async () => store, { names, subtype });
+          await mutate('install', plugin, plan.refs);
+        }
+        break;
+      }
+      case 'untrack': {
+        const tracked = request.rows.filter((r) => r.tracked);
+        let wrote = false;
+        for (const { plugin, subtype, names } of this.groups(tracked)) {
+          wrote = (await this.write('untrack', plugin, names, subtype)) || wrote;
+        }
+        return this.afterWrite(wrote);
+      }
+      case 'track': {
+        const plugin = this.plugin(request.backend);
+        const wrote =
+          plugin !== undefined &&
+          (await this.write('track', plugin, request.names, request.subtype));
+        return this.afterWrite(wrote);
+      }
+    }
+    if (fresh.size === 0) this.say('warning', 'Nothing to do');
+    return { checks: fresh };
+  }
+
+  // An applist verb changes nothing on the machine, so no backend is checked
+  // again. When it wrote, the tabs and the tracked rows are read again.
+  private afterWrite(wrote: boolean): VerbResult {
+    if (!wrote) return { checks: new Map() };
+    const { plugins, store } = this.deps;
+    return {
+      checks: new Map(),
+      applist: { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) },
+    };
+  }
+
+  // One backend's verb over `refs`: every ref attempted (ADR 0052), then the
+  // backend checked again for the listing that judges it. The health check
+  // does not run, as in the `all` fan-out the update-all key stands for. The
+  // check after is the one the table shows next, or undefined when the verb
+  // failed before there was one.
+  private async mutate(
+    verb: MutateVerb,
+    plugin: Plugin,
+    refs: readonly PackageRef[],
+    before: readonly PackageStatus[],
+    changing: (key: string) => void,
+  ): Promise<BackendCheck | undefined> {
+    if (refs.length === 0) return undefined;
+    const id = plugin.manifest.id;
+    let failures: Awaited<ReturnType<typeof applyRefs>>['failures'] = [];
+    try {
+      ({ failures } = await applyRefs(plugin, this.ctx, verb, refs, {
+        healthCheck: false,
+        onAttempt: async (ref, index, total, attempt) => {
+          changing(rowKey(id, ref.kind, ref.name));
+          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}`);
+          await attempt();
+        },
+      }));
+    } catch (err) {
+      this.record(verb, { kind: 'failed', pluginId: id, refs, reason: errorMessage(err) });
+      return undefined;
+    }
+    const after = await this.deps.check(plugin);
+    const failed = failures.length > 0 ? { failures } : {};
+    this.record(
+      verb,
+      after.state === 'loaded'
+        ? { kind: 'ran', pluginId: id, refs, before, after: after.statuses, ...failed }
+        : { kind: 'failed', pluginId: id, refs, reason: reasonOf(after), ...failed },
+    );
+    return after;
+  }
+
+  // Keep the run for the exit report, and say each package's outcome in the drawer.
+  private record(mode: MutationMode, run: PluginRun): void {
+    this.runs[mode].push(run);
+    for (const entry of buildMutationReport(mode, [run]).packages) {
+      const detail = entry.detail === undefined ? '' : `: ${entry.detail.split('\n')[0]}`;
+      this.say(OUTCOME_TONE[entry.outcome], `${entry.ref.name} ${entry.outcome}${detail}`);
+    }
+  }
+
+  // One applist write, recorded when it changed the applist. True when it did.
+  private async write(
+    verb: 'track' | 'untrack',
+    plugin: Plugin,
+    names: readonly string[],
+    subtype: string | undefined,
+  ): Promise<boolean> {
+    const { store } = this.deps;
+    const result =
+      verb === 'track'
+        ? await trackPackages(plugin, store, names, subtype)
+        : await untrackPackages(plugin, store, names, subtype);
+    if (!result.saved) {
+      this.say('bad', `Could not save the applist: ${errorMessage(result.error)}`);
+      return false;
+    }
+    const { key } = result.change;
+    const done = 'added' in result.change ? result.change.added : result.change.removed;
+    if (!result.changed || done.length === 0) return false;
+    const change: ApplistChange = { verb, key, names: done };
+    this.writes.push(change);
+    this.say('good', writeText(change));
+    return true;
+  }
+}
+
+function reasonOf(check: BackendCheck): string {
+  return check.state === 'failed' || check.state === 'unavailable' ? check.reason : check.state;
+}

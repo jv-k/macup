@@ -112,7 +112,7 @@ function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined)
 }
 
 /** A row's key: a backend may list one name under two kinds (a formula and a cask). */
-const rowKey = (backend: string, kind: PackageKind, name: string): string =>
+export const rowKey = (backend: string, kind: PackageKind, name: string): string =>
   `${backend}:${kind}:${name}`;
 
 function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: BackendCheck): Row[] {

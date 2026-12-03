@@ -2,7 +2,10 @@
  * Opens the dashboard on the terminal and resolves when the user quits
  * (ADR 0064). The CLI reaches this module only through a dynamic `import()`
  * behind the hidden `--dashboard` flag, so no verb loads OpenTUI or its native
- * library. A session that changed nothing prints nothing on exit.
+ * library. While the dashboard is open, the streamed subprocess output goes
+ * to its drawer rather than the terminal. On exit the session's mutation
+ * report prints to scrollback, and a session that changed nothing prints
+ * nothing.
  *
  * @module
  */
@@ -15,39 +18,57 @@ import { THEMES, currentTheme, roundPills } from '../ui/theme';
 import { Dashboard } from './app';
 import { checkBackend } from './checks';
 import { trackedPackages } from './rows';
+import { DashboardSession } from './session';
 import { buildTabs } from './tabs';
 
-/** Draw the dashboard full screen until the user quits. */
+/** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps): Promise<void> {
   const store = await deps.getStore();
   const tabs = buildTabs(deps.registry, store);
   const tracked = trackedPackages(deps.registry, store);
-  // Quitting stops the checks still running, so a slow backend does not hold
-  // the shell after the screen is gone. Ctrl-C reaches them through deps.signal.
-  const checks = new AbortController();
-  const signal = AbortSignal.any([deps.signal, checks.signal]);
+  // Quitting stops the checks and the verb still running, so a slow backend
+  // does not hold the shell after the screen is gone. Ctrl-C reaches them
+  // through deps.signal.
+  const stop = new AbortController();
+  const signal = AbortSignal.any([deps.signal, stop.signal]);
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, store);
+  const session = new DashboardSession({
+    plugins: deps.registry,
+    exec: deps.exec,
+    signal,
+    store,
+    check,
+  });
   const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
+  const restoreStream = deps.streamTo?.(session.sink);
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const root = createRoot(renderer);
-  await new Promise<void>((resolve) => {
-    const quit = () => {
-      checks.abort();
-      root.unmount();
-      renderer.destroy();
-      resolve();
-    };
-    root.render(
-      <Dashboard
-        tabs={tabs}
-        plugins={deps.registry}
-        tracked={tracked}
-        check={check}
-        colors={colors}
-        roundPills={roundPills()}
-        onQuit={quit}
-      />,
-    );
-  });
-  await renderer.closed;
+  try {
+    await new Promise<void>((resolve) => {
+      const quit = () => {
+        stop.abort();
+        root.unmount();
+        renderer.destroy();
+        resolve();
+      };
+      root.render(
+        <Dashboard
+          tabs={tabs}
+          plugins={deps.registry}
+          tracked={tracked}
+          check={check}
+          session={session}
+          colors={colors}
+          roundPills={roundPills()}
+          onQuit={quit}
+        />,
+      );
+    });
+    await renderer.closed;
+    // A verb cut short by the quit records how far it got before the report prints.
+    await session.settled();
+  } finally {
+    restoreStream?.();
+  }
+  session.printReport(deps.color);
 }

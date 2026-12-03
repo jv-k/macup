@@ -23,7 +23,7 @@ exports[`package table draws the table checking 1`] = `
 │ git   ◐ checking                                                                                                     │
 │ brew formulas, tracked in the applist                                                                                │
 │ ◐ Checking 9 of 9 backends                                                                                           │
-│ tab next   shift+tab back   ↑↓ move   r check again   q quit                                                         │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  a output  r check  q quit      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -51,7 +51,7 @@ exports[`package table draws the table loaded 1`] = `
 │ git  2.40.0 → 2.43.0   ↑ outdated                                                                                    │
 │ brew formulas, tracked in the applist                                                                                │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next   shift+tab back   ↑↓ move   r check again   q quit                                                         │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  a output  r check  q quit      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -79,7 +79,7 @@ exports[`package table draws the table failed 1`] = `
 │ turbo   ✖ failed                                                                                                     │
 │ pnpm: Fixture miss: pnpm list -g --json — add a fixture or adjust the call                                           │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab next   shift+tab back   ↑↓ move   r check again   q quit                                                         │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  a output  r check  q quit      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

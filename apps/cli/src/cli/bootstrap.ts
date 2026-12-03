@@ -24,6 +24,7 @@ import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
+import { NULL_SINK, type UiSink } from '../exec/streaming';
 import { defaultRegistry } from '../plugins/registry';
 import type { PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
@@ -153,7 +154,18 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   const registry = defaultRegistry();
   const sigintController = new AbortController();
   const baseExec = new ExecaExecRunner();
-  const streamingSink = useStreaming ? new StreamSink() : undefined;
+  // The sink the runner streams to forwards to whichever sink is current, the
+  // terminal's by default, so the dashboard can take the stream while it is
+  // open (`streamTo`).
+  let streamTarget: UiSink = useStreaming ? new StreamSink() : NULL_SINK;
+  const streamingSink: UiSink | undefined = useStreaming
+    ? {
+        onUserAction: (chunk, source) => streamTarget.onUserAction(chunk, source),
+        onQuery: (chunk, source) => streamTarget.onQuery(chunk, source),
+        onCheck: (chunk, source) => streamTarget.onCheck(chunk, source),
+        flush: (kind) => streamTarget.flush?.(kind),
+      }
+    : undefined;
 
   // File logging (#16, ADR 0045). The flag wins over the env var, matching
   // --applist / $MACUP_APPLIST. Absent both, no sink is built and the runner
@@ -224,5 +236,16 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     signal: sigintController.signal,
     abort: () => sigintController.abort(),
     pluginContext,
+    ...(useStreaming
+      ? {
+          streamTo: (sink: UiSink) => {
+            const previous = streamTarget;
+            streamTarget = sink;
+            return () => {
+              streamTarget = previous;
+            };
+          },
+        }
+      : {}),
   };
 }

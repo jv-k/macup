@@ -92,6 +92,25 @@ export function fitView(width: number, height: number): Fit {
   return { columns, detail, badges: inner >= BADGE_MIN_WIDTH, rows };
 }
 
+/** What the open drawer takes from the table body, and what the table keeps. */
+export interface DrawerSplit {
+  /** Lines the drawer shows under its rule. Zero when there is no room for it. */
+  readonly drawer: number;
+  /** Package rows the table keeps. */
+  readonly table: number;
+}
+
+/**
+ * How the drawer shares `rows` table rows with the table when a verb opens
+ * it: a rule, then half of what is left, so the package being changed stays
+ * in view above the output. Below a rule, a line and a row, it stays shut.
+ */
+export function drawerSplit(rows: number): DrawerSplit {
+  const drawer = Math.floor((rows - 1) / 2);
+  if (drawer < 1) return { drawer: 0, table: rows };
+  return { drawer, table: rows - 1 - drawer };
+}
+
 /**
  * Cells each of `columns` takes in a row `inner` cells wide: the fixed widths,
  * and `name` everything left over, never less than its floor.

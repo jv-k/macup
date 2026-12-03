@@ -29,7 +29,7 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 │ git   ◐ checking                                                                                                                         │
 │ brew formulas, tracked in the applist                                                                                                    │
 │ ◐ Checking 9 of 9 backends                                                                                                               │
-│ tab next   shift+tab back   ↑↓ move   r check again   q quit                                                                             │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  a output  r check  q quit                          │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -57,7 +57,7 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 │ git   ◐ checking                                                             │
 │ brew formulas, tracked in the applist                                        │
 │ ◐ Checking 9 of 9 backends                                                   │
-│ tab next   shift+tab back   ↑↓ move   r check again   q quit                 │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -73,7 +73,7 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 │     typescript     │
 │     turbo          │
 │ ◐ Checking 9 of 9… │
-│ tab next   shift+t │
+│ tab next  shift+ta │
 ╰────────────────────╯
 "
 `;

@@ -17,14 +17,13 @@
  */
 
 import { defineCommand } from 'citty';
-import { DIFF_ARGS } from '../cli/surface';
+import { DIFF_ARGS, TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
-import { trackedKeys } from '../plugins/operations';
+import { ConfigStore } from '../config/store';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
-import { readOnlyStore } from './init';
-import { type DetectionPlan, detectInstalled, reconcile } from './init-scaffold';
+import { type DetectionPlan, detectInstalled, reconcile, tracksPackages } from './init-scaffold';
 import { withSpinner } from './spinner';
 
 /** One drifted name, under the applist key it belongs to. */
@@ -55,12 +54,6 @@ export interface DriftReport {
   readonly drift: number;
   /** One section per backend that tracks packages, in registry order. */
   readonly backends: BackendDrift[];
-}
-
-// The backends whose packages an applist can hold: the same filter the scan
-// applies, so every scanned key has a section to land in.
-function tracksPackages(m: PluginManifest): boolean {
-  return m.capabilities.track && m.configKeys.length > 0;
 }
 
 /** The report from one scan and the tracked names. Pure, so both renderers read one shape. */
@@ -108,7 +101,7 @@ export function driftReport(
 // How a command reaches one key: the subtype's shortcut flag where it has one,
 // `--subtype=<id>` where it does not, and nothing for a single-key plugin.
 function scopeFlag(m: PluginManifest, key: ApplistKey): string {
-  const subtype = m.subtypes?.find((s) => trackedKeys(m, s.id)[0] === key);
+  const subtype = m.subtypes?.find((s) => s.configKey === key);
   if (!subtype) return '';
   return subtype.flag ? ` --${subtype.flag}` : ` --subtype=${subtype.id}`;
 }
@@ -219,19 +212,20 @@ export async function runDiff(input: DiffInput): Promise<number> {
 
 /** `macup diff`: the drift between the applist and the machine, written nowhere. */
 export function buildDiffCommand(deps: CliDeps) {
+  const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'diff');
+  if (!entry) throw new Error('`diff` is missing from TOP_LEVEL_COMMANDS');
   return defineCommand({
-    meta: {
-      name: 'diff',
-      description: 'Show packages installed but not tracked, and tracked but not installed.',
-    },
+    meta: { name: entry.name, description: entry.description },
     args: DIFF_ARGS,
     async run({ args }) {
       const json = args.json === true;
-      const store = await readOnlyStore(deps.resolvePaths());
+      // The strict read: it refuses a broken or missing named applist, as
+      // load() would, and never migrates or writes (ADR 0058).
+      const applist = await new ConfigStore(deps.resolvePaths()).readStrict();
       process.exitCode = await runDiff({
         registry: deps.registry,
         ctx: deps.pluginContext,
-        tracked: (key) => store.list(key),
+        tracked: (key) => applist.tracked.filter((t) => t.key === key).map((t) => t.name),
         json,
         print: (s) => console.log(s),
         color: deps.color,
@@ -239,8 +233,7 @@ export function buildDiffCommand(deps: CliDeps) {
         ...(json
           ? {}
           : {
-              during: <T>(work: () => Promise<T>) =>
-                withSpinner(deps, 'Scanning backends…', () => work()),
+              during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
             }),
       });
     },

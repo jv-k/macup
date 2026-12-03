@@ -24,7 +24,7 @@ import type { ApplistKey } from '../config/schema';
 import { ErrPluginUnavailable } from '../errors';
 import { trackedKeys } from '../plugins/operations';
 import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
-import type { Plugin, PluginContext } from '../plugins/types';
+import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 
 /** One applist key's worth of detected packages. */
 export interface DetectedGroup {
@@ -127,6 +127,11 @@ function sortedUnique(names: readonly string[]): string[] {
   return [...new Set(names)].sort();
 }
 
+/** Whether an applist can hold this plugin's packages: it tracks, and declares a key to track under. */
+export function tracksPackages(m: PluginManifest): boolean {
+  return m.capabilities.track && m.configKeys.length > 0;
+}
+
 /**
  * Read-only scan: what is installed, grouped by the applist key that would
  * hold it. One unavailable or broken backend is recorded and stepped over —
@@ -150,7 +155,7 @@ export async function detectInstalled(
     // `xcode` are update-only and declare no config keys. The composite `all`
     // is a host surface, not a plugin (ADR 0033, ADR 0053), so `registry`
     // never carries it — no separate exclusion needed here any more.
-    if (!m.capabilities.track || m.configKeys.length === 0) continue;
+    if (!tracksPackages(m)) continue;
 
     // check() once per plugin, same as before this scan routed through the
     // promoted probe: an availability verdict (or a genuine check() failure)
@@ -288,12 +293,6 @@ export interface ScaffoldInput {
   readonly confirmPrune: () => Promise<boolean>;
 }
 
-/** Names under one applist key, as the prompts and the dry run list them. */
-interface StaleGroup {
-  readonly key: ApplistKey;
-  readonly names: string[];
-}
-
 /** One applist key's drift between the applist and the machine (CONTEXT.md, Drift). */
 export interface KeyDrift {
   readonly key: ApplistKey;
@@ -356,20 +355,20 @@ export function reconcile(
 }
 
 /**
- * What `--prune` would untrack: the missing names of each key the scan
- * covered, and no others (#127).
+ * What `--prune` would untrack: the keys with missing names. Only a key the
+ * scan covered can have any (#127).
  */
-function staleOf(drift: readonly KeyDrift[]): StaleGroup[] {
-  return drift.filter((d) => d.missing.length > 0).map((d) => ({ key: d.key, names: d.missing }));
+function staleOf(drift: readonly KeyDrift[]): KeyDrift[] {
+  return drift.filter((d) => d.missing.length > 0);
 }
 
 /** The stale entries by key, as both the live prompt and the dry run list them. */
-function staleLines(stale: readonly StaleGroup[]): string[] {
-  return stale.map((g) => `  ${g.key}: ${g.names.join(', ')}`);
+function staleLines(stale: readonly KeyDrift[]): string[] {
+  return stale.map((d) => `  ${d.key}: ${d.missing.join(', ')}`);
 }
 
-function countStale(stale: readonly StaleGroup[]): number {
-  return stale.reduce((n, g) => n + g.names.length, 0);
+function countStale(stale: readonly KeyDrift[]): number {
+  return stale.reduce((n, d) => n + d.missing.length, 0);
 }
 
 /** The answer to one guarded write, with the pipe case kept apart from a plain "no". */
@@ -495,8 +494,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     );
     if (answer === 'refused') return 1;
     if (answer === 'yes') {
-      for (const { key, names } of stale) {
-        removedTotal += input.store.remove(key, names).removed.length;
+      for (const { key, missing } of stale) {
+        removedTotal += input.store.remove(key, missing).removed.length;
       }
     }
   }

@@ -28,10 +28,9 @@ import { confirm, isCancel } from '@clack/prompts';
 import { defineCommand } from 'citty';
 import { INIT_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
-import { type PathResolution, selectorLabel } from '../config/paths';
+import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore } from '../config/store';
-import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
 import {
   type ScaffoldStore,
   countDetected,
@@ -231,21 +230,13 @@ const emptyStore: ScaffoldStore = {
 };
 
 /**
- * The dry-run store for a prune: the tracked names as the store's read reports
- * them, with the same throwing mutators as {@link emptyStore}. A file that would
- * fail to load fails here too, so the preview never reads a broken or missing
- * applist as an empty one.
- * @throws ErrApplistNotFound when the user named the applist and it isn't there (ADR 0044).
- * @throws ErrInvalidConfig when the file would fail to load.
+ * The dry-run store for a prune: the tracked names as the store's strict read
+ * reports them, with the same throwing mutators as {@link emptyStore}. A file
+ * that would fail to load fails here too, so the preview never reads a broken
+ * or missing applist as an empty one.
  */
-export async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
-  const found = await new ConfigStore(paths).read();
-  if (!found.exists && paths.explicit) {
-    throw new ErrApplistNotFound(paths.applistPath, selectorLabel(paths));
-  }
-  if (found.issues.length > 0) {
-    throw new ErrInvalidConfig(paths.applistPath, found.issues.join('\n'));
-  }
+async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
+  const found = await new ConfigStore(paths).readStrict();
   return {
     ...emptyStore,
     list: (key) => found.tracked.filter((t) => t.key === key).map((t) => t.name),

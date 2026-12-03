@@ -31,11 +31,11 @@ describe('scrolling', () => {
     try {
       const long = `Long ${'output '.repeat(30)}finish`;
       await say([...Array.from({ length: 599 }, (_, i) => `Line ${i + 1}`), long]);
-      await view.press(() => view.mockInput.pressKey('a'));
+      await view.press(() => view.mockInput.pressKey('o'));
       // The newest line wraps rather than being cut.
       expect(view.captureCharFrame()).toContain('finish');
 
-      // o scrolls the output, and Home goes back to the oldest line it keeps.
+      // o again scrolls the output, and Home goes back to the oldest line it keeps.
       await view.press(() => view.mockInput.pressKey('o'));
       await view.press(() => view.mockInput.pressKey('HOME'));
       const oldest = view.captureCharFrame();
@@ -58,6 +58,10 @@ describe('scrolling', () => {
       const tail = view.captureCharFrame();
       expect(tail).toContain('Newer 3');
       expect(tail).not.toContain('new lines');
+
+      // o a third time hides the drawer.
+      await view.press(() => view.mockInput.pressKey('o'));
+      expect(view.captureCharFrame()).not.toContain('Newer 3');
     } finally {
       await view.dispose();
     }

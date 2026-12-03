@@ -125,3 +125,20 @@ The Look asks for inverted pills. An inverted pill leaves its text to the termin
 The choice is that a pill fills in colours of its own (#329). The theme tokens gain four roles: `pillSelected` and `pillMuted` are fills, each with a text colour, `pillSelectedText` and `pillMutedText`. A theme gives a pill its fill and its text together, or neither. Every pair keeps a contrast of 4.5:1 or more, and a unit test computes it from the theme values, a palette colour read through xterm's palette. A round pill's caps draw in its fill colour, so the caps and the body are one colour. The `mono` theme gives no pill colours, and its pills stay inverted in the terminal's own pair. The other command-line pills (section, group and badge) keep the inverse attribute in their role colour for now.
 
 Alternatives considered: keep the inverse attribute and lighten `muted`. Rejected because the text colour would still be the terminal's, so no test could hold the contrast. Reuse the existing roles as fills. Rejected because `muted` and `selection` also colour text, and a colour picked for text on the terminal's background is not one picked to carry text of its own.
+
+## Amendment: the key map for the full list and the filter (2026-12-03)
+
+The prototype filtered the table on `/`, and #264 gave `/` to search and track instead, so nothing filtered the table (#309). The dashboard also showed only tracked packages, so a package could be tracked from it only by searching the registry for a name already on the machine.
+
+The choice is this key map (#331):
+
+- `a` switches the open tab between its tracked packages and everything installed. The `ALL` tab switches too. Each check lists with `showAll` (ADR 0073), so untracked installed packages reach the table, and in that view a bullet marks the tracked rows as `list --all` marks them, with the rule saying what the bullet means.
+- `/` filters the open table in place by a part of the name. The filter shows in the table's top rule, and Escape clears it.
+- `s` opens the search and track overlay.
+- `o` takes over the output drawer from `a`: it opens the drawer, then gives it the scroll keys, then closes it. Escape gives the scroll keys back and leaves the drawer open.
+- `space` marks rows. `t` tracks the marked rows when all are untracked, and untracks them after `y` confirms when all are tracked. A mixed mark changes nothing, and the activity line says to mark only tracked or only untracked packages.
+- Xcode and System track nothing, so their tabs offer neither `a` nor `t`.
+
+The table marks a row tracked from the tracked packages the dashboard holds, not from `ListResult.tracked`. A track or untrack rewrites those packages without checking the backend again, so the names a check returned would be stale after the first applist write.
+
+Alternatives considered: keep `/` for search and give the filter another key. Rejected because `/` filters in the pager, in less and in k9s, which is where a person reaches for it. Ask before tracking as well as before untracking. Rejected because tracking only adds a name to the applist and is undone with one key, while an untrack drops a name the person chose before.

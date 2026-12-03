@@ -70,8 +70,12 @@ export function problemText(
 }
 
 /**
- * Ask one backend what it has, scoped to what `store` tracks for it. Never
- * throws: every outcome is a {@link BackendCheck}.
+ * Ask one backend everything it has installed, tracked or not, as
+ * `list --all` does (ADR 0073), so the table can show the packages nobody
+ * tracks yet (#331). The table marks the tracked rows from the tracked
+ * packages it holds, which a track or untrack rewrites without checking the
+ * backend again, so the check's own tracked names would be stale by then.
+ * Never throws: every outcome is a {@link BackendCheck}.
  */
 export async function checkBackend(
   plugin: Plugin,
@@ -79,12 +83,9 @@ export async function checkBackend(
   store: TrackedStore,
 ): Promise<BackendCheck> {
   try {
-    const { statuses } = await listPackages(
-      plugin,
-      { ...deps, log: SILENT },
-      async () => store,
-      {},
-    );
+    const { statuses } = await listPackages(plugin, { ...deps, log: SILENT }, async () => store, {
+      showAll: true,
+    });
     return { state: 'loaded', statuses };
   } catch (err) {
     const state = err instanceof ErrPluginUnavailable ? 'unavailable' : 'failed';

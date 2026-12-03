@@ -45,7 +45,8 @@ In scripts, call a command directly instead.
   between them.
 - **The package table.** One row for each tracked package: its name, the
   installed version, the latest version when it is outdated, its pin, and its
-  state. The `ALL` tab adds a backend column.
+  state. The `ALL` tab adds a backend column. Press `a` to show everything the
+  backend has installed instead, tracked or not.
 - **The detail strip.** The package at the cursor, its version change, and
   where it is tracked.
 - **The activity line.** What macup is doing now. While a verb runs it opens
@@ -55,8 +56,9 @@ A table longer than the terminal scrolls only when the cursor would leave the
 view, and keeps two rows in view above and below the cursor. Its top rule then
 says which rows show, such as `12–30 of 214`.
 
-The drawer follows the newest output until you scroll it. Press `o` to scroll
-it with the same keys that move the cursor. While it is scrolled back, it holds its
+The drawer follows the newest output until you scroll it. Press `o` to open
+it, press `o` again to scroll it with the same keys that move the cursor, and
+press `o` a third time to close it. While it is scrolled back, it holds its
 place as output arrives, its last row counts the lines that arrived since, such
 as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
 
@@ -81,13 +83,14 @@ drops table columns first, then the detail strip, then the tab badges.
 | `u`           | Update the marked rows, or the row at the cursor             |
 | `U`           | Update everything on this tab (`ALL` updates every backend)  |
 | `i`           | Install the marked rows, or the row at the cursor            |
-| `t`           | Untrack the marked rows, or the row at the cursor            |
-| `/`           | Search the backend's registry and track what you find        |
-| `a`           | Open or close the output drawer                              |
-| `o`           | Scroll the output drawer, or go back to the table            |
+| `t`           | Track the marked rows, or untrack them after you confirm     |
+| `/`           | Filter the table by a part of the package name               |
+| `s`           | Search the backend's registry and track what you find        |
+| `a`           | Switch between tracked packages and everything installed     |
+| `o`           | Open the output drawer, scroll it, then close it             |
 | `r`           | Check every backend again                                    |
 | `?`           | Open or close the help, which lists every key                |
-| `esc`         | Close the search or the help, or go back to the table        |
+| `esc`         | Close the search or the help, clear the filter, or go back   |
 | `q`           | Quit                                                         |
 
 The hint line at the foot of the dashboard shows the keys that fit the
@@ -99,9 +102,30 @@ brackets instead.
 One verb runs at a time. While it runs, the table moves its cursor to the
 package being changed, and the drawer streams the backend's output.
 
+## Track what you already have
+
+Press `a` on the `ALL` tab or on a backend's tab to see everything the backend
+has installed, tracked or not. A bullet marks the rows the applist tracks, as
+`macup <backend> list --all` marks them. Press `a` again to go back to the
+tracked packages. Xcode and System track nothing, so their tabs do not offer
+`a` or `t`.
+
+Mark untracked rows with `space` and press `t` to track them in
+`applist.yaml`, each under the key for its kind, such as Homebrew's formulas
+or casks. Mark tracked rows and press `t` to untrack them: the activity line
+asks first, and `y` confirms. Untracking never uninstalls anything. A mark
+that holds both tracked and untracked rows changes nothing, and the activity
+line says to mark only one kind.
+
+## Filter the table
+
+Press `/` and type a part of a package name to narrow the table to the rows
+that match, in either view. The filter shows in the table's top rule. Press
+Enter to keep it and move through the rows, or `esc` to clear it.
+
 ## Search and track
 
-Press `/` to open the search overlay. On the `ALL` tab, or on a backend with
+Press `s` to open the search overlay. On the `ALL` tab, or on a backend with
 subtypes such as Homebrew's formulas and casks, it first asks where to search.
 Type a name and press Enter, and the results replace the table. Mark results
 with `space` and press Enter to track them in `applist.yaml`, or press Enter

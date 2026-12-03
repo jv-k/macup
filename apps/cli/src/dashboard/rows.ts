@@ -6,6 +6,10 @@
  * what its check reports. The tab marks and the activity line are read from the
  * same checks, so the three never disagree.
  *
+ * A tab shows one of two views (#331): the tracked packages, or everything
+ * the backend has installed, where a tracked row keeps its pin and an
+ * untracked one is tracked under the subtype of its kind.
+ *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
@@ -34,6 +38,10 @@ export interface TrackedPackage {
   /** The version ceiling the applist pins it at. */
   readonly pin?: string;
 }
+
+/** Whether a backend can track packages: it declares the verb and has an applist key to write. */
+export const canTrack = (plugin: Plugin): boolean =>
+  plugin.manifest.capabilities.track && plugin.manifest.configKeys.length > 0;
 
 /** The applist reads the table makes: the tracked names and the pins. */
 export type TableStore = TrackedStore & Pick<ConfigStore, 'selectionFor'>;
@@ -73,6 +81,9 @@ export type RowState =
   | 'unavailable'
   | 'failed';
 
+/** Which packages a tab shows: the ones the applist tracks, or everything installed. */
+export type TableView = 'tracked' | 'installed';
+
 /** One row of the package table. */
 export interface Row {
   /** Unique across the table. */
@@ -80,7 +91,7 @@ export interface Row {
   readonly backend: string;
   readonly name: string;
   readonly subtype?: string;
-  /** False for a row a backend with no applist keys reported. */
+  /** Whether the applist tracks it. False for every row of a backend with no applist keys. */
   readonly tracked: boolean;
   /** The version on disk, once the backend says. */
   readonly installed?: string;
@@ -117,9 +128,14 @@ function fromStatus(base: Omit<Row, 'state'>, status: PackageStatus | undefined)
 export const rowKey = (backend: string, kind: PackageKind, name: string): string =>
   `${backend}:${kind}:${name}`;
 
-function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: BackendCheck): Row[] {
-  const backend = plugin.manifest.id;
-  if (plugin.manifest.configKeys.length === 0) {
+function rowsFor(
+  plugin: Plugin,
+  tracked: readonly TrackedPackage[],
+  check: BackendCheck,
+  view: TableView,
+): Row[] {
+  const { id: backend, configKeys, subtypes } = plugin.manifest;
+  if (configKeys.length === 0) {
     if (check.state !== 'loaded') return [];
     return check.statuses.map((status) =>
       fromStatus(
@@ -133,28 +149,44 @@ function rowsFor(plugin: Plugin, tracked: readonly TrackedPackage[], check: Back
       ),
     );
   }
-  return tracked
-    .filter((t) => t.backend === backend)
-    .map((t): Row => {
-      const base = {
-        key: rowKey(backend, t.kind, t.name),
-        backend,
-        name: t.name,
-        tracked: true,
-        ...(t.subtype === undefined ? {} : { subtype: t.subtype }),
-        ...(t.pin === undefined ? {} : { pin: t.pin }),
-      };
-      if (check.state === 'checking') return { ...base, state: 'checking' };
-      if (check.state !== 'loaded') return { ...base, state: check.state, reason: check.reason };
-      return fromStatus(
-        base,
-        check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
-      );
+  const mine = tracked.filter((t) => t.backend === backend);
+  // A row's identity, and its subtype and pin when it has them.
+  const base = (
+    kind: PackageKind,
+    name: string,
+    t: TrackedPackage | undefined,
+    subtype: string | undefined,
+  ): Omit<Row, 'state'> => ({
+    key: rowKey(backend, kind, name),
+    backend,
+    name,
+    tracked: t !== undefined,
+    ...(subtype === undefined ? {} : { subtype }),
+    ...(t?.pin === undefined ? {} : { pin: t.pin }),
+  });
+  // Until the check answers, the installed view can name only the tracked rows.
+  if (view === 'installed' && check.state === 'loaded') {
+    return check.statuses.map((status) => {
+      const { kind, name } = status.ref;
+      const t = mine.find((p) => p.name === name && p.kind === kind);
+      const subtype =
+        t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
+      return fromStatus(base(kind, name, t, subtype), status);
     });
+  }
+  return mine.map((t): Row => {
+    const row = base(t.kind, t.name, t, t.subtype);
+    if (check.state === 'checking') return { ...row, state: 'checking' };
+    if (check.state !== 'loaded') return { ...row, state: check.state, reason: check.reason };
+    return fromStatus(
+      row,
+      check.statuses.find((s) => s.ref.name === t.name && s.ref.kind === t.kind),
+    );
+  });
 }
 
 /**
- * The rows the tab `tab` holds: every backend's on the ALL tab, one
+ * The rows the tab `tab` holds in `view`: every backend's on the ALL tab, one
  * backend's on its own tab, none on any other. `checks` holds one entry for
  * each backend in `plugins`.
  */
@@ -163,10 +195,11 @@ export function tableRows(
   tracked: readonly TrackedPackage[],
   checks: ReadonlyMap<string, BackendCheck>,
   tab: string,
+  view: TableView = 'tracked',
 ): Row[] {
   return plugins
     .filter((p) => tab === ALL_TAB || p.manifest.id === tab)
-    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING));
+    .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING, view));
 }
 
 /** The check state a tab shows after its badge, or none once its checks loaded. */

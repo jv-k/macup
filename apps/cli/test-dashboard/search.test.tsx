@@ -1,4 +1,4 @@
-// The search and track overlay (ADR 0064, #264): on a backend tab, / opens a
+// The search and track overlay (ADR 0064, #264): on a backend tab, s opens a
 // filter input, and its results take the table's place until a pick is
 // tracked. On the ALL tab, the overlay first asks which backend to search.
 
@@ -16,7 +16,7 @@ describe('the search and track overlay', () => {
       await view.press(() => {
         for (let i = 0; i < NPM_TAB; i++) view.mockInput.pressTab();
       });
-      await view.press(() => view.mockInput.pressKey('/'));
+      await view.press(() => view.mockInput.pressKey('s'));
       for (const char of 'prettier') await view.press(() => view.mockInput.pressKey(char));
       const query = view.captureCharFrame();
       view.hold();
@@ -40,7 +40,7 @@ describe('the search and track overlay', () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
-      await view.press(() => view.mockInput.pressKey('/'));
+      await view.press(() => view.mockInput.pressKey('s'));
       const pick = view.captureCharFrame();
       // brew casks is the second target.
       await view.press(() => view.mockInput.pressArrow('down'));

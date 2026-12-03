@@ -23,7 +23,7 @@ exports[`package table draws the table checking 1`] = `
 │  git   ◐ Checking                                                                                                    │
 │  Tracked in the applist under brew formulas                                                                          │
 │ ◐ Checking 9 of 9 backends…                                                                                          │
-│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -51,7 +51,7 @@ exports[`package table draws the table loaded 1`] = `
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;
@@ -79,7 +79,7 @@ exports[`package table draws the table failed 1`] = `
 │  turbo   ✖ Failed                                                                                                    │
 │  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the cal…  │
 │ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
-│ tab Next  ↑↓ Move  space Mark  u Update  U All  i Install  t Untrack  / Search  r Check  a Output     ? Help  q Quit │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

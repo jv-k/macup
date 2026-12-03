@@ -75,9 +75,13 @@ describe('checkBackend', () => {
 
       expect(check.state).toBe(outcome);
       if (check.state === 'loaded') {
-        // Scoped to what the applist tracks, as `macup npm list` is.
+        // Everything installed, as `macup npm list --all` lists it, so an
+        // untracked package reaches the table too (#331).
         expect(check.statuses.map((s) => [s.ref.name, s.updateStatus])).toEqual([
           ['typescript', 'outdated'],
+          ['nodemon', 'current'],
+          ['eslint', 'outdated'],
+          ['bun', 'current'],
         ]);
       } else {
         expect(check).toMatchObject({ reason: expect.stringMatching(reason as RegExp) });

@@ -1,0 +1,57 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`tracking from the full list switches a tab to everything installed on a, with a bullet on the tracked rows, and back 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
+│ ──────────────────────────────────────────────────────────────────────────────────────── All installed, • tracked ── │
+│        Name                                                             Installed Latest    Pin     State            │
+│  ❯   • git                                                              2.40.0    2.43.0            ↑ Outdated       │
+│        curl                                                             8.0.0                       ✔ Current        │
+│        jq                                                               1.6                         ✔ Current        │
+│      • ripgrep                                                          14.0.0                      ✔ Current        │
+│        firefox                                                          120.0     121.0             ↑ Outdated       │
+│        visual-studio-code                                               1.85.0                      ✔ Current        │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked     ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;
+
+exports[`tracking from the full list filters the table by a part of the name, shows the filter in the rule, and Escape clears it 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   …      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────── /RIP ── │
+│      Name                                                     Backend   Installed Latest    Pin     State            │
+│  ❯   ripgrep                                                  brew      14.0.0                      ✔ Current        │
+│      typescript                                               npm       5.3.3     5.4.0             ↑ Outdated       │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│  ripgrep  14.0.0   ✔ Current                                                                                         │
+│  Tracked in the applist under brew formulas                                                                          │
+│ ! Checked 5 backends, 5 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;

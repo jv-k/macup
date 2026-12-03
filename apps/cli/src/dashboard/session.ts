@@ -59,7 +59,14 @@ import type {
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
 import { type BackendCheck, problemText } from './checks';
-import { type Row, type TableStore, type TrackedPackage, rowKey, trackedPackages } from './rows';
+import {
+  type Row,
+  type TableStore,
+  type TrackedPackage,
+  canTrack,
+  rowKey,
+  trackedPackages,
+} from './rows';
 import { type Tab, buildTabs } from './tabs';
 
 /** How a drawer line reads. */
@@ -75,8 +82,12 @@ export interface DrawerLine {
 /** What a key asked the session to do. */
 export type VerbRequest =
   | {
-      /** Install, update or untrack these rows. A row the verb does not apply to is passed over. */
-      readonly verb: 'install' | 'update' | 'untrack';
+      /**
+       * Install, update, track or untrack these rows. A row the verb does not
+       * apply to is passed over: track takes the untracked rows of a backend
+       * that can track, and untrack the tracked rows.
+       */
+      readonly verb: 'install' | 'update' | 'track' | 'untrack';
       readonly rows: readonly Row[];
     }
   | {
@@ -365,6 +376,15 @@ export class DashboardSession {
         return this.afterWrite(wrote);
       }
       case 'track': {
+        if ('rows' in request) {
+          const untracked = request.rows.filter((r) => !r.tracked);
+          let wrote = false;
+          for (const { plugin, subtype, names } of this.groups(untracked)) {
+            if (!canTrack(plugin)) continue;
+            wrote = (await this.write('track', plugin, names, subtype)) || wrote;
+          }
+          return this.afterWrite(wrote);
+        }
         const plugin = this.plugin(request.backend);
         const wrote =
           plugin !== undefined &&

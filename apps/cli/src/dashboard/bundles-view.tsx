@@ -26,22 +26,22 @@ import { capital } from '../ui/log';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
 import {
+  BUNDLE_STATES,
   type BundleEntry,
   type BundlePackageRow,
   type BundleRow,
-  type BundleState,
-  bundleRows,
+  type BundleTabView,
+  type Cursor,
+  cursorKey,
   stateLabel,
-  suppliedBy,
-  supplierOrder,
+  tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
-import { COLUMN_GAP, DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
+import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { type Palette, Pill } from './pill';
-import { STATES, fitCell, fitWords, stateText } from './rows';
-import { scrollKey } from './scroll';
+import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
+import type { ScrollKey } from './scroll';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
-import { isReturn } from './widgets';
 
 /** Where the read of the bundles is: not run yet, running, done, or stopped short. */
 export type BundleLoadState =
@@ -75,58 +75,6 @@ export function useBundleLoad(load: () => Promise<readonly BundleEntry[]>): Bund
   return { state, run };
 }
 
-/** Where the tab's cursors are: on the bundle table, or in one bundle's package table. */
-interface Cursor {
-  readonly at: number;
-  /** The key of the bundle Enter opened. */
-  readonly opened?: string;
-  readonly packageAt: number;
-  /** The place in the bundle's supplier order `f` has reached. */
-  readonly supplier: number;
-}
-
-/** What the tab shows now, from its read, its cursors and the backends' checks. */
-export interface BundleTabView {
-  readonly rows: readonly BundleRow[];
-  readonly at: number;
-  /** The bundle Enter opened, while its package table shows. */
-  readonly open?: BundleRow;
-  /** The suppliers `f` steps through, and the one it is on: undefined for every package. */
-  readonly suppliers: readonly (string | undefined)[];
-  readonly supplier: string | undefined;
-  /** The open bundle's packages the supplier filter keeps. */
-  readonly packages: readonly BundlePackageRow[];
-  readonly packageAt: number;
-}
-
-const last = (length: number): number => Math.max(0, length - 1);
-
-/** The view `cursor` gives over `entries`, each package judged by `checks`. */
-function tabView(
-  entries: readonly BundleEntry[],
-  cursor: Cursor,
-  plugins: readonly Plugin[],
-  checks: ReadonlyMap<string, BackendCheck>,
-): BundleTabView {
-  const rows = bundleRows(entries, plugins, checks);
-  const at = Math.min(cursor.at, last(rows.length));
-  const open = rows.find((r) => r.entry.key === cursor.opened);
-  if (open === undefined)
-    return { rows, at, suppliers: [], supplier: undefined, packages: [], packageAt: 0 };
-  const suppliers = supplierOrder(open.entry);
-  const supplier = suppliers[cursor.supplier % suppliers.length];
-  const packages = suppliedBy(open.packages, supplier);
-  return {
-    rows,
-    at,
-    open,
-    suppliers,
-    supplier,
-    packages,
-    packageAt: Math.min(cursor.packageAt, last(packages.length)),
-  };
-}
-
 /** The tab: what it shows, and its keys. */
 export interface BundleTab {
   readonly view: BundleTabView;
@@ -134,7 +82,7 @@ export interface BundleTab {
    * Answer one key with `page` rows in view. True when the tab took it: a
    * scroll key, Enter on a bundle, and Escape or `f` in a bundle.
    */
-  key(key: { readonly name: string; readonly shift: boolean }, page: number): boolean;
+  key(key: ScrollKey, page: number): boolean;
 }
 
 /** The tab's cursors over the read in `load`, with each package judged by `checks`. */
@@ -149,30 +97,17 @@ export function useBundleTab(
   latest.current = cursor;
   const entries = load.state.step === 'done' ? load.state.entries : [];
   const view = tabView(entries, cursor, plugins, checks);
-  const key = (pressed: { readonly name: string; readonly shift: boolean }, page: number) => {
-    const now = tabView(entries, latest.current, plugins, checks);
-    const move = (next: Cursor) => {
-      latest.current = next;
-      setCursor(next);
-      return true;
-    };
-    if (now.open === undefined) {
-      const to = scrollKey(pressed, now.at, now.rows.length, page);
-      if (to !== undefined) return move({ ...latest.current, at: to });
-      const row = now.rows[now.at];
-      if (isReturn(pressed) && row !== undefined) {
-        return move({ at: now.at, opened: row.entry.key, packageAt: 0, supplier: 0 });
-      }
-      return false;
-    }
-    const to = scrollKey(pressed, now.packageAt, now.packages.length, page);
-    if (to !== undefined) return move({ ...latest.current, packageAt: to });
-    if (pressed.name === 'escape') return move({ at: now.at, packageAt: 0, supplier: 0 });
-    if (pressed.name === 'f') {
-      const supplier = (latest.current.supplier + 1) % now.suppliers.length;
-      return move({ ...latest.current, packageAt: 0, supplier });
-    }
-    return false;
+  const key = (pressed: ScrollKey, page: number) => {
+    const next = cursorKey(
+      latest.current,
+      tabView(entries, latest.current, plugins, checks),
+      pressed,
+      page,
+    );
+    if (next === undefined) return false;
+    latest.current = next;
+    setCursor(next);
+    return true;
   };
   return { view, key };
 }
@@ -198,17 +133,6 @@ export function bundleHints(open: boolean): readonly KeyHint[] {
     { key: 'q', action: 'Quit' },
   ];
 }
-
-/** How each bundle state reads in the state column and the detail strip. */
-const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string, role: Role]>> = {
-  realized: [GLYPHS.success, 'good'],
-  partial: [GLYPHS.warning, 'warning'],
-  'not-adopted': [GLYPHS.unmarked, 'muted'],
-  moved: [GLYPHS.warning, 'accent'],
-  shadowed: [GLYPHS.bullet, 'muted'],
-  checking: [GLYPHS.activity, 'muted'],
-  unresolved: [GLYPHS.error, 'bad'],
-};
 
 const bundleStateText = (row: BundleRow): string =>
   `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
@@ -273,17 +197,13 @@ const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
   state: 'State',
 };
 
-/** `text` in a column of `cells` cells, the gap last unless the column is. */
-const columnText = (text: string, cells: number, lastColumn: boolean): string =>
-  lastColumn ? fitCell(text, cells) : `${fitCell(text, cells - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
-
 function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: string, role: Role] {
   const total = row.packages.length;
   switch (column) {
     case 'bundle':
       return [row.entry.name, row.state === 'shadowed' ? 'muted' : 'text'];
     case 'source':
-      return [row.entry.source, 'muted'];
+      return [row.entry.source ?? '', 'muted'];
     case 'extends':
       return [row.entry.extends.join(', '), 'info'];
     case 'packages':
@@ -307,7 +227,7 @@ function packageCell(
     case 'name':
       return [row.name, 'text'];
     case 'target':
-      return [row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`, 'muted'];
+      return [targetText(row), 'muted'];
     case 'installed':
       return [row.installed ?? pending, 'muted'];
     case 'latest':
@@ -548,9 +468,8 @@ export function BundleStrip({
   if (open !== undefined) {
     const row = view.packages[view.packageAt];
     if (row === undefined) return line(`${open.entry.name} has no package to show here.`);
-    const target = row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
     const where = [
-      `${capital(target)}, supplied by ${row.from}`,
+      `${capital(targetText(row))}, supplied by ${row.from}`,
       ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
     ].join(', ');
     return (

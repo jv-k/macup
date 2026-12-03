@@ -23,7 +23,7 @@ import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
-import { spaces } from './layout';
+import { COLUMN_GAP, spaces } from './layout';
 import { ALL_TAB } from './tabs';
 
 /** One package the applist tracks, as the table needs it before any check. */
@@ -293,6 +293,14 @@ export function activity(
   const tone = failed.length > 0 || timedOut.length > 0 ? 'warning' : 'good';
   return { tone, text: `${sentences.join('. ')}.` };
 }
+
+/** `text` in a table column `width` cells wide, the column gap last unless the column is. */
+export const columnText = (text: string, width: number, last: boolean): string =>
+  last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
+
+/** Where a row's package comes from: its backend, and its subtype when it has one. */
+export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
+  row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
 
 /**
  * `text` in exactly `width` terminal cells: padded with spaces, or cut with an

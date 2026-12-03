@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   columnWidths,
   drawerSplit,
+  fitColumns,
   fitView,
   resultNameCells,
   tabWindow,
@@ -133,6 +134,25 @@ describe('columnWidths', () => {
       latest,
       state: 15,
     });
+  });
+});
+
+describe('fitColumns', () => {
+  const COLUMNS = [
+    { id: 'a', cells: 10 },
+    { id: 'b', cells: 8 },
+    { id: 'c', cells: 6 },
+  ] as const;
+
+  // The row marker takes 4 cells before the columns.
+  it.each([
+    { case: 'gives the first column the room left', inner: 40, kept: { a: 22, b: 8, c: 6 } },
+    { case: 'drops columns in the drop order', inner: 20, kept: { a: 10, c: 6 } },
+    { case: 'keeps the first column when nothing is left to drop', inner: 4, kept: { a: 10 } },
+  ])('$case', ({ inner, kept }) => {
+    const fitted = fitColumns(COLUMNS, ['b', 'c'], inner);
+
+    expect(Object.fromEntries(fitted.map((c) => [c.id, c.cells]))).toEqual(kept);
   });
 });
 

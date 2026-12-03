@@ -75,6 +75,8 @@ describe('resolveBundle: extends (ADR 0046)', () => {
       { key: 'npm', name: 'tsx', from: 'right' },
       { key: 'brew.formulas', name: 'jq', from: 'app' },
     ]);
+    // The chain the flatten visited, base once, the bundle itself last.
+    expect(resolved.chain).toEqual(['base', 'left', 'right', 'app']);
     expect(resolved.warnings).toEqual([]);
   });
 

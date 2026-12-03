@@ -36,6 +36,7 @@ import {
   type FlatBundle,
   type ResolveContext,
   type ResolvedBundle,
+  classifyReference,
   identityRuleFor,
   resolveBundle,
 } from '../bundles/resolve';
@@ -47,8 +48,11 @@ import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { ExecRunner, PackageKind, Plugin } from '../plugins/types';
+import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { type Row, judgedRow, rowKey } from './rows';
+import { type ScrollKey, scrollKey } from './scroll';
+import { isReturn } from './widgets';
 
 /** Where a definition lives, as the source column says it. */
 export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
@@ -76,7 +80,8 @@ export interface BundleEntry {
   /** Unique across the tab. */
   readonly key: string;
   readonly name: string;
-  readonly source: BundleSourceLabel;
+  /** Absent for a dangling bare name that nothing on this machine places. */
+  readonly source?: BundleSourceLabel;
   /** The definition's path, or its origin and cache file, `~` for the home directory. */
   readonly where: string;
   readonly description?: string;
@@ -163,9 +168,11 @@ function flatPackages(
   });
 }
 
-// A dangling bundle's last-known set, which stands in for it (ADR 0080).
+// A dangling bundle's last-known set, which stands in for it (ADR 0080),
+// each package supplied by `from`, the name the row goes by.
 function recordPackages(
   bundle: AdoptedBundle,
+  from: string,
   plugins: readonly Plugin[],
   identity: IdentityRule,
 ): BundlePackage[] {
@@ -187,10 +194,32 @@ function recordPackages(
         ...(subtype === undefined ? {} : { subtype }),
         name: record.name,
         ...(pin === undefined ? {} : { pin }),
-        from: bundle.ref,
+        from,
       },
     ];
   });
+}
+
+/** What a bundle resolves to, else its last-known set, else nothing. */
+function packagesOf(
+  resolved: ResolvedBundle | undefined,
+  adopted: AdoptedBundle | undefined,
+  name: string,
+  plugins: readonly Plugin[],
+  identity: IdentityRule,
+): BundlePackage[] {
+  if (resolved !== undefined) return flatPackages(resolved.flat, plugins, identity);
+  return adopted === undefined ? [] : recordPackages(adopted, name, plugins, identity);
+}
+
+// Where a reference the catalog does not hold was defined: its last-known
+// source, else what its spelling says. A bare name with neither says nothing.
+function danglingSource(bundle: AdoptedBundle): BundleSourceLabel | undefined {
+  const kind = bundle.lastKnown?.source.kind;
+  if (kind !== undefined) return kind === 'cache' ? 'remote' : kind;
+  const spelled = classifyReference(bundle.ref);
+  if (spelled === 'name') return undefined;
+  return spelled === 'path' ? 'path' : 'remote';
 }
 
 const names = (records: readonly PackageRecord[]): string[] => records.map((r) => r.name);
@@ -297,12 +326,6 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
     const winner = entry.shadowed
       ? catalog.slice(0, i).find((w) => w.name === entry.name && !w.shadowed)
       : undefined;
-    const packages =
-      resolved !== undefined
-        ? flatPackages(resolved.flat, plugins, identity)
-        : adopted !== undefined
-          ? recordPackages(adopted, plugins, identity)
-          : [];
     entries.push({
       key: `${entry.name}\0${i}`,
       name: entry.name,
@@ -313,7 +336,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       parents: parentsOf(resolved),
       adopted: entry.adopted,
       ...(winner === undefined ? {} : { shadowedBy: whereOf(winner.source, home) }),
-      packages,
+      packages: packagesOf(resolved, adopted, entry.name, plugins, identity),
       ...drift(adopted),
       ...(problem === undefined ? {} : { problem }),
     });
@@ -321,10 +344,12 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
   for (const bundle of set.bundles) {
     if (shown.has(bundle)) continue;
     const { resolved } = bundle;
+    const name = resolved?.name ?? bundle.ref;
+    const source = resolved === undefined ? danglingSource(bundle) : sourceLabel(resolved.source);
     entries.push({
       key: `adopted\0${bundle.ref}`,
-      name: resolved?.name ?? bundle.ref,
-      source: resolved === undefined ? 'path' : sourceLabel(resolved.source),
+      name,
+      ...(source === undefined ? {} : { source }),
       where: resolved === undefined ? bundle.ref : whereOf(resolved.source, home),
       ...(resolved?.body.description === undefined
         ? {}
@@ -332,10 +357,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       extends: resolved?.body.extends ?? [],
       parents: parentsOf(resolved),
       adopted: true,
-      packages:
-        resolved === undefined
-          ? recordPackages(bundle, plugins, identity)
-          : flatPackages(resolved.flat, plugins, identity),
+      packages: packagesOf(resolved, bundle, name, plugins, identity),
       ...drift(bundle),
       ...(bundle.dangling === undefined ? {} : { problem: bundle.dangling }),
     });
@@ -450,7 +472,7 @@ export function stateLabel(row: BundleRow): string {
     case 'not-adopted':
       return 'Not adopted';
     case 'moved':
-      return `Moved +${row.entry.moved?.added.length ?? 0} −${row.entry.moved?.dropped.length ?? 0}`;
+      return `Moved +${row.entry.moved?.added.length ?? 0} ${GLYPHS.minus}${row.entry.moved?.dropped.length ?? 0}`;
     case 'shadowed':
       return 'Shadowed';
     case 'checking':
@@ -474,4 +496,100 @@ export function suppliedBy<T extends { readonly from: string }>(
   supplier: string | undefined,
 ): T[] {
   return supplier === undefined ? [...rows] : rows.filter((r) => r.from === supplier);
+}
+
+/** How each bundle state reads in the state column and the detail strip: its glyph and role. */
+export const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string, role: Role]>> = {
+  realized: [GLYPHS.success, 'good'],
+  partial: [GLYPHS.warning, 'warning'],
+  'not-adopted': [GLYPHS.unmarked, 'muted'],
+  moved: [GLYPHS.warning, 'accent'],
+  shadowed: [GLYPHS.bullet, 'muted'],
+  checking: [GLYPHS.activity, 'muted'],
+  unresolved: [GLYPHS.error, 'bad'],
+};
+
+const bundleStateText = (row: BundleRow): string =>
+  `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
+
+/** Where the tab's cursors are: on the bundle table, or in one bundle's package table. */
+export interface Cursor {
+  readonly at: number;
+  /** The key of the bundle Enter opened. */
+  readonly opened?: string;
+  readonly packageAt: number;
+  /** The place in the bundle's supplier order `f` has reached. */
+  readonly supplier: number;
+}
+
+/** What the tab shows now, from its read, its cursors and the backends' checks. */
+export interface BundleTabView {
+  readonly rows: readonly BundleRow[];
+  readonly at: number;
+  /** The bundle Enter opened, while its package table shows. */
+  readonly open?: BundleRow;
+  /** The suppliers `f` steps through, and the one it is on: undefined for every package. */
+  readonly suppliers: readonly (string | undefined)[];
+  readonly supplier: string | undefined;
+  /** The open bundle's packages the supplier filter keeps. */
+  readonly packages: readonly BundlePackageRow[];
+  readonly packageAt: number;
+}
+
+const last = (length: number): number => Math.max(0, length - 1);
+
+/** The view `cursor` gives over `entries`, each package judged by `checks`. */
+export function tabView(
+  entries: readonly BundleEntry[],
+  cursor: Cursor,
+  plugins: readonly Plugin[],
+  checks: ReadonlyMap<string, BackendCheck>,
+): BundleTabView {
+  const rows = bundleRows(entries, plugins, checks);
+  const at = Math.min(cursor.at, last(rows.length));
+  const open = rows.find((r) => r.entry.key === cursor.opened);
+  if (open === undefined)
+    return { rows, at, suppliers: [], supplier: undefined, packages: [], packageAt: 0 };
+  const suppliers = supplierOrder(open.entry);
+  const supplier = suppliers[cursor.supplier % suppliers.length];
+  const packages = suppliedBy(open.packages, supplier);
+  return {
+    rows,
+    at,
+    open,
+    suppliers,
+    supplier,
+    packages,
+    packageAt: Math.min(cursor.packageAt, last(packages.length)),
+  };
+}
+
+/**
+ * The cursors after one key with `page` rows in view, or undefined when the
+ * tab does not take the key. On the bundle table the scroll keys move the
+ * cursor and Enter opens the bundle at it. In a bundle the scroll keys move
+ * through its packages, `f` steps to the next supplier and Escape goes back.
+ */
+export function cursorKey(
+  cursor: Cursor,
+  view: BundleTabView,
+  key: ScrollKey,
+  page: number,
+): Cursor | undefined {
+  if (view.open === undefined) {
+    const to = scrollKey(key, view.at, view.rows.length, page);
+    if (to !== undefined) return { ...cursor, at: to };
+    const row = view.rows[view.at];
+    if (isReturn(key) && row !== undefined) {
+      return { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
+    }
+    return undefined;
+  }
+  const to = scrollKey(key, view.packageAt, view.packages.length, page);
+  if (to !== undefined) return { ...cursor, packageAt: to };
+  if (key.name === 'escape') return { at: view.at, packageAt: 0, supplier: 0 };
+  if (key.name === 'f') {
+    return { ...cursor, packageAt: 0, supplier: (cursor.supplier + 1) % view.suppliers.length };
+  }
+  return undefined;
 }

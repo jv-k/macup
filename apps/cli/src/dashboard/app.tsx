@@ -112,11 +112,13 @@ import {
   type TrackedPackage,
   activity,
   canTrack,
+  columnText,
   fitCell,
   fitWords,
   stateText,
   tabMark,
   tableRows,
+  targetText,
 } from './rows';
 import { scrollKey, useWindow } from './scroll';
 import { searchTargets } from './search';
@@ -285,10 +287,6 @@ const HEADS: Readonly<Record<ColumnId, string>> = {
   state: 'State',
 };
 
-/** `text` in `width` cells of a table column, the column gap last unless the column is. */
-const columnText = (text: string, width: number, last: boolean): string =>
-  last ? fitCell(text, width) : `${fitCell(text, width - COLUMN_GAP)}${spaces(COLUMN_GAP)}`;
-
 /** The cells before each name in the installed view, where a bullet marks a tracked row. */
 const trackedMark = (row: Row): string =>
   `${row.tracked ? GLYPHS.bullet : ' '}${spaces(GLYPH_CELLS - 1)}`;
@@ -422,7 +420,7 @@ function DetailStrip({
     );
   }
   const [, , role] = STATES[row.state];
-  const from = row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
+  const from = targetText(row);
   const where = [
     row.tracked
       ? `Tracked in the applist under ${from}`

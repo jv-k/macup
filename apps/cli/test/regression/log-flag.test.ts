@@ -11,6 +11,7 @@ import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { RunRecord } from '../../src/exec/logging';
 import { getVersion } from '../../src/version';
 import { type MainRun, runMain } from '../fixtures/run-main';
 
@@ -155,15 +156,6 @@ describe('--log composes with the other global flags (#16)', () => {
 // #124: the log names the run itself, so a reader can tell which invocation a
 // block of records belongs to, and a run that dies before its first subprocess
 // still leaves a line.
-interface RunRecord {
-  kind: 'run';
-  pid: number;
-  ts: string;
-  version: string;
-  argv: string[];
-  applist: string;
-}
-
 describe('the run record (#124)', () => {
   it('opens the run with one redacted run record, before its subprocess records', async () => {
     const { dir, env, log } = sandbox();

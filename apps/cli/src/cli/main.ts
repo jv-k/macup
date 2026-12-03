@@ -115,7 +115,7 @@ async function start(
   );
   // As typed, for the log's run record: preprocessing strips the global flags
   // from `args` in place.
-  const typed = args.slice(2);
+  const argvAsTyped = args.slice(2);
   let prepared: PreparedArgv;
   try {
     prepared = prepareArgv(args, trackablePluginIds);
@@ -137,7 +137,7 @@ async function start(
       ...prepared.flags,
       applist: prepared.applist,
       log: prepared.log,
-      argv: typed,
+      argv: argvAsTyped,
       theme: prepared.theme,
       json: hasJsonFlag(args),
     });

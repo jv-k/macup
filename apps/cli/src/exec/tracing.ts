@@ -24,8 +24,9 @@ export interface TracingOptions {
 
 /**
  * Decorator over an ExecRunner that emits a pre-trace header (`$ cmd args`,
- * with credential-shaped values masked by redactArgs) before the call, line-buffered live output as it streams, and a summary
- * (`↳ exit=N · Nms`) after completion. Output goes to stderr by default so
+ * with credential-shaped values masked by redactArgs) before the call,
+ * line-buffered live output as it streams, and a summary (`↳ exit=N · Nms`)
+ * after completion. Output goes to stderr by default so
  * JSON-piped flows stay clean.
  *
  * Inner runners that don't honor the onStdout/onStderr callbacks (e.g. the

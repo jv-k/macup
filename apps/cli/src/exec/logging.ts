@@ -1,9 +1,9 @@
 /**
  * File logging (#16): an ExecRunner decorator that appends one record per
  * subprocess to a file, after one record for the run itself (#124), for cron
- * and launchd runs, audit trails, and bug reports. ADR 0010 makes the ExecRunner the single seam every command passes
- * through, which is what lets this be one decorator rather than a call at
- * every shell-out site.
+ * and launchd runs, audit trails, and bug reports. ADR 0010 makes the
+ * ExecRunner the single seam every command passes through, which is what lets
+ * this be one decorator rather than a call at every shell-out site.
  *
  * It is a pure side channel. Terminal output is byte-identical with and
  * without it, so unlike --debug and --verbose it composes with whatever else

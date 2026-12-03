@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { TracingExecRunner } from '../../../src/exec/tracing';
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../../../src/plugins/types';
-import { StubRunner } from './support';
 
 function makeInner() {
   return new FixtureExecRunner({
@@ -148,11 +147,15 @@ describe('TracingExecRunner — live streaming', () => {
 describe('TracingExecRunner — redaction', () => {
   it('masks a credential in the header but runs the real arguments', async () => {
     const out: string[] = [];
-    const inner = new StubRunner();
+    const args = ['install', '--token', 'SEKRET', 'ripgrep'];
+    // Keyed on the real arguments: a runner handed the masked ones misses it.
+    const inner = new FixtureExecRunner({
+      fixtures: [{ cmd: 'brew', args, result: { stdout: 'installed\n', stderr: '', exitCode: 0 } }],
+    });
     const t = new TracingExecRunner(inner, { print: (l) => out.push(l), color: false });
-    await t.run('brew', ['install', '--token', 'SEKRET', 'ripgrep']);
+    const r = await t.run('brew', args);
+    expect(r.stdout).toBe('installed\n');
     expect(out[0]).toBe('$ brew install --token *** ripgrep');
     expect(out.join('\n')).not.toContain('SEKRET');
-    expect(inner.calls[0]?.args).toEqual(['install', '--token', 'SEKRET', 'ripgrep']);
   });
 });

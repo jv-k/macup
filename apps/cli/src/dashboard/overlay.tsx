@@ -18,6 +18,7 @@ import { clipToWidth, visualWidth } from '../ui/width';
 import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
+import { scrollKey, useWindow } from './scroll';
 import { type SearchTarget, searchTargets } from './search';
 import type { DashboardSession, SearchOutcome } from './session';
 import { ROW_MARKER } from './size';
@@ -93,23 +94,21 @@ const trackedUnder = (tracked: readonly TrackedPackage[], target: SearchTarget):
       .map((t) => t.name),
   );
 
-/** One step up or down a list of `length`, kept inside it. */
-const move = (cursor: number, key: KeyEvent, length: number): number => {
-  if (key.name === 'down') return Math.min(length - 1, cursor + 1);
-  if (key.name === 'up') return Math.max(0, cursor - 1);
-  return cursor;
-};
-
 /**
  * The overlay for one dashboard. `track` runs the track verb for the names
- * picked under a target, and the overlay closes as it starts.
+ * picked under a target, and the overlay closes as it starts. Its lists page
+ * by `page` rows, the rows they show under the head.
  */
 export function useSearchOverlay(
   session: DashboardSession,
   plugins: readonly Plugin[],
   tracked: readonly TrackedPackage[],
   track: (target: SearchTarget, names: readonly string[]) => void,
+  page: number,
 ): SearchOverlay {
+  // The cursor where a scroll key moves it in a list of `length`, or where it was.
+  const move = (cursor: number, key: KeyEvent, length: number): number =>
+    scrollKey(key, cursor, length, page) ?? cursor;
   const [overlay, setOverlay] = useState<Overlay | undefined>();
   const input = useFilterInput();
   const marks = useMultiSelect();
@@ -248,6 +247,15 @@ export function SearchOverlayView({
   colors: Palette;
 }): ReactNode {
   const { overlay, input, marks } = search;
+  // The head takes its rows, and the lists scroll to keep the cursor in view.
+  const shown = Math.max(1, rows - OVERLAY_HEAD_ROWS);
+  const list =
+    overlay?.step === 'pick'
+      ? { cursor: overlay.cursor, length: overlay.targets.length }
+      : overlay?.step === 'results' && overlay.outcome.kind === 'found'
+        ? { cursor: overlay.cursor, length: overlay.outcome.results.length }
+        : { cursor: 0, length: 0 };
+  const first = useWindow(list.cursor, shown, list.length);
   if (overlay === undefined) return null;
   const indent = spaces(ROW_MARKER);
 
@@ -259,10 +267,10 @@ export function SearchOverlayView({
           <Pill text="SEARCH" roundPills={roundPills} colors={colors} />
           <span fg={colors.muted}>{`${spaces(HEAD_GAP)}Which backend?`}</span>
         </text>
-        {overlay.targets.map((target, i) => (
+        {overlay.targets.slice(first, first + shown).map((target, i) => (
           <ListRow
             key={target.label}
-            cursor={i === overlay.cursor}
+            cursor={first + i === overlay.cursor}
             marked={false}
             name={target.label}
             note=""
@@ -321,9 +329,6 @@ export function SearchOverlayView({
     );
   }
   const already = trackedUnder(tracked, overlay.target);
-  // The head takes its rows, and the results scroll to keep the cursor in view.
-  const shown = Math.max(1, rows - OVERLAY_HEAD_ROWS);
-  const first = Math.max(0, overlay.cursor - shown + 1);
   return (
     <>
       {head}

@@ -57,6 +57,19 @@ export const HELP_HINTS: readonly KeyHint[] = [
   { key: 'q', action: 'Quit' },
 ];
 
+/**
+ * The hint line while the drawer takes the scroll keys: they scroll it, End
+ * follows the tail again, and Escape gives the keys back to the table.
+ */
+export const DRAWER_HINTS: readonly KeyHint[] = [
+  { key: ARROW_KEYS, action: 'Scroll', drop: 4 },
+  { key: 'pgup pgdn', action: 'Page', drop: 2 },
+  { key: 'end', action: 'Follow', drop: 3 },
+  { key: 'esc', action: 'Back', drop: 1 },
+  { key: '?', action: 'Help' },
+  { key: 'q', action: 'Quit' },
+];
+
 /** One group of keys in the help: its head, then each key and what it does. */
 interface HelpGroup {
   readonly head: string;
@@ -70,7 +83,10 @@ const HELP_GROUPS: readonly HelpGroup[] = [
     keys: [
       ['tab', 'Next tab'],
       ['shift+tab', 'Previous tab'],
-      [ARROW_KEYS, 'Move the cursor'],
+      [`${ARROW_KEYS} j k`, 'Move the cursor'],
+      ['pgup pgdn', 'Move a page'],
+      ['home g', 'Jump to the top'],
+      ['end G', 'Jump to the bottom'],
     ],
   },
   {
@@ -95,6 +111,7 @@ const HELP_GROUPS: readonly HelpGroup[] = [
     head: 'View',
     keys: [
       ['a', 'Show the output'],
+      ['o', 'Scroll the output, or stop'],
       ['?', 'Show this help'],
       ['esc', 'Close the search or help'],
       ['q', 'Quit, as ctrl+c does'],

@@ -3,16 +3,19 @@
  * the detail strip for the package at the cursor, the activity line and the
  * key hints. Tracked packages show at once from the applist, every backend is
  * checked in parallel with a checking mark on its tab until it answers, and r
- * checks every backend again. Tab and Shift-Tab move between tabs, the arrow
- * keys move the cursor, and q or Ctrl-C quits.
+ * checks every backend again. Tab and Shift-Tab move between tabs, the pager's
+ * keys move the cursor (`scroll.ts`), and q or Ctrl-C quits. A table longer
+ * than its view scrolls only when the cursor would leave it, and its rule
+ * says which rows are in view.
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
  * the marked rows or the row at the cursor, U updates everything outdated on
  * the tab, i installs, and t untracks. While a verb runs, the activity line
- * opens into a drawer of its output, which a toggles, and the cursor follows
- * the package being changed, onto the ALL tab when the open tab does not
- * hold it. / opens the search and track overlay in place of the table, and ?
- * opens the help, which lists every key (`help.tsx`).
+ * opens into a drawer of its output, which a toggles and o scrolls
+ * (`drawer.ts`), and the cursor follows the package being changed, onto the
+ * ALL tab when the open tab does not hold it. / opens the search and track
+ * overlay in place of the table, and ? opens the help, which lists every key
+ * (`help.tsx`).
  *
  * Every colour comes from the theme tokens through {@link sgrColor}, every
  * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
@@ -30,7 +33,8 @@ import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
-import { HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
+import { type DrawerView, useDrawer } from './drawer';
+import { DRAWER_HINTS, HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
 import {
   CLIP_GAP,
   CLIP_MARK,
@@ -40,12 +44,14 @@ import {
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
+  OVERLAY_HEAD_ROWS,
   PANEL_PADDING,
   PILL_CAP,
   PILL_PADDING,
   RULE_ROWS,
   TABLE_HEAD_ROWS,
   TAB_GAP,
+  TITLE_GAP,
   frameInner,
   panelInner,
   pillCells,
@@ -64,13 +70,8 @@ import {
   tabMark,
   tableRows,
 } from './rows';
-import {
-  type DashboardSession,
-  type DrawerLine,
-  type DrawerTone,
-  RUNNING,
-  type VerbRequest,
-} from './session';
+import { scrollKey, useWindow } from './scroll';
+import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
   type ColumnId,
   DETAIL_ROWS,
@@ -82,9 +83,6 @@ import {
 } from './size';
 import { ALL_TAB, DOCTOR_TAB, type Tab } from './tabs';
 import { useMultiSelect, useSpinner } from './widgets';
-
-/** The most drawer lines the dashboard keeps. The JSON-lines log keeps the full record (ADR 0045). */
-const DRAWER_KEEP = 500;
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -396,19 +394,28 @@ function GlyphLine({
   );
 }
 
+/** Words set into a panel's rule, at its left or its right end. */
+interface PanelTitle {
+  readonly text: string;
+  readonly color: ColorInput | undefined;
+  readonly align: 'left' | 'right';
+}
+
 /**
  * A panel: a rule along its top, then its content inside the panel padding,
  * `gap` blank rows below the panel above it. It takes `height` rows, or the
- * rows left over when it grows.
+ * rows left over when it grows. A title sits in the rule.
  */
 function Panel({
   rule,
+  title,
   gap = 0,
   height,
   grow = false,
   children,
 }: {
   rule: ColorInput | undefined;
+  title?: PanelTitle | undefined;
   gap?: number;
   height?: number;
   grow?: boolean;
@@ -418,6 +425,13 @@ function Panel({
     <box
       {...(height === undefined ? {} : { height })}
       {...(grow ? { flexGrow: 1 } : {})}
+      {...(title === undefined
+        ? {}
+        : {
+            title: `${spaces(TITLE_GAP)}${title.text}${spaces(TITLE_GAP)}`,
+            titleAlignment: title.align,
+            ...(title.color === undefined ? {} : { titleColor: title.color }),
+          })}
       marginTop={gap}
       flexDirection="column"
       border={['top']}
@@ -457,41 +471,71 @@ const DRAWER: Readonly<Record<DrawerTone, readonly [glyph: string, role: Role]>>
   bad: [GLYPHS.error, 'bad'],
 };
 
-/** The drawer: the last `height` lines a verb said, under a rule, the newest at the bottom, `gap` blank rows below the panel above it. */
+/** What the last row of a scrolled-back drawer says after its arrow: how many lines wait below. */
+const newLinesText = (below: number): string => `${below} new ${below === 1 ? 'line' : 'lines'}`;
+
+/**
+ * The drawer: the lines a verb said, under a rule, the newest at the bottom,
+ * `gap` blank rows below the panel above it. It follows the tail until the
+ * person scrolls it back, when its last row counts the lines below. While it
+ * takes the scroll keys, its rule is drawn as the table's is and its title
+ * carries the cursor.
+ */
 function Drawer({
-  lines,
+  view,
+  empty,
+  focused,
   height,
   gap,
   width,
   colors,
 }: {
-  lines: readonly DrawerLine[];
+  view: DrawerView;
+  empty: boolean;
+  focused: boolean;
   height: number;
   gap: number;
   width: number;
   colors: Palette;
 }): ReactNode {
+  const title: PanelTitle = {
+    text: focused ? `${GLYPHS.cursor} Output` : 'Output',
+    color: focused ? colors.selection : colors.muted,
+    align: 'left',
+  };
   return (
-    <Panel rule={colors.muted} gap={gap} height={height + RULE_ROWS}>
-      {lines.length === 0 ? (
+    <Panel
+      rule={focused ? colors.selection : colors.muted}
+      title={title}
+      gap={gap}
+      height={height + RULE_ROWS}
+    >
+      {empty ? (
         <text fg={colors.muted}>No output yet</text>
       ) : (
-        lines.slice(-height).map((line, i) => {
-          const [glyph, role] = DRAWER[line.tone];
+        view.rows.map((row) => {
+          const [glyph, role] = DRAWER[row.tone];
           return (
-            // Lines have no identity of their own, and only the newest move.
             <GlyphLine
-              // biome-ignore lint/suspicious/noArrayIndexKey: a line's place in the tail is its identity
-              key={i}
-              glyph={glyph}
+              key={`${row.line}-${row.part}`}
+              glyph={row.part === 0 ? glyph : ' '}
               glyphColor={colors[role]}
-              text={line.text}
-              textColor={line.tone === 'stream' ? colors.muted : colors.text}
+              text={row.text}
+              textColor={row.tone === 'stream' ? colors.muted : colors.text}
               width={width}
             />
           );
         })
       )}
+      {view.below > 0 ? (
+        <GlyphLine
+          glyph={GLYPHS.down}
+          glyphColor={colors.accent}
+          text={newLinesText(view.below)}
+          textColor={colors.accent}
+          width={width}
+        />
+      ) : null}
     </Panel>
   );
 }
@@ -533,16 +577,6 @@ function useChecks(
   return [checks, run, mergeChecks];
 }
 
-/** The drawer's lines as the session says them, the newest last. */
-function useDrawerLines(session: DashboardSession): readonly DrawerLine[] {
-  const [lines, setLines] = useState<readonly DrawerLine[]>([]);
-  useEffect(
-    () => session.listen((line) => setLines((prev) => [...prev, line].slice(-DRAWER_KEEP))),
-    [session],
-  );
-  return lines;
-}
-
 /** The whole dashboard surface. */
 export function Dashboard({
   tabs: firstTabs,
@@ -561,27 +595,40 @@ export function Dashboard({
   const [cursor, setCursor] = useState(0);
   const [checks, checkAgain, mergeChecks] = useChecks(plugins, check);
   const marks = useMultiSelect();
-  const lines = useDrawerLines(session);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Which panel the scroll keys move: the table, or the open drawer once o gives it them.
+  const [focus, setFocus] = useState<'table' | 'drawer'>('table');
   const [helpOpen, setHelpOpen] = useState(false);
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
-  const search = useSearchOverlay(session, plugins, tracked, (target, names) =>
-    start({
-      verb: 'track',
-      backend: target.backend,
-      names,
-      ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
-    }),
+  const fit = fitView(width, height);
+  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
+  // The panels sit inside their own padding.
+  const content = panelInner(width);
+  const drawer = useDrawer(session, content, split.drawer);
+  const scrolling = focus === 'drawer' && split.drawer > 0;
+  const search = useSearchOverlay(
+    session,
+    plugins,
+    tracked,
+    (target, names) =>
+      start({
+        verb: 'track',
+        backend: target.backend,
+        names,
+        ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
+      }),
+    Math.max(1, split.table - OVERLAY_HEAD_ROWS),
   );
   const spinner = useSpinner(running !== undefined || search.overlay?.step === 'searching');
-  const fit = fitView(width, height);
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   const rows = tableRows(plugins, tracked, checks, tabId);
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
+  // The table scrolls only when the cursor would leave it.
+  const first = useWindow(at, split.table, rows.length);
 
   // Follow the package being changed: the cursor moves to its row, on the ALL
   // tab when the open tab does not hold it.
@@ -601,6 +648,7 @@ export function Dashboard({
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
     setDrawerOpen(true);
+    drawer.follow();
     marks.clear();
     void session.run(request, checks, setChanging).then((result) => {
       mergeChecks(result.checks);
@@ -633,15 +681,23 @@ export function Dashboard({
       return;
     }
     if (key.sequence === '?') return setHelpOpen(true);
+    // The drawer takes the scroll keys while it has them, and Escape or o gives them back.
+    if (scrolling) {
+      if (key.name === 'escape' || key.name === 'o') return setFocus('table');
+      if (drawer.key(key)) return;
+    } else if (key.name === 'o' && split.drawer > 0) return setFocus('drawer');
     if (key.name === 'tab') {
       const step = key.shift ? -1 : 1;
       setSelected((i) => (i + step + tabs.length) % tabs.length);
       setCursor(0);
       return;
     }
-    if (key.name === 'down') return setCursor(Math.max(0, Math.min(rows.length - 1, at + 1)));
-    if (key.name === 'up') return setCursor(Math.max(0, at - 1));
-    if (key.name === 'a') return setDrawerOpen((open) => !open);
+    const to = scrollKey(key, at, rows.length, split.table);
+    if (to !== undefined) return setCursor(to);
+    if (key.name === 'a') {
+      setFocus('table');
+      return setDrawerOpen((open) => !open);
+    }
     // One verb at a time, and a check again waits for it too.
     if (running !== undefined) return;
     if (key.name === 'r') return checkAgain();
@@ -665,24 +721,32 @@ export function Dashboard({
     if (key.name === 't') return start({ verb: 'untrack', rows: targets() });
   });
 
-  // The tab bar and the status lines sit in the frame; the panels inside their own padding.
+  // The tab bar and the status lines sit in the frame.
   const inner = frameInner(width);
-  const content = panelInner(width);
   const doctor = tabId === DOCTOR_TAB;
   const overlay = search.overlay !== undefined;
   const help = helpOpen && !overlay;
   const detail = fit.detail && !doctor && !overlay && !help;
   const hints =
-    search.overlay !== undefined ? overlayHints(search.overlay) : help ? HELP_HINTS : KEY_HINTS;
+    search.overlay !== undefined
+      ? overlayHints(search.overlay)
+      : help
+        ? HELP_HINTS
+        : scrolling
+          ? DRAWER_HINTS
+          : KEY_HINTS;
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, content);
-  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
-  const first = Math.max(0, at - split.table + 1);
+  // Where the table is in a list longer than its view, set into its rule.
+  const position =
+    !help && !overlay && !doctor && rows.length > split.table
+      ? `${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`
+      : undefined;
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
-  const newest = lines[lines.length - 1];
+  const { newest } = drawer;
   const activityLine: Activity =
     running === undefined
       ? activity(checks, allRows)
@@ -708,7 +772,15 @@ export function Dashboard({
         roundPills={roundPills}
         colors={theme}
       />
-      <Panel rule={theme.selection} grow>
+      <Panel
+        rule={scrolling ? theme.muted : theme.selection}
+        title={
+          position === undefined
+            ? undefined
+            : { text: position, color: theme.muted, align: 'right' }
+        }
+        grow
+      >
         {help ? (
           // The help has the table's rows, its head's, and the detail strip's it hides.
           <HelpOverlayView
@@ -760,7 +832,9 @@ export function Dashboard({
       ) : null}
       {split.drawer > 0 ? (
         <Drawer
-          lines={lines}
+          view={drawer.view}
+          empty={drawer.empty}
+          focused={scrolling}
           height={split.drawer}
           gap={split.gap}
           width={content}

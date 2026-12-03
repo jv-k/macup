@@ -6,6 +6,13 @@
  * checks every backend again. Tab and Shift-Tab move between tabs, the arrow
  * keys move the cursor, and q or Ctrl-C quits.
  *
+ * The verbs run through the session (ADR 0054): space marks rows, u updates
+ * the marked rows or the row at the cursor, U updates everything outdated on
+ * the tab, i installs, and t untracks. While a verb runs, the activity line
+ * opens into a drawer of its output, which a toggles, and the cursor follows
+ * the package being changed, onto the ALL tab when the open tab does not
+ * hold it.
+ *
  * Every colour comes from the theme tokens through {@link sgrColor}, and every
  * glyph from `GLYPHS`, so a theme restyles this surface and the command line
  * together.
@@ -31,25 +38,37 @@ import {
   tabMark,
   tableRows,
 } from './rows';
+import type { DashboardSession, DrawerLine, DrawerTone, VerbRequest } from './session';
 import {
   type ColumnId,
   DETAIL_ROWS,
   FRAME_WIDTH,
   ROW_MARKER,
   columnWidths,
+  drawerSplit,
   fitView,
   tabWindow,
 } from './size';
 import { ALL_TAB, DOCTOR_TAB, type Tab } from './tabs';
+import { useMultiSelect, useSpinner } from './widgets';
 
 /** The keys the dashboard answers to and what each does, for the hint line. */
 const KEY_HINTS: readonly (readonly [key: string, action: string])[] = [
   ['tab', 'next'],
   ['shift+tab', 'back'],
   [`${GLYPHS.up}${GLYPHS.down}`, 'move'],
-  ['r', 'check again'],
+  ['space', 'mark'],
+  ['u', 'update'],
+  ['U', 'all'],
+  ['i', 'install'],
+  ['t', 'untrack'],
+  ['a', 'output'],
+  ['r', 'check'],
   ['q', 'quit'],
 ];
+
+/** The most drawer lines the dashboard keeps. The JSON-lines log keeps the full record (ADR 0045). */
+const DRAWER_KEEP = 500;
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -61,6 +80,8 @@ export interface DashboardProps {
   readonly tracked: readonly TrackedPackage[];
   /** Check one backend. Resolves with the outcome and never rejects. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
+  /** Runs the verbs, records them for the exit report, and feeds the drawer. */
+  readonly session: DashboardSession;
   /** The theme's colour for each role, as SGR parameters from the theme tokens. */
   readonly colors: Readonly<Record<Role, string>>;
   /** Whether pills get rounded powerline caps (`roundPills()`). */
@@ -199,8 +220,12 @@ const STATES: Readonly<Record<RowState, readonly [glyph: string, word: string, r
 
 const stateText = (state: RowState): string => `${STATES[state][0]} ${STATES[state][1]}`;
 
-/** What one cell of `row` says, and in which role. */
-function cell(row: Row, column: ColumnId): readonly [text: string, role: Role] {
+/** What one cell of `row` says, and in which role. `changing` is what its state cell says while a verb works on it. */
+function cell(
+  row: Row,
+  column: ColumnId,
+  changing: string | undefined,
+): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
     case 'name':
@@ -214,7 +239,9 @@ function cell(row: Row, column: ColumnId): readonly [text: string, role: Role] {
     case 'pin':
       return [row.pin ?? '', 'info'];
     case 'state':
-      return [stateText(row.state), STATES[row.state][2]];
+      return changing === undefined
+        ? [stateText(row.state), STATES[row.state][2]]
+        : [changing, 'accent'];
   }
 }
 
@@ -234,21 +261,27 @@ function TableHead({
 function TableRow({
   row,
   cursor,
+  marked,
+  changing,
   columns,
   widths,
   colors,
 }: {
   row: Row;
   cursor: boolean;
+  marked: boolean;
+  changing: string | undefined;
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
 }): ReactNode {
+  // The marker cells: the cursor, a space, the multi-select's mark, a space.
+  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`;
   return (
     <text wrapMode="none">
-      <span fg={colors.selection}>{fitCell(cursor ? GLYPHS.cursor : '', ROW_MARKER)}</span>
+      <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
       {columns.map((column) => {
-        const [text, role] = cell(row, column);
+        const [text, role] = cell(row, column, changing);
         const fitted = fitCell(text, widths[column]);
         return column === 'name' && cursor ? (
           <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
@@ -315,15 +348,61 @@ const ACTIVITY: Readonly<Record<Activity['tone'], readonly [glyph: string, role:
 
 function ActivityLine({
   line,
+  spinner,
   width,
   colors,
-}: { line: Activity; width: number; colors: Palette }): ReactNode {
-  const [glyph, role] = ACTIVITY[line.tone];
+}: { line: Activity; spinner: string | undefined; width: number; colors: Palette }): ReactNode {
+  const [still, role] = ACTIVITY[line.tone];
+  const glyph = spinner ?? still;
   return (
     <text wrapMode="none">
       <span fg={colors[role]}>{`${glyph} `}</span>
       <span fg={colors.text}>{fitCell(line.text, width - 2).trimEnd()}</span>
     </text>
+  );
+}
+
+/** How each drawer line reads: its leading glyph and its role. */
+const DRAWER: Readonly<Record<DrawerTone, readonly [glyph: string, role: Role]>> = {
+  step: [GLYPHS.arrow, 'accent'],
+  stream: [' ', 'muted'],
+  good: [GLYPHS.success, 'good'],
+  warning: [GLYPHS.warning, 'warning'],
+  bad: [GLYPHS.error, 'bad'],
+};
+
+/** The drawer: the last `height` lines a verb said, under a rule, the newest at the bottom. */
+function Drawer({
+  lines,
+  height,
+  width,
+  colors,
+}: {
+  lines: readonly DrawerLine[];
+  height: number;
+  width: number;
+  colors: Palette;
+}): ReactNode {
+  return (
+    <box height={height + 1} flexDirection="column" border={['top']} borderColor={colors.muted}>
+      {lines.length === 0 ? (
+        <text fg={colors.muted}>no output yet</text>
+      ) : (
+        lines.slice(-height).map((line, i) => {
+          const [glyph, role] = DRAWER[line.tone];
+          return (
+            // Lines have no identity of their own, and only the newest move.
+            // biome-ignore lint/suspicious/noArrayIndexKey: a line's place in the tail is its identity
+            <text key={i} wrapMode="none">
+              <span fg={colors[role]}>{`${glyph} `}</span>
+              <span fg={line.tone === 'stream' ? colors.muted : colors.text}>
+                {fitCell(line.text, width - 2).trimEnd()}
+              </span>
+            </text>
+          );
+        })
+      )}
+    </box>
   );
 }
 
@@ -335,7 +414,11 @@ function ActivityLine({
 function useChecks(
   plugins: readonly Plugin[],
   check: DashboardProps['check'],
-): [ReadonlyMap<string, BackendCheck>, () => void] {
+): [
+  ReadonlyMap<string, BackendCheck>,
+  () => void,
+  (fresh: ReadonlyMap<string, BackendCheck>) => void,
+] {
   const allChecking = useCallback(
     () => new Map(plugins.map((p): [string, BackendCheck] => [p.manifest.id, CHECKING])),
     [plugins],
@@ -353,28 +436,99 @@ function useChecks(
     }
   }, [plugins, check, allChecking]);
   useEffect(() => run(), [run]);
-  return [checks, run];
+  // A verb's listing after it ran is the backend's check from then on.
+  const land = useCallback((fresh: ReadonlyMap<string, BackendCheck>) => {
+    if (fresh.size > 0) setChecks((prev) => new Map([...prev, ...fresh]));
+  }, []);
+  return [checks, run, land];
 }
+
+/** The drawer's lines as the session says them, the newest last. */
+function useDrawerLines(session: DashboardSession): readonly DrawerLine[] {
+  const [lines, setLines] = useState<readonly DrawerLine[]>([]);
+  useEffect(
+    () => session.listen((line) => setLines((prev) => [...prev, line].slice(-DRAWER_KEEP))),
+    [session],
+  );
+  return lines;
+}
+
+/** What the activity line says while each verb runs. */
+const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
+  install: 'Installing',
+  update: 'Updating',
+  'update-all': 'Updating',
+  track: 'Tracking',
+  untrack: 'Untracking',
+};
 
 /** The whole dashboard surface. */
 export function Dashboard({
-  tabs,
+  tabs: firstTabs,
   plugins,
-  tracked,
+  tracked: firstTracked,
   check,
+  session,
   colors,
   roundPills,
   onQuit,
 }: DashboardProps): ReactNode {
   const { width, height } = useTerminalDimensions();
+  const [tabs, setTabs] = useState(firstTabs);
+  const [tracked, setTracked] = useState(firstTracked);
   const [selected, setSelected] = useState(0);
   const [cursor, setCursor] = useState(0);
-  const [checks, checkAgain] = useChecks(plugins, check);
+  const [checks, checkAgain, land] = useChecks(plugins, check);
+  const marks = useMultiSelect();
+  const lines = useDrawerLines(session);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // The verb running now, and the row key of the package it is changing.
+  const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
+  const [changing, setChanging] = useState<string | undefined>();
+  const spinner = useSpinner(running !== undefined);
   const fit = fitView(width, height);
   const theme = palette(colors);
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   const rows = tableRows(plugins, tracked, checks, tabId);
+  const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
+
+  // Follow the package being changed: the cursor moves to its row, on the ALL
+  // tab when the open tab does not hold it.
+  const followAt = changing === undefined ? -1 : rows.findIndex((r) => r.key === changing);
+  useEffect(() => {
+    if (changing === undefined) return;
+    if (followAt >= 0) setCursor(followAt);
+    else if (tabId !== ALL_TAB)
+      setSelected(
+        Math.max(
+          0,
+          tabs.findIndex((t) => t.id === ALL_TAB),
+        ),
+      );
+  }, [changing, followAt, tabId, tabs]);
+
+  const start = (request: VerbRequest) => {
+    setRunning(request.verb);
+    setDrawerOpen(true);
+    marks.clear();
+    void session.run(request, checks, setChanging).then((result) => {
+      land(result.checks);
+      if (result.applist !== undefined) {
+        setTabs(result.applist.tabs);
+        setTracked(result.applist.tracked);
+      }
+      setChanging(undefined);
+      setRunning(undefined);
+    });
+  };
+
+  // The rows a verb acts on: the marked rows, wherever they are, or else the row at the cursor.
+  const targets = (): Row[] => {
+    if (marks.marked.size > 0) return allRows.filter((r) => marks.marked.has(r.key));
+    const row = rows[at];
+    return row === undefined ? [] : [row];
+  };
 
   useKeyboard((key) => {
     if (key.name === 'tab') {
@@ -385,8 +539,23 @@ export function Dashboard({
     }
     if (key.name === 'down') return setCursor(Math.max(0, Math.min(rows.length - 1, at + 1)));
     if (key.name === 'up') return setCursor(Math.max(0, at - 1));
+    if (key.name === 'a') return setDrawerOpen((open) => !open);
+    if (key.name === 'q' || (key.ctrl && key.name === 'c')) return onQuit();
+    // One verb at a time, and a check again waits for it too.
+    if (running !== undefined || tabId === DOCTOR_TAB) return;
     if (key.name === 'r') return checkAgain();
-    if (key.name === 'q' || (key.ctrl && key.name === 'c')) onQuit();
+    if (key.name === 'space') {
+      const row = rows[at];
+      if (row !== undefined) marks.toggle(row.key);
+      return;
+    }
+    if (key.name === 'u' && key.shift) {
+      const backends = tabId === ALL_TAB ? plugins.map((p) => p.manifest.id) : [tabId];
+      return start({ verb: 'update-all', backends });
+    }
+    if (key.name === 'u') return start({ verb: 'update', rows: targets() });
+    if (key.name === 'i') return start({ verb: 'install', rows: targets() });
+    if (key.name === 't') return start({ verb: 'untrack', rows: targets() });
   });
 
   const inner = width - FRAME_WIDTH;
@@ -395,7 +564,15 @@ export function Dashboard({
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const widths = columnWidths(columns, inner);
-  const start = Math.max(0, at - fit.rows + 1);
+  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, table: fit.rows };
+  const first = Math.max(0, at - split.table + 1);
+  const changingText =
+    running === undefined ? undefined : `${spinner} ${RUNNING[running].toLowerCase()}`;
+  const lastStep = [...lines].reverse().find((l) => l.tone === 'step');
+  const activityLine: Activity =
+    running === undefined
+      ? activity(checks, allRows)
+      : { tone: 'checking', text: lastStep?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
 
   return (
     <box
@@ -427,12 +604,14 @@ export function Dashboard({
               </text>
             ) : (
               rows
-                .slice(start, start + fit.rows)
+                .slice(first, first + split.table)
                 .map((row, i) => (
                   <TableRow
                     key={row.key}
                     row={row}
-                    cursor={start + i === at}
+                    cursor={first + i === at}
+                    marked={marks.marked.has(row.key)}
+                    changing={row.key === changing ? changingText : undefined}
                     columns={columns}
                     widths={widths}
                     colors={theme}
@@ -447,8 +626,12 @@ export function Dashboard({
           <DetailStrip row={rows[at]} width={inner} colors={theme} />
         </box>
       ) : null}
+      {split.drawer > 0 ? (
+        <Drawer lines={lines} height={split.drawer} width={inner} colors={theme} />
+      ) : null}
       <ActivityLine
-        line={activity(checks, tableRows(plugins, tracked, checks, ALL_TAB))}
+        line={activityLine}
+        spinner={running === undefined ? undefined : spinner}
         width={inner}
         colors={theme}
       />
@@ -458,7 +641,7 @@ export function Dashboard({
             <span fg={theme.text} attributes={TextAttributes.BOLD}>
               {key}
             </span>
-            <span fg={theme.muted}>{` ${action}${i < KEY_HINTS.length - 1 ? '   ' : ''}`}</span>
+            <span fg={theme.muted}>{` ${action}${i < KEY_HINTS.length - 1 ? '  ' : ''}`}</span>
           </span>
         ))}
       </text>

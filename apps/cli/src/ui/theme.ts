@@ -38,6 +38,8 @@ export const GLYPHS = {
   separator: '·',
   /** The dashboard's cursor, at the start of the row it is on. */
   cursor: '❯',
+  /** A row marked in the dashboard's multi-select, after the cursor cell. */
+  mark: '●',
   /** Where text was cut short or lines were left out. */
   ellipsis: '…',
   /** The arrow keys, as the key hints name them. */
@@ -57,6 +59,9 @@ export const GLYPHS = {
   pillLeft: '',
   pillRight: '',
 } as const;
+
+/** The dashboard spinner's frames, in turn, while a verb runs. */
+export const SPINNER_FRAMES: readonly string[] = ['◐', '◓', '◑', '◒'];
 
 /** What a colour means. A theme gives each role a colour; a renderer only names the role. */
 export const ROLES = [

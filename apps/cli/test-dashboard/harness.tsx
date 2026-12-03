@@ -7,7 +7,14 @@
 //
 // Every backend's check waits behind one gate, so a frame is taken at a known
 // point: before `answer()` every backend is checking, after it every check has
-// landed. `hold()` closes the gate again for the next round of checks.
+// landed. `hold()` closes the gate again for the next round of checks. A verb
+// waits behind the same gate, so a frame can be taken while it runs, and
+// `answer()` lets it finish.
+//
+// The runner streams a user-action's recorded stdout to the dashboard's sink,
+// as a live backend's output would arrive, and once a verb has run, a listing
+// in AFTER_VERB answers in place of its recording, so the listing that judges
+// the verb sees the package changed.
 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -17,10 +24,12 @@ import { act } from 'react';
 import { Dashboard } from '../src/dashboard/app';
 import { checkBackend } from '../src/dashboard/checks';
 import { trackedPackages } from '../src/dashboard/rows';
+import { DashboardSession } from '../src/dashboard/session';
 import { buildTabs } from '../src/dashboard/tabs';
-import { FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
+import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
+import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
-import type { ExecResult, ExecRunner, Plugin } from '../src/plugins/types';
+import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
 import { THEMES } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
@@ -34,10 +43,21 @@ export const APPLIST =
 /** The recordings the backends answer from. A backend with none fails its check. */
 const RECORDINGS = ['brew', 'npm', 'mas', 'xcode', 'system'];
 
+/** What npm's outdated listing says once a verb has updated typescript. */
+const AFTER_VERB: readonly FixtureEntry[] = [
+  {
+    cmd: 'npm',
+    args: ['outdated', '-g', '--json'],
+    result: { stdout: '{}', stderr: '', exitCode: 0 },
+  },
+];
+
 /** A runner that waits for its gate before it answers. */
 class GatedRunner implements ExecRunner {
   private gate!: Promise<void>;
   private release!: () => void;
+  private readonly after = new FixtureExecRunner({ fixtures: AFTER_VERB });
+  private changed = false;
 
   constructor(private readonly inner: FixtureExecRunner) {
     this.hold();
@@ -53,9 +73,17 @@ class GatedRunner implements ExecRunner {
     this.release();
   }
 
-  async run(cmd: string, args: readonly string[]): Promise<ExecResult> {
+  async run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}): Promise<ExecResult> {
     await this.gate;
-    return this.inner.run(cmd, args);
+    if (opts.kind === 'user-action') {
+      this.changed = true;
+      const result = await this.inner.run(cmd, args);
+      opts.onStdout?.(result.stdout);
+      return result;
+    }
+    return this.changed
+      ? this.after.run(cmd, args).catch(() => this.inner.run(cmd, args))
+      : this.inner.run(cmd, args);
   }
 
   onPath(cmd: string): boolean {
@@ -90,6 +118,17 @@ export async function renderDashboard(width: number, height: number) {
     inFlight.push(outcome);
     return outcome;
   };
+  // The verbs stream through the session's sink, as the CLI's runner does
+  // while the dashboard is open.
+  const streaming = new StreamingExecRunner(runner);
+  const session = new DashboardSession({
+    plugins: registry,
+    exec: streaming,
+    signal,
+    store,
+    check,
+  });
+  streaming.setSink(session.sink);
   const quits: number[] = [];
   const setup = await testRender(
     <Dashboard
@@ -97,6 +136,7 @@ export async function renderDashboard(width: number, height: number) {
       plugins={registry}
       tracked={trackedPackages(registry, store)}
       check={check}
+      session={session}
       colors={THEMES.monokai.colors}
       roundPills
       onQuit={() => quits.push(1)}
@@ -107,10 +147,12 @@ export async function renderDashboard(width: number, height: number) {
   return {
     ...setup,
     quits,
-    /** Let every check started so far answer, then draw the frame. */
+    session,
+    /** Let every check started so far, and the verb running, answer, then draw the frame. */
     async answer() {
       await act(async () => {
         runner.open();
+        await session.settled();
         await Promise.all(inFlight);
       });
       await setup.renderOnce();

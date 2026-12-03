@@ -1,0 +1,29 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
+"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  ALL 5 ✖   BREW 3  NPM 1  PNPM 1 ✖   PIP 0 ✖   GO 0 ✖   CARGO 0 ✖   APPSTORE 0   XCODE   SYSTEM   DOCTOR           │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│     name                                                                 installed latest    pin     state           │
+│ ❯   typescript                                                           5.3.3                       ✔ current       │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│ typescript  5.3.3   ✔ current                                                                                        │
+│ npm, tracked in the applist                                                                                          │
+│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
+│ → 1/1 Updating typescript                                                                                            │
+│   updated typescript                                                                                                 │
+│ ✔ typescript updated                                                                                                 │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│ ! Checked 5 backends, 4 outdated, 4 failed: pnpm, pip, go, cargo                                                     │
+│ tab next  shift+tab back  ↑↓ move  space mark  u update  U all  i install  t untrack  a output  r check  q quit      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"
+`;

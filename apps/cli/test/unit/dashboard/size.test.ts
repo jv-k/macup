@@ -4,7 +4,7 @@
 // (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
-import { columnWidths, fitView, tabWindow } from '../../../src/dashboard/size';
+import { columnWidths, drawerSplit, fitView, tabWindow } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
   it.each([
@@ -57,5 +57,17 @@ describe('tabWindow', () => {
     { case: 'only the selected tab', widths: [5, 9, 5], selected: 1, room: 4, window: [1, 2] },
   ])('$case', (c) => {
     expect(tabWindow(c.widths, c.selected, c.room)).toEqual(c.window);
+  });
+});
+
+describe('drawerSplit', () => {
+  it.each([
+    // A rule, then half of what is left, and the table keeps the other half.
+    { rows: 30, drawer: 14, table: 15 },
+    { rows: 3, drawer: 1, table: 1 },
+    // No room for a rule, a line and a row: the drawer stays shut.
+    { rows: 2, drawer: 0, table: 2 },
+  ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, table }) => {
+    expect(drawerSplit(rows)).toEqual({ drawer, table });
   });
 });

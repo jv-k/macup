@@ -10,8 +10,13 @@
 
 import type { ConfigStore } from '../config/store';
 import type { MutateFailure } from '../errors';
-import type { Elevation } from '../plugins/elevation';
-import { applyRefs, mutateFor, planInstall, selectUpdate } from '../plugins/operations';
+import {
+  type ApplyOptions,
+  applyRefs,
+  mutateFor,
+  planInstall,
+  selectUpdate,
+} from '../plugins/operations';
 import { type ProbeOutcome, probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   MutateOptions,
@@ -44,13 +49,13 @@ export interface ConstituentPlan {
   readonly message?: string;
 }
 
-/** What {@link planComposite} needs to know about the run beyond its mode. */
-/** How {@link applyComposite} runs: the mutate options, plus the run's one pre-authorization. */
-export interface ApplyCompositeOptions extends MutateOptions {
-  /** From `authorizeRun` at the confirmation step; each constituent's `applyRefs` reads it (ADR 0040). */
-  readonly elevation?: Elevation;
-}
+/**
+ * How {@link applyComposite} runs: the dry-run switch and the run's one
+ * pre-authorization, each constituent's `applyRefs` reading both (ADR 0040).
+ */
+export type ApplyCompositeOptions = Pick<ApplyOptions, 'dryRun' | 'elevation'>;
 
+/** What {@link planComposite} needs to know about the run beyond its mode. */
 export interface PlanOptions {
   /**
    * A dry run mutates nothing and prints no report, so `install` planning

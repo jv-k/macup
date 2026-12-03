@@ -20,7 +20,7 @@
 import { type CommandDef, defineCommand } from 'citty';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import type { ConfigStore } from '../config/store';
-import { authorizeRun, dryRunElevationNote, elevates } from '../plugins/elevation';
+import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
   applyRefs,
@@ -83,9 +83,21 @@ export interface CommandDeps extends SpinnerDeps {
   readonly interactive?: boolean;
 }
 
-/** Whether a password prompt can be answered in this run. @see {@link CommandDeps.interactive} */
-export function isInteractive(deps: CommandDeps): boolean {
-  return deps.interactive ?? process.stdin.isTTY === true;
+/**
+ * The run's one pre-authorization for `mode` over the plugins that will act
+ * (`authorizeRun`, ADR 0040), with the runner, terminal and signal read off
+ * `deps`. Call it at the confirmation step, before the first spinner.
+ * @returns undefined when no plugin needs root for `mode` or the run is dry.
+ */
+export function authorizeFor(
+  deps: CommandDeps,
+  plugins: readonly Plugin[],
+  mode: MutationMode,
+  dryRun: boolean,
+): Promise<Elevation | undefined> {
+  const exec = deps.pluginContext?.exec ?? deps.exec;
+  const interactive = deps.interactive ?? process.stdin.isTTY === true;
+  return authorizeRun(plugins, mode, exec, { dryRun, interactive, signal: deps.signal });
 }
 
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */
@@ -172,11 +184,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // the terminal is quiet, so the password prompt cannot land in the
   // output. A refusal comes back as data and the verb is reported as not
   // run (ADR 0040). A dry run asks nothing.
-  const elevation = await authorizeRun([plugin], mode, makeCtx(deps).exec, {
-    dryRun,
-    interactive: isInteractive(deps),
-    signal: deps.signal,
-  });
+  const elevation = await authorizeFor(deps, [plugin], mode, dryRun);
 
   // A dry run prints no report, and the report is the before snapshot's only
   // reader, so a dry run takes none.
@@ -209,7 +217,8 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // A dry run mutates nothing, so the after snapshot would call every ref
   // failed. Keep the pre-report output and the zero exit instead.
   if (dryRun) {
-    if (elevates(manifest, mode)) printHuman(log.info(dryRunElevationNote([manifest.id], mode)));
+    const note = dryRunElevationNote([plugin], mode);
+    if (note) printHuman(log.info(note));
     return;
   }
 

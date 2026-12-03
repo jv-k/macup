@@ -39,6 +39,10 @@ Each line is printed in the form `[dry-run] <cmd>`:
 
 No subprocess executes: each plugin returns before reaching the runner.
 
+A dry run never asks for your password. The `system` commands run as root in a
+real run, so a `system` dry run adds one line saying it would run them as
+`sudo -n <command>`. See [the safety model](/docs/concepts/safety-model).
+
 `--all` (on `update` only) extends the preview to every outdated package, not
 just tracked ones:
 

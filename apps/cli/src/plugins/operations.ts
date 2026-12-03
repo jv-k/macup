@@ -451,10 +451,10 @@ export async function applyRefs(
   if (elevated && opts.elevation?.granted !== true) {
     const reason =
       opts.elevation?.granted === false ? opts.elevation.reason : 'no authorization was requested';
-    const message = declinedMessage(reason);
+    const failures = refs.map((ref) => ({ ref, message: declinedMessage(reason) }));
     return {
-      outcomes: refs.map((ref) => ({ ref, durationMs: 0, failure: message })),
-      failures: refs.map((ref) => ({ ref, message })),
+      outcomes: failures.map(({ ref, message }) => ({ ref, durationMs: 0, failure: message })),
+      failures,
     };
   }
   const verbCtx: PluginContext = elevated

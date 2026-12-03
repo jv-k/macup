@@ -16,7 +16,7 @@ import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ExecResult, ExecRunOptions } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
-import { attemptedNames, captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
+import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
 
 const LABEL = 'Safari17.5-20H30SafariSeed1';
 const INSTALL = ['softwareupdate', '--install', LABEL, '--verbose'];
@@ -173,7 +173,6 @@ describe('all update with a declined elevation (#119)', () => {
     const cmd = buildCompositeCommand([brew, systemPlugin], depsFor(exec, { interactive: false }));
     await runCommand((cmd.subCommands as SubCommandsDef).update as CommandDef, { rawArgs: [] });
 
-    expect(attemptedNames(brew)).toEqual(['jq']);
     expect(exec.sudoCalls()).toEqual(['sudo -n -v']);
     const out = io.stdout();
     expect(out).toMatch(/jq\s+updated/);

@@ -109,10 +109,16 @@ export function declinedMessage(reason: string): string {
   );
 }
 
-/** The line a dry run prints for an elevated operation, since it asks for no password. */
+/**
+ * The line a dry run prints when any of these plugins declares `operation`
+ * in `elevates`, since a dry run asks for no password.
+ * @returns undefined when none of them does, so there is nothing to say.
+ */
 export function dryRunElevationNote(
-  ids: readonly string[],
+  plugins: readonly Plugin[],
   operation: ElevatableOperation,
-): string {
+): string | undefined {
+  const ids = plugins.filter((p) => elevates(p.manifest, operation)).map((p) => p.manifest.id);
+  if (ids.length === 0) return undefined;
   return `${ids.join(', ')} ${operation} would run each command above as root, as \`sudo -n <command>\`, after one password check. A dry run asks for none.`;
 }

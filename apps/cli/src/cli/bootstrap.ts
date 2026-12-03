@@ -3,12 +3,9 @@
  * status bar, picks the right exec runner via the buildExecRunner
  * factory, and assembles a CliDeps bag for everything downstream.
  *
- * Kept here (vs inline in cli.ts) so the entry point can stay declarative:
- *   const flags = extractVerbosityFlags(process.argv);
- *   const deps  = bootstrap(flags);
- *   …register commands, run main…
- * The bootstrap is also the natural seam for tests that want to drive
- * the CLI in-process with stubbed deps.
+ * Kept here (vs inline in main.ts) so the entry point can stay declarative:
+ * main() strips the global flags from argv, hands them and its own
+ * overrides to bootstrap(), and builds the command tree over the result.
  *
  * @module
  */
@@ -21,16 +18,17 @@ import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
 import { defaultRegistry } from '../plugins/registry';
-import type { PluginContext } from '../plugins/types';
+import type { ExecRunner, Plugin, PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as logui from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
 import type { CliDeps } from './types';
 
 /**
- * What bootstrap needs from the outside world. The env, home, cwd, and
- * existence probe are all overridable so the whole startup path can be driven
- * in-process by a test rather than only by spawning the binary.
+ * What bootstrap needs from the outside world. The env, home, cwd, existence
+ * probe, registry, and exec runner are all overridable so the whole startup
+ * path can be driven in-process by a test rather than only by spawning the
+ * binary (#150).
  */
 export interface BootstrapInput {
   readonly debug: boolean;
@@ -51,6 +49,14 @@ export interface BootstrapInput {
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
   readonly exists?: (path: string) => boolean;
+  /** The plugins this run dispatches to; defaults to the built-ins on this OS and PATH. */
+  readonly registry?: readonly Plugin[];
+  /**
+   * The runner every subprocess goes through, before the --debug, streaming,
+   * and --log decorators wrap it; defaults to the live execa runner. A test
+   * passes a FixtureExecRunner here so nothing real is spawned.
+   */
+  readonly exec?: ExecRunner;
 }
 
 /**
@@ -74,9 +80,9 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // piped output isn't polluted, and under --debug the tracer owns output.
   const useStreaming = !input.debug && process.stdout.isTTY === true;
 
-  const registry = defaultRegistry();
+  const registry = input.registry ?? defaultRegistry();
   const sigintController = new AbortController();
-  const baseExec = new ExecaExecRunner();
+  const baseExec = input.exec ?? new ExecaExecRunner();
   const streamingSink = useStreaming ? new StreamSink() : undefined;
 
   // File logging (#16, ADR 0045). The flag wins over the env var, matching

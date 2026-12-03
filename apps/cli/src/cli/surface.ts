@@ -86,7 +86,7 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
 
 /**
  * The positional a shell-taking noun declares. `subCommandFromAction` in
- * cli.ts synthesises it for `completions` and `install-completions`, whose
+ * main.ts synthesises it for `completions` and `install-completions`, whose
  * `ActionCommand` trigger carries the value; `init` declares it in its args.
  */
 export const SHELL_POSITIONAL: ArgDef = {
@@ -100,6 +100,14 @@ export const OUTDATED_ARGS = {
   json: {
     type: 'boolean',
     description: 'Emit JSON instead of formatted text.',
+  },
+} as const;
+
+/** `macup diff`'s args, read by its command factory and the reference. */
+export const DIFF_ARGS = {
+  json: {
+    type: 'boolean',
+    description: 'Emit the report as JSON instead of text.',
   },
 } as const;
 
@@ -137,7 +145,7 @@ export const INIT_ARGS = {
   },
 } as const;
 
-/** `macup doctor`'s args beyond its trigger, spread into its subcommand by cli.ts. */
+/** `macup doctor`'s args beyond its trigger, spread into its subcommand by main.ts. */
 export const DOCTOR_ARGS = {
   json: {
     type: 'boolean',
@@ -145,7 +153,7 @@ export const DOCTOR_ARGS = {
   },
 } as const;
 
-/** `macup self-update`'s args beyond its trigger, spread into its subcommand by cli.ts. */
+/** `macup self-update`'s args beyond its trigger, spread into its subcommand by main.ts. */
 export const SELF_UPDATE_ARGS = {
   check: {
     type: 'boolean',
@@ -190,6 +198,11 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     name: 'check',
     description: 'Exit 0 if everything is current, 1 if anything is outdated',
     args: CHECK_ARGS,
+  },
+  {
+    name: 'diff',
+    description: 'Show packages installed but not tracked, and tracked but not installed',
+    args: DIFF_ARGS,
   },
   {
     name: 'init',

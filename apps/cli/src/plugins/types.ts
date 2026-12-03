@@ -156,6 +156,13 @@ export interface PluginManifest {
   readonly capabilities: PluginCapabilities;
   /** Optional: plugin-specific version comparator. Default uses semver. */
   compareVersions?(a: string, b: string): -1 | 0 | 1;
+  /**
+   * Optional: the package a name denotes, for comparing a tracked spelling
+   * with the name the backend lists. brew lists a tapped formula as `foo`
+   * while the applist may track `user/tap/foo` (#170). Default: the name
+   * itself. The host compares with it and never rewrites the user's spelling.
+   */
+  packageIdentity?(name: string): string;
 }
 
 /**

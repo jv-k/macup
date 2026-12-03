@@ -4,6 +4,7 @@ import {
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
   hasJsonFlag,
+  prepareArgv,
   rewriteDeprecatedVerbAliases,
   rewriteFlagAliases,
 } from '../../../src/cli/argv';
@@ -155,23 +156,46 @@ describe('extractApplistFlag (#17)', () => {
   });
 });
 
-// #17: `macup --applist w.yaml version` has to reach the version flag. The
-// bare-word alias rewrite only inspects argv[2], so it has to run after the
-// global modifiers are stripped — the ordering rewriteDeprecatedVerbAliases
-// already relies on.
-describe('bare-word aliases survive a preceding global flag', () => {
-  it('finds `version` once --applist has been stripped', () => {
-    const a = argv('--applist', 'w.yaml', 'version');
-    extractApplistFlag(a);
-    rewriteFlagAliases(a);
-    expect(a).toEqual(argv('--version'));
-  });
-
-  it('finds `version` once the verbosity flags have been stripped', () => {
-    const a = argv('--debug', 'version');
-    extractVerbosityFlags(a);
-    rewriteFlagAliases(a);
-    expect(a).toEqual(argv('--version'));
+// The startup order (#150): the global modifiers come out of argv before
+// either alias rewrite reads its slot. Both rewrites inspect fixed positions
+// (argv[2], argv[3]), so a leading `--applist w.yaml` or `--verbose` left in
+// place would push the word they look for out of reach.
+describe('prepareArgv strips the global modifiers before the alias rewrites', () => {
+  it.each([
+    {
+      given: ['--applist', 'w.yaml', 'version'],
+      args: ['--version'],
+      applist: 'w.yaml',
+      notice: null,
+    },
+    {
+      given: ['--debug', 'version'],
+      args: ['--version'],
+      flags: { debug: true, verbose: false },
+      notice: null,
+    },
+    {
+      given: ['--verbose', 'brew', 'add', 'rg'],
+      args: ['brew', 'track', 'rg'],
+      flags: { debug: false, verbose: true },
+      notice: 'add is deprecated; use track',
+    },
+    {
+      given: ['--log', 'x.log', 'brew', 'remove', 'rg'],
+      args: ['brew', 'untrack', 'rg'],
+      log: 'x.log',
+      notice: 'remove is deprecated; use untrack',
+    },
+  ])('$given', ({ given, args, applist, log, flags, notice }) => {
+    const a = argv(...given);
+    const prepared = prepareArgv(a, PLUGIN_IDS);
+    expect(a).toEqual(argv(...args));
+    expect(prepared).toEqual({
+      applist,
+      log,
+      flags: flags ?? { debug: false, verbose: false },
+      deprecatedVerbNotice: notice,
+    });
   });
 });
 

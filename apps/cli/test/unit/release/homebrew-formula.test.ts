@@ -4,6 +4,7 @@
 // wrong file or refuses the right one.
 
 import { describe, expect, it } from 'vitest';
+import { ZodError } from 'zod';
 import { renderFormula } from '../../../scripts/homebrew-formula';
 
 const ARM = 'a'.repeat(64);
@@ -13,8 +14,9 @@ describe('renderFormula', () => {
   it('pins each CPU to its own release binary and checksum', () => {
     const formula = renderFormula({ version: '2.3.4', sha256Arm64: ARM, sha256X64: X64 });
 
-    const arm = formula.slice(formula.indexOf('if Hardware::CPU.arm?'), formula.indexOf('else'));
-    const intel = formula.slice(formula.indexOf('else'), formula.indexOf('def install'));
+    const [arm, intel] = formula
+      .slice(formula.indexOf('\n  if Hardware::CPU.arm?\n'), formula.indexOf('\n  def install\n'))
+      .split('\n  else\n');
     expect(arm).toContain(
       'url "https://github.com/jv-k/macup/releases/download/v2.3.4/macup-darwin-arm64"',
     );
@@ -34,6 +36,6 @@ describe('renderFormula', () => {
     ['a short checksum', { version: '2.3.4', sha256Arm64: ARM, sha256X64: 'b'.repeat(63) }],
     ['a tag for the version', { version: 'v2.3.4', sha256Arm64: ARM, sha256X64: X64 }],
   ])('refuses %s', (_name, options) => {
-    expect(() => renderFormula(options)).toThrow();
+    expect(() => renderFormula(options)).toThrow(ZodError);
   });
 });

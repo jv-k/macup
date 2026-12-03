@@ -192,7 +192,11 @@ jobs:
           for arch in arm64 x64; do
             url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/macup-darwin-${arch}"
             want="SHA256_$(echo "$arch" | tr '[:lower:]' '[:upper:]')"
-            test "$(curl -fsSL "$url" | shasum -a 256 | awk '{print $1}')" = "${!want}"
+            got="$(curl -fsSL "$url" | shasum -a 256 | awk '{print $1}')"
+            if [ "$got" != "${!want}" ]; then
+              echo "::error::macup-darwin-${arch} on the release has SHA-256 ${got:-none}, the build made ${!want}"
+              exit 1
+            fi
           done
 
       - uses: actions/checkout@v4

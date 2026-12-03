@@ -63,6 +63,7 @@ describe('install renders the report (#163)', () => {
       'already-present': 1,
       failed: 1,
       unavailable: 0,
+      planned: 0,
     });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'already-present' },
@@ -89,9 +90,10 @@ describe('install renders the report (#163)', () => {
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
+      dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0 },
+      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
     });
     expect(io.stderr()).toContain('No packages tracked in npm.');
     expect(process.exitCode).toBe(io.savedExitCode);
@@ -108,16 +110,30 @@ describe('install renders the report (#163)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
-  it('--dry-run: no snapshot, no report, and exit 0', async () => {
+  it('--json --dry-run: one document with every ref planned, and no snapshot at either end (ADR 0056)', async () => {
     const plugin = fakePlugin({ verb: 'install' });
-    // A dry run mutates nothing: the fake keeps listing neither ref, which
-    // the report would otherwise have to guess at.
+    // A dry run mutates nothing, so no snapshot has anything to show.
     (plugin.install as Mock).mockImplementation(async () => {});
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta', '--dry-run'] });
+    await runCommand(commandFor(plugin, applist), {
+      rawArgs: ['alpha', 'beta', '--json', '--dry-run'],
+    });
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    for (const call of (plugin.install as Mock).mock.calls) {
+      expect(call[2]).toEqual({ dryRun: true });
+    }
     expect(plugin.list).not.toHaveBeenCalled();
-    expect(io.stdout()).not.toMatch(/alpha\s+(installed|failed)/);
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    expect(report.mode).toBe('install');
+    expect(report.dryRun).toBe(true);
+    expect(report.summary).toEqual({
+      installed: 0,
+      'already-present': 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 2,
+    });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 

@@ -98,7 +98,14 @@ const trackablePluginIds = new Set(
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-const deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag });
+// `--json` is read here, not stripped: each command still parses it, and
+// bootstrap only needs to know stdout belongs to a document (ADR 0056 rule 6).
+const deps = bootstrap({
+  ...flags,
+  applist: applistFlag,
+  log: logFlag,
+  json: process.argv.includes('--json'),
+});
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
 // then exit. Registered here (vs at module import) so importing any of

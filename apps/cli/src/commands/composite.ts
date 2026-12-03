@@ -135,27 +135,6 @@ export async function listComposite(
   return statuses;
 }
 
-// One line per constituent, for the one path that prints no report: a dry
-// run. A ref failure the per-ref loop recorded is named here, since no report
-// follows to name it. 'planned' and 'nothing' say nothing.
-function reportConstituentLine(print: (line: string) => void, o: ConstituentOutcome): void {
-  if (o.status === 'acted') {
-    const failed = o.failures ?? [];
-    if (failed.length === 0) {
-      print(log.success(`${o.pluginId}: ${o.refs.length} package(s)`));
-      return;
-    }
-    print(log.warning(`${o.pluginId}: ${failed.length} of ${o.refs.length} package(s) failed`));
-    for (const f of failed) print(log.warning(`  ${f.ref.name}: ${f.message}`));
-  } else if (o.status === 'excluded') {
-    print(log.info(`${o.pluginId}: excluded (skip.all)`));
-  } else if (o.status === 'unavailable') {
-    print(log.info(`${o.pluginId}: unavailable`));
-  } else if (o.status === 'error') {
-    print(log.warning(`${o.pluginId}: failed: ${o.message}`));
-  }
-}
-
 // What one constituent of `all install` or `all update` contributes to the
 // combined report, or nothing for one that is not a run at all: excluded by
 // skip.all, or with no verb to run. A backend that ran gets its after
@@ -168,12 +147,15 @@ function reportConstituentLine(print: (line: string) => void, o: ConstituentOutc
 // the report could classify: it must not read as `updated` or `installed` on
 // an empty listing. `nothing` is a backend that ran and had no work, so its
 // planning listing stands in for both snapshots, and it is not probed a
-// second time for a report that has nothing to reconcile.
+// second time for a report that has nothing to reconcile. Under a dry run a
+// backend that ran is reported dry, with no snapshot at either end and every
+// ref it would have attempted `planned` (ADR 0056); the rest are as wet.
 async function compositeRunFor(
   deps: CommandDeps,
   mode: MutationMode,
   plan: ConstituentPlan,
   o: ConstituentOutcome,
+  dryRun: boolean,
 ): Promise<PluginRun | undefined> {
   const pluginId = plan.plugin.manifest.id;
   switch (o.status) {
@@ -185,9 +167,18 @@ async function compositeRunFor(
       return { kind: 'failed', pluginId, refs: plan.refs, reason: o.message ?? 'error' };
     case 'nothing':
       if (!mutateFor(mode, plan.plugin)) return undefined;
+      if (dryRun) return { kind: 'dry-ran', pluginId, refs: [] };
       return { kind: 'ran', pluginId, refs: [], before: plan.before, after: plan.before };
     case 'acted':
       break;
+  }
+  if (dryRun) {
+    return {
+      kind: 'dry-ran',
+      pluginId,
+      refs: o.refs,
+      ...(o.failures ? { failures: o.failures } : {}),
+    };
   }
   const after = await withSpinner(
     deps,
@@ -260,23 +251,15 @@ async function runCompositeMutation(
   }
   const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun });
 
-  // A dry run mutates nothing, so there is no after snapshot to reconcile and
-  // no report to build. The pre-report lines and the zero exit stand.
-  if (dryRun) {
-    for (const o of outcomes) reportConstituentLine(printHuman, o);
-    if (total === 0) printHuman(log.info(`Nothing to ${mode}.`));
-    return;
-  }
-
   const planFor = new Map(plans.map((p) => [p.plugin.manifest.id, p]));
   const runs: PluginRun[] = [];
   for (const o of outcomes) {
-    if (o.status === 'excluded') reportConstituentLine(printHuman, o);
+    if (o.status === 'excluded') printHuman(log.info(`${o.pluginId}: excluded (skip.all)`));
     const plan = planFor.get(o.pluginId);
-    const run = plan && (await compositeRunFor(runDeps, mode, plan, o));
+    const run = plan && (await compositeRunFor(runDeps, mode, plan, o, dryRun));
     if (run) runs.push(run);
   }
-  printMutationReport(buildMutationReport(mode, runs), showJson);
+  printMutationReport(buildMutationReport(mode, runs, { dryRun }), showJson);
 }
 
 /**

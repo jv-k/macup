@@ -16,7 +16,14 @@
  */
 
 import { FLAG_COMMAND_ALIASES } from './cli/argv';
-import { COMPLETABLE_COMMANDS, GLOBAL_FLAGS, nounFlags, pluginSurface } from './cli/surface';
+import {
+  COMPLETABLE_COMMANDS,
+  GLOBAL_FLAGS,
+  VERB_NOUNS,
+  nounFlags,
+  nounVerbFlags,
+  pluginSurface,
+} from './cli/surface';
 import { withComposite } from './commands/composite';
 import { ApplistKeySchema } from './config/schema';
 import { BUILTIN_PLUGINS } from './plugins/registry';
@@ -57,6 +64,14 @@ export interface PluginDoc {
   commands: CommandDoc[];
 }
 
+/** A command that takes verbs of its own, such as `macup bundle`, with each verb and its flags. */
+export interface VerbNounDoc {
+  name: string;
+  description: string;
+  /** Each verb, with its description and the flags it lists. Hidden flags are left out. */
+  verbs: CommandDoc[];
+}
+
 /** A top-level flag, with its alias and bare-word spelling where one exists. */
 export interface GlobalFlagDoc {
   flag: string;
@@ -91,6 +106,8 @@ export interface DocsMetadata {
   plugins: PluginDoc[];
   /** Cross-plugin commands dispatched at the top level (`macup outdated`). */
   topLevelCommands: CommandDoc[];
+  /** The top-level commands that take verbs, such as `macup bundle`. */
+  verbNouns: VerbNounDoc[];
   globalFlags: GlobalFlagDoc[];
   config: ConfigFieldDoc[];
   exitCodes: ExitCodeDoc[];
@@ -269,6 +286,21 @@ export function docsMetadata(): DocsMetadata {
           FLAG_DESCRIPTIONS[flag] ??
           (c.args?.[flag.slice(2)] as { description?: string } | undefined)?.description ??
           '',
+      })),
+    })),
+    // A noun's verbs keep their arg defs' prose: `--yes` on a bundle verb
+    // means something narrower than the reference's shared sentence for it.
+    verbNouns: VERB_NOUNS.map((n) => ({
+      name: n.name,
+      description: n.description,
+      verbs: n.verbs.map((v) => ({
+        name: v.name,
+        description: v.description,
+        flags: nounVerbFlags(v).map(({ flag }) => {
+          const name = flag.replace(/^--(no-)?/, '');
+          const def = v.args[name] as { description?: string } | undefined;
+          return { flag, description: def?.description ?? FLAG_DESCRIPTIONS[flag] ?? '' };
+        }),
       })),
     })),
     globalFlags: GLOBAL_FLAGS.map((f) => ({

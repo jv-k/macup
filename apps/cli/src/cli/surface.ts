@@ -252,7 +252,238 @@ export interface TopLevelCommand {
    * what the shells offer and the reference lists is what the parser accepts.
    */
   readonly args?: ArgsDef;
+  /** The verbs of a noun that takes one, such as `bundle`. @see {@link NounVerb} */
+  readonly verbs?: readonly NounVerb[];
 }
+
+// ─── Nouns with verbs ────────────────────────────────────────────────────────
+
+/**
+ * A command the shells run at TAB time, offering each line it prints as a
+ * completion (ADR 0082 decision 9). A failed call offers nothing.
+ */
+export interface NameLookup {
+  /** A shell-safe word for the helper each script defines around the call. */
+  readonly id: string;
+  /** The macup arguments that print one name per line and nothing else. */
+  readonly argv: readonly string[];
+}
+
+/** The lookup that lists every bundle name the ladder reaches (ADR 0062). */
+export const BUNDLE_NAME_LOOKUP: NameLookup = {
+  id: 'bundle_names',
+  argv: ['bundle', 'list', '--names'],
+};
+
+/**
+ * One verb of a noun that takes verbs, such as `macup bundle show <name>`.
+ * The noun's citty subcommands read `args` as they are, and the shells, the
+ * help and the reference list the same flags.
+ */
+export interface NounVerb {
+  /** The verb word. */
+  readonly name: string;
+  /** One terse line, used by the shells, the subcommand's help and the reference. */
+  readonly description: string;
+  /** The positionals and flags citty parses and every renderer lists. */
+  readonly args: ArgsDef;
+  /**
+   * Flags the parser accepts and no renderer lists. citty keeps a flag it was
+   * not told about, so the command reads these without declaring them.
+   */
+  readonly hidden?: ArgsDef;
+  /** Where the shells get the values for the verb's first positional. Absent: they offer none. */
+  readonly names?: NameLookup;
+}
+
+/** The verbs of `macup bundle`. */
+export type BundleVerbName =
+  | 'list'
+  | 'show'
+  | 'install'
+  | 'uninstall'
+  | 'create'
+  | 'add'
+  | 'remove'
+  | 'fetch'
+  | 'export'
+  | 'update'
+  | 'diff';
+
+/** A verb of `macup bundle`, named by {@link BundleVerbName}. */
+export interface BundleVerb extends NounVerb {
+  readonly name: BundleVerbName;
+}
+
+const BUNDLE_NAME_ARG = {
+  type: 'positional',
+  required: true,
+  description: 'The bundle name.',
+} as const;
+
+const BUNDLE_JSON_ARG = {
+  type: 'boolean',
+  description: 'Emit the result as JSON instead of text.',
+} as const;
+
+const BUNDLE_DRY_RUN_ARG = {
+  type: 'boolean',
+  description: 'Print what would happen, and change nothing.',
+} as const;
+
+const BUNDLE_REFRESH_ARG = {
+  type: 'boolean',
+  description: 'Fetch a remote bundle even when the cache holds it.',
+} as const;
+
+const BUNDLE_YES_ARG = {
+  type: 'boolean',
+  description: 'Ask nothing: skip the confirmation.',
+} as const;
+
+// `add` and `remove` edit one bundle file: the bundle, then the package.
+const BUNDLE_PACKAGE_ARGS = {
+  name: BUNDLE_NAME_ARG,
+  plugin: { type: 'positional', required: true, description: 'The plugin id, such as brew.' },
+  pkg: { type: 'positional', required: true, description: 'The package name.' },
+} as const;
+
+/**
+ * The verbs of `macup bundle`, in the order the shells and the help list
+ * them (ADR 0059). Every verb that takes the name of an existing bundle
+ * completes it from {@link BUNDLE_NAME_LOOKUP}. `create` takes a new name and
+ * `fetch` a reference, so they complete none.
+ */
+export const BUNDLE_VERBS: readonly BundleVerb[] = [
+  {
+    name: 'list',
+    description: 'List every bundle macup can reach by name, with its source',
+    args: { json: BUNDLE_JSON_ARG },
+    hidden: {
+      names: { type: 'boolean', description: 'Print one bundle name per line, for the shells.' },
+    },
+  },
+  {
+    name: 'show',
+    description: 'Print a bundle as written, and what it resolves to',
+    args: {
+      name: BUNDLE_NAME_ARG,
+      resolved: {
+        type: 'boolean',
+        description: 'Print the flattened bundle as a standalone file, with no annotations.',
+      },
+    },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'install',
+    description: 'Install the packages of a bundle and adopt it in the applist',
+    args: {
+      name: BUNDLE_NAME_ARG,
+      track: {
+        type: 'boolean',
+        default: true,
+        description: 'Adopt the bundle under bundles: in the applist. --no-track only installs.',
+      },
+      refresh: BUNDLE_REFRESH_ARG,
+      'dry-run': BUNDLE_DRY_RUN_ARG,
+      json: BUNDLE_JSON_ARG,
+    },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'uninstall',
+    description: 'Remove the packages macup installed for a bundle, and drop it',
+    args: {
+      name: BUNDLE_NAME_ARG,
+      zap: {
+        type: 'boolean',
+        description: "Also remove each app's settings and support files (casks only).",
+      },
+      yes: BUNDLE_YES_ARG,
+      'dry-run': BUNDLE_DRY_RUN_ARG,
+      json: BUNDLE_JSON_ARG,
+    },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'create',
+    description: 'Write a bundle file from what the applist tracks',
+    args: {
+      name: {
+        type: 'positional',
+        required: true,
+        description: 'The new bundle name: lowercase letters, digits, - and _.',
+      },
+      all: {
+        type: 'boolean',
+        description:
+          'Capture every installed package that init would detect, not only tracked ones.',
+      },
+      description: { type: 'string', description: 'One line about what the bundle is for.' },
+      force: {
+        type: 'boolean',
+        description: 'Overwrite a bundle file, or shadow an inline definition, without asking.',
+      },
+      'dry-run': {
+        type: 'boolean',
+        description: 'Print the YAML and the summary, and write nothing.',
+      },
+    },
+  },
+  {
+    name: 'add',
+    description: 'Add a package to a bundle file',
+    args: BUNDLE_PACKAGE_ARGS,
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'remove',
+    description: 'Remove a package from a bundle file',
+    args: BUNDLE_PACKAGE_ARGS,
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'fetch',
+    description: 'Fetch a remote bundle into the cache',
+    args: {
+      ref: {
+        type: 'positional',
+        required: true,
+        description: 'A URL, or a GitHub spec such as owner/repo/path.',
+      },
+      refresh: BUNDLE_REFRESH_ARG,
+    },
+  },
+  {
+    name: 'export',
+    description: 'Print a bundle as a standalone bundle file',
+    args: { name: BUNDLE_NAME_ARG },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'update',
+    description: 'Bring an adopted bundle up to its current definition',
+    args: {
+      name: BUNDLE_NAME_ARG,
+      prune: {
+        type: 'boolean',
+        description: 'Also remove what macup installed that the bundle no longer lists.',
+      },
+      refresh: BUNDLE_REFRESH_ARG,
+      yes: BUNDLE_YES_ARG,
+      'dry-run': BUNDLE_DRY_RUN_ARG,
+      json: BUNDLE_JSON_ARG,
+    },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+  {
+    name: 'diff',
+    description: 'Compare a bundle with what is installed',
+    args: { name: BUNDLE_NAME_ARG, json: BUNDLE_JSON_ARG },
+    names: BUNDLE_NAME_LOOKUP,
+  },
+];
 
 /**
  * The stand-alone commands, and the single source for their descriptions. Help,
@@ -298,6 +529,12 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     description: 'Run macup on a schedule through launchd, with a log and a notification',
     argHint: '[install|remove]',
     args: SCHEDULE_ARGS,
+  },
+  {
+    name: 'bundle',
+    description: 'Inspect, share and install bundles of packages',
+    argHint: '<verb>',
+    verbs: BUNDLE_VERBS,
   },
   {
     name: 'completions',
@@ -358,6 +595,29 @@ function flagsOf(args: ArgsDef): SurfaceFlag[] {
 /** A noun's flags, for the shells and the reference; positionals excluded. */
 export function nounFlags(command: TopLevelCommand): SurfaceFlag[] {
   return flagsOf(command.args ?? {});
+}
+
+/** A noun verb's flags, for the shells, the help and the reference. Hidden flags are left out. */
+export function nounVerbFlags(verb: NounVerb): SurfaceFlag[] {
+  return flagsOf(verb.args);
+}
+
+/** The top-level commands that take verbs of their own, such as `bundle`. */
+export const VERB_NOUNS: readonly (TopLevelCommand & { verbs: readonly NounVerb[] })[] =
+  TOP_LEVEL_COMMANDS.filter(
+    (c): c is TopLevelCommand & { verbs: readonly NounVerb[] } => c.verbs !== undefined,
+  );
+
+/**
+ * The name lookups the shells call, each once, in the order the verbs first
+ * name them. Every generator defines one helper per entry.
+ */
+export function nameLookups(): NameLookup[] {
+  const seen = new Map<string, NameLookup>();
+  for (const noun of VERB_NOUNS) {
+    for (const verb of noun.verbs) if (verb.names) seen.set(verb.names.id, verb.names);
+  }
+  return [...seen.values()];
 }
 
 // ─── Verbs ───────────────────────────────────────────────────────────────────

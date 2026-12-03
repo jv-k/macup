@@ -68,6 +68,8 @@ export interface CliDeps {
   readonly env: NodeJS.ProcessEnv;
   /** Home directory, passed rather than read for the same reason as {@link CliDeps.env}. */
   readonly home: string;
+  /** The base for a relative path argument. The live process's when absent. */
+  readonly cwd?: string;
   /** Host platform, resolved once at startup so commands don't read process.platform. */
   readonly platform: NodeJS.Platform;
   /** Process-wide cancellation signal. Aborted on SIGINT by main.ts. */

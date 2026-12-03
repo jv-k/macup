@@ -5,7 +5,7 @@
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { CANCEL, type PromptIO, confirm, select } from '../../../src/ui/prompt';
+import { CANCEL, type PromptIO, confirm, multiselect, select } from '../../../src/ui/prompt';
 import { stripAnsi } from '../../../src/ui/width';
 
 class MockIn extends Readable {
@@ -45,6 +45,7 @@ const KEYS: Record<string, Key> = {
   n: { name: 'n' },
   right: { name: 'right' },
   down: { name: 'down' },
+  space: { name: 'space' },
 };
 
 // The streams, a process stand-in for SIGINT and exit, and a press() that
@@ -109,6 +110,31 @@ describe('select', () => {
     expect(await asked).toBe(answer);
     expect(output.text).toContain('? Pick one:');
     expect(output.text.trimEnd().split('\n').at(-1)).toContain(shows);
+    expect(input.raw).toEqual([true, false]);
+  });
+});
+
+// #347: `bundle create`'s filter. Every row starts checked, so Enter alone
+// keeps all of them, and Space unchecks the row under the cursor.
+describe('multiselect', () => {
+  it('draws each group header once, and Space then Enter keeps the rows left checked', async () => {
+    const { input, output, io, press } = harness();
+    const asked = multiselect({
+      message: 'What goes in?',
+      options: [
+        { label: 'git', value: 'git', group: 'brew.formulas' },
+        { label: 'jq', value: 'jq', group: 'brew.formulas' },
+        { label: 'typescript', value: 'typescript', group: 'npm' },
+      ],
+      ...io,
+    });
+    await press('down', 'space', 'enter');
+
+    expect(await asked).toEqual(['git', 'typescript']);
+    const first = output.text.slice(0, output.text.indexOf('typescript') + 'typescript'.length);
+    expect(first.match(/brew\.formulas/g)).toHaveLength(1);
+    expect(first).toContain('npm');
+    expect(output.text.trimEnd().split('\n').at(-1)).toContain('2 of 3 selected');
     expect(input.raw).toEqual([true, false]);
   });
 });

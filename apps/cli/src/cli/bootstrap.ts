@@ -282,6 +282,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     trackedView,
     env,
     home,
+    cwd: input.cwd ?? process.cwd(),
     platform: process.platform,
     signal: sigintController.signal,
     abort: () => sigintController.abort(),

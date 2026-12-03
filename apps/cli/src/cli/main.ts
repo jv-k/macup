@@ -30,6 +30,7 @@
 
 import type { ArgsDef, CommandDef } from 'citty';
 import { defineCommand } from 'citty';
+import { buildBundleCommand } from '../commands/bundle';
 import { buildCheckCommand } from '../commands/check';
 import { CleanupAction } from '../commands/cleanup';
 import { CompletionsAction } from '../commands/completions';
@@ -295,6 +296,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
     check: withErrorBoundary(buildCheckCommand(deps)),
     init: withErrorBoundary(buildInitCommand(deps)),
     diff: withErrorBoundary(buildDiffCommand(deps)),
+    bundle: withErrorBoundary(buildBundleCommand(deps)),
     ...Object.fromEntries(
       nounActions().map((a) => [a.name, withErrorBoundary(subCommandFromAction(a, deps))]),
     ),

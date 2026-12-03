@@ -68,7 +68,16 @@ function flagAvailability(meta: DocsMetadata): string {
   const commands: string[] = [];
   const flags: string[] = [];
   const accept = new Map<string, Set<string>>();
-  const allCommands = [...meta.topLevelCommands, ...meta.plugins.flatMap((p) => p.commands)];
+  // A noun's verbs are rows of their own, `bundle list`, so they never merge
+  // with a plugin's `list`.
+  const nounVerbs = meta.verbNouns.flatMap((n) =>
+    n.verbs.map((v) => ({ ...v, name: `${n.name} ${v.name}` })),
+  );
+  const allCommands = [
+    ...meta.topLevelCommands,
+    ...nounVerbs,
+    ...meta.plugins.flatMap((p) => p.commands),
+  ];
   for (const c of allCommands) {
     if (c.flags.length === 0) continue;
     if (!commands.includes(c.name)) commands.push(c.name);
@@ -95,7 +104,11 @@ function flagAvailability(meta: DocsMetadata): string {
     names.length > 1 ? `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}` : names[0];
   out += `\n${list} ${standAlone.length === 1 ? 'is a' : 'are'} `;
   out += `[stand-alone command${standAlone.length === 1 ? '' : 's'}](/docs/reference/commands) `;
-  out += '(`macup outdated`); the rest are per-plugin (`macup brew list`). ';
+  out += '(`macup outdated`). ';
+  for (const n of meta.verbNouns) {
+    out += `The \`${n.name} <verb>\` rows are the verbs of [\`macup ${n.name}\`](/docs/reference/commands). `;
+  }
+  out += 'The rest are per-plugin (`macup brew list`). ';
   out += '`--cask`, `--formula`, and `--subtype` are Homebrew only.\n';
   return out;
 }
@@ -110,6 +123,16 @@ function commandsPage(meta: DocsMetadata): string {
   for (const c of meta.topLevelCommands) {
     if (!c.description) continue;
     out += `| \`macup ${c.name}\` | ${c.description} |\n`;
+  }
+  for (const n of meta.verbNouns) {
+    out += `\n## \`macup ${n.name}\`\n\n${n.description}.\n\n`;
+    out += `| Command | Description |\n| --- | --- |\n`;
+    for (const v of n.verbs) {
+      out += `| \`macup ${n.name} ${v.name}\` | ${v.description} |\n`;
+    }
+    for (const v of n.verbs) {
+      out += `\n### \`macup ${n.name} ${v.name}\`\n\n${flagTable(v.flags)}`;
+    }
   }
   return out;
 }

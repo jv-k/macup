@@ -11,14 +11,31 @@ import {
   COMPLETABLE_COMMANDS,
   GLOBAL_FLAGS,
   type GlobalFlag,
+  type NameLookup,
   SHELL_ARG_COMMANDS,
+  VERB_NOUNS,
+  nameLookups,
   nounFlags,
+  nounVerbFlags,
   pluginSurface,
 } from '../cli/surface';
 import { SUPPORTED_SHELLS } from '../commands/shell';
 import type { Plugin } from '../plugins/types';
 
 const esc = (s: string): string => s.replace(/'/g, "'\\''");
+
+/** The helper a script defines around one name lookup. */
+const lookupFn = (lookup: NameLookup): string => `_macup_${lookup.id}`;
+
+// Offers each line the lookup prints. Its stderr goes nowhere, so a failed
+// call offers nothing and prints nothing over the prompt.
+function lookupHelper(lookup: NameLookup): string {
+  return `${lookupFn(lookup)}() {
+  local -a names
+  names=(\${(f)"\$(macup ${lookup.argv.join(' ')} 2>/dev/null)"})
+  compadd -a names
+}`;
+}
 
 // One `_arguments` spec per global flag: an aliased modifier excludes its own
 // pair; a word-valued flag offers its words; a path flag carries a `_files`
@@ -75,6 +92,32 @@ export function generateZshCompletions(plugins: readonly Plugin[]): string {
     )
     .join('\n');
 
+  // A noun's verbs, offered where a plugin's are (`macup bundle <TAB>`).
+  const verbNounCases = VERB_NOUNS.map(
+    (n) =>
+      `      ${n.name}) _values 'command' ${n.verbs.map((v) => `'${v.name}[${esc(v.description)}]'`).join(' ')} ;;`,
+  ).join('\n');
+
+  // `<noun>:<verb>) ...` cases: the verb's flags, and the names its lookup
+  // prints when it has one.
+  const verbNounFlagCases = VERB_NOUNS.flatMap((n) =>
+    n.verbs
+      .map((v) => {
+        const flags = nounVerbFlags(v);
+        const parts = [
+          // Names fill the first slot after the verb ($words[4]) and no later one.
+          ...(v.names ? [`(( CURRENT == 4 )) && ${lookupFn(v.names)}`] : []),
+          ...(flags.length > 0
+            ? [`_values 'flag' ${flags.map((f) => `'${f.flag}'`).join(' ')}`]
+            : []),
+        ];
+        return parts.length > 0 ? `        ${n.name}:${v.name}) ${parts.join('; ')} ;;` : '';
+      })
+      .filter((line) => line !== ''),
+  ).join('\n');
+
+  const helpers = nameLookups().map(lookupHelper).join('\n\n');
+
   // `<plugin>:<command>) ...` cases offering that subcommand's flags in the
   // positional `rest` state ($words[2]=plugin, $words[3]=command).
   const flagCases = surfaces
@@ -91,6 +134,8 @@ export function generateZshCompletions(plugins: readonly Plugin[]): string {
 
   return `#compdef macup
 # Auto-generated from plugin manifests. Do not edit.
+
+${helpers}
 
 _macup() {
   local -a plugins commands
@@ -114,12 +159,14 @@ ${globalSpecs}
     (command)
       case $words[2] in
 ${pluginCases}
+${verbNounCases}
 ${shellCases}
       esac
       ;;
     (rest)
       case "$words[2]:$words[3]" in
 ${flagCases}
+${verbNounFlagCases}
 ${nounFlagCases}
         *) _message 'package name(s)' ;;
       esac

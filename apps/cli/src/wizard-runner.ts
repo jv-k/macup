@@ -427,8 +427,8 @@ export async function dispatchAction(action: DispatchedAction, deps: CliDeps): P
  * dispatch, repeat.
  *
  * Reports a failed action inline and keeps going rather than exiting, so one
- * unavailable backend does not end the session. On a non-TTY it prints the logo
- * and a hint instead of prompting (`docs/CODING_STANDARDS.md`).
+ * unavailable backend does not end the session. On a non-TTY it prints a
+ * one-line hint instead of prompting (`docs/CODING_STANDARDS.md`).
  */
 export async function runWizard(deps: CliDeps): Promise<void> {
   // Non-TTY: print a hint and bail. The wizard needs interactive input;

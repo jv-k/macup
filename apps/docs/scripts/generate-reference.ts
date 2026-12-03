@@ -46,7 +46,7 @@ function pluginPage(p: PluginDoc): string {
 function pluginsOverview(meta: DocsMetadata): string {
   const plugins = meta.plugins;
   let out = frontmatter('Plugins', 'Every built-in macup plugin at a glance.');
-  out += `# Plugins\n\nmacup ships with ${plugins.length} built-in plugins.\n\n`;
+  out += `# Plugins\n\nmacup ships with ${plugins.length - 1} built-in backends, plus the composite \`all\`.\n\n`;
   out += `| Plugin | Manages | Commands | Requires |\n| --- | --- | --- | --- |\n`;
   for (const p of plugins) {
     const cmds = p.commands.map((c) => c.name).join(', ');

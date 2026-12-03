@@ -16,10 +16,12 @@
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { expandUserPath, resolveConfigPaths } from '../config/paths';
+import { type RecordRun, RunStore, runsDir } from '../config/runs';
 import { ConfigStore } from '../config/store';
 import { buildExecRunner } from '../exec/build';
 import { fileLogSink } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
+import { errorMessage } from '../plugins/probe';
 import { defaultRegistry } from '../plugins/registry';
 import type { PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
@@ -128,6 +130,17 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     return store;
   };
 
+  // The run record is a safety net for `undo --run` (ADR 0074), so a state
+  // directory macup cannot write warns and lets the update go ahead.
+  const runs = new RunStore(runsDir(env as Partial<Record<string, string>>, home));
+  const recordRun: RecordRun = async (packages) => {
+    try {
+      await runs.write(packages);
+    } catch (err) {
+      log.warn(logui.warning(`Could not record this run for \`undo --run\`: ${errorMessage(err)}`));
+    }
+  };
+
   return {
     exec,
     log,
@@ -144,5 +157,6 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     signal: sigintController.signal,
     abort: () => sigintController.abort(),
     pluginContext,
+    recordRun,
   };
 }

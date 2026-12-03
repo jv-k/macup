@@ -100,6 +100,16 @@ const npm: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => ['npm', ['update', '-g', ref.name]]);
   },
 
+  /** @throws ErrMutateFailed when `npm install -g` fails. */
+  async rollback(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void> {
+    await mutateRefs(ctx, [ref], opts, (r) => ['npm', ['install', '-g', `${r.name}@${version}`]]);
+  },
+
   async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {
     const { stdout } = await ctx.exec.run('npm', ['search', '--json', query], {
       signal: ctx.signal,

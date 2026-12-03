@@ -327,6 +327,22 @@ export interface Plugin {
   /** Upgrade the named packages. Present only when the manifest advertises it. */
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /**
+   * Optional: put one package back to `version`, an earlier version the run
+   * record holds, for `macup undo --run` (ADR 0074). Declared only by a
+   * backend that can install a named earlier version reliably: npm, pnpm and
+   * pip. A package whose plugin lacks it is reported not reverted. Under
+   * `opts.dryRun` it prints the command and runs nothing, like `update`.
+   * Presence of this method is the capability signal, the rule ADR 0039 sets
+   * for `search`.
+   * @throws ErrMutateFailed when the backend's command fails.
+   */
+  rollback?(
+    ctx: PluginContext,
+    ref: PackageRef,
+    version: string,
+    opts: MutateOptions,
+  ): Promise<void>;
+  /**
    * Optional: the kind an explicit name stands for, when the plugin lists
    * kinds its manifest's subtype table cannot name. `install` with explicit
    * names has no listing to take a ref's kind from, so the host asks here

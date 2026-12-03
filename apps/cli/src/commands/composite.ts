@@ -29,6 +29,7 @@
 import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { recordUpdateRun } from '../config/runs';
 import { MUTATE_VERBS, mutateFor, refKey } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
@@ -273,6 +274,13 @@ async function runCompositeMutation(
     printHuman('');
     printHuman(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
     printHuman('');
+  }
+  if (mode === 'update') {
+    // One record for the whole run, before any backend changes anything.
+    const batches = plans
+      .filter((p) => p.status === 'planned')
+      .map((p) => ({ pluginId: p.plugin.manifest.id, refs: p.refs, before: p.before }));
+    await recordUpdateRun(deps.recordRun, batches, dryRun);
   }
   const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun });
 

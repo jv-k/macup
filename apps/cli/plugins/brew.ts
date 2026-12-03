@@ -7,12 +7,14 @@
  */
 
 import { runJson } from '../src/exec/json';
+import { changesUrl, githubReleasesUrl } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
   LeavesOptions,
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -121,6 +123,56 @@ async function fetchCasks(ctx: PluginContext, onlyOutdated: boolean): Promise<Pa
     return status;
   });
   return filterOutdated(result, onlyOutdated);
+}
+
+// The fields of `brew info --json=v2` the changes lookup reads (#12).
+interface InfoFormula {
+  name: string;
+  homepage?: string;
+  urls?: { stable?: { url?: string } };
+}
+
+interface InfoCask {
+  token: string;
+  homepage?: string;
+  url?: string;
+}
+
+interface InfoResponse {
+  formulae?: InfoFormula[];
+  casks?: InfoCask[];
+}
+
+// The releases page when the source download is on GitHub, else the homepage.
+function infoChanges(source: string | undefined, homepage: string | undefined) {
+  const url = githubReleasesUrl(source) ?? changesUrl(homepage);
+  return url === undefined ? undefined : { url };
+}
+
+// One `brew info` call per kind, so a name that is both a formula and a cask
+// resolves to the one that is outdated. A name brew does not know fails the
+// whole call, which leaves that kind's rows without links.
+async function fetchChanges(
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+): Promise<Array<PackageChanges | undefined>> {
+  const byKey = new Map<string, PackageChanges | undefined>();
+  for (const kind of ['formula', 'cask'] as const) {
+    const names = refs.filter((r) => r.kind === kind).map((r) => r.name);
+    if (names.length === 0) continue;
+    const r = await ctx.exec.run('brew', ['info', '--json=v2', `--${kind}`, ...names], {
+      signal: ctx.signal,
+      kind: 'query',
+    });
+    const info = safeParseJson<InfoResponse>(r.stdout) ?? {};
+    for (const f of info.formulae ?? []) {
+      byKey.set(`formula:${f.name}`, infoChanges(f.urls?.stable?.url, f.homepage));
+    }
+    for (const c of info.casks ?? []) {
+      byKey.set(`cask:${c.token}`, infoChanges(c.url, c.homepage));
+    }
+  }
+  return refs.map((ref) => byKey.get(`${ref.kind}:${ref.name}`));
 }
 
 // One bare name per line, as `brew leaves` and `brew list --cask` print.
@@ -241,6 +293,13 @@ const brew: Plugin = {
       results.push({ name });
     }
     return results;
+  },
+
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    return fetchChanges(ctx, refs);
   },
 
   async leaves(ctx: PluginContext, opts?: LeavesOptions): Promise<PackageRef[]> {

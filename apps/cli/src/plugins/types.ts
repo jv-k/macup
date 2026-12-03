@@ -294,6 +294,16 @@ export interface SearchResult {
 }
 
 /**
+ * Where to read what changed in one outdated package, for
+ * `macup outdated --changes` (#12). macup shows this and fetches nothing
+ * further: release notes stay on the page they link to.
+ */
+export interface PackageChanges {
+  /** A page to read: the releases page for a GitHub source, else the homepage or repository. */
+  readonly url: string;
+}
+
+/**
  * One backend, behind the host's single contract. Adding a backend is a new
  * file under `plugins/` plus one line in the registry, and nothing else
  * (`CLAUDE.md`).
@@ -332,6 +342,19 @@ export interface Plugin {
    * capability signal — there is no separate capabilities flag.
    */
   search?(ctx: PluginContext, query: string, opts?: SearchOptions): Promise<SearchResult[]>;
+  /**
+   * Optional: where to read what changed for each of `refs`, the outdated
+   * packages `macup outdated --changes` is about to show. Answers one entry
+   * per ref in the same order, `undefined` where the backend knows nothing.
+   * The host calls it only under that flag, so `outdated` without it runs no
+   * extra subprocess, and a throw costs this plugin's rows their links, never
+   * the command (#12). Presence of this method is the capability signal, the
+   * rule ADR 0039 sets for `search`.
+   */
+  changes?(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<ReadonlyArray<PackageChanges | undefined>>;
   /**
    * Optional: the installed packages a person chose, leaving out the ones the
    * backend pulled in as dependencies of something else (`brew leaves`). Bare

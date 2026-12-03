@@ -153,3 +153,17 @@ table cannot name implements the optional `kindForName(name)` method, and the
 host asks it first, falling back to the table on `undefined` (ADR 0070).
 xcode answers `xcode-app` for `Xcode` and `xcode-clt` for
 `Command Line Tools`. Presence is the signal, as with `search`.
+
+## Changes links
+
+A plugin that can say where to read what changed in a package implements the
+optional `changes(ctx, refs)` method. `macup outdated --changes` calls it with
+the plugin's outdated refs and expects one `PackageChanges | undefined` per
+ref, in the same order. The host calls it only under that flag, so `outdated`
+without it runs no extra subprocess. A throw costs this plugin's rows their
+links and never fails the command. Presence is the signal, as with `search`.
+The shared rules live in `src/plugins/changes.ts`: `changesUrl` turns a
+repository or homepage URL into the page to read, with a GitHub source giving
+its releases page, and `npmViewChanges` is the `npm view` lookup npm and pnpm
+share. brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
+A backend with nothing to link (appstore, xcode) declares nothing.

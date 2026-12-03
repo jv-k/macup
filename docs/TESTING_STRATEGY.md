@@ -59,7 +59,7 @@ apps/cli/test/
 Target pure modules. No spawning, no filesystem writes outside a temp dir, no real subprocesses.
 
 **Cover:**
-- Argument and subtype parsing (`apps/cli/src/cli.ts`, citty subcommand dispatch)
+- Argument and subtype parsing (`apps/cli/src/cli/argv.ts`, `apps/cli/src/cli/main.ts`, citty subcommand dispatch)
 - Applist/config schema validation (zod schemas, parser, normalizer)
 - Update-planner logic: given `{applist, outdated, pins, skip}`, produce the correct action plan
 - Per-manager command builders (args passed to `brew upgrade`, `npm update -g`, etc.)
@@ -128,7 +128,7 @@ Root `pnpm test` runs the turbo `build` task first, and that task owns `dist/` (
 
 One file per historical bug, named to describe the symptom (see existing examples like [add-remove-sees-packages.test.ts](../apps/cli/test/regression/add-remove-sees-packages.test.ts)). Each test references the issue/PR that introduced it. Never delete a regression test without a PR explaining why.
 
-Regression tests that spawn the CLI as a child process must set `MACUP_CONFIG` to a throwaway path under `mkdtemp()`, so the spawned process never reads or migrates the developer's real config (see `subtype-arg.test.ts` and `validate-missing-args-exits-nonzero.test.ts`).
+Regression tests drive the whole entry point in-process through `main(argv, deps)` (`apps/cli/src/cli/main.ts`, #150) with `test/fixtures/run-main.ts`, which injects a `FixtureExecRunner` and the registry it implies and captures what the run wrote. Each sets `MACUP_CONFIG` to a throwaway path under `mkdtemp()`, so a run never reads or migrates the developer's real config (see `subtype-arg.test.ts` and `validate-missing-args-exits-nonzero.test.ts`). Whether the bundle itself starts is the e2e smoke's question (section 3.3), not a regression test's.
 
 ### 3.5 Config and completions
 

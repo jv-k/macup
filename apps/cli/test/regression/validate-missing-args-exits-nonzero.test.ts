@@ -4,48 +4,30 @@
 // for zero package names and sets process.exitCode = 1. Spelled here via the
 // deprecated `add` alias (ADR 0031), which routes to `track` — so this also
 // pins that the alias still enforces the required-args contract.
+//
+// Driven in-process through `main` (#150); the code it resolves to is the one
+// the process adapter exits with.
 
-import { exec as execCb } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { runMain } from '../fixtures/run-main';
 
-const exec = promisify(execCb);
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(HERE, '../..');
-const CLI = join(ROOT, 'dist/cli.mjs');
-
-// Isolation (T-1): never let a spawned CLI read or migrate the real config.
-const ENV = {
-  ...process.env,
-  MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml'),
-};
+// Isolation (T-1): never let a run read or migrate the real config.
+const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml') };
 
 describe('regression: `add` with zero packages exits non-zero', () => {
   it('`macup brew add` with no package args produces exit code 1', async () => {
-    try {
-      await exec(`node "${CLI}" brew add`, { timeout: 10_000, cwd: ROOT, env: ENV });
-      expect.fail('expected non-zero exit code');
-    } catch (err) {
-      const e = err as { code?: number };
-      expect(e.code).toBe(1);
-    }
+    const { code } = await runMain(['brew', 'add'], { env: ENV });
+    expect(code).toBe(1);
   });
 });
 
 describe('regression: unknown top-level flag exits non-zero (A-1)', () => {
   it('`macup --bogus-flag` exits 1 with an "unknown option" error', async () => {
-    try {
-      await exec(`node "${CLI}" --bogus-flag`, { timeout: 10_000, cwd: ROOT, env: ENV });
-      expect.fail('expected non-zero exit code');
-    } catch (err) {
-      const e = err as { code?: number; stderr?: string };
-      expect(e.code).toBe(1);
-      expect(e.stderr ?? '').toContain('unknown option');
-    }
+    const { code, stderr } = await runMain(['--bogus-flag'], { env: ENV });
+    expect(code).toBe(1);
+    expect(stderr).toContain('unknown option');
   });
 });

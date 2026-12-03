@@ -20,7 +20,7 @@
  *      selects the config the whole run reads and writes, so it is consumed
  *      at bootstrap rather than by any one subcommand (#17, ADR 0044).
  *
- * All are pure transforms over argv, exported so cli.ts and any future
+ * All are pure transforms over argv, exported so main.ts and any future
  * in-process tests can drive them deterministically without spawning.
  *
  * @module
@@ -71,7 +71,7 @@ export const DEPRECATED_VERB_ALIASES: Readonly<Record<string, string>> = {
 
 /**
  * If argv spells `macup <plugin> add|remove …`, rewrite the verb in place to
- * its track/untrack replacement and return the one-line notice for cli.ts to
+ * its track/untrack replacement and return the one-line notice for main.ts to
  * print to stderr; otherwise return null. Gated on `pluginIds` so an
  * `add`/`remove` that lands after a non-plugin command (or as a package name
  * further along) is left alone — only the verb slot, argv[3], is rewritten.
@@ -200,4 +200,39 @@ export function extractVerbosityFlags(argv: string[]): VerbosityFlags {
     argv.push(...filtered);
   }
   return { debug, verbose };
+}
+
+/** What {@link prepareArgv} pulled out of argv for bootstrap and the entry point. */
+export interface PreparedArgv {
+  /** `--applist <path>`, if given (#17). */
+  readonly applist: string | undefined;
+  /** `--log <path>`, if given (#16). */
+  readonly log: string | undefined;
+  /** `--debug` / `--verbose`, after being stripped. */
+  readonly flags: VerbosityFlags;
+  /** The stderr line for a deprecated `add`/`remove`, or null when none was rewritten. */
+  readonly deprecatedVerbNotice: string | null;
+}
+
+/**
+ * Run every argv step the entry point takes before citty parses, in the one
+ * order that works (#150). The global modifiers come out first: `--applist`
+ * selects the config the whole run reads, so it belongs to bootstrap rather
+ * than any subcommand (#17, ADR 0044), and the two rewrites after it only
+ * inspect fixed slots. `rewriteFlagAliases` reads argv[2], so a leading
+ * `--applist w.yaml` left in place would make `macup --applist w.yaml version`
+ * fall through to the help screen, and `rewriteDeprecatedVerbAliases` needs
+ * the plugin at argv[2] for `macup --debug brew add rg`.
+ *
+ * Mutates `argv` in place, like the steps it runs.
+ * @param pluginIds the track-capable plugin ids, so `macup all add` (no track verb) is not rewritten into a notice pointing at a verb it lacks.
+ * @throws ErrUsage when `--applist` or `--log` is present with no value.
+ */
+export function prepareArgv(argv: string[], pluginIds: ReadonlySet<string>): PreparedArgv {
+  const applist = extractApplistFlag(argv);
+  const log = extractLogFlag(argv);
+  const flags = extractVerbosityFlags(argv);
+  rewriteFlagAliases(argv);
+  const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(argv, pluginIds);
+  return { applist, log, flags, deprecatedVerbNotice };
 }

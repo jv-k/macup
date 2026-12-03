@@ -9,7 +9,7 @@
 // and the applist is a real one on disk.
 
 import { runCommand } from 'citty';
-import { type Mock, describe, expect, it } from 'vitest';
+import { type Mock, describe, expect, it, vi } from 'vitest';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { tempApplist } from '../../fixtures/applist';
 import {
@@ -156,5 +156,25 @@ describe('install renders the report (#163)', () => {
     expect(plugin.list).not.toHaveBeenCalled();
     expect(unavailable.exitCode).toBe(1);
     expect(io.log).not.toHaveBeenCalled();
+  });
+});
+
+// #216: since #142 the single-plugin health check runs before the "Verifying"
+// probe, the after-batch `list()` the report classifies against. The order
+// within the batch is the operation's (operations-mutate.test.ts); the probe
+// after it is the verb's, so the order is pinned here.
+describe('install runs the health check before the after-batch probe (#216)', () => {
+  const applist = tempApplist();
+  captureConsole();
+
+  it('calls healthCheck before the last list()', async () => {
+    const plugin = fakePlugin({ verb: 'install' });
+    plugin.healthCheck = vi.fn(async () => {});
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha'] });
+
+    const lists = (plugin.list as Mock).mock.invocationCallOrder;
+    const [check] = (plugin.healthCheck as Mock).mock.invocationCallOrder;
+    expect(lists).toHaveLength(2);
+    expect(check).toBeLessThan(lists[1] as number);
   });
 });

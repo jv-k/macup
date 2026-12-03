@@ -99,3 +99,5 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0069](0069-self-update-delegates-and-replaces-only-an-unowned-binary.md) | `self-update` delegates to the install channel, and replaces only a release binary no manager owns | accepted |
 | [0070](0070-npm-packages-are-staged-from-the-private-workspace-package.md) | The npm packages are staged from the private workspace package, and the launcher names itself to the binary | proposed |
 | [0071](0071-the-release-writes-the-homebrew-formula-into-the-tap.md) | The release writes the Homebrew formula into the tap | proposed |
+| [0072](0072-a-ref-keeps-the-kind-its-plugin-reports.md) | A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install | accepted |
+| [0073](0073-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |

@@ -31,6 +31,7 @@ import {
   extractLogFlag,
   extractVerbosityFlags,
   findUnknownTopLevelFlags,
+  hasJsonFlag,
   rewriteDeprecatedVerbAliases,
   rewriteFlagAliases,
 } from './cli/argv';
@@ -98,7 +99,12 @@ const trackablePluginIds = new Set(
 );
 const deprecatedVerbNotice = rewriteDeprecatedVerbAliases(process.argv, trackablePluginIds);
 if (deprecatedVerbNotice) console.warn(logui.warning(deprecatedVerbNotice));
-const deps = bootstrap({ ...flags, applist: applistFlag, log: logFlag });
+const deps = bootstrap({
+  ...flags,
+  applist: applistFlag,
+  log: logFlag,
+  json: hasJsonFlag(process.argv),
+});
 
 // SIGINT: trip the deps-level abort so in-flight subprocesses cancel,
 // then exit. Registered here (vs at module import) so importing any of

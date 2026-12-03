@@ -1,3 +1,11 @@
+/**
+ * The `brew` backend: Homebrew formulas and casks, one plugin with two
+ * subtypes. The subtype table below is the single place each one's kind, applist
+ * key and CLI flag are declared.
+ *
+ * @module
+ */
+
 import { runJson } from '../src/exec/json';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
@@ -246,7 +254,7 @@ const brew: Plugin = {
   },
 
   async healthCheck(ctx: PluginContext, opts: MutateOptions): Promise<void> {
-    await runUnlessDryRun(ctx, opts, 'brew', ['doctor']);
+    await runUnlessDryRun(ctx, opts, ['brew', ['doctor']]);
   },
 };
 

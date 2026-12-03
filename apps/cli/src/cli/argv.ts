@@ -186,6 +186,16 @@ export function extractLogFlag(argv: string[]): string | undefined {
 }
 
 /**
+ * Whether `--json` is on the command line, before any `--` that ends the
+ * flags. Read, not stripped: each command still parses it, and bootstrap only
+ * needs to know stdout belongs to a document (ADR 0056 rule 6).
+ */
+export function hasJsonFlag(argv: readonly string[]): boolean {
+  const end = argv.indexOf('--');
+  return (end === -1 ? argv : argv.slice(0, end)).includes('--json');
+}
+
+/**
  * Inspect argv for --debug/-D/--verbose/-V, return the parsed flags, and
  * strip the matched tokens from argv so citty sees a clean tail.
  */

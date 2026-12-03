@@ -317,6 +317,15 @@ export interface Plugin {
   /** Upgrade the named packages. Present only when the manifest advertises it. */
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /**
+   * Optional: the kind an explicit name stands for, when the plugin lists
+   * kinds its manifest's subtype table cannot name. `install` with explicit
+   * names has no listing to take a ref's kind from, so the host asks here
+   * first and falls back to the subtype table on `undefined`. xcode answers
+   * `xcode-clt` for `Command Line Tools` (#213). Presence of this method is
+   * the capability signal, the rule ADR 0039 sets for `search`.
+   */
+  kindForName?(name: string): PackageKind | undefined;
+  /**
    * Optional: search the backend's registry for packages matching `query`.
    * Powers the wizard's "Search & add" flow so a user who can't recall an
    * exact name can pick from results. Presence of this method is the

@@ -100,3 +100,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0070](0070-a-ref-keeps-the-kind-its-plugin-reports.md) | A ref keeps the kind its plugin reports, and `kindForName` names it for an explicit install | accepted |
 | [0071](0071-list-all-opens-the-applist-to-mark-tracked-rows.md) | `list --all` opens the applist to mark the tracked rows | accepted |
 | [0072](0072-outdated-changes-links-come-from-an-optional-plugin-lookup.md) | `outdated --changes` links come from an optional plugin lookup, one link per package | accepted |
+| [0073](0073-an-update-defers-a-package-whose-app-is-open.md) | An update defers a package whose app is open, and quits an app only on a person's yes | accepted |

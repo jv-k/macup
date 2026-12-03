@@ -29,7 +29,7 @@
 import { confirm, isCancel } from '@clack/prompts';
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
-import { MUTATE_VERBS, mutateFor } from '../plugins/operations';
+import { MUTATE_VERBS, mutateFor, refKey } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   ListOptions,
@@ -53,6 +53,7 @@ import {
   dryRan,
   printMutationReport,
 } from './mutation-report';
+import { checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { routeOutput, withSpinner } from './spinner';
 
@@ -200,6 +201,10 @@ interface CompositeFlags {
   readonly dryRun: boolean;
   /** Render the end-of-run report as one JSON document on stdout. */
   readonly json: boolean;
+  /** `update` only: hold back a package whose app is open (ADR 0073). On unless `--no-defer`. */
+  readonly defer: boolean;
+  /** `update` only: ask nothing, so skip the confirmation and quit no app. */
+  readonly yes: boolean;
 }
 
 /**
@@ -211,7 +216,9 @@ interface CompositeFlags {
  * report, always printed, whose exit code a whole-backend error forces
  * non-zero and an unavailable backend never does (#164, #165). An excluded
  * backend is not a run at all, so it keeps its own info line rather than a
- * report status.
+ * report status. An update holds back every constituent's open apps after
+ * planning them all, so one `lsappinfo` call serves the run, and under
+ * `--no-defer` asks about the quit after the confirmation (ADR 0073).
  */
 async function runCompositeMutation(
   constituents: readonly Plugin[],
@@ -224,13 +231,27 @@ async function runCompositeMutation(
   const { deps: runDeps, printHuman } = routeOutput(deps, showJson);
   const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
-  const plans = await planComposite(mode, constituents, store, () => makeCtx(deps), { dryRun });
+  const planned = await planComposite(mode, constituents, store, () => makeCtx(deps), { dryRun });
+  const open =
+    mode === 'update'
+      ? await checkOpenApps(
+          runDeps,
+          makeCtx(deps),
+          planned.filter((p) => p.status === 'planned'),
+        )
+      : [];
+  const deferred = flags.defer ? open : [];
+  const held = new Set(deferred.map((d) => `${d.pluginId}/${refKey(d.ref)}`));
+  const plans = planned.map((p) => ({
+    ...p,
+    refs: p.refs.filter((r) => !held.has(`${p.plugin.manifest.id}/${refKey(r)}`)),
+  }));
   // Only what will run counts toward the prompt: a backend that never runs
   // may still name its refs, for the report.
   const total = plans.reduce((n, p) => n + (p.status === 'planned' ? p.refs.length : 0), 0);
 
   if (total > 0) {
-    if (process.stdout.isTTY) {
+    if (process.stdout.isTTY && !flags.yes) {
       const ans = await confirm({
         message: `This ${mode}s ${total} package(s) across all backends. Continue?`,
         initialValue: true,
@@ -239,6 +260,15 @@ async function runCompositeMutation(
         printHuman(log.warning(`${verb} cancelled.`));
         return;
       }
+    }
+    if (!flags.defer) {
+      await offerQuit(open, {
+        ctx: makeCtx(deps),
+        printHuman,
+        ask: deps.ask,
+        yes: flags.yes,
+        dryRun,
+      });
     }
     printHuman('');
     printHuman(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
@@ -254,7 +284,7 @@ async function runCompositeMutation(
     const run = plan && (await compositeRunFor(runDeps, mode, plan, o, dryRun));
     if (run) runs.push(run);
   }
-  printMutationReport(buildMutationReport(mode, runs, { dryRun }), showJson);
+  printMutationReport(buildMutationReport(mode, runs, { dryRun, deferred }), showJson);
 }
 
 /**
@@ -325,6 +355,8 @@ export function buildCompositeCommand(
       await runCompositeMutation(constituents, deps, 'install', {
         dryRun: Boolean(args['dry-run']),
         json: Boolean(args.json),
+        defer: true,
+        yes: false,
       });
     },
   });
@@ -335,6 +367,8 @@ export function buildCompositeCommand(
       await runCompositeMutation(constituents, deps, 'update', {
         dryRun: Boolean(args['dry-run']),
         json: Boolean(args.json),
+        defer: args.defer !== false,
+        yes: Boolean(args.yes),
       });
     },
   });

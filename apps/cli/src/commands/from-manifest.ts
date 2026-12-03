@@ -28,6 +28,7 @@ import {
   pinPackage,
   planInstall,
   planUpdate,
+  refKey,
   skipPackages,
   trackPackages,
   unpinPackage,
@@ -48,12 +49,14 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import {
+  type DeferredPackage,
   type MutationMode,
   type PluginRun,
   buildMutationReport,
   dryRan,
   printMutationReport,
 } from './mutation-report';
+import { type Asker, checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
 import { resolveSubtypeOrExit } from './subtype';
@@ -65,6 +68,8 @@ export interface CommandDeps extends SpinnerDeps {
   readonly getStore: () => Promise<ConfigStore>;
   /** Process-wide cancellation signal — aborted on SIGINT by the caller. */
   readonly signal: AbortSignal;
+  /** The terminal `update --no-defer` asks before it quits an app; the real one when absent. */
+  readonly ask?: Asker;
   /**
    * The shared plugin context built once at bootstrap (`CliDeps.pluginContext`,
    * #136). Optional so a test can hand this factory a hand-rolled
@@ -113,6 +118,8 @@ interface MutationRun {
   readonly subtype: string | undefined;
   readonly dryRun: boolean;
   readonly showJson: boolean;
+  /** Held back because their app is open (ADR 0073), none of them in `refs`; reported `deferred`. */
+  readonly deferred?: readonly DeferredPackage[];
 }
 
 /**
@@ -129,6 +136,7 @@ interface MutationRun {
 async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRun): Promise<void> {
   const { manifest } = plugin;
   const { mode, refs, dryRun, showJson } = run;
+  const reportOpts = { dryRun, deferred: run.deferred ?? [] };
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
   // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
@@ -136,14 +144,15 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
 
   if (refs.length === 0) {
-    // Nothing ran, so text mode has nothing to report; --json still owes its
-    // caller a document, and the empty report is that document.
-    if (showJson) {
+    // Nothing ran, so text mode has nothing to report unless a package was
+    // held back; --json still owes its caller a document, and the empty
+    // report is that document.
+    if (showJson || reportOpts.deferred.length > 0) {
       const snapshot = run.before ?? [];
       const none: PluginRun = dryRun
         ? dryRan(manifest.id, [])
         : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
-      printMutationReport(buildMutationReport(mode, [none], { dryRun }), true);
+      printMutationReport(buildMutationReport(mode, [none], reportOpts), showJson);
     }
     return;
   }
@@ -179,7 +188,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
   // failed. Each ref is what the run would have done instead (ADR 0056).
   if (dryRun) {
     const planned = dryRan(manifest.id, refs, applied.failures);
-    printMutationReport(buildMutationReport(mode, [planned], { dryRun }), showJson);
+    printMutationReport(buildMutationReport(mode, [planned], reportOpts), showJson);
     return;
   }
 
@@ -190,7 +199,7 @@ async function finishMutation(deps: CommandDeps, plugin: Plugin, run: MutationRu
     probeOrThrow(plugin, makeCtx(deps), listOpts),
   );
   const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
-  printMutationReport(buildMutationReport(mode, [ran]), showJson);
+  printMutationReport(buildMutationReport(mode, [ran], reportOpts), showJson);
 }
 
 /** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */
@@ -336,11 +345,16 @@ export interface UpdateRun {
   readonly showAll?: boolean;
   readonly dryRun?: boolean;
   readonly showJson?: boolean;
+  /** Hold back a package whose app is open (ADR 0073). On unless `--no-defer`. */
+  readonly defer?: boolean;
+  /** `--yes`: ask nothing, so `--no-defer` quits no app. */
+  readonly yes?: boolean;
 }
 
 /**
  * `macup <plugin> update` for this scope: the plan (#142) with its withheld
- * buckets said first, then the apply → verify → report tail.
+ * buckets said first, then the open apps (ADR 0073): held back, or under
+ * `--no-defer` offered a quit, then the apply → verify → report tail.
  * @throws whatever `check()`, `list()` or the store raised: an unavailable
  * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
  * A ref's own `update()` failure is caught and reported rather than thrown,
@@ -350,6 +364,7 @@ export interface UpdateRun {
 export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
   const { manifest } = plugin;
   const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
+  const { defer = true, yes = false } = run;
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
 
   // The outdated listing, the pin/skip selection over it, and the scoping
@@ -388,8 +403,14 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
   // the id `xcode`, and the report matches each ref to its after-snapshot
   // entry by kind and name.
-  const refs = plan.refs;
-  if (refs.length === 0) {
+  const open = await checkOpenApps(spinnerDeps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
+  const deferred = defer ? open : [];
+  if (!defer) {
+    await offerQuit(open, { ctx: makeCtx(deps), printHuman, ask: deps.ask, yes, dryRun });
+  }
+  const held = new Set(deferred.map((d) => refKey(d.ref)));
+  const refs = plan.refs.filter((r) => !held.has(refKey(r)));
+  if (plan.refs.length === 0) {
     if (names.length > 0) {
       printHuman(
         log.info(
@@ -407,6 +428,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     subtype,
     dryRun,
     showJson,
+    deferred,
   });
 }
 
@@ -489,6 +511,8 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           showAll: Boolean(args.all),
           dryRun: Boolean(args['dry-run']),
           showJson: Boolean(args.json),
+          defer: args.defer !== false,
+          yes: Boolean(args.yes),
         });
       },
     });

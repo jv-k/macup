@@ -108,6 +108,10 @@ const FLAG_DESCRIPTIONS: Record<string, string> = {
   '--formula': 'Scope the command to Homebrew formulas.',
   '--subtype': 'Scope the command to one subtype by name (e.g. `--subtype=casks`).',
   '--force': 'Proceed without the confirmation prompts, for unattended use.',
+  '--no-defer':
+    'Update a cask or App Store app even while its app is open. On a terminal, macup first asks whether to quit the open apps.',
+  '--yes':
+    'Ask nothing, for unattended use: skip the confirmation, and quit no open app under `--no-defer`.',
 };
 
 // The stable process exit codes. A hand-maintained mirror of the exit

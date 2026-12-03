@@ -136,6 +136,8 @@ interface InfoCask {
   token: string;
   homepage?: string;
   url?: string;
+  /** One object per artifact stanza; an `app` stanza names the bundle (#254). */
+  artifacts?: ReadonlyArray<Record<string, unknown>>;
 }
 
 interface InfoResponse {
@@ -184,6 +186,35 @@ async function fetchChanges(
     }
   }
   return refs.map((ref) => byKey.get(`${ref.kind}:${ref.name}`));
+}
+
+// Where a cask's first `app` artifact lands: the installed `target` brew
+// reports beside the stanza, else the stanza's own renamed target, else the
+// app's file name, under /Applications for a relative name (#254).
+function appBundleOf(cask: InfoCask): string | undefined {
+  for (const artifact of cask.artifacts ?? []) {
+    const { app, target } = artifact;
+    if (!Array.isArray(app)) continue;
+    if (typeof target === 'string') return target;
+    const [source, options] = app as [unknown, unknown];
+    const renamed = (options as { target?: unknown } | undefined)?.target;
+    const name = typeof renamed === 'string' ? renamed : source;
+    if (typeof name !== 'string') continue;
+    return name.startsWith('/') ? name : `/Applications/${name.split('/').pop()}`;
+  }
+  return undefined;
+}
+
+// One `brew info` call for the casks among `refs`. A formula installs no app.
+async function fetchAppBundles(
+  ctx: PluginContext,
+  refs: readonly PackageRef[],
+): Promise<Array<string | undefined>> {
+  const casks = refs.filter((r) => r.kind === 'cask').map((r) => r.name);
+  if (casks.length === 0) return refs.map(() => undefined);
+  const info = await infoFor(ctx, 'cask', casks);
+  const byToken = new Map((info.casks ?? []).map((c) => [c.token, appBundleOf(c)]));
+  return refs.map((r) => (r.kind === 'cask' ? byToken.get(r.name) : undefined));
 }
 
 // One bare name per line, as `brew leaves` and `brew list --cask` print.
@@ -311,6 +342,13 @@ const brew: Plugin = {
     refs: readonly PackageRef[],
   ): Promise<Array<PackageChanges | undefined>> {
     return fetchChanges(ctx, refs);
+  },
+
+  async appBundles(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<string | undefined>> {
+    return fetchAppBundles(ctx, refs);
   },
 
   async leaves(ctx: PluginContext, opts?: LeavesOptions): Promise<PackageRef[]> {

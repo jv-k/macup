@@ -356,6 +356,19 @@ export interface Plugin {
     refs: readonly PackageRef[],
   ): Promise<ReadonlyArray<PackageChanges | undefined>>;
   /**
+   * Optional: the app bundle each of `refs` puts on the machine, as an
+   * absolute path (`/Applications/iTerm.app`), or `undefined` for a package
+   * that installs no app. Answers one entry per ref, in order. The host asks
+   * before an update and holds back a package whose app is open, matching
+   * the path against the running apps (ADR 0073). A throw holds back nothing
+   * for this plugin. Presence of this method is the capability signal, the
+   * rule ADR 0039 sets for `search`.
+   */
+  appBundles?(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<ReadonlyArray<string | undefined>>;
+  /**
    * Optional: the installed packages a person chose, leaving out the ones the
    * backend pulled in as dependencies of something else (`brew leaves`). Bare
    * `macup init` files these instead of the whole closure when a plugin has

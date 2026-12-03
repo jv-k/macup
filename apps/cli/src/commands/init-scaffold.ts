@@ -54,6 +54,37 @@ export interface DetectionPlan {
   readonly unavailable: SkippedBackend[];
   /** Backend present but whose listing errored. Worth reporting louder. */
   readonly failed: SkippedBackend[];
+  /**
+   * Per scanned key, what a tracked name is compared against. Absent for a
+   * key, or absent altogether, means the filed names and the names as
+   * spelled.
+   */
+  readonly listings?: Partial<Record<ApplistKey, KeyListing>>;
+}
+
+/** What one scanned key's tracked names are compared against (#170, #178). */
+export interface KeyListing {
+  /**
+   * Every name installed under the key, dependencies included. Recorded only
+   * when the scan was asked for it and the plugin files its leaves, because a
+   * tracked dependency is not a leaf but is installed (#178).
+   */
+  readonly installed?: readonly string[];
+  /**
+   * The package a name denotes, from the plugin's manifest, so a tracked
+   * `user/tap/foo` matches the `foo` brew lists (#170). Absent: the name.
+   */
+  readonly identity?: (name: string) => string;
+}
+
+/** @see {@link detectInstalled} */
+export interface DetectOptions {
+  /**
+   * Also record each key's full installed listing where the scan files
+   * leaves. `--prune` asks for it: whether a tracked name is installed is a
+   * question about the whole listing, not the leaves (#178).
+   */
+  readonly fullListing?: boolean;
 }
 
 /**
@@ -76,9 +107,24 @@ async function askNames(
       return { reason: errorMessage(err) };
     }
   }
-  const outcome = await probe(plugin, ctx, scope, { skipCheck: true });
+  return askInstalled(plugin, ctx, subtype);
+}
+
+/** Everything one subtype reports installed, dependencies included. */
+async function askInstalled(
+  plugin: Plugin,
+  ctx: PluginContext,
+  subtype: string | undefined,
+): Promise<{ names: string[] } | { reason: string }> {
+  const outcome = await probe(plugin, ctx, subtype ? { subtype } : {}, { skipCheck: true });
   if (outcome.kind !== 'ok') return { reason: probeOutcomeReason(outcome) };
   return { names: outcome.statuses.filter((s) => s.installed).map((s) => s.ref.name) };
+}
+
+// Sorted and de-duplicated: the same machine should scaffold the same file
+// twice, and a backend listing a name twice is not the user's problem.
+function sortedUnique(names: readonly string[]): string[] {
+  return [...new Set(names)].sort();
 }
 
 /**
@@ -90,11 +136,13 @@ async function askNames(
 export async function detectInstalled(
   registry: readonly Plugin[],
   ctx: PluginContext,
+  opts: DetectOptions = {},
 ): Promise<DetectionPlan> {
   const groups: DetectedGroup[] = [];
   const scanned: ApplistKey[] = [];
   const unavailable: SkippedBackend[] = [];
   const failed: SkippedBackend[] = [];
+  const listings: Partial<Record<ApplistKey, KeyListing>> = {};
 
   for (const plugin of registry) {
     const m = plugin.manifest;
@@ -141,25 +189,41 @@ export async function detectInstalled(
         failed.push({ pluginId: m.id, reason: asked.reason });
         continue;
       }
-      // Recorded before the empty check: an empty listing still covers the key.
-      scanned.push(key);
+      const names = sortedUnique(asked.names);
+      if (names.length > 0) {
+        groups.push({
+          pluginId: m.id,
+          displayName: m.displayName,
+          ...(subtype ? { subtype } : {}),
+          key,
+          names,
+        });
+      }
 
-      // Sorted and de-duplicated: the same machine should scaffold the same
-      // file twice, and a backend listing a name twice is not the user's
-      // problem.
-      const names = [...new Set(asked.names)].sort();
-      if (names.length === 0) continue;
-      groups.push({
-        pluginId: m.id,
-        displayName: m.displayName,
-        ...(subtype ? { subtype } : {}),
-        key,
-        names,
-      });
+      // A leaf scan files fewer names than are installed. When the full
+      // listing was asked for and fails, the key is left uncovered: judged
+      // by its leaves alone, every tracked dependency would look stale.
+      let installed: string[] | undefined;
+      if (opts.fullListing && plugin.leaves) {
+        const all = await askInstalled(plugin, ctx, subtype);
+        if ('reason' in all) {
+          failed.push({ pluginId: m.id, reason: all.reason });
+          continue;
+        }
+        installed = sortedUnique(all.names);
+      }
+      // Recorded whatever the count: an empty listing still covers the key.
+      scanned.push(key);
+      if (installed || m.packageIdentity) {
+        listings[key] = {
+          ...(installed ? { installed } : {}),
+          ...(m.packageIdentity ? { identity: m.packageIdentity } : {}),
+        };
+      }
     }
   }
 
-  return { groups, scanned, unavailable, failed };
+  return { groups, scanned, unavailable, failed, listings };
 }
 
 /** Total packages across every group, for one-line summaries. */
@@ -230,21 +294,50 @@ interface StaleGroup {
   readonly names: string[];
 }
 
+// How names under one key compare: by the package they denote (#170), so the
+// applist keeps the user's spelling and a re-listed bare name is no news.
+function identityOf(plan: DetectionPlan, key: ApplistKey): (name: string) => string {
+  return plan.listings?.[key]?.identity ?? ((name) => name);
+}
+
+// The names whose package is not among `others`. Both directions of the
+// reconciliation ask this: found but not tracked, and tracked but not found.
+function absentFrom(
+  names: readonly string[],
+  others: readonly string[],
+  identity: (name: string) => string,
+): string[] {
+  const present = new Set(others.map(identity));
+  return names.filter((n) => !present.has(identity(n)));
+}
+
 /**
  * What `--prune` would untrack: for each key the scan covered, the tracked
- * names it did not find. Keys the scan did not cover are not consulted at all,
- * which is the whole guard — an unavailable backend has no scanned keys, so it
- * cannot cause a mass untrack (#127).
+ * names it did not find installed. Keys the scan did not cover are not
+ * consulted at all, which is the whole guard — an unavailable backend has no
+ * scanned keys, so it cannot cause a mass untrack (#127). "Installed" is the
+ * key's full listing where the scan recorded one, so a tracked dependency is
+ * not stale for not being a leaf (#178), and names compare by identity, so a
+ * tracked `user/tap/foo` is not stale beside a listed `foo` (#170).
  */
 function staleUnderScannedKeys(plan: DetectionPlan, store: ScaffoldStore): StaleGroup[] {
-  const found = new Map<ApplistKey, Set<string>>();
-  for (const g of plan.groups) found.set(g.key, new Set(g.names));
+  const filed = new Map<ApplistKey, readonly string[]>();
+  for (const g of plan.groups) filed.set(g.key, g.names);
   return plan.scanned
     .map((key) => {
-      const present = found.get(key) ?? new Set<string>();
-      return { key, names: store.list(key).filter((n) => !present.has(n)) };
+      const installed = plan.listings?.[key]?.installed ?? filed.get(key) ?? [];
+      return { key, names: absentFrom(store.list(key), installed, identityOf(plan, key)) };
     })
     .filter((g) => g.names.length > 0);
+}
+
+/** The stale entries by key, as both the live prompt and the dry run list them. */
+function staleLines(stale: readonly StaleGroup[]): string[] {
+  return stale.map((g) => `  ${g.key}: ${g.names.join(', ')}`);
+}
+
+function countStale(stale: readonly StaleGroup[]): number {
+  return stale.reduce((n, g) => n + g.names.length, 0);
 }
 
 /** The answer to one guarded write, with the pipe case kept apart from a plain "no". */
@@ -300,11 +393,20 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
 
   if (input.dryRun) {
     if (countDetected(plan) > 0) print(`[dry-run] would write these to ${input.applistPath}`);
-    // The store is never opened under --dry-run (ADR 0047), so the stale names
-    // cannot be listed here. The keys a prune would touch can, and those are
-    // the guard that matters: nothing outside them is ever consulted.
+    // The store here is a read that never writes (ADR 0058), so a dry run
+    // names the same entries the live prompt would, by key.
     if (pruning) {
-      print(`[dry-run] would untrack anything under ${plan.scanned.join(', ')} that was not found`);
+      const stale = staleUnderScannedKeys(plan, input.store);
+      if (stale.length === 0) {
+        print(
+          `[dry-run] nothing to untrack: everything tracked under ${plan.scanned.join(', ')} was found`,
+        );
+      } else {
+        print(
+          `[dry-run] would untrack ${countStale(stale)} tracked package(s) not found on this machine:`,
+        );
+        for (const line of staleLines(stale)) print(line);
+      }
     }
     return 0;
   }
@@ -315,8 +417,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // "running it again adds only what is new" (ADR 0047).
   const pending = plan.groups
     .map((group) => {
-      const tracked = new Set(input.store.list(group.key));
-      return { group, fresh: group.names.filter((n) => !tracked.has(n)) };
+      const tracked = input.store.list(group.key);
+      return { group, fresh: absentFrom(group.names, tracked, identityOf(plan, group.key)) };
     })
     .filter((p) => p.fresh.length > 0);
   const stale = pruning ? staleUnderScannedKeys(plan, input.store) : [];
@@ -356,9 +458,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     // Always shown and always guarded, whatever the applist held before: a
     // tracked-but-not-installed entry may be intent rather than drift
     // (CONTEXT.md, Tracked vs Installed), and this is the moment to notice.
-    const count = stale.reduce((n, g) => n + g.names.length, 0);
-    print(`${count} tracked package(s) were not found on this machine:`);
-    for (const g of stale) print(`  ${g.key}: ${g.names.join(', ')}`);
+    print(`${countStale(stale)} tracked package(s) were not found on this machine:`);
+    for (const line of staleLines(stale)) print(line);
     const answer = await consent(
       input,
       input.confirmPrune,

@@ -21,6 +21,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -98,6 +99,17 @@ async function run(env: NodeJS.ProcessEnv, args: string): Promise<Run> {
     const e = err as { stdout?: string; stderr?: string; code?: number };
     return { stdout: e.stdout ?? '', stderr: e.stderr ?? '', code: e.code ?? 1 };
   }
+}
+
+/** Every file under `dir` with its bytes, to prove a run changed nothing there. */
+function snapshot(dir: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const path = join(entry.parentPath, entry.name);
+    files[path] = readFileSync(path, 'base64');
+  }
+  return files;
 }
 
 /** An applist that already tracks something, without paying for a scan. */
@@ -275,12 +287,28 @@ describe('`macup init --prune` untracks what the scan did not find (#127)', () =
     expect(readFileSync(applist, 'utf8')).toBe(seed);
   });
 
-  it('writes nothing under --dry-run --prune', async () => {
-    const { env, applist } = sandbox(STALE);
+  it('names the entries under --dry-run --prune and leaves the directory byte-identical (#171)', async () => {
+    // jq is stale. pcre2 is a dependency the stub lists but does not report
+    // as a leaf (#178), and jv-k/tap/fd is the tapped spelling of the fd it
+    // lists (#170): neither is stale. The legacy layout is one the store's
+    // load() would migrate and back up, so a dry run that opened the store
+    // the writing way would change the directory.
+    const seed =
+      'brew_formulas:\n  - jq\n  - pcre2\n  - jv-k/tap/fd\n  - ripgrep\nbrew_casks:\n  - firefox\n';
+    const { dir, env } = sandbox(seed);
+    const before = snapshot(dir);
     const { stdout, code } = await run(env, 'init --dry-run --prune');
     expect(code).toBe(0);
-    expect(stdout).toMatch(/dry-run.*untrack/i);
-    expect(readFileSync(applist, 'utf8')).toBe(STALE);
+    expect(stdout).toMatch(/\[dry-run\] would untrack 1 tracked package/);
+    expect(snapshot(dir)).toEqual(before);
+
+    // The live prune loads the same file the writing way and, under a pipe,
+    // lists its entries before refusing. The merge has nothing to add, so it
+    // does not refuse first. Its list is the dry run's.
+    const live = await run(sandbox(seed).env, 'init --prune');
+    const entries = (out: string) => out.split('\n').filter((l) => /^ {2}brew\.\w+: \D/.test(l));
+    expect(entries(stdout)).toEqual(['  brew.formulas: jq']);
+    expect(entries(live.stdout)).toEqual(entries(stdout));
   });
 
   it('is a no-op once the applist matches the machine', async () => {

@@ -43,6 +43,8 @@ interface FakeOpts {
   /** When set, the fake declares `leaves()` answering with these refs. */
   leaves?: PackageRef[];
   leavesThrows?: Error;
+  /** The manifest's naming rule, when the fake declares one (#170). */
+  packageIdentity?: (name: string) => string;
 }
 
 function fake(opts: FakeOpts): Plugin {
@@ -62,6 +64,7 @@ function fake(opts: FakeOpts): Plugin {
         untrack: opts.track ?? true,
         outdated: true,
       },
+      ...(opts.packageIdentity ? { packageIdentity: opts.packageIdentity } : {}),
     },
     async check() {
       if (opts.unavailable) throw new ErrPluginUnavailable(opts.id, opts.unavailable);
@@ -94,6 +97,12 @@ const pkg = (name: string, installed: boolean, subtype?: string): PackageStatus 
     installed,
     updateStatus: 'current',
   }) as PackageStatus;
+
+// A naming rule like brew's (#170): a tap-qualified `user/tap/foo` is `foo`.
+const tapless = (name: string): string => {
+  const parts = name.split('/');
+  return parts.length === 3 ? (parts[2] as string) : name;
+};
 
 function ctx(): PluginContext {
   return {
@@ -320,6 +329,45 @@ describe('detectInstalled', () => {
     const result = await detectInstalled(registry, ctx());
     expect(result.groups.map((g) => g.pluginId)).toEqual(['npm']);
     expect(result.failed).toEqual([{ pluginId: 'brew', reason: 'leaves exploded' }]);
+  });
+
+  // #178 and #170: a prune asks whether a tracked name is installed at all, so
+  // the scan it runs on also records the full listing and each key's naming
+  // rule. The leaves are still what gets filed.
+  it("records each key's full listing and naming rule when asked, and still files leaves", async () => {
+    const registry = [
+      fake({
+        id: 'brew',
+        configKeys: ['brew.formulas'],
+        subtypes: [{ id: 'formulas', configKey: 'brew.formulas' }],
+        statuses: [pkg('ripgrep', true, 'formulas'), pkg('pcre2', true, 'formulas')],
+        leaves: [{ kind: 'formula', name: 'ripgrep', subtype: 'formulas' }],
+        packageIdentity: tapless,
+      }),
+    ];
+    const result = await detectInstalled(registry, ctx(), { fullListing: true });
+    expect(result.groups.map((g) => g.names)).toEqual([['ripgrep']]);
+    expect(result.listings?.['brew.formulas']?.installed).toEqual(['pcre2', 'ripgrep']);
+    expect(result.listings?.['brew.formulas']?.identity).toBe(tapless);
+  });
+
+  it('leaves a key unscanned when its full listing fails, so a prune cannot act on it', async () => {
+    // Without the full listing a prune would judge by the leaves and untrack
+    // every tracked dependency, so the key is not covered. The leaves are
+    // still filed: the merge never needed the full listing.
+    const registry = [
+      fake({
+        id: 'brew',
+        configKeys: ['brew.formulas'],
+        subtypes: [{ id: 'formulas', configKey: 'brew.formulas' }],
+        listThrows: new Error('list exploded'),
+        leaves: [{ kind: 'formula', name: 'ripgrep', subtype: 'formulas' }],
+      }),
+    ];
+    const result = await detectInstalled(registry, ctx(), { fullListing: true });
+    expect(result.scanned).toEqual([]);
+    expect(result.groups.map((g) => g.names)).toEqual([['ripgrep']]);
+    expect(result.failed).toEqual([{ pluginId: 'brew', reason: 'list exploded' }]);
   });
 });
 
@@ -682,20 +730,66 @@ describe('runInitScaffold --prune (#127)', () => {
     expect(printed.join('\n')).toMatch(/nothing to prune/i);
   });
 
-  it('under --dry-run names the keys a prune would touch and opens nothing', async () => {
-    // The store is not opened under --dry-run (ADR 0047), so the stale names
-    // cannot be listed — but the keys can, and those are the guard.
-    const store = {
-      list: () => {
-        throw new Error('dry-run must not read the store');
+  // A brew key whose scan filed leaves and also recorded the full listing and
+  // the tap naming rule, as detectInstalled does for `--prune`.
+  const brewPlan = (leaves: string[], installed: string[]) => ({
+    groups: [
+      {
+        pluginId: 'brew',
+        displayName: 'brew',
+        subtype: 'formulas',
+        key: 'brew.formulas' as ApplistKey,
+        names: leaves,
       },
-    };
-    const { args, printed, saves } = pruneHarness({}, { dryRun: true, store: store as never });
+    ],
+    scanned: ['brew.formulas' as ApplistKey],
+    unavailable: [],
+    failed: [],
+    listings: {
+      'brew.formulas': {
+        installed,
+        identity: tapless,
+      },
+    },
+  });
+
+  it('matches a tap-qualified tracked name to its bare listed name, in the merge and the prune (#170)', async () => {
+    const { args, added, removed, saves, printed } = pruneHarness(
+      { 'brew.formulas': ['jv-k/tap/foo'] },
+      { plan: brewPlan(['foo'], ['foo']) },
+    );
     await expect(runInitScaffold(args)).resolves.toBe(0);
+    expect(added).toEqual([]);
+    expect(removed).toEqual([]);
     expect(saves).toEqual([]);
-    const out = printed.join('\n');
-    expect(out).toMatch(/dry-run/i);
-    expect(out).toMatch(/untrack/i);
-    expect(out).toContain('npm');
+    expect(printed.join('\n')).toMatch(/nothing to add or untrack/i);
+  });
+
+  it('keeps a tracked dependency, judging stale by the full listing and not the leaves (#178)', async () => {
+    const { args, removed } = pruneHarness(
+      { 'brew.formulas': ['ripgrep', 'pcre2', 'jq'] },
+      { force: true, plan: brewPlan(['ripgrep'], ['pcre2', 'ripgrep']) },
+    );
+    await expect(runInitScaffold(args)).resolves.toBe(0);
+    expect(removed).toEqual([{ key: 'brew.formulas', names: ['jq'] }]);
+  });
+
+  it('under --dry-run lists the entries it would untrack in the lines the live prompt prints (#171)', async () => {
+    const tracked = { npm: ['typescript', 'nodemon'], pip: ['requests'] };
+    const live = pruneHarness(tracked, { confirmPrune: async () => false });
+    await runInitScaffold(live.args);
+    const dry = pruneHarness(tracked, { dryRun: true });
+    await expect(runInitScaffold(dry.args)).resolves.toBe(0);
+    expect(dry.saves).toEqual([]);
+    expect(dry.removed).toEqual([]);
+    const entries = (out: string[]) => out.filter((l) => l.startsWith('  npm:'));
+    expect(entries(dry.printed)).toEqual(['  npm: nodemon']);
+    expect(entries(dry.printed)).toEqual(entries(live.printed));
+  });
+
+  it('under --dry-run says so when a prune would untrack nothing', async () => {
+    const { args, printed } = pruneHarness({ npm: ['typescript'] }, { dryRun: true });
+    await expect(runInitScaffold(args)).resolves.toBe(0);
+    expect(printed.join('\n')).toMatch(/\[dry-run\] nothing to untrack/i);
   });
 });

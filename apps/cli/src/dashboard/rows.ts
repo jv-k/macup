@@ -225,7 +225,7 @@ export function activity(
  * would split one ends a cell short and pads it, so the column stays in line.
  */
 export function fitCell(text: string, width: number): string {
-  if (width <= 0) return '';
-  const fitted = clipToWidth(text, width);
-  return `${fitted}${spaces(width - visualWidth(fitted))}`;
+  const cells = Math.max(0, width);
+  const fitted = clipToWidth(text, cells);
+  return `${fitted}${spaces(cells - visualWidth(fitted))}`;
 }

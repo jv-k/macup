@@ -32,6 +32,7 @@ import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { HELP_HINTS, HelpOverlayView, HintLine, KEY_HINTS } from './help';
 import {
+  CLIP_GAP,
   CLIP_MARK,
   COLUMN_GAP,
   DETAIL_GAP,
@@ -193,7 +194,7 @@ function TabBar({
   const parts: ReactNode[] = [];
   if (start > 0)
     parts.push(
-      <span key="before" fg={colors.muted}>{`${GLYPHS.ellipsis}${spaces(TAB_GAP)}`}</span>,
+      <span key="before" fg={colors.muted}>{`${GLYPHS.ellipsis}${spaces(CLIP_GAP)}`}</span>,
     );
   for (let i = start; i < end; i++) {
     const tab = tabs[i] as Tab;
@@ -211,7 +212,9 @@ function TabBar({
     );
   }
   if (end < tabs.length)
-    parts.push(<span key="after" fg={colors.muted}>{`${spaces(TAB_GAP)}${GLYPHS.ellipsis}`}</span>);
+    parts.push(
+      <span key="after" fg={colors.muted}>{`${spaces(CLIP_GAP)}${GLYPHS.ellipsis}`}</span>,
+    );
   return <text>{parts}</text>;
 }
 

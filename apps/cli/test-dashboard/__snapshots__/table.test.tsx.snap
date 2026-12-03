@@ -2,7 +2,7 @@
 
 exports[`package table draws the table checking 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐  …         │
+│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                     Backend   Installed Latest    Pin     State            │
 │  ❯   git                                                      brew      …         …                 ◐ Checking       │
@@ -30,7 +30,7 @@ exports[`package table draws the table checking 1`] = `
 
 exports[`package table draws the table loaded 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ … BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR          │
+│ …  BREW 3   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                               Installed Latest    Pin     State            │
 │  ❯   git                                                                2.40.0    2.43.0            ↑ Outdated       │
@@ -58,7 +58,7 @@ exports[`package table draws the table loaded 1`] = `
 
 exports[`package table draws the table failed 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR          │
+│ …   BREW 3    NPM 1   PNPM 1 ✖   PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    DOCTOR         │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                               Installed Latest    Pin     State            │
 │  ❯   turbo                                                                                          ✖ Failed         │

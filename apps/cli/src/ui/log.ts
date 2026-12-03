@@ -10,7 +10,7 @@
 
 import { useColor as useColorFn } from '../runtime';
 import { renderAppleLogo } from './logo';
-import { GLYPHS, type Style, THEMES, currentTheme, paint, pillEnd, roundPills } from './theme';
+import { GLYPHS, type Style, hasFill, paint, pillEnd, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
 
 // Re-exported so existing importers (ui/pager, tests) keep importing
@@ -79,7 +79,7 @@ function pill(label: string, tone: Style, color: boolean): string {
  */
 function mutedPill(label: string, color: boolean): string {
   if (!color) return label;
-  if (THEMES[currentTheme()].colors.pillMuted === '') return pill(label, (s) => s, color);
+  if (!hasFill('pillMuted')) return pill(label, (s) => s, color);
   const p = paint(true);
   const body: Style = (s) => p.pillMuted(p.pillMutedText(p.bold(s)));
   if (!roundPills()) return body(` ${label} `);

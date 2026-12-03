@@ -49,8 +49,9 @@ describe('clipToWidth', () => {
     }
   });
 
-  it('degrades to just the ellipsis at width 1', () => {
+  it('degrades to just the ellipsis at width 1, and to nothing at width 0', () => {
     expect(clipToWidth('anything', 1)).toBe('…');
+    expect(clipToWidth('anything', 0)).toBe('');
   });
 });
 

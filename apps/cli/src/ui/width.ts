@@ -69,7 +69,8 @@ export function visualWidth(s: string): number {
  */
 export function clipToWidth(s: string, maxCells: number): string {
   if (visualWidth(s) <= maxCells) return s;
-  if (maxCells <= 1) return GLYPHS.ellipsis;
+  if (maxCells <= 0) return '';
+  if (maxCells === 1) return GLYPHS.ellipsis;
   const budget = maxCells - 1; // reserve one cell for the ellipsis
   let width = 0;
   let out = '';

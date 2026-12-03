@@ -210,10 +210,10 @@ function ListRow({
   const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`.padEnd(ROW_MARKER);
   // Cut in terminal cells, on a cell boundary: the name first, then the note
   // in what the name leaves.
-  const fit = (text: string, cells: number) => (cells > 0 ? clipToWidth(text, cells) : '');
-  const nameText = fit(name, width - ROW_MARKER);
+  const nameText = clipToWidth(name, width - ROW_MARKER);
   const room = width - ROW_MARKER - visualWidth(nameText);
-  const noteText = note === '' || nameText !== name ? '' : fit(`${spaces(NOTE_GAP)}${note}`, room);
+  const noteText =
+    note === '' || nameText !== name ? '' : clipToWidth(`${spaces(NOTE_GAP)}${note}`, room);
   return (
     <text wrapMode="none">
       <span fg={colors.selection}>{marker}</span>

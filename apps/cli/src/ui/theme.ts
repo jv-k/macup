@@ -6,7 +6,7 @@
  * restyles every surface at once: the command line now, the dashboard later.
  * A colour or glyph outside this module is a defect.
  *
- * A theme sets colours only. The look itself, inverted pills in capitals,
+ * A theme sets colours only. The look itself, pills in capitals,
  * status icons, green values and muted hints, belongs to the renderers and is
  * the same in every theme. `NO_COLOR` and a piped stdout still turn colour off
  * altogether, so a theme never reaches a pipe.
@@ -113,14 +113,16 @@ export interface Theme {
 const rgb = (hex: string): string =>
   `38;2;${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(';')}`;
 const ansi256 = (n: number): string => `38;5;${n}`;
-const background = (hex: string): string => `4${rgb(hex).slice(1)}`;
+// The background twin of a 24-bit or 256-colour foreground: `38;…` becomes `48;…`.
+const asBackground = (params: string): string => `4${params.slice(1)}`;
+const background = (hex: string): string => asBackground(rgb(hex));
 
 // The cursor and selection colour every theme shares, from claude-gauge.
 const SELECTION = ansi256(204);
 
 // The selected pill every theme shares: the selection colour as its fill,
 // under near-black text that keeps 5.2:1 against it.
-const PILL_SELECTED = `4${SELECTION.slice(1)}`;
+const PILL_SELECTED = asBackground(SELECTION);
 const PILL_SELECTED_TEXT = rgb('#262626');
 
 // The text on a muted pill, white over each scheme's grey.
@@ -394,6 +396,14 @@ export function pillEnd(
   theme: ThemeName = activeTheme,
 ): Style {
   return enabled ? colour(asForeground(THEMES[theme].colors[fill])) : identity;
+}
+
+/** Whether the theme gives `fill` a colour, or leaves the pill to invert the terminal's own pair. */
+export function hasFill(
+  fill: (typeof FILL_ROLES)[number],
+  theme: ThemeName = activeTheme,
+): boolean {
+  return THEMES[theme].colors[fill] !== '';
 }
 
 const painters = new Map<string, Painter>();

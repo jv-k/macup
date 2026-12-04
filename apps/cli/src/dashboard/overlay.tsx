@@ -12,7 +12,6 @@
 import { type KeyEvent, TextAttributes } from '@opentui/core';
 import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
-import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { Blank, noResults, searchFailed } from './blank';
@@ -20,8 +19,8 @@ import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
 import { scrollKey, useWindow } from './scroll';
-import { type SearchTarget, searchTargets } from './search';
-import type { DashboardSession, SearchOutcome } from './session';
+import { type Overlay, type SearchTarget, found, searchTargets } from './search';
+import type { DashboardSession } from './session';
 import { ROW_MARKER, resultNameCells } from './size';
 import {
   type FilterInput,
@@ -30,49 +29,6 @@ import {
   useFilterInput,
   useMultiSelect,
 } from './widgets';
-
-/** Where the overlay is: picking a target, typing a query, searching, or showing what it found. */
-export type Overlay =
-  | { readonly step: 'pick'; readonly targets: readonly SearchTarget[]; readonly cursor: number }
-  | { readonly step: 'query'; readonly target: SearchTarget }
-  | { readonly step: 'searching'; readonly target: SearchTarget; readonly query: string }
-  | {
-      readonly step: 'results';
-      readonly target: SearchTarget;
-      readonly query: string;
-      readonly outcome: SearchOutcome;
-      readonly cursor: number;
-    };
-
-type Hints = readonly KeyHint[];
-
-/** Escape closes the overlay at every step, so its hint never drops. */
-const CLOSE: KeyHint = { key: 'esc', action: 'Close' };
-
-const MOVE: KeyHint = { key: ARROW_KEYS, action: 'Move', drop: 1 };
-
-const CLOSE_ONLY: Hints = [CLOSE];
-
-/** The results the overlay can track from, or undefined while it has none to show. */
-const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefined =>
-  overlay.step === 'results' &&
-  overlay.outcome.kind === 'found' &&
-  overlay.outcome.results.length > 0
-    ? overlay.outcome
-    : undefined;
-
-/** The keys the overlay answers to where it is now, for the hint line. */
-export function overlayHints(overlay: Overlay): Hints {
-  if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'Choose', drop: 2 }, CLOSE];
-  if (overlay.step === 'query') return [{ key: 'enter', action: 'Search', drop: 1 }, CLOSE];
-  if (found(overlay) === undefined) return CLOSE_ONLY;
-  return [
-    MOVE,
-    { key: 'space', action: 'Mark', drop: 2 },
-    { key: 'enter', action: 'Track', drop: 3 },
-    CLOSE,
-  ];
-}
 
 /** The overlay's state and the keys that drive it. */
 export interface SearchOverlay {

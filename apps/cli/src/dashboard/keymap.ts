@@ -16,12 +16,11 @@
  * them reach the layer below. A binding holds its keys, a liveness test, its
  * action, a hint word with a drop rank, and a help row in a help group.
  *
- * The map holds the global keys, the table's and the doctor's, the filter
- * being typed, an untrack's confirmation, the help, and the drawer while it
- * has the scroll keys. The search overlay and a bundle's preview are modal
- * layers whose keys `app.tsx` still handles, as is the bundles tab, so
- * {@link route} answers undefined for their keys. Their help rows sit here
- * already, with no route, so the help lists every key.
+ * The map holds the global keys, the table's, the bundles tab's and the
+ * doctor's, the drawer while it has the scroll keys, and the modal layers: the
+ * search overlay, a bundle's preview, an untrack's confirmation, the filter
+ * being typed and the help. The search overlay passes every key it takes to
+ * its hook, and its hint line follows its step (`search.ts`).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -30,7 +29,11 @@
 
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { type ScrollMove, scrollMove } from '../ui/scroll-keys';
+import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
+import type { CursorStep } from './bundles';
 import type { TableView } from './rows';
+import { type Overlay, overlayHints } from './search';
+import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
 
 /** The parts of a key press the key map reads. OpenTUI's key events have them. */
@@ -56,12 +59,18 @@ export interface TableTab {
 /** The open tab: a package table, the bundles tab or the doctor tab. */
 export type Tab =
   | TableTab
-  | { readonly kind: 'bundles' }
+  /** The bundles tab, on its bundle table or in the bundle Enter opened. */
+  | { readonly kind: 'bundles'; readonly open: boolean }
   /** The doctor tab, and whether its checks run. */
   | { readonly kind: 'doctor'; readonly checking: boolean };
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
-export type Modal = 'overlay' | 'preview' | 'confirm' | 'filter' | 'help';
+export type Modal =
+  /** The search overlay, at its step. */
+  | { readonly kind: 'overlay'; readonly overlay: Overlay }
+  /** A bundle's preview of `verb`, planned or shown. */
+  | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
+  | { readonly kind: 'confirm' | 'filter' | 'help' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -90,8 +99,12 @@ export type Action =
   | { readonly kind: 'output'; readonly to: 'open' | 'focus' | 'release' | 'close' }
   | { readonly kind: 'tab'; readonly step: 1 | -1 }
   | { readonly kind: 'move'; readonly move: ScrollMove }
-  /** A scroll key for the drawer's output or the doctor's report. */
-  | { readonly kind: 'scroll'; readonly pane: 'drawer' | 'report'; readonly move: ScrollMove }
+  /** A scroll key for the drawer's output, the doctor's report or a bundle's preview. */
+  | {
+      readonly kind: 'scroll';
+      readonly pane: 'drawer' | 'report' | 'preview';
+      readonly move: ScrollMove;
+    }
   | { readonly kind: 'filter' }
   /** A key typed into the filter, which its input reads. */
   | { readonly kind: 'type' }
@@ -111,7 +124,22 @@ export type Action =
   /** y on an untrack's confirmation. */
   | { readonly kind: 'untrack' }
   /** Any other key on an untrack's confirmation. */
-  | { readonly kind: 'cancel' };
+  | { readonly kind: 'cancel' }
+  /** A key that moves the bundles tab's cursors (`bundles.ts`). */
+  | { readonly kind: 'bundle'; readonly step: CursorStep }
+  /** A bundle verb, on the open bundle or else the one at the cursor. */
+  | { readonly kind: 'bundle-verb'; readonly verb: BundleVerb }
+  /** r on the bundles tab: read the bundles and check every backend again. */
+  | { readonly kind: 'read-bundles' }
+  /** The confirm key on a shown preview, which runs it. */
+  | { readonly kind: 'run-preview' }
+  /** Escape on a preview, which drops it, or the plan still running, with nothing run. */
+  | { readonly kind: 'cancel-preview' }
+  /** A key for the search overlay, which its hook reads. */
+  | { readonly kind: 'search-key' };
+
+/** The verbs the bundles tab runs on a bundle (#351). */
+type BundleVerb = Extract<VerbRequest['verb'], `bundle-${string}`>;
 
 /** The help's groups, in the order it shows them. */
 const HEADS = ['Navigate', 'Select', 'Act', 'View'] as const;
@@ -122,8 +150,20 @@ export interface HelpGroup {
   readonly keys: readonly (readonly [key: string, says: string])[];
 }
 
-/** A layer of keys. */
-type LayerId = 'system' | Modal | 'drawer' | 'global' | 'table' | 'doctor';
+/**
+ * A layer of keys. The bundles tab stacks the bundle table's keys, or an open
+ * bundle's, over the verb keys both share.
+ */
+type LayerId =
+  | 'system'
+  | Modal['kind']
+  | 'drawer'
+  | 'global'
+  | 'table'
+  | 'doctor'
+  | 'bundles'
+  | 'bundle'
+  | 'bundle-verbs';
 
 interface Layer {
   readonly id: LayerId;
@@ -151,13 +191,8 @@ interface Binding {
     readonly word: string | ((mode: Mode) => string);
     readonly drop?: number;
   };
-  /** The help row. Bindings that do one thing in several places share one row. */
+  /** The help row, from {@link HELP}. Bindings that do one thing in several places share one row. */
   readonly help?: HelpRow;
-}
-
-/** A help row for a key `app.tsx` still handles: the bundles tab's and the search's (#439 PR 3). */
-interface Unrouted {
-  readonly help: HelpRow;
 }
 
 /** The table, when the open tab is one. */
@@ -185,20 +220,35 @@ const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 const idle = (mode: Mode): boolean => !mode.running;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 
-const QUIT_HELP: HelpRow = { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' };
-const SEARCH_HELP: HelpRow = { group: 'Act', keys: 's', says: 'Search and track' };
-const CHECK_HELP: HelpRow = { group: 'Act', keys: 'r', says: 'Check again' };
-const OUTPUT_HELP: HelpRow = { group: 'View', keys: 'o', says: 'Show, scroll or hide output' };
-const HELP_HELP: HelpRow = { group: 'View', keys: '?', says: 'Show this help' };
-const ESCAPE_HELP: HelpRow = { group: 'View', keys: 'esc', says: 'Go back or clear the filter' };
-const FILTER_HELP: HelpRow = { group: 'Select', keys: '/', says: 'Filter by name' };
-
-/** The scroll keys' help rows, which every layer that scrolls shares. */
-const SCROLL_HELP = {
+/**
+ * The help's rows, in the order it lists them in each group. A binding names
+ * its row here, and bindings that do one thing in several places share one.
+ */
+const HELP = {
+  tab: { group: 'Navigate', keys: 'tab', says: 'Next tab' },
+  back: { group: 'Navigate', keys: 'shift+tab', says: 'Previous tab' },
   row: { group: 'Navigate', keys: `${ARROW_KEYS} j k`, says: 'Move the cursor' },
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
   start: { group: 'Navigate', keys: 'home g', says: 'Jump to the top' },
   end: { group: 'Navigate', keys: 'end G', says: 'Jump to the bottom' },
+  open: { group: 'Navigate', keys: 'enter', says: 'Open a bundle' },
+  mark: { group: 'Select', keys: 'space', says: 'Mark the row' },
+  filter: { group: 'Select', keys: '/', says: 'Filter by name' },
+  pick: { group: 'Select', keys: 'enter', says: 'Track in the search' },
+  update: { group: 'Act', keys: 'u', says: 'Update' },
+  updateAll: { group: 'Act', keys: 'U', says: 'Update all outdated' },
+  install: { group: 'Act', keys: 'i', says: 'Install' },
+  backOut: { group: 'Act', keys: 'x', says: 'Back out a bundle' },
+  track: { group: 'Act', keys: 't', says: 'Track or untrack' },
+  search: { group: 'Act', keys: 's', says: 'Search and track' },
+  check: { group: 'Act', keys: 'r', says: 'Check again' },
+  confirm: { group: 'Act', keys: 'y', says: 'Confirm untrack or back out' },
+  view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
+  supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
+  output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
+  help: { group: 'View', keys: '?', says: 'Show this help' },
+  escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
+  quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
 } as const satisfies Record<string, HelpRow>;
 
 /** The scroll keys by kind, and the moves each kind makes. */
@@ -207,18 +257,19 @@ const SCROLL_KINDS = {
   page: ['page-down', 'page-up'],
   start: ['start'],
   end: ['end'],
-} as const satisfies Record<keyof typeof SCROLL_HELP, readonly ScrollMove[]>;
+} as const satisfies Record<'row' | 'page' | 'start' | 'end', readonly ScrollMove[]>;
 
 type Hint = NonNullable<Binding['hint']>;
 
 /**
  * A layer's scroll keys, found through `scrollMove`, with the hints `hinted`
- * gives each kind of them, and the action a move makes.
+ * gives each kind of them, the action a move makes, and when they act.
  */
 const scrollBindings = (
   layer: LayerId,
   act: (move: ScrollMove) => Action,
   hinted: Partial<Record<keyof typeof SCROLL_KINDS, Hint>>,
+  live: (mode: Mode) => boolean = always,
 ): Binding[] =>
   (Object.keys(SCROLL_KINDS) as (keyof typeof SCROLL_KINDS)[]).map((kind) => {
     const these: readonly ScrollMove[] = SCROLL_KINDS[kind];
@@ -226,11 +277,11 @@ const scrollBindings = (
     return {
       layer,
       takes: moves(...these),
-      live: always,
+      live,
       // takes() has matched, so the key moves, and the fallback never applies.
       action: (_mode, key) => act(scrollMove(key) ?? (these[0] as ScrollMove)),
       ...(hint === undefined ? {} : { hint }),
-      help: SCROLL_HELP[kind],
+      help: HELP[kind],
     };
   });
 
@@ -241,24 +292,37 @@ const quits = (layer: LayerId): Binding => ({
   live: always,
   action: () => ({ kind: 'quit' }),
   hint: { cap: 'q', word: 'Quit' },
-  help: QUIT_HELP,
+  help: HELP.quit,
+});
+
+/** The preview open, when one is. */
+const previewing = (mode: Mode) => (mode.modal?.kind === 'preview' ? mode.modal : undefined);
+
+/** i, u or x on the bundles tab, which runs `verb` while no other verb runs. U is not a key there. */
+const bundleVerb = (name: string, verb: BundleVerb, hint: Hint, help: HelpRow): Binding => ({
+  layer: 'bundle-verbs',
+  takes: (key) => key.name === name && !key.shift,
+  live: idle,
+  action: () => ({ kind: 'bundle-verb', verb }),
+  hint,
+  help,
 });
 
 /**
- * Every binding, in the order the hint line shows them, and the rows with no
- * route yet in the order the help shows them. The drop ranks keep `? Help`
+ * Every binding, in the order the hint line shows them. The help lists its
+ * rows in {@link HELP}'s order instead. The drop ranks keep `? Help`
  * and `q Quit` at every width, drop shift+tab first and the arrows last. The
  * drawer's ranks sit above every other layer's, so while it has the scroll
  * keys the keys it passes down drop first.
  */
-const BINDINGS: readonly (Binding | Unrouted)[] = [
+const BINDINGS: readonly Binding[] = [
   {
     layer: 'global',
     takes: (key) => key.name === 'tab' && !key.shift,
     live: always,
     action: () => ({ kind: 'tab', step: 1 }),
     hint: { cap: 'tab', word: 'Next', drop: 8 },
-    help: { group: 'Navigate', keys: 'tab', says: 'Next tab' },
+    help: HELP.tab,
   },
   {
     layer: 'global',
@@ -266,7 +330,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'tab', step: -1 }),
     hint: { cap: 'shift+tab', word: 'Back', drop: 1 },
-    help: { group: 'Navigate', keys: 'shift+tab', says: 'Previous tab' },
+    help: HELP.back,
   },
   // Only the row keys have a hint, under the arrows' cap.
   ...scrollBindings('table', (move) => ({ kind: 'move', move }), {
@@ -278,7 +342,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: idle,
     action: () => ({ kind: 'mark' }),
     hint: { cap: 'space', word: 'Mark', drop: 12 },
-    help: { group: 'Select', keys: 'space', says: 'Mark the row' },
+    help: HELP.mark,
   },
   // The filter and the view change only what the table shows, so they act while a verb runs.
   {
@@ -287,17 +351,15 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'filter' }),
     hint: { cap: '/', word: 'Filter', drop: 10 },
-    help: FILTER_HELP,
+    help: HELP.filter,
   },
-  { help: { group: 'Navigate', keys: 'enter', says: 'Open a bundle' } },
-  { help: { group: 'Select', keys: 'enter', says: 'Track in the search' } },
   {
     layer: 'table',
     takes: (key) => key.name === 'u' && !key.shift,
     live: idle,
     action: () => ({ kind: 'update' }),
     hint: { cap: 'u', word: 'Update', drop: 11 },
-    help: { group: 'Act', keys: 'u', says: 'Update' },
+    help: HELP.update,
   },
   {
     layer: 'table',
@@ -305,7 +367,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: idle,
     action: () => ({ kind: 'update-all' }),
     hint: { cap: 'U', word: 'All', drop: 4 },
-    help: { group: 'Act', keys: 'U', says: 'Update all outdated' },
+    help: HELP.updateAll,
   },
   {
     layer: 'table',
@@ -313,9 +375,8 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: idle,
     action: () => ({ kind: 'install' }),
     hint: { cap: 'i', word: 'Install', drop: 5 },
-    help: { group: 'Act', keys: 'i', says: 'Install' },
+    help: HELP.install,
   },
-  { help: { group: 'Act', keys: 'x', says: 'Back out a bundle' } },
   // In the tracked view every row is tracked, so t there untracks.
   {
     layer: 'table',
@@ -323,7 +384,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: (mode) => canTrack(mode) && idle(mode),
     action: () => ({ kind: 'track' }),
     hint: { cap: 't', word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'), drop: 9 },
-    help: { group: 'Act', keys: 't', says: 'Track or untrack' },
+    help: HELP.track,
   },
   {
     layer: 'table',
@@ -331,7 +392,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: (mode) => table(mode)?.searchable === true && idle(mode),
     action: () => ({ kind: 'search' }),
     hint: { cap: 's', word: 'Search', drop: 6 },
-    help: SEARCH_HELP,
+    help: HELP.search,
   },
   // A tab with no backend to search offers no s, and says so when s is pressed (#332).
   {
@@ -339,7 +400,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     takes: named('s'),
     live: (mode) => table(mode)?.searchable === false && idle(mode),
     action: () => ({ kind: 'no-search' }),
-    help: SEARCH_HELP,
+    help: HELP.search,
   },
   {
     layer: 'table',
@@ -347,7 +408,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: idle,
     action: () => ({ kind: 'check' }),
     hint: { cap: 'r', word: 'Check', drop: 3 },
-    help: CHECK_HELP,
+    help: HELP.check,
   },
   // The doctor tab: the scroll keys move its report, and r runs its checks
   // again once they are not running. A verb running does not stop it.
@@ -360,7 +421,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: (mode) => mode.tab.kind === 'doctor' && !mode.tab.checking,
     action: () => ({ kind: 'run-doctor' }),
     hint: { cap: 'r', word: 'Run again', drop: 3 },
-    help: CHECK_HELP,
+    help: HELP.check,
   },
   // a names the view it switches to.
   {
@@ -369,9 +430,55 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: canTrack,
     action: () => ({ kind: 'view' }),
     hint: { cap: 'a', word: (mode) => (trackedView(mode) ? 'Installed' : 'Tracked'), drop: 7 },
-    help: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
+    help: HELP.view,
   },
-  { help: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' } },
+  // An open bundle: Escape goes back to the bundle table, the scroll keys
+  // move through its packages, and f steps through its suppliers.
+  {
+    layer: 'bundle',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'bundle', step: { kind: 'back' } }),
+    hint: { cap: 'esc', word: 'Back', drop: 9 },
+    help: HELP.escape,
+  },
+  ...scrollBindings('bundle', (move) => ({ kind: 'bundle', step: { kind: 'move', move } }), {
+    row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
+  }),
+  {
+    layer: 'bundle',
+    takes: named('f'),
+    live: always,
+    action: () => ({ kind: 'bundle', step: { kind: 'supplier' } }),
+    hint: { cap: 'f', word: 'Supplied by', drop: 4 },
+    help: HELP.supplier,
+  },
+  // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
+  ...scrollBindings('bundles', (move) => ({ kind: 'bundle', step: { kind: 'move', move } }), {
+    row: { cap: ARROW_KEYS, word: 'Move', drop: 9 },
+  }),
+  {
+    layer: 'bundles',
+    takes: isReturn,
+    live: always,
+    action: () => ({ kind: 'bundle', step: { kind: 'open' } }),
+    hint: { cap: 'enter', word: 'Open', drop: 4 },
+    help: HELP.open,
+  },
+  // Under either: i, u and x act on the open bundle, else the one at the
+  // cursor, and r reads the bundles and checks every backend again. One verb
+  // runs at a time, as on every tab, but the cursor keys above still act.
+  bundleVerb('i', 'bundle-install', { cap: 'i', word: 'Install', drop: 7 }, HELP.install),
+  bundleVerb('u', 'bundle-update', { cap: 'u', word: 'Update', drop: 6 }, HELP.update),
+  bundleVerb('x', 'bundle-uninstall', { cap: 'x', word: 'Back out', drop: 5 }, HELP.backOut),
+  {
+    layer: 'bundle-verbs',
+    takes: named('r'),
+    live: idle,
+    action: () => ({ kind: 'read-bundles' }),
+    hint: { cap: 'r', word: 'Check', drop: 3 },
+    help: HELP.check,
+  },
   {
     layer: 'global',
     takes: named('o'),
@@ -381,7 +488,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
       to: !drawer.open ? 'open' : drawer.room ? 'focus' : 'close',
     }),
     hint: { cap: 'o', word: 'Output', drop: 2 },
-    help: OUTPUT_HELP,
+    help: HELP.output,
   },
   {
     layer: 'global',
@@ -389,14 +496,14 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'help' }),
     hint: { cap: '?', word: 'Help' },
-    help: HELP_HELP,
+    help: HELP.help,
   },
   {
     layer: 'global',
     takes: named('escape'),
     live: (mode) => table(mode)?.filtered === true,
     action: () => ({ kind: 'clear-filter' }),
-    help: ESCAPE_HELP,
+    help: HELP.escape,
   },
   quits('global'),
   // Ctrl-C quits from every mode, a modal one included.
@@ -405,7 +512,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     takes: (key) => key.ctrl && key.name === 'c',
     live: always,
     action: () => ({ kind: 'quit' }),
-    help: QUIT_HELP,
+    help: HELP.quit,
   },
   // The drawer, while it has the scroll keys, takes them, Escape and o
   // (ADR 0064), and passes every other key to the tab's layer below. End
@@ -421,7 +528,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'output', to: 'release' }),
     hint: { cap: 'esc', word: 'Back', drop: 21 },
-    help: ESCAPE_HELP,
+    help: HELP.escape,
   },
   {
     layer: 'drawer',
@@ -429,7 +536,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'output', to: 'close' }),
     hint: { cap: 'o', word: 'Hide', drop: 24 },
-    help: OUTPUT_HELP,
+    help: HELP.output,
   },
   // An untrack waiting to be confirmed: y untracks, q quits, and any other key cancels.
   {
@@ -438,7 +545,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'untrack' }),
     hint: { cap: 'y', word: 'Untrack' },
-    help: { group: 'Act', keys: 'y', says: 'Confirm untrack or back out' },
+    help: HELP.confirm,
   },
   {
     layer: 'confirm',
@@ -446,7 +553,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'cancel' }),
     hint: { cap: 'esc', word: 'Cancel' },
-    help: ESCAPE_HELP,
+    help: HELP.escape,
   },
   quits('confirm'),
   { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
@@ -457,7 +564,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'keep-filter' }),
     hint: { cap: 'enter', word: 'Keep', drop: 1 },
-    help: FILTER_HELP,
+    help: HELP.filter,
   },
   {
     layer: 'filter',
@@ -465,14 +572,14 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'clear-filter' }),
     hint: { cap: 'esc', word: 'Clear' },
-    help: ESCAPE_HELP,
+    help: HELP.escape,
   },
   {
     layer: 'filter',
     takes: always,
     live: always,
     action: () => ({ kind: 'type' }),
-    help: FILTER_HELP,
+    help: HELP.filter,
   },
   // The help holds every other key while it is open: Escape or ? closes it, and q quits.
   {
@@ -481,7 +588,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'close-help' }),
     hint: { cap: 'esc', word: 'Close', drop: 1 },
-    help: ESCAPE_HELP,
+    help: HELP.escape,
   },
   {
     layer: 'help',
@@ -489,37 +596,77 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     live: always,
     action: () => ({ kind: 'close-help' }),
     hint: { cap: '?', word: 'Help' },
-    help: HELP_HELP,
+    help: HELP.help,
   },
   quits('help'),
+  // A bundle's preview, while it is planned or shows. Once it shows, the key
+  // PREVIEW_CONFIRM names runs it, Enter for an install and y for a back-out,
+  // so a bare Enter backs nothing out (ADR 0039), and the scroll keys scroll
+  // it. Escape drops it at either step, and q quits.
+  ...(Object.keys(PREVIEW_CONFIRM) as BundlePreview['verb'][]).map(
+    (verb): Binding => ({
+      layer: 'preview',
+      takes: PREVIEW_CONFIRM[verb] === 'enter' ? isReturn : named(PREVIEW_CONFIRM[verb]),
+      live: (mode) => previewing(mode)?.verb === verb && previewing(mode)?.shows === true,
+      action: () => ({ kind: 'run-preview' }),
+      hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb] },
+      ...(PREVIEW_CONFIRM[verb] === 'y' ? { help: HELP.confirm } : {}),
+    }),
+  ),
+  ...scrollBindings(
+    'preview',
+    (move) => ({ kind: 'scroll', pane: 'preview', move }),
+    { row: { cap: ARROW_KEYS, word: 'Scroll', drop: 1 } },
+    (mode) => previewing(mode)?.shows === true,
+  ),
+  {
+    layer: 'preview',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'cancel-preview' }),
+    hint: { cap: 'esc', word: 'Cancel' },
+    help: HELP.escape,
+  },
+  quits('preview'),
+  // The search overlay takes every key but Ctrl-C, and its hook reads it.
+  // Its hint line follows its step ({@link overlayHints}).
+  {
+    layer: 'overlay',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'search-key' }),
+    help: HELP.pick,
+  },
 ];
 
-/** The bindings that route a key. */
-const ROUTED = BINDINGS.filter((b): b is Binding => 'layer' in b);
-
-/** The layer of the open tab's own keys, when the key map holds it. */
-const TAB_LAYER: Partial<Record<Tab['kind'], LayerId>> = { table: 'table', doctor: 'doctor' };
+/** The layers of the open tab's own keys, from the top. */
+function tabLayers(tab: Tab): readonly LayerId[] {
+  switch (tab.kind) {
+    case 'table':
+      return ['table'];
+    case 'doctor':
+      return ['doctor'];
+    case 'bundles':
+      return [tab.open ? 'bundle' : 'bundles', 'bundle-verbs'];
+  }
+}
 
 /** The layers a key can reach in a mode, from the top, down to the first modal one. */
 function stack(mode: Mode): readonly Layer[] {
   const system: Layer = { id: 'system', modal: false };
-  if (mode.modal !== undefined) return [system, { id: mode.modal, modal: true }];
-  const own = TAB_LAYER[mode.tab.kind];
+  if (mode.modal !== undefined) return [system, { id: mode.modal.kind, modal: true }];
   return [
     system,
     ...(mode.drawer.focused ? [{ id: 'drawer', modal: false } as const] : []),
     { id: 'global', modal: false },
-    ...(own === undefined ? [] : [{ id: own, modal: false }]),
+    ...tabLayers(mode.tab).map((id) => ({ id, modal: false })),
   ];
 }
 
-/**
- * What `key` does in `mode`, or undefined when the key map has nothing for
- * it: the key does nothing, or a layer that `app.tsx` still handles takes it.
- */
+/** What `key` does in `mode`, or undefined when it does nothing there. */
 export function route(mode: Mode, key: Key): Action | undefined {
   for (const layer of stack(mode)) {
-    const binding = ROUTED.find((b) => b.layer === layer.id && b.takes(key) && b.live(mode));
+    const binding = BINDINGS.find((b) => b.layer === layer.id && b.takes(key) && b.live(mode));
     if (binding !== undefined) return binding.action(mode, key);
     if (layer.modal) return undefined;
   }
@@ -530,11 +677,12 @@ export function route(mode: Mode, key: Key): Action | undefined {
  * The hint line for `mode`: every live binding with a hint that a key can
  * reach, in the table's order. The drawer's hints come first while it has the
  * scroll keys, and a cap shows once, from the top layer that has it, since
- * that layer takes its key.
+ * that layer takes its key. The search overlay's line follows its step.
  */
 export function hints(mode: Mode): readonly KeyHint[] {
+  if (mode.modal?.kind === 'overlay') return overlayHints(mode.modal.overlay);
   const reached = new Set(stack(mode).map((l) => l.id));
-  const hinted = ROUTED.filter(
+  const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   ).sort((a, b) => Number(b.layer === 'drawer') - Number(a.layer === 'drawer'));
   const shown = new Set<string>();
@@ -551,13 +699,12 @@ export function hints(mode: Mode): readonly KeyHint[] {
   });
 }
 
-/** Every key the Dashboard answers to, by group, each row once. */
+/** Every key the Dashboard answers to, by group, each row once, in {@link HELP}'s order. */
 export function helpGroups(): readonly HelpGroup[] {
-  return HEADS.map((head) => {
-    const rows = new Map<string, readonly [string, string]>();
-    for (const { help } of BINDINGS) {
-      if (help?.group === head) rows.set(`${help.keys}\n${help.says}`, [help.keys, help.says]);
-    }
-    return { head, keys: [...rows.values()] };
-  });
+  const used = new Set<HelpRow>(BINDINGS.flatMap((b) => (b.help === undefined ? [] : [b.help])));
+  const rows: readonly HelpRow[] = Object.values(HELP).filter((row) => used.has(row));
+  return HEADS.map((head) => ({
+    head,
+    keys: rows.filter((row) => row.group === head).map((row) => [row.keys, row.says] as const),
+  }));
 }

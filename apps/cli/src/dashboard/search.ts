@@ -3,7 +3,8 @@
  * target is a backend that can search its registry and track what it finds,
  * and one of its subtypes when it has more than one, as the wizard's targets
  * were: brew searches formulas or casks, and a name found under one is tracked
- * under that one's applist key.
+ * under that one's applist key. The overlay's steps live here too, with the
+ * keys it answers to at each, which the key map's hint line reads.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -11,7 +12,9 @@
  */
 
 import type { Plugin } from '../plugins/types';
+import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { canTrack } from './rows';
+import type { SearchOutcome } from './session';
 import { ALL_TAB } from './tabs';
 
 /** One backend, and one of its subtypes, that the overlay can search and track into. */
@@ -35,4 +38,47 @@ export function searchTargets(plugins: readonly Plugin[], tabId: string): Search
       if (subtypes === undefined || subtypes.length < 2) return [{ backend: id, label: id }];
       return subtypes.map((s) => ({ backend: id, subtype: s.id, label: `${id} ${s.id}` }));
     });
+}
+
+/** Where the overlay is: picking a target, typing a query, searching, or showing what it found. */
+export type Overlay =
+  | { readonly step: 'pick'; readonly targets: readonly SearchTarget[]; readonly cursor: number }
+  | { readonly step: 'query'; readonly target: SearchTarget }
+  | { readonly step: 'searching'; readonly target: SearchTarget; readonly query: string }
+  | {
+      readonly step: 'results';
+      readonly target: SearchTarget;
+      readonly query: string;
+      readonly outcome: SearchOutcome;
+      readonly cursor: number;
+    };
+
+type Hints = readonly KeyHint[];
+
+/** Escape closes the overlay at every step, so its hint never drops. */
+const CLOSE: KeyHint = { key: 'esc', action: 'Close' };
+
+const MOVE: KeyHint = { key: ARROW_KEYS, action: 'Move', drop: 1 };
+
+const CLOSE_ONLY: Hints = [CLOSE];
+
+/** The results the overlay can track from, or undefined while it has none to show. */
+export const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | undefined =>
+  overlay.step === 'results' &&
+  overlay.outcome.kind === 'found' &&
+  overlay.outcome.results.length > 0
+    ? overlay.outcome
+    : undefined;
+
+/** The keys the overlay answers to where it is now, for the key map's hint line (`keymap.ts`). */
+export function overlayHints(overlay: Overlay): Hints {
+  if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'Choose', drop: 2 }, CLOSE];
+  if (overlay.step === 'query') return [{ key: 'enter', action: 'Search', drop: 1 }, CLOSE];
+  if (found(overlay) === undefined) return CLOSE_ONLY;
+  return [
+    MOVE,
+    { key: 'space', action: 'Mark', drop: 2 },
+    { key: 'enter', action: 'Track', drop: 3 },
+    CLOSE,
+  ];
 }

@@ -4,7 +4,6 @@
 // with a machine behind it, and every file lives in a mkdtemp sandbox.
 
 import { describe, expect, it } from 'vitest';
-import { BUNDLE_KEYS } from '../../../src/dashboard/bundles';
 import { CHECKING } from '../../../src/dashboard/checks';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
@@ -36,13 +35,12 @@ async function bundleSession(sandbox: BundleSandbox, machine: MachineRunner, app
   return { session, said };
 }
 
-/** The request a key makes for bundle `ref`: its preview's, once planned, or update's at once. */
+/** The request a bundle verb makes for bundle `ref`: its preview's, once planned, or update's at once. */
 async function requestFor(
   session: DashboardSession,
-  key: keyof typeof BUNDLE_KEYS,
+  verb: 'bundle-install' | 'bundle-update' | 'bundle-uninstall',
   ref: string,
 ): Promise<VerbRequest> {
-  const verb = BUNDLE_KEYS[key];
   if (verb === 'bundle-update') return { verb, ref };
   const outcome = await session.planBundle(verb, ref);
   if (outcome.kind === 'failed') throw new Error(outcome.reason);
@@ -52,7 +50,7 @@ async function requestFor(
 describe('DashboardSession bundle verbs (#351)', () => {
   it.each([
     {
-      key: 'i' as const,
+      verb: 'bundle-install' as const,
       machine: { formulas: ['jq'] },
       applist: {},
       state: {},
@@ -62,7 +60,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
       title: 'BUNDLE INSTALL A',
     },
     {
-      key: 'u' as const,
+      verb: 'bundle-update' as const,
       machine: { formulas: ['jq', 'wget'], outdated: { jq: '2.0.0' } },
       applist: { bundles: ['a'] },
       state: {},
@@ -72,7 +70,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
       title: 'BUNDLE UPDATE A',
     },
     {
-      key: 'x' as const,
+      verb: 'bundle-uninstall' as const,
       machine: { formulas: ['jq', 'wget'] },
       applist: { bundles: ['a'] },
       state: { provenance: [provenance('wget')] },
@@ -82,14 +80,14 @@ describe('DashboardSession bundle verbs (#351)', () => {
       title: 'BUNDLE UNINSTALL A',
     },
   ])(
-    '$key runs its bundle operation, says the outcome in the drawer, and keeps it for the exit report',
-    async ({ key, machine: setup, applist, state, command, adopted, said, title }) => {
+    '$verb runs its bundle operation, says the outcome in the drawer, and keeps it for the exit report',
+    async ({ verb, machine: setup, applist, state, command, adopted, said, title }) => {
       await box.bundle('a', { brew: { formulas: ['jq', 'wget'] } });
       await box.state(state);
       const machine = new MachineRunner(setup);
       const { session, said: lines } = await bundleSession(box, machine, applist);
 
-      const result = await session.run(await requestFor(session, key, 'a'), new Map(), () => {});
+      const result = await session.run(await requestFor(session, verb, 'a'), new Map(), () => {});
 
       expect(machine.calls).toContain(command);
       expect((await box.applistOnDisk()).bundles ?? []).toEqual(adopted);
@@ -108,7 +106,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
     const machine = new MachineRunner({ apps: { [KEYNOTE]: 'Keynote' } });
     const { session } = await bundleSession(box, machine, { bundles: ['a'] });
     // The plan reads `mas list` for the preview. What Enter runs starts here.
-    const request = await requestFor(session, 'x', 'a');
+    const request = await requestFor(session, 'bundle-uninstall', 'a');
     machine.calls.length = 0;
 
     await session.run(request, new Map(), () => {});

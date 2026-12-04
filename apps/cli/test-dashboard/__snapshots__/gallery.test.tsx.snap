@@ -1246,11 +1246,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
 │  Brew formulas, supplied by base                                             │
 │  6 of 6 packages, from every supplier                                        │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.            │
-│ esc Back  ↑↓ Move  i Install  u Update  x Back out            ? Help  q Quit │
+│ tab Next  esc Back  ↑↓ Move  i Install  u Update  x Back out  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-23 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update            ⟨?⟩ Help  ⟨q⟩ Quit │
+23 │ ⟨tab⟩ Next  ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨i⟩ Install            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1273,11 +1273,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
 │  Brew formulas, supplied by base                                                                                     │
 │  6 of 6 packages, from every supplier                                                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                  ? Help  q Quit │
+│ tab Next  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-39 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check          ⟨?⟩ Help  ⟨q⟩ Quit │
+39 │ ⟨tab⟩ Next  ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out         ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -1300,11 +1300,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
 │  Brew formulas, supplied by base                                                                                                                                                                     │
 │  6 of 6 packages, from every supplier                                                                                                                                                                │
 │ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
-│ esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                                                                                                  ? Help  q Quit │
+│ tab Next  shift+tab Back  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                                                                        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-59 │ ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                                              ⟨?⟩ Help  ⟨q⟩ Quit │
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 

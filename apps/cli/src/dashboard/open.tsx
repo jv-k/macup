@@ -7,6 +7,8 @@
  * report prints to scrollback, and a session that changed nothing prints
  * nothing. A verb that needs root suspends the renderer while sudo asks for
  * the password on the normal screen, then the dashboard comes back (ADR 0040).
+ * An update writes its Run record through the same sink as the command line
+ * (ADR 0078), so `undo --run` can put it back.
  *
  * @module
  */
@@ -70,6 +72,8 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     tracked: view,
     check,
     authorize,
+    // A Dashboard update writes its Run record, as the command line's does (ADR 0078).
+    ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
     bundles: bundleDeps,
   });
   const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;

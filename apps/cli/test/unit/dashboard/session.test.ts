@@ -1,10 +1,13 @@
 // The dashboard's session (ADR 0064, #263): the verbs run through the
 // operations module, and on exit the session's mutation report (ADR 0056)
-// prints to scrollback. A session that changed nothing prints nothing.
+// prints to scrollback. A session that changed nothing prints nothing. An
+// install or update is the Install run / Update run (ADR 0087), whose rules
+// are proven once in test/integration/plugins/run.test.ts; the cases here
+// prove only the Dashboard's wiring of it.
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { type Mock, describe, expect, it, vi } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
@@ -13,8 +16,10 @@ import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
 import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
-import type { ExecRunner, Plugin } from '../../../src/plugins/types';
+import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
+import { fakePlugin } from '../../fixtures/fake-plugin';
+import { lsappinfo } from '../../fixtures/open-apps';
 
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
 const SYSTEM_RECORDING = join(__dirname, '../../fixtures/recordings/system.json');
@@ -61,7 +66,8 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
 /**
  * Run one update-all over npm and system from their recordings, and return
  * every command the session ran after the first checks, with each
- * authorization it asked for as `authorize <ids> <verb>`.
+ * authorization it asked for as `authorize <ids> <verb>` and the Run record
+ * as `record <plugin>/<name>@<version>,...`.
  */
 async function updateAll(
   applist: ReturnType<typeof tempApplist>,
@@ -101,11 +107,51 @@ async function updateAll(
     store,
     check,
     authorize,
+    recordRun: async (packages) => {
+      commands.push(
+        `record ${packages.map((p) => `${p.plugin}/${p.name}@${p.version}`).join(',')}`,
+      );
+    },
     bundles: noBundles(store),
   });
   commands.length = 0;
   await session.run(request, checks, () => {});
   return commands;
+}
+
+/** A brew-shaped backend listing a formula and a cask both named foo, both outdated. */
+function twoKindPlugin(): Plugin {
+  const row = (kind: string) => ({
+    ref: { kind, name: 'foo' },
+    installed: true,
+    installedVersion: '1.0.0',
+    latestVersion: '1.1.0',
+    updateStatus: 'outdated' as const,
+  });
+  return {
+    manifest: {
+      id: 'brew',
+      displayName: 'Homebrew',
+      supportedOS: ['darwin'],
+      requires: [],
+      configKeys: ['brew.formulas', 'brew.casks'],
+      subtypes: [
+        { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
+        { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+      ],
+      capabilities: {
+        list: true,
+        install: true,
+        update: true,
+        track: true,
+        untrack: true,
+        outdated: true,
+      },
+    } as PluginManifest,
+    check: async () => {},
+    list: vi.fn(async () => [row('formula'), row('cask')]),
+    update: vi.fn(async (_ctx, _refs: readonly PackageRef[]) => {}),
+  };
 }
 
 describe('DashboardSession', () => {
@@ -194,35 +240,186 @@ describe('DashboardSession', () => {
     expect(outcome).toEqual({ kind: 'failed', reason: expect.stringContaining(reason) });
   });
 
-  it('runs an elevating verb under one authorization, asked before the first command', async () => {
+  it('runs an update under one authorization, then the Run record, before the first command', async () => {
     const commands = await updateAll(applist, 'npm: [typescript]\n', {
       verb: 'update-all',
       backends: ['npm', 'system'],
     });
 
-    expect(commands.filter((c) => c.startsWith('authorize'))).toEqual([
-      'authorize npm,system update',
+    expect(commands.filter((c) => c.startsWith('authorize'))).toEqual(['authorize system update']);
+    // system lists no installed version, so only npm's package is recorded.
+    expect(commands.slice(0, 3)).toEqual([
+      'authorize system update',
+      'record npm/typescript@5.3.3',
+      'npm update -g typescript',
     ]);
-    expect(commands[0]).toBe('authorize npm,system update');
-    expect(commands).toContain('npm update -g typescript');
     expect(commands).toContain(
       'sudo -n softwareupdate --install Safari17.5-20H30SafariSeed1 --verbose',
     );
   });
 
-  it('leaves a backend listed under skip.all out of the ALL tab update, so it asks no root', async () => {
-    const commands = await updateAll(applist, 'npm: [typescript]\nskip:\n  all: [system]\n', {
-      verb: 'update-all',
-      backends: ['npm', 'system'],
-      composite: true,
-    });
+  // eslint is outdated but not tracked. The ALL tab's U is `macup all update`,
+  // and a backend listed under skip.all sits it out, so it asks no root.
+  it.each([
+    [
+      'the ALL tab takes everything outdated that skip.all allows',
+      { verb: 'update-all', backends: ['npm', 'system'], composite: true },
+      ['npm/typescript@5.3.3,npm/eslint@9.39.2', 'typescript', 'eslint'],
+    ],
+    [
+      "a backend tab's update stays on the tracked packages",
+      { verb: 'update-all', backends: ['npm'] },
+      ['npm/typescript@5.3.3', 'typescript'],
+    ],
+  ] as const)('%s', async (_case, request, [record, ...updated]) => {
+    const commands = await updateAll(
+      applist,
+      'npm: [typescript]\nskip:\n  all: [system]\n',
+      request as VerbRequest,
+    );
 
     expect(commands).toEqual([
-      'authorize npm update',
-      'npm update -g typescript',
+      `record ${record}`,
+      ...updated.map((name) => `npm update -g ${name}`),
       'npm list -g --json',
       'npm outdated -g --json',
     ]);
+  });
+
+  it("says each backend's withheld buckets in the drawer", async () => {
+    const store = await applist.store(
+      'npm: [typescript, eslint]\npins:\n  npm:\n    typescript: 5.3.3\nskip:\n  npm: [eslint]\n',
+    );
+    const exec = new FixtureExecRunner({ fixtures: await loadFixtures(NPM_RECORDING) });
+    const signal = new AbortController().signal;
+    const checks = new Map([['npm', await checkBackend(npmPlugin, { exec, signal }, store)]]);
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec,
+      signal,
+      store,
+      check: async () => ({ state: 'checking' }),
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const said: string[] = [];
+    session.listen((line) => said.push(`${line.tone} ${line.text}`));
+
+    const rows = tableRows(PLUGINS, trackedPackages(PLUGINS, store), checks, 'all');
+    await session.run({ verb: 'update', rows }, checks, () => {});
+
+    expect(said).toEqual([
+      'warning npm: Pinned (skipping): typescript@5.3.3',
+      'warning npm: Skipped: eslint',
+      'warning Nothing to do',
+    ]);
+  });
+
+  it('holds back a package whose app is open, and reports it deferred on exit', async () => {
+    const store = await applist.store('npm: [code, jq]\n');
+    const plugin = fakePlugin({
+      verb: 'update',
+      outdated: ['code', 'jq'],
+      apps: { code: '/Applications/Visual Studio Code.app' },
+    });
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'lsappinfo',
+          args: ['list'],
+          result: lsappinfo('/Applications/Visual Studio Code.app'),
+        },
+      ],
+    });
+    const signal = new AbortController().signal;
+    const check = (p: Plugin) => checkBackend(p, { exec, signal }, store);
+    const checks = new Map([['fake', await check(plugin)]]);
+    const session = new DashboardSession({
+      plugins: [plugin],
+      exec,
+      signal,
+      store,
+      check,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+
+    await session.run({ verb: 'update-all', backends: ['fake'] }, checks, () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect((plugin.update as Mock).mock.calls.map((c) => c[1][0].name)).toEqual(['jq']);
+    expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+      "UPDATE
+        ✔ fake  jq    updated
+        ! fake  code  deferred
+          → app is open
+
+        1 updated, 1 deferred"
+    `);
+  });
+
+  it('updates the marked row alone where a formula and a cask share its name, from the listing it drew', async () => {
+    const store = await applist.store('brew:\n  formulas: [foo]\n  casks: [foo]\n');
+    const plugin = twoKindPlugin();
+    const plugins = [plugin];
+    const listed: BackendCheck = await checkBackend(
+      plugin,
+      { exec: new FixtureExecRunner({ fixtures: [] }), signal: new AbortController().signal },
+      store,
+    );
+    (plugin.list as Mock).mockClear();
+    const checks = new Map([['brew', listed]]);
+    const session = new DashboardSession({
+      plugins,
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => listed,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all').filter(
+      (r) => r.subtype === 'formulas',
+    );
+
+    await session.run({ verb: 'update', rows }, checks, () => {});
+
+    expect((plugin.update as Mock).mock.calls.map((c) => c[1])).toEqual([
+      [{ kind: 'formula', name: 'foo' }],
+    ]);
+    // The table's listing planned the run, so the backend was not listed again.
+    expect(plugin.list).not.toHaveBeenCalled();
+  });
+
+  it('installs the marked tracked rows that are not installed, judged against the listing it drew', async () => {
+    const store = await applist.store('npm: [jq, fd]\n');
+    const plugin = fakePlugin({ verb: 'install', installed: ['fd'] });
+    const exec = new FixtureExecRunner({ fixtures: [] });
+    const signal = new AbortController().signal;
+    const check = (p: Plugin) => checkBackend(p, { exec, signal }, store);
+    const checks = new Map([['fake', await check(plugin)]]);
+    const session = new DashboardSession({
+      plugins: [plugin],
+      exec,
+      signal,
+      store,
+      check,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const rows = tableRows([plugin], trackedPackages([plugin], store), checks, 'all');
+
+    await session.run({ verb: 'install', rows }, checks, () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+      "INSTALL
+        ✔ fake  jq  installed
+
+        1 installed"
+    `);
   });
 
   it.each([

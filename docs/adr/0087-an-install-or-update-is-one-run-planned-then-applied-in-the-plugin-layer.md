@@ -86,3 +86,13 @@ the backend as failed and the run exits 1. A planning probe now runs `check()` o
 the order of its output: each backend's "Verifying" spinner now follows its own batch, not the
 last one. The open-app lookup belongs to the plan, so `macup <plugin> update` checks for open apps
 before it prints the withheld lines.
+
+## Amendment: the Dashboard drives the run (2026-12-04, #435)
+
+The Dashboard now starts its installs and updates through this run. It plans with the refs of the
+marked rows and its table's listing per backend, so it lists each backend once. Two adapters join
+`applyRun` for it. `listAfter` lists a backend after its batch in place of the probe, so the
+listing that judges the batch is the Dashboard's own check, the one its table shows next.
+`progress.onRun` hears each backend's `PluginRun` as its batch ends, so the drawer says a
+backend's outcomes while the run goes on, and a run cut short by the quit keeps the backends that
+had ended. The ALL tab's `U` scopes as `all update` does, and a backend tab's `U` stays tracked.

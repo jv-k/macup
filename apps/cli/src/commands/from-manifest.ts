@@ -51,20 +51,14 @@ import {
   planUpdateRun,
 } from '../plugins/run';
 import { flagForSubtype } from '../plugins/subtype-table';
-import type {
-  ExecRunner,
-  Logger,
-  PackageStatus,
-  Plugin,
-  PluginContext,
-  PluginManifest,
-} from '../plugins/types';
+import type { ExecRunner, Logger, Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
 import {
   type MutationMode,
   type MutationReport,
   buildMutationReport,
   printMutationReport,
+  withheldLines,
 } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, offerQuit } from './open-apps';
@@ -191,24 +185,10 @@ export function planEnv(deps: CommandDeps, checking?: string): PlanEnv {
 
 /**
  * Print a backend's withheld buckets (ADR 0034), each on its own line, with
- * `prefix` ahead of each where the run spans several backends. Unenforceable
- * pins still upgrade (ADR 0023 stays permissive), but the run says so first
- * instead of applying them silently.
+ * `prefix` ahead of each where the run spans several backends.
  */
 export function printWithheld(withheld: Withheld, prefix = ''): void {
-  const pinned = (rows: readonly PackageStatus[]) =>
-    rows.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ');
-  if (withheld.pinnedBlocked.length > 0) {
-    log.print(`${prefix}Pinned (skipping): ${pinned(withheld.pinnedBlocked)}`);
-  }
-  if (withheld.pinUnenforceable.length > 0) {
-    log.print(
-      `${prefix}Pin not enforceable (upgrading anyway): ${pinned(withheld.pinUnenforceable)}`,
-    );
-  }
-  if (withheld.skipped.length > 0) {
-    log.print(`${prefix}Skipped: ${withheld.skipped.map((s) => s.ref.name).join(', ')}`);
-  }
+  for (const line of withheldLines(withheld)) log.print(`${prefix}${line}`);
 }
 
 /**

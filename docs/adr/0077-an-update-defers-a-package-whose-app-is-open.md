@@ -77,3 +77,12 @@ method and gets deferral with no host edit. A cask installed to a custom `--appd
 app whose bundle name differs from its store name is not deferred either. `lsappinfo` is a macOS
 tool, which the darwin-only scope (ADR 0008) already assumes. An update of a package with an app
 now costs one more `brew info` call and one `lsappinfo` call before the batch.
+
+## Amendment: the Dashboard defers open apps too (2026-12-04, #435)
+
+The decision above holds back open apps on the two command-line updates. The Dashboard's updates,
+`u` on the marked rows and `U` on a tab, now start the same Update run (ADR 0087), so they hold
+back each package whose app is open from the run's one `lsappinfo` lookup. The drawer says each
+deferred package with "app is open" before the batches run, and the exit report lists it as
+`deferred`. The Dashboard has no `--no-defer`: it always defers, and it never offers to quit an
+app.

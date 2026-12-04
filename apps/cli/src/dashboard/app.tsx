@@ -9,9 +9,10 @@
  * says which rows are in view.
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
- * the marked rows or the row at the cursor, U updates everything outdated on
- * the tab, i installs, and t tracks the untracked rows or, once y confirms,
- * untracks the tracked ones. While a verb runs, the activity line opens into a
+ * the marked rows or the row at the cursor, U updates the tab's outdated
+ * tracked packages, or on the ALL tab everything outdated, as `macup all
+ * update` does, i installs, and t tracks the untracked rows or, once y
+ * confirms, untracks the tracked ones. While a verb runs, the activity line opens into a
  * drawer of its output, which o shows, then scrolls, then hides
  * (`drawer.ts`), and the cursor follows the package being changed, onto the
  * ALL tab when the open tab does not hold it. s opens the search and track

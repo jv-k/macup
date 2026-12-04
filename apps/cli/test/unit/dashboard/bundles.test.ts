@@ -11,6 +11,7 @@ import {
   type BundleEntry,
   type BundlePackage,
   bundleRows,
+  bundleWhere,
   stateLabel,
   suppliedBy,
   supplierOrder,
@@ -95,6 +96,16 @@ describe('bundleRows', () => {
       0,
     ],
     [
+      // An adopted definition a nearer bare name shadows reads by its adopted
+      // state (ADR 0062, #400): the strip names the shadow instead.
+      'realized',
+      entry({ packages: [formula('ripgrep')], shadowedBy: 'inline in ~/applist.yaml' }),
+      'Fully realized',
+      1,
+      1,
+      0,
+    ],
+    [
       'moved',
       entry({
         packages: [formula('ripgrep'), formula('jq')],
@@ -122,6 +133,30 @@ describe('bundleRows', () => {
     expect(
       row && [row.state, stateLabel(row), row.installed, row.packages.length, row.outdated],
     ).toEqual([state, label, installed, total, outdated]);
+  });
+});
+
+describe('bundleWhere', () => {
+  it.each([
+    ['a definition with no parents', entry({}), '~/.config/macup/bundles/b.yaml'],
+    [
+      'a definition that extends others',
+      entry({ parents: ['base', 'cli'] }),
+      '~/.config/macup/bundles/b.yaml, resolves through base → cli → b',
+    ],
+    [
+      // The state column says Shadowed, and the strip's note names the winner.
+      'a shadowed definition nothing adopts',
+      entry({ adopted: false, shadowedBy: 'inline in ~/applist.yaml' }),
+      '~/.config/macup/bundles/b.yaml',
+    ],
+    [
+      'an adopted definition a nearer bare name shadows',
+      entry({ shadowedBy: 'inline in ~/applist.yaml' }),
+      '~/.config/macup/bundles/b.yaml, its bare name reaches the nearer definition: inline in ~/applist.yaml',
+    ],
+  ])('places %s', (_, given, where) => {
+    expect(bundleWhere(given)).toBe(where);
   });
 });
 

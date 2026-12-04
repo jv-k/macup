@@ -8,8 +8,9 @@
  *
  * i installs, u updates and x backs out the bundle at the cursor, or the
  * open bundle (#351). Install and back-out plan first and show the preview
- * of ADR 0057 in place of the table (`bundle-preview.ts`). Enter runs it and
- * Escape drops it with nothing run. The run streams into the drawer.
+ * of ADR 0057 in place of the table (`bundle-preview.ts`). Enter runs an
+ * install, y runs a back-out (ADR 0039), and Escape drops either with nothing
+ * run. The run streams into the drawer.
  *
  * The rows, counts and states are data from `bundles.ts`, so this file only
  * draws them, in the theme's roles and the layout's gaps, with the designed
@@ -28,7 +29,7 @@ import { ARROW_KEYS } from '../ui/hints';
 import { capital } from '../ui/log';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
-import { PREVIEW_ACTION, type PreviewLine, previewLines } from './bundle-preview';
+import { PREVIEW_ACTION, PREVIEW_CONFIRM, type PreviewLine, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
@@ -36,6 +37,7 @@ import {
   type BundleRow,
   type BundleTabView,
   type Cursor,
+  bundleWhere,
   cursorKey,
   stateLabel,
   tabView,
@@ -510,10 +512,7 @@ export function BundleStrip({
   if (row === undefined) return line('The bundle at the cursor shows here.');
   const { entry } = row;
   const [, role] = BUNDLE_STATES[row.state];
-  const chain = entry.parents.length === 0 ? [] : [...entry.parents, entry.name];
-  const where = `${capital(entry.where)}${
-    chain.length === 0 ? '' : `, resolves through ${chain.join(` ${GLYPHS.arrow} `)}`
-  }`;
+  const where = capital(bundleWhere(entry));
   return (
     <>
       <text wrapMode="none">
@@ -623,12 +622,12 @@ export function useBundleAction(
   return { state, open, cancel, scroll };
 }
 
-/** The hint line while a preview is planned or shows: Enter runs it once it shows. */
+/** The hint line while a preview is planned or shows: its confirm key runs it once it shows. */
 export function previewHints(state: BundleActionState): readonly KeyHint[] {
   return [
     ...(state.step === 'preview'
       ? [
-          { key: 'enter', action: PREVIEW_ACTION[state.preview.verb] },
+          { key: PREVIEW_CONFIRM[state.preview.verb], action: PREVIEW_ACTION[state.preview.verb] },
           { key: ARROW_KEYS, action: 'Scroll', drop: 1 },
         ]
       : []),
@@ -656,7 +655,9 @@ export function BundlePreviewBody({
       glyph: spinner,
       role: 'muted',
       title: `Planning ${PREVIEW_ACTION[state.verb].toLowerCase()} ${state.name}`,
-      why: 'Resolving the bundle and checking each backend. Nothing runs until Enter.',
+      why: `Resolving the bundle and checking each backend. Nothing runs until ${
+        PREVIEW_CONFIRM[state.verb] === 'y' ? 'y' : 'Enter'
+      }.`,
       keys: [{ key: 'esc', action: 'Cancel' }],
     };
     return <Blank state={planning} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />;

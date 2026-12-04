@@ -130,3 +130,11 @@ resolver returns the source it hit along with the body.
 PRD section 5.8.4 now omits inline from its resolution order and still puts inline bundles under
 `bundles:`, and #30 states a round-trip reason the store no longer has. Both are fixed in the single
 PRD pass ADR 0041 defers to handoff.
+
+## Amendment: an adopted definition that a bare name shadows keeps its adopted state (2026-12-04, #400)
+
+A definition that `bundles:` adopts by its file or origin can also be shadowed, when a nearer
+definition answers its bare name. The dashboard's BUNDLES tab shows such a definition in its adopted
+state (realized, n/m installed, moved, or checking), never as Shadowed, because the adoption is what
+the applist records. Its detail strip names the nearer definition that the bare name reaches. A
+shadowed definition that nothing adopts still reads as Shadowed.

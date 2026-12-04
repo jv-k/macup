@@ -216,6 +216,21 @@ describe('remote bundles: the cache rung of a bare name (ADR 0062)', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('records the full origin of a cached URL, its http scheme and .yml extension kept (#400)', async () => {
+    const url = 'http://example.com/team/base.yml';
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        { cmd: 'curl', args: ['-fsSL', '--max-time', '20', url], result: ok({ npm: ['x'] }) },
+      ],
+      onPath: ['curl'],
+    });
+    await resolveBundle(url, context({ exec }));
+
+    const resolved = await resolveBundle('base', context({ exec, offline: true }));
+
+    expect(resolved.portable).toBe(url);
+  });
+
   it('picks the first of two cached origins in sorted path order, and names both', async () => {
     const first = await put(join(cacheDir, 'github', 'acme', 'dots', 'base.yaml'), {
       npm: ['acme'],

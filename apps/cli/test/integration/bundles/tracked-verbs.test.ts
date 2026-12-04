@@ -67,6 +67,8 @@ const upgradedGit = (run: ReturnType<typeof watchedRunner>['run']) =>
 
 const count = (text: string, needle: string) => text.split(needle).length - 1;
 
+type Marked = PackageStatus & { marker?: string };
+
 describe('verbs that read the tracked set see adopted bundles (#81)', () => {
   it('lists a bundle formula as tracked, plans it on install and upgrades it on update', async () => {
     await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
@@ -146,40 +148,45 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     expect(() => JSON.parse(update.stdout)).not.toThrow();
   });
 
-  it('marks a moved bundle on its list rows, added and removed, and prints no stderr line (#349)', async () => {
-    // dev gained git and dropped curl, which macup installed and nothing
-    // else claims, so curl keeps a row marked removed.
-    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
-    await state({
-      provenance: [{ ...formula('curl'), at: '2026-12-01T10:00:00Z' }],
-      bundles: {
-        dev: {
-          source: { kind: 'file', origin: 'dev' },
-          resolvedAt: '2026-12-01T10:00:00Z',
-          packages: [formula('jq'), formula('curl')],
-          pins: [],
+  // `all list` marks the same rows through the same tracked opener (#400).
+  it.each([['brew'], ['all']])(
+    'marks a moved bundle on %s list rows, added and removed, and prints no stderr line (#349)',
+    async (noun) => {
+      // dev gained git and dropped curl, which macup installed and nothing
+      // else claims, so curl keeps a row marked removed.
+      await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
+      await state({
+        provenance: [{ ...formula('curl'), at: '2026-12-01T10:00:00Z' }],
+        bundles: {
+          dev: {
+            source: { kind: 'file', origin: 'dev' },
+            resolvedAt: '2026-12-01T10:00:00Z',
+            packages: [formula('jq'), formula('curl')],
+            pins: [],
+          },
         },
-      },
-    });
+      });
 
-    const list = await runMain(['brew', 'list'], { env, home });
+      const list = await runMain([noun, 'list'], { env, home });
 
-    expect(list.stderr).not.toContain('bundle "dev"');
-    // Each row's version cell, then its marker.
-    expect(list.stdout).toMatch(/ git +\S+ → \S+ {2}added/);
-    expect(list.stdout).toMatch(/ curl +\S+ {2}removed/);
-    expect(list.stdout).not.toMatch(/ jq +\S+ {2}(added|removed)/);
-    const json = await runMain(['brew', 'list', '--json'], { env, home });
-    const marks = (JSON.parse(json.stdout) as (PackageStatus & { marker?: string })[]).map((s) => [
-      s.ref.name,
-      s.marker,
-    ]);
-    expect(marks.sort()).toEqual([
-      ['curl', 'removed'],
-      ['git', 'added'],
-      ['jq', undefined],
-    ]);
-  });
+      expect(list.stderr).not.toContain('bundle "dev"');
+      // Each row's version cell, then its marker.
+      expect(list.stdout).toMatch(/ git +\S+ → \S+ {2}added/);
+      expect(list.stdout).toMatch(/ curl +\S+ {2}removed/);
+      expect(list.stdout).not.toMatch(/ jq +\S+ {2}(added|removed)/);
+      const json = await runMain([noun, 'list', '--json'], { env, home });
+      // `all` lists every backend, and the ones not on PATH put an error beside the packages.
+      const payload = JSON.parse(json.stdout) as Marked[] | { packages: Marked[] };
+      const marks = (Array.isArray(payload) ? payload : payload.packages)
+        .filter((s) => ['curl', 'git', 'jq'].includes(s.ref.name))
+        .map((s) => [s.ref.name, s.marker]);
+      expect(marks.sort()).toEqual([
+        ['curl', 'removed'],
+        ['git', 'added'],
+        ['jq', undefined],
+      ]);
+    },
+  );
 
   it('warns once about a damaged state file and exits non-zero when an adopted bundle is dangling', async () => {
     await setUp({ bundles: ['dev', 'gone'] }, { dev: { brew: { formulas: ['jq'] } } });

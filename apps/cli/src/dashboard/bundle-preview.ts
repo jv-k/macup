@@ -1,6 +1,8 @@
 /**
  * The preview a bundle install or back-out shows in place of the bundles
- * tab's body, until Enter runs it or Escape drops it (#351, ADR 0057).
+ * tab's body, until its confirm key runs it or Escape drops it (#351, ADR
+ * 0057). Enter runs an install. A back-out takes `y`, because a bare Enter
+ * must not delete software (ADR 0039, #400).
  *
  * The rows are the mutation report before the fact, from the renderer every
  * bundle report uses (`renderText` through `bundleReportText`'s options), so
@@ -30,10 +32,19 @@ export interface PreviewRun {
 /** One line of the preview. An empty line is a gap. */
 export type PreviewLine = readonly PreviewRun[];
 
-/** What Enter does on each preview, as its title and its hint say it. */
+/** What the confirm key does on each preview, as its title and its hint say it. */
 export const PREVIEW_ACTION: Readonly<Record<BundlePreview['verb'], string>> = {
   'bundle-install': 'Install',
   'bundle-uninstall': 'Back out',
+};
+
+/**
+ * The key that runs each preview, as `KeyEvent.name` reports it. A back-out
+ * takes an explicit `y` and ignores Enter (ADR 0039).
+ */
+export const PREVIEW_CONFIRM: Readonly<Record<BundlePreview['verb'], 'enter' | 'y'>> = {
+  'bundle-install': 'enter',
+  'bundle-uninstall': 'y',
 };
 
 // The indent the report's rows open with, which the lines around them share.

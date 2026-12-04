@@ -21,18 +21,20 @@ import {
 } from '../cli/surface';
 import { SUPPORTED_SHELLS } from '../commands/shell';
 import type { Plugin } from '../plugins/types';
+import { boundedLookup } from './lookup';
 
 const esc = (s: string): string => s.replace(/'/g, "'\\''");
 
 /** The helper a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `_macup_${lookup.id}`;
 
-// Offers each line the lookup prints. Its stderr goes nowhere, so a failed
-// call offers nothing and prints nothing over the prompt.
+// Offers each line the lookup prints. The call is bounded, and its stderr
+// goes nowhere, so a slow or failed call offers nothing and prints nothing
+// over the prompt (#400).
 function lookupHelper(lookup: NameLookup): string {
   return `${lookupFn(lookup)}() {
   local -a names
-  names=(\${(f)"\$(macup ${lookup.argv.join(' ')} 2>/dev/null)"})
+  names=(\${(f)"\$(${boundedLookup(lookup)})"})
   compadd -a names
 }`;
 }

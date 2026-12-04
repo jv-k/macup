@@ -211,7 +211,11 @@ export async function listPackages(
   };
 }
 
-function markersOf(
+/**
+ * The rows of `plugin`'s `statuses` a moved bundle marks, by {@link refKey}:
+ * empty when the store marks none (ADR 0063). `list` and `all list` share it.
+ */
+export function markersOf(
   plugin: Plugin,
   store: TrackedStore,
   statuses: readonly PackageStatus[],

@@ -18,6 +18,7 @@ import {
   pluginSurface,
 } from '../cli/surface';
 import type { Plugin } from '../plugins/types';
+import { boundedLookup } from './lookup';
 
 /** The function a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
@@ -40,7 +41,7 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     '',
     ...nameLookups().flatMap((lookup) => [
       `function ${lookupFn(lookup)}`,
-      `    macup ${lookup.argv.join(' ')} 2>/dev/null`,
+      `    ${boundedLookup(lookup)}`,
       'end',
       '',
     ]),
@@ -87,8 +88,8 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
   }
 
   // A noun's verbs come after the noun and before any verb. Each verb's flags,
-  // and the names its lookup prints, come after the verb. A lookup's stderr
-  // goes nowhere, so a failed call offers nothing.
+  // and the names its lookup prints, come after the verb. A lookup is bounded
+  // and its stderr goes nowhere, so a slow or failed call offers nothing.
   for (const noun of VERB_NOUNS) {
     const verbs = noun.verbs.map((v) => v.name).join(' ');
     lines.push('');

@@ -62,9 +62,9 @@ jobs:
         with:
           # OpenTUI needs Bun 1.3.14 or later.
           bun-version: 1.4.x
-      # The completion syntax test runs `fish -n` only when fish is on PATH
-      # (#438), and the runner image does not ship it.
-      - run: brew install fish
+      # The completion syntax test runs `fish -n` and shellcheck only when each
+      # is on PATH (#438), and the runner image may not ship them.
+      - run: brew install fish shellcheck
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 

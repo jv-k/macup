@@ -23,9 +23,9 @@
  * @module
  */
 
-import { ErrPluginUnavailable } from '../errors';
+import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
 import { type TrackedStore, listPackages } from '../plugins/operations';
-import { ProbeTimeoutError, errorMessage } from '../plugins/probe';
+import { errorMessage } from '../plugins/probe';
 import type { Logger, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 
 /** Where one backend's check stands. */

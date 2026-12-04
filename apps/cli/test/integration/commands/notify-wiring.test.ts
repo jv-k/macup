@@ -110,6 +110,9 @@ describe('a run notifies when it is asked to (#88)', () => {
       registry: [plugin],
       color: false,
       pluginContext: { exec, log, signal },
+      platform: 'darwin',
+      // No applist, so it names no backend the PATH filter dropped.
+      resolvePaths: () => ({ applistPath: '/nonexistent/applist.yaml', explicit: false }),
     } as unknown as CliDeps;
     await runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] });
 

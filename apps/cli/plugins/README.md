@@ -198,4 +198,7 @@ The shared rules live in `src/plugins/changes.ts`: `changesFrom` turns the
 homepage, repository and download URLs a backend reports into the page to
 read, with a GitHub source giving its releases page, and `npmViewChanges` is
 the `npm view` lookup npm and pnpm share (ADR 0076). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
+A backend with no page to link but its own description of the update answers
+a `title` instead of a `url`: system answers the `softwareupdate` title, and
+the host shows it where a link would go (ADR 0083).
 A backend with nothing to link (appstore, xcode) declares nothing.

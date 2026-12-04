@@ -58,7 +58,11 @@ const SYM = {
 // swapped so it reads as a solid pill rather than just tinted text.
 // The pill ends are rounded powerline caps where the terminal is known
 // to draw them, and a single-space pad elsewhere (ADR 0064). Both ends
-// take one cell, so a pill is the same width in either style.
+// take one cell, so a pill is the same width in either style. Inside the
+// ends the label has one cell of padding on each side (#401, was #362).
+
+/** The label with its one cell of padding on each side, inside the pill's ends. */
+const padded = (label: string): string => ` ${label} `;
 
 /**
  * One inverted pill around `label`. `tone` sets the pill colour; pass the
@@ -67,8 +71,8 @@ const SYM = {
 function pill(label: string, tone: Style, color: boolean): string {
   if (!color) return label;
   const p = paint(true);
-  if (!roundPills()) return tone(p.inverse(p.bold(` ${label} `)));
-  const body = tone(p.inverse(p.bold(label)));
+  if (!roundPills()) return tone(p.inverse(p.bold(` ${padded(label)} `)));
+  const body = tone(p.inverse(p.bold(padded(label))));
   return `${tone(GLYPHS.pillLeft)}${body}${tone(GLYPHS.pillRight)}`;
 }
 
@@ -82,9 +86,9 @@ function mutedPill(label: string, color: boolean): string {
   if (!hasFill('pillMuted')) return pill(label, (s) => s, color);
   const p = paint(true);
   const body: Style = (s) => p.pillMuted(p.pillMutedText(p.bold(s)));
-  if (!roundPills()) return body(` ${label} `);
+  if (!roundPills()) return body(` ${padded(label)} `);
   const end = pillEnd('pillMuted', true);
-  return `${end(GLYPHS.pillLeft)}${body(label)}${end(GLYPHS.pillRight)}`;
+  return `${end(GLYPHS.pillLeft)}${body(padded(label))}${end(GLYPHS.pillRight)}`;
 }
 
 /** A section label in capitals, `count` as a parenthesised suffix. */

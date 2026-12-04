@@ -115,13 +115,13 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
 /**
  * Which history an `undo` reverts: the applist, or with `--run` the most
  * recent update run (ADR 0078).
- * @throws ErrUsage when `--dry-run` or `--yes` comes without `--run`. Plain
- * `undo` has no dry run, so ignoring the flag would revert the applist for
- * real.
+ * @throws ErrUsage when `--dry-run`, `--yes` or `--json` comes without
+ * `--run`. Plain `undo` has no dry run, so ignoring the flag would revert the
+ * applist for real.
  */
 export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
   if (args.run === true) return 'run';
-  const stray = (['dry-run', 'yes'] as const).filter((f) => args[f] === true);
+  const stray = (['dry-run', 'yes', 'json'] as const).filter((f) => args[f] === true);
   if (stray.length > 0) {
     throw new ErrUsage(
       `${stray.map((f) => `--${f}`).join(' and ')} applies to \`undo --run\` only.`,
@@ -130,10 +130,15 @@ export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
   return 'applist';
 }
 
-/** Wires {@link runUndoRun} to the run records, the registry and macup's confirm. */
+/**
+ * Wires {@link runUndoRun} to the run records, the registry and macup's
+ * confirm. Under `--json` the preview, the notices and the prompt go to
+ * stderr, so stdout holds the report document alone (ADR 0052 rule 7).
+ */
 export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const dryRun = args['dry-run'] === true;
   const yes = args.yes === true;
+  const json = args.json === true;
   const report = await runUndoRun(
     {
       runs: new RunStore(runsDir(deps.env, deps.home)),
@@ -145,14 +150,15 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
         const ans = await confirm({
           message: `Put ${count} package(s) back to the versions they had before the run?`,
           initialValue: false,
+          ...(json ? { output: process.stderr } : {}),
         });
         return !isCancel(ans) && ans === true;
       },
-      print: (s) => console.log(s),
+      print: json ? log.printErr : log.print,
     },
     { dryRun },
   );
-  if (report) printMutationReport(report, false);
+  if (report) printMutationReport(report, json);
 }
 
 /** `macup undo`, and `macup undo --run`. */

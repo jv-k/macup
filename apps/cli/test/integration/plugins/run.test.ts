@@ -277,6 +277,19 @@ describe('the Update run', () => {
     // names what it would have installed. An update cannot.
     const install = await planInstallRun([npm], {}, {}, harness(applist, 'npm:\n  - tsx\n').env);
     expect(install.backends[0]).toMatchObject({ status: 'failed', refs: [{ name: 'tsx' }] });
+
+    // A missing backend fails before the applist is read, so a broken
+    // applist cannot hide it from a single-backend run (rule 5).
+    const openStore = vi.fn(h.env.openStore);
+    const npmGone = backend({
+      id: 'npm',
+      check: async () => {
+        throw missing;
+      },
+    });
+    const gone = await planInstallRun([npmGone], {}, {}, { ...h.env, openStore });
+    expect(gone.backends[0]?.error).toBe(missing);
+    expect(openStore).not.toHaveBeenCalled();
   });
 
   it('asks for nothing, records nothing and lists nothing after a dry run, and names the backends that would run as root (ADR 0056)', async () => {

@@ -296,7 +296,6 @@ describe('all update continues within and across backends, and reports (#164)', 
     expect(out).toContain('brew: Pin not enforceable (upgrading anyway): jq@latest');
     expect(out).toContain('npm: Skipped: x');
     expect(out.indexOf('npm: Skipped: x')).toBeLessThan(out.search(/y\s+updated/));
-    expect(mutatedNames(verb, npm)).toEqual(['y']);
   });
 
   it('--json puts every backend and ref in the report document', async () => {

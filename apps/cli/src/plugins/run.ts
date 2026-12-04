@@ -32,6 +32,7 @@ import { type Elevation, elevating } from './elevation';
 import { type OpenApp, findOpenApps } from './open-apps';
 import {
   type AfterListing,
+  type InstallPlan,
   MUTATE_VERBS,
   type PolicyStore,
   type UserMutateVerb,
@@ -42,7 +43,7 @@ import {
   selectUpdate,
 } from './operations';
 import type { DeferredPackage, PluginRun } from './plugin-run';
-import { type ProbeOutcome, probe, probeOutcomeReason } from './probe';
+import { type ProbeOptions, type ProbeOutcome, probe, probeOutcomeReason } from './probe';
 import type { PackageRef, PackageStatus, Plugin, PluginContext } from './types';
 
 /** What a run acts on, beyond the backends it is handed. */
@@ -85,8 +86,8 @@ export interface PlanEnv {
   readonly ctx: () => PluginContext;
   /** The applist, with the adopted bundles over it. Opened at most once. */
   readonly openStore: () => Promise<PolicyStore>;
-  /** Wraps one backend's planning probe, where the caller frames the wait. */
-  readonly onProbe?: (plugin: Plugin, run: () => Promise<ProbeOutcome>) => Promise<ProbeOutcome>;
+  /** Wraps one backend's planning, its probe and applist read, where the caller frames the wait. */
+  readonly onPlan?: (plugin: Plugin, run: () => Promise<BackendPlan>) => Promise<BackendPlan>;
   /** Wraps the one open-app lookup, when there is one to make. */
   readonly onFindOpenApps?: (run: () => Promise<OpenApp[]>) => Promise<OpenApp[]>;
 }
@@ -169,11 +170,12 @@ export function planUpdateRun(
 }
 
 /**
- * Plan an Install run: per backend, the explicit names or refs, or the
- * tracked set, and the full listing before (ADR 0052 rule 2). A dry run, or a
- * backend with nothing to install, takes no listing, since no report reads
- * it: its probe runs `check()` alone, which still tells unavailable from
- * failed (ADR 0050).
+ * Plan an Install run: per backend, `check()`, then the explicit names or
+ * refs, or the tracked set, then the full listing before (ADR 0052 rule 2).
+ * A dry run, or a backend with nothing to install, takes no listing, since no
+ * report reads it. `check()` alone still tells unavailable from failed (ADR
+ * 0050), and runs before the applist is read, so a missing backend fails
+ * first.
  * @throws whatever the store raised.
  */
 export function planInstallRun(
@@ -214,16 +216,19 @@ async function planRun(
     }
     // A backend without the verb is not part of the run.
     if (!mutateFor(verb, plugin)) continue;
-    const plan = verb === 'update' ? planUpdateFor : planInstallFor;
-    planned.push(await plan(plugin, scope, full, env, openStore));
+    const plan = () =>
+      verb === 'update'
+        ? planUpdateFor(plugin, scope, env, openStore)
+        : planInstallFor(plugin, scope, full, env, openStore);
+    planned.push(await (env.onPlan ? env.onPlan(plugin, plan) : plan()));
   }
 
   const open = verb === 'update' ? await openAppsOf(planned, env) : [];
   const deferred: readonly DeferredPackage[] = full.defer ? open : [];
-  const held = new Set(deferred.map((d) => `${d.pluginId}/${refKey(d.ref)}`));
+  const held = new Set(deferred.map((d) => heldKey(d.pluginId, d.ref)));
   const plans = planned.map((p) => ({
     ...p,
-    refs: p.refs.filter((r) => !held.has(`${p.plugin.manifest.id}/${refKey(r)}`)),
+    refs: p.refs.filter((r) => !held.has(heldKey(p.plugin.manifest.id, r))),
   }));
   const running = plans.filter((p) => p.status === 'planned');
   return {
@@ -242,17 +247,22 @@ async function planRun(
   };
 }
 
-// The probe with the verb's listing, framed by the caller.
+// One package across every backend of the run: a ref key is unique only
+// within its backend.
+function heldKey(pluginId: string, ref: PackageRef): string {
+  return `${pluginId}/${refKey(ref)}`;
+}
+
+// The probe with the verb's listing.
 function probeFor(
   plugin: Plugin,
   verb: UserMutateVerb,
   scope: RunScope,
   env: PlanEnv,
-  skipList: boolean,
+  opts: ProbeOptions = {},
 ): Promise<ProbeOutcome> {
   const listOpts = { subtype: scope.subtype, ...MUTATE_VERBS[verb].listOptions };
-  const run = () => probe(plugin, env.ctx(), listOpts, { skipList });
-  return env.onProbe ? env.onProbe(plugin, run) : run();
+  return probe(plugin, env.ctx(), listOpts, opts);
 }
 
 // A backend whose planning probe did not answer never runs.
@@ -276,14 +286,13 @@ function notRun(
 async function planUpdateFor(
   plugin: Plugin,
   scope: RunScope,
-  _policy: Required<RunPolicy>,
   env: PlanEnv,
   openStore: () => Promise<PolicyStore>,
 ): Promise<BackendPlan> {
   const id = plugin.manifest.id;
   let statuses = scope.listings?.get(id);
   if (statuses === undefined) {
-    const outcome = await probeFor(plugin, 'update', scope, env, false);
+    const outcome = await probeFor(plugin, 'update', scope, env);
     if (outcome.kind !== 'ok') return notRun(plugin, outcome, []);
     statuses = outcome.statuses;
   }
@@ -320,23 +329,37 @@ async function planInstallFor(
   const wanted = scope.refs?.get(id);
   // Install selects from the applist, not the backend: list() enumerates only
   // what is installed, so filtering it for what is not would come back empty.
-  const { refs, emptyKey } = wanted
-    ? { refs: [...wanted], emptyKey: undefined }
-    : await planInstall(plugin, openStore, { subtype: scope.subtype, names: scope.names });
-  const planned = (before: readonly PackageStatus[]): BackendPlan => ({
+  const select = (): Promise<InstallPlan> =>
+    wanted
+      ? Promise.resolve({ refs: [...wanted] })
+      : planInstall(plugin, openStore, { subtype: scope.subtype, names: scope.names });
+  const planned = (selection: InstallPlan, before: readonly PackageStatus[]): BackendPlan => ({
     plugin,
     status: 'planned',
-    refs,
+    refs: selection.refs,
     before,
     withheld: NOTHING_WITHHELD,
     unmatched: [],
-    ...(emptyKey !== undefined ? { emptyKey } : {}),
+    ...(selection.emptyKey !== undefined ? { emptyKey: selection.emptyKey } : {}),
   });
   const listing = scope.listings?.get(id);
-  if (listing !== undefined) return planned(listing);
-  const skipList = policy.dryRun || refs.length === 0;
-  const outcome = await probeFor(plugin, 'install', scope, env, skipList);
-  return outcome.kind === 'ok' ? planned(outcome.statuses) : notRun(plugin, outcome, refs);
+  if (listing !== undefined) return planned(await select(), listing);
+
+  // check() before the applist is read, so a missing backend fails first
+  // (ADR 0052 rule 5). One that never runs still names what it would have
+  // installed where naming it reads nothing new: explicit names or refs, or
+  // the applist the Composite already opened for skip.all.
+  const checked = await probeFor(plugin, 'install', scope, env, { skipList: true });
+  if (checked.kind !== 'ok') {
+    const named = wanted !== undefined || (scope.names?.length ?? 0) > 0 || scope.composite;
+    return notRun(plugin, checked, named ? (await select()).refs : []);
+  }
+  const selection = await select();
+  if (policy.dryRun || selection.refs.length === 0) return planned(selection, []);
+  const listed = await probeFor(plugin, 'install', scope, env, { skipCheck: true });
+  return listed.kind === 'ok'
+    ? planned(selection, listed.statuses)
+    : notRun(plugin, listed, selection.refs);
 }
 
 // One lookup for the whole run, and none when no backend can name an app.

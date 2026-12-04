@@ -24,9 +24,9 @@ An install or update is one run, the Install run / Update run (`CONTEXT.md`), in
 policy, and renders what comes back.
 
 1. **Two phases.** `planInstallRun` and `planUpdateRun` return one `RunPlan`: per backend, the
-   refs, the listing before, the withheld buckets and the unmatched names; the `skip.all`
-   exclusions; the open apps and the packages deferred for them; the count; and the Run record
-   batches, empty for an install. `applyRun(plan, { ctx, authorize, recordRun, progress })` runs
+   refs, the listing before, the withheld buckets and the unmatched names. It also carries the
+   `skip.all` exclusions, the open apps and the packages deferred for them, the count, and the
+   Run record batches, empty for an install. `applyRun(plan, { ctx, authorize, recordRun, progress })` runs
    it and returns one `PluginRun` per backend, the deferred and withheld data, and the backends
    that would run as root on a dry run. The per-verb facts stay in `MUTATE_VERBS`.
 2. **One order for every run.** Plan, with the open-app hold-back (ADR 0077). Then the caller's
@@ -75,8 +75,8 @@ The surfaces' tests keep their flags, prompts, rendering, exit codes and `--json
 
 `all update` now prints every withheld bucket for each backend, one line per bucket under the
 backend's id, which closes the ADR 0034 gap. `macup <plugin> update` authorizes before it records.
-A single-backend install takes its listing before at plan time, ahead of the password prompt, and
-reads the applist before `check()`, as `all install` already did.
+A single-backend install takes its listing before at plan time, ahead of the password prompt.
+Every install plan runs `check()` before it reads the applist, so a missing backend fails first.
 
 A failed planning listing on a single-backend run is now reported, not thrown: the report prints
 the backend as failed and the run exits 1. A planning probe now runs `check()` once, where
@@ -84,4 +84,5 @@ the backend as failed and the run exits 1. A planning probe now runs `check()` o
 
 `all` verifies each backend right after its own batch, which #430 introduced and which changed
 the order of its output: each backend's "Verifying" spinner now follows its own batch, not the
-last one.
+last one. The open-app lookup belongs to the plan, so `macup <plugin> update` checks for open apps
+before it prints the withheld lines.

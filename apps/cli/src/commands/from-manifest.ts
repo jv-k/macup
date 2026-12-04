@@ -115,7 +115,7 @@ export interface CommandDeps extends SpinnerDeps {
  * once, after the caller's prompts and before the first spinner, and never on
  * a dry run.
  */
-export function authorizeFor(deps: CommandDeps): Authorize {
+function authorizeFor(deps: CommandDeps): Authorize {
   const exec = deps.pluginContext?.exec ?? deps.exec;
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
   return (plugins, verb) =>
@@ -177,14 +177,14 @@ export function runAdapters(deps: CommandDeps, progress: RunProgress): RunAdapte
 
 /**
  * What a run the command line starts plans with: the tracked store, and a
- * spinner around each backend's planning probe when `checking` names one,
+ * spinner around each backend's planning when `checking` names one,
  * and around the open-app lookup.
  */
 export function planEnv(deps: CommandDeps, checking?: string): PlanEnv {
   return {
     ctx: () => makeCtx(deps),
     openStore: openTracked(deps, 'act'),
-    ...(checking ? { onProbe: (_plugin, probe) => withSpinner(deps, checking, probe) } : {}),
+    ...(checking ? { onPlan: (_plugin, plan) => withSpinner(deps, checking, plan) } : {}),
     onFindOpenApps: (find) => withSpinner(deps, 'Checking for open apps…', find),
   };
 }

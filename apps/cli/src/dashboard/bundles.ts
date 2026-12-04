@@ -566,7 +566,7 @@ export function stepCursor(
       return {
         ...cursor,
         packageAt: 0,
-        supplier: (cursor.supplier + 1) % Math.max(1, view.suppliers.length),
+        supplier: (cursor.supplier + 1) % view.suppliers.length,
       };
   }
 }

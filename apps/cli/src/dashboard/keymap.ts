@@ -126,7 +126,7 @@ export type Action =
   /** Any other key on an untrack's confirmation. */
   | { readonly kind: 'cancel' }
   /** A key that moves the bundles tab's cursors (`bundles.ts`). */
-  | { readonly kind: 'bundle'; readonly step: CursorStep }
+  | { readonly kind: 'bundle-cursor'; readonly step: CursorStep }
   /** A bundle verb, on the open bundle or else the one at the cursor. */
   | { readonly kind: 'bundle-verb'; readonly verb: BundleVerb }
   /** r on the bundles tab: read the bundles and check every backend again. */
@@ -161,8 +161,8 @@ type LayerId =
   | 'global'
   | 'table'
   | 'doctor'
-  | 'bundles'
-  | 'bundle'
+  | 'bundle-table'
+  | 'bundle-open'
   | 'bundle-verbs';
 
 interface Layer {
@@ -299,12 +299,18 @@ const quits = (layer: LayerId): Binding => ({
 const previewing = (mode: Mode) => (mode.modal?.kind === 'preview' ? mode.modal : undefined);
 
 /** i, u or x on the bundles tab, which runs `verb` while no other verb runs. U is not a key there. */
-const bundleVerb = (name: string, verb: BundleVerb, hint: Hint, help: HelpRow): Binding => ({
+const bundleVerb = (
+  name: string,
+  verb: BundleVerb,
+  word: string,
+  drop: number,
+  help: HelpRow,
+): Binding => ({
   layer: 'bundle-verbs',
   takes: (key) => key.name === name && !key.shift,
   live: idle,
   action: () => ({ kind: 'bundle-verb', verb }),
-  hint,
+  hint: { cap: name, word, drop },
   help,
 });
 
@@ -435,42 +441,50 @@ const BINDINGS: readonly Binding[] = [
   // An open bundle: Escape goes back to the bundle table, the scroll keys
   // move through its packages, and f steps through its suppliers.
   {
-    layer: 'bundle',
+    layer: 'bundle-open',
     takes: named('escape'),
     live: always,
-    action: () => ({ kind: 'bundle', step: { kind: 'back' } }),
+    action: () => ({ kind: 'bundle-cursor', step: { kind: 'back' } }),
     hint: { cap: 'esc', word: 'Back', drop: 9 },
     help: HELP.escape,
   },
-  ...scrollBindings('bundle', (move) => ({ kind: 'bundle', step: { kind: 'move', move } }), {
-    row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
-  }),
+  ...scrollBindings(
+    'bundle-open',
+    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
+    },
+  ),
   {
-    layer: 'bundle',
+    layer: 'bundle-open',
     takes: named('f'),
     live: always,
-    action: () => ({ kind: 'bundle', step: { kind: 'supplier' } }),
+    action: () => ({ kind: 'bundle-cursor', step: { kind: 'supplier' } }),
     hint: { cap: 'f', word: 'Supplied by', drop: 4 },
     help: HELP.supplier,
   },
   // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
-  ...scrollBindings('bundles', (move) => ({ kind: 'bundle', step: { kind: 'move', move } }), {
-    row: { cap: ARROW_KEYS, word: 'Move', drop: 9 },
-  }),
+  ...scrollBindings(
+    'bundle-table',
+    (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Move', drop: 9 },
+    },
+  ),
   {
-    layer: 'bundles',
+    layer: 'bundle-table',
     takes: isReturn,
     live: always,
-    action: () => ({ kind: 'bundle', step: { kind: 'open' } }),
+    action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
     hint: { cap: 'enter', word: 'Open', drop: 4 },
     help: HELP.open,
   },
   // Under either: i, u and x act on the open bundle, else the one at the
   // cursor, and r reads the bundles and checks every backend again. One verb
   // runs at a time, as on every tab, but the cursor keys above still act.
-  bundleVerb('i', 'bundle-install', { cap: 'i', word: 'Install', drop: 7 }, HELP.install),
-  bundleVerb('u', 'bundle-update', { cap: 'u', word: 'Update', drop: 6 }, HELP.update),
-  bundleVerb('x', 'bundle-uninstall', { cap: 'x', word: 'Back out', drop: 5 }, HELP.backOut),
+  bundleVerb('i', 'bundle-install', 'Install', 7, HELP.install),
+  bundleVerb('u', 'bundle-update', 'Update', 6, HELP.update),
+  bundleVerb('x', 'bundle-uninstall', 'Back out', 5, HELP.backOut),
   {
     layer: 'bundle-verbs',
     takes: named('r'),
@@ -647,7 +661,7 @@ function tabLayers(tab: Tab): readonly LayerId[] {
     case 'doctor':
       return ['doctor'];
     case 'bundles':
-      return [tab.open ? 'bundle' : 'bundles', 'bundle-verbs'];
+      return [tab.open ? 'bundle-open' : 'bundle-table', 'bundle-verbs'];
   }
 }
 

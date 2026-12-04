@@ -956,7 +956,7 @@ export function Dashboard({
         return;
       case 'cancel':
         return setConfirming(undefined);
-      case 'bundle':
+      case 'bundle-cursor':
         return bundleTab.step(action.step, bundlePage);
       case 'read-bundles':
         checkAgain();

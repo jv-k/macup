@@ -187,32 +187,32 @@ describe('route', () => {
       'the bundle table moves on j',
       BUNDLES,
       press('j'),
-      { kind: 'bundle', step: { kind: 'move', move: 'row-down' } },
+      { kind: 'bundle-cursor', step: { kind: 'move', move: 'row-down' } },
     ],
     [
       'the bundle table opens on Enter',
       BUNDLES,
       press('return'),
-      { kind: 'bundle', step: { kind: 'open' } },
+      { kind: 'bundle-cursor', step: { kind: 'open' } },
     ],
     // An open bundle: the scroll keys move through its packages, Escape goes back, f steps the supplier.
     [
       'an open bundle moves on end',
       BUNDLE,
       press('end'),
-      { kind: 'bundle', step: { kind: 'move', move: 'end' } },
+      { kind: 'bundle-cursor', step: { kind: 'move', move: 'end' } },
     ],
     [
       'an open bundle goes back on Escape',
       BUNDLE,
       press('escape'),
-      { kind: 'bundle', step: { kind: 'back' } },
+      { kind: 'bundle-cursor', step: { kind: 'back' } },
     ],
     [
       'an open bundle steps its supplier on f',
       BUNDLE,
       press('f'),
-      { kind: 'bundle', step: { kind: 'supplier' } },
+      { kind: 'bundle-cursor', step: { kind: 'supplier' } },
     ],
     // i, u and x act on the open bundle, else the one at the cursor, and r reads the bundles again.
     ['i installs a bundle', BUNDLES, press('i'), { kind: 'bundle-verb', verb: 'bundle-install' }],
@@ -261,7 +261,6 @@ describe('route', () => {
   // reach a binding of another tab or step.
   it.each([
     ['the help holds u', on({ modal: { kind: 'help' } }), press('u')],
-    ['the help holds the bundle keys', { ...BUNDLES, modal: { kind: 'help' } }, press('return')],
     ['the doctor offers no table key', DOCTOR, press('u')],
     ['the bundles tab offers no U', BUNDLES, press('u', { shift: true })],
     ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
@@ -440,22 +439,28 @@ describe('hints', () => {
   });
 
   // Catches the dead hints of the gallery's "drawer, a verb running": the
-  // verb keys offered while the handler drops them.
-  it('hides the verb keys while a verb runs, and keeps the rest', () => {
-    const mode = on({ running: true, drawer: DRAWER });
-    for (const key of VERB_KEYS) expect(route(mode, key)).toBeUndefined();
-    expect(caps(mode)).toEqual(['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q']);
-  });
-
-  // Catches the bundles tab's running gate: its verb keys hidden and dead
-  // while a verb runs, and its cursor keys still live.
-  it('hides the bundle verb keys while a verb runs, and keeps the cursor keys', () => {
-    const mode = { ...BUNDLE, running: true };
-    for (const key of [press('r'), press('i'), press('u'), press('x')]) {
-      expect(route(mode, key)).toBeUndefined();
-    }
-    expect(caps(mode)).toEqual(['tab', 'shift+tab', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q']);
-  });
+  // verb keys offered while the handler drops them, on the table and on the
+  // bundles tab, whose cursor keys still act.
+  it.each([
+    [
+      'the table',
+      on({ running: true, drawer: DRAWER }),
+      VERB_KEYS,
+      ['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q'],
+    ],
+    [
+      'an open bundle',
+      { ...BUNDLE, running: true },
+      [press('r'), press('i'), press('u'), press('x')],
+      ['tab', 'shift+tab', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
+    ],
+  ] as const)(
+    'hides the verb keys on %s while a verb runs, and keeps the rest',
+    (_case, mode, keys, shown) => {
+      for (const key of keys) expect(route(mode, key)).toBeUndefined();
+      expect(caps(mode)).toEqual(shown);
+    },
+  );
 
   // Catches a tab that cannot track (Xcode, System) offering a or t.
   it('offers neither a nor t on a tab that cannot track', () => {

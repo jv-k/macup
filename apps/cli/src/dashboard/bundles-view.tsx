@@ -43,7 +43,7 @@ import {
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
-import { type DoctorLine, DoctorView } from './doctor';
+import { DoctorView, type ViewLine } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
@@ -552,7 +552,7 @@ export type BundleActionState =
   | {
       readonly step: 'preview';
       readonly preview: BundlePreview;
-      readonly lines: readonly DoctorLine[];
+      readonly lines: readonly ViewLine[];
       /** The first line in view. */
       readonly top: number;
     };

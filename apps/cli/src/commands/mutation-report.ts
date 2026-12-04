@@ -588,8 +588,10 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
   const pinPad = Math.max(0, ...cells.map(([pin]) => pin.length));
 
   const rows: ReportRow[] = [];
+  // One row per printed line: a plugin's reason may span lines, and a reader
+  // that draws rows must not get a newline inside one.
   const line = (text: string): void => {
-    rows.push({ text, detail: false });
+    for (const part of text.split('\n')) rows.push({ text: part, detail: false });
   };
   for (const [i, p] of table.packages.entries()) {
     const style = STYLE[p.outcome];

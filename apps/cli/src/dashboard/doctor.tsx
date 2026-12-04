@@ -75,7 +75,7 @@ export interface LineRun {
 }
 
 /** One line {@link DoctorView} draws: the doctor tab's, or a bundle preview's. An empty line is a gap. */
-export type DoctorLine = readonly LineRun[];
+export type ViewLine = readonly LineRun[];
 
 const LEVELS: Readonly<Record<CheckLevel, readonly [glyph: string, role: Role]>> = {
   ok: [GLYPHS.success, 'good'],
@@ -84,7 +84,7 @@ const LEVELS: Readonly<Record<CheckLevel, readonly [glyph: string, role: Role]>>
 };
 
 /** The blank lines between two blocks of the report. */
-const gap = (): DoctorLine[] => Array.from({ length: BLOCK_GAP }, () => []);
+const gap = (): ViewLine[] => Array.from({ length: BLOCK_GAP }, () => []);
 
 const cells = (parts: readonly FactPart[]): number =>
   parts.reduce((sum, part) => sum + visualWidth(part.text), 0);
@@ -110,7 +110,7 @@ function wrapParts(parts: readonly FactPart[], room: number): FactPart[][] {
 }
 
 /** The system box in `width` cells: a rounded frame with its title in the top border. */
-function systemBox(report: DoctorReport, width: number): DoctorLine[] {
+function systemBox(report: DoctorReport, width: number): ViewLine[] {
   if (report.system === undefined) return [];
   const facts = systemFacts(report.system);
   const labelCells = Math.max(...facts.map((f) => f.label.length)) + FACT_GAP;
@@ -121,7 +121,7 @@ function systemBox(report: DoctorReport, width: number): DoctorLine[] {
   const pad = spaces(BOX_PADDING);
   const body = facts.flatMap(({ label, value }) =>
     wrapParts(value, inner - labelCells).map(
-      (parts, i): DoctorLine => [
+      (parts, i): ViewLine => [
         side,
         { text: `${pad}${(i === 0 ? label : '').padEnd(labelCells)}`, role: 'muted' },
         ...parts.map((part): LineRun => (part.role === undefined ? { text: part.text } : part)),
@@ -155,13 +155,13 @@ function systemBox(report: DoctorReport, width: number): DoctorLine[] {
 }
 
 /** The report's sections: each head, its findings with a hint under any that has one. */
-function sections(report: DoctorReport): DoctorLine[] {
+function sections(report: DoctorReport): ViewLine[] {
   return report.sections.flatMap((section) => {
     const pad = Math.max(...section.results.map((r) => r.label.length)) + FACT_GAP;
     return [
       ...gap(),
       [{ text: section.title.toUpperCase(), role: 'section', bold: true }],
-      ...section.results.flatMap((r): DoctorLine[] => {
+      ...section.results.flatMap((r): ViewLine[] => {
         const [glyph, role] = LEVELS[r.level];
         return [
           [
@@ -186,7 +186,7 @@ function sections(report: DoctorReport): DoctorLine[] {
 }
 
 /** The summary line: how many findings at each level, in the role of the worst. */
-function summary(report: DoctorReport): DoctorLine {
+function summary(report: DoctorReport): ViewLine {
   const { ok, warnings, errors } = report.summary;
   const level: CheckLevel = errors > 0 ? 'error' : warnings > 0 ? 'warn' : 'ok';
   const [glyph, role] = LEVELS[level];
@@ -202,7 +202,7 @@ function summary(report: DoctorReport): DoctorLine {
 }
 
 /** The whole report as lines `width` cells wide: the system box, the sections, then the summary. */
-export function doctorLines(report: DoctorReport, width: number): DoctorLine[] {
+export function doctorLines(report: DoctorReport, width: number): ViewLine[] {
   return [...systemBox(report, width), ...sections(report), ...gap(), summary(report)];
 }
 
@@ -213,7 +213,7 @@ export function DoctorView({
   rows,
   colors,
 }: {
-  lines: readonly DoctorLine[];
+  lines: readonly ViewLine[];
   top: number;
   rows: number;
   colors: Palette;

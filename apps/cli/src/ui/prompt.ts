@@ -23,14 +23,13 @@ import { emitKeypressEvents } from 'node:readline';
 import { useColor } from '../runtime';
 import { subHeader } from './log';
 import {
-  CLEAR_BELOW,
   CLEAR_LINE,
   HIDE_CURSOR,
   SHOW_CURSOR,
   type TerminalIO,
   type TtyIn,
   type TtyOut,
-  cursorUp,
+  rewindRows,
 } from './terminal';
 import { GLYPHS, type Painter, paint } from './theme';
 import { clipAnsiToWidth, visualWidth } from './width';
@@ -239,10 +238,9 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
     return [...shown, withHints('   ', hints, io)];
   };
   // Back to the first row this prompt drew under its question, and clear down.
-  const rewind = (): string => `${cursorUp(drawn - 1)}\r${CLEAR_BELOW}`;
   const draw = (): void => {
     const lines = rows();
-    output.write(`${drawn > 0 ? rewind() : ''}${lines.join('\n')}`);
+    output.write(`${drawn > 0 ? rewindRows(drawn) : ''}${lines.join('\n')}`);
     drawn = lines.length;
   };
 
@@ -261,7 +259,7 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
     (answer) => {
       const label =
         answer === CANCEL ? CANCEL : (options.find((o) => o.value === answer)?.label ?? answer);
-      output.write(`${rewind()}${settledLine(io, label)}\n`);
+      output.write(`${rewindRows(drawn)}${settledLine(io, label)}\n`);
     },
   );
 }
@@ -327,10 +325,9 @@ export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] |
     const hints = `${count}/${options.length}   space toggle   a all   enter confirm   esc cancel`;
     return [...shown, withHints('   ', hints, io)];
   };
-  const rewind = (): string => `${cursorUp(drawn - 1)}\r${CLEAR_BELOW}`;
   const draw = (): void => {
     const next = render();
-    output.write(`${drawn > 0 ? rewind() : ''}${next.join('\n')}`);
+    output.write(`${drawn > 0 ? rewindRows(drawn) : ''}${next.join('\n')}`);
     drawn = next.length;
   };
 
@@ -353,7 +350,7 @@ export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] |
     },
     (answer) => {
       const label = answer === CANCEL ? CANCEL : `${answer.length} of ${options.length} selected`;
-      output.write(`${rewind()}${settledLine(io, label)}\n`);
+      output.write(`${rewindRows(drawn)}${settledLine(io, label)}\n`);
     },
   );
 }

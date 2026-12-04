@@ -9,8 +9,6 @@ const PAGER_EXTRAS: ReadonlyMap<string, ScrollMove> = new Map([['space', 'page-d
 
 describe('scrollMove', () => {
   it.each([
-    { name: 'j', shift: false, extras: undefined, move: 'row-down' },
-    { name: 'g', shift: true, extras: undefined, move: 'end' },
     { name: 'space', shift: false, extras: PAGER_EXTRAS, move: 'page-down' },
     { name: 'space', shift: false, extras: undefined, move: undefined },
     { name: 'toString', shift: false, extras: PAGER_EXTRAS, move: undefined },

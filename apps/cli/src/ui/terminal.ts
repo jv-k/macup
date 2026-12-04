@@ -38,6 +38,14 @@ export function cursorUp(n: number): string {
   return n > 0 ? `\x1b[${n}A` : '';
 }
 
+/**
+ * Back to the first column of a block of `rows` rows the cursor sits at the
+ * foot of, with the block cleared, so the block can be drawn again in place.
+ */
+export function rewindRows(rows: number): string {
+  return `${cursorUp(rows - 1)}\r${CLEAR_BELOW}`;
+}
+
 /** An input stream that may be a terminal, with raw mode when it is one. */
 export type TtyIn = Readable & { isTTY?: boolean; setRawMode?: (raw: boolean) => void };
 

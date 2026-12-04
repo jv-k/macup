@@ -20,9 +20,6 @@ import { clipAnsiToWidth } from './width';
 
 const FRAME_MS = 80;
 
-/** Where a spinner draws: the shared {@link TerminalIO}, since a spinner reads no keys. */
-export type SpinnerIO = TerminalIO;
-
 /** A running spinner. */
 export interface Spinner {
   /** Start spinning beside `message`. */
@@ -34,7 +31,7 @@ export interface Spinner {
 }
 
 /** A spinner over `io`, idle until {@link Spinner.start}. */
-export function spinner(io: SpinnerIO = {}): Spinner {
+export function spinner(io: TerminalIO = {}): Spinner {
   const output = io.output ?? process.stdout;
   const signals = io.signals ?? process;
   const p = paint(io.color ?? useColor());

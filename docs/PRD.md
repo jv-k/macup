@@ -428,7 +428,7 @@ apps/cli/src/bundles/              — Bundle host (v1.1, planned, not in the tr
 
 Adding a new package manager = **one new file** in `apps/cli/plugins/` + **one line** in `registry.ts`. No edits to dispatch, help, or completions. A plugin that tracks packages also adds its applist key to `ApplistKeySchema` and `ApplistSchema` in `apps/cli/src/config/schema.ts`.
 
-Bundles are a **layer above plugins**: they resolve per-plugin package lists and dispatch to existing `plugin.install()` methods. No changes to the plugin contract.
+Bundles are a **layer above plugins**: they resolve per-plugin package lists and dispatch to existing `plugin.install()` methods. The one addition to the plugin contract is an optional `uninstall?()` method, which the bundle back-out needs (ADR 0039).
 
 ### 6.2 Stack
 

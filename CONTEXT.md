@@ -216,6 +216,10 @@ _Avoid_: complete, successful
 The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
 _Avoid_: wizard, TUI, app
 
+**Key map**:
+(Planned.) The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.
+_Avoid_: keybindings, shortcuts, input model
+
 **Command line**:
 The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
 _Avoid_: non-interactive mode, plain mode

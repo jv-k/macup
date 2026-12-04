@@ -37,6 +37,10 @@
  * marks them. / filters the table by a part of the name, the filter shows in
  * the table's top rule, and Escape clears it (#331).
  *
+ * What each key does in each mode, and its hint, come from the key map
+ * (`keymap.ts`, ADR 0091). The key handler sends each key through its
+ * `route`, and one dispatcher here carries out the action it returns.
+ *
  * Every colour comes from the theme tokens through {@link sgrColor}, every
  * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
  * this surface and the command line together, and the spacing keeps one
@@ -86,8 +90,8 @@ import {
   HELP_HINTS,
   HelpOverlayView,
   HintLine,
-  keyHints,
 } from './help';
+import { type Action, type Modal, type Mode, hints as keyMapHints, route } from './keymap';
 import {
   CLIP_GAP,
   CLIP_MARK,
@@ -128,7 +132,7 @@ import {
   tableRows,
   targetText,
 } from './rows';
-import { scrollKey, useWindow } from './scroll';
+import { scrollKey, scrollTo, useWindow } from './scroll';
 import { searchTargets } from './search';
 import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
@@ -859,13 +863,93 @@ export function Dashboard({
     setCursor(0);
   };
 
-  useKeyboard((key) => {
-    // The overlay takes every key while it is open, and Ctrl-C still quits.
-    if (search.overlay !== undefined) {
-      if (key.ctrl && key.name === 'c') return onQuit();
-      return search.key(key);
+  // What the Dashboard shows that decides what its keys do (`keymap.ts`).
+  const modal: Modal | undefined =
+    search.overlay !== undefined
+      ? 'overlay'
+      : previewing !== undefined
+        ? 'preview'
+        : confirming !== undefined
+          ? 'confirm'
+          : filtering
+            ? 'filter'
+            : helpOpen
+              ? 'help'
+              : undefined;
+  const mode: Mode = {
+    ...(modal === undefined ? {} : { modal }),
+    drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
+    tab: onBundles
+      ? { kind: 'bundles' }
+      : onDoctor
+        ? { kind: 'doctor' }
+        : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
+    running: running !== undefined,
+  };
+
+  // Carries out what a key does in the key map.
+  const dispatch = (action: Action) => {
+    if (action.kind === 'quit') return onQuit();
+    // A notice lasts until the next key.
+    setNotice(undefined);
+    switch (action.kind) {
+      case 'help':
+        return setHelpOpen(true);
+      // o shows the drawer, then gives it the scroll keys, then hides it.
+      case 'output':
+        if (action.to === 'focus') return setFocus('drawer');
+        return setDrawerOpen(action.to === 'open');
+      case 'tab':
+        setSelected((i) => (i + action.step + tabs.length) % tabs.length);
+        return clearFilter();
+      case 'clear-filter':
+        return clearFilter();
+      case 'move':
+        return setCursor(scrollTo(action.move, at, rows.length, split.table));
+      case 'filter':
+        return setFiltering(true);
+      case 'view':
+        setInstalledTabs((prev) => {
+          const next = new Set(prev);
+          if (!next.delete(tabId)) next.add(tabId);
+          return next;
+        });
+        return setCursor(0);
+      case 'check':
+        return checkAgain();
+      case 'search':
+        return search.open(tabId);
+      case 'no-search': {
+        const label = (tabs[selected]?.label ?? tabId).toUpperCase();
+        return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
+      }
+      case 'mark': {
+        const row = rows[at];
+        if (row !== undefined) marks.toggle(row.key);
+        return;
+      }
+      case 'update-all':
+        if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
+        return start({
+          verb: 'update-all',
+          backends: plugins.map((p) => p.manifest.id),
+          composite: true,
+        });
+      case 'update':
+        return start({ verb: 'update', rows: targets() });
+      case 'install':
+        return start({ verb: 'install', rows: targets() });
+      case 'track':
+        return trackOrUntrack();
     }
-    if (key.ctrl && key.name === 'c') return onQuit();
+  };
+
+  useKeyboard((key) => {
+    const action = route(mode, key);
+    if (action !== undefined) return dispatch(action);
+    // The layers the key map does not hold yet. The overlay takes every key
+    // but Ctrl-C while it is open.
+    if (search.overlay !== undefined) return search.key(key);
     // A notice lasts until the next key.
     setNotice(undefined);
     // A bundle's preview takes every key while it is planned or shows: its
@@ -899,15 +983,14 @@ export function Dashboard({
       else setCursor(0);
       return;
     }
-    if (key.name === 'q') return onQuit();
-    // The help takes every other key while it is open, and Escape or ? closes it.
+    // The help takes every other key while it is open: q quits, and Escape or ? closes it.
     if (helpOpen) {
+      if (key.name === 'q') return onQuit();
       if (key.name === 'escape' || key.sequence === '?') setHelpOpen(false);
       return;
     }
-    if (key.sequence === '?') return setHelpOpen(true);
-    // o shows the drawer, then gives it the scroll keys, then hides it.
-    // Escape gives the scroll keys back and leaves the drawer open.
+    // While the drawer has the scroll keys, they scroll it, Escape gives them
+    // back and leaves the drawer open, and o hides it.
     if (scrolling) {
       if (key.name === 'escape') return setFocus('table');
       if (key.name === 'o') {
@@ -915,17 +998,6 @@ export function Dashboard({
         return setDrawerOpen(false);
       }
       if (drawer.key(key)) return;
-    } else if (key.name === 'o') {
-      if (!drawerOpen) return setDrawerOpen(true);
-      if (split.drawer > 0) return setFocus('drawer');
-      return setDrawerOpen(false);
-    }
-    if (key.name === 'escape' && filter.value !== '') return clearFilter();
-    if (key.name === 'tab') {
-      const step = key.shift ? -1 : 1;
-      setSelected((i) => (i + step + tabs.length) % tabs.length);
-      clearFilter();
-      return;
     }
     // The bundles tab: its own keys, r reads the bundles and checks every
     // backend again, and i, u and x act on the open bundle, else the one at
@@ -950,44 +1022,7 @@ export function Dashboard({
       const to = scrollKey(key, top, lastTop + 1, doctorRows);
       if (to !== undefined) return setDoctorTop(to);
       if (key.name === 'r' && doctorState.step !== 'running') runDoctorAgain();
-      return;
     }
-    const to = scrollKey(key, at, rows.length, split.table);
-    if (to !== undefined) return setCursor(to);
-    // The filter and the view change only what the table shows, so they work while a verb runs.
-    if (key.sequence === '/') return setFiltering(true);
-    if (key.name === 'a' && trackable) {
-      setInstalledTabs((prev) => {
-        const next = new Set(prev);
-        if (!next.delete(tabId)) next.add(tabId);
-        return next;
-      });
-      return setCursor(0);
-    }
-    // One verb at a time, and a check again waits for it too.
-    if (running !== undefined) return;
-    if (key.name === 'r') return checkAgain();
-    if (key.name === 's') {
-      if (searchable) return search.open(tabId);
-      const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-      return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
-    }
-    if (key.name === 'space') {
-      const row = rows[at];
-      if (row !== undefined) marks.toggle(row.key);
-      return;
-    }
-    if (key.name === 'u' && key.shift) {
-      if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
-      return start({
-        verb: 'update-all',
-        backends: plugins.map((p) => p.manifest.id),
-        composite: true,
-      });
-    }
-    if (key.name === 'u') return start({ verb: 'update', rows: targets() });
-    if (key.name === 'i') return start({ verb: 'install', rows: targets() });
-    if (key.name === 't' && trackable) return trackOrUntrack();
   });
 
   // The tab bar and the status lines sit in the frame.
@@ -1012,7 +1047,7 @@ export function Dashboard({
                   ? DOCTOR_HINTS
                   : onBundles
                     ? bundleHints(bundleOpen)
-                    : keyHints(view, trackable, searchable);
+                    : keyMapHints(mode);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const marksTracked = view === 'installed';

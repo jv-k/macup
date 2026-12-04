@@ -16,6 +16,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { ARROW_KEYS, type KeyHint, capText, fitHints } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
+import type { HelpGroup } from './keymap';
 import {
   CAP_GAP,
   GLYPH_GAP,
@@ -27,42 +28,7 @@ import {
   spaces,
 } from './layout';
 import { type Palette, Pill } from './pill';
-import type { TableView } from './rows';
 import { ROW_MARKER } from './size';
-
-/**
- * The hint line on the table, in the order the help lists the keys. A hint's
- * drop rank is its place in the order it leaves a narrowing line: shift+tab
- * first, the arrows last. `? Help` and `q Quit` never leave. `a` names the
- * view it switches to, `t` what it does in the view on show, and a tab that cannot track (Xcode, System, doctor)
- * offers neither `a` nor `t` (#331). A tab with no backend to search offers no `s` (#332).
- */
-export function keyHints(
-  view: TableView,
-  trackable: boolean,
-  searchable: boolean,
-): readonly KeyHint[] {
-  return [
-    { key: 'tab', action: 'Next', drop: 8 },
-    { key: 'shift+tab', action: 'Back', drop: 1 },
-    { key: ARROW_KEYS, action: 'Move', drop: 13 },
-    { key: 'space', action: 'Mark', drop: 12 },
-    { key: '/', action: 'Filter', drop: 10 },
-    { key: 'u', action: 'Update', drop: 11 },
-    { key: 'U', action: 'All', drop: 4 },
-    { key: 'i', action: 'Install', drop: 5 },
-    // In the tracked view every row is tracked, so t there untracks.
-    ...(trackable ? [{ key: 't', action: view === 'tracked' ? 'Untrack' : 'Track', drop: 9 }] : []),
-    ...(searchable ? [{ key: 's', action: 'Search', drop: 6 }] : []),
-    { key: 'r', action: 'Check', drop: 3 },
-    ...(trackable
-      ? [{ key: 'a', action: view === 'tracked' ? 'Installed' : 'Tracked', drop: 7 }]
-      : []),
-    { key: 'o', action: 'Output', drop: 2 },
-    { key: '?', action: 'Help' },
-    { key: 'q', action: 'Quit' },
-  ];
-}
 
 /** The hint line while a filter is typed: Return keeps it, Escape clears it. */
 export const FILTER_HINTS: readonly KeyHint[] = [
@@ -110,12 +76,6 @@ export const DRAWER_HINTS: readonly KeyHint[] = [
   { key: '?', action: 'Help' },
   { key: 'q', action: 'Quit' },
 ];
-
-/** One group of keys in the help: its head, then each key and what it does. */
-interface HelpGroup {
-  readonly head: string;
-  readonly keys: readonly (readonly [key: string, says: string])[];
-}
 
 /** Every key the dashboard answers to, by group. */
 const HELP_GROUPS: readonly HelpGroup[] = [

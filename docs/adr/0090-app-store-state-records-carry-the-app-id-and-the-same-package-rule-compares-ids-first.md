@@ -37,8 +37,11 @@ ids match.**
 
 A record that an older macup wrote has no id. It still matches its fresh record by name, because
 both were built from the same bundle label, so an old `state.yaml` does not make a bundle look
-Moved. Until the next `bundle install` or `bundle update` rewrites the Last-known set, a relabelled
-app in an old record is matched by name and may be kept, which removes too little: the safe
+Moved. A relabelled app is still matched by name wherever one side of the comparison has no id.
+The next `bundle install` or `bundle update` rewrites the Last-known set with ids, but an old
+Provenance record keeps its first form, because `addProvenance` never replaces a record, and
+Provenance is written only when macup installs the app. Until the app is installed again, a
+back-out may keep a relabelled app that macup installed, which removes too little: the safe
 direction.
 
 ## Alternatives

@@ -92,8 +92,8 @@ export function targetForKey(plugins: readonly Plugin[], key: string): string | 
   return manifestForConfigKey(plugins, key)?.id;
 }
 
-// An App Store id as a spread: nothing when there is none.
-function idOf(id: string | undefined): { id?: string } {
+// The id field to spread into a record or a ref: an App Store id, or nothing.
+function withId(id: string | undefined): { id?: string } {
   return id === undefined ? {} : { id };
 }
 
@@ -113,9 +113,8 @@ export function recordForKey(
   const manifest = manifestForConfigKey(plugins, key);
   if (manifest === undefined) return undefined;
   const subtype = subtypeForKind(manifest, kindForConfigKey(manifest, key as ApplistKey));
-  return subtype === undefined
-    ? { target: manifest.id, name, ...idOf(id) }
-    : { target: manifest.id, kind: subtype.kind, name, ...idOf(id) };
+  const kind = subtype === undefined ? {} : { kind: subtype.kind };
+  return { target: manifest.id, ...kind, name, ...withId(id) };
 }
 
 /**
@@ -128,9 +127,11 @@ export function recordForKey(
 export function refFor(plugins: readonly Plugin[], record: PackageRecord): PackageRef {
   const manifest = manifestFor(plugins, record.target);
   const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, record.kind);
-  return subtype === undefined
-    ? { kind: record.kind ?? record.target, name: record.name, ...idOf(record.id) }
-    : { kind: subtype.kind, name: record.name, subtype: subtype.id, ...idOf(record.id) };
+  const ref =
+    subtype === undefined
+      ? { kind: record.kind ?? record.target, name: record.name }
+      : { kind: subtype.kind, name: record.name, subtype: subtype.id };
+  return { ...ref, ...withId(record.id) };
 }
 
 /**
@@ -140,10 +141,8 @@ export function refFor(plugins: readonly Plugin[], record: PackageRecord): Packa
  * (ADR 0090).
  */
 export function recordFor(plugin: Plugin, ref: PackageRef): PackageRecord {
-  const target = plugin.manifest.id;
-  return subtypeForKind(plugin.manifest, ref.kind) === undefined
-    ? { target, name: ref.name, ...idOf(ref.id) }
-    : { target, kind: ref.kind, name: ref.name, ...idOf(ref.id) };
+  const kind = subtypeForKind(plugin.manifest, ref.kind) === undefined ? {} : { kind: ref.kind };
+  return { target: plugin.manifest.id, ...kind, name: ref.name, ...withId(ref.id) };
 }
 
 /**

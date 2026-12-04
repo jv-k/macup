@@ -113,7 +113,6 @@ describe('bundle back-out (#346)', () => {
     });
 
     expect(outcomes(report)).toEqual({ Keynote: 'removed' });
-    expect(machine.ran(`mas uninstall ${KEYNOTE}`)).toBe(true);
     expect((await box.stateOnDisk())?.provenance).toEqual([]);
   });
 

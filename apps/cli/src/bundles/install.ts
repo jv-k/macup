@@ -15,8 +15,8 @@
  * `install()` call. It runs every target and never rolls one back, then
  * classifies each new package from an after snapshot. Provenance goes only to
  * an `installed` package, under the name the backend lists after the
- * install and, for an App Store app, its id (ADR 0090). Whatever the install outcome, a tracked run advances the bundle's
- * last-known set, clears the residue the bundle claims again, and adopts the
+ * install and, for an App Store app, its id (ADR 0090). Whatever the install
+ * outcome, a tracked run advances the bundle's last-known set, clears the residue the bundle claims again, and adopts the
  * portable identity under `bundles:`. A path reference is never adopted, and
  * `--no-track` writes nothing to `state.yaml` or the applist. A dry run
  * writes nothing at all (ADR 0063).

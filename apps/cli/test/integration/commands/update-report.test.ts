@@ -206,6 +206,24 @@ describe('update renders the report (#162)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
+  // #430: the #122 symptom ADR 0052 was written to end. The listing after the
+  // batch failing used to escape as a stack trace after packages changed.
+  it('--json: the listing after the batch fails, and the document still prints with the backend failed, and exit 1', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
+    const list = plugin.list as Mock;
+    list.mockImplementationOnce(list.getMockImplementation() as never);
+    list.mockRejectedValueOnce(new Error('database locked'));
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] });
+
+    expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const reason = 'verifying after the batch: database locked';
+    expect(report.plugins).toEqual([{ pluginId: 'fake', status: 'failed', reason }]);
+    expect(report.summary.failed).toBe(2);
+    expect(process.exitCode).toBe(1);
+  });
+
   it("--json: a plugin's info line goes to stderr, so stdout holds only the document (ADR 0056 rule 6)", async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });
     const update = plugin.update as Mock;

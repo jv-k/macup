@@ -26,12 +26,12 @@ import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
-  applyRefs,
   listPackages,
   pinPackage,
   planInstall,
   planUpdate,
   refKey,
+  runBatch,
   skipPackages,
   trackPackages,
   unpinPackage,
@@ -39,6 +39,7 @@ import {
   untrackPackages,
   withMarker,
 } from '../plugins/operations';
+import type { DeferredPackage } from '../plugins/plugin-run';
 import { errorMessage, probeOrThrow } from '../plugins/probe';
 import { flagForSubtype } from '../plugins/subtype-table';
 import type {
@@ -53,12 +54,9 @@ import type {
 } from '../plugins/types';
 import * as log from '../ui/log';
 import {
-  type DeferredPackage,
   type MutationMode,
   type MutationReport,
-  type PluginRun,
   buildMutationReport,
-  dryRan,
   printMutationReport,
 } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
@@ -178,15 +176,17 @@ interface MutationRun {
 
 /**
  * The apply → verify → report tail `install` and `update` share (#188): the
- * header, the apply operation with its counter lines and health check, the
- * after probe, the render, and the exit code. A dry run takes no snapshot and
- * reports every ref `planned` (ADR 0056). Callers plan the refs and print
- * their own pre-run lines; the invariant tail lived in both verbs before.
+ * header, the Backend batch with its counter lines, health check and the
+ * listing after it, the render, and the exit code. A dry run takes no
+ * snapshot and reports every ref `planned` (ADR 0056). A listing after the
+ * batch that cannot be taken is a failed backend in the printed report, text
+ * or `--json`, with exit 1 (ADR 0052 rules 4 and 7). Callers plan the refs and
+ * print their own pre-run lines; the invariant tail lived in both verbs before.
  * @returns the report, printed or not, so the caller can notify from it (#88).
  * @throws Error when the manifest advertises the verb without the method, which
  * a capability must not (the conformance suite holds every built-in to it);
- * otherwise whatever `list()` raised from either probe, or a ref's own
- * `install()`/`update()` under cancellation.
+ * otherwise whatever `check()` or `list()` raised from the listing before the
+ * batch, or a ref's own `install()`/`update()` under cancellation.
  */
 async function finishMutation(
   deps: CommandDeps,
@@ -194,23 +194,23 @@ async function finishMutation(
   run: MutationRun,
 ): Promise<MutationReport> {
   const { manifest } = plugin;
-  const { mode, refs, dryRun, showJson } = run;
+  const { mode, refs, dryRun, showJson, subtype } = run;
   const reportOpts = { dryRun, deferred: run.deferred ?? [] };
   const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
   // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
   const { label, listOptions } = MUTATE_VERBS[mode];
-  const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
+  const listOpts: ListOptions = { subtype, ...listOptions };
 
   if (refs.length === 0) {
     // Nothing ran, so text mode has nothing to report unless a package was
     // held back; --json still owes its caller a document, and the empty
     // report is that document.
-    const snapshot = run.before ?? [];
-    const none: PluginRun = dryRun
-      ? dryRan(manifest.id, [])
-      : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
-    const report = buildMutationReport(mode, [none], reportOpts);
+    const none = await runBatch(plugin, makeCtx(deps), mode, [], {
+      before: run.before ?? [],
+      dryRun,
+    });
+    const report = buildMutationReport(mode, [none.run], reportOpts);
     if (showJson || reportOpts.deferred.length > 0) printMutationReport(report, showJson);
     return report;
   }
@@ -236,9 +236,12 @@ async function finishMutation(
   printHuman('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
   // dry run or not (ADR 0056 rule 7), with the counter line around each and
-  // the health check after the batch (#152), all inside the operation. A dry
-  // health check runs nothing, so no spinner frames its `[dry-run]` line (#200).
-  const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
+  // the health check after the batch (#152), then the listing that judges it
+  // (ADR 0052 rule 2), all inside the batch. A dry health check runs nothing,
+  // so no spinner frames its `[dry-run]` line (#200).
+  const batch = await runBatch(plugin, makeCtx(deps), mode, refs, {
+    before,
+    subtype,
     dryRun,
     elevation,
     onAttempt: (ref, index, total, attempt) =>
@@ -246,28 +249,15 @@ async function finishMutation(
     onHealthCheck: dryRun
       ? undefined
       : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
+    onListAfter: (list) =>
+      withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, list),
   });
 
-  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
-  // A dry run mutates nothing, so an after snapshot would call every ref
-  // failed. Each ref is what the run would have done instead (ADR 0056).
   if (dryRun) {
     const note = dryRunElevationNote([plugin], mode);
     if (note) printHuman(log.info(note));
-    const planned = dryRan(manifest.id, refs, applied.failures);
-    const report = buildMutationReport(mode, [planned], reportOpts);
-    printMutationReport(report, showJson);
-    return report;
   }
-
-  // The verdict is the backend's own listing, not the exit code (ADR 0052
-  // rule 2): a ref on disk, or no longer behind, afterwards succeeded whatever
-  // `install()` or `update()` said.
-  const after = await withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, () =>
-    probeOrThrow(plugin, makeCtx(deps), listOpts),
-  );
-  const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
-  const report = buildMutationReport(mode, [ran], reportOpts);
+  const report = buildMutationReport(mode, [batch.run], reportOpts);
   printMutationReport(report, showJson);
   return report;
 }

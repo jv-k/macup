@@ -10,14 +10,16 @@
 
 import type { MutateFailure } from '../errors';
 import {
+  type AfterListing,
   type ApplyOptions,
   MUTATE_VERBS,
   type PolicyStore,
-  applyRefs,
   mutateFor,
   planInstall,
+  runBatch,
   selectUpdate,
 } from '../plugins/operations';
+import type { PluginRun } from '../plugins/plugin-run';
 import { type ProbeOutcome, probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   MutateOptions,
@@ -52,9 +54,16 @@ export interface ConstituentPlan {
 
 /**
  * How {@link applyComposite} runs: the dry-run switch and the run's one
- * pre-authorization, each constituent's `applyRefs` reading both (ADR 0040).
+ * pre-authorization, each constituent's Backend batch reading both (ADR
+ * 0040), and the wrapper around each constituent's listing after its batch.
  */
-export type ApplyCompositeOptions = Pick<ApplyOptions, 'dryRun' | 'elevation'>;
+export interface ApplyCompositeOptions extends Pick<ApplyOptions, 'dryRun' | 'elevation'> {
+  /** Wraps one constituent's listing after its batch, where the consumer frames the wait. */
+  readonly onListAfter?: (
+    plugin: Plugin,
+    list: () => Promise<AfterListing>,
+  ) => Promise<AfterListing>;
+}
 
 /** What {@link planComposite} needs to know about the run beyond its mode. */
 export interface PlanOptions {
@@ -67,20 +76,39 @@ export interface PlanOptions {
   readonly dryRun?: boolean;
 }
 
-/** How one backend fared inside an `all` run. Recorded per backend so a single failure is isolated rather than aborting the fan-out (ADR 0033). */
-export interface ConstituentOutcome {
+// What every constituent outcome carries, whatever its status.
+interface OutcomeFields {
   readonly pluginId: string;
-  /**
-   * acted: mutate ran, every ref attempted. nothing: no work. excluded:
-   * skip.all. unavailable: backend not installed (ErrPluginUnavailable).
-   * error: the backend errored out before any ref could be selected.
-   */
-  readonly status: 'acted' | 'nothing' | 'excluded' | 'unavailable' | 'error';
   readonly refs: readonly PackageRef[];
-  /** Per-ref detail for the refs whose mutate threw, absent when every ref's call returned. Only on `acted`; a whole-backend failure is `error` with `message`. */
-  readonly failures?: readonly MutateFailure[];
   readonly message?: string;
 }
+
+/**
+ * How one backend fared inside an `all` run. Recorded per backend so a single
+ * failure is isolated rather than aborting the fan-out (ADR 0033). acted: its
+ * Backend batch ran, every ref attempted, with `failures` the per-ref detail
+ * for the refs whose mutate threw and `run` the batch judged from the listing
+ * after it. nothing: no work, with the empty batch's `run` where the backend
+ * has the verb. excluded: skip.all. unavailable: backend not installed
+ * (ErrPluginUnavailable). error: the backend errored out before any ref could
+ * be selected, with `message`.
+ */
+export type ConstituentOutcome =
+  | (OutcomeFields & {
+      readonly status: 'acted';
+      readonly failures?: readonly MutateFailure[];
+      readonly run: PluginRun;
+    })
+  | (OutcomeFields & {
+      readonly status: 'nothing';
+      readonly failures?: undefined;
+      readonly run?: PluginRun;
+    })
+  | (OutcomeFields & {
+      readonly status: 'excluded' | 'unavailable' | 'error';
+      readonly failures?: undefined;
+      readonly run?: undefined;
+    });
 
 /**
  * Plan the composite `all` fan-out (ADR 0033) WITHOUT mutating: drop backends
@@ -171,12 +199,15 @@ function planFromProbe(
 }
 
 /**
- * Apply a plan: each planned constituent's refs through the apply operation
- * (`applyRefs`), one call per ref, every ref attempted whatever happened to
+ * Apply a plan: each planned constituent's refs through its Backend batch
+ * (`runBatch`), one call per ref, every ref attempted whatever happened to
  * the one before it (ADR 0052), so a constituent whose `update()` fails
- * atomically on one ref still gets the rest of its batch. A ref's failure is
- * recorded as detail on the outcome for the report to classify against the
- * after snapshot, never as a verdict here. The one exception is cancellation:
+ * atomically on one ref still gets the rest of its batch. Each constituent is
+ * listed again right after its own batch, before the next one starts, and
+ * its run is judged from that listing, the same verb listing that planned it.
+ * A listing that cannot be taken fails that constituent as a whole, its refs
+ * keeping their own failures. A ref's failure is recorded as detail on the
+ * outcome, never as a verdict here. The one exception is cancellation:
  * a failure after the signal aborted is what a SIGINT-cancelled subprocess
  * threw, and the run must end there rather than march through the remaining
  * refs and backends. A constituent whose verb needs root runs under
@@ -200,20 +231,33 @@ export async function applyComposite(
       outcomes.push({ pluginId, status: plan.status, refs: [], message: plan.message });
       continue;
     }
-    if (!mutateFor(mode, plan.plugin) || plan.refs.length === 0) {
+    if (!mutateFor(mode, plan.plugin)) {
       outcomes.push({ pluginId, status: 'nothing', refs: [] });
       continue;
     }
-    const { failures } = await applyRefs(plan.plugin, makeCtx(), mode, plan.refs, {
+    if (plan.refs.length === 0) {
+      // The empty batch lists nothing: its planning listing stands for both ends.
+      const { run } = await runBatch(plan.plugin, makeCtx(), mode, [], {
+        before: plan.before,
+        dryRun: opts.dryRun,
+      });
+      outcomes.push({ pluginId, status: 'nothing', refs: [], run });
+      continue;
+    }
+    const { onListAfter } = opts;
+    const { failures, run } = await runBatch(plan.plugin, makeCtx(), mode, plan.refs, {
+      before: plan.before,
       dryRun: opts.dryRun,
       elevation: opts.elevation,
       healthCheck: false,
+      ...(onListAfter ? { onListAfter: (list) => onListAfter(plan.plugin, list) } : {}),
     });
     outcomes.push({
       pluginId,
       status: 'acted',
       refs: plan.refs,
       ...(failures.length > 0 ? { failures } : {}),
+      run,
     });
   }
   return outcomes;

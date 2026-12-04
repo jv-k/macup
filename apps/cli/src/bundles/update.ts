@@ -29,15 +29,14 @@
 
 import {
   type InstallReport,
-  type PluginRun,
   type UninstallReport,
   type UpdateReport,
   buildMutationReport,
-  dryRan,
   exitCodeFor,
 } from '../commands/mutation-report';
 import type { Elevation } from '../plugins/elevation';
-import { type PolicyStore, applyRefs, selectUpdate } from '../plugins/operations';
+import { type PolicyStore, runBatch, selectUpdate } from '../plugins/operations';
+import type { PluginRun } from '../plugins/plugin-run';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type { Plugin } from '../plugins/types';
 import type { AdoptedBundle, AdoptedSet } from './adopted';
@@ -198,17 +197,13 @@ async function upgradeTarget(
     return { kind: 'failed', pluginId, refs: [], reason: probeOutcomeReason(outcome) };
   }
   const { refs } = selectUpdate(plugin, outcome.statuses, store, {});
-  if (refs.length === 0)
-    return { kind: 'ran', pluginId, refs, before: outcome.statuses, after: [] };
-  const { failures } = await applyRefs(plugin, deps.ctx, 'update', refs, {
+  const { run } = await runBatch(plugin, deps.ctx, 'update', refs, {
+    before: outcome.statuses,
     dryRun: opts.dryRun,
+    listAfter,
     ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
   });
-  if (opts.dryRun) return dryRan(pluginId, refs, failures);
-  const after = await listAfter(plugin, deps.ctx);
-  if ('error' in after) return { kind: 'failed', pluginId, refs, reason: after.error, failures };
-  const run = { kind: 'ran' as const, pluginId, refs, before: outcome.statuses, after };
-  return failures.length > 0 ? { ...run, failures } : run;
+  return run;
 }
 
 // The upgrade phase: only the targets the place phase could probe. A target

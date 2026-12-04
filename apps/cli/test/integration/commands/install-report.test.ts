@@ -138,6 +138,22 @@ describe('install renders the report (#163)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
+  it('the listing after the batch fails: the report still prints with the backend failed, and exit 1 (#430)', async () => {
+    // The listing before the batch answers, so only the one after it fails.
+    const plugin = fakePlugin({ verb: 'install', installed: ['alpha'] });
+    const list = plugin.list as Mock;
+    list.mockImplementationOnce(list.getMockImplementation() as never);
+    list.mockRejectedValueOnce(new Error('database locked'));
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta'] });
+
+    expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    const out = io.stdout();
+    expect(out).toMatch(/beta\s+failed/);
+    expect(out).toContain('fake  failed: verifying after the batch: database locked');
+    expect(out).toContain('2 failed, 1 backend failed');
+    expect(process.exitCode).toBe(1);
+  });
+
   it('unavailable backend: throws before any ref is attempted, and prints nothing', async () => {
     // The verb's own `check()` call, ahead of the plan (ADR 0052 rule 5):
     // `planInstall` asks no backend anything, so this guard is the command's.

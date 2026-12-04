@@ -98,6 +98,10 @@ _Avoid_: add, remove (they invite the install/uninstall mental model, which is e
 Backend verbs that act on the machine: install puts a package on the machine through its backend; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
 _Avoid_: upgrade (for update)
 
+**Backend batch**:
+One backend's share of an Install run or Update run: each of its packages attempted, then the backend listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
+_Avoid_: job, constituent plan
+
 **Install outcome**:
 The per-run classification of one package by an install: `installed` (macup put it on the machine this run), `already-present` (it was there before), `failed`, `unavailable` (its plugin never ran), or `planned` (a Dry run would have attempted it). An outcome, not a state: an `already-present` package is Installed exactly as much as an `installed` one. What separates them is whether this run put it there, which is what Provenance records (ADR 0038). Classified host-side by reconciling `list()` snapshots taken before and after the batch, never by the plugin (ADR 0038, ADR 0052).
 _Avoid_: install status, result, skipped (for already-present)

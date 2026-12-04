@@ -47,7 +47,6 @@ import {
   type MutationMode,
   type PackageOutcome,
   type PackageOutcomeEntry,
-  type PluginRun,
   buildMutationReport,
   outcomeWord,
   renderText,
@@ -59,13 +58,14 @@ import {
   type ApplistStore,
   type PolicyStore,
   type UserMutateVerb,
-  applyRefs,
   planInstall,
   resolveUntrack,
+  runBatch,
   selectUpdate,
   trackPackages,
   untrackPackages,
 } from '../plugins/operations';
+import type { PluginRun } from '../plugins/plugin-run';
 import { errorMessage } from '../plugins/probe';
 import type {
   ElevatableOperation,
@@ -608,11 +608,12 @@ export class DashboardSession {
     };
   }
 
-  // One backend's verb over `refs`: every ref attempted (ADR 0052), then the
-  // backend checked again for the listing that judges it. The health check
-  // does not run, as in the `all` fan-out the update-all key stands for. The
-  // check after is the one the table shows next, or undefined when the verb
-  // failed before there was one.
+  // One backend's Backend batch over `refs`: every ref attempted (ADR 0052),
+  // then the backend checked again for the listing that judges it, through
+  // the dashboard's own check, so the backend is listed once. The health
+  // check does not run, as in the `all` fan-out the update-all key stands
+  // for. The check after is the one the table shows next, or undefined when
+  // the verb failed before there was one.
   private async mutate(
     verb: UserMutateVerb,
     plugin: Plugin,
@@ -622,9 +623,11 @@ export class DashboardSession {
     elevation: Elevation | undefined,
   ): Promise<BackendCheck | undefined> {
     const id = plugin.manifest.id;
-    let failures: Awaited<ReturnType<typeof applyRefs>>['failures'] = [];
+    let checked: BackendCheck | undefined;
+    let run: PluginRun;
     try {
-      ({ failures } = await applyRefs(plugin, this.ctx, verb, refs, {
+      ({ run } = await runBatch(plugin, this.ctx, verb, refs, {
+        before,
         healthCheck: false,
         elevation,
         onAttempt: async (ref, index, total, attempt) => {
@@ -632,20 +635,17 @@ export class DashboardSession {
           this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`);
           await attempt();
         },
+        listAfter: async (backend) => {
+          checked = await this.deps.check(backend);
+          return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
+        },
       }));
     } catch (err) {
       this.record(verb, { kind: 'failed', pluginId: id, refs, reason: errorMessage(err) });
       return undefined;
     }
-    const after = await this.deps.check(plugin);
-    const failed = failures.length > 0 ? { failures } : {};
-    this.record(
-      verb,
-      after.state === 'loaded'
-        ? { kind: 'ran', pluginId: id, refs, before, after: after.statuses, ...failed }
-        : { kind: 'failed', pluginId: id, refs, reason: reasonOf(after), ...failed },
-    );
-    return after;
+    this.record(verb, run);
+    return checked;
   }
 
   // Keep the run for the exit report, and say each package's outcome in the

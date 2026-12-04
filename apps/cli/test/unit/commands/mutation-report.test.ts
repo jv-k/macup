@@ -4,7 +4,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  type PluginRun,
   type UndoOutcome,
   type UninstallOutcome,
   buildMutationReport,
@@ -16,6 +15,7 @@ import {
   renderRows,
   renderText,
 } from '../../../src/commands/mutation-report';
+import type { PluginRun } from '../../../src/plugins/plugin-run';
 import type { PackageRef, PackageStatus } from '../../../src/plugins/types';
 
 function ref(name: string, kind = 'formula'): PackageRef {

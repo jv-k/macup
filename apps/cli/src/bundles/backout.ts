@@ -42,7 +42,7 @@ import {
 } from '../commands/mutation-report';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
 import { type Elevation, elevates } from '../plugins/elevation';
-import { applyRefs, failureForRef } from '../plugins/operations';
+import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import { flatRecords } from './adopted';
 import {
@@ -452,15 +452,19 @@ export async function backOutPlan(
       continue;
     }
     const refs = target.remove.map((r) => r.ref);
-    const { failures } = await applyRefs(plugin, deps.ctx, 'uninstall', refs, {
+    const { failures, run, after } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
+      before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,
+      listAfter,
       ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
     });
-    const after = await listAfter(plugin, deps.ctx);
+    // The back-out classifies by package identity (ADR 0074), so it reads
+    // the batch's listing rather than its run.
     for (const row of target.remove) {
       const failure = failureForRef(failures, row.ref);
-      if ('error' in after) {
-        residue(row, 'failed', failure?.message ?? after.error);
+      if (after === undefined) {
+        const reason = run.kind === 'failed' ? run.reason : 'not listed after the batch';
+        residue(row, 'failed', failure?.message ?? reason);
       } else if (findListed(after, plugin, row.ref, identity)?.installed === true) {
         residue(
           row,

@@ -35,7 +35,7 @@ import {
   buildInstallReport,
 } from '../commands/mutation-report';
 import type { Elevation } from '../plugins/elevation';
-import { applyRefs, refKey } from '../plugins/operations';
+import { refKey, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import { flatRecords } from './adopted';
 import {
@@ -369,8 +369,10 @@ async function placeTarget(
   if (target.absent.length === 0) return { entries: present, summary: summaryOf(target), state };
 
   const refs = target.absent.map((row) => row.ref);
-  const { outcomes } = await applyRefs(plugin, deps.ctx, 'install', refs, {
+  const { outcomes, run, after } = await runBatch(plugin, deps.ctx, 'install', refs, {
+    before: target.probe.statuses,
     dryRun: opts.dryRun,
+    listAfter,
     ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
   });
   const failure = (ref: PackageRef) => outcomes.find((o) => refKey(o.ref) === refKey(ref))?.failure;
@@ -384,12 +386,15 @@ async function placeTarget(
     return { entries: [...present, ...entries], summary: summaryOf(target), state };
   }
 
-  const after = await listAfter(plugin, deps.ctx);
-  if ('error' in after) {
+  // The bundle classifies by package identity (ADR 0074), so it reads the
+  // batch's listing rather than its run, and a listing that could not be
+  // taken fails every ref it attempted.
+  if (after === undefined) {
+    const reason = run.kind === 'failed' ? run.reason : 'not listed after the batch';
     const entries = target.absent.map((row) =>
-      bundleEntry(id, row, 'failed', failure(row.ref) ?? after.error),
+      bundleEntry(id, row, 'failed', failure(row.ref) ?? reason),
     );
-    return { entries: [...present, ...entries], summary: summaryOf(target, after.error), state };
+    return { entries: [...present, ...entries], summary: summaryOf(target, reason), state };
   }
   const identity = identityOf(deps);
   let next = state;

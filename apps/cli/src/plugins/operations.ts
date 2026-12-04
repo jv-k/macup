@@ -26,7 +26,8 @@ import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrAmbiguousPackage, ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
-import { type ProbeOptions, errorMessage, probeOrThrow } from './probe';
+import { type PluginRun, dryRan } from './plugin-run';
+import { type ProbeOptions, errorMessage, probe, probeOrThrow, probeOutcomeReason } from './probe';
 import { type SelectionPolicy, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
@@ -659,6 +660,93 @@ export async function applyRefs(
     await (opts.onHealthCheck ?? ((run) => run()))(check);
   }
   return { outcomes, failures };
+}
+
+/** A backend's listing after its batch, or the one-line reason it could not be taken. */
+export type AfterListing = readonly PackageStatus[] | { readonly error: string };
+
+/** How a {@link runBatch} caller lists the backend after the batch. */
+export type AfterLister = (plugin: Plugin, ctx: PluginContext) => Promise<AfterListing>;
+
+/**
+ * How one {@link runBatch} call runs: the apply step's options, the listing
+ * the batch started from, and how to take the one after it.
+ */
+export interface BatchOptions extends ApplyOptions {
+  /** The listing before the batch: install reads it to tell `already-present` from `installed`. */
+  readonly before: readonly PackageStatus[];
+  /** The subtype the default lister scopes to. */
+  readonly subtype?: string;
+  /**
+   * Lists the backend after the batch. By default the probe, with the verb's
+   * `MUTATE_VERBS` list options and `subtype`. The Dashboard passes its own
+   * backend check, so the listing that judges the batch is the one its table
+   * shows next, and the bundle code a full listing.
+   */
+  readonly listAfter?: AfterLister;
+  /** Wraps the listing after the batch, as {@link ApplyOptions.onHealthCheck} wraps the health check. */
+  readonly onListAfter?: (list: () => Promise<AfterListing>) => Promise<AfterListing>;
+}
+
+/** What {@link runBatch} returns: the apply step's result, the run judged, and the listing after. */
+export interface BatchResult extends ApplyResult {
+  /** The backend's run, for the report. */
+  readonly run: PluginRun;
+  /** The listing taken after the batch; absent when none was taken or it failed. */
+  readonly after?: readonly PackageStatus[];
+}
+
+// The probe with the verb's listing, the same one that planned the batch, so
+// an unavailable backend surfaces the same way at both ends.
+function probeAfter(verb: MutateVerb, subtype: string | undefined): AfterLister {
+  return async (plugin, ctx) => {
+    const outcome = await probe(plugin, ctx, { subtype, ...MUTATE_VERBS[verb].listOptions });
+    if (outcome.kind === 'ok') return outcome.statuses;
+    return { error: `verifying after the batch: ${probeOutcomeReason(outcome)}` };
+  };
+}
+
+/**
+ * One Backend batch: apply the verb to these refs ({@link applyRefs}), list
+ * the backend once more, and return its run judged from that listing (ADR
+ * 0052 rule 2). With no refs it applies and lists nothing, and `before`
+ * stands for both ends. A dry run takes no listing, since nothing changed for
+ * one to show (ADR 0056). A listing that cannot be taken fails the backend as
+ * a whole, and each ref keeps the failure its own attempt recorded (ADR 0052
+ * rule 4).
+ * @throws whatever {@link applyRefs} throws, and whatever an injected
+ * `listAfter` throws (the bundle code's `listAfter` throws once the run is
+ * cancelled).
+ */
+export async function runBatch(
+  plugin: Plugin,
+  ctx: PluginContext,
+  verb: MutateVerb,
+  refs: readonly PackageRef[],
+  opts: BatchOptions,
+): Promise<BatchResult> {
+  const pluginId = plugin.manifest.id;
+  const { before } = opts;
+  if (refs.length === 0) {
+    const run: PluginRun = opts.dryRun
+      ? dryRan(pluginId, [])
+      : { kind: 'ran', pluginId, refs, before, after: before };
+    return { outcomes: [], failures: [], run };
+  }
+  const applied = await applyRefs(plugin, ctx, verb, refs, opts);
+  if (opts.dryRun) return { ...applied, run: dryRan(pluginId, refs, applied.failures) };
+
+  const lister = opts.listAfter ?? probeAfter(verb, opts.subtype);
+  const list = () => lister(plugin, ctx);
+  const after = await (opts.onListAfter ?? ((run) => run()))(list);
+  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
+  if ('error' in after) {
+    return {
+      ...applied,
+      run: { kind: 'failed', pluginId, refs, reason: after.error, ...failures },
+    };
+  }
+  return { ...applied, run: { kind: 'ran', pluginId, refs, before, after, ...failures }, after };
 }
 
 /**

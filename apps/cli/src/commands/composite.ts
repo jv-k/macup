@@ -39,7 +39,8 @@ import {
   refKey,
   withMarker,
 } from '../plugins/operations';
-import { probe, probeOutcomeReason } from '../plugins/probe';
+import { type PluginRun, dryRan } from '../plugins/plugin-run';
+import { probe } from '../plugins/probe';
 import type {
   ListOptions,
   PackageStatus,
@@ -63,13 +64,7 @@ import {
   rejectFlagBeforeVerb,
   verbNames,
 } from './from-manifest';
-import {
-  type MutationMode,
-  type PluginRun,
-  buildMutationReport,
-  dryRan,
-  printMutationReport,
-} from './mutation-report';
+import { type MutationMode, buildMutationReport, printMutationReport } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
@@ -176,27 +171,18 @@ export async function listComposite(
 
 // What one constituent of `all install` or `all update` contributes to the
 // combined report, or nothing for one that is not a run at all: excluded by
-// skip.all, or with no verb to run. A backend that ran gets its after
-// snapshot here, through the same probe that planned it (ADR 0052 rule 2),
-// so the verdict is its own listing rather than its exit code: the outdated
-// listing for update, the full listing for install, the same shape its
-// before snapshot has, so a ref present at both ends reads as
-// `already-present` rather than dropping out of one of them. A probe that
-// fails afterwards is a whole-backend failure with the refs known, not a run
-// the report could classify: it must not read as `updated` or `installed` on
-// an empty listing. `nothing` is a backend that ran and had no work, so its
-// planning listing stands in for both snapshots, and it is not probed a
-// second time for a report that has nothing to reconcile. Under a dry run a
-// backend that ran is reported dry, with no snapshot at either end and every
-// ref it would have attempted `planned` (ADR 0056). An excluded, unavailable
-// or failed backend reports as it does in a wet run.
-async function compositeRunFor(
-  deps: CommandDeps,
+// skip.all, or with no verb to run. A backend that acted brings the run its
+// Backend batch judged from the listing right after it (ADR 0052 rule 2),
+// failed as a whole when that listing could not be taken, or dry under a dry
+// run (ADR 0056). `nothing` is a backend that ran and had no work, so its
+// planning listing stands in for both snapshots. An unavailable or failed
+// backend reports as it was planned.
+function compositeRunFor(
   mode: MutationMode,
   plan: ConstituentPlan,
   o: ConstituentOutcome,
   dryRun: boolean,
-): Promise<PluginRun | undefined> {
+): PluginRun | undefined {
   const pluginId = plan.plugin.manifest.id;
   switch (o.status) {
     case 'excluded':
@@ -210,27 +196,8 @@ async function compositeRunFor(
       if (dryRun) return dryRan(pluginId, []);
       return { kind: 'ran', pluginId, refs: [], before: plan.before, after: plan.before };
     case 'acted':
-      break;
+      return o.run;
   }
-  if (dryRun) return dryRan(pluginId, o.refs, o.failures);
-  const after = await withSpinner(
-    deps,
-    `Verifying ${plan.plugin.manifest.displayName} packages…`,
-    () => probe(plan.plugin, makeCtx(deps), MUTATE_VERBS[mode].listOptions),
-  );
-  const failures = o.failures ? { failures: o.failures } : {};
-  if (after.kind !== 'ok') {
-    const reason = `verifying after the batch: ${probeOutcomeReason(after)}`;
-    return { kind: 'failed', pluginId, refs: o.refs, reason, ...failures };
-  }
-  return {
-    kind: 'ran',
-    pluginId,
-    refs: o.refs,
-    before: plan.before,
-    after: after.statuses,
-    ...failures,
-  };
 }
 
 /** The flags the composite reads off `all install` / `all update`. */
@@ -333,7 +300,12 @@ async function runCompositeMutation(
       .map((p) => ({ pluginId: p.plugin.manifest.id, refs: p.refs, before: p.before }));
     await recordUpdateRun(deps.recordRun, batches, dryRun);
   }
-  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), { dryRun, elevation });
+  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), {
+    dryRun,
+    elevation,
+    onListAfter: (plugin, list) =>
+      withSpinner(runDeps, `Verifying ${plugin.manifest.displayName} packages…`, list),
+  });
 
   // A dry run that would run commands as root says so once, above the
   // report (ADR 0040). It asks for nothing.
@@ -347,7 +319,7 @@ async function runCompositeMutation(
   for (const o of outcomes) {
     if (o.status === 'excluded') printHuman(log.info(`${o.pluginId}: excluded (skip.all)`));
     const plan = planFor.get(o.pluginId);
-    const run = plan && (await compositeRunFor(runDeps, mode, plan, o, dryRun));
+    const run = plan && compositeRunFor(mode, plan, o, dryRun);
     if (run) runs.push(run);
   }
   const report = buildMutationReport(mode, runs, { dryRun, deferred });

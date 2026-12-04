@@ -10,14 +10,16 @@
 
 import type { MutateFailure } from '../errors';
 import {
+  type AfterListing,
   type ApplyOptions,
   MUTATE_VERBS,
   type PolicyStore,
-  applyRefs,
   mutateFor,
   planInstall,
+  runBatch,
   selectUpdate,
 } from '../plugins/operations';
+import type { PluginRun } from '../plugins/plugin-run';
 import { type ProbeOutcome, probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   MutateOptions,
@@ -52,9 +54,16 @@ export interface ConstituentPlan {
 
 /**
  * How {@link applyComposite} runs: the dry-run switch and the run's one
- * pre-authorization, each constituent's `applyRefs` reading both (ADR 0040).
+ * pre-authorization, each constituent's Backend batch reading both (ADR
+ * 0040), and the wrapper around each constituent's listing after its batch.
  */
-export type ApplyCompositeOptions = Pick<ApplyOptions, 'dryRun' | 'elevation'>;
+export interface ApplyCompositeOptions extends Pick<ApplyOptions, 'dryRun' | 'elevation'> {
+  /** Wraps one constituent's listing after its batch, where the consumer frames the wait. */
+  readonly onListAfter?: (
+    plugin: Plugin,
+    list: () => Promise<AfterListing>,
+  ) => Promise<AfterListing>;
+}
 
 /** What {@link planComposite} needs to know about the run beyond its mode. */
 export interface PlanOptions {
@@ -80,6 +89,8 @@ export interface ConstituentOutcome {
   /** Per-ref detail for the refs whose mutate threw, absent when every ref's call returned. Only on `acted`; a whole-backend failure is `error` with `message`. */
   readonly failures?: readonly MutateFailure[];
   readonly message?: string;
+  /** The Backend batch's run, judged from the listing after it. Set on every `acted` outcome. */
+  readonly run?: PluginRun;
 }
 
 /**
@@ -171,12 +182,15 @@ function planFromProbe(
 }
 
 /**
- * Apply a plan: each planned constituent's refs through the apply operation
- * (`applyRefs`), one call per ref, every ref attempted whatever happened to
+ * Apply a plan: each planned constituent's refs through its Backend batch
+ * (`runBatch`), one call per ref, every ref attempted whatever happened to
  * the one before it (ADR 0052), so a constituent whose `update()` fails
- * atomically on one ref still gets the rest of its batch. A ref's failure is
- * recorded as detail on the outcome for the report to classify against the
- * after snapshot, never as a verdict here. The one exception is cancellation:
+ * atomically on one ref still gets the rest of its batch. Each constituent is
+ * listed again right after its own batch, before the next one starts, and
+ * its run is judged from that listing, the same verb listing that planned it.
+ * A listing that cannot be taken fails that constituent as a whole, its refs
+ * keeping their own failures. A ref's failure is recorded as detail on the
+ * outcome, never as a verdict here. The one exception is cancellation:
  * a failure after the signal aborted is what a SIGINT-cancelled subprocess
  * threw, and the run must end there rather than march through the remaining
  * refs and backends. A constituent whose verb needs root runs under
@@ -204,16 +218,20 @@ export async function applyComposite(
       outcomes.push({ pluginId, status: 'nothing', refs: [] });
       continue;
     }
-    const { failures } = await applyRefs(plan.plugin, makeCtx(), mode, plan.refs, {
+    const { onListAfter } = opts;
+    const { failures, run } = await runBatch(plan.plugin, makeCtx(), mode, plan.refs, {
+      before: plan.before,
       dryRun: opts.dryRun,
       elevation: opts.elevation,
       healthCheck: false,
+      ...(onListAfter ? { onListAfter: (list) => onListAfter(plan.plugin, list) } : {}),
     });
     outcomes.push({
       pluginId,
       status: 'acted',
       refs: plan.refs,
       ...(failures.length > 0 ? { failures } : {}),
+      run,
     });
   }
   return outcomes;

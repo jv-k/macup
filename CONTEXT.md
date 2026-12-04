@@ -204,6 +204,10 @@ _Avoid_: wizard, TUI, app
 The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
 _Avoid_: non-interactive mode, plain mode
 
+**Command noun**:
+A word in the place a plugin id goes that names a thing macup does, such as `restore`, `doctor` or `bundle` (ADR 0029). Some command nouns take verbs of their own, as `bundle install` does.
+_Avoid_: action, flag action
+
 ### macup itself
 
 **Install channel**:

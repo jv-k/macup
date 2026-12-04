@@ -71,7 +71,7 @@ describe('loadBundles', () => {
     expect(lost?.source).toBeUndefined();
   });
 
-  // The CLI enforces a subtype pin over a flat one (`pinFor`, ADR 0035), and
+  // The CLI enforces a subtype pin over a flat one (`bundles/package.ts`, ADR 0035), and
   // the tab shows the pin the CLI enforces, on either path the tab reads.
   it.each<{ path: string; applist: string; bundles: State['bundles'] }>([
     {

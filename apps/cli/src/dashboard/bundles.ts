@@ -14,9 +14,8 @@
  * backend answers. A bundle's packages, their pins and their match against
  * a backend's listing all come from the Bundle package module
  * (`bundles/package.ts`, ADR 0089), so the tab gives the CLI's answers.
- * {@link supplierOrder} is the
- * order `f` steps through: every package, each parent in resolve order, then
- * the bundle itself (ADR 0046).
+ * {@link supplierOrder} is the order `f` steps through: every package, each
+ * parent in resolve order, then the bundle itself (ADR 0046).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -373,10 +372,11 @@ export function packageRows(
         from: pkg.from,
       };
     }
-    const check = checks.get(pkg.backend) ?? CHECKING;
-    const listed =
-      check.state === 'loaded' ? listedRow(check.statuses, plugin, pkg.ref) : undefined;
-    const row = judgedRow(base, check, (s) => s === listed);
+    const row = judgedRow(
+      base,
+      checks.get(pkg.backend) ?? CHECKING,
+      (s) => listedRow([s], plugin, pkg.ref) !== undefined,
+    );
     return { ...row, from: pkg.from };
   });
 }

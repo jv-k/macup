@@ -133,9 +133,9 @@ export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
 
 /**
  * Wires {@link runUndoRun} to the run records, the registry and macup's
- * confirm. Under `--json` the print seam puts the preview, the notices and
- * the prompt on stderr, so stdout holds the report document alone (ADR 0052
- * rule 7, ADR 0086).
+ * confirm. Under `--json` the print seam puts the preview and the notices on
+ * stderr, and the prompt draws there by default, so stdout holds the report
+ * document alone (ADR 0052 rule 7, ADR 0086).
  */
 export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const dryRun = args['dry-run'] === true;

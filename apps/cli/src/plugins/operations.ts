@@ -492,6 +492,19 @@ export function refKey(ref: PackageRef): string {
 }
 
 /**
+ * The failure among `failures` that names `ref`, matched by {@link refKey} so
+ * a formula's failure is never read as a same-named cask's. Absent when none
+ * names it, or when there are no failures at all.
+ */
+export function failureForRef(
+  failures: readonly MutateFailure[] | undefined,
+  ref: PackageRef,
+): MutateFailure | undefined {
+  const key = refKey(ref);
+  return failures?.find((f) => refKey(f.ref) === key);
+}
+
+/**
  * What one ref's thrown `install()` or `update()` contributes to the run's
  * failures. An `ErrMutateFailed` already names its refs with bounded
  * messages, so it is taken as-is; anything else is one failure for the ref
@@ -570,7 +583,7 @@ export interface ApplyOptions extends UninstallOptions {
 // nothing at all. Always set when the verb threw, so a consumer can tell a
 // throw from a return by it.
 function failureMessage(ref: PackageRef, named: readonly MutateFailure[], err: unknown): string {
-  const own = named.find((f) => refKey(f.ref) === refKey(ref));
+  const own = failureForRef(named, ref);
   return own?.message ?? named[0]?.message ?? boundFailureText(errorMessage(err));
 }
 

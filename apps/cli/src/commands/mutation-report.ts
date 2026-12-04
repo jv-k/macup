@@ -41,7 +41,7 @@
  */
 
 import type { MutateFailure } from '../errors';
-import { type UserMutateVerb, refKey } from '../plugins/operations';
+import { type UserMutateVerb, failureForRef, refKey } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as log from '../ui/log';
@@ -233,10 +233,6 @@ function isInstalledIn(index: ReadonlyMap<string, PackageStatus>, ref: PackageRe
   return index.get(refKey(ref))?.installed === true;
 }
 
-function failureFor(run: RanPlugin | DryRanPlugin, ref: PackageRef): MutateFailure | undefined {
-  return run.failures?.find((f) => refKey(f.ref) === refKey(ref));
-}
-
 // The backend's message only explains a failure; it is kept off the entry
 // entirely when absent so the JSON render carries no `detail: undefined` noise.
 function entry<O extends PackageOutcome>(
@@ -244,7 +240,7 @@ function entry<O extends PackageOutcome>(
   ref: PackageRef,
   outcome: O,
 ): PackageOutcomeEntry<O> {
-  const failure = outcome === 'failed' ? failureFor(run, ref) : undefined;
+  const failure = outcome === 'failed' ? failureForRef(run.failures, ref) : undefined;
   return failure
     ? { pluginId: run.pluginId, ref, outcome, detail: failure.message }
     : { pluginId: run.pluginId, ref, outcome };
@@ -261,7 +257,7 @@ function classifyInstall(run: RanPlugin): PackageOutcomeEntry<InstallOutcome>[] 
   return run.refs.map((ref) => {
     const outcome: InstallOutcome = isInstalledIn(before, ref)
       ? 'already-present'
-      : isInstalledIn(after, ref) || failureFor(run, ref) === undefined
+      : isInstalledIn(after, ref) || failureForRef(run.failures, ref) === undefined
         ? 'installed'
         : 'failed';
     return entry(run, ref, outcome);
@@ -278,7 +274,8 @@ function classifyUpdate(run: RanPlugin): PackageOutcomeEntry<UpdateOutcome>[] {
   return run.refs.map((ref) => {
     const status = after.get(refKey(ref))?.updateStatus;
     const failed =
-      status === 'outdated' || (status === 'unknown' && failureFor(run, ref) !== undefined);
+      status === 'outdated' ||
+      (status === 'unknown' && failureForRef(run.failures, ref) !== undefined);
     return entry(run, ref, failed ? 'failed' : 'updated');
   });
 }
@@ -286,7 +283,9 @@ function classifyUpdate(run: RanPlugin): PackageOutcomeEntry<UpdateOutcome>[] {
 // Nothing changed, so there is nothing to reconcile: a ref is what the run
 // would have done, unless its call threw anyway.
 function classifyDry(run: DryRanPlugin): PackageOutcomeEntry<'planned' | 'failed'>[] {
-  return run.refs.map((ref) => entry(run, ref, failureFor(run, ref) ? 'failed' : 'planned'));
+  return run.refs.map((ref) =>
+    entry(run, ref, failureForRef(run.failures, ref) ? 'failed' : 'planned'),
+  );
 }
 
 function unavailableEntries(run: UnavailablePlugin): PackageOutcomeEntry<'unavailable'>[] {
@@ -300,7 +299,7 @@ function failedEntries(run: FailedPlugin): PackageOutcomeEntry<'failed'>[] {
     pluginId: run.pluginId,
     ref,
     outcome: 'failed',
-    detail: run.failures?.find((f) => refKey(f.ref) === refKey(ref))?.message ?? run.reason,
+    detail: failureForRef(run.failures, ref)?.message ?? run.reason,
   }));
 }
 

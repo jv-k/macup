@@ -3,11 +3,11 @@
  * the machine. For each backend that tracks packages, the names installed but
  * not tracked, and the names tracked but not installed.
  *
- * The comparison is `reconcile()` in ./init-scaffold, the one bare `macup init`
- * makes, over the same scan with the full listing asked for: "installed" is
- * what init would file, and "not installed" tests against everything the
- * backend lists, as `init --prune` does. The applist is read through the
- * store's read, which never migrates or writes (ADR 0058).
+ * The comparison is `driftOf()` in `src/plugins/drift.ts`, the one bare
+ * `macup init` reads, over the same scan with the full listing asked for:
+ * "installed" is what init would file, and "not installed" tests against
+ * everything the backend lists, as `init --prune` does. The applist is read
+ * through the store's read, which never migrates or writes (ADR 0058).
  *
  * A backend that cannot answer is reported as such and is not drift by itself
  * (ADR 0036). So is one that the applist names and the PATH filter dropped
@@ -23,10 +23,11 @@ import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
 import { type DetectionPlan, detectInstalled, tracksPackages } from '../plugins/detect';
+import { driftOf } from '../plugins/drift';
+import type { TrackedStore } from '../plugins/operations';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
-import { reconcile } from './init-scaffold';
 import { withSpinner } from './spinner';
 
 /** One drifted name, under the applist key it belongs to. */
@@ -63,15 +64,11 @@ export interface DriftReport {
 export function driftReport(
   registry: readonly Plugin[],
   plan: DetectionPlan,
-  tracked: (key: ApplistKey) => readonly string[],
+  tracked: TrackedStore,
 ): DriftReport {
-  // Only keys the scan covered: a key whose listing failed reports nothing,
-  // so a backend that could not answer is never drift by itself.
-  const byKey = new Map(
-    reconcile(plan, tracked)
-      .filter((d) => plan.scanned.includes(d.key))
-      .map((d) => [d.key, d]),
-  );
+  // A key the scan did not cover has nothing on either side, so a backend
+  // that could not answer is never drift by itself.
+  const byKey = new Map(driftOf(plan, tracked).keys.map((d) => [d.key, d]));
 
   const backends = registry
     .filter((p) => tracksPackages(p.manifest))
@@ -81,8 +78,8 @@ export function driftReport(
         const d = byKey.get(key);
         return d ? [d] : [];
       });
-      const entries = (pick: 'untracked' | 'missing') =>
-        drift.flatMap((d) => d[pick].map((name) => ({ key: d.key, name })));
+      const untracked = drift.flatMap((d) => d.untracked.map((name) => ({ key: d.key, name })));
+      const missing = drift.flatMap((d) => d.missing.map(({ name }) => ({ key: d.key, name })));
       const unavailable = plan.unavailable.find((s) => s.pluginId === m.id);
       const failed = plan.failed.filter((s) => s.pluginId === m.id).map((s) => s.reason);
       const status: DriftStatus = unavailable ? 'unavailable' : failed.length > 0 ? 'failed' : 'ok';
@@ -92,8 +89,8 @@ export function driftReport(
         displayName: m.displayName,
         status,
         ...(reason ? { reason } : {}),
-        untracked: entries('untracked'),
-        missing: entries('missing'),
+        untracked,
+        missing,
       };
     });
 
@@ -187,8 +184,8 @@ export function formatDriftReport(
 export interface DiffInput {
   readonly registry: readonly Plugin[];
   readonly ctx: PluginContext;
-  /** The tracked names under a key, from a read that never writes. */
-  readonly tracked: (key: ApplistKey) => readonly string[];
+  /** The tracked set, from a read that never writes, with the claims on each name where it names them. */
+  readonly tracked: TrackedStore;
   readonly json: boolean;
   readonly print: (text: string) => void;
   readonly color?: boolean;
@@ -246,7 +243,7 @@ export function buildDiffCommand(deps: CliDeps) {
       const code = await runDiff({
         registry: deps.registry,
         ctx: deps.pluginContext,
-        tracked: (key) => store.list(key),
+        tracked: store,
         json,
         print: (s) => console.log(s),
         color: deps.color,

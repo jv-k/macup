@@ -6,8 +6,9 @@
  *
  * Detection is a read-only pass over the registry, and lives below the
  * commands in `src/plugins/detect.ts`, so `bundle create --all` shares it
- * without importing from here. This module previews, reconciles and writes
- * what that pass found.
+ * without importing from here. The comparison with the tracked set is
+ * `driftOf` in `src/plugins/drift.ts`, which `macup diff` reads too (#433).
+ * This module previews what the pass found and writes what the drift says.
  *
  * Writing merges, so it can only grow the applist (ADR 0047). `--prune` (#127)
  * is the opt-in other half: untrack what the scan did not find, under the keys
@@ -18,7 +19,7 @@
 
 import type { ApplistKey } from '../config/schema';
 import { type DetectionPlan, countDetected } from '../plugins/detect';
-import { ownName } from '../plugins/operations';
+import { type KeyDrift, driftOf } from '../plugins/drift';
 
 /**
  * What the scan found, as the block shown before writing anything and under
@@ -77,82 +78,21 @@ export interface ScaffoldInput {
   readonly confirmPrune: () => Promise<boolean>;
 }
 
-/** One applist key's drift between the applist and the machine (CONTEXT.md, Drift). */
-export interface KeyDrift {
-  readonly key: ApplistKey;
-  /** Names the scan filed under the key whose package the applist does not track. */
-  readonly untracked: string[];
-  /**
-   * Tracked names whose package the scan did not find installed. Always empty
-   * for a key the scan did not cover, so an unavailable or failed backend can
-   * never make its tracked names look missing (#127).
-   */
-  readonly missing: string[];
-}
-
-// How names under one key compare: by the package they denote (#170), so the
-// applist keeps the user's spelling and a re-listed bare name is no news.
-function identityOf(plan: DetectionPlan, key: ApplistKey): (name: string) => string {
-  return plan.listings?.[key]?.identity ?? ownName;
-}
-
-// The names whose package is not among `others`. Both directions of the
-// reconciliation ask this: found but not tracked, and tracked but not found.
-function absentFrom(
-  names: readonly string[],
-  others: readonly string[],
-  identity: (name: string) => string,
-): string[] {
-  const present = new Set(others.map(identity));
-  return names.filter((n) => !present.has(identity(n)));
-}
-
 /**
- * The one comparison between a scan and the applist, which `init` and `diff`
- * both read (#256). For each key the scan filed names under or covered: the
- * filed names not tracked, and the tracked names not installed.
- *
- * "Installed" is the key's full listing where the scan recorded one, so a
- * tracked dependency is not missing for not being a leaf (#178). Names compare
- * by identity, so a tracked `user/tap/foo` matches a listed `foo` (#170). Keys
- * the scan did not cover report nothing missing, which is the whole guard
- * against a mass untrack when a backend cannot answer (#127).
- */
-export function reconcile(
-  plan: DetectionPlan,
-  tracked: (key: ApplistKey) => readonly string[],
-): KeyDrift[] {
-  const filed = new Map<ApplistKey, readonly string[]>();
-  for (const g of plan.groups) filed.set(g.key, g.names);
-  const keys = new Set<ApplistKey>([...plan.scanned, ...filed.keys()]);
-  return [...keys].map((key) => {
-    const identity = identityOf(plan, key);
-    const names = tracked(key);
-    const found = filed.get(key) ?? [];
-    const installed = plan.listings?.[key]?.installed ?? found;
-    return {
-      key,
-      untracked: absentFrom(found, names, identity),
-      missing: plan.scanned.includes(key) ? absentFrom(names, installed, identity) : [],
-    };
-  });
-}
-
-/**
- * What `--prune` would untrack: the keys with missing names. Only a key the
+ * What `--prune` would untrack: the keys with prunable names. Only a key the
  * scan covered can have any (#127).
  */
 function staleOf(drift: readonly KeyDrift[]): KeyDrift[] {
-  return drift.filter((d) => d.missing.length > 0);
+  return drift.filter((d) => d.prunable.length > 0);
 }
 
 /** The stale entries by key, as both the live prompt and the dry run list them. */
 function staleLines(stale: readonly KeyDrift[]): string[] {
-  return stale.map((d) => `  ${d.key}: ${d.missing.join(', ')}`);
+  return stale.map((d) => `  ${d.key}: ${d.prunable.join(', ')}`);
 }
 
 function countStale(stale: readonly KeyDrift[]): number {
-  return stale.reduce((n, d) => n + d.missing.length, 0);
+  return stale.reduce((n, d) => n + d.prunable.length, 0);
 }
 
 /** The answer to one guarded write, with the pipe case kept apart from a plain "no". */
@@ -211,7 +151,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     // The store here is a read that never writes (ADR 0058), so a dry run
     // names the same entries the live prompt would, by key.
     if (pruning) {
-      const stale = staleOf(reconcile(plan, (key) => input.store.list(key)));
+      const stale = staleOf(driftOf(plan, input.store).keys);
       if (stale.length === 0) {
         print(
           `[dry-run] nothing to untrack: everything tracked under ${plan.scanned.join(', ')} was found`,
@@ -230,8 +170,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // and the non-TTY refusal exist to guard a modification, so with nothing to
   // add or untrack there is nothing to guard — failing there would contradict
   // "running it again adds only what is new" (ADR 0047).
-  const drift = reconcile(plan, (key) => input.store.list(key));
-  const pending = drift.filter((d) => d.untracked.length > 0);
+  const drift = driftOf(plan, input.store).keys;
+  const pending = drift.filter((d) => d.additions.length > 0);
   const stale = pruning ? staleOf(drift) : [];
 
   if (pending.length === 0 && stale.length === 0) {
@@ -258,8 +198,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     }
     if (answer === 'refused') return 1;
     if (answer === 'yes') {
-      for (const { key, untracked } of pending) {
-        addedTotal += input.store.add(key, untracked).added.length;
+      for (const { key, additions } of pending) {
+        addedTotal += input.store.add(key, additions).added.length;
       }
     }
   }
@@ -278,8 +218,8 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     );
     if (answer === 'refused') return 1;
     if (answer === 'yes') {
-      for (const { key, missing } of stale) {
-        removedTotal += input.store.remove(key, missing).removed.length;
+      for (const { key, prunable } of stale) {
+        removedTotal += input.store.remove(key, prunable).removed.length;
       }
     }
   }

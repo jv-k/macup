@@ -1,8 +1,8 @@
 // #256: `macup diff` reports the drift between the applist and the machine,
 // through the same reconciliation bare `macup init` uses. Driven with the real
 // brew and appstore plugins against the FixtureExecRunner: no live subprocess.
-// The comparison rules themselves (identity, leaves, covered keys) are the
-// shared reconciliation's, and init-scaffold.test.ts pins them there.
+// The comparison rules themselves (identity, leaves, covered keys, claims) are
+// the Drift module's, and test/unit/plugins/drift.test.ts pins them there.
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -60,7 +60,7 @@ async function diff(
   const code = await runDiff({
     registry: [brew, appstore],
     ctx: ctx(fixtures),
-    tracked: (key) => tracked[key] ?? [],
+    tracked: { list: (key) => tracked[key] ?? [] },
     json,
     print: (s) => out.push(s),
   });

@@ -54,6 +54,26 @@ export interface TrackedStore {
    * (ADR 0063). Absent on a store with no adopted bundles.
    */
   marker?(pluginId: string, ref: PackageRef): RowMarker | undefined;
+  /**
+   * Who holds a name in the tracked set: `applist` for a literal entry, then
+   * each adopted bundle that lists the package, by reference and in
+   * `bundles:` order (#433). Empty when nothing does. Absent on a store with
+   * no adopted bundles, where every listed name is the applist's.
+   */
+  claims?(key: ApplistKey, name: string): readonly string[];
+  /**
+   * The adopted bundles that contribute nothing: dangling, with no last-known
+   * set to stand in (#433). Absent means none.
+   */
+  unresolved?(): readonly UnresolvedBundle[];
+}
+
+/** An adopted bundle that does not resolve and has no last-known set, with why. */
+export interface UnresolvedBundle {
+  /** The reference as `bundles:` holds it. */
+  readonly ref: string;
+  /** Why it did not resolve, naming the fix where there is one. */
+  readonly reason: string;
 }
 
 /**

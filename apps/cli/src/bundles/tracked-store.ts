@@ -11,6 +11,9 @@
  * Skips come from the applist alone. `marker` names a moved bundle's added
  * packages and its surplus, so `list` can mark the rows instead of printing a
  * stderr line (ADR 0063).
+ * `claims` names who holds a name, the applist first and then each adopted
+ * bundle in `claimsOn` order, and `unresolved` names each dangling bundle with
+ * no last-known set, so the Drift module can tell the two apart (#433).
  *
  * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
  * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
@@ -88,6 +91,29 @@ export function trackedView(
       if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
       if (adopted.bundles.some((b) => b.moved?.added.some(is))) return 'added';
       return undefined;
+    },
+    claims(key, name) {
+      // claimsOn's order, but the applist claim reads the literal store live,
+      // as list() does, where claimsOn reads the resolve-time snapshot.
+      const target = manifestForKey(plugins, key)?.id;
+      const same = (n: string) =>
+        target === undefined ? n === name : identity(target, n) === identity(target, name);
+      const claims = literal.list(key).some(same) ? ['applist'] : [];
+      if (target === undefined) return claims;
+      for (const bundle of adopted.bundles) {
+        const listed = bundle.packages.some(
+          (pkg) => keyForRecord(plugins, pkg) === key && same(pkg.name),
+        );
+        if (listed) claims.push(bundle.ref);
+      }
+      return claims;
+    },
+    unresolved() {
+      return adopted.bundles.flatMap((b) =>
+        b.dangling !== undefined && b.lastKnown === undefined
+          ? [{ ref: b.ref, reason: b.dangling }]
+          : [],
+      );
     },
   };
 }

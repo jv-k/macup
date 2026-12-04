@@ -155,10 +155,10 @@ const always = (): boolean => true;
 /** The drawer, while it has the scroll keys, takes them, Escape and o (ADR 0064). */
 const drawerFree = (mode: Mode): boolean => !mode.drawer.focused;
 const onTable = (mode: Mode): boolean => table(mode) !== undefined;
-const tracks = (mode: Mode): boolean => table(mode)?.trackable === true;
+const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
-const tracked = (mode: Mode): boolean => table(mode)?.view === 'tracked';
+const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 
 const QUIT_HELP = { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' } as const;
 const SEARCH_HELP = { group: 'Act', keys: 's', says: 'Search and track' } as const;
@@ -187,18 +187,20 @@ const BINDINGS: readonly Binding[] = [
   },
   ...(
     [
-      [['row-down', 'row-up'], `${ARROW_KEYS} j k`, 'Move the cursor'],
+      [['row-down', 'row-up'], `${ARROW_KEYS} j k`, 'Move the cursor', 'Move'],
       [['page-down', 'page-up'], 'pgup pgdn', 'Move a page'],
       [['start'], 'home g', 'Jump to the top'],
       [['end'], 'end G', 'Jump to the bottom'],
     ] as const
   ).map(
-    ([these, keys, says], i): Binding => ({
+    ([these, keys, says, word]): Binding => ({
       layer: 'table',
       takes: moves(...these),
       live: drawerFree,
-      action: (_mode, key) => ({ kind: 'move', move: scrollMove(key) as ScrollMove }),
-      ...(i === 0 ? { hint: { cap: ARROW_KEYS, word: 'Move', drop: 13 } } : {}),
+      // takes() has matched, so the key moves, and the fallback never applies.
+      action: (_mode, key) => ({ kind: 'move', move: scrollMove(key) ?? these[0] }),
+      // Only the row keys have a hint, under the arrows' cap.
+      ...(word === undefined ? {} : { hint: { cap: ARROW_KEYS, word, drop: 13 } }),
       help: { group: 'Navigate', keys, says },
     }),
   ),
@@ -247,9 +249,9 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'table',
     takes: named('t'),
-    live: (mode) => tracks(mode) && idle(mode),
+    live: (mode) => canTrack(mode) && idle(mode),
     action: () => ({ kind: 'track' }),
-    hint: { cap: 't', word: (mode) => (tracked(mode) ? 'Untrack' : 'Track'), drop: 9 },
+    hint: { cap: 't', word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'), drop: 9 },
     help: { group: 'Act', keys: 't', says: 'Track or untrack' },
   },
   {
@@ -280,9 +282,9 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'table',
     takes: named('a'),
-    live: tracks,
+    live: canTrack,
     action: () => ({ kind: 'view' }),
-    hint: { cap: 'a', word: (mode) => (tracked(mode) ? 'Installed' : 'Tracked'), drop: 7 },
+    hint: { cap: 'a', word: (mode) => (trackedView(mode) ? 'Installed' : 'Tracked'), drop: 7 },
     help: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   },
   {

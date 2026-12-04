@@ -144,29 +144,16 @@ describe('hints', () => {
         'q Quit -',
       ],
     ],
-    [
-      'everything installed',
-      on({}, { view: 'installed' }),
-      [
-        'tab Next 8',
-        'shift+tab Back 1',
-        `${ARROW_KEYS} Move 13`,
-        'space Mark 12',
-        '/ Filter 10',
-        'u Update 11',
-        'U All 4',
-        'i Install 5',
-        't Track 9',
-        's Search 6',
-        'r Check 3',
-        'a Tracked 7',
-        'o Output 2',
-        '? Help -',
-        'q Quit -',
-      ],
-    ],
   ] as const)('names every table key, in order, on %s', (_case, mode, line) => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
+  });
+
+  // Catches a hint word that ignores the mode: t and a name what they do in the view on show.
+  it('words t and a for everything installed', () => {
+    const words = hints(on({}, { view: 'installed' })).filter(
+      (h) => h.key === 't' || h.key === 'a',
+    );
+    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['t Track', 'a Tracked']);
   });
 
   // Catches the dead hints of the gallery's "drawer, a verb running": the
@@ -271,18 +258,20 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
 ];
 
 const DRAWER = { open: true, room: true, focused: false };
-const MODES: readonly Mode[] = [
-  TABLE,
-  on({}, { view: 'installed' }),
-  on({}, { trackable: false, searchable: false }),
-  on({}, { filtered: true }),
-  on({ running: true }),
-  on({ running: true, drawer: DRAWER }),
-  on({ drawer: { open: true, room: false, focused: false } }),
-  on({ drawer: { ...DRAWER, focused: true } }),
-  { ...TABLE, tab: { kind: 'bundles' } },
-  { ...TABLE, tab: { kind: 'doctor' }, running: true },
-  ...(['overlay', 'preview', 'confirm', 'filter', 'help'] as const).map((modal) => on({ modal })),
+const MODES: readonly (readonly [string, Mode])[] = [
+  ['the table', TABLE],
+  ['everything installed', on({}, { view: 'installed' })],
+  ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
+  ['a kept filter', on({}, { filtered: true })],
+  ['a verb running', on({ running: true })],
+  ['a verb running, the drawer open', on({ running: true, drawer: DRAWER })],
+  ['the drawer open, no room', on({ drawer: { open: true, room: false, focused: false } })],
+  ['the drawer focused', on({ drawer: { ...DRAWER, focused: true } })],
+  ['the bundles tab', { ...TABLE, tab: { kind: 'bundles' } }],
+  ['the doctor tab, a verb running', { ...TABLE, tab: { kind: 'doctor' }, running: true }],
+  ...(['overlay', 'preview', 'confirm', 'filter', 'help'] as const).map(
+    (modal) => [`the ${modal} open`, on({ modal })] as const,
+  ),
 ];
 
 describe('the sweep over every mode and key', () => {
@@ -291,7 +280,7 @@ describe('the sweep over every mode and key', () => {
   );
 
   // Catches a hint for a dead key, and a key that acts with no help row.
-  it.each(MODES.map((mode) => [JSON.stringify(mode), mode] as const))('%s', (_name, mode) => {
+  it.each(MODES)('%s', (_name, mode) => {
     for (const hint of hints(mode)) {
       const named = KEYS.filter((k) => k.cap === hint.key);
       expect(named, `the hint ${hint.key} names a key in the set`).not.toEqual([]);

@@ -105,8 +105,9 @@ describe("the citty tree's arg definitions are the surface's (#148)", () => {
 });
 
 describe('the shells offer exactly the surface (#148)', () => {
-  // The shells complete the real backends; `all` is not in the registry and
-  // not completable today (`macup completions` passes `deps.registry`).
+  // The real backends' surfaces, read straight from the generators. `all`
+  // completes too, but `completionScript` appends it (#428), so this block
+  // passes the generators the backends alone. #438 replaces it.
   const zsh = generateZshCompletions(backends);
   const bash = generateBashCompletions(backends);
   const fish = generateFishCompletions(backends);

@@ -1,9 +1,9 @@
 /**
- * Shell detection / type guard shared by --completions and
- * --install-completions. Detection reads $SHELL, takes the basename, and
- * returns it iff it's one of the three supported shells. Returns
- * undefined for sh / tcsh / unset / unrecognised — callers print their
- * own "unknown shell" error.
+ * Shell detection, the type guard, and the one shell-argument resolution
+ * shared by `macup completions` and `macup install-completions`. Detection
+ * reads $SHELL, takes the basename, and returns it iff it's one of the three
+ * supported shells. `init` uses the guard with its own check, because bare
+ * `init` is the scaffolder rather than an auto-detect.
  *
  * @module
  */
@@ -26,4 +26,31 @@ export function detectShellFromEnv(env: NodeJS.ProcessEnv): Shell | undefined {
   const base = shellPath.split('/').pop()?.toLowerCase();
   if (!base) return undefined;
   return isShell(base) ? base : undefined;
+}
+
+/**
+ * A completion command's shell argument as a {@link Shell}: the named shell, or
+ * the one `$SHELL` names when the value is empty. Reports a shell it cannot
+ * resolve on stderr and sets `process.exitCode` to 1, so the caller only has
+ * to stop.
+ * @param value the trigger arg's value; `''` asks for auto-detection.
+ * @returns undefined when the shell is unknown or cannot be detected.
+ */
+export function resolveShellArg(value: string, env: NodeJS.ProcessEnv): Shell | undefined {
+  if (value === '') {
+    const detected = detectShellFromEnv(env);
+    if (!detected) {
+      console.error(
+        `error: could not detect shell from $SHELL. Pass one of: ${SUPPORTED_SHELLS.join(', ')}.`,
+      );
+      process.exitCode = 1;
+      return undefined;
+    }
+    console.error(`[detected ${detected} from $SHELL]`);
+    return detected;
+  }
+  if (isShell(value)) return value;
+  console.error(`error: unknown shell "${value}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`);
+  process.exitCode = 1;
+  return undefined;
 }

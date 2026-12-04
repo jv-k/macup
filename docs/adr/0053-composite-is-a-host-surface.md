@@ -77,3 +77,11 @@ special case was redundant once written down.
 - The next backend some backend-less feature needs to fan out over (should one arise) has a
   precedent to follow: a host module with its own declaration, not a plugin standing in for "every
   plugin".
+
+## Amendment: completions take the composite from the completions module (2026-12-04, #428)
+
+The Decision above has each read-only surface append `COMPOSITE_DECLARATION` at its call site. For completions that left a gap. c9391a3 (#140) appended the declaration in `install-completions.ts` and did not touch `completions.ts`, so `macup install-completions` offered `all` and no script that `macup completions` printed did. The Homebrew formula generates its zsh, bash and fish completions with `macup completions` (ADR 0071), so every brew install would have shipped without `all`.
+
+**Completions take the composite from the completions module.** `completionScript(shell, registry)` in `completions/index.ts` holds the one generator map and appends `COMPOSITE_DECLARATION` itself, through `withComposite`. `macup completions` and `macup install-completions` pass it the real backends alone, so no caller can leave `all` out, and the two commands give the same script.
+
+Help, the docs reference and `macup plugins` still append the composite at their call sites.

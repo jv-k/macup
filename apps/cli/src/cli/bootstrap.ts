@@ -64,7 +64,8 @@ export interface BootstrapInput {
   readonly theme?: string;
   /**
    * `--json` is on the command line: stdout belongs to the document, so a
-   * plugin's informational lines go to stderr (ADR 0056 rule 6).
+   * plugin's informational lines go to stderr and no spinner draws (ADR 0056
+   * rule 6).
    */
   readonly json?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
@@ -311,7 +312,8 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   return {
     exec,
     log,
-    suppressBar: input.debug,
+    // Under --json no spinner draws, so stdout holds only the document (#436).
+    suppressBar: input.debug || input.json === true,
     verbose: input.verbose,
     debug: input.debug,
     color,

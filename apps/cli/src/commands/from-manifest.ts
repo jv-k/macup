@@ -196,7 +196,7 @@ async function finishMutation(
   const { manifest } = plugin;
   const { mode, refs, dryRun, showJson, subtype } = run;
   const reportOpts = { dryRun, deferred: run.deferred ?? [] };
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
+  const printHuman = routeOutput(showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
   // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
   const { label, listOptions } = MUTATE_VERBS[mode];
@@ -227,7 +227,7 @@ async function finishMutation(
     run.before ??
     (dryRun
       ? []
-      : await withSpinner(spinnerDeps, `Checking ${manifest.displayName} packages…`, () =>
+      : await withSpinner(deps, `Checking ${manifest.displayName} packages…`, () =>
           probeOrThrow(plugin, makeCtx(deps), listOpts),
         ));
 
@@ -245,12 +245,11 @@ async function finishMutation(
     dryRun,
     elevation,
     onAttempt: (ref, index, total, attempt) =>
-      withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
+      withUserActionSpinner(deps, log.counter(index, total, label, ref.name), attempt),
     onHealthCheck: dryRun
       ? undefined
-      : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
-    onListAfter: (list) =>
-      withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, list),
+      : (check) => withSpinner(deps, `Checking ${manifest.id} health…`, check),
+    onListAfter: (list) => withSpinner(deps, `Verifying ${manifest.displayName} packages…`, list),
   });
 
   if (dryRun) {
@@ -402,12 +401,12 @@ export interface ListRun {
 export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): Promise<void> {
   const { manifest } = plugin;
   const { subtype, onlyOutdated = false, showAll = false, showJson = false } = run;
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
+  const printHuman = routeOutput(showJson);
 
   // Tracked scoping, the fell-back verdict, the plugin's warnings, and
   // `--all`'s tracked names all come back as data from the operation
   // (#141, #5).
-  const result = await withSpinner(spinnerDeps, `Fetching ${manifest.displayName} packages…`, () =>
+  const result = await withSpinner(deps, `Fetching ${manifest.displayName} packages…`, () =>
     listPackages(plugin, makeCtx(deps), openTracked(deps, 'read'), {
       subtype,
       onlyOutdated,
@@ -479,7 +478,7 @@ export async function runInstall(
 ): Promise<void> {
   const { manifest } = plugin;
   const { subtype, names = [], dryRun = false, showJson = false } = run;
-  const { printHuman } = routeOutput(deps, showJson);
+  const printHuman = routeOutput(showJson);
 
   // Availability first, before the applist is read or a snapshot taken,
   // so an unavailable backend fails outright exactly as it did before
@@ -537,7 +536,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   const { manifest } = plugin;
   const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
   const { defer = true, yes = false } = run;
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
+  const printHuman = routeOutput(showJson);
 
   // The outdated listing, the pin/skip selection over it, and the scoping
   // to explicit names or the tracked set all come back as data from the
@@ -547,7 +546,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   // is a real error and propagates, so the user finds out their pins aren't
   // honored rather than silently upgrading across them.
   const plan = await withSpinner(
-    spinnerDeps,
+    deps,
     `Checking ${manifest.displayName} for outdated packages…`,
     () => planUpdate(plugin, makeCtx(deps), openTracked(deps, 'act'), { subtype, names, showAll }),
   );
@@ -575,7 +574,7 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
   // the id `xcode`, and the report matches each ref to its after-snapshot
   // entry by kind and name.
-  const open = await checkOpenApps(spinnerDeps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
+  const open = await checkOpenApps(deps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
   const deferred = defer ? open : [];
   if (!defer) {
     await offerQuit(open, { ctx: makeCtx(deps), printHuman, ask: deps.ask, yes, dryRun });

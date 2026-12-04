@@ -38,6 +38,29 @@ export interface MainEnv {
   readonly onPath?: readonly string[];
   /** A runner in place of the one built from `fixtures`, so a test can watch its calls. */
   readonly exec?: ExecRunner;
+  /**
+   * Fake a terminal on both streams for the run: `process.stdout.isTTY` and
+   * `process.stderr.isTTY` read true, and are put back when it ends. Off by
+   * default, so a run sees the pipe vitest gives it.
+   */
+  readonly tty?: boolean;
+}
+
+// Set `isTTY` on both streams for the length of a run, and return the undo.
+// Defined as an own property, so a stream that had none gets none back.
+function fakeTerminal(): () => void {
+  const streams = [process.stdout, process.stderr];
+  const saved = streams.map((s) => Object.getOwnPropertyDescriptor(s, 'isTTY'));
+  for (const s of streams) {
+    Object.defineProperty(s, 'isTTY', { value: true, configurable: true, writable: true });
+  }
+  return () => {
+    streams.forEach((s, i) => {
+      const was = saved[i];
+      if (was) Object.defineProperty(s, 'isTTY', was);
+      else Reflect.deleteProperty(s, 'isTTY');
+    });
+  };
 }
 
 const RECORDINGS = join(import.meta.dirname, 'recordings');
@@ -90,10 +113,12 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
       onPath: (bin) => exec.onPath(bin),
     }),
   };
+  const restoreTerminal = sandbox.tty ? fakeTerminal() : () => {};
   try {
     const code = await main(['node', 'macup', ...args], deps);
     return { code, stdout: out.join(''), stderr: err.join('') };
   } finally {
     for (const spy of spies) spy.mockRestore();
+    restoreTerminal();
   }
 }

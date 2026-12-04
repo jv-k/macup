@@ -75,8 +75,8 @@ describe('list renders the listing', () => {
   afterEach(() => vi.restoreAllMocks());
 
   // Nothing tracked, so the operation falls back to everything installed.
-  function listOf(plugin: Plugin, suppressBar = true): CommandDef {
-    const tree = commandsFromManifest(plugin, { ...fakeDeps(applist), suppressBar });
+  function listOf(plugin: Plugin): CommandDef {
+    const tree = commandsFromManifest(plugin, fakeDeps(applist));
     return (tree.subCommands as SubCommandsDef).list as CommandDef;
   }
 
@@ -103,7 +103,8 @@ describe('list renders the listing', () => {
 
   it('--json keeps stdout a document on a terminal: no spinner line, and the no-tracked notice on stderr', async () => {
     // withSpinner only engages on a TTY, so CI would never catch chatter on
-    // stdout; the bar is left on, as the terminal default has it.
+    // stdout. The bar is off, as bootstrap sets it under --json (#436); the
+    // entry point's own setting is proven in json-owns-stdout.test.ts.
     const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
     Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
     const out = captureStdout();
@@ -112,7 +113,7 @@ describe('list renders the listing', () => {
       .spyOn(console, 'error')
       .mockImplementation((m?: unknown) => void errLines.push(String(m)));
     try {
-      await runCommand(listOf(healthyPlugin(), false), { rawArgs: ['--json'] });
+      await runCommand(listOf(healthyPlugin()), { rawArgs: ['--json'] });
     } finally {
       out.restore();
       errSpy.mockRestore();

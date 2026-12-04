@@ -29,25 +29,16 @@ export interface SpinnerDeps {
   readonly suppressBar: boolean;
 }
 
-/** Where a verb's output goes: the deps its spinners run under, and the printer for lines meant for a person. */
-export interface OutputRoute<D extends SpinnerDeps> {
-  readonly deps: D;
-  readonly printHuman: (text: string) => void;
-}
-
 /**
- * The `--json` seam every verb that renders a document shares (#188). JSON
- * owns stdout, so the spinners' "done." lines are suppressed and every human
- * line (headers, notices, the empty-run hints) goes to stderr: a piped stdout
- * holds only the document and the hints still reach a watching terminal.
- * Without `--json` both go to stdout as ever. Spelled once, here, so a new
- * verb cannot spell it another way. On a terminal the backend's own streamed
- * output still lands on stdout, as it does for `list`.
+ * The printer for a verb's lines meant for a person (#188). JSON owns stdout,
+ * so under `--json` every human line (headers, notices, the empty-run hints)
+ * goes to stderr: a piped stdout holds only the document and the hints still
+ * reach a watching terminal. Without `--json` they go to stdout as ever. The
+ * spinners need no route of their own, because bootstrap suppresses the bar
+ * under `--json` (#436).
  */
-export function routeOutput<D extends SpinnerDeps>(deps: D, showJson: boolean): OutputRoute<D> {
-  return showJson
-    ? { deps: { ...deps, suppressBar: true }, printHuman: log.printErr }
-    : { deps, printHuman: log.print };
+export function routeOutput(showJson: boolean): (text: string) => void {
+  return showJson ? log.printErr : log.print;
 }
 
 /**

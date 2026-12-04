@@ -32,7 +32,7 @@ export interface CliDeps {
   readonly exec: ExecRunner;
   /** Host-routed output. @see {@link Logger} */
   readonly log: Logger;
-  /** Suppress spinners and progress; set under `--debug`, where the tracer owns output. */
+  /** Suppress spinners and progress; set under `--debug`, where the tracer owns output, and under `--json`, where the document owns stdout. */
   readonly suppressBar: boolean;
   /** `--verbose`. */
   readonly verbose: boolean;

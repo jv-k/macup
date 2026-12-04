@@ -225,7 +225,7 @@ async function runCompositeMutation(
 ): Promise<void> {
   const { dryRun } = flags;
   const showJson = flags.json;
-  const { deps: runDeps, printHuman } = routeOutput(deps, showJson);
+  const printHuman = routeOutput(showJson);
   const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
   const tracked = deps.trackedView === undefined ? store : await deps.trackedView(store, 'act');
@@ -235,7 +235,7 @@ async function runCompositeMutation(
   const open =
     mode === 'update'
       ? await checkOpenApps(
-          runDeps,
+          deps,
           makeCtx(deps),
           planned.filter((p) => p.status === 'planned'),
         )
@@ -295,7 +295,7 @@ async function runCompositeMutation(
     dryRun,
     elevation,
     onListAfter: (plugin, list) =>
-      withSpinner(runDeps, `Verifying ${plugin.manifest.displayName} packages…`, list),
+      withSpinner(deps, `Verifying ${plugin.manifest.displayName} packages…`, list),
   });
 
   // A dry run that would run commands as root says so once, above the
@@ -376,7 +376,7 @@ export function buildCompositeCommand(
       };
 
       const { statuses, markers } = await withSpinner(
-        routeOutput(deps, showJson).deps,
+        deps,
         `Fetching ${manifest.displayName} packages…`,
         () => listComposite(constituents, listCtx, { onlyOutdated }, openTracked(deps, 'read')),
       );

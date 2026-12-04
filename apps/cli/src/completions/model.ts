@@ -100,7 +100,12 @@ export interface GlobalFlagNode {
   /** Present when a path follows: how zsh names the value, and the extensions it offers. */
   readonly path?: { readonly hint: string; readonly extensions?: readonly string[] };
   /** Present when one of a fixed set of words follows: its hint, and the words. */
-  readonly value?: { readonly hint: string; readonly choices: readonly string[] };
+  readonly value?: { readonly hint: string; readonly choices: readonly string[] } /**
+   * True when the flag is offered past the head word as well as before it. A
+   * flag that takes a path or a word is usable alongside a plugin's or a
+   * noun's args (#17), and the modifiers are offered before the head alone.
+   */;
+  readonly anywhere: boolean;
 }
 
 /** What TAB offers at each word position. @see {@link completionModel} */
@@ -167,6 +172,7 @@ export function completionModel(plugins: readonly Plugin[]): CompletionModel {
       word: `--${f.name}`,
       ...(f.alias ? { alias: `-${f.alias}` } : {}),
       description: f.description,
+      anywhere: Boolean(f.path || f.value),
       ...(f.path ? { path: f.path } : {}),
       ...(f.value ? { value: f.value } : {}),
     })),

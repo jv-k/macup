@@ -10,7 +10,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { completionScript } from '../../../src/completions';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 
@@ -20,13 +20,13 @@ const BASH = '/bin/bash';
 let dir: string;
 let script: string;
 
-beforeAll(async () => {
+beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'macup-bash-live-'));
   script = join(dir, 'macup.bash');
   await writeFile(script, completionScript('bash', BUILTIN_PLUGINS));
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -56,7 +56,23 @@ describe.skipIf(!existsSync(BASH))("bash's _macup", () => {
       ['macup', 'outdated', '--json', '--'],
       ['--json', '--changes', '--notify', '--applist', '--log', '--theme'],
     ],
-    ['a one-letter global alias', ['macup', '-h'], ['-h']],
+    [
+      'the global flags with their one-letter aliases',
+      ['macup', '-'],
+      [
+        '--help',
+        '-h',
+        '--version',
+        '-v',
+        '--verbose',
+        '-V',
+        '--debug',
+        '-D',
+        '--applist',
+        '--log',
+        '--theme',
+      ],
+    ],
   ])('offers %s', async (_, words, offered) => {
     expect(await complete(words)).toEqual(offered);
   });

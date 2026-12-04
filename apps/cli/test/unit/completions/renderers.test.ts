@@ -1,7 +1,8 @@
 // #438: each renderer writes the completion model in its shell's syntax. The
 // model test decides what each slot offers. This file proves every node of the
 // model reaches each script, and that each renderer escapes every quoting
-// context it writes. It is the only test that imports a renderer.
+// context it writes. Only this file and the parser checks in
+// `shellcheck.test.ts` call a renderer directly.
 
 import { describe, expect, it } from 'vitest';
 import { withComposite } from '../../../src/commands/composite';

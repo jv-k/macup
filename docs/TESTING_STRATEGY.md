@@ -23,14 +23,14 @@ apps/cli/test/
 ├── unit/            # function-level tests against pure modules
 │   ├── cli/         # argv parsing
 │   ├── commands/    # command handlers, completions install, json output
-│   ├── completions/ # shell completion generators
+│   ├── completions/ # the completion model and the shell renderers
 │   ├── config/      # paths, schema
 │   ├── exec/        # ExecRunner, fixtures, streaming, tracing
 │   ├── plugins/     # registry, selection, conformance
 │   └── ui/          # logo, wrap-text, stream-sink, pager, width, hang
 ├── integration/     # multi-module flows (still hermetic)
 │   ├── commands/    # cleanup, config, restore, the verbs' flag plumbing and rendering
-│   ├── completions/ # shellcheck of the generated bash script
+│   ├── completions/ # the scripts parsed by their shells, bash's live _macup, the name lookup
 │   ├── config/      # backup, store
 │   ├── exec/        # log file, PTY streaming
 │   └── plugins/     # one file per built-in plugin, driven by recordings

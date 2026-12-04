@@ -14,11 +14,11 @@ import { boundedLookup } from './lookup';
 import type { CompletionModel, GlobalFlagNode, NounNode, VerbNode } from './model';
 
 // Every word is written single-quoted, where only `'` is special.
-const q = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
+const singleQuoted = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
 
 // The description inside the brackets of a `_values` item or an `_arguments`
 // spec. A `]` would end it, so it and the backslash that escapes it are
-// escaped. The result still goes through `q`.
+// escaped. The result still goes through `singleQuoted`.
 const bracketed = (s: string): string => s.replace(/[\\[\]]/g, '\\$&');
 
 // One side of a `_describe` item. The first bare colon splits the word from its
@@ -44,23 +44,26 @@ function lookupHelper(lookup: NameLookup): string {
 // value spec, narrowed to the declared extensions when the model names any.
 function globalSpec(f: GlobalFlagNode): string {
   const desc = `[${bracketed(f.description)}]`;
-  if (f.alias) return `${q(`(${f.alias} ${f.word})`)}{${f.alias},${f.word}}${q(desc)}`;
-  if (f.value) return q(`${f.word}${desc}:${f.value.hint}:(${f.value.choices.join(' ')})`);
+  if (f.alias)
+    return `${singleQuoted(`(${f.alias} ${f.word})`)}{${f.alias},${f.word}}${singleQuoted(desc)}`;
+  if (f.value)
+    return singleQuoted(`${f.word}${desc}:${f.value.hint}:(${f.value.choices.join(' ')})`);
   const glob = f.path?.extensions ? ` -g "*.(${f.path.extensions.join('|')})"` : '';
-  return q(`${f.word}${desc}:${f.path?.hint ?? 'value'}:_files${glob}`);
+  return singleQuoted(`${f.word}${desc}:${f.path?.hint ?? 'value'}:_files${glob}`);
 }
 
 // A `_values` item: the word, and its description in brackets. A plugin verb
 // has no description of its own, so zsh shows its word.
 const valuesItem = (word: string, description: string): string =>
-  q(`${word}[${bracketed(description)}]`);
+  singleQuoted(`${word}[${bracketed(description)}]`);
 
-const flagValues = (flags: readonly string[]): string => `_values 'flag' ${flags.map(q).join(' ')}`;
+const flagValues = (flags: readonly string[]): string =>
+  `_values 'flag' ${flags.map(singleQuoted).join(' ')}`;
 
 // What one noun offers in the slot after it: its shells, then its flags.
 function nounSlot(n: NounNode): string {
   return [
-    ...(n.shells.length > 0 ? [`_values 'shell' ${n.shells.map(q).join(' ')}`] : []),
+    ...(n.shells.length > 0 ? [`_values 'shell' ${n.shells.map(singleQuoted).join(' ')}`] : []),
     ...(n.flags.length > 0 ? [flagValues(n.flags)] : []),
   ].join('; ');
 }
@@ -83,7 +86,7 @@ export function renderZsh(model: CompletionModel): string {
   // next to it in the menu. The command nouns share the plugin slot: `macup
   // restore` is spelled where a plugin id would go, so both are offered.
   const describeItem = (word: string, description: string): string =>
-    q(`${described(word)}:${described(description)}`);
+    singleQuoted(`${described(word)}:${described(description)}`);
   const pluginEntries = model.heads
     .filter((h) => h.kind === 'plugin')
     .map((h) => describeItem(h.word, h.description))

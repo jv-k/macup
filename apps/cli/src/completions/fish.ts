@@ -19,9 +19,9 @@ const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
 /** Escapes the characters a fish double-quoted string treats specially: `\`, `"` and `$`. */
 export const fishQuoted = (s: string): string => s.replace(/[\\"$]/g, '\\$&');
 
-const d = (text: string): string => `-d "${fishQuoted(text)}"`;
+const described = (text: string): string => `-d "${fishQuoted(text)}"`;
 
-// A flag as fish declares it: `--json` is `-l json`, and `-V` is `-s V`.
+// A `--`-spelled flag as fish declares it: `--json` is `-l json`.
 const long = (flag: string): string => `-l ${flag.replace(/^--/, '')}`;
 
 /**
@@ -50,11 +50,11 @@ export function renderFish(model: CompletionModel): string {
     // A word-valued flag takes an argument and offers its words, wherever a
     // path flag can go.
     ...model.globalFlags.map((f) =>
-      f.path
-        ? `complete -c macup ${long(f.word)} -r -F ${d(f.description)}`
-        : f.value
-          ? `complete -c macup ${long(f.word)} -x -a "${f.value.choices.join(' ')}" ${d(f.description)}`
-          : `complete -c macup -n "__fish_use_subcommand"${f.alias ? ` -s ${f.alias.slice(1)}` : ''} ${long(f.word)} ${d(f.description)}`,
+      f.anywhere && f.path
+        ? `complete -c macup ${long(f.word)} -r -F ${described(f.description)}`
+        : f.anywhere && f.value
+          ? `complete -c macup ${long(f.word)} -x -a "${f.value.choices.join(' ')}" ${described(f.description)}`
+          : `complete -c macup -n "__fish_use_subcommand"${f.alias ? ` -s ${f.alias.slice(1)}` : ''} ${long(f.word)} ${described(f.description)}`,
     ),
     '',
     // Nouns, not flags (ADR 0029), so they complete as subcommands, in the
@@ -63,7 +63,8 @@ export function renderFish(model: CompletionModel): string {
     ...model.heads
       .filter((h) => h.kind !== 'plugin')
       .map(
-        (h) => `complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${d(h.description)}`,
+        (h) =>
+          `complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${described(h.description)}`,
       ),
     '',
     '# Plugin subcommands',
@@ -71,14 +72,16 @@ export function renderFish(model: CompletionModel): string {
 
   for (const h of model.heads) {
     if (h.kind !== 'plugin') continue;
-    lines.push(`complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${d(h.description)}`);
+    lines.push(
+      `complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${described(h.description)}`,
+    );
     for (const verb of h.verbs) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${h.word}" -a "${verb.word}" ${d(verb.word)}`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${h.word}" -a "${verb.word}" ${described(verb.word)}`,
       );
       for (const flag of verb.flags) {
         lines.push(
-          `complete -c macup -n "__fish_seen_subcommand_from ${h.word}; and __fish_seen_subcommand_from ${verb.word}" ${long(flag)} ${d(flag)}`,
+          `complete -c macup -n "__fish_seen_subcommand_from ${h.word}; and __fish_seen_subcommand_from ${verb.word}" ${long(flag)} ${described(flag)}`,
         );
       }
     }
@@ -94,11 +97,11 @@ export function renderFish(model: CompletionModel): string {
     lines.push(`# ${noun.word} verbs`);
     for (const verb of noun.verbs) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${noun.word}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.word}" ${d(verb.description ?? verb.word)}`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${noun.word}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.word}" ${described(verb.description ?? verb.word)}`,
       );
       const gate = `__fish_seen_subcommand_from ${noun.word}; and __fish_seen_subcommand_from ${verb.word}`;
       for (const flag of verb.flags) {
-        lines.push(`complete -c macup -n "${gate}" ${long(flag)} ${d(flag)}`);
+        lines.push(`complete -c macup -n "${gate}" ${long(flag)} ${described(flag)}`);
       }
       // Names fill the first slot after the verb, `macup bundle show <TAB>`, and no later one.
       if (verb.names) {
@@ -125,7 +128,7 @@ export function renderFish(model: CompletionModel): string {
   for (const n of nouns) {
     for (const flag of n.flags) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${n.word}" ${long(flag)} ${d(flag)}`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${n.word}" ${long(flag)} ${described(flag)}`,
       );
     }
   }

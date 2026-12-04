@@ -43,16 +43,17 @@ export function renderBash(model: CompletionModel): string {
   const globalFlags = model.globalFlags
     .flatMap((f) => (f.alias ? [f.word, f.alias] : [f.word]))
     .join(' ');
-  // The path-taking flags: bash completes a file after them, and offers them
-  // wherever a flag can go, since both are usable alongside plugin/action args.
-  const pathFlags = model.globalFlags.filter((f) => f.path).map((f) => f.word);
-  const prevIsPath = pathFlags.map((f) => `"$prev" == "${f}"`).join(' || ');
+  // The path-taking flags: bash completes a file after them.
+  const prevIsPath = model.globalFlags
+    .filter((f) => f.path)
+    .map((f) => `"$prev" == "${f.word}"`)
+    .join(' || ');
   // The word-valued flags: bash offers the flag's words after it.
-  const valueFlags = model.globalFlags.filter((f) => f.value);
-  const valueCases = valueFlags
+  const valueCases = model.globalFlags
+    .filter((f) => f.value)
     .map((f) => `    ${f.word}) ${offer(f.value?.choices ?? [])}; return ;;`)
     .join('\n');
-  const anywhereFlags = [...pathFlags, ...valueFlags.map((f) => f.word)];
+  const anywhereFlags = model.globalFlags.filter((f) => f.anywhere).map((f) => f.word);
 
   // The slot after the head word: a plugin's or a verb noun's verbs, a noun's
   // shells and flags.
@@ -143,8 +144,8 @@ ${nameCases}
     case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
 ${flagCases}
     esac
-    # --applist and --theme are usable alongside plugin/action args, so offer
-    # them here too, appended rather than replacing the per-command flags above.
+    # The global flags the model offers past the head word, appended rather
+    # than replacing the per-command flags above.
     COMPREPLY+=( $(compgen -W "${anywhereFlags.join(' ')}" -- "$cur") )
     return
   fi

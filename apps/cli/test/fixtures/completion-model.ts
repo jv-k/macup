@@ -39,15 +39,17 @@ export const HOSTILE_MODEL: CompletionModel = {
     },
   ],
   globalFlags: [
-    { word: '--help', alias: '-h', description: `Help ${HOSTILE}` },
+    { word: '--help', alias: '-h', description: `Help ${HOSTILE}`, anywhere: false },
     {
       word: '--applist',
       description: `Applist ${HOSTILE}`,
+      anywhere: true,
       path: { hint: 'applist', extensions: ['yaml', 'yml'] },
     },
     {
       word: '--theme',
       description: `Theme ${HOSTILE}`,
+      anywhere: true,
       value: { hint: 'name', choices: ['dark', 'light'] },
     },
   ],

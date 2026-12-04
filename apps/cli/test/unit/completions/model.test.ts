@@ -142,11 +142,12 @@ describe('completionModel', () => {
     ]);
   });
 
-  // #16, #17: a flag that takes a path completes a file after it.
-  it('--applist and --log take a path, and --theme takes one of its words (#16, #17)', () => {
+  // #16, #17: a flag that takes a path completes a file after it, and is
+  // offered past the head word as well as before it.
+  it('--applist and --log take a path, --theme one of its words, and the three are offered anywhere (#16, #17)', () => {
     const taking = model.globalFlags
-      .filter((f) => f.path || f.value)
-      .map((f) => [f.word, f.path ? 'path' : 'words']);
+      .filter((f) => f.anywhere)
+      .map((f) => [f.word, f.path ? 'path' : f.value ? 'words' : 'none']);
     expect(taking).toEqual([
       ['--applist', 'path'],
       ['--log', 'path'],

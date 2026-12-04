@@ -49,7 +49,7 @@
  * @module
  */
 
-import { type ColorInput, RGBA, TextAttributes } from '@opentui/core';
+import { type ColorInput, type KeyEvent, RGBA, TextAttributes } from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
@@ -82,15 +82,7 @@ import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
-import {
-  CONFIRM_HINTS,
-  DOCTOR_HINTS,
-  DRAWER_HINTS,
-  FILTER_HINTS,
-  HELP_HINTS,
-  HelpOverlayView,
-  HintLine,
-} from './help';
+import { HelpOverlayView, HintLine } from './help';
 import { type Action, type Modal, type Mode, hints as keyMapHints, route } from './keymap';
 import {
   CLIP_GAP,
@@ -132,7 +124,7 @@ import {
   tableRows,
   targetText,
 } from './rows';
-import { scrollKey, scrollTo, useWindow } from './scroll';
+import { scrollTo, useWindow } from './scroll';
 import { searchTargets } from './search';
 import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
@@ -882,32 +874,45 @@ export function Dashboard({
     tab: onBundles
       ? { kind: 'bundles' }
       : onDoctor
-        ? { kind: 'doctor' }
+        ? { kind: 'doctor', checking: doctorState.step === 'running' }
         : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
     running: running !== undefined,
   };
 
-  // Carries out what a key does in the key map.
-  const dispatch = (action: Action) => {
-    if (action.kind === 'quit') return onQuit();
-    // A notice lasts until the next key.
-    setNotice(undefined);
+  // Carries out what a key does in the key map. `key` is the press itself,
+  // which the filter's input reads.
+  const dispatch = (action: Action, key: KeyEvent) => {
     switch (action.kind) {
+      case 'quit':
+        return onQuit();
       case 'help':
         return setHelpOpen(true);
-      // o shows the drawer, then gives it the scroll keys, then hides it.
+      case 'close-help':
+        return setHelpOpen(false);
+      // o shows the drawer, then gives it the scroll keys, then hides it, and
+      // Escape gives the keys back and leaves it shown.
       case 'output':
-        if (action.to === 'focus') return setFocus('drawer');
-        return setDrawerOpen(action.to === 'open');
+        if (action.to === 'open') return setDrawerOpen(true);
+        setFocus(action.to === 'focus' ? 'drawer' : 'table');
+        if (action.to === 'close') setDrawerOpen(false);
+        return;
       case 'tab':
         setSelected((i) => (i + action.step + tabs.length) % tabs.length);
         return clearFilter();
-      case 'clear-filter':
-        return clearFilter();
       case 'move':
         return setCursor(scrollTo(action.move, at, rows.length, split.table));
+      case 'scroll':
+        if (action.pane === 'drawer') return drawer.scroll(action.move);
+        return setDoctorTop(scrollTo(action.move, top, lastTop + 1, doctorRows));
       case 'filter':
         return setFiltering(true);
+      case 'type':
+        filter.key(key);
+        return setCursor(0);
+      case 'keep-filter':
+        return setFiltering(false);
+      case 'clear-filter':
+        return clearFilter();
       case 'view':
         setInstalledTabs((prev) => {
           const next = new Set(prev);
@@ -917,6 +922,8 @@ export function Dashboard({
         return setCursor(0);
       case 'check':
         return checkAgain();
+      case 'run-doctor':
+        return runDoctorAgain();
       case 'search':
         return search.open(tabId);
       case 'no-search': {
@@ -941,20 +948,26 @@ export function Dashboard({
         return start({ verb: 'install', rows: targets() });
       case 'track':
         return trackOrUntrack();
+      case 'untrack':
+        setConfirming(undefined);
+        if (confirming !== undefined) start({ verb: 'untrack', rows: confirming });
+        return;
+      case 'cancel':
+        return setConfirming(undefined);
     }
   };
 
   useKeyboard((key) => {
     const action = route(mode, key);
-    if (action !== undefined) return dispatch(action);
-    // The layers the key map does not hold yet. The overlay takes every key
-    // but Ctrl-C while it is open.
-    if (search.overlay !== undefined) return search.key(key);
+    // The search overlay takes every key but Ctrl-C while it is open.
+    if (action === undefined && search.overlay !== undefined) return search.key(key);
     // A notice lasts until the next key.
     setNotice(undefined);
-    // A bundle's preview takes every key while it is planned or shows: its
-    // confirm key runs it once it shows, Enter for an install and y for a
-    // back-out (ADR 0039), Escape drops it, and q still quits.
+    if (action !== undefined) return dispatch(action, key);
+    // The layers the key map does not hold yet. A bundle's preview takes
+    // every key while it is planned or shows: its confirm key runs it once it
+    // shows, Enter for an install and y for a back-out (ADR 0039), Escape
+    // drops it, and q still quits.
     if (previewing !== undefined) {
       if (key.name === 'q') return onQuit();
       if (key.name === 'escape') return bundleAction.cancel();
@@ -966,38 +979,6 @@ export function Dashboard({
         start(previewing.preview);
       }
       return;
-    }
-    // An untrack waiting to be confirmed takes the next key: y untracks, q
-    // still quits, and any other key cancels.
-    if (confirming !== undefined) {
-      if (key.name === 'q') return onQuit();
-      setConfirming(undefined);
-      if (key.name === 'y') start({ verb: 'untrack', rows: confirming });
-      return;
-    }
-    // The filter takes every key while it is typed: Return keeps it, Escape clears it.
-    if (filtering) {
-      const edit = filter.key(key);
-      if (edit.kind === 'cancel') clearFilter();
-      else if (edit.kind === 'submit') setFiltering(false);
-      else setCursor(0);
-      return;
-    }
-    // The help takes every other key while it is open: q quits, and Escape or ? closes it.
-    if (helpOpen) {
-      if (key.name === 'q') return onQuit();
-      if (key.name === 'escape' || key.sequence === '?') setHelpOpen(false);
-      return;
-    }
-    // While the drawer has the scroll keys, they scroll it, Escape gives them
-    // back and leaves the drawer open, and o hides it.
-    if (scrolling) {
-      if (key.name === 'escape') return setFocus('table');
-      if (key.name === 'o') {
-        setFocus('table');
-        return setDrawerOpen(false);
-      }
-      if (drawer.key(key)) return;
     }
     // The bundles tab: its own keys, r reads the bundles and checks every
     // backend again, and i, u and x act on the open bundle, else the one at
@@ -1017,12 +998,6 @@ export function Dashboard({
       if (verb === 'bundle-update') return start({ verb, ref: entry.ref });
       return bundleAction.open(verb, entry);
     }
-    // The scroll keys move the doctor's report, and r runs its checks again.
-    if (onDoctor) {
-      const to = scrollKey(key, top, lastTop + 1, doctorRows);
-      if (to !== undefined) return setDoctorTop(to);
-      if (key.name === 'r' && doctorState.step !== 'running') runDoctorAgain();
-    }
   });
 
   // The tab bar and the status lines sit in the frame.
@@ -1035,19 +1010,9 @@ export function Dashboard({
       ? overlayHints(search.overlay)
       : previewing !== undefined
         ? previewHints(previewing)
-        : confirming !== undefined
-          ? CONFIRM_HINTS
-          : filtering
-            ? FILTER_HINTS
-            : help
-              ? HELP_HINTS
-              : scrolling
-                ? DRAWER_HINTS
-                : onDoctor
-                  ? DOCTOR_HINTS
-                  : onBundles
-                    ? bundleHints(bundleOpen)
-                    : keyMapHints(mode);
+        : onBundles && modal === undefined && !scrolling
+          ? bundleHints(bundleOpen)
+          : keyMapHints(mode);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const marksTracked = view === 'installed';

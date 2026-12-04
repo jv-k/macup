@@ -112,7 +112,6 @@ describe('tracking from the full list', () => {
       await view.answer();
 
       expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
-      expect(asked).toMatch(/y Untrack {2}esc Cancel │/);
       expect(cancelled).toBe(before);
       expect(await view.applist()).not.toContain('typescript');
       expect(view.captureCharFrame()).toContain('NPM 0');

@@ -27,6 +27,11 @@ const on = (change: Partial<Mode>, tab: Partial<Extract<Mode['tab'], { kind: 'ta
     tab: { ...TABLE.tab, ...tab },
   }) as Mode;
 
+const DRAWER = { open: true, room: true, focused: false };
+const FOCUSED = { ...DRAWER, focused: true };
+const DOCTOR: Mode = { ...TABLE, tab: { kind: 'doctor', checking: false } };
+const CHECKING: Mode = { ...TABLE, tab: { kind: 'doctor', checking: true } };
+
 describe('route', () => {
   it.each([
     ['ctrl+c quits', TABLE, press('c', { ctrl: true }), { kind: 'quit' }],
@@ -41,7 +46,7 @@ describe('route', () => {
     ['o shows a closed drawer', TABLE, press('o'), { kind: 'output', to: 'open' }],
     [
       'o gives an open drawer with room the scroll keys',
-      on({ drawer: { open: true, room: true, focused: false } }),
+      on({ drawer: DRAWER }),
       press('o'),
       { kind: 'output', to: 'focus' },
     ],
@@ -77,34 +82,87 @@ describe('route', () => {
     ['U updates every outdated', TABLE, press('u', { shift: true }), { kind: 'update-all' }],
     ['i installs', TABLE, press('i'), { kind: 'install' }],
     ['t tracks or untracks', TABLE, press('t'), { kind: 'track' }],
+    // The filter being typed takes every key: Return keeps it, Escape clears it.
+    [
+      'the filter keeps on Return',
+      on({ modal: 'filter' }),
+      press('return'),
+      { kind: 'keep-filter' },
+    ],
+    [
+      'the filter clears on Escape',
+      on({ modal: 'filter' }),
+      press('escape'),
+      { kind: 'clear-filter' },
+    ],
+    ['the filter types q', on({ modal: 'filter' }), press('q'), { kind: 'type' }],
+    // An untrack waiting to be confirmed: y untracks, q quits, any other key cancels.
+    ['the confirmation untracks on y', on({ modal: 'confirm' }), press('y'), { kind: 'untrack' }],
+    ['the confirmation quits on q', on({ modal: 'confirm' }), press('q'), { kind: 'quit' }],
+    ['the confirmation cancels on u', on({ modal: 'confirm' }), press('u'), { kind: 'cancel' }],
+    // The help: Escape or ? closes it, and q quits.
+    ['the help closes on Escape', on({ modal: 'help' }), press('escape'), { kind: 'close-help' }],
+    ['the help closes on ?', on({ modal: 'help' }), press('?'), { kind: 'close-help' }],
+    ['the help quits on q', on({ modal: 'help' }), press('q'), { kind: 'quit' }],
+    // The drawer with the scroll keys takes them, Escape and o, and passes the rest down.
+    [
+      'the focused drawer scrolls on down',
+      on({ drawer: FOCUSED }),
+      press('down'),
+      { kind: 'scroll', pane: 'drawer', move: 'row-down' },
+    ],
+    [
+      'the focused drawer follows on end',
+      on({ drawer: FOCUSED }),
+      press('end'),
+      { kind: 'scroll', pane: 'drawer', move: 'end' },
+    ],
+    [
+      'the focused drawer gives the keys back on Escape, before a kept filter',
+      on({ drawer: FOCUSED }, { filtered: true }),
+      press('escape'),
+      { kind: 'output', to: 'release' },
+    ],
+    [
+      'the focused drawer hides on o',
+      on({ drawer: FOCUSED }),
+      press('o'),
+      { kind: 'output', to: 'close' },
+    ],
+    [
+      'the focused drawer passes u to the table',
+      on({ drawer: FOCUSED }),
+      press('u'),
+      { kind: 'update' },
+    ],
+    // The doctor tab: the scroll keys move its report, and r runs its checks again.
+    [
+      'the doctor scrolls its report on pgdn',
+      DOCTOR,
+      press('pagedown'),
+      { kind: 'scroll', pane: 'report', move: 'page-down' },
+    ],
+    ['the doctor runs again on r', DOCTOR, press('r'), { kind: 'run-doctor' }],
+    [
+      'the focused drawer takes the scroll keys on the doctor tab',
+      { ...DOCTOR, drawer: FOCUSED },
+      press('up'),
+      { kind: 'scroll', pane: 'drawer', move: 'row-up' },
+    ],
   ] as const)('%s', (_case, mode, key, action) => {
     expect(route(mode, key)).toEqual(action);
   });
 
-  // Catches a key map that takes a key from a layer app.tsx still handles,
-  // such as q typed into the filter or Escape meant for the focused drawer.
+  // Catches a key map that takes a key from a layer that holds it or that
+  // app.tsx still handles, such as tab under the search or i on the bundles tab.
   it.each([
-    ['the filter being typed holds q', on({ modal: 'filter' }), press('q')],
     ['the search holds tab', on({ modal: 'overlay' }), press('tab')],
+    ['the preview leaves q to app.tsx', on({ modal: 'preview' }), press('q')],
     ['the help holds u', on({ modal: 'help' }), press('u')],
-    [
-      'the focused drawer takes Escape before a kept filter',
-      on({ drawer: { open: true, room: true, focused: true } }, { filtered: true }),
-      press('escape'),
-    ],
-    [
-      'the focused drawer takes the scroll keys',
-      on({ drawer: { open: true, room: true, focused: true } }),
-      press('down'),
-    ],
-    [
-      'the focused drawer takes o',
-      on({ drawer: { open: true, room: true, focused: true } }),
-      press('o'),
-    ],
     ['the bundles tab takes i', { ...TABLE, tab: { kind: 'bundles' } }, press('i')],
-    ['the doctor tab takes r', { ...TABLE, tab: { kind: 'doctor' } }, press('r')],
-  ] as const)('leaves a key to app.tsx: %s', (_case, mode, key) => {
+    ['the doctor ignores r while its checks run', CHECKING, press('r')],
+    ['the doctor offers no table key', DOCTOR, press('u')],
+  ] as const)('answers nothing: %s', (_case, mode, key) => {
     expect(route(mode, key)).toBeUndefined();
   });
 });
@@ -122,6 +180,10 @@ const VERB_KEYS = [
 const caps = (mode: Mode): string[] => hints(mode).map((h) => h.key);
 
 describe('hints', () => {
+  // Catches a hint line that drifts from what its mode answers to: q missing
+  // from the confirmation, o from the doctor, r offered while the doctor
+  // checks, and a focused drawer that hides the keys it passes down or ranks
+  // them above its own.
   it.each([
     [
       'the tracked view',
@@ -144,7 +206,56 @@ describe('hints', () => {
         'q Quit -',
       ],
     ],
-  ] as const)('names every table key, in order, on %s', (_case, mode, line) => {
+    ['the filter being typed', on({ modal: 'filter' }), ['enter Keep 1', 'esc Clear -']],
+    [
+      'an untrack to confirm',
+      on({ modal: 'confirm' }),
+      ['y Untrack -', 'esc Cancel -', 'q Quit -'],
+    ],
+    ['the help', on({ modal: 'help' }), ['esc Close 1', '? Help -', 'q Quit -']],
+    [
+      'the doctor at rest',
+      DOCTOR,
+      [
+        'tab Next 8',
+        'shift+tab Back 1',
+        `${ARROW_KEYS} Scroll 4`,
+        'r Run again 3',
+        'o Output 2',
+        '? Help -',
+        'q Quit -',
+      ],
+    ],
+    [
+      'the doctor checking',
+      CHECKING,
+      [
+        'tab Next 8',
+        'shift+tab Back 1',
+        `${ARROW_KEYS} Scroll 4`,
+        'o Output 2',
+        '? Help -',
+        'q Quit -',
+      ],
+    ],
+    [
+      'the focused drawer, a verb running',
+      on({ drawer: FOCUSED, running: true }),
+      [
+        `${ARROW_KEYS} Scroll 25`,
+        'pgup pgdn Page 22',
+        'end Follow 23',
+        'esc Back 21',
+        'o Hide 24',
+        'tab Next 8',
+        'shift+tab Back 1',
+        '/ Filter 10',
+        'a Installed 7',
+        '? Help -',
+        'q Quit -',
+      ],
+    ],
+  ] as const)('derives the line for %s', (_case, mode, line) => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
   });
 
@@ -159,7 +270,7 @@ describe('hints', () => {
   // Catches the dead hints of the gallery's "drawer, a verb running": the
   // verb keys offered while the handler drops them.
   it('hides the verb keys while a verb runs, and keeps the rest', () => {
-    const mode = on({ running: true, drawer: { open: true, room: true, focused: false } });
+    const mode = on({ running: true, drawer: DRAWER });
     for (const key of VERB_KEYS) expect(route(mode, key)).toBeUndefined();
     expect(caps(mode)).toEqual(['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q']);
   });
@@ -175,7 +286,8 @@ describe('hints', () => {
 });
 
 describe('helpGroups', () => {
-  // Catches a help row lost, misgrouped, or listed twice where two bindings share it.
+  // Catches a help row lost, misgrouped, or listed twice where several
+  // layers share it, and the y row the hand-kept help lacked.
   it('lists each key once, by group', () => {
     expect(helpGroups()).toEqual([
       {
@@ -187,6 +299,7 @@ describe('helpGroups', () => {
           ['pgup pgdn', 'Move a page'],
           ['home g', 'Jump to the top'],
           ['end G', 'Jump to the bottom'],
+          ['enter', 'Open a bundle'],
         ],
       },
       {
@@ -194,6 +307,7 @@ describe('helpGroups', () => {
         keys: [
           ['space', 'Mark the row'],
           ['/', 'Filter by name'],
+          ['enter', 'Track in the search'],
         ],
       },
       {
@@ -202,15 +316,18 @@ describe('helpGroups', () => {
           ['u', 'Update'],
           ['U', 'Update all outdated'],
           ['i', 'Install'],
+          ['x', 'Back out a bundle'],
           ['t', 'Track or untrack'],
           ['s', 'Search and track'],
           ['r', 'Check again'],
+          ['y', 'Confirm untrack or back out'],
         ],
       },
       {
         head: 'View',
         keys: [
           ['a', 'Tracked or all installed'],
+          ['f', 'Bundle packages by supplier'],
           ['o', 'Show, scroll or hide output'],
           ['?', 'Show this help'],
           ['esc', 'Go back or clear the filter'],
@@ -230,16 +347,17 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('o'), cap: 'o', help: 'o' },
   { key: press('tab'), cap: 'tab', help: 'tab' },
   { key: press('tab', { shift: true }), cap: 'shift+tab', help: 'shift+tab' },
-  { key: press('escape'), help: 'esc' },
+  { key: press('escape'), cap: 'esc', help: 'esc' },
+  { key: press('return'), cap: 'enter', help: 'enter' },
   { key: press('up'), cap: ARROW_KEYS, help: ARROW_KEYS },
   { key: press('down'), cap: ARROW_KEYS, help: ARROW_KEYS },
   { key: press('j'), help: 'j' },
   { key: press('k'), help: 'k' },
-  { key: press('pageup'), help: 'pgup' },
-  { key: press('pagedown'), help: 'pgdn' },
+  { key: press('pageup'), cap: 'pgup pgdn', help: 'pgup' },
+  { key: press('pagedown'), cap: 'pgup pgdn', help: 'pgdn' },
   { key: press('home'), help: 'home' },
   { key: press('g'), help: 'g' },
-  { key: press('end'), help: 'end' },
+  { key: press('end'), cap: 'end', help: 'end' },
   { key: press('g', { shift: true }), help: 'G' },
   { key: press('space', { sequence: ' ' }), cap: 'space', help: 'space' },
   { key: press('/'), cap: '/', help: '/' },
@@ -250,14 +368,19 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('u'), cap: 'u', help: 'u' },
   { key: press('i'), cap: 'i', help: 'i' },
   { key: press('t'), cap: 't', help: 't' },
-  { key: press('return') },
-  { key: press('y') },
+  { key: press('y'), cap: 'y', help: 'y' },
   { key: press('x') },
   { key: press('f') },
   { key: press('c') },
 ];
 
-const DRAWER = { open: true, room: true, focused: false };
+/**
+ * A key no binding names. Only a layer that takes any key routes it, and a
+ * key that routes as it does is that layer's "any key", which needs no help
+ * row of its own: the filter types it, the confirmation cancels on it.
+ */
+const ANY = press('c');
+
 const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],
   ['everything installed', on({}, { view: 'installed' })],
@@ -266,9 +389,12 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['a verb running', on({ running: true })],
   ['a verb running, the drawer open', on({ running: true, drawer: DRAWER })],
   ['the drawer open, no room', on({ drawer: { open: true, room: false, focused: false } })],
-  ['the drawer focused', on({ drawer: { ...DRAWER, focused: true } })],
+  ['the drawer focused', on({ drawer: FOCUSED })],
+  ['the drawer focused, a kept filter', on({ drawer: FOCUSED }, { filtered: true })],
   ['the bundles tab', { ...TABLE, tab: { kind: 'bundles' } }],
-  ['the doctor tab, a verb running', { ...TABLE, tab: { kind: 'doctor' }, running: true }],
+  ['the doctor tab', DOCTOR],
+  ['the doctor checking, a verb running', { ...CHECKING, running: true }],
+  ['the doctor, the drawer focused', { ...DOCTOR, drawer: FOCUSED }],
   ...(['overlay', 'preview', 'confirm', 'filter', 'help'] as const).map(
     (modal) => [`the ${modal} open`, on({ modal })] as const,
   ),
@@ -286,8 +412,11 @@ describe('the sweep over every mode and key', () => {
       expect(named, `the hint ${hint.key} names a key in the set`).not.toEqual([]);
       for (const { key } of named) expect(route(mode, key), `${hint.key} acts`).toBeDefined();
     }
+    const any = route(mode, ANY);
     for (const { key, help } of KEYS) {
-      if (route(mode, key) !== undefined) expect(helpKeys, key.name).toContain(help);
+      const action = route(mode, key);
+      if (action === undefined || (any !== undefined && action.kind === any.kind)) continue;
+      expect(helpKeys, key.name).toContain(help);
     }
   });
 });

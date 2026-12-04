@@ -13,9 +13,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ScrollMove } from '../ui/scroll-keys';
 import { wrapAnsiToWidth } from '../ui/width';
 import { GLYPH_CELLS, MARKER_ROWS } from './layout';
-import { type ScrollKey, scrollKey } from './scroll';
+import { scrollTo } from './scroll';
 import type { DashboardSession, DrawerLine, DrawerTone } from './session';
 
 /** The most drawer lines the dashboard keeps. The JSON-lines log keeps the full record (ADR 0045). */
@@ -49,8 +50,8 @@ export interface Drawer {
   readonly empty: boolean;
   /** What the drawer shows, `height` rows tall, the marker's rows included. */
   readonly view: DrawerView;
-  /** Scroll the drawer for one key. False when the key does not scroll. */
-  key(key: ScrollKey): boolean;
+  /** Scroll the drawer by one move of the scroll keys. */
+  scroll(move: ScrollMove): void;
   /** Return to the tail. */
   follow(): void;
 }
@@ -118,16 +119,14 @@ export function useDrawer(session: DashboardSession, width: number, height: numb
     arrived: back && place !== undefined ? said - place.seen : 0,
   };
 
-  const key = (pressed: ScrollKey): boolean => {
-    const to = scrollKey(pressed, top, tail + 1, page);
-    if (to === undefined) return false;
+  const scroll = (move: ScrollMove): void => {
+    const to = scrollTo(move, top, tail + 1, page);
     const row = rows[to];
     if (to >= tail || row === undefined) setPlace(undefined);
     // Lines count as new from the moment the person first scrolls back.
     else setPlace({ line: row.line, row: row.part, seen: back ? (place?.seen ?? said) : said });
-    return true;
   };
   const follow = useCallback(() => setPlace(undefined), []);
 
-  return { newest: kept.lines.at(-1), empty: kept.lines.length === 0, view, key, follow };
+  return { newest: kept.lines.at(-1), empty: kept.lines.length === 0, view, scroll, follow };
 }

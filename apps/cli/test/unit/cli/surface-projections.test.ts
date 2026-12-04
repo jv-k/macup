@@ -1,9 +1,10 @@
 // #148: every renderer of the CLI surface is a projection of the one module.
 // For every registered plugin, the composite, and a synthetic subtyped plugin,
-// the citty tree's arg definitions are the surface's, and the three shells,
-// the help screen, and the docs reference list exactly the surface's verbs and
-// flags. A projection that disagrees with the tree fails here, not on a
-// user's tab key.
+// the citty tree's arg definitions are the surface's, and the help screen and
+// the docs reference list exactly the surface's verbs and flags. A projection
+// that disagrees with the tree fails here, not on a user's screen. The shells
+// read the completion model, which `test/unit/completions/model.test.ts`
+// holds to the surface (#438).
 
 import type { CommandDef } from 'citty';
 import { describe, expect, it } from 'vitest';
@@ -14,7 +15,6 @@ import {
   type NounName,
   type PluginSurface,
   TOP_LEVEL_COMMANDS,
-  nounVerbFlags,
   pluginSurface,
 } from '../../../src/cli/surface';
 import type { CliDeps } from '../../../src/cli/types';
@@ -25,9 +25,6 @@ import {
 } from '../../../src/commands/composite';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { nounCommands } from '../../../src/commands/nouns';
-import { generateBashCompletions } from '../../../src/completions/bash';
-import { generateFishCompletions } from '../../../src/completions/fish';
-import { generateZshCompletions } from '../../../src/completions/zsh';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { docsMetadata } from '../../../src/meta';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
@@ -73,11 +70,6 @@ const surfaces = new Map<string, PluginSurface>(
   withComposite(backends).map((p) => [p.manifest.id, pluginSurface(p.manifest)]),
 );
 const surfaceOf = (id: string): PluginSurface => surfaces.get(id) as PluginSurface;
-const offered = (s: PluginSurface, verb: string): string[] =>
-  s.verbs
-    .find((v) => v.name === verb)
-    ?.flags.filter((f) => f.inCompletions)
-    .map((f) => f.flag) ?? [];
 
 function treeOf(plugin: Plugin): Record<string, CommandDef> {
   const tree =
@@ -154,108 +146,6 @@ describe('every command noun is its surface entry, and only that (#432)', () => 
       help: true,
     };
     expect(TOP_LEVEL_COMMANDS.map((c) => c.name).sort()).toEqual(Object.keys(every).sort());
-  });
-});
-
-describe('the shells offer exactly the surface (#148)', () => {
-  // The real backends' surfaces, read straight from the generators. `all`
-  // completes too, but `completionScript` appends it (#428), so this block
-  // passes the generators the backends alone. #438 replaces it.
-  const zsh = generateZshCompletions(backends);
-  const bash = generateBashCompletions(backends);
-  const fish = generateFishCompletions(backends);
-
-  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-  for (const plugin of backends) {
-    const id = plugin.manifest.id;
-    const s = surfaceOf(id);
-
-    it(`${id}: zsh offers the surface's verbs and, per verb, its completable flags`, () => {
-      const verbs = s.verbs.map((v) => `'${v.name}[${v.name}]'`).join(' ');
-      expect(zsh).toContain(`      ${id}) _values 'command' ${verbs} ;;`);
-      for (const verb of s.verbs) {
-        const flags = offered(s, verb.name);
-        const line = `        ${id}:${verb.name}) _values 'flag' ${flags.map((f) => `'${f}'`).join(' ')} ;;`;
-        if (flags.length > 0) expect(zsh).toContain(line);
-        else expect(zsh).not.toMatch(new RegExp(`^\\s*${esc(id)}:${verb.name}\\)`, 'm'));
-      }
-    });
-
-    it(`${id}: bash offers the surface's verbs and, per verb, its completable flags`, () => {
-      const verbs = s.verbs.map((v) => v.name).join(' ');
-      expect(bash).toContain(`      ${id}) COMPREPLY=( $(compgen -W "${verbs}" -- "$cur") ) ;;`);
-      for (const verb of s.verbs) {
-        const flags = offered(s, verb.name);
-        const line = `      ${id}/${verb.name}) COMPREPLY=( $(compgen -W "${flags.join(' ')}" -- "$cur") ) ;;`;
-        if (flags.length > 0) expect(bash).toContain(line);
-        else expect(bash).not.toMatch(new RegExp(`^\\s*${esc(id)}/${verb.name}\\)`, 'm'));
-      }
-    });
-
-    it(`${id}: fish gates exactly the surface's completable flags on each verb`, () => {
-      for (const verb of s.verbs) {
-        expect(fish).toContain(
-          `complete -c macup -n "__fish_seen_subcommand_from ${id}" -a "${verb.name}" -d "${verb.name}"`,
-        );
-        const gate = `-n "__fish_seen_subcommand_from ${id}; and __fish_seen_subcommand_from ${verb.name}" -l `;
-        const gated = fish
-          .split('\n')
-          .filter((l) => l.includes(gate))
-          .map((l) => `--${l.slice(l.indexOf(gate) + gate.length).split(' ')[0]}`);
-        expect(gated).toEqual(offered(s, verb.name));
-      }
-    });
-  }
-
-  it('every shell offers every global flag, and only the surface knows the list', () => {
-    for (const f of GLOBAL_FLAGS) {
-      expect(zsh).toContain(`--${f.name}`);
-      expect(bash).toContain(`--${f.name}`);
-      expect(fish).toContain(`-l ${f.name}`);
-      if (f.alias) expect(zsh).toContain(`-${f.alias}`);
-    }
-  });
-});
-
-describe('the shells offer the bundle verbs, and each verb its flags (#347)', () => {
-  const zsh = generateZshCompletions(BUILTIN_PLUGINS);
-  const bash = generateBashCompletions(BUILTIN_PLUGINS);
-  const fish = generateFishCompletions(BUILTIN_PLUGINS);
-  const names = BUNDLE_VERBS.map((v) => v.name);
-
-  it('zsh, bash and fish offer the verbs after `bundle` and the flags after each verb', () => {
-    expect(zsh).toMatch(
-      new RegExp(
-        `^\\s*bundle\\) _values 'command' ${names.map((n) => `'${n}\\[[^\\]]+\\]'`).join(' ')} ;;$`,
-        'm',
-      ),
-    );
-    expect(bash).toContain(
-      `      bundle) COMPREPLY=( $(compgen -W "${names.join(' ')}" -- "$cur") ) ;;`,
-    );
-    for (const verb of BUNDLE_VERBS) {
-      const flags = nounVerbFlags(verb).map((f) => f.flag);
-      expect(fish, verb.name).toContain(
-        `-n "__fish_seen_subcommand_from bundle; and not __fish_seen_subcommand_from ${names.join(' ')}" -a "${verb.name}"`,
-      );
-      const gate = `-n "__fish_seen_subcommand_from bundle; and __fish_seen_subcommand_from ${verb.name}" -l `;
-      const fishFlags = fish
-        .split('\n')
-        .filter((l) => l.includes(gate))
-        .map((l) => `--${l.slice(l.indexOf(gate) + gate.length).split(' ')[0]}`);
-      expect(fishFlags, verb.name).toEqual(flags);
-      if (flags.length === 0) continue;
-      expect(bash, verb.name).toContain(
-        `      bundle/${verb.name}) COMPREPLY=( $(compgen -W "${flags.join(' ')}" -- "$cur") ) ;;`,
-      );
-      expect(zsh, verb.name).toMatch(
-        new RegExp(
-          `^\\s*bundle:${verb.name}\\) .*_values 'flag' ${flags.map((f) => `'${f}'`).join(' ')} ;;$`,
-          'm',
-        ),
-      );
-    }
   });
 });
 

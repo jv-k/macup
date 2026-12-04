@@ -23,14 +23,14 @@ apps/cli/test/
 ├── unit/            # function-level tests against pure modules
 │   ├── cli/         # argv parsing
 │   ├── commands/    # command handlers, completions install, json output
-│   ├── completions/ # shell completion generators
+│   ├── completions/ # the completion model and the shell renderers
 │   ├── config/      # paths, schema
 │   ├── exec/        # ExecRunner, fixtures, streaming, tracing
 │   ├── plugins/     # registry, selection, conformance
 │   └── ui/          # logo, wrap-text, stream-sink, pager, width, hang
 ├── integration/     # multi-module flows (still hermetic)
 │   ├── commands/    # cleanup, config, restore, the verbs' flag plumbing and rendering
-│   ├── completions/ # shellcheck of the generated bash script
+│   ├── completions/ # the scripts parsed by their shells, bash's live _macup, the name lookup
 │   ├── config/      # backup, store
 │   ├── exec/        # log file, PTY streaming
 │   └── plugins/     # one file per built-in plugin, driven by recordings
@@ -140,7 +140,7 @@ Render tests for the dashboard run under `bun test` with OpenTUI's test renderer
 ### 3.5 Config and completions
 
 - **Config:** validate that malformed applists (wrong types, an unknown `version`, a non-list under a plugin key) produce clear errors and non-zero exit. Idempotent `init` (mtime unchanged on second run).
-- **Completions:** `test/unit/cli/surface-projections.test.ts` asserts that each shell offers exactly the verbs and per-verb flags of `src/cli/surface.ts`, for every built-in and a synthetic subtyped plugin. `test/unit/completions/completions.test.ts` covers the shell-specific parts (headers, global flags, file completion after `--applist` and `--log`, the retired spellings). There are no committed golden snapshots.
+- **Completions:** `test/unit/completions/model.test.ts` checks each slot rule once on the completion model (ADR 0088): the root's words, each verb's flags, the bundle name lookup, the shell names and the noun flags, for every built-in, the composite and a synthetic subtyped plugin. `test/unit/completions/renderers.test.ts` checks that each shell's script dispatches every model node, covers the shell-specific parts (headers, file completion after `--applist` and `--log`, the retired spellings), and asserts the escaped form of a fixture model whose descriptions hold `' " \ $ [ ] :`. `test/integration/completions/bash-live.test.ts` sources the bash script and calls its real `_macup`, and `shellcheck.test.ts` runs the shipped and fixture scripts through shellcheck, `zsh -n` and, where fish is installed, `fish -n`. There are no committed golden snapshots.
 
 ---
 

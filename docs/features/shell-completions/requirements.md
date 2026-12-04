@@ -23,9 +23,9 @@ Completions for zsh, bash, and fish are generated from the plugin manifests (PRD
 
 ## Source of truth
 
-- apps/cli/src/cli/surface.ts (command and flag tables), apps/cli/src/completions/zsh.ts, bash.ts, fish.ts
+- apps/cli/src/cli/surface.ts (command and flag tables), apps/cli/src/completions/model.ts (what each slot offers, ADR 0088), apps/cli/src/completions/zsh.ts, bash.ts, fish.ts
 - apps/cli/src/commands/completions.ts, apps/cli/src/commands/install-completions.ts, apps/cli/src/commands/shell.ts
-- apps/cli/test/unit/completions/completions.test.ts, apps/cli/test/unit/commands/install-completions.test.ts, apps/cli/test/unit/commands/detect-shell.test.ts
+- apps/cli/test/unit/completions/model.test.ts, apps/cli/test/unit/completions/renderers.test.ts, apps/cli/test/integration/completions/bash-live.test.ts, apps/cli/test/unit/commands/install-completions.test.ts, apps/cli/test/unit/commands/detect-shell.test.ts
 - apps/docs/content/docs/guides/shell-completions.mdx
 
 ## Out of scope

@@ -1,29 +1,29 @@
 /**
- * The zsh completion script, generated from the plugin manifests.
+ * The zsh renderer: the completion model as a zsh completion script.
  *
  * Flags are declared on `_arguments` so each carries its own value spec, with
- * positional states dispatching the plugin and command slots.
+ * positional states dispatching the plugin and command slots. The model
+ * decides what each slot offers. This file keeps only the zsh syntax, the
+ * lookup helpers and the escaping for each quoting context it writes.
  *
  * @module
  */
 
-import {
-  COMPLETABLE_COMMANDS,
-  GLOBAL_FLAGS,
-  type GlobalFlag,
-  type NameLookup,
-  SHELL_ARG_COMMANDS,
-  VERB_NOUNS,
-  nameLookups,
-  nounFlags,
-  nounVerbFlags,
-  pluginSurface,
-} from '../cli/surface';
-import { SUPPORTED_SHELLS } from '../commands/shell';
-import type { Plugin } from '../plugins/types';
+import type { NameLookup } from '../cli/surface';
 import { boundedLookup } from './lookup';
+import type { CompletionModel, GlobalFlagNode, NounNode, VerbNode } from './model';
 
-const esc = (s: string): string => s.replace(/'/g, "'\\''");
+// Every word is written single-quoted, where only `'` is special.
+const singleQuoted = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
+
+// The description inside the brackets of a `_values` item or an `_arguments`
+// spec. A `]` would end it, so it and the backslash that escapes it are
+// escaped. The result still goes through `singleQuoted`.
+const bracketed = (s: string): string => s.replace(/[\\[\]]/g, '\\$&');
+
+// One side of a `_describe` item. The first bare colon splits the word from its
+// description, so a colon and the backslash that escapes it are escaped.
+const described = (s: string): string => s.replace(/[\\:]/g, '\\$&');
 
 /** The helper a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `_macup_${lookup.id}`;
@@ -41,98 +41,90 @@ function lookupHelper(lookup: NameLookup): string {
 
 // One `_arguments` spec per global flag: an aliased modifier excludes its own
 // pair; a word-valued flag offers its words; a path flag carries a `_files`
-// value spec, narrowed to the declared extensions when the surface names any.
-function globalSpec(f: GlobalFlag): string {
-  if (f.alias) return `'(-${f.alias} --${f.name})'{-${f.alias},--${f.name}}'[${f.description}]'`;
+// value spec, narrowed to the declared extensions when the model names any.
+function globalSpec(f: GlobalFlagNode): string {
+  const desc = `[${bracketed(f.description)}]`;
+  if (f.alias)
+    return `${singleQuoted(`(${f.alias} ${f.word})`)}{${f.alias},${f.word}}${singleQuoted(desc)}`;
   if (f.value)
-    return `'--${f.name}[${f.description}]:${f.value.hint}:(${f.value.choices.join(' ')})'`;
+    return singleQuoted(`${f.word}${desc}:${f.value.hint}:(${f.value.choices.join(' ')})`);
   const glob = f.path?.extensions ? ` -g "*.(${f.path.extensions.join('|')})"` : '';
-  return `'--${f.name}[${f.description}]:${f.path?.hint ?? 'value'}:_files${glob}'`;
+  return singleQuoted(`${f.word}${desc}:${f.path?.hint ?? 'value'}:_files${glob}`);
+}
+
+// A `_values` item: the word, and its description in brackets. A plugin verb
+// has no description of its own, so zsh shows its word.
+const valuesItem = (word: string, description: string): string =>
+  singleQuoted(`${word}[${bracketed(description)}]`);
+
+const flagValues = (flags: readonly string[]): string =>
+  `_values 'flag' ${flags.map(singleQuoted).join(' ')}`;
+
+// What one noun offers in the slot after it: its shells, then its flags.
+function nounSlot(n: NounNode): string {
+  return [
+    ...(n.shells.length > 0 ? [`_values 'shell' ${n.shells.map(singleQuoted).join(' ')}`] : []),
+    ...(n.flags.length > 0 ? [flagValues(n.flags)] : []),
+  ].join('; ');
+}
+
+// What follows a verb past its own slot: the names in the first slot after it
+// and no later one, and its flags. The rest state's `*::` spec narrows `words`
+// to the words after `macup`, so that slot is `CURRENT == 3`.
+function verbRest(v: VerbNode): string {
+  return [
+    ...(v.names ? [`(( CURRENT == 3 )) && ${lookupFn(v.names)}`] : []),
+    ...(v.flags.length > 0 ? [flagValues(v.flags)] : []),
+  ].join('; ');
 }
 
 /**
- * The zsh completion script, generated from the plugin manifests so a new
- * backend is completable without editing this file.
- *
- * Flags are declared on `_arguments` so each can carry its own value spec, with positional states for the plugin and command slots.
+ * The zsh completion script for `model`.
  */
-export function generateZshCompletions(plugins: readonly Plugin[]): string {
-  // Each plugin gets a `name:description` entry so zsh shows the
-  // displayName next to the id in the completion menu. The stand-alone
-  // commands share this position — `macup restore` is spelled where a
-  // plugin id would go, so completion has to offer both.
-  const pluginEntries = plugins
-    .map((p) => `'${esc(p.manifest.id)}:${esc(p.manifest.displayName)}'`)
+export function renderZsh(model: CompletionModel): string {
+  // Each word gets a `word:description` entry, so zsh shows the description
+  // next to it in the menu. The command nouns share the plugin slot: `macup
+  // restore` is spelled where a plugin id would go, so both are offered.
+  const describeItem = (word: string, description: string): string =>
+    singleQuoted(`${described(word)}:${described(description)}`);
+  const pluginEntries = model.heads
+    .filter((h) => h.kind === 'plugin')
+    .map((h) => describeItem(h.word, h.description))
     .join(' ');
-  const commandEntries = COMPLETABLE_COMMANDS.map(
-    (c) => `'${esc(c.name)}:${esc(c.description)}'`,
-  ).join(' ');
-  const globalSpecs = GLOBAL_FLAGS.map((f) => `    ${globalSpec(f)} \\`).join('\n');
+  const commandEntries = model.heads
+    .filter((h) => h.kind !== 'plugin')
+    .map((h) => describeItem(h.word, h.description))
+    .join(' ');
+  const globalSpecs = model.globalFlags.map((f) => `    ${globalSpec(f)} \\`).join('\n');
 
-  // `macup completions <TAB>` should offer zsh|bash|fish, the way
-  // `--completions=<TAB>` used to from its value spec.
-  const shellCases = SHELL_ARG_COMMANDS.map(
-    (c) => `      ${c}) _values 'shell' ${SUPPORTED_SHELLS.map((sh) => `'${sh}'`).join(' ')} ;;`,
-  ).join('\n');
+  // The slot after the head word: a plugin's or a verb noun's verbs, a noun's
+  // shells and flags.
+  const commandCases = model.heads
+    .map((h) => {
+      if (h.kind === 'noun') {
+        const slot = nounSlot(h);
+        return slot ? `      ${h.word}) ${slot} ;;` : '';
+      }
+      const verbs = h.verbs.map((v) => valuesItem(v.word, v.description ?? v.word)).join(' ');
+      return `      ${h.word}) _values 'command' ${verbs} ;;`;
+    })
+    .filter((line) => line !== '')
+    .join('\n');
 
-  const surfaces = plugins.map((p) => pluginSurface(p.manifest));
-  const pluginCases = surfaces
-    .map((s) => {
-      const cmds = s.verbs.map((v) => `'${v.name}[${v.name}]'`).join(' ');
-      return `      ${s.manifest.id}) _values 'command' ${cmds} ;;`;
+  // `<head>:<verb>) ...` cases for what follows a verb, and `<noun>:*) ...`
+  // cases for a noun's flags past its first slot.
+  const restCases = model.heads
+    .flatMap((h) => {
+      if (h.kind === 'noun')
+        return h.flags.length > 0 ? [`        ${h.word}:*) ${flagValues(h.flags)} ;;`] : [];
+      return h.verbs
+        .map((v) => ({ v, rest: verbRest(v) }))
+        .filter((x) => x.rest !== '')
+        .map((x) => `        ${h.word}:${x.v.word}) ${x.rest} ;;`);
     })
     .join('\n');
 
-  // Stand-alone commands with flags of their own (`macup init --dry-run`).
-  // They sit where a plugin id would, so their case keys have an empty
-  // command half.
-  const nounFlagCases = COMPLETABLE_COMMANDS.map((c) => ({ c, flags: nounFlags(c) }))
-    .filter((x) => x.flags.length > 0)
-    .map(
-      (x) =>
-        `        ${x.c.name}:*) _values 'flag' ${x.flags.map((f) => `'${f.flag}'`).join(' ')} ;;`,
-    )
-    .join('\n');
-
-  // A noun's verbs, offered where a plugin's are (`macup bundle <TAB>`).
-  const verbNounCases = VERB_NOUNS.map(
-    (n) =>
-      `      ${n.name}) _values 'command' ${n.verbs.map((v) => `'${v.name}[${esc(v.description)}]'`).join(' ')} ;;`,
-  ).join('\n');
-
-  // `<noun>:<verb>) ...` cases: the verb's flags, and the names its lookup
-  // prints when it has one.
-  const verbNounFlagCases = VERB_NOUNS.flatMap((n) =>
-    n.verbs
-      .map((v) => {
-        const flags = nounVerbFlags(v);
-        const parts = [
-          // Names fill the first slot after the verb ($words[4]) and no later one.
-          ...(v.names ? [`(( CURRENT == 4 )) && ${lookupFn(v.names)}`] : []),
-          ...(flags.length > 0
-            ? [`_values 'flag' ${flags.map((f) => `'${f.flag}'`).join(' ')}`]
-            : []),
-        ];
-        return parts.length > 0 ? `        ${n.name}:${v.name}) ${parts.join('; ')} ;;` : '';
-      })
-      .filter((line) => line !== ''),
-  ).join('\n');
-
-  const helpers = nameLookups().map(lookupHelper).join('\n\n');
-
-  // `<plugin>:<command>) ...` cases offering that subcommand's flags in the
-  // positional `rest` state ($words[2]=plugin, $words[3]=command).
-  const flagCases = surfaces
-    .flatMap((s) =>
-      s.verbs
-        .map((v) => ({ v, flags: v.flags.filter((f) => f.inCompletions) }))
-        .filter((x) => x.flags.length > 0)
-        .map(
-          (x) =>
-            `        ${s.manifest.id}:${x.v.name}) _values 'flag' ${x.flags.map((f) => `'${f.flag}'`).join(' ')} ;;`,
-        ),
-    )
-    .join('\n');
+  const helpers = model.lookups.map(lookupHelper).join('\n\n');
 
   return `#compdef macup
 # Auto-generated from plugin manifests. Do not edit.
@@ -146,7 +138,8 @@ _macup() {
 
   # Flags are declared on _arguments so each can carry its own value
   # spec. Positional args 1 and 2 dispatch to the plugin / command
-  # states below.
+  # states below. The rest state's '*::' narrows words to the words after
+  # macup, so there the head word is $words[1] and the verb $words[2].
   _arguments -C \\
 ${globalSpecs}
     '1:plugin:->plugin' \\
@@ -160,16 +153,12 @@ ${globalSpecs}
       ;;
     (command)
       case $words[2] in
-${pluginCases}
-${verbNounCases}
-${shellCases}
+${commandCases}
       esac
       ;;
     (rest)
-      case "$words[2]:$words[3]" in
-${flagCases}
-${verbNounFlagCases}
-${nounFlagCases}
+      case "$words[1]:$words[2]" in
+${restCases}
         *) _message 'package name(s)' ;;
       esac
       ;;

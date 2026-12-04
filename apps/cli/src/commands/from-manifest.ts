@@ -20,6 +20,7 @@ import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { type RecordRun, recordUpdateRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
+import { ErrUsage } from '../errors';
 import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
@@ -292,13 +293,68 @@ async function notifyAfterRun(
   );
 }
 
-/** Extracts non-flag positional args, or prints usage + sets exit 1 and returns null. */
-function requireNames(rawArgs: string[], pluginId: string, command: string): string[] | null {
-  const names = rawArgs.filter((a) => !a.startsWith('-'));
+/**
+ * The names a verb read ({@link verbNames}), or prints usage + sets exit 1 and
+ * returns null when there are none.
+ * @throws ErrUsage on a flag the verb does not declare.
+ */
+function requireNames(
+  pluginId: string,
+  verb: Verb,
+  rawArgs: readonly string[],
+  usage: string,
+): string[] | null {
+  const names = verbNames(pluginId, verb, rawArgs);
   if (names.length === 0) {
-    log.printErr(`Usage: macup ${pluginId} ${command} <name...>`);
+    log.printErr(`Usage: macup ${pluginId} ${usage} <name...>`);
     process.exitCode = 1;
     return null;
+  }
+  return names;
+}
+
+/**
+ * The package names on a verb's command line, read against the flags the verb
+ * declares (#395). A declared flag that takes a value keeps it, so
+ * `--subtype casks` names no package called `casks`, and `--` ends the flags.
+ * A flag the verb does not declare is a usage error: dropping it would leave
+ * its value behind as a name, and `install --token SEKRET` would install the
+ * secret.
+ * @throws ErrUsage on a flag the verb does not declare, or a dash-led name after `--`.
+ */
+function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string[]): string[] {
+  const takesValue = new Set<string>();
+  const known = new Set<string>();
+  for (const [name, def] of Object.entries(verb.args)) {
+    if (def.type === 'positional') continue;
+    known.add(`--${name}`);
+    // citty reads `--no-<name>` as false for any boolean, as `--no-defer` is.
+    if (def.type === 'boolean') known.add(`--no-${name}`);
+    else takesValue.add(`--${name}`);
+  }
+  const names: string[] = [];
+  for (let i = 0; i < rawArgs.length; i++) {
+    const tok = rawArgs[i] as string;
+    if (tok === '--') {
+      // The end of the flags, but not a way past the check: every name goes
+      // to the backend's argv, where a dash-led one is read as its flag.
+      const rest = rawArgs.slice(i + 1);
+      const dashed = rest.find((a) => a.startsWith('-'));
+      if (dashed !== undefined) {
+        throw new ErrUsage(`${dashed} is not a package name: a name cannot start with a dash`);
+      }
+      names.push(...rest);
+      break;
+    }
+    if (!tok.startsWith('-')) {
+      names.push(tok);
+      continue;
+    }
+    const flag = tok.split('=')[0] as string;
+    if (!known.has(flag)) {
+      throw new ErrUsage(`unknown option ${flag} for \`macup ${pluginId} ${verb.name}\``);
+    }
+    if (takesValue.has(flag) && !tok.includes('=')) i++;
   }
   return names;
 }
@@ -575,7 +631,10 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (list) {
     subCommands.list = defineCommand({
       ...commandDefOf(list),
-      async run({ args }) {
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      async run({ args, rawArgs }) {
+        // `list` takes no names, but an unknown flag is still an error.
+        verbNames(manifest.id, list, rawArgs);
         const resolved = resolveSubtypeOrExit(plugin, args);
         if (!resolved.ok) return;
         // For `list`, "no subtype flag" means "show every subtype" — so we
@@ -602,13 +661,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (install) {
     subCommands.install = defineCommand({
       ...commandDefOf(install),
-      /** @throws see {@link runInstall}. */
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}); otherwise see {@link runInstall}. */
       async run({ args, rawArgs }) {
+        const names = verbNames(manifest.id, install, rawArgs);
         const resolved = resolveSubtypeOrExit(plugin, args);
         if (!resolved.ok) return;
         await runInstall(plugin, deps, {
           subtype: resolved.subtype,
-          names: rawArgs.filter((a) => !a.startsWith('-')),
+          names,
           dryRun: Boolean(args['dry-run']),
           showJson: Boolean(args.json),
           notify: Boolean(args.notify),
@@ -621,13 +681,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (update) {
     subCommands.update = defineCommand({
       ...commandDefOf(update),
-      /** @throws see {@link runUpdate}. */
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}); otherwise see {@link runUpdate}. */
       async run({ args, rawArgs }) {
+        const names = verbNames(manifest.id, update, rawArgs);
         const resolved = resolveSubtypeOrExit(plugin, args);
         if (!resolved.ok) return;
         await runUpdate(plugin, deps, {
           subtype: resolved.subtype,
-          names: rawArgs.filter((a) => !a.startsWith('-')),
+          names,
           showAll: Boolean(args.all),
           dryRun: Boolean(args['dry-run']),
           showJson: Boolean(args.json),
@@ -647,12 +708,13 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
     // citty's per-plugin help and the generated completions.
     subCommands.track = defineCommand({
       ...commandDefOf(track),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
+        const names = requireNames(manifest.id, track, rawArgs, 'track');
+        if (!names) return;
         const resolved = resolveSubtypeOrExit(plugin, args);
         if (!resolved.ok) return;
         const subtype = resolved.subtype;
-        const names = requireNames(rawArgs, manifest.id, 'track');
-        if (!names) return;
         const result = await trackPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'track', ({ key, added, skipped }) => {
           if (added.length > 0) {
@@ -682,12 +744,13 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
     // Deprecated `remove` alias: see the argv-rewrite note on `track` above.
     subCommands.untrack = defineCommand({
       ...commandDefOf(untrack),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
+        const names = requireNames(manifest.id, untrack, rawArgs, 'untrack');
+        if (!names) return;
         const resolved = resolveSubtypeOrExit(plugin, args);
         if (!resolved.ok) return;
         const subtype = resolved.subtype;
-        const names = requireNames(rawArgs, manifest.id, 'untrack');
-        if (!names) return;
         const result = await untrackPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'untrack', ({ key, removed, missing }) => {
           if (removed.length > 0) {
@@ -737,8 +800,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.pin = defineCommand({
       ...commandDefOf(pin),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
-        const positionals = requireNames(rawArgs, manifest.id, 'pin <name> <version>');
+        const positionals = requireNames(manifest.id, pin, rawArgs, 'pin <name> <version>');
         if (!positionals || positionals.length < 2) {
           if (positionals) {
             log.printErr(`Usage: macup ${manifest.id} pin <name> <version>`);
@@ -760,8 +824,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.unpin = defineCommand({
       ...commandDefOf(unpin),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
-        const names = requireNames(rawArgs, manifest.id, 'unpin');
+        const names = requireNames(manifest.id, unpin, rawArgs, 'unpin');
         if (!names) return;
         const sub = configSubtype(args);
         if (!sub.ok) return;
@@ -779,8 +844,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.skip = defineCommand({
       ...commandDefOf(skip),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
-        const names = requireNames(rawArgs, manifest.id, 'skip');
+        const names = requireNames(manifest.id, skip, rawArgs, 'skip');
         if (!names) return;
         const sub = configSubtype(args);
         if (!sub.ok) return;
@@ -793,8 +859,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.unskip = defineCommand({
       ...commandDefOf(unskip),
+      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
       async run({ args, rawArgs }) {
-        const names = requireNames(rawArgs, manifest.id, 'unskip');
+        const names = requireNames(manifest.id, unskip, rawArgs, 'unskip');
         if (!names) return;
         const sub = configSubtype(args);
         if (!sub.ok) return;

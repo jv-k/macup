@@ -14,6 +14,7 @@ import brew from '../../../plugins/brew';
 import { type DriftReport, runDiff } from '../../../src/commands/diff';
 import type { ApplistKey } from '../../../src/config/schema';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
+import type { TrackedStore } from '../../../src/plugins/operations';
 import type { PluginContext } from '../../../src/plugins/types';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 import { runMain } from '../../fixtures/run-main';
@@ -53,15 +54,19 @@ function ctx(fixtures: readonly FixtureEntry[] = BREW): PluginContext {
 }
 
 async function diff(
-  tracked: Partial<Record<ApplistKey, string[]>>,
+  tracked: Partial<Record<ApplistKey, string[]>> | TrackedStore,
   json: boolean,
   fixtures: readonly FixtureEntry[] = BREW,
 ) {
   const out: string[] = [];
+  const store: TrackedStore =
+    'list' in tracked && typeof tracked.list === 'function'
+      ? tracked
+      : { list: (key) => (tracked as Partial<Record<ApplistKey, string[]>>)[key] ?? [] };
   const code = await runDiff({
     registry: [brew, appstore],
     ctx: ctx(fixtures),
-    tracked: { list: (key) => tracked[key] ?? [] },
+    tracked: store,
     json,
     print: (s) => out.push(s),
   });
@@ -145,6 +150,59 @@ describe('macup diff', () => {
   });
 });
 
+describe('macup diff with claims (#433)', () => {
+  // wget is tracked by the applist and the dev bundle, jq by dev alone, and
+  // neither is installed. fd is the applist's and installed.
+  const CLAIMS: Record<string, string[]> = {
+    fd: ['applist'],
+    wget: ['applist', 'dev'],
+    jq: ['dev'],
+  };
+  const claimed: TrackedStore = {
+    list: (key) => (key === 'brew.formulas' ? ['fd', 'wget', 'jq'] : []),
+    claims: (_key, name) => CLAIMS[name] ?? [],
+  };
+
+  it('offers the package verbs only for the applist claim, one bundle update per bundle, and names the claims in JSON', async () => {
+    const text = await diff(claimed, false);
+    expect(text.code).toBe(1);
+    expect(text.stdout).toContain('tracked, not installed: wget, jq');
+    expect(text.stdout).toContain('macup brew install --formula wget\n');
+    expect(text.stdout).toContain('macup brew untrack --formula wget\n');
+    expect(text.stdout).toContain('macup bundle update dev');
+    expect(text.stdout.split('macup bundle update').length - 1).toBe(1);
+
+    const json = await diff(claimed, true);
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.backends.find((b) => b.pluginId === 'brew')?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['applist', 'dev'] },
+      { key: 'brew.formulas', name: 'jq', claims: ['dev'] },
+    ]);
+    expect(report.unresolved).toEqual([]);
+  });
+
+  it('lists an unresolved bundle once, and it is neither drift nor a plain "No drift."', async () => {
+    const reason =
+      'not cached, and only the bundle verbs fetch. Run `macup bundle fetch work` first.';
+    const store: TrackedStore = {
+      list: (key) => (MATCHED as Partial<Record<ApplistKey, string[]>>)[key] ?? [],
+      unresolved: () => [{ ref: 'work', reason }],
+    };
+
+    const text = await diff(store, false);
+    expect(text.code).toBe(0);
+    expect(text.stdout.split('"work"').length - 1).toBe(1);
+    expect(text.stdout).toMatch(/bundle "work"\s+unresolved: not cached/);
+    expect(text.stdout).not.toMatch(/No drift\.$/m);
+
+    const json = await diff(store, true);
+    expect(json.code).toBe(0);
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.drift).toBe(0);
+    expect(report.unresolved).toEqual([{ ref: 'work', reason }]);
+  });
+});
+
 describe('`macup diff` through the entry point', () => {
   it('prints the JSON report and leaves the applist and its directory byte-identical', async () => {
     // The pre-1.x flat layout: opening the store with load() would migrate it
@@ -163,7 +221,9 @@ describe('`macup diff` through the entry point', () => {
     expect(run.code).toBe(1);
     const report = JSON.parse(run.stdout) as DriftReport;
     expect(report.backends.map((b) => b.pluginId)).toEqual(['brew']);
-    expect(report.backends[0]?.missing).toEqual([{ key: 'brew.formulas', name: 'wget' }]);
+    expect(report.backends[0]?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['applist'] },
+    ]);
     expect(await snapshotDir(dir)).toEqual(before);
   });
 });

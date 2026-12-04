@@ -9,10 +9,15 @@
  * everything the backend lists, as `init --prune` does. The applist is read
  * through the store's read, which never migrates or writes (ADR 0058).
  *
+ * A tracked name that is not installed takes the remedy of each claim on it
+ * (ADR 0085): the applist's is `install` or `untrack`, and a bundle's is
+ * `macup bundle update <ref>`. The JSON names the claims on each such entry.
+ *
  * A backend that cannot answer is reported as such and is not drift by itself
  * (ADR 0036). So is one that the applist names and the PATH filter dropped
- * (#401), which never reaches the registry. The exit code is 1 when there is
- * drift and 0 when there is none, so a script can gate on it.
+ * (#401), which never reaches the registry, and so is an adopted bundle that
+ * does not resolve and has no last-known set. The exit code is 1 when there
+ * is drift and 0 when there is none, so a script can gate on it.
  *
  * @module
  */
@@ -23,8 +28,8 @@ import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
 import { type DetectionPlan, detectInstalled, tracksPackages } from '../plugins/detect';
-import { driftOf } from '../plugins/drift';
-import type { TrackedStore } from '../plugins/operations';
+import { type Remedies, driftOf, remediesOf } from '../plugins/drift';
+import type { TrackedStore, UnresolvedBundle } from '../plugins/operations';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
@@ -34,6 +39,14 @@ import { withSpinner } from './spinner';
 export interface DriftEntry {
   readonly key: ApplistKey;
   readonly name: string;
+}
+
+/**
+ * A tracked name that is not installed, with its claims: `applist` first, then
+ * each adopted bundle that holds it (#433). The remedy follows the claim.
+ */
+export interface MissingEntry extends DriftEntry {
+  readonly claims: readonly string[];
 }
 
 /** Whether a backend answered: `unavailable` is a missing backend, `failed` a listing that broke. */
@@ -48,8 +61,11 @@ export interface BackendDrift {
   readonly reason?: string;
   /** Installed and not tracked. Resolved by `track`. */
   readonly untracked: DriftEntry[];
-  /** Tracked and not installed. Resolved by `install`, or by `untrack`. */
-  readonly missing: DriftEntry[];
+  /**
+   * Tracked and not installed. An applist claim is resolved by `install` or
+   * `untrack`, and a bundle claim by `macup bundle update <ref>` (ADR 0085).
+   */
+  readonly missing: MissingEntry[];
 }
 
 /** The whole `macup diff` result, shared by the text and JSON renderers. */
@@ -58,6 +74,11 @@ export interface DriftReport {
   readonly drift: number;
   /** One section per backend that tracks packages, in registry order. */
   readonly backends: BackendDrift[];
+  /**
+   * Adopted bundles that did not resolve and have no last-known set, so their
+   * packages are on neither side. Reported, and not drift by themselves.
+   */
+  readonly unresolved: readonly UnresolvedBundle[];
 }
 
 /** The report from one scan and the tracked names. Pure, so both renderers read one shape. */
@@ -68,7 +89,8 @@ export function driftReport(
 ): DriftReport {
   // A key the scan did not cover has nothing on either side, so a backend
   // that could not answer is never drift by itself.
-  const byKey = new Map(driftOf(plan, tracked).perKey.map((d) => [d.key, d]));
+  const { perKey, unresolved } = driftOf(plan, tracked);
+  const byKey = new Map(perKey.map((d) => [d.key, d]));
 
   const backends = registry
     .filter((p) => tracksPackages(p.manifest))
@@ -79,7 +101,9 @@ export function driftReport(
         return d ? [d] : [];
       });
       const untracked = drift.flatMap((d) => d.untracked.map((name) => ({ key: d.key, name })));
-      const missing = drift.flatMap((d) => d.missing.map(({ name }) => ({ key: d.key, name })));
+      const missing = drift.flatMap((d) =>
+        d.missing.map(({ name, claims }) => ({ key: d.key, name, claims })),
+      );
       const unavailable = plan.unavailable.find((s) => s.pluginId === m.id);
       const failed = plan.failed.filter((s) => s.pluginId === m.id).map((s) => s.reason);
       const status: DriftStatus = unavailable ? 'unavailable' : failed.length > 0 ? 'failed' : 'ok';
@@ -95,7 +119,7 @@ export function driftReport(
     });
 
   const drift = backends.reduce((n, b) => n + b.untracked.length + b.missing.length, 0);
-  return { drift, backends };
+  return { drift, backends, unresolved };
 }
 
 // How a command reaches one key: the subtype's shortcut flag where it has one,
@@ -106,24 +130,50 @@ function scopeFlag(m: PluginManifest, key: ApplistKey): string {
   return subtype.flag ? ` --${subtype.flag}` : ` --subtype=${subtype.id}`;
 }
 
-// One side of a section: per key, the names and the commands that resolve them.
-function sideLines(
+// One side of a section: per key, the names, then the commands that resolve
+// them: `verbs` over the names `remedies` gives the package verbs, and one
+// `bundle update` per bundle it names (ADR 0085).
+function sideLines<E extends DriftEntry>(
   m: PluginManifest,
   label: string,
-  entries: readonly DriftEntry[],
+  entries: readonly E[],
   verbs: readonly string[],
+  remedies: (under: readonly E[]) => Remedies,
   dim: (s: string) => string,
 ): string[] {
   const lines: string[] = [];
   for (const key of m.configKeys) {
-    const names = entries.filter((e) => e.key === key).map((e) => e.name);
-    if (names.length === 0) continue;
-    lines.push(`      ${key}  ${label}: ${names.join(', ')}`);
-    for (const verb of verbs) {
-      lines.push(dim(`        macup ${m.id} ${verb}${scopeFlag(m, key)} ${names.join(' ')}`));
+    const under = entries.filter((e) => e.key === key);
+    if (under.length === 0) continue;
+    lines.push(`      ${key}  ${label}: ${under.map((e) => e.name).join(', ')}`);
+    const { packages, bundles } = remedies(under);
+    if (packages.length > 0) {
+      for (const verb of verbs) {
+        lines.push(dim(`        macup ${m.id} ${verb}${scopeFlag(m, key)} ${packages.join(' ')}`));
+      }
     }
+    for (const ref of bundles) lines.push(dim(`        macup bundle update ${ref}`));
   }
   return lines;
+}
+
+// An untracked name has no claim, so each is tracked by its own package verb.
+const trackEach = (under: readonly DriftEntry[]): Remedies => ({
+  packages: under.map((e) => e.name),
+  bundles: [],
+});
+
+// The closing line with no drift, which never claims the whole machine is in
+// step while a backend or a bundle could not take part.
+function noDriftLine(report: DriftReport): string {
+  const backends = report.backends.some((b) => b.status !== 'ok');
+  const bundles = report.unresolved.length > 0;
+  if (backends && bundles) {
+    return 'No drift among the backends that answered and the bundles that resolved.';
+  }
+  if (backends) return 'No drift among the backends that answered.';
+  if (bundles) return 'No drift among the bundles that resolved.';
+  return 'No drift.';
 }
 
 /**
@@ -132,11 +182,13 @@ function sideLines(
  *     ! brew
  *         brew.formulas  installed, not tracked: ripgrep
  *           macup brew track --formula ripgrep
- *         brew.formulas  tracked, not installed: wget
+ *         brew.formulas  tracked, not installed: wget, jq
  *           macup brew install --formula wget
  *           macup brew untrack --formula wget
+ *           macup bundle update dev
  *     ✔ npm       no drift
  *     ? appstore  unavailable: `mas` was not found on PATH
+ *     ? bundle "work"  unresolved: not cached, and only the bundle verbs fetch. …
  *
  *     3 packages drifted
  */
@@ -165,14 +217,21 @@ export function formatDriftReport(
     }
     if (b.status === 'ok') lines.push(`  ${yellow(log.GLYPHS.warning)} ${b.pluginId}`);
     if (!m) continue;
-    lines.push(...sideLines(m, 'installed, not tracked', b.untracked, ['track'], dim));
-    lines.push(...sideLines(m, 'tracked, not installed', b.missing, ['install', 'untrack'], dim));
+    lines.push(...sideLines(m, 'installed, not tracked', b.untracked, ['track'], trackEach, dim));
+    lines.push(
+      ...sideLines(m, 'tracked, not installed', b.missing, ['install', 'untrack'], remediesOf, dim),
+    );
+  }
+  // Like an unavailable backend: reported once, and not drift by itself.
+  for (const u of report.unresolved) {
+    lines.push(
+      `  ${dim(log.GLYPHS.question)} bundle "${u.ref}"  ${dim(`unresolved: ${u.reason}`)}`,
+    );
   }
 
   lines.push('');
   if (report.drift === 0) {
-    const partial = report.backends.some((b) => b.status !== 'ok');
-    lines.push(`  ${green(partial ? 'No drift among the backends that answered.' : 'No drift.')}`);
+    lines.push(`  ${green(noDriftLine(report))}`);
   } else {
     const noun = report.drift === 1 ? 'package' : 'packages';
     lines.push(`  ${yellow(`${report.drift} ${noun} drifted`)}`);

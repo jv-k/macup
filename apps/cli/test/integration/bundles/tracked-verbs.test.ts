@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
+import type { DriftReport } from '../../../src/commands/diff';
 import { bundlesDir } from '../../../src/config/paths';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { PackageStatus } from '../../../src/plugins/types';
@@ -139,6 +140,22 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     const after = YAML.parse(await readFile(applistPath, 'utf8'));
     expect(after.brew.formulas).toEqual(['ripgrep']);
     expect(after.bundles).toEqual(['dev']);
+  });
+
+  it('diff offers a bundle update, and no package verb, for a missing name only a bundle claims (#433)', async () => {
+    // The recording installs git and not wget, and only dev claims wget.
+    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['git', 'wget'] } } });
+
+    const text = await runMain(['diff'], { env, home });
+    expect(text.stdout).toContain('tracked, not installed: wget');
+    expect(text.stdout).toContain('macup bundle update dev');
+    expect(text.stdout).not.toMatch(/macup brew (install|untrack)\b.*wget/);
+
+    const json = await runMain(['diff', '--json'], { env, home });
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.backends.find((b) => b.pluginId === 'brew')?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['dev'] },
+    ]);
   });
 
   it('warns once that a bundle moved on update, on stderr under --json', async () => {

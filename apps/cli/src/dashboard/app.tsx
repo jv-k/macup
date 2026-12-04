@@ -91,8 +91,6 @@ import {
   CLIP_GAP,
   CLIP_MARK,
   COLUMN_GAP,
-  DETAIL_GAP,
-  DETAIL_STATE_GAP,
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -110,6 +108,7 @@ import {
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
+import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import {
   type Activity,
@@ -428,7 +427,6 @@ function DetailStrip({
       />
     );
   }
-  const [, , role] = STATES[row.state];
   const from = targetText(row);
   const where = [
     row.tracked
@@ -438,18 +436,7 @@ function DetailStrip({
   ].join(', ');
   return (
     <>
-      <text wrapMode="none">
-        <span fg={colors.text} attributes={TextAttributes.BOLD}>
-          {row.name}
-        </span>
-        {row.installed === undefined ? null : (
-          <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${row.installed}`}</span>
-        )}
-        {row.state === 'outdated' && row.latest !== undefined ? (
-          <span fg={colors.good}>{` ${GLYPHS.arrow} ${row.latest}`}</span>
-        ) : null}
-        <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
-      </text>
+      <PackageLine row={row} colors={colors} />
       <text wrapMode="none" fg={colors.muted}>
         {fitWords(row.reason ?? where, width).trimEnd()}
       </text>

@@ -14,13 +14,9 @@
  * @module
  */
 
-import {
-  type DetectionPlan,
-  type SkippedBackend,
-  detectInstalled,
-} from '../commands/init-scaffold';
 import type { ApplistRead } from '../config/store';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
+import { type DetectionPlan, type SkippedBackend, detectInstalled } from '../plugins/detect';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginContext } from '../plugins/types';

@@ -22,10 +22,11 @@ import { DIFF_ARGS, TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
+import { type DetectionPlan, detectInstalled, tracksPackages } from '../plugins/detect';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
-import { type DetectionPlan, detectInstalled, reconcile, tracksPackages } from './init-scaffold';
+import { reconcile } from './init-scaffold';
 import { withSpinner } from './spinner';
 
 /** One drifted name, under the applist key it belongs to. */

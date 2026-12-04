@@ -30,13 +30,9 @@ import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
+import { countDetected, detectInstalled } from '../plugins/detect';
 import { confirm, confirmed } from '../ui/prompt';
-import {
-  type ScaffoldStore,
-  countDetected,
-  detectInstalled,
-  runInitScaffold,
-} from './init-scaffold';
+import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
 
 // `rc=$?` (not `status=$?`): $status is read-only in zsh and the

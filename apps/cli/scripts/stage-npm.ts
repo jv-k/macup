@@ -8,8 +8,8 @@
 //   dist/npm/publish-order.txt   the package names, one per line, in the
 //                                order to publish them
 //
-// The release workflow and scripts/npm-smoke.sh read publish-order.txt, so this
-// file is the one place that names the packages and their order.
+// The release workflow and scripts/npm-smoke.sh read publish-order.txt, so the
+// list of packages to publish, and their order, is set here and nowhere else.
 //
 // All three take their version from apps/cli/package.json, the version the
 // binary embeds, so they always move together. apps/cli itself is private:
@@ -38,9 +38,11 @@ const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // its LGPL text and the source pointer (#249).
 const LICENSES = join(CLI_ROOT, 'licenses');
 const ARCHES = ['arm64', 'x64'] as const;
+/** The file under `out` that lists the package names in publish order. */
+const PUBLISH_ORDER_FILE = 'publish-order.txt';
 
 /** The fields of apps/cli/package.json the published manifests copy. */
-const CliManifest = z.looseObject({
+export const CliManifest = z.looseObject({
   version: z.string().min(1),
   description: z.string().optional(),
   keywords: z.array(z.string()).optional(),
@@ -72,9 +74,6 @@ function copyExecutable(from: string, to: string): void {
   copyFileSync(from, to);
   chmodSync(to, 0o755);
 }
-
-/** The file under `out` that lists the package names in publish order. */
-const PUBLISH_ORDER_FILE = 'publish-order.txt';
 
 /**
  * Write the three packages under `out`, and their names in publish order to

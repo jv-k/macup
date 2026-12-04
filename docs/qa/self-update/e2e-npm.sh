@@ -46,8 +46,8 @@ stage() {
     STAGE_VERSION="$version" STAGE_BINARIES="$binaries" STAGE_OUT="$WORK/npm-$version" \
       pnpm exec tsx --eval "
         import { readFileSync } from 'node:fs';
-        import { stageNpmPackages } from './scripts/stage-npm.ts';
-        const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+        import { CliManifest, stageNpmPackages } from './scripts/stage-npm.ts';
+        const manifest = CliManifest.parse(JSON.parse(readFileSync('package.json', 'utf8')));
         stageNpmPackages({
           manifest: { ...manifest, version: process.env.STAGE_VERSION },
           binaries: process.env.STAGE_BINARIES,

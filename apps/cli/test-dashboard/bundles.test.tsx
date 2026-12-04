@@ -103,6 +103,23 @@ describe('bundles tab', () => {
     }
   });
 
+  // Catches the help letting a key through to the bundles behind it: the
+  // help is a modal layer, so Enter there opens no bundle.
+  it('holds the bundle keys while the help is open', async () => {
+    const view = await render();
+    try {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      const table = view.captureCharFrame();
+      await view.press(() => view.mockInput.pressKey('?'));
+      await view.press(() => view.mockInput.pressEnter());
+      await view.pressEscape();
+      expect(view.captureCharFrame()).toBe(table);
+    } finally {
+      await view.dispose();
+    }
+  });
+
   it('shows the back-out preview in place of the table with the reason for each kept package, ignores Enter, and y backs it out', async () => {
     const view = await render();
     try {

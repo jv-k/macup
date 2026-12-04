@@ -39,7 +39,7 @@ exports[`the doctor tab shows the system box and the doctor sections, and r runs
 │                                                                                                                      │
 │                                                                                                                      │
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Scroll  r Run again  o Output                                            ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
 `;

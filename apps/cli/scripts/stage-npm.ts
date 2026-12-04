@@ -5,6 +5,11 @@
 //   dist/npm/macup-darwin-x64    the compiled binary for Intel
 //   dist/npm/macup               the launcher, which lists both as optional
 //                                dependencies and runs the one installed
+//   dist/npm/publish-order.txt   the package names, one per line, in the
+//                                order to publish them
+//
+// The release workflow and scripts/npm-smoke.sh read publish-order.txt, so this
+// file is the one place that names the packages and their order.
 //
 // All three take their version from apps/cli/package.json, the version the
 // binary embeds, so they always move together. apps/cli itself is private:
@@ -24,7 +29,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
@@ -68,8 +73,12 @@ function copyExecutable(from: string, to: string): void {
   chmodSync(to, 0o755);
 }
 
+/** The file under `out` that lists the package names in publish order. */
+const PUBLISH_ORDER_FILE = 'publish-order.txt';
+
 /**
- * Write the three packages under `out`.
+ * Write the three packages under `out`, and their names in publish order to
+ * `out/publish-order.txt`.
  * @returns the package directories in the order to publish them: the binary
  * packages first, so the launcher never names a version that is not public.
  * @throws Error when a binary is missing from `binaries`.
@@ -139,6 +148,11 @@ export function stageNpmPackages(opts: StageOptions): string[] {
   copyFileSync(opts.license, join(dir, 'LICENSE.md'));
   staged.push(dir);
 
+  writeFileSync(
+    join(out, PUBLISH_ORDER_FILE),
+    `${staged.map((pkg) => basename(pkg)).join('\n')}\n`,
+    'utf8',
+  );
   return staged;
 }
 

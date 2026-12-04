@@ -16,10 +16,11 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/macup-npm-smoke.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 pnpm exec tsx scripts/stage-npm.ts
-for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+# The stager writes the package names in publish order, one per line.
+while IFS= read -r pkg; do
   npm publish --dry-run --access public "dist/npm/$pkg"
   npm pack --pack-destination "$work" "dist/npm/$pkg" >/dev/null
-done
+done <dist/npm/publish-order.txt
 
 # Offline, with an empty cache, so the launcher's optional dependencies
 # resolve to nothing from the registry and the binary it finds is the one

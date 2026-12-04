@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Architecture review for macup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+      mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose", flowchart: { htmlLabels: true, curve: "basis" } });
+    </script>
+    <style>
+      .seam { stroke-dasharray: 4 4; }
+      .leak { stroke: #dc2626; }
+      .deep { background: linear-gradient(135deg, #0f172a, #1e293b); }
+      .diagram { min-height: 300px; }
+      pre.mermaid { background: transparent; display: flex; justify-content: center; }
+      .cell { padding: 4px 6px; text-align: center; }
+    </style>
+  </head>
+  <body class="bg-stone-50 text-slate-900 font-sans">
+    <main class="max-w-6xl mx-auto px-6 py-12 space-y-12">
+
+      <!-- ============================== HEADER ============================== -->
+      <header class="space-y-5">
+        <p class="text-xs uppercase tracking-wider text-stone-500">jv-k/macup, apps/cli &nbsp;|&nbsp; 4 December 2026</p>
+        <h1 class="font-serif text-4xl">Architecture review</h1>
+        <p class="text-sm text-stone-600 max-w-3xl">Scope: the hot spots of the last three months of commits (the verb run, the Dashboard, bundles, the CLI surface). Four explorers walked the code. Four skeptics then tried to refute each candidate against the code, the tests and the ADRs. Twelve candidates came back. Ten survive here, two are left out at the end.</p>
+        <div class="flex flex-wrap gap-6 items-center text-xs text-stone-600 border-y border-stone-200 py-3">
+          <span class="flex items-center gap-2"><span class="inline-block w-6 h-4 border border-slate-500 bg-white"></span>module</span>
+          <span class="flex items-center gap-2"><svg width="40" height="8"><line x1="0" y1="4" x2="40" y2="4" stroke="#64748b" stroke-width="2" class="seam"/></svg>seam</span>
+          <span class="flex items-center gap-2"><svg width="40" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke-width="2" class="leak"/><polygon points="32,1 40,5 32,9" fill="#dc2626"/></svg>leakage</span>
+          <span class="flex items-center gap-2"><span class="inline-block w-6 h-4 deep border-2 border-slate-900"></span>deep module</span>
+          <span class="flex items-center gap-2"><span class="inline-block w-6 h-3 bg-emerald-200"></span>interface</span>
+          <span class="flex items-center gap-2"><span class="inline-block w-6 h-3 bg-slate-600"></span>implementation</span>
+        </div>
+        <ol class="grid md:grid-cols-2 gap-x-8 gap-y-1 text-sm">
+          <li><a class="hover:underline" href="#c1">1. Run install and update through one Mutation run</a> <span class="text-emerald-700 text-xs font-semibold">Strong</span></li>
+          <li><a class="hover:underline" href="#c2">2. Fold the after-batch verdict into one Backend batch</a> <span class="text-emerald-700 text-xs font-semibold">Strong</span></li>
+          <li><a class="hover:underline" href="#c3">3. Give a bundle's Package one translation module</a> <span class="text-emerald-700 text-xs font-semibold">Strong</span></li>
+          <li><a class="hover:underline" href="#c4">4. Declare each command noun once</a> <span class="text-emerald-700 text-xs font-semibold">Strong</span></li>
+          <li><a class="hover:underline" href="#c5">5. One completion model behind three shell renderers</a> <span class="text-emerald-700 text-xs font-semibold">Strong</span></li>
+          <li><a class="hover:underline" href="#c6">6. Pull the Dashboard's key routing into one input model</a> <span class="text-amber-700 text-xs font-semibold">Worth exploring</span></li>
+          <li><a class="hover:underline" href="#c7">7. Give Drift one owner</a> <span class="text-amber-700 text-xs font-semibold">Worth exploring</span></li>
+          <li><a class="hover:underline" href="#c8">8. Open the adopted set once per run</a> <span class="text-amber-700 text-xs font-semibold">Worth exploring</span></li>
+          <li><a class="hover:underline" href="#c9">9. Settle "JSON owns stdout" once per run</a> <span class="text-amber-700 text-xs font-semibold">Worth exploring</span></li>
+          <li><a class="hover:underline" href="#c10">10. Let the subtype module decide each verb's scope</a> <span class="text-amber-700 text-xs font-semibold">Worth exploring</span></li>
+        </ol>
+      </header>
+
+      <section id="candidates" class="space-y-10">
+
+        <!-- ============================== 1 ============================== -->
+        <article id="c1" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 1</p>
+              <h2 class="font-serif text-2xl">Run install and update through one Mutation run</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1">Strong</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">local-substitutable</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/commands/from-manifest.ts</li><li>src/commands/composite.ts</li><li>src/commands/composite-mutate.ts</li><li>src/dashboard/session.ts</li><li>src/dashboard/open.tsx</li><li>src/commands/open-apps.ts</li><li>src/config/runs.ts</li><li>src/bundles/update.ts</li>
+          </ul>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-3">Before: each surface types the run again</p>
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="text-[10px] uppercase tracking-wider text-stone-500">
+                    <th class="text-left py-1">surface</th>
+                    <th class="cell">skip.all<br/><span class="normal-case">0037</span></th>
+                    <th class="cell">pin notice<br/><span class="normal-case">0034</span></th>
+                    <th class="cell">defer<br/><span class="normal-case">0077</span></th>
+                    <th class="cell">Run record<br/><span class="normal-case">0078</span></th>
+                    <th class="cell">report survives verify<br/><span class="normal-case">0052</span></th>
+                  </tr>
+                </thead>
+                <tbody class="font-mono">
+                  <tr class="border-t border-stone-200">
+                    <td class="py-2">macup &lt;plugin&gt; update</td>
+                    <td class="cell text-stone-400">n/a</td><td class="cell text-emerald-700">yes</td><td class="cell text-emerald-700">yes</td><td class="cell text-emerald-700">yes</td><td class="cell bg-red-50 text-red-700 font-semibold">no</td>
+                  </tr>
+                  <tr class="border-t border-stone-200">
+                    <td class="py-2">macup all update</td>
+                    <td class="cell text-emerald-700">yes</td><td class="cell bg-red-50 text-red-700 font-semibold">no</td><td class="cell text-emerald-700">yes</td><td class="cell text-emerald-700">yes</td><td class="cell text-emerald-700">yes</td>
+                  </tr>
+                  <tr class="border-t border-stone-200">
+                    <td class="py-2">Dashboard U</td>
+                    <td class="cell text-amber-700" title="added late by fix 0037398">fixed late</td><td class="cell bg-red-50 text-red-700 font-semibold">no</td><td class="cell bg-red-50 text-red-700 font-semibold">no</td><td class="cell bg-red-50 text-red-700 font-semibold">no</td><td class="cell text-emerald-700">own copy</td>
+                  </tr>
+                  <tr class="border-t border-stone-200">
+                    <td class="py-2">bundle update</td>
+                    <td class="cell text-stone-400">n/a</td><td class="cell text-amber-700">?</td><td class="cell text-amber-700">?</td><td class="cell text-amber-700">?</td><td class="cell text-emerald-700">own copy</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-stone-600 mt-4">The order leaks too. The single-plugin verb records, then authorizes. <span class="font-mono">all</span> authorizes, then records. Both record refs whose elevation is later declined.</p>
+              <p class="text-xs text-amber-700 mt-1">? = no ADR says whether the bundle upgrade phase defers or records.</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 p-4 diagram flex flex-col items-center gap-2">
+              <p class="self-start text-xs uppercase tracking-wider text-stone-500 mb-1">After: three callers, one deep module</p>
+              <div class="flex gap-2 text-xs uppercase tracking-wider">
+                <div class="border border-slate-400 px-2 py-1 bg-white">&lt;plugin&gt; update</div>
+                <div class="border border-slate-400 px-2 py-1 bg-white">all update</div>
+                <div class="border border-slate-400 px-2 py-1 bg-white">Dashboard</div>
+              </div>
+              <div class="text-slate-400 text-lg leading-none">&darr; &darr; &darr;</div>
+              <div class="deep w-full rounded-lg border-4 border-slate-900 p-4 text-stone-100">
+                <div class="text-xs uppercase tracking-wider text-emerald-300">Mutation run</div>
+                <div class="font-mono text-xs mt-1">run(backends, scope, policy) &rarr; MutationReport + withheld buckets</div>
+                <div class="grid grid-cols-4 gap-1 mt-3 text-[10px] uppercase tracking-wider text-slate-400">
+                  <div class="border border-slate-600 px-1 py-1">plan</div>
+                  <div class="border border-slate-600 px-1 py-1">skip.all</div>
+                  <div class="border border-slate-600 px-1 py-1">pin buckets</div>
+                  <div class="border border-slate-600 px-1 py-1">defer</div>
+                  <div class="border border-slate-600 px-1 py-1">Run record</div>
+                  <div class="border border-slate-600 px-1 py-1">authorize</div>
+                  <div class="border border-slate-600 px-1 py-1">Backend batch</div>
+                  <div class="border border-slate-600 px-1 py-1">classify</div>
+                </div>
+              </div>
+              <svg width="100%" height="10" class="mt-1"><line x1="0" y1="5" x2="100%" y2="5" stroke="#64748b" stroke-width="2" class="seam"/></svg>
+              <div class="grid grid-cols-2 gap-2 w-full text-[11px]">
+                <div class="border border-slate-300 bg-stone-50 p-2"><span class="uppercase tracking-wider text-stone-500">terminal adapter</span><br/><span class="font-mono">authorizeFor, spinner lines, ask</span></div>
+                <div class="border border-slate-300 bg-stone-50 p-2"><span class="uppercase tracking-wider text-stone-500">Dashboard adapter</span><br/><span class="font-mono">authorizeOnNormalScreen, drawer lines</span></div>
+              </div>
+              <p class="text-[11px] text-stone-500 self-start">Ports: authorize, Run record sink, progress, quit asker. Two adapters each, so the seams are real.</p>
+            </div>
+          </div>
+
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>The run order (plan, hold back open apps, record, authorize, apply, verify) is an interface every surface must know, so it lives in three copies that already enforce different rules.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>One Mutation run module beside the operations owns the order and every run rule. Each surface passes a scope and its adapters, then renders the report it gets back.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Locality: each run rule lives once</li>
+              <li>Dashboard gains defer and Run record</li>
+              <li>Leverage: one interface, three surfaces</li>
+              <li>Run rules tested at one seam</li>
+              <li>Authorize and progress seams become real</li>
+            </ul></dd>
+            <dt class="font-semibold">Evidence</dt>
+            <dd class="font-mono text-xs text-slate-600 space-y-1">
+              <div>session.ts:570-607 authorizes and applies with no findOpenApps and no recordRun. open.tsx:66-75 passes no record sink.</div>
+              <div>composite-mutate.ts:131-139 keeps only selectUpdate(...).refs. Only from-manifest.ts:501-507 prints the pin notice.</div>
+              <div>git 0037398: the Dashboard copy missed skip.all and would have run every macOS update as root.</div>
+              <div>f2c8497, 1eca418, d500981 landed defer, Run record and Dashboard verbs the same day on parallel branches.</div>
+            </dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> a Dashboard update defers no open app and writes no Run record, so <span class="font-mono">undo --run</span> cannot reach it. <span class="font-mono">macup all update</span> (the command <span class="font-mono">schedule</span> runs) and the Dashboard upgrade past an unenforceable pin with no notice. ALL-tab U scopes to tracked packages, while <span class="font-mono">macup all update</span> takes everything outdated.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">ADR:</span> fits ADR 0054, which leaves this slice open ("install and update are still command bodies"). ADR 0077 and ADR 0078 name only the two command-line surfaces, so a Dashboard that defers and records needs a one-line amendment. That is a product call.</div>
+        </article>
+
+        <!-- ============================== 2 ============================== -->
+        <article id="c2" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 2</p>
+              <h2 class="font-serif text-2xl">Fold the after-batch verdict into one Backend batch</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1">Strong</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">local-substitutable</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/plugins/operations.ts</li><li>src/commands/from-manifest.ts</li><li>src/commands/composite.ts</li><li>src/dashboard/session.ts</li><li>src/bundles/update.ts</li><li>src/bundles/backout.ts</li><li>src/bundles/machine.ts</li><li>src/cli/error-boundary.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: five callers finish the batch by hand</p>
+              <pre class="mermaid">
+sequenceDiagram
+  participant C as Caller (x5)
+  participant A as applyRefs
+  participant L as after listing
+  C->>A: refs, elevation, onAttempt
+  A-->>C: outcomes, never a verdict
+  C->>L: probeOrThrow / probe / check / listAfter
+  L--xC: single plugin: bare Error escapes
+  C->>C: build PluginRun by hand
+              </pre>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: one round trip</p>
+              <pre class="mermaid">
+sequenceDiagram
+  participant C as Caller
+  participant B as Backend batch
+  C->>B: backend, verb, refs, before, after-lister
+  Note over B: apply, verify, ADR 0052 rule 4
+  B-->>C: PluginRun + after listing
+              </pre>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd><span class="font-mono">applyRefs</span> stops before the verdict, so each caller takes its own after listing with one of four mechanisms and builds the PluginRun by hand.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>Extend apply into a Backend batch that takes the after-lister as a parameter and returns the PluginRun plus the after listing. Bundle install and undo keep their own classifiers and read the listing it returns.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>ADR 0052 rule 4 holds everywhere</li>
+              <li>Four hand-built PluginRuns go</li>
+              <li>Report survives a failed verify</li>
+              <li>First slice of candidate 1</li>
+            </ul></dd>
+            <dt class="font-semibold">Evidence</dt>
+            <dd class="font-mono text-xs text-slate-600 space-y-1">
+              <div>operations.ts:468, 543-545: outcomes are "never verdicts".</div>
+              <div>from-manifest.ts:265 probeOrThrow, composite.ts:186-191 probe, session.ts:633-640 deps.check, bundles/update.ts:208-211 and backout.ts:455-459 listAfter.</div>
+            </dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> in <span class="font-mono">macup &lt;plugin&gt; install|update</span>, a failed after-batch listing throws a bare Error past <span class="font-mono">withErrorBoundary</span> (error-boundary.ts:36-46). The report and the <span class="font-mono">--json</span> document are lost after packages changed: the #122 symptom ADR 0052 was written to end. No test covers it.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Keep as caller options:</span> the health check (the composite turns it off on purpose, operations.ts:516-520) and the after-lister (the Dashboard's check also feeds its table).</div>
+        </article>
+
+        <!-- ============================== 3 ============================== -->
+        <article id="c3" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 3</p>
+              <h2 class="font-serif text-2xl">Give a bundle's Package one translation module</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1">Strong</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/bundles/adopted.ts</li><li>src/bundles/machine.ts</li><li>src/bundles/resolve.ts</li><li>src/bundles/install.ts</li><li>src/bundles/tracked-store.ts</li><li>src/dashboard/bundles.ts</li><li>src/commands/doctor/checks/bundles.ts</li><li>src/plugins/subtype-table.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: seven thin modules, interface near implementation</p>
+              <div class="flex flex-wrap gap-1 mb-3 text-[10px] font-mono">
+                <span class="border border-slate-300 px-1">FlatPackage</span><span class="border border-slate-300 px-1">PackageRecord</span><span class="border border-slate-300 px-1">PackageRef</span><span class="border border-slate-300 px-1">PackageStatus</span>
+                <span class="text-stone-500 ml-1">four spellings of one Package</span>
+              </div>
+              <div class="flex items-end gap-2 h-56">
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8" style="height:58px"></div><div class="bg-slate-600 w-8" style="height:70px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center">adopted</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8" style="height:28px"></div><div class="bg-slate-600 w-8" style="height:33px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center">machine</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8" style="height:26px"></div><div class="bg-slate-600 w-8" style="height:36px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center">resolve</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8" style="height:28px"></div><div class="bg-slate-600 w-8" style="height:40px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center">install pinFor</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8" style="height:44px"></div><div class="bg-slate-600 w-8" style="height:55px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center">tracked-store</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8 ring-2 ring-red-500" style="height:80px"></div><div class="bg-slate-600 w-8" style="height:100px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center text-red-700">dashboard bundles</div></div>
+                <div class="flex flex-col items-center w-full"><div class="bg-emerald-200 w-8 ring-2 ring-red-500" style="height:14px"></div><div class="bg-slate-600 w-8" style="height:15px"></div><div class="text-[9px] uppercase tracking-wider mt-1 text-center text-red-700">doctor</div></div>
+              </div>
+              <p class="text-[11px] text-red-700 mt-2">Red: re-derives kind, subtype, pin and listing match by hand.</p>
+            </div>
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: one deep module</p>
+              <div class="flex items-end gap-6 h-64 justify-center">
+                <div class="flex flex-col items-center">
+                  <div class="bg-emerald-200 w-32 border-2 border-slate-900 border-b-0 text-[10px] font-mono px-1 py-1 leading-tight" style="height:54px">as record, as ref, pin, matches row, same package</div>
+                  <div class="deep w-32 border-4 border-slate-900 text-[9px] uppercase tracking-wider text-slate-400 p-1 space-y-1" style="height:190px">
+                    <div>subtype table reads</div><div>identity rule (0074)</div><div>pin precedence (0035, 0046)</div><div>App Store id and label</div><div>listing match</div>
+                  </div>
+                  <div class="text-[10px] uppercase tracking-wider mt-1">Bundle package</div>
+                </div>
+                <div class="text-xs text-stone-600 max-w-[12rem] pb-10 space-y-1">
+                  <div>Callers: bundle install, update, back-out, tracked view, BUNDLES tab, doctor.</div>
+                  <div class="text-stone-500">Tested with one table over every spelling.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>One Package has four spellings, and the translations, the identity check and the pin choice sit in thin helpers that the Dashboard and doctor re-derive by hand.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>One in-process Bundle package module owns the Subtype table reads, the identity rule (ADR 0074) and pin precedence (ADR 0035, ADR 0046). Callers ask it five questions.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Locality: one pin rule</li>
+              <li>Subtype table read once</li>
+              <li>Dashboard and CLI cannot drift</li>
+              <li>One table test, every spelling</li>
+            </ul></dd>
+            <dt class="font-semibold">Evidence</dt>
+            <dd class="font-mono text-xs text-slate-600">Nine subtype-table reads outside plugins/subtype-table.ts: adopted.ts:131,146,161,172,189, machine.ts:171, resolve.ts:586,591, dashboard/bundles.ts:156. ADR 0049 made that module so nothing reads the table by hand.</dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> the BUNDLES tab drops a dangling bundle's flat brew pin (dashboard/bundles.ts:191-196 matches by exact kind) and picks the first pin, not the subtype pin (:158-163). Last-known records keep an App Store label, not the listed name (adopted.ts:184), against ADR 0080. The test at dashboard-load.test.ts:41 hand-writes a pin shape that hides the first bug.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">ADR:</span> no reopen. Extends ADR 0049. The App Store fix follows ADR 0080's own rule (store names as the backend reports them) with no state version bump.</div>
+        </article>
+
+        <!-- ============================== 4 ============================== -->
+        <article id="c4" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 4</p>
+              <h2 class="font-serif text-2xl">Declare each command noun once</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1">Strong</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/cli/surface.ts</li><li>src/cli/main.ts</li><li>src/cli/types.ts</li><li>src/commands/{logo,undo,doctor,schedule}.ts</li><li>src/commands/{self-update,restore,cleanup}.ts</li><li>src/commands/{plugins,config}.ts</li><li>src/commands/{completions,install-completions}.ts</li><li>src/commands/{check,outdated,init}.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-3">Before: one noun, cut across four modules</p>
+              <div class="space-y-2 text-xs">
+                <div class="h-12 border-l-4 border-slate-400 bg-stone-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-stone-500">surface.ts TOP_LEVEL_COMMANDS</span><span>name, description, args: help, shells, docs read it</span></div>
+                <div class="h-12 border-l-4 border-red-500 bg-red-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-red-700">11 ActionCommand classes</span><span>name and description again, plus a trigger arg. citty --help reads this copy</span></div>
+                <div class="h-12 border-l-4 border-red-500 bg-red-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-red-700">main.ts subCommandFromAction</span><span>strips the trigger; a string trigger adds a SHELL positional</span></div>
+                <div class="h-12 border-l-4 border-slate-400 bg-stone-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-stone-500">main.ts nounActions + inline list</span><span>16 nouns by hand, unchecked against the surface</span></div>
+                <div class="h-12 border-l-4 border-slate-400 bg-stone-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-stone-500">5 build*Command factories</span><span>three hard-code a description of their own</span></div>
+              </div>
+            </div>
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-3">After: one entry, one run body</p>
+              <div class="space-y-2 text-xs">
+                <div class="deep border-4 border-slate-900 text-stone-100 px-3 py-4 rounded-md" style="height:150px">
+                  <span class="uppercase tracking-wider text-[10px] text-emerald-300">noun table entry (surface.ts)</span>
+                  <div class="font-mono mt-1">name, description, argHint, args, verbs</div>
+                  <div class="text-slate-400 mt-3 text-[11px]">read by help, the shells, the docs and citty's own --help</div>
+                </div>
+                <svg width="100%" height="10"><line x1="0" y1="5" x2="100%" y2="5" stroke="#64748b" stroke-width="2" class="seam"/></svg>
+                <div class="h-12 border-l-4 border-slate-400 bg-stone-50 px-3 flex flex-col justify-center"><span class="uppercase tracking-wider text-[10px] text-stone-500">run bodies keyed by noun name</span><span>exhaustive map: a missing body fails the compile</span></div>
+              </div>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>A noun's interface is spread over the surface, an ActionCommand class, the adapter and a hand list, so citty's per-noun <span class="font-mono">--help</span> shows a drifted description for 11 nouns.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>The surface's noun entry becomes the only declaration, as ADR 0059 already does for plugin verbs. main.ts maps it to run bodies through an exhaustive map.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Leverage: one entry, every projection</li>
+              <li>Adapter and its bug class go</li>
+              <li>New noun: one entry, one run</li>
+              <li>Projection test covers nouns</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Watch:</span> <span class="font-mono">macup logo 0.5</span> reaches runLogo only through the adapter's SHELL positional. The noun entry must gain a scale positional, and no test drives that path today. undo-run.test.ts:219 parses with <span class="font-mono">new UndoAction().args</span> and must move.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Contradicts ADR 0029</span> (last paragraph: keep ActionCommand and a small adapter), but worth reopening: five nouns (outdated, check, init, diff, bundle) already bypass it, and the trigger's type still decides a positional's shape.</div>
+        </article>
+
+        <!-- ============================== 5 ============================== -->
+        <article id="c5" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 5</p>
+              <h2 class="font-serif text-2xl">One completion model behind three shell renderers</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1">Strong</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/completions/zsh.ts</li><li>src/completions/bash.ts</li><li>src/completions/fish.ts</li><li>src/commands/completions.ts</li><li>src/commands/install-completions.ts</li><li>src/commands/shell.ts</li><li>src/cli/surface.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: each caller and each shell decides</p>
+              <pre class="mermaid">
+flowchart LR
+  C["macup completions<br/>own generator map"]
+  I["macup install-completions<br/>own generator map"]
+  SA["SHELL_ARG_COMMANDS"]
+  Z["zsh<br/>walks the surface"]
+  B["bash<br/>walks the surface"]
+  F["fish<br/>walks the surface"]
+  C -->|"registry, no all"| Z
+  C --> B
+  C --> F
+  I -->|"withComposite"| Z
+  I --> B
+  I --> F
+  SA --> Z
+  SA -.->|"never"| B
+  SA -.->|"never"| F
+  linkStyle 0,1,2,7,8 stroke:#dc2626,stroke-width:2px
+              </pre>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: decisions once, syntax per shell</p>
+              <pre class="mermaid">
+flowchart LR
+  C["macup completions"] --> M
+  I["macup install-completions"] --> M
+  subgraph M["Completions module"]
+    direction TB
+    MD["completion model<br/>plugins with all, slots,<br/>name lookups, descriptions"] --> Z["zsh + escape"]
+    MD --> B["bash + escape"]
+    MD --> F["fish + escape"]
+  end
+  style M fill:#0f172a,stroke:#0f172a,stroke-width:4px,color:#a7f3d0
+  classDef inner fill:#1e293b,stroke:#475569,color:#cbd5e1
+  class MD,Z,B,F inner
+              </pre>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>Each generator walks the surface and makes every slot decision itself, and each command decides whether <span class="font-mono">all</span> is completable, so the copies disagree.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>One Completions module builds a shell-neutral model and hands it to three thin renderers that keep only shell syntax and one escape function, as ADR 0059 intended.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Slot decisions made once</li>
+              <li>Composite included in one place</li>
+              <li>Model tested without shell regexes</li>
+              <li>Commands keep only the destination</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> <span class="font-mono">eval "$(macup completions zsh)"</span> never completes <span class="font-mono">all</span>: completions.ts:31 passes the bare registry, install-completions.ts:168 adds the composite. That breaks ADR 0053's stated consequence. ab6fabb added withComposite at four call sites and missed this one. bash and fish never offer shell names (only zsh.ts:72-75 reads SHELL_ARG_COMMANDS).</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Limit:</span> per-shell helper syntax for name lookups (compadd, compgen, a fish function) stays in the renderers. Only the decisions concentrate.</div>
+        </article>
+
+        <!-- ============================== 6 ============================== -->
+        <article id="c6" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 6</p>
+              <h2 class="font-serif text-2xl">Pull the Dashboard's key routing into one input model</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">Worth exploring</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/dashboard/app.tsx</li><li>src/dashboard/help.tsx</li><li>src/dashboard/bundles-view.tsx</li><li>src/dashboard/overlay.tsx</li><li>src/dashboard/bundles.ts</li><li>test-dashboard/harness.tsx</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-3">Before: one precedence, written four times</p>
+              <div class="grid grid-cols-2 gap-3 text-[11px]">
+                <div class="border border-slate-400 p-2 bg-white">
+                  <div class="uppercase tracking-wider text-[10px] text-stone-500 mb-1">app.tsx useKeyboard (128 lines)</div>
+                  <div class="space-y-0.5 font-mono text-slate-600">
+                    <div>if overlay &hellip;</div><div>if preview &hellip;</div><div>if confirm &hellip;</div><div>if filter &hellip;</div><div>if help &hellip;</div><div>if drawer &hellip;</div><div class="text-red-700">if running: return</div><div>tab / table &hellip;</div>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <div class="border border-red-400 bg-red-50 p-2"><div class="uppercase tracking-wider text-[10px] text-red-700">hint ternary (app.tsx)</div>offers u U i t s r while running</div>
+                  <div class="border border-red-400 bg-red-50 p-2"><div class="uppercase tracking-wider text-[10px] text-red-700">keyHints, *_HINTS (help.tsx)</div>no running input</div>
+                  <div class="border border-slate-400 p-2 bg-white"><div class="uppercase tracking-wider text-[10px] text-stone-500">HELP_GROUPS (help.tsx)</div>checked against nothing</div>
+                  <div class="border border-slate-400 p-2 bg-white"><div class="uppercase tracking-wider text-[10px] text-stone-500">bundleHints (bundles-view.tsx)</div>omits tab, which works</div>
+                </div>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-2">Testable only through the 554-line bun frame harness.</p>
+            </div>
+            <div class="rounded-lg border border-slate-200 p-4 diagram flex flex-col gap-2">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-1">After: pure model, view draws</p>
+              <div class="deep rounded-lg border-4 border-slate-900 p-4 text-stone-100">
+                <div class="text-xs uppercase tracking-wider text-emerald-300">Dashboard input model (.ts, vitest)</div>
+                <div class="font-mono text-xs mt-1">key(mode, key) &rarr; next mode + effect</div>
+                <div class="font-mono text-xs">view(mode) &rarr; hints, help groups</div>
+                <div class="grid grid-cols-3 gap-1 mt-3 text-[10px] uppercase tracking-wider text-slate-400">
+                  <div class="border border-slate-600 px-1 py-1">mode precedence</div>
+                  <div class="border border-slate-600 px-1 py-1">key tables</div>
+                  <div class="border border-slate-600 px-1 py-1">running gate</div>
+                  <div class="border border-slate-600 px-1 py-1">targets</div>
+                  <div class="border border-slate-600 px-1 py-1">bundles sub-mode</div>
+                  <div class="border border-slate-600 px-1 py-1">overlay sub-mode</div>
+                </div>
+              </div>
+              <div class="text-center text-slate-400">&darr;</div>
+              <div class="border border-slate-400 bg-white p-2 text-xs"><span class="uppercase tracking-wider text-[10px] text-stone-500">app.tsx</span> draws the view and hands each effect to DashboardSession</div>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>The mode precedence lives in the key handler and is restated by the hint ternary, keyHints and HELP_GROUPS, so the hints offer keys the handler drops.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>A pure input model takes the mode and a key and returns the next mode and an effect. The hints and help groups read the same key table.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Hints cannot offer dead keys</li>
+              <li>Key routing tested under vitest</li>
+              <li>Locality: one precedence, not four</li>
+              <li>app.tsx shrinks to drawing</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> while a verb runs, the handler drops u, U, i, t, s, r and space (app.tsx:975, :942), yet the hint line offers them. The verbs.test.tsx snapshot records this. q quits during a confirmation whose hints list only y and esc.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">ADR:</span> supported by ADR 0066 (logic that does not render goes in vitest modules). The row-budget part is already #399 Part 4. bundles.ts cursorKey and tabView are pure but have no tests, so extraction alone gives no cover: the tests are part of the work.</div>
+        </article>
+
+        <!-- ============================== 7 ============================== -->
+        <article id="c7" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 7</p>
+              <h2 class="font-serif text-2xl">Give Drift one owner</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">Worth exploring</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">local-substitutable</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/commands/init-scaffold.ts</li><li>src/commands/init.ts</li><li>src/commands/diff.ts</li><li>src/bundles/tracked-store.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: two callers, two ideas of Tracked</p>
+              <pre class="mermaid">
+flowchart LR
+  D["macup diff"] --> TV["tracked view<br/>applist + bundle packages"]
+  N["macup init"] --> LS["literal store<br/>applist only"]
+  TV --> RC["reconcile"]
+  LS --> RC
+  RC --> RD["remedy: untrack"]
+  RD -.->|"no-op for a bundle name"| U["person"]
+  N -.->|"copies bundle leaves"| AP["applist lists"]
+  linkStyle 1,3,5,6 stroke:#dc2626,stroke-width:2px
+              </pre>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: one tracked set, by claimant</p>
+              <pre class="mermaid">
+flowchart LR
+  D["macup diff"] --> DM
+  N["macup init"] --> DM
+  subgraph DM["Drift module"]
+    direction TB
+    T["tracked set by claimant<br/>applist or bundle"] --> R2["reconcile"]
+    R2 --> M2["remedy per claimant"]
+  end
+  style DM fill:#0f172a,stroke:#0f172a,stroke-width:4px,color:#a7f3d0
+  classDef inner fill:#1e293b,stroke:#475569,color:#cbd5e1
+  class T,R2,M2 inner
+              </pre>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd><span class="font-mono">reconcile()</span> is shared, but each caller supplies its own Tracked: diff counts an adopted bundle's packages and bare init does not, so the two verbs disagree about one machine.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>One Drift module holds the tracked set by claimant, the comparison and the remedy for each side. init and diff both ask it.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>diff and init share Tracked</li>
+              <li>Remedy matches the claimant</li>
+              <li>Bundle drift gains tests</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> <span class="font-mono">macup diff</span> prints <span class="font-mono">untrack</span> for a name only a bundle supplies, which untrack never removes (diff.ts:169). Bare init copies an adopted bundle's leaves into the literal lists (init-scaffold.ts:476-480). A later back-out then keeps them as "tracked in the applist" (machine.ts:265). No diff or init test has a bundle case.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Needs a decision first:</span> does bare init treat an adopted bundle's packages as Tracked? No ADR says. The choice lives only in a tracked-store.ts header and commit 440be05, which meets ADR 0001's test for a new ADR.</div>
+        </article>
+
+        <!-- ============================== 8 ============================== -->
+        <article id="c8" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 8</p>
+              <h2 class="font-serif text-2xl">Open the adopted set once per run</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">Worth exploring</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">local-substitutable</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/bundles/adopted.ts</li><li>src/bundles/machine.ts</li><li>src/bundles/tracked-store.ts</li><li>src/bundles/diff.ts</li><li>src/bundles/update.ts</li><li>src/bundles/state.ts</li><li>src/dashboard/bundles.ts</li><li>src/commands/doctor/checks/bundles.ts</li><li>src/commands/bundle-act.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-3">Before: every caller builds the context</p>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="border border-slate-400 p-2"><div class="uppercase tracking-wider text-[10px]">tracked view</div><div class="text-red-700 opacity-80">builds 9-field AdoptedInput</div></div>
+                <div class="border border-slate-400 p-2"><div class="uppercase tracking-wider text-[10px]">BUNDLES tab</div><div class="text-red-700 opacity-80">builds ResolveContext + AdoptedInput</div></div>
+                <div class="border border-slate-400 p-2"><div class="uppercase tracking-wider text-[10px]">doctor</div><div class="text-red-700 opacity-80">adapts ApplistRead by hand</div></div>
+                <div class="border border-slate-400 p-2"><div class="uppercase tracking-wider text-[10px]">bundle-act</div><div class="text-red-700 opacity-80">two setups, read and act</div></div>
+              </div>
+              <div class="text-center text-slate-400 my-1">&darr;</div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="border border-slate-400 bg-stone-50 p-2"><div class="uppercase tracking-wider text-[10px] text-stone-500">read side</div><span class="font-mono">resolveAdopted</span></div>
+                <div class="border border-slate-400 bg-stone-50 p-2"><div class="uppercase tracking-wider text-[10px] text-stone-500">act side</div><span class="font-mono">adoptedWithout, surplusOf, keepReason, moveOf, adoptedWithFresh</span></div>
+              </div>
+              <p class="text-[11px] text-stone-500 mt-2">state.ts:329 residueStillInstalled has no production caller.</p>
+            </div>
+            <div class="rounded-lg border border-slate-200 p-4 diagram flex flex-col gap-2">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-1">After: open once, ask standing</p>
+              <div class="deep rounded-lg border-4 border-slate-900 p-4 text-stone-100">
+                <div class="text-xs uppercase tracking-wider text-emerald-300">Adopted set</div>
+                <div class="font-mono text-xs mt-1">open(applist read, dirs, plugins, remote mode)</div>
+                <div class="font-mono text-xs">standing(bundle), keepReason(package)</div>
+                <div class="grid grid-cols-3 gap-1 mt-3 text-[10px] uppercase tracking-wider text-slate-400">
+                  <div class="border border-slate-600 px-1 py-1">resolve context</div>
+                  <div class="border border-slate-600 px-1 py-1">state read</div>
+                  <div class="border border-slate-600 px-1 py-1">Last-known lookup</div>
+                  <div class="border border-slate-600 px-1 py-1">Moved</div>
+                  <div class="border border-slate-600 px-1 py-1">Surplus, claims</div>
+                  <div class="border border-slate-600 px-1 py-1">Residue</div>
+                </div>
+              </div>
+              <div class="border-2 border-dashed border-amber-400 bg-amber-50 p-2 text-[11px] text-amber-900">The writer's read of state.yaml under the State lock stays apart (ADR 0080).</div>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>Four callers hand-build the AdoptedInput and a resolve context, and the act side composes Moved, Surplus and keep reasons from primitives the read side composes again.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>An adopted-set module, opened once per run, answers one bundle's standing and one package's keep reason.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Contexts built once</li>
+              <li>Standing read through one interface</li>
+              <li>Tests cross the callers' seam</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Verifier downgrade:</span> the two Surplus compositions agree today, so the friction is construction, not divergent answers. Do it after candidate 3: both claim the adopted.ts and machine.ts helpers.</div>
+        </article>
+
+        <!-- ============================== 9 ============================== -->
+        <article id="c9" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 9</p>
+              <h2 class="font-serif text-2xl">Settle "JSON owns stdout" once per run</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">Worth exploring</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/cli/bootstrap.ts</li><li>src/commands/spinner.ts</li><li>src/commands/bundle-act.ts</li><li>src/commands/bundle-confirm.ts</li><li>src/commands/outdated.ts</li><li>src/commands/diff.ts</li><li>src/ui/log.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: the flag is read twice, the rule applied five ways</p>
+              <pre class="mermaid">
+flowchart LR
+  RA["raw argv --json"] --> BL["bootstrap Logger"]
+  PA["parsed args.json"] --> RO["routeOutput<br/>plugin verbs"]
+  PA --> BA["bundle-act printer<br/>drops human lines"]
+  PA --> OD["outdated, diff<br/>skip spinner by hand"]
+  PA --> BC["bundle-confirm<br/>own stderr branch"]
+  linkStyle 2 stroke:#dc2626,stroke-width:2px
+  classDef bad fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  class BA bad
+              </pre>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: decided at bootstrap, one module places lines</p>
+              <pre class="mermaid">
+flowchart LR
+  BS["bootstrap<br/>--json read once"] --> RO2
+  V["verbs<br/>a document or lines"] --> RO2
+  RO2["Run output<br/>document, human lines,<br/>notices, spinner gate, Logger"]:::deep --> OUT["stdout: one document<br/>stderr: human lines"]
+  classDef deep fill:#0f172a,stroke:#0f172a,stroke-width:4px,color:#f8fafc
+              </pre>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd>ADR 0056 rule 6 and ADR 0067 set one stdout rule, but bootstrap, routeOutput, bundle-act, outdated and diff each apply it, and this seam has been fixed four times.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>Bootstrap, which already holds the json bit, sets one run-output module that places human lines, notices and spinners. Verbs choose their document and stop choosing where lines go.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>Locality: stdout rule lives once</li>
+              <li>Verbs stop routing by args.json</li>
+              <li>One invariant test, every verb</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading:</span> bundle-act drops human lines under <span class="font-mono">--json</span> (bundle-act.ts:137-140), where routeOutput sends them to stderr. That breaks the route-not-drop precedent of 80814e9.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Smaller first step:</span> set <span class="font-mono">CliDeps.suppressBar</span> to debug or json at bootstrap.ts:275. doctor keeps its own silent Logger by design. Decide what a stray <span class="font-mono">--json</span> on a verb with no document does.</div>
+        </article>
+
+        <!-- ============================== 10 ============================== -->
+        <article id="c10" class="rounded-2xl bg-white border border-stone-200 p-8 space-y-6 shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-stone-500">Candidate 10</p>
+              <h2 class="font-serif text-2xl">Let the subtype module decide each verb's scope</h2>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">Worth exploring</span>
+              <span class="rounded-full bg-slate-100 text-slate-700 text-xs px-3 py-1">in-process</span>
+            </div>
+          </div>
+          <ul class="font-mono text-sm text-slate-600 columns-2">
+            <li>src/commands/from-manifest.ts</li><li>src/commands/subtype.ts</li><li>src/plugins/subtype-table.ts</li><li>src/cli/surface.ts</li>
+          </ul>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">Before: the run body undoes the default</p>
+              <pre class="mermaid">
+flowchart LR
+  RB["run body<br/>from-manifest.ts"] --> RS["resolveSubtypeOrExit<br/>always the first subtype"]
+  RB -.->|"args.cask, args.formula by name"| UD["undo the default<br/>list, pin, skip"]
+  RB -.->|"startsWith('-') filter"| RA["names from rawArgs"]
+  linkStyle 1,2 stroke:#dc2626,stroke-width:2px
+              </pre>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white p-4 diagram">
+              <p class="text-xs uppercase tracking-wider text-stone-500 mb-2">After: one call</p>
+              <pre class="mermaid">
+flowchart LR
+  RB["run body"] --> VS["verb scope<br/>policy: every, first, flat<br/>+ parsed args"]:::deep
+  VS --> OUT["scope + names"]
+  classDef deep fill:#0f172a,stroke:#0f172a,stroke-width:4px,color:#f8fafc
+              </pre>
+            </div>
+          </div>
+          <dl class="grid md:grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt class="font-semibold">Problem</dt>
+            <dd><span class="font-mono">resolveSubtypeOrExit</span> always returns the first subtype, so run bodies undo it by reading brew's flags by name and re-derive names from rawArgs.</dd>
+            <dt class="font-semibold">Solution</dt>
+            <dd>The subtype module takes the verb's policy (ADR 0035) and citty's parsed args, and returns the scope and the positional names.</dd>
+            <dt class="font-semibold">Wins</dt>
+            <dd><ul class="list-disc pl-5">
+              <li>No brew flags in the factory</li>
+              <li>Subtype policy in one place</li>
+              <li>New subtyped plugin: no edit</li>
+            </ul></dd>
+          </dl>
+          <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-900"><span class="font-semibold">Found while reading (verified with citty):</span> <span class="font-mono">macup brew install --subtype casks foo</span> reads <span class="font-mono">casks</span> as a package name, and <span class="font-mono">brew pin --subtype casks foo 1.0</span> pins a package named casks (from-manifest.ts:297, :611, :630). The fix is one line and stands alone. No test sends the space-separated form.</div>
+          <div class="rounded-md bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-900"><span class="font-semibold">Why only worth exploring:</span> churn here is low, and the literal flag names stay latent while brew is the only plugin with subtypes.</div>
+        </article>
+      </section>
+
+      <!-- ============================== DEFECTS ============================== -->
+      <section id="defects" class="space-y-4">
+        <h2 class="font-serif text-2xl">Defects found while reading</h2>
+        <p class="text-sm text-stone-600">Each one was confirmed by a verifier against the code. Most come from a decision that has more than one copy.</p>
+        <table class="w-full text-sm border-collapse bg-white border border-stone-200">
+          <thead class="text-xs uppercase tracking-wider text-stone-500 bg-stone-100">
+            <tr><th class="text-left p-2">Defect</th><th class="text-left p-2">Where</th><th class="text-left p-2">Rule</th><th class="text-left p-2">Card</th></tr>
+          </thead>
+          <tbody class="align-top">
+            <tr class="border-t border-stone-200"><td class="p-2">A Dashboard update defers no open app</td><td class="p-2 font-mono text-xs">dashboard/session.ts:570-607</td><td class="p-2">ADR 0077</td><td class="p-2"><a href="#c1" class="underline">1</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">A Dashboard update writes no Run record; undo --run cannot reach it</td><td class="p-2 font-mono text-xs">dashboard/open.tsx:66-75</td><td class="p-2">ADR 0078</td><td class="p-2"><a href="#c1" class="underline">1</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">all update and the Dashboard upgrade past an unenforceable pin with no notice</td><td class="p-2 font-mono text-xs">commands/composite-mutate.ts:131-139</td><td class="p-2">ADR 0034</td><td class="p-2"><a href="#c1" class="underline">1</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">ALL-tab U scopes to tracked packages; all update takes everything outdated</td><td class="p-2 font-mono text-xs">dashboard/session.ts:436</td><td class="p-2">parity</td><td class="p-2"><a href="#c1" class="underline">1</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">A failed after-batch listing escapes as a bare Error; report and --json lost</td><td class="p-2 font-mono text-xs">commands/from-manifest.ts:265</td><td class="p-2">ADR 0052</td><td class="p-2"><a href="#c2" class="underline">2</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">BUNDLES tab drops a dangling bundle's flat brew pin</td><td class="p-2 font-mono text-xs">dashboard/bundles.ts:191-196</td><td class="p-2">ADR 0035</td><td class="p-2"><a href="#c3" class="underline">3</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">BUNDLES tab picks the first pin, not the subtype pin</td><td class="p-2 font-mono text-xs">dashboard/bundles.ts:158-163</td><td class="p-2">ADR 0035</td><td class="p-2"><a href="#c3" class="underline">3</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">Last-known records keep an App Store label, not the listed name</td><td class="p-2 font-mono text-xs">bundles/adopted.ts:184</td><td class="p-2">ADR 0080</td><td class="p-2"><a href="#c3" class="underline">3</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">macup completions never completes all</td><td class="p-2 font-mono text-xs">commands/completions.ts:31</td><td class="p-2">ADR 0053</td><td class="p-2"><a href="#c5" class="underline">5</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">bash and fish never offer shell names</td><td class="p-2 font-mono text-xs">completions/bash.ts, fish.ts</td><td class="p-2">parity</td><td class="p-2"><a href="#c5" class="underline">5</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">Hint line offers keys the handler drops while a verb runs</td><td class="p-2 font-mono text-xs">dashboard/app.tsx:942, :975</td><td class="p-2">#331 key map</td><td class="p-2"><a href="#c6" class="underline">6</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">diff suggests untrack for a bundle-supplied name (a no-op)</td><td class="p-2 font-mono text-xs">commands/diff.ts:169</td><td class="p-2">CONTEXT: Drift</td><td class="p-2"><a href="#c7" class="underline">7</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">Bare init copies bundle leaves into the applist; back-out then keeps them</td><td class="p-2 font-mono text-xs">commands/init-scaffold.ts:476-480</td><td class="p-2">ADR 0039</td><td class="p-2"><a href="#c7" class="underline">7</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">bundle verbs drop human lines under --json instead of routing them to stderr</td><td class="p-2 font-mono text-xs">commands/bundle-act.ts:137-140</td><td class="p-2">ADR 0056 r6</td><td class="p-2"><a href="#c9" class="underline">9</a></td></tr>
+            <tr class="border-t border-stone-200"><td class="p-2">--subtype casks foo reads casks as a package name</td><td class="p-2 font-mono text-xs">commands/from-manifest.ts:297, :611, :630</td><td class="p-2">ADR 0035</td><td class="p-2"><a href="#c10" class="underline">10</a></td></tr>
+          </tbody>
+        </table>
+        <p class="text-xs text-stone-500">Stale text: CONTEXT.md:135 says bundles are "not yet in the code". dashboard/open.tsx:1-9 says the Dashboard sits behind a hidden --dashboard flag.</p>
+      </section>
+
+      <!-- ============================== LEFT OUT / HEALTHY ============================== -->
+      <section class="grid md:grid-cols-2 gap-6">
+        <div class="rounded-xl border border-stone-200 bg-white p-6 space-y-3">
+          <h3 class="font-serif text-lg">Left out</h3>
+          <div class="text-sm"><span class="rounded-full bg-slate-200 text-slate-700 text-xs font-semibold px-2 py-0.5 mr-1">Speculative</span> Narrow the Plugin mutate methods to one ref. The batch interface is a hypothetical seam today, but narrowing it reopens ADR 0052 rule 1 and the Plugin contract to delete loops that cost little, and go (and a possible <span class="font-mono">brew upgrade a b c</span>) may want the batch.</div>
+          <div class="text-sm"><span class="rounded-full bg-slate-200 text-slate-700 text-xs font-semibold px-2 py-0.5 mr-1">Speculative</span> One package table view for the backend tabs and an open bundle. TableLine and HeadLine are generic and also draw the bundle list. The real copy (cell and the DetailStrip line) is already #399 Part 10.</div>
+        </div>
+        <div class="rounded-xl border border-stone-200 bg-white p-6 space-y-2">
+          <h3 class="font-serif text-lg">Already deep: leave alone</h3>
+          <ul class="text-sm space-y-1">
+            <li><span class="font-mono text-xs">exec/</span> ExecRunner: two methods, two adapters (real and FixtureExecRunner).</li>
+            <li><span class="font-mono text-xs">plugins/probe.ts</span>, <span class="font-mono text-xs">selection.ts</span>, <span class="font-mono text-xs">elevation.ts</span>, <span class="font-mono text-xs">open-apps.ts</span>.</li>
+            <li><span class="font-mono text-xs">commands/mutation-report.ts</span>: classification, exit code and both renderers.</li>
+            <li><span class="font-mono text-xs">bundles/resolve.ts</span>, <span class="font-mono text-xs">remote.ts</span> (two adapters), <span class="font-mono text-xs">state.ts</span>.</li>
+            <li><span class="font-mono text-xs">config/store.ts</span> ConfigStore (ADR 0058).</li>
+            <li><span class="font-mono text-xs">dashboard/scroll.ts</span>, <span class="font-mono text-xs">size.ts</span>, <span class="font-mono text-xs">checks.ts</span>.</li>
+            <li><span class="font-mono text-xs">cli/main.ts</span> main(argv, deps) and pluginSurface(manifest).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============================== TOP RECOMMENDATION ============================== -->
+      <section id="top-recommendation">
+        <div class="deep rounded-2xl border-4 border-slate-900 p-8 text-stone-100 space-y-3">
+          <p class="text-xs uppercase tracking-wider text-emerald-300">Top recommendation</p>
+          <h2 class="font-serif text-3xl"><a href="#c1" class="hover:underline">Run install and update through one Mutation run</a></h2>
+          <p class="text-slate-300 max-w-3xl">The Dashboard is the default surface since #250, and three copies of the run order already break ADR 0034, 0077 and 0078 there. One Mutation run makes each run rule one edit and one test seam. Start with <a href="#c2" class="underline">candidate 2</a> (the Backend batch) as its first slice: it is smaller, and it fixes the lost report on its own.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

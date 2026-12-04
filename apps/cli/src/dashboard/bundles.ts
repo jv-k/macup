@@ -34,6 +34,7 @@ import { createRemoteSource } from '../bundles/remote';
 import {
   type BundleSource,
   type FlatBundle,
+  type FlatPin,
   type ResolveContext,
   type ResolvedBundle,
   classifyReference,
@@ -148,6 +149,39 @@ function whereOf(source: BundleSource, home: string): string {
   }
 }
 
+/** A pin as {@link pinOf} reads it: a flat pin has no subtype. A last-known pin has no `from`. */
+type PinSlot = Omit<FlatPin, 'from'>;
+
+// The pin `pinFor` in `bundles/install.ts` enforces, so the tab shows that one:
+// a pin matches by Package identity, a flat pin covers every subtype, and a
+// pin on the package's own subtype beats a flat one (ADR 0035).
+function pinOf(
+  pins: readonly PinSlot[],
+  target: string,
+  subtype: string | undefined,
+  name: string,
+  identity: IdentityRule,
+): string | undefined {
+  const same = identity(target, name);
+  const matches = pins.filter(
+    (p) =>
+      p.target === target &&
+      (p.subtype === undefined || p.subtype === subtype) &&
+      identity(target, p.name) === same,
+  );
+  return (matches.find((p) => p.subtype !== undefined) ?? matches[0])?.version;
+}
+
+// A last-known set's pins as slots. A pin with no kind is flat, as
+// `flatRecords` writes it. A kind no subtype of its target names covers nothing.
+function pinSlots(pins: readonly PinRecord[], plugins: readonly Plugin[]): PinSlot[] {
+  return pins.flatMap((pin): PinSlot[] => {
+    if (pin.kind === undefined) return [pin];
+    const subtype = subtypeForRecord(plugins, pin);
+    return subtype === undefined ? [] : [{ ...pin, subtype }];
+  });
+}
+
 function flatPackages(
   flat: FlatBundle,
   plugins: readonly Plugin[],
@@ -157,13 +191,7 @@ function flatPackages(
     const manifest = manifestForKey(plugins, pkg.key);
     if (manifest === undefined) return [];
     const subtype = manifest.subtypes?.find((s) => s.configKey === pkg.key)?.id;
-    const same = identity(manifest.id, pkg.name);
-    const pin = flat.pins.find(
-      (p) =>
-        p.target === manifest.id &&
-        (p.subtype === undefined || p.subtype === subtype) &&
-        identity(manifest.id, p.name) === same,
-    )?.version;
+    const pin = pinOf(flat.pins, manifest.id, subtype, pkg.name, identity);
     return [
       {
         backend: manifest.id,
@@ -186,17 +214,13 @@ function recordPackages(
   plugins: readonly Plugin[],
   identity: IdentityRule,
 ): BundlePackage[] {
+  const pins = pinSlots(bundle.pins, plugins);
   return bundle.packages.flatMap((record): BundlePackage[] => {
     const key = keyForRecord(plugins, record);
     const manifest = key === undefined ? undefined : manifestForKey(plugins, key);
     if (key === undefined || manifest === undefined) return [];
     const subtype = subtypeForRecord(plugins, record);
-    const pin = bundle.pins.find(
-      (p: PinRecord) =>
-        p.target === record.target &&
-        p.kind === record.kind &&
-        identity(p.target, p.name) === identity(record.target, record.name),
-    )?.version;
+    const pin = pinOf(pins, manifest.id, subtype, record.name, identity);
     return [
       {
         backend: manifest.id,

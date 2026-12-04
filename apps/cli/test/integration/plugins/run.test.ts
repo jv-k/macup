@@ -378,6 +378,27 @@ describe('the Update run', () => {
     expect(brew.list).toHaveBeenCalledTimes(1);
   });
 
+  it('lists each backend after its batch through the lister it is handed, and hears each run as its batch ends (adapters)', async () => {
+    const h = harness(applist);
+    const brew = backend({ id: 'brew', outdated: ['git'] });
+    const npm = backend({ id: 'npm', outdated: ['tsx'] });
+    const heard: string[] = [];
+    const plan = await planUpdateRun([brew, npm], { showAll: true }, {}, h.env);
+    (brew.list as Mock).mockClear();
+    await applyRun(plan, {
+      ...h.adapters,
+      listAfter: async (plugin) => {
+        heard.push(`list ${plugin.manifest.id}`);
+        return [];
+      },
+      progress: { onRun: (run) => heard.push(`run ${run.pluginId} ${run.kind}`) },
+    });
+
+    // npm's batch starts only after brew's run is heard.
+    expect(heard).toEqual(['list brew', 'run brew ran', 'list npm', 'run npm ran']);
+    expect(brew.list).not.toHaveBeenCalled();
+  });
+
   it('runs no health check where the policy turns it off', async () => {
     const h = harness(applist);
     const on = backend({ id: 'brew', outdated: ['git'] });

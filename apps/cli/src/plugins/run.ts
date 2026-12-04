@@ -31,6 +31,7 @@ import type { ApplistKey } from '../config/schema';
 import { type Elevation, elevating } from './elevation';
 import { type OpenApp, findOpenApps } from './open-apps';
 import {
+  type AfterLister,
   type AfterListing,
   type InstallPlan,
   MUTATE_VERBS,
@@ -402,6 +403,12 @@ export interface RunProgress {
     plugin: Plugin,
     run: () => Promise<AfterListing>,
   ) => Promise<AfterListing>;
+  /**
+   * Hears each backend's run as its batch ends, before the next batch starts,
+   * so a surface can say a backend's outcomes while the run goes on, and
+   * knows which backends had finished when a cancelled run throws.
+   */
+  readonly onRun?: (run: PluginRun) => void;
 }
 
 /** What {@link applyRun} needs from its caller. */
@@ -411,6 +418,12 @@ export interface RunAdapters {
   readonly authorize: Authorize;
   /** Where the Run record goes. Absent, nothing is recorded. */
   readonly recordRun?: RecordRun;
+  /**
+   * Lists a backend after its batch, in place of the probe with the verb's
+   * listing: the Dashboard's own backend check, so the listing that judges
+   * the batch is the one its table shows next.
+   */
+  readonly listAfter?: AfterLister;
   readonly progress?: RunProgress;
 }
 
@@ -463,7 +476,9 @@ export async function applyRun(plan: RunPlan, adapters: RunAdapters): Promise<Ru
 
   const runs: PluginRun[] = [];
   for (const backend of plan.backends) {
-    runs.push(await runBackend(plan, backend, elevation, adapters.ctx(), progress));
+    const run = await runBackend(plan, backend, elevation, adapters, progress);
+    progress.onRun?.(run);
+    runs.push(run);
   }
   return {
     runs,
@@ -480,7 +495,7 @@ async function runBackend(
   plan: RunPlan,
   backend: BackendPlan,
   elevation: Elevation | undefined,
-  ctx: PluginContext,
+  adapters: RunAdapters,
   progress: RunProgress,
 ): Promise<PluginRun> {
   const { plugin, refs, before } = backend;
@@ -490,12 +505,13 @@ async function runBackend(
   if (backend.status === 'failed') return { kind: 'failed', pluginId, refs, reason };
   const { dryRun, healthCheck } = plan.policy;
   const { onAttempt, onHealthCheck, onListAfter } = progress;
-  const { run } = await runBatch(plugin, ctx, plan.verb, refs, {
+  const { run } = await runBatch(plugin, adapters.ctx(), plan.verb, refs, {
     before,
     dryRun,
     healthCheck,
     ...(plan.subtype !== undefined ? { subtype: plan.subtype } : {}),
     ...(elevation ? { elevation } : {}),
+    ...(adapters.listAfter ? { listAfter: adapters.listAfter } : {}),
     ...(onAttempt
       ? { onAttempt: (ref, i, n, attempt) => onAttempt(plugin, ref, i, n, attempt) }
       : {}),

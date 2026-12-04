@@ -103,3 +103,11 @@ backend needed root that the authorization did not grant. Before #435, `macup <p
 wrote the record before it authorized. No package was ever recorded wrongly, because only `system`
 elevates an update and its listing carries no installed version, so `recordUpdateRun` dropped its
 refs anyway. The order is now a rule rather than an accident of that.
+
+## Amendment: the Dashboard writes a Run record too (2026-12-04, #435)
+
+The decision above names the two command-line updates as the Run record's writers. The
+Dashboard's updates now start the same Update run (ADR 0087), and `src/dashboard/open.tsx` hands
+the session the command line's Run record sink, so a Dashboard update writes its record in the
+same order: after the run's one authorization and before its first Backend batch. `undo --run`
+then reverts a Dashboard update as it reverts a command-line one.

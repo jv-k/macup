@@ -49,6 +49,7 @@ import type {
   RanPlugin,
   UnavailablePlugin,
 } from '../plugins/plugin-run';
+import type { Withheld } from '../plugins/run';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as log from '../ui/log';
@@ -260,6 +261,28 @@ function entriesFor<O extends InstallOutcome | UpdateOutcome>(
 
 /** The reason every `deferred` entry carries, in the text and the JSON alike. */
 export const DEFERRED_REASON = 'app is open';
+
+/**
+ * A backend's withheld buckets (ADR 0034) as the lines a surface says before
+ * the run, one per bucket that holds anything. Unenforceable pins still
+ * upgrade (ADR 0023 stays permissive), but the run says so first instead of
+ * applying them silently.
+ */
+export function withheldLines(withheld: Withheld): string[] {
+  const pinned = (rows: readonly PackageStatus[]) =>
+    rows.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ');
+  const lines: string[] = [];
+  if (withheld.pinnedBlocked.length > 0) {
+    lines.push(`Pinned (skipping): ${pinned(withheld.pinnedBlocked)}`);
+  }
+  if (withheld.pinUnenforceable.length > 0) {
+    lines.push(`Pin not enforceable (upgrading anyway): ${pinned(withheld.pinUnenforceable)}`);
+  }
+  if (withheld.skipped.length > 0) {
+    lines.push(`Skipped: ${withheld.skipped.map((s) => s.ref.name).join(', ')}`);
+  }
+  return lines;
+}
 
 /** How {@link buildMutationReport} describes the run beyond its plugins. */
 export interface BuildOptions {

@@ -205,7 +205,7 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It replaced the wizard (ADR 0064, #250).
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
 _Avoid_: wizard, TUI, app
 
 **Command line**:

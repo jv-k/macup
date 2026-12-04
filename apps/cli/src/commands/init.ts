@@ -29,7 +29,7 @@ import { INIT_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
-import { ConfigStore } from '../config/store';
+import { ConfigStore, literalStore } from '../config/store';
 import { confirm, confirmed } from '../ui/prompt';
 import {
   type ScaffoldStore,
@@ -242,6 +242,6 @@ async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
   const found = await new ConfigStore(paths).readStrict();
   return {
     ...emptyStore,
-    list: (key) => found.tracked.filter((t) => t.key === key).map((t) => t.name),
+    ...literalStore(found),
   };
 }

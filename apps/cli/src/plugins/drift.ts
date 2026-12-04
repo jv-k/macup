@@ -107,7 +107,7 @@ export function driftOf(plan: DetectionPlan, tracked: TrackedStore): Drift {
         untracked: covered ? additions : [],
         missing,
         additions,
-        prunable: missing.filter((m) => m.claims.includes(APPLIST_CLAIM)).map((m) => m.name),
+        prunable: remediesOf(missing).packages,
       };
     }),
     unresolved: tracked.unresolved?.() ?? [],

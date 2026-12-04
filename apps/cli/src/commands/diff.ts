@@ -131,14 +131,17 @@ function scopeFlag(m: PluginManifest, key: ApplistKey): string {
 }
 
 // One side of a section: per key, the names, then the commands that resolve
-// them: `verbs` over the names `remedies` gives the package verbs, and one
-// `bundle update` per bundle it names (ADR 0085).
+// them. `remedies` splits the names by claim. Each verb runs over the names
+// it returns as packages. Each bundle it names gets one `bundle update` line
+// in the whole report, under the first key it claims a name in (ADR 0085), so
+// `updated` holds the bundles already given one.
 function sideLines<E extends DriftEntry>(
   m: PluginManifest,
   label: string,
   entries: readonly E[],
   verbs: readonly string[],
   remedies: (under: readonly E[]) => Remedies,
+  updated: Set<string>,
   dim: (s: string) => string,
 ): string[] {
   const lines: string[] = [];
@@ -152,7 +155,11 @@ function sideLines<E extends DriftEntry>(
         lines.push(dim(`        macup ${m.id} ${verb}${scopeFlag(m, key)} ${packages.join(' ')}`));
       }
     }
-    for (const ref of bundles) lines.push(dim(`        macup bundle update ${ref}`));
+    for (const ref of bundles) {
+      if (updated.has(ref)) continue;
+      updated.add(ref);
+      lines.push(dim(`        macup bundle update ${ref}`));
+    }
   }
   return lines;
 }
@@ -166,14 +173,11 @@ const trackEach = (under: readonly DriftEntry[]): Remedies => ({
 // The closing line with no drift, which never claims the whole machine is in
 // step while a backend or a bundle could not take part.
 function noDriftLine(report: DriftReport): string {
-  const backends = report.backends.some((b) => b.status !== 'ok');
-  const bundles = report.unresolved.length > 0;
-  if (backends && bundles) {
-    return 'No drift among the backends that answered and the bundles that resolved.';
-  }
-  if (backends) return 'No drift among the backends that answered.';
-  if (bundles) return 'No drift among the bundles that resolved.';
-  return 'No drift.';
+  const among = [
+    ...(report.backends.some((b) => b.status !== 'ok') ? ['the backends that answered'] : []),
+    ...(report.unresolved.length > 0 ? ['the bundles that resolved'] : []),
+  ];
+  return among.length > 0 ? `No drift among ${among.join(' and ')}.` : 'No drift.';
 }
 
 /**
@@ -200,6 +204,7 @@ export function formatDriftReport(
   const { good: green, warning: yellow, bad: red, muted: dim } = log.paint(opts.color ?? false);
   const idPad = Math.max(4, ...report.backends.map((b) => b.pluginId.length));
   const lines: string[] = [];
+  const updated = new Set<string>();
 
   for (const b of report.backends) {
     const id = b.pluginId.padEnd(idPad);
@@ -217,9 +222,10 @@ export function formatDriftReport(
     }
     if (b.status === 'ok') lines.push(`  ${yellow(log.GLYPHS.warning)} ${b.pluginId}`);
     if (!m) continue;
-    lines.push(...sideLines(m, 'installed, not tracked', b.untracked, ['track'], trackEach, dim));
+    const verbs = ['install', 'untrack'];
     lines.push(
-      ...sideLines(m, 'tracked, not installed', b.missing, ['install', 'untrack'], remediesOf, dim),
+      ...sideLines(m, 'installed, not tracked', b.untracked, ['track'], trackEach, updated, dim),
+      ...sideLines(m, 'tracked, not installed', b.missing, verbs, remediesOf, updated, dim),
     );
   }
   // Like an unavailable backend: reported once, and not drift by itself.

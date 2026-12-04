@@ -64,7 +64,10 @@ export interface BundlePackage {
 export type BundlePackageSource =
   | { readonly flat: FlatBundle }
   | {
-      readonly lastKnown: Pick<LastKnownSet, 'packages' | 'pins'>;
+      readonly lastKnown: {
+        readonly packages: readonly PackageRecord[];
+        readonly pins: readonly PinRecord[];
+      };
       readonly from: string;
     };
 

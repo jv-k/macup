@@ -41,7 +41,7 @@ describe('loadBundles', () => {
           source: { kind: 'file', origin: 'kept' },
           resolvedAt: '2026-12-01T10:00:00Z',
           packages: [{ target: 'brew', kind: 'formula', name: 'wget' }],
-          // A flat pin has no kind: `flatRecords` writes it so, and it covers every subtype.
+          // A flat pin has no kind: `bundleRecords` writes it so, and it covers every subtype.
           pins: [{ target: 'brew', name: 'wget', version: '1.24' }],
         },
       },

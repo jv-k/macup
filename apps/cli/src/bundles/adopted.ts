@@ -27,7 +27,7 @@ import { APPLIST_CLAIM, type TrackedStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ExecRunner, Plugin } from '../plugins/types';
 import type { BundleBody } from './body';
-import { type PinRecord, bundleRecords, identityRuleFor, recordForKey, refFor } from './package';
+import { type PinRecord, bundleRecords, identityRuleFor, recordForKey } from './package';
 import { createRemoteSource } from './remote';
 import { type ResolvedBundle, resolveBundle } from './resolve';
 import { bundleTargetKeys } from './schema';
@@ -42,8 +42,6 @@ import {
   samePackage,
   statePath,
 } from './state';
-
-export type { PinRecord };
 
 /** What an adopted bundle moved by since its last-known set: packages only, never pins (ADR 0080). */
 export interface BundleMove {
@@ -121,18 +119,6 @@ export interface AdoptedInput {
 /** Package names for a message, comma-separated, or `none`. */
 export function recordNames(records: readonly { readonly name: string }[]): string {
   return records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
-}
-
-// The BUNDLES tab's imports, until it reads its rows from `./package` (#431).
-export { keyFor as keyForRecord } from './package';
-export { manifestForConfigKey as manifestForKey } from '../plugins/subtype-table';
-
-/** The subtype id a pin record's kind names, such as `casks` for brew's `cask`. */
-export function subtypeForRecord(
-  plugins: readonly Plugin[],
-  record: PackageRecord,
-): string | undefined {
-  return refFor(plugins, record).subtype;
 }
 
 function without(

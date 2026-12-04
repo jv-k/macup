@@ -6,15 +6,18 @@
 import { describe, expect, it } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
+import pipPlugin from '../../../plugins/pip';
 import pnpmPlugin from '../../../plugins/pnpm';
+import type { PackageRecord } from '../../../src/bundles/state';
 import {
   type BundleEntry,
-  type BundlePackage,
+  type TabPackage,
   bundleRows,
   bundleWhere,
   stateLabel,
   suppliedBy,
   supplierOrder,
+  tabPackages,
 } from '../../../src/dashboard/bundles';
 import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import type { PackageStatus } from '../../../src/plugins/types';
@@ -44,13 +47,20 @@ const CHECKS = new Map<string, BackendCheck>([
   ['pnpm', CHECKING],
 ]);
 
-const formula = (name: string, from = 'b'): BundlePackage => ({
-  backend: 'brew',
-  kind: 'formula',
-  subtype: 'formulas',
-  name,
-  from,
-});
+// One package as the tab reads it, built through the Bundle package module
+// from a Last-known record, as a dangling bundle's would be. pip builds here
+// but is not in PLUGINS, so its row is a target with no backend on this machine.
+const tabPackage = (record: PackageRecord, from = 'b'): TabPackage => {
+  const [pkg] = tabPackages([...PLUGINS, pipPlugin], {
+    lastKnown: { packages: [record], pins: [] },
+    from,
+  });
+  if (pkg === undefined) throw new Error(`no row for ${record.target}:${record.name}`);
+  return pkg;
+};
+
+const formula = (name: string, from = 'b'): TabPackage =>
+  tabPackage({ target: 'brew', kind: 'formula', name }, from);
 
 const entry = (over: Partial<BundleEntry>): BundleEntry => ({
   key: 'b',
@@ -80,7 +90,7 @@ describe('bundleRows', () => {
     [
       // A target with no backend on this machine counts as not installed.
       'partial',
-      entry({ packages: [{ backend: 'pip', kind: 'pip', name: 'httpie', from: 'b' }] }),
+      entry({ packages: [tabPackage({ target: 'pip', name: 'httpie' })] }),
       '0/1 installed',
       0,
       1,
@@ -119,7 +129,7 @@ describe('bundleRows', () => {
     [
       'checking',
       entry({
-        packages: [formula('ripgrep'), { backend: 'pnpm', kind: 'pnpm', name: 'turbo', from: 'b' }],
+        packages: [formula('ripgrep'), tabPackage({ target: 'pnpm', name: 'turbo' })],
       }),
       'Checking',
       1,

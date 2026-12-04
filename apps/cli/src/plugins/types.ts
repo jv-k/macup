@@ -165,10 +165,19 @@ export interface PluginManifest {
    * The operations that need root, one name per operation (ADR 0040). The
    * host pre-authorizes once before a run that calls one of them, then runs
    * every command the operation issues as `sudo -n <command>`; the plugin
-   * itself never calls `sudo`. Each operation is named on its own, so the
-   * whole elevated surface is this list (ADR 0075). Absent means none.
+   * itself never calls `sudo`. A command that passes an `env` runs as
+   * `sudo -n env KEY=VALUE <command>`, so that env is on the command line and
+   * must hold no secret. Each operation is named on its own, so the whole
+   * elevated surface is this list (ADR 0075). Absent means none.
    */
   readonly elevates?: readonly ElevatableOperation[];
+  /**
+   * How long the dashboard's check of this backend may take, in
+   * milliseconds, when it needs longer than the dashboard's default. brew
+   * declares 90 000, since `brew outdated` asks the network for every formula
+   * and cask. Absent means the default (ADR 0084).
+   */
+  readonly checkTimeoutMs?: number;
   /** Optional: plugin-specific version comparator. Default uses semver. */
   compareVersions?(a: string, b: string): -1 | 0 | 1;
   /**
@@ -328,11 +337,14 @@ export interface SearchResult {
 /**
  * Where to read what changed in one outdated package, for
  * `macup outdated --changes` (#12). macup shows this and fetches nothing
- * further: release notes stay on the page they link to.
+ * further: release notes stay on the page they link to. A backend with no page
+ * to link answers a title instead (ADR 0083).
  */
 export interface PackageChanges {
   /** A page to read: the releases page for a GitHub source, else the homepage or repository. */
-  readonly url: string;
+  readonly url?: string;
+  /** The backend's own one-line description of the update, shown when there is no `url`: the `softwareupdate` title. */
+  readonly title?: string;
 }
 
 /**

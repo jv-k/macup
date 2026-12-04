@@ -23,24 +23,23 @@
  */
 
 import { emitKeypressEvents } from 'node:readline';
-import type { Readable, Writable } from 'node:stream';
 import { ARROW_KEYS, type KeyHint, paintHints } from './hints';
+import { type ScrollMove, moveTo, scrollMove } from './scroll-keys';
+import {
+  CLEAR_BELOW,
+  CLEAR_TO_LINE_END,
+  CURSOR_HOME,
+  ENTER_ALT_SCREEN,
+  HIDE_CURSOR,
+  LEAVE_ALT_SCREEN,
+  SHOW_CURSOR,
+  type TtyIn,
+  type TtyOut,
+  WHEEL_AS_ARROWS_OFF,
+  WHEEL_AS_ARROWS_ON,
+} from './terminal';
 import { GLYPHS, paint } from './theme';
 import { wrapAnsiToWidth } from './width';
-
-const ENTER_ALT_SCREEN = '\x1b[?1049h';
-const LEAVE_ALT_SCREEN = '\x1b[?1049l';
-// DECSET 1007: on the alternate screen the wheel arrives as up/down arrows.
-const WHEEL_AS_ARROWS_ON = '\x1b[?1007h';
-const WHEEL_AS_ARROWS_OFF = '\x1b[?1007l';
-const HIDE_CURSOR = '\x1b[?25l';
-const SHOW_CURSOR = '\x1b[?25h';
-const CURSOR_HOME = '\x1b[H';
-const CLEAR_TO_LINE_END = '\x1b[K';
-const CLEAR_BELOW = '\x1b[J';
-
-type TtyIn = Readable & { isTTY?: boolean; setRawMode?: (raw: boolean) => void };
-type TtyOut = Writable & { isTTY?: boolean; rows?: number; columns?: number };
 
 /** The streams to scroll over and whether to colour the status line; the pager owns the terminal until the reader quits. */
 export interface PagerOptions {
@@ -67,6 +66,17 @@ const PAGER_HINTS: readonly KeyHint[] = [
   { key: 'G', action: 'Bottom', drop: 1 },
   { key: 'q', action: 'Quit' },
 ];
+
+/**
+ * The pager's own keys past the shared movement map, the way `less` takes
+ * them: Enter moves a row, and `space`, `f` and `b` move a page.
+ */
+const PAGER_KEYS: ReadonlyMap<string, ScrollMove> = new Map([
+  ['return', 'row-down'],
+  ['space', 'page-down'],
+  ['f', 'page-down'],
+  ['b', 'page-up'],
+]);
 
 /**
  * The status line: where the viewport is, then the keys, fitted a cell short
@@ -145,32 +155,13 @@ export async function page(text: string, opts: PagerOptions = {}): Promise<void>
       const name = key?.name;
       if (name === 'q' || name === 'escape' || (key?.ctrl && name === 'c')) return finish();
 
-      let next = top;
-      if (name === 'down' || name === 'j' || name === 'return') {
-        next = top + 1;
-      } else if (name === 'up' || name === 'k') {
-        next = top - 1;
-      } else if (name === 'space' || name === 'f' || name === 'pagedown') {
-        // Quitting at the end matches every pager's muscle memory: one more
-        // space at the bottom leaves, rather than doing nothing.
-        if (top >= maxTop()) return finish();
-        next = top + viewport;
-      } else if (name === 'b' || name === 'pageup') {
-        next = top - viewport;
-      } else if (name === 'g') {
-        // readline reports `G` as name 'g' with shift set — there is no
-        // 'G' name to match on, so keying off the letter alone would send
-        // shift+G to the top, the opposite of what every pager does.
-        next = key?.shift ? maxTop() : 0;
-      } else if (name === 'home') {
-        next = 0;
-      } else if (name === 'end') {
-        next = maxTop();
-      } else {
-        return;
-      }
+      const move = scrollMove(key ?? {}, PAGER_KEYS);
+      if (move === undefined) return;
+      // Quitting at the end matches every pager's muscle memory: one more
+      // page down at the bottom leaves, rather than doing nothing.
+      if (move === 'page-down' && top >= maxTop()) return finish();
 
-      next = Math.min(maxTop(), Math.max(0, next));
+      const next = moveTo(move, top, maxTop(), viewport);
       if (next === top) return;
       top = next;
       render();

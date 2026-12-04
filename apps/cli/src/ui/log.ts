@@ -58,7 +58,11 @@ const SYM = {
 // swapped so it reads as a solid pill rather than just tinted text.
 // The pill ends are rounded powerline caps where the terminal is known
 // to draw them, and a single-space pad elsewhere (ADR 0064). Both ends
-// take one cell, so a pill is the same width in either style.
+// take one cell, so a pill is the same width in either style. Inside the
+// ends the label has one cell of padding on each side (#401, was #362).
+
+/** The label with its one cell of padding on each side, inside the pill's ends. */
+const padded = (label: string): string => ` ${label} `;
 
 /**
  * One inverted pill around `label`. `tone` sets the pill colour; pass the
@@ -67,8 +71,8 @@ const SYM = {
 function pill(label: string, tone: Style, color: boolean): string {
   if (!color) return label;
   const p = paint(true);
-  if (!roundPills()) return tone(p.inverse(p.bold(` ${label} `)));
-  const body = tone(p.inverse(p.bold(label)));
+  if (!roundPills()) return tone(p.inverse(p.bold(` ${padded(label)} `)));
+  const body = tone(p.inverse(p.bold(padded(label))));
   return `${tone(GLYPHS.pillLeft)}${body}${tone(GLYPHS.pillRight)}`;
 }
 
@@ -82,9 +86,9 @@ function mutedPill(label: string, color: boolean): string {
   if (!hasFill('pillMuted')) return pill(label, (s) => s, color);
   const p = paint(true);
   const body: Style = (s) => p.pillMuted(p.pillMutedText(p.bold(s)));
-  if (!roundPills()) return body(` ${label} `);
+  if (!roundPills()) return body(` ${padded(label)} `);
   const end = pillEnd('pillMuted', true);
-  return `${end(GLYPHS.pillLeft)}${body(label)}${end(GLYPHS.pillRight)}`;
+  return `${end(GLYPHS.pillLeft)}${body(padded(label))}${end(GLYPHS.pillRight)}`;
 }
 
 /** A section label in capitals, `count` as a parenthesised suffix. */
@@ -141,48 +145,14 @@ export function badge(text: string, color: boolean = useColorFn()): string {
   return pill(text, paint(color).good, color);
 }
 
-// ── Session frame (ADR 0042) ────────────────────────────────────
-// With the frame on, static output hangs off a gray `│` rail so a session
-// reads as one continuous transcript. The wizard turned it on; since the
-// dashboard replaced it (#250) nothing does, and direct commands
-// (`macup brew update`) stay flat.
-//
-// The flag is module state, like the color decision, and `print`/`printErr`
-// below apply it at the write seam so command handlers don't need to know
-// whether a frame is on.
-
-let frameOn = false;
-
-/** The two spaces between the gutter bar and a row. */
-const GUTTER_GAP = '  ';
-
-/** Enable/disable the gutter for subsequent print()/printErr() calls. */
-export function setFrame(on: boolean): void {
-  frameOn = on;
-}
-
-/**
- * Prefix every line of `text` with the gray gutter bar when the frame is
- * on; identity when off. Empty lines become a bare `│`, so vertical
- * spacing keeps the rail.
- */
-export function framed(text: string): string {
-  if (!frameOn) return text;
-  const bar = paint().muted(GLYPHS.bar);
-  return text
-    .split('\n')
-    .map((line) => (line.length > 0 ? `${bar}${GUTTER_GAP}${line}` : bar))
-    .join('\n');
-}
-
 // ── Hanging indent (ADR 0060) ───────────────────────────────────
 // A notice wider than the terminal wraps at the terminal width, with every
 // continuation row indented to the column where its message starts, so the
-// message reads as one block under its glyph inside the gutter. The wrap
+// message reads as one block under its glyph. The wrap
 // lives here, in the formatter that built the prefix, because only the
 // formatter knows where the message column is; `print` sees a finished row.
 //
-// The width is module state like the frame flag: `undefined` reads stdout's
+// The width is module state like the colour decision: `undefined` reads stdout's
 // columns on every call (append-only rows never redraw, so a per-call read is
 // the resize handling), a number forces it for tests, and 0 disables the wrap.
 
@@ -193,8 +163,6 @@ export function setWrapColumns(columns: number | undefined): void {
   wrapColumns = columns;
 }
 
-/** What `framed` adds to every row after the formatter: the gutter bar and its gap. */
-const FRAME_CELLS = visualWidth(`${GLYPHS.bar}${GUTTER_GAP}`);
 /** Every notice formatter's own indent: the two spaces before the glyph. */
 const BASE_INDENT = 2;
 /** Below this many cells a hang makes rows too short to read, so the indent gives way, then the wrap. */
@@ -211,7 +179,7 @@ export function terminalColumns(): number | undefined {
  * The indent is the prefix's visual width plus the body's leading spaces,
  * so a body that carries its own indent hangs under its text, not under the
  * glyph, whether or not colour put those spaces inside a span. Available
- * width is the terminal's less the frame and the indent; if that is under
+ * width is the terminal's less the indent; if that is under
  * the floor the indent falls back to the base two cells, and if it is still
  * under the floor the row goes out unwrapped, because a ribbon of three-word
  * rows reads worse than the terminal's own wrap. With no width (a pipe, CI,
@@ -223,9 +191,8 @@ export function terminalColumns(): number | undefined {
  */
 function hang(prefix: string, body: string, opts: { hard?: boolean } = {}): string {
   const row = `${prefix}${body}`;
-  const columns = terminalColumns();
-  if (!columns) return row;
-  const width = columns - (frameOn ? FRAME_CELLS : 0);
+  const width = terminalColumns();
+  if (!width) return row;
   if (!body.includes('\n') && visualWidth(row) <= width) return row;
 
   const { opens, lead, rest } = splitLeadingSpaces(body);
@@ -252,9 +219,9 @@ function hang(prefix: string, body: string, opts: { hard?: boolean } = {}): stri
   return [`${prefix}${lead}${head}`, ...tail.map((r) => `${hangStr}${r}`)].join('\n');
 }
 
-/** console.log through the frame. The one stdout seam for view output. */
+/** console.log for view output. The one stdout seam for it. */
 export function print(text: string): void {
-  console.log(framed(text));
+  console.log(text);
 }
 
 /**
@@ -262,12 +229,12 @@ export function print(text: string): void {
  * renderer that captures `console.log` while it runs, as OpenTUI does.
  */
 export function printDirect(text: string): void {
-  process.stdout.write(`${framed(text)}\n`);
+  process.stdout.write(`${text}\n`);
 }
 
-/** console.error through the frame, so errors keep the rail when it is on. */
+/** console.error for error output, the stderr twin of {@link print}. */
 export function printErr(text: string): void {
-  console.error(framed(text));
+  console.error(text);
 }
 
 // ── Package lines ───────────────────────────────────────────────

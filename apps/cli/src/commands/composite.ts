@@ -30,7 +30,15 @@ import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { recordUpdateRun } from '../config/runs';
 import { dryRunElevationNote } from '../plugins/elevation';
-import { MUTATE_VERBS, mutateFor, refKey } from '../plugins/operations';
+import {
+  MUTATE_VERBS,
+  type RowMarker,
+  type TrackedStore,
+  markersOf,
+  mutateFor,
+  refKey,
+  withMarker,
+} from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
   ListOptions,
@@ -40,14 +48,14 @@ import type {
   PluginManifest,
 } from '../plugins/types';
 import * as log from '../ui/log';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 import {
   type ConstituentOutcome,
   type ConstituentPlan,
   applyComposite,
   planComposite,
 } from './composite-mutate';
-import { type CommandDeps, authorizeFor, makeCtx } from './from-manifest';
+import { type CommandDeps, authorizeFor, makeCtx, openTracked } from './from-manifest';
 import {
   type MutationMode,
   type PluginRun,
@@ -117,27 +125,46 @@ export function withComposite(plugins: readonly Plugin[]): Plugin[] {
   return [...plugins, COMPOSITE_DECLARATION];
 }
 
+/** What the `list` fan-out returns: every constituent's rows, and the ones a moved bundle marks. */
+export interface CompositeListing {
+  readonly statuses: PackageStatus[];
+  /** The rows a moved bundle marks, by `refKey`. Empty when none is marked (ADR 0063). */
+  readonly markers: ReadonlyMap<string, RowMarker>;
+}
+
 /**
  * The `list` fan-out: ask every constituent, isolating one backend's failure
- * from the rest. Moved verbatim out of the old `createAllPlugin.list()` — the
- * loop-with-isolation shape is unchanged, only its home is (ADR 0033).
+ * from the rest. It is a host loop rather than a plugin method (ADR 0033).
+ * `openStore` is the tracked opener the per-backend `list` reads its markers
+ * through, so `all list` marks the rows a moved bundle added or removed
+ * (#400). It runs once, after the first probe of a constituent that has
+ * applist keys answers, and never without one.
  */
 export async function listComposite(
   constituents: readonly Plugin[],
   ctx: PluginContext,
   opts: ListOptions,
-): Promise<PackageStatus[]> {
+  openStore?: () => Promise<TrackedStore>,
+): Promise<CompositeListing> {
   const statuses: PackageStatus[] = [];
+  const markers = new Map<string, RowMarker>();
+  let store: Promise<TrackedStore> | undefined;
   for (const plugin of constituents) {
     const outcome = await probe(plugin, ctx, opts);
     if (outcome.kind === 'ok') {
       statuses.push(...outcome.statuses);
+      if (openStore !== undefined && plugin.manifest.configKeys.length > 0) {
+        store ??= openStore();
+        for (const [key, marker] of markersOf(plugin, await store, outcome.statuses)) {
+          markers.set(key, marker);
+        }
+      }
     } else {
       const message = outcome.kind === 'timeout' ? 'probe timed out' : outcome.message;
       ctx.log.warn(`[${plugin.manifest.id}] skipped: ${message}`);
     }
   }
-  return statuses;
+  return { statuses, markers };
 }
 
 // What one constituent of `all install` or `all update` contributes to the
@@ -264,7 +291,7 @@ async function runCompositeMutation(
         message: `This ${mode}s ${total} package(s) across all backends. Continue?`,
         initialValue: true,
       });
-      if (isCancel(ans) || !ans) {
+      if (!confirmed(ans)) {
         printHuman(log.warning(`${verb} cancelled.`));
         return;
       }
@@ -369,20 +396,20 @@ export function buildCompositeCommand(
         },
       };
 
-      const statuses = await withSpinner(
+      const { statuses, markers } = await withSpinner(
         routeOutput(deps, showJson).deps,
         `Fetching ${manifest.displayName} packages…`,
-        () => listComposite(constituents, listCtx, { onlyOutdated }),
+        () => listComposite(constituents, listCtx, { onlyOutdated }, openTracked(deps, 'read')),
       );
 
       if (showJson) {
+        // A row a moved bundle marks gains `marker`, as `list` gives it (ADR 0063).
+        const packages = statuses.map((s) => withMarker(s, markers));
         const payload =
-          queryWarnings.length > 0
-            ? { error: queryWarnings.join('; '), packages: statuses }
-            : statuses;
+          queryWarnings.length > 0 ? { error: queryWarnings.join('; '), packages } : packages;
         console.log(JSON.stringify(payload, null, 2));
       } else {
-        log.print(renderList(manifest.displayName, statuses, onlyOutdated));
+        log.print(renderList(manifest.displayName, statuses, onlyOutdated, undefined, markers));
       }
     },
   });

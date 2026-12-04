@@ -2,29 +2,72 @@
 # End-to-end proof of `macup self-update` on the npm, bun, pnpm and yarn
 # channels, with no fixture.
 #
-# It starts a private npm registry on localhost, publishes this checkout as
-# macup 1.0.0 and a copy stamped 1.0.1, installs 1.0.0 with `npm install -g`
-# into a throwaway prefix, and then lets the installed macup upgrade itself.
-# It then repeats the install and the upgrade with bun, pnpm and yarn, each in
-# its own throwaway global directory in a temp folder outside the repo, which
-# is removed on exit. Nothing else outside `.work/` is written, and a manager
+# It compiles macup 1.0.0 and a copy stamped 1.0.1 for this CPU, stages the npm
+# packages for each with apps/cli/scripts/stage-npm.ts (the launcher `macup`
+# and the binary packages `macup-darwin-arm64` and `macup-darwin-x64`, as the
+# release publishes them), and starts a private npm registry on localhost. It
+# publishes 1.0.0, installs it with `npm install -g` into a throwaway prefix,
+# publishes 1.0.1, and then lets the installed macup upgrade itself. It then
+# repeats the install and the upgrade with bun, pnpm and yarn, each in its own
+# throwaway global directory in a temp folder outside the repo, which is
+# removed on exit. Nothing else outside `.work/npm/` is written, and a manager
 # whose global directory cannot be moved is skipped.
 #
-# Run from anywhere, after `pnpm build`:
+# Needs bun (to compile the binaries) and network access (to fetch the
+# registry). Run from anywhere:
 #   bash docs/qa/self-update/e2e-npm.sh
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$HERE/../../.." && pwd)"
-WORK="$HERE/.work"
+# shellcheck source=docs/qa/self-update/lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+WORK="$HERE/.work/npm"
 PORT=48731
 REGISTRY="http://127.0.0.1:$PORT"
 
 rm -rf "$WORK"
-mkdir -p "$WORK/storage" "$WORK/prefix" "$WORK/cache" "$WORK/pkg"
+mkdir -p "$WORK/storage" "$WORK/prefix" "$WORK/cache"
 
+build_binaries "$WORK/build"
+
+# stage <version> stages the three packages at <version> into
+# $WORK/npm-<version>, from the binary build_binaries compiled for it. The
+# release stages from a binary for each CPU. Here the other CPU's package holds
+# a copy of this CPU's binary: npm skips that package by its `cpu` field, so
+# the copy is never installed, but the registry must hold it, as it does for a
+# real release.
+stage() {
+  local version="$1" binaries="$WORK/binaries-$1"
+  mkdir -p "$binaries"
+  for arch in arm64 x64; do
+    cp "$WORK/build/v$version/macup" "$binaries/macup-darwin-$arch"
+  done
+  (cd "$ROOT/apps/cli" &&
+    STAGE_VERSION="$version" STAGE_BINARIES="$binaries" STAGE_OUT="$WORK/npm-$version" \
+      pnpm exec tsx --eval "
+        import { readFileSync } from 'node:fs';
+        import { CliManifest, stageNpmPackages } from './scripts/stage-npm.ts';
+        const manifest = CliManifest.parse(JSON.parse(readFileSync('package.json', 'utf8')));
+        stageNpmPackages({
+          manifest: { ...manifest, version: process.env.STAGE_VERSION },
+          binaries: process.env.STAGE_BINARIES,
+          readme: '../../README.md',
+          license: '../../LICENSE.md',
+          out: process.env.STAGE_OUT,
+        });
+      ")
+}
+
+step "stage the npm packages for 1.0.0 and 1.0.1"
+stage 1.0.0
+stage 1.0.1
+
+# The macup packages are local only, so a lookup never reaches a package of
+# the same name on the public registry. A binary package is larger than the
+# registry's default 10 MB limit on a publish.
 cat >"$WORK/verdaccio.yaml" <<EOF
 storage: $WORK/storage
+max_body_size: 500mb
 auth:
   htpasswd:
     file: $WORK/htpasswd
@@ -33,6 +76,9 @@ uplinks:
     url: https://registry.npmjs.org/
 packages:
   'macup':
+    access: \$all
+    publish: \$authenticated
+  'macup-darwin-*':
     access: \$all
     publish: \$authenticated
   '**':
@@ -72,27 +118,29 @@ TOKEN="$(curl -fsS -X PUT -H 'content-type: application/json' \
   node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).token')"
 echo "//127.0.0.1:$PORT/:_authToken=$TOKEN" >"$WORK/npmrc"
 
-step() { printf '\n== %s\n' "$*"; }
+# publish <version> publishes the staged packages in the order the stager
+# wrote, the binary packages before the launcher, as the release does.
+publish() {
+  local out="$WORK/npm-$1"
+  while IFS= read -r pkg; do
+    npm publish "$out/$pkg" --provenance=false --loglevel=error
+  done <"$out/publish-order.txt"
+  npm view macup version
+}
 
-step "publish macup 1.0.0 from this checkout"
-(cd "$ROOT/apps/cli" && pnpm pack --pack-destination "$WORK/pkg" >/dev/null)
-tar -xzf "$WORK"/pkg/macup-1.0.0.tgz -C "$WORK/pkg"
-npm publish "$WORK/pkg/macup-1.0.0.tgz" --provenance=false --loglevel=error
-npm view macup version
+step "publish macup 1.0.0"
+publish 1.0.0
 
 step "install 1.0.0 globally into the throwaway prefix"
 npm install -g macup@1.0.0 --loglevel=error
 MACUP="$WORK/prefix/bin/macup"
-"$MACUP" version | grep -o 'v\?1\.0\.[0-9]*' | head -1
+expect_version "$MACUP" 1.0.0
 
 step "self-update when 1.0.0 is the latest (expect: is the latest version)"
 "$MACUP" self-update
 
-step "publish macup 1.0.1 (the same build, version stamped)"
-sed -i '' 's/"version": "1.0.0"/"version": "1.0.1"/' "$WORK/pkg/package/package.json"
-sed -i '' 's/version: "1.0.0"/version: "1.0.1"/' "$WORK/pkg/package/dist/cli.mjs"
-(cd "$WORK/pkg/package" && npm publish --provenance=false --ignore-scripts --loglevel=error)
-npm view macup version
+step "publish macup 1.0.1 (the same source, version stamped)"
+publish 1.0.1
 
 step "self-update --dry-run (expect: the npm command, nothing installed)"
 "$MACUP" self-update --dry-run
@@ -106,18 +154,14 @@ set -e
 step "self-update (expect: Updated macup 1.0.0 → 1.0.1)"
 "$MACUP" self-update
 
-step "the installed macup now reports"
-"$MACUP" version | grep -o 'v\?1\.0\.[0-9]*' | head -1
-INSTALLED="$(node -p "require('$WORK/prefix/lib/node_modules/macup/package.json').version")"
-echo "package.json in the prefix: $INSTALLED"
+step "the installed macup now reports 1.0.1"
+expect_version "$MACUP" 1.0.1
+for pkg in macup "macup/node_modules/$ASSET"; do
+  echo "$pkg in the prefix: $(node -p "require('$WORK/prefix/lib/node_modules/$pkg/package.json').version")"
+done
 
 step "self-update again (expect: is the latest version)"
 "$MACUP" self-update
-
-if [ "$INSTALLED" != "1.0.1" ]; then
-  echo "npm: expected 1.0.1 in the prefix, found $INSTALLED"
-  exit 1
-fi
 printf '\nPASS: macup upgraded itself from 1.0.0 to 1.0.1 through npm.\n'
 
 # The other managers install into a folder outside this repo. A global

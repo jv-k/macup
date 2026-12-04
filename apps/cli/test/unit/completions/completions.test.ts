@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
 import { generateBashCompletions } from '../../../src/completions/bash';
 import { fishQuoted, generateFishCompletions } from '../../../src/completions/fish';
+import { boundedLookup } from '../../../src/completions/lookup';
 import { generateZshCompletions } from '../../../src/completions/zsh';
 import type { Plugin, PluginManifest } from '../../../src/plugins/types';
 
@@ -291,17 +293,18 @@ describe('per-verb flags match the command tree (#146)', () => {
 });
 
 // #347, ADR 0082 decision 9: each shell calls `macup bundle list --names` at
-// TAB time, with its stderr sent nowhere, and offers what it prints after the
-// verbs that take an existing bundle's name. `create` takes a new name and
-// `fetch` a reference, so they offer none.
+// TAB time, through the bounded lookup so a slow call cannot block TAB (#400),
+// and offers what it prints after the verbs that take an existing bundle's
+// name. `create` takes a new name and `fetch` a reference, so they offer none.
+// The bound itself is proved once, at its own seam (lookup.test.ts).
 describe('bundle name completion', () => {
   const zsh = generateZshCompletions(plugins);
   const bash = generateBashCompletions(plugins);
   const fish = generateFishCompletions(plugins);
-  const lookup = 'macup bundle list --names 2>/dev/null';
+  const lookup = boundedLookup(BUNDLE_NAME_LOOKUP);
   const named = ['show', 'install', 'uninstall', 'add', 'remove', 'export', 'update', 'diff'];
 
-  it('each shell calls the lookup after the verbs that take a name, and only those', () => {
+  it('each shell calls the bounded lookup after the verbs that take a name, and only those', () => {
     expect(zsh).toContain(`names=(\${(f)"$(${lookup})"})`);
     expect(bash).toContain(`_macup_bundle_names() {\n  ${lookup}\n}`);
     expect(fish).toContain(`function __macup_bundle_names\n    ${lookup}\nend`);

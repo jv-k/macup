@@ -91,7 +91,7 @@ describe('bundle uninstall (#348)', () => {
     const sudo = machine.calls.filter((c) => c.startsWith('sudo') && c.endsWith('-v'));
     expect(sudo).toEqual(['sudo -n -v']);
     expect(machine.calls.indexOf('sudo -n -v')).toBeLessThan(
-      machine.calls.indexOf('sudo -n mas uninstall 409183694'),
+      machine.calls.indexOf('sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall 409183694'),
     );
   });
 

@@ -129,3 +129,13 @@ wins, and the shadow warning names both (ADR 0062).
 - `CONTEXT.md` gains the back-out outcome terms when the back-out lands.
 - ADR 0039 carries a dated note that go and cargo are `uninstall` targets.
 - PRD section 5.8 picks these up in the single pass that #80 owns.
+
+## Amendment: each cache entry keeps its origin in a file beside it (2026-12-04, #400)
+
+The layout in decision 4 keeps no URL scheme, so the origin of a cached remote could not be rebuilt
+from its path: an `http://` URL came back as `https://`. Each fetch now writes `<entry>.origin` beside
+the cached body, holding the reference as given, and the cache rung reads the origin from it. An
+entry cached before this change has no such file and falls back to its path, with `https` for a URL.
+
+A spec that ends in `.yml` or `.yaml` stays a local path, as the classifier reads it. A remote
+`.yml` file is named by its full URL, which the origin file keeps whole.

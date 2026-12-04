@@ -5,7 +5,14 @@
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { CANCEL, type PromptIO, confirm, multiselect, select } from '../../../src/ui/prompt';
+import {
+  CANCEL,
+  type PromptIO,
+  confirm,
+  confirmed,
+  multiselect,
+  select,
+} from '../../../src/ui/prompt';
 import { stripAnsi } from '../../../src/ui/width';
 
 class MockIn extends Readable {
@@ -172,4 +179,16 @@ it('a SIGINT while a prompt is open restores the terminal and cancels', async ()
   expect(output.chunks.join('').endsWith('\x1b[?25h')).toBe(true);
   expect(signals.listenerCount('SIGINT')).toBe(0);
   expect(signals.listenerCount('exit')).toBe(0);
+});
+
+// #399 part 3: every verb that asks before it acts reads its answer through
+// this one helper, so the rule that a cancel is a no is proved here once.
+describe('confirmed', () => {
+  it.each([
+    { answer: true, yes: true },
+    { answer: false, yes: false },
+    { answer: CANCEL, yes: false },
+  ] as const)('reads $answer as $yes', ({ answer, yes }) => {
+    expect(confirmed(answer)).toBe(yes);
+  });
 });

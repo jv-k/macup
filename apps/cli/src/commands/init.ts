@@ -29,14 +29,10 @@ import { INIT_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
-import { ConfigStore } from '../config/store';
-import { confirm, isCancel } from '../ui/prompt';
-import {
-  type ScaffoldStore,
-  countDetected,
-  detectInstalled,
-  runInitScaffold,
-} from './init-scaffold';
+import { ConfigStore, literalStore } from '../config/store';
+import { detectInstalled } from '../plugins/detect';
+import { confirm, confirmed } from '../ui/prompt';
+import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
 
 // `rc=$?` (not `status=$?`): $status is read-only in zsh and the
@@ -201,14 +197,14 @@ async function runInitScaffoldAction(
         message: 'Add the packages found on this machine to it?',
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
     confirmPrune: async () => {
       const ans = await confirm({
         message: 'Untrack them?',
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
   });
 }
@@ -242,6 +238,6 @@ async function readOnlyStore(paths: PathResolution): Promise<ScaffoldStore> {
   const found = await new ConfigStore(paths).readStrict();
   return {
     ...emptyStore,
-    list: (key) => found.tracked.filter((t) => t.key === key).map((t) => t.name),
+    ...literalStore(found),
   };
 }

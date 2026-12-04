@@ -209,6 +209,10 @@ export const UNDO_ARGS = {
     type: 'boolean',
     description: 'With --run: ask nothing, and put the packages back.',
   },
+  json: {
+    type: 'boolean',
+    description: 'With --run: print the report as JSON on stdout, and the preview on stderr.',
+  },
 } as const;
 
 /**

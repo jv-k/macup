@@ -27,8 +27,9 @@
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
- * place of the table first: Enter runs it, Escape drops it with nothing run,
- * and the preview takes every other key but q while it shows.
+ * place of the table first: Enter runs an install, y runs a back-out (a bare
+ * Enter must not delete software, ADR 0039), Escape drops it with nothing
+ * run, and the preview takes every other key but q while it shows.
  *
  * a switches a tab that can track between its tracked packages and
  * everything installed, where a bullet marks the tracked rows as `list --all`
@@ -58,6 +59,7 @@ import {
   doctorRunning,
   tableBlank,
 } from './blank';
+import { PREVIEW_CONFIRM } from './bundle-preview';
 import { BUNDLE_KEYS, type BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
@@ -89,8 +91,6 @@ import {
   CLIP_GAP,
   CLIP_MARK,
   COLUMN_GAP,
-  DETAIL_GAP,
-  DETAIL_STATE_GAP,
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -108,6 +108,7 @@ import {
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
+import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import {
   type Activity,
@@ -137,6 +138,7 @@ import {
   columnWidths,
   drawerSplit,
   fitView,
+  overlayRows,
   tabWindow,
 } from './size';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
@@ -425,7 +427,6 @@ function DetailStrip({
       />
     );
   }
-  const [, , role] = STATES[row.state];
   const from = targetText(row);
   const where = [
     row.tracked
@@ -435,18 +436,7 @@ function DetailStrip({
   ].join(', ');
   return (
     <>
-      <text wrapMode="none">
-        <span fg={colors.text} attributes={TextAttributes.BOLD}>
-          {row.name}
-        </span>
-        {row.installed === undefined ? null : (
-          <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${row.installed}`}</span>
-        )}
-        {row.state === 'outdated' && row.latest !== undefined ? (
-          <span fg={colors.good}>{` ${GLYPHS.arrow} ${row.latest}`}</span>
-        ) : null}
-        <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
-      </text>
+      <PackageLine row={row} colors={colors} />
       <text wrapMode="none" fg={colors.muted}>
         {fitWords(row.reason ?? where, width).trimEnd()}
       </text>
@@ -765,7 +755,7 @@ export function Dashboard({
     if (onDoctor && doctorState.step === 'idle') runDoctorAgain();
   }, [onDoctor, doctorState.step, runDoctorAgain]);
   // The doctor tab takes the rows the table, its head and the detail strip take.
-  const doctorRows = split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
+  const doctorRows = overlayRows(fit, split.table);
   const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
@@ -877,14 +867,16 @@ export function Dashboard({
     if (key.ctrl && key.name === 'c') return onQuit();
     // A notice lasts until the next key.
     setNotice(undefined);
-    // A bundle's preview takes every key while it is planned or shows: Enter
-    // runs it once it shows, Escape drops it, and q still quits.
+    // A bundle's preview takes every key while it is planned or shows: its
+    // confirm key runs it once it shows, Enter for an install and y for a
+    // back-out (ADR 0039), Escape drops it, and q still quits.
     if (previewing !== undefined) {
       if (key.name === 'q') return onQuit();
       if (key.name === 'escape') return bundleAction.cancel();
       if (previewing.step !== 'preview') return;
       if (bundleAction.scroll(key, bundleArea)) return;
-      if (isReturn(key)) {
+      const confirm = PREVIEW_CONFIRM[previewing.preview.verb];
+      if (confirm === 'enter' ? isReturn(key) : key.name === confirm) {
         bundleAction.cancel();
         start(previewing.preview);
       }
@@ -1105,7 +1097,7 @@ export function Dashboard({
         {help ? (
           // The help has the table's rows, its head's, and the detail strip's it hides.
           <HelpOverlayView
-            rows={split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0)}
+            rows={overlayRows(fit, split.table)}
             width={content}
             roundPills={roundPills}
             colors={theme}

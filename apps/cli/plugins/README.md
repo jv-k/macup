@@ -91,7 +91,8 @@ export default brew;
 | `capabilities` | Declares which operations the plugin implements. Must match the methods actually defined. |
 | `compareVersions` | Optional. Override the default semver comparator for non-semver versioning schemes (brew casks, mas, etc.). |
 | `packageIdentity` | Optional. Map a name to the package it denotes, so a tracked spelling matches the name the backend lists. brew maps `user/tap/foo` to `foo`. Default: the name itself. `init` compares with it and keeps the user's spelling (#170, ADR 0074). |
-| `elevates` | Optional. The operations that need root, each named on its own (`['install', 'update']` for `system`). The host asks for the password once before the run and runs every command those operations issue as `sudo -n <command>`. The plugin never calls `sudo` itself. A refusal reports each ref as failed and the rest of the run carries on, and a dry run asks for nothing. See ADR 0040 and ADR 0075. |
+| `checkTimeoutMs` | Optional. How long the dashboard's check of this backend may take, in milliseconds, when the default 30 seconds is too short. brew declares `90_000`, since `brew outdated` asks the network. A check that runs past it shows as timed out. See ADR 0084. |
+| `elevates` | Optional. The operations that need root, each named on its own (`['install', 'update']` for `system`). The host asks for the password once before the run and runs every command those operations issue as `sudo -n <command>`, or `sudo -n env KEY=VALUE <command>` when the call passes an `env`, so that env must hold no secret. The plugin never calls `sudo` itself. A refusal reports each ref as failed and the rest of the run carries on, and a dry run asks for nothing. See ADR 0040 and ADR 0075. |
 
 ## Cross-platform plugins
 
@@ -198,4 +199,7 @@ The shared rules live in `src/plugins/changes.ts`: `changesFrom` turns the
 homepage, repository and download URLs a backend reports into the page to
 read, with a GitHub source giving its releases page, and `npmViewChanges` is
 the `npm view` lookup npm and pnpm share (ADR 0076). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
+A backend with no page to link but its own description of the update answers
+a `title` instead of a `url`: system answers the `softwareupdate` title, and
+the host shows it where a link would go (ADR 0083).
 A backend with nothing to link (appstore, xcode) declares nothing.

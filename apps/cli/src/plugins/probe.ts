@@ -22,7 +22,7 @@
  * @module
  */
 
-import { ErrPluginUnavailable } from '../errors';
+import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
 import type {
   ExecRunner,
   ListOptions,
@@ -83,16 +83,6 @@ export function errorMessage(err: unknown): string {
 /** A one-line reason for a non-`ok` {@link ProbeOutcome}: the message on `unavailable`/`failed`, or a synthesized line on `timeout`. */
 export function probeOutcomeReason(outcome: Exclude<ProbeOutcome, { kind: 'ok' }>): string {
   return outcome.kind === 'timeout' ? 'probe timed out' : outcome.message;
-}
-
-/**
- * What {@link probeOrThrow} throws when its `timeoutMs` ran out, so a caller
- * can tell a backend that took too long from one that failed.
- */
-export class ProbeTimeoutError extends Error {
-  constructor(ms: number) {
-    super(`probe timed out after ${Math.round(ms / 1000)}s`);
-  }
 }
 
 /**

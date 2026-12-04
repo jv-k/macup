@@ -7,7 +7,7 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ConfigStore } from '../../../src/config/store';
+import { ConfigStore, literalStore } from '../../../src/config/store';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../../../src/errors';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 
@@ -291,5 +291,19 @@ describe('ConfigStore — a named applist must exist (ADR 0044)', () => {
     await expect(new ConfigStore({ applistPath, backupDir }).load()).resolves.toEqual({
       migrated: false,
     });
+  });
+});
+
+// #399 part 6: diff, init and the doctor's bundle check take the same
+// literal view of a read, so its per-key filter is proved here once.
+describe('literalStore', () => {
+  it('lists the names under each key from the read, in file order', async () => {
+    await seed(
+      'version: 1\nbrew:\n  formulas: [jq, ripgrep]\n  casks: [iterm2]\nnpm: [typescript]\n',
+    );
+    const store = literalStore(await read());
+    expect(store.list('brew.formulas')).toEqual(['jq', 'ripgrep']);
+    expect(store.list('brew.casks')).toEqual(['iterm2']);
+    expect(store.list('cargo')).toEqual([]);
   });
 });

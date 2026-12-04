@@ -2,7 +2,8 @@
  * `macup outdated`: one pane covering every available backend.
  *
  * A backend that cannot answer is reported as such rather than omitted, so an
- * empty section and a broken probe never look the same (ADR 0036).
+ * empty section and a broken probe never look the same (ADR 0036). That holds
+ * for one the applist names and the PATH filter dropped (#401), too.
  *
  * @module
  */
@@ -10,7 +11,9 @@
 import { defineCommand } from 'citty';
 import { OUTDATED_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
+import { ConfigStore } from '../config/store';
 import { probe } from '../plugins/probe';
+import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
 import { notifyIfAsked, outdatedNotificationText } from './notify';
@@ -24,6 +27,8 @@ import { withSpinner } from './spinner';
 export interface OutdatedEntry extends PackageStatus {
   /** The page to read: a releases page, a homepage, or a repository. */
   changesUrl?: string;
+  /** The backend's description of the update when it has no page, such as a `softwareupdate` title (ADR 0083). */
+  changesTitle?: string;
 }
 
 /** One backend's contribution to the cross-plugin report, including why it could not answer. */
@@ -91,6 +96,12 @@ export interface OutdatedReportDeps {
    * the report costs no extra subprocess (#12).
    */
   readonly changes?: boolean;
+  /**
+   * Backends the applist names that the PATH filter dropped (#401). Each gets
+   * an unavailable row after the registry's, a benign one, so `checkFailed`
+   * stays false.
+   */
+  readonly dropped?: readonly DroppedBackend[];
 }
 
 // Attach each plugin's answer to its rows. A lookup that throws leaves every
@@ -112,8 +123,12 @@ async function withChanges(
     ctx.log.debug(`${plugin.manifest.id} changes lookup failed: ${String(err)}`);
   }
   return outdated.map((s, i) => {
-    const url = answers[i]?.url;
-    return url === undefined ? { ...s } : { ...s, changesUrl: url };
+    const { url, title } = answers[i] ?? {};
+    return {
+      ...s,
+      ...(url === undefined ? {} : { changesUrl: url }),
+      ...(title === undefined ? {} : { changesTitle: title }),
+    };
   });
 }
 
@@ -137,7 +152,9 @@ export async function buildOutdatedReport(deps: OutdatedReportDeps): Promise<Out
         const outcome = await probe(plugin, ctx, {});
         if (outcome.kind === 'ok') {
           const statuses = outcome.statuses;
-          const outdated = statuses.filter((s) => s.installed && s.updateStatus === 'outdated');
+          // Every row the backend reports outdated, installed or not: a
+          // pending system update is listed `installed: false` (#401).
+          const outdated = statuses.filter((s) => s.updateStatus === 'outdated');
           return {
             pluginId: plugin.manifest.id,
             displayName: plugin.manifest.displayName,
@@ -172,6 +189,10 @@ export async function buildOutdatedReport(deps: OutdatedReportDeps): Promise<Out
     }),
   );
 
+  for (const d of deps.dropped ?? []) {
+    summaries.push({ ...d, available: false, checkFailed: false, outdated: [], uncheckable: [] });
+  }
+
   const totalOutdated = summaries.reduce((sum, s) => sum + s.outdated.length, 0);
   const totalUncheckable = summaries.reduce((sum, s) => sum + s.uncheckable.length, 0);
   return { plugins: summaries, totalOutdated, totalUncheckable };
@@ -189,7 +210,8 @@ export interface FormatOptions {
   maxNames?: number;
   /**
    * `--changes`: follow each outdated plugin's line with one row per package,
-   * its version step, a `major` mark, and its link when one is known (#12).
+   * its version step, a `major` mark, and its link when one is known (#12), or
+   * its title when the backend has no link (ADR 0083).
    */
   changes?: boolean;
 }
@@ -211,8 +233,8 @@ export function isMajorStep(from: string | undefined, to: string | undefined): b
   return a !== undefined && b !== undefined && b > a;
 }
 
-// The `--changes` rows under one plugin's line: name, step, mark, link, with
-// the columns aligned within the plugin.
+// The `--changes` rows under one plugin's line: name, step, mark, and the link
+// or, with no link, the title, with the columns aligned within the plugin.
 function changesRows(
   entries: readonly OutdatedEntry[],
   paint: ReturnType<typeof log.paint>,
@@ -225,7 +247,8 @@ function changesRows(
   const anyMajor = majors.some(Boolean);
   return entries.map((e, i) => {
     const mark = anyMajor ? `  ${majors[i] ? yellow('major') : '     '}` : '';
-    const link = e.changesUrl === undefined ? '' : `  ${dim(e.changesUrl)}`;
+    const note = e.changesUrl ?? e.changesTitle;
+    const link = note === undefined ? '' : `  ${dim(note)}`;
     const row = `      ${e.ref.name.padEnd(nameWidth)}  ${(steps[i] as string).padEnd(stepWidth)}${mark}${link}`;
     return row.trimEnd();
   });
@@ -317,6 +340,13 @@ export function buildOutdatedCommand(deps: CliDeps) {
     },
     args: OUTDATED_ARGS,
     async run({ args }) {
+      // The lenient read: no applist names nothing, and outdated still runs.
+      const applist = await new ConfigStore(deps.resolvePaths()).read();
+      const dropped = droppedByPath(
+        deps.registry,
+        { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
+        applist.tracked,
+      );
       // JSON callers want a pristine payload — skip both the pill header
       // and the spinner so nothing leaks onto stdout before the JSON.
       const notify = (report: OutdatedReport) =>
@@ -330,6 +360,7 @@ export function buildOutdatedCommand(deps: CliDeps) {
           plugins: deps.registry,
           makeCtx: () => deps.pluginContext,
           changes: Boolean(args.changes),
+          dropped,
         });
         console.log(JSON.stringify(report, null, 2));
         await notify(report);
@@ -350,6 +381,7 @@ export function buildOutdatedCommand(deps: CliDeps) {
             update(`Checking plugins… (${e.completed}/${e.total}) ${e.displayName}`);
           },
           changes: Boolean(args.changes),
+          dropped,
         }),
       );
       console.log(

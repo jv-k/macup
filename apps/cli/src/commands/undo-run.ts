@@ -23,7 +23,7 @@
 
 import { type RunPackage, type RunStore, type StoredRun, runPackageRef } from '../config/runs';
 import { boundFailureText } from '../plugins/helpers';
-import { failuresFor, refKey } from '../plugins/operations';
+import { failureForRef, failuresFor, refKey } from '../plugins/operations';
 import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
 import type { PackageRef, Plugin, PluginContext } from '../plugins/types';
 import {
@@ -127,7 +127,7 @@ async function rollBack(
     } catch (err) {
       if (ctx.signal.aborted) throw err;
       const named = failuresFor(target.ref, err);
-      const own = named.find((f) => refKey(f.ref) === refKey(target.ref)) ?? named[0];
+      const own = failureForRef(named, target.ref) ?? named[0];
       failures.set(target, own?.message ?? boundFailureText(errorMessage(err)));
     }
   }

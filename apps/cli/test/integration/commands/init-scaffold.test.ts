@@ -5,14 +5,11 @@
 // Driven against fake plugins and the FixtureExecRunner: no live subprocess.
 
 import { describe, expect, it } from 'vitest';
-import {
-  detectInstalled,
-  formatDetectionPlan,
-  runInitScaffold,
-} from '../../../src/commands/init-scaffold';
+import { formatDetectionPlan, runInitScaffold } from '../../../src/commands/init-scaffold';
 import type { ApplistKey } from '../../../src/config/schema';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { detectInstalled } from '../../../src/plugins/detect';
 import type {
   LeavesOptions,
   ListOptions,

@@ -57,9 +57,10 @@ describe('stageNpmPackages', () => {
     });
 
     // Binary packages first, so a launcher is never public before what it runs.
-    expect(staged).toEqual(
-      ['macup-darwin-arm64', 'macup-darwin-x64', 'macup'].map((n) => join(out, n)),
-    );
+    // The release and npm-smoke.sh read the order from the file, not a copy.
+    const order = ['macup-darwin-arm64', 'macup-darwin-x64', 'macup'];
+    expect(staged).toEqual(order.map((n) => join(out, n)));
+    expect(readFileSync(join(out, 'publish-order.txt'), 'utf8')).toBe(`${order.join('\n')}\n`);
     for (const arch of ['arm64', 'x64']) {
       const pkg = join(out, `macup-darwin-${arch}`);
       expect(read(join(pkg, 'package.json'))).toMatchObject({

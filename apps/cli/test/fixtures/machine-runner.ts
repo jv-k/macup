@@ -7,8 +7,10 @@
 // machine, and changes the model when an install, uninstall or upgrade
 // command succeeds. A command named in `fail` returns its canned result and
 // leaves the model alone. Anything else falls through to the recorded
-// fixtures, and a miss still throws. `sudo -n <cmd>` runs `<cmd>`, and the
-// pre-authorization `sudo -v` or `sudo -n -v` succeeds unless `fail` names it.
+// fixtures, and a miss still throws. `sudo -n <cmd>` runs `<cmd>`, and so does
+// `sudo -n env KEY=VALUE <cmd>`, the form a command with an env takes under
+// elevation (ADR 0075). The pre-authorization `sudo -v` or `sudo -n -v`
+// succeeds unless `fail` names it.
 
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import type { ExecResult } from '../../src/plugins/types';
@@ -67,7 +69,12 @@ export class MachineRunner extends FixtureExecRunner {
     }
     if (cmd === 'sudo' && args[0] === '-n') {
       this.calls.push(['sudo', ...args].join(' '));
-      return this.run(args[1] as string, args.slice(2));
+      let command = args.slice(1);
+      if (command[0] === 'env') {
+        command = command.slice(1);
+        while (command[0]?.includes('=')) command = command.slice(1);
+      }
+      return this.run(command[0] as string, command.slice(1));
     }
     const line = [cmd, ...args].join(' ');
     this.calls.push(line);

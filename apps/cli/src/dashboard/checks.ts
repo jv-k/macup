@@ -9,10 +9,10 @@
  * what happened, then what to do, with no repeated prefix (#328).
  *
  * Each check has a time limit, in the dashboard alone (#303): 30 seconds, or
- * 90 for brew, whose `brew outdated` asks the network for every formula and
- * cask. A check that runs out of time is timed out, a state of its own apart
- * from failed, because nothing went wrong that a person must fix, and r tries
- * it again.
+ * the longer limit a plugin declares as `checkTimeoutMs` in its manifest, as
+ * brew does for `brew outdated` (ADR 0084). A check that runs out of time is
+ * timed out, a state of its own apart from failed, because nothing went
+ * wrong that a person must fix, and r tries it again.
  *
  * The check runs with a logger that writes nothing, because a plugin's warning
  * printed to the terminal would draw over the dashboard. What the dashboard
@@ -23,9 +23,9 @@
  * @module
  */
 
-import { ErrPluginUnavailable } from '../errors';
+import { ErrPluginUnavailable, ProbeTimeoutError } from '../errors';
 import { type TrackedStore, listPackages } from '../plugins/operations';
-import { ProbeTimeoutError, errorMessage } from '../plugins/probe';
+import { errorMessage } from '../plugins/probe';
 import type { Logger, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 
 /** Where one backend's check stands. */
@@ -50,15 +50,12 @@ export const isProblem = (check: BackendCheck): check is CheckProblem =>
 /** A check that has not answered yet. */
 export const CHECKING: BackendCheck = { state: 'checking' };
 
-/** How long a backend's check may take before it is timed out (#303). */
+/** How long a backend's check may take before it is timed out, unless its manifest says otherwise (#303). */
 export const CHECK_TIMEOUT_MS = 30_000;
 
-/** The backends whose check may take longer: brew's `brew outdated` asks the network (#303). */
-const SLOW_CHECKS: Readonly<Record<string, number>> = { brew: 90_000 };
-
-/** How long `plugin`'s check may take, in milliseconds. */
+/** How long `plugin`'s check may take, in milliseconds: its manifest's `checkTimeoutMs`, or the default. */
 export const checkTimeoutMs = (plugin: Plugin): number =>
-  SLOW_CHECKS[plugin.manifest.id] ?? CHECK_TIMEOUT_MS;
+  plugin.manifest.checkTimeoutMs ?? CHECK_TIMEOUT_MS;
 
 /** `ms` in whole seconds, as a person reads a time limit. */
 const seconds = (ms: number): string => {

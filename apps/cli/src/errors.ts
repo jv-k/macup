@@ -91,6 +91,33 @@ export class ErrApplistNotFound extends MacupError {
   }
 }
 
+/**
+ * A name given to `untrack` that two or more tracked entries under one key
+ * answer to by package identity, as `foo` does to `a/tap/foo` and `b/tap/foo`
+ * (ADR 0074). macup will not guess which one the user means, so the verb
+ * removes nothing and the message lists each spelling to choose from.
+ */
+export class ErrAmbiguousPackage extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'ambiguous-package';
+
+  constructor(
+    readonly key: string,
+    /** Each ambiguous name, and the tracked spellings it matches in file order. */
+    readonly matches: ReadonlyMap<string, readonly string[]>,
+  ) {
+    super(
+      [...matches]
+        .map(
+          ([name, spellings]) =>
+            `${name} matches more than one entry in ${key}: ${spellings.join(', ')}`,
+        )
+        .concat('Give the full spelling of the entry to untrack. Nothing was untracked.')
+        .join('\n'),
+    );
+  }
+}
+
 /** A backup listed a moment ago is gone — deleted or moved between listing and restore. */
 export class ErrBackupNotFound extends MacupError {
   /** @see {@link MacupError.kind} */
@@ -138,6 +165,22 @@ export class ErrStateLocked extends MacupError {
     super(
       `Another macup run holds the state lock (${holderPid === undefined ? 'a process that has just taken it' : `process ${holderPid}`}, ${lockPath}). Wait for it to finish, then try again.`,
     );
+  }
+}
+
+/**
+ * A backend's probe outlived the time limit its caller set, so a caller can
+ * tell a backend that took too long from one that failed. `probeOrThrow`
+ * throws it (`src/plugins/probe.ts`), and the dashboard's checks show it as a
+ * `Timed out` state. Exit code 1, as for every other diagnosed failure: the
+ * backend did not answer, and a script reads that as it reads a failure.
+ */
+export class ProbeTimeoutError extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'probe-timeout';
+
+  constructor(readonly timeoutMs: number) {
+    super(`probe timed out after ${Math.round(timeoutMs / 1000)}s`);
   }
 }
 

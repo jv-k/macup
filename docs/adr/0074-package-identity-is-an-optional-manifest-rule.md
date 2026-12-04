@@ -40,6 +40,10 @@ spelling the user wrote, and a prune removes that spelling.
 
 - `init`, and `macup diff` (#256) when it reuses this reconciliation, compare by package rather
   than by spelling.
-- `macup <plugin> untrack` still matches the literal spelling. Bringing the verb in line is a
-  separate change.
+- `macup <plugin> untrack` still matched the literal spelling when this ADR was accepted. #268
+  brought the verb and the dashboard's untrack in line: the same spelling wins, then the one entry
+  with the same identity, and the applist's spelling is what goes. A name that two entries answer
+  to, such as `foo` for `a/tap/foo` and `b/tap/foo`, stops the call before it writes anything, and
+  the user gives the full spelling instead. The dashboard's installed view marks a listed name
+  tracked by the same match, so it no longer offers to track `foo` beside a tracked `user/tap/foo`.
 - A plugin whose backend has aliases has one place to declare them.

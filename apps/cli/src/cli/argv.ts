@@ -198,6 +198,30 @@ export function extractThemeFlag(argv: string[]): string | undefined {
 }
 
 /**
+ * The `--applist` and `--log` values a run can still use after
+ * {@link prepareArgv} stopped on a flag with no value, so the run record of a
+ * usage error goes where the log would go and names the applist the run would
+ * read (#395). A flag missing its own value counts as absent, so the run falls
+ * back to `$MACUP_LOG` / `$MACUP_APPLIST` or the default, as it would with no
+ * flag at all. Reads a copy and leaves `argv` alone.
+ * @throws Error when an extractor raises anything but ErrUsage, which none does today.
+ */
+export function salvageRunFlags(argv: readonly string[]): {
+  readonly applist: string | undefined;
+  readonly log: string | undefined;
+} {
+  const read = (extract: (argv: string[]) => string | undefined): string | undefined => {
+    try {
+      return extract([...argv]);
+    } catch (err) {
+      if (err instanceof ErrUsage) return undefined;
+      throw err;
+    }
+  };
+  return { applist: read(extractApplistFlag), log: read(extractLogFlag) };
+}
+
+/**
  * Whether `--json` is on the command line, before any `--` that ends the
  * flags. Read, not stripped: each command still parses it, and bootstrap only
  * needs to know stdout belongs to a document (ADR 0056 rule 6).

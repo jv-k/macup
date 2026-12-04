@@ -46,10 +46,11 @@ is public.
 ## Consequences
 
 - The release publishes the arm64 package, then the x64 package, then the launcher, all from the
-  tarballs the build job packed. `apps/cli/scripts/npm-smoke.sh` runs the same staging, a dry
-  publish and a global install in CI's `compile-smoke` job and in the release.
+  tarballs the build job packed. The stager writes that order to `dist/npm/publish-order.txt`, and
+  the release and `apps/cli/scripts/npm-smoke.sh` read it from there. `npm-smoke.sh` runs the same
+  staging, a dry publish and a global install in CI's `compile-smoke` job and in the release.
 - `MACUP_LAUNCHER` is a contract between two files that ship together at one version. It is
   internal, so the env var reference does not list it.
 - A user who runs `npm publish` in `apps/cli` gets a refusal, not the old bundle.
-- `docs/qa/self-update/e2e-npm.sh` packs `apps/cli` and edits `dist/cli.mjs` in the tarball. That
-  shape is gone, so the script needs a rewrite before its next use.
+- `docs/qa/self-update/e2e-npm.sh` stages the packages with `stage-npm.ts` at 1.0.0 and 1.0.1 and
+  publishes them to a local registry, so the self-update proof runs against the published shape.

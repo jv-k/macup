@@ -92,6 +92,30 @@ describe('checkBackend', () => {
   );
 });
 
+// #399 part 8: the limit is the plugin's own declaration (ADR 0084), so a
+// backend the dashboard has never heard of times out at the limit it names.
+describe('checkBackend under a declared time limit', () => {
+  const applist = tempApplist();
+
+  it('times out at the checkTimeoutMs the manifest declares, and says how long it waited', async () => {
+    const slow = {
+      ...npmPlugin,
+      manifest: { ...npmPlugin.manifest, id: 'slowpoke', checkTimeoutMs: 20 },
+      list: () => new Promise<never>(() => {}),
+    };
+    const exec = new FixtureExecRunner({ fixtures: [], onPath: ['npm'] });
+    const check = await checkBackend(
+      slow,
+      { exec, signal: new AbortController().signal },
+      await applist.store('npm: []\n'),
+    );
+    expect(check).toMatchObject({
+      state: 'timed-out',
+      detail: 'The slowpoke check took longer than 1 second.',
+    });
+  });
+});
+
 describe('checkTimeoutMs', () => {
   it('gives brew 90 seconds for brew outdated, and every other backend 30', () => {
     expect([brewPlugin, npmPlugin, xcodePlugin].map(checkTimeoutMs)).toEqual([

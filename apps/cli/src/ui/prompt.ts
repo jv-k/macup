@@ -20,20 +20,19 @@
  */
 
 import { emitKeypressEvents } from 'node:readline';
-import type { Readable, Writable } from 'node:stream';
 import { useColor } from '../runtime';
 import { subHeader } from './log';
+import {
+  CLEAR_LINE,
+  HIDE_CURSOR,
+  SHOW_CURSOR,
+  type TerminalIO,
+  type TtyIn,
+  type TtyOut,
+  rewindRows,
+} from './terminal';
 import { GLYPHS, type Painter, paint } from './theme';
 import { clipAnsiToWidth, visualWidth } from './width';
-
-const HIDE_CURSOR = '\x1b[?25l';
-const SHOW_CURSOR = '\x1b[?25h';
-const CLEAR_LINE = '\r\x1b[K';
-const CLEAR_BELOW = '\r\x1b[J';
-const up = (n: number): string => (n > 0 ? `\x1b[${n}A` : '');
-
-type TtyIn = Readable & { isTTY?: boolean; setRawMode?: (raw: boolean) => void };
-type TtyOut = Writable & { isTTY?: boolean; columns?: number; rows?: number };
 
 /** What a prompt returns when the user pressed Escape or Ctrl-C, or a SIGINT arrived. */
 export const CANCEL: unique symbol = Symbol('macup:cancel');
@@ -45,14 +44,18 @@ export function isCancel(value: unknown): value is Cancel {
   return value === CANCEL;
 }
 
-/** Where a prompt reads and draws. Each field is the live process's when omitted. */
-export interface PromptIO {
+/**
+ * Whether a yes/no answer is a yes: a cancel is a no, as it was with clack,
+ * so every caller that asks before it acts reads the answer the same way.
+ */
+export function confirmed(answer: boolean | Cancel): boolean {
+  return answer === true;
+}
+
+/** Where a prompt reads and draws: the terminal a spinner draws on, plus the keys. */
+export interface PromptIO extends TerminalIO {
+  /** Where keys arrive; the live stdin when omitted. */
   readonly input?: TtyIn;
-  readonly output?: TtyOut;
-  /** Whether to colour; the run's colour decision by default. */
-  readonly color?: boolean;
-  /** Where SIGINT and exit are heard. */
-  readonly signals?: Pick<NodeJS.EventEmitter, 'on' | 'off'>;
 }
 
 /** One key as readline reports it. */
@@ -235,10 +238,9 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
     return [...shown, withHints('   ', hints, io)];
   };
   // Back to the first row this prompt drew under its question, and clear down.
-  const rewind = (): string => `${up(drawn - 1)}${CLEAR_BELOW}`;
   const draw = (): void => {
     const lines = rows();
-    output.write(`${drawn > 0 ? rewind() : ''}${lines.join('\n')}`);
+    output.write(`${drawn > 0 ? rewindRows(drawn) : ''}${lines.join('\n')}`);
     drawn = lines.length;
   };
 
@@ -257,7 +259,7 @@ export async function select<T extends string>(opts: SelectOptions<T>): Promise<
     (answer) => {
       const label =
         answer === CANCEL ? CANCEL : (options.find((o) => o.value === answer)?.label ?? answer);
-      output.write(`${rewind()}${settledLine(io, label)}\n`);
+      output.write(`${rewindRows(drawn)}${settledLine(io, label)}\n`);
     },
   );
 }
@@ -323,10 +325,9 @@ export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] |
     const hints = `${count}/${options.length}   space toggle   a all   enter confirm   esc cancel`;
     return [...shown, withHints('   ', hints, io)];
   };
-  const rewind = (): string => `${up(drawn - 1)}${CLEAR_BELOW}`;
   const draw = (): void => {
     const next = render();
-    output.write(`${drawn > 0 ? rewind() : ''}${next.join('\n')}`);
+    output.write(`${drawn > 0 ? rewindRows(drawn) : ''}${next.join('\n')}`);
     drawn = next.length;
   };
 
@@ -349,7 +350,7 @@ export async function multiselect<T>(opts: MultiselectOptions<T>): Promise<T[] |
     },
     (answer) => {
       const label = answer === CANCEL ? CANCEL : `${answer.length} of ${options.length} selected`;
-      output.write(`${rewind()}${settledLine(io, label)}\n`);
+      output.write(`${rewindRows(drawn)}${settledLine(io, label)}\n`);
     },
   );
 }

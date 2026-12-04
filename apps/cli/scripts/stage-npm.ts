@@ -5,6 +5,11 @@
 //   dist/npm/macup-darwin-x64    the compiled binary for Intel
 //   dist/npm/macup               the launcher, which lists both as optional
 //                                dependencies and runs the one installed
+//   dist/npm/publish-order.txt   the package names, one per line, in the
+//                                order to publish them
+//
+// The release workflow and scripts/npm-smoke.sh read publish-order.txt, so the
+// list of packages to publish, and their order, is set here and nowhere else.
 //
 // All three take their version from apps/cli/package.json, the version the
 // binary embeds, so they always move together. apps/cli itself is private:
@@ -24,7 +29,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
@@ -33,9 +38,11 @@ const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // its LGPL text and the source pointer (#249).
 const LICENSES = join(CLI_ROOT, 'licenses');
 const ARCHES = ['arm64', 'x64'] as const;
+/** The file under `out` that lists the package names in publish order. */
+const PUBLISH_ORDER_FILE = 'publish-order.txt';
 
 /** The fields of apps/cli/package.json the published manifests copy. */
-const CliManifest = z.looseObject({
+export const CliManifest = z.looseObject({
   version: z.string().min(1),
   description: z.string().optional(),
   keywords: z.array(z.string()).optional(),
@@ -69,7 +76,8 @@ function copyExecutable(from: string, to: string): void {
 }
 
 /**
- * Write the three packages under `out`.
+ * Write the three packages under `out`, and their names in publish order to
+ * `out/publish-order.txt`.
  * @returns the package directories in the order to publish them: the binary
  * packages first, so the launcher never names a version that is not public.
  * @throws Error when a binary is missing from `binaries`.
@@ -139,6 +147,11 @@ export function stageNpmPackages(opts: StageOptions): string[] {
   copyFileSync(opts.license, join(dir, 'LICENSE.md'));
   staged.push(dir);
 
+  writeFileSync(
+    join(out, PUBLISH_ORDER_FILE),
+    `${staged.map((pkg) => basename(pkg)).join('\n')}\n`,
+    'utf8',
+  );
   return staged;
 }
 

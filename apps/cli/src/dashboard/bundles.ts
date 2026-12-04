@@ -98,7 +98,10 @@ export interface BundleEntry {
   readonly parents: readonly string[];
   /** Whether `bundles:` adopts this definition. */
   readonly adopted: boolean;
-  /** Where the definition that wins its name lives. Present only when this one is shadowed. */
+  /**
+   * Where the definition that wins its name lives. Present only when this one
+   * is shadowed. An adopted one still reads by its adopted state (#400).
+   */
   readonly shadowedBy?: string;
   /** What it resolves to, or, when it does not resolve, its last-known set. */
   readonly packages: readonly BundlePackage[];
@@ -456,9 +459,9 @@ function stateOf(entry: BundleEntry, rows: readonly BundlePackageRow[], installe
 /**
  * The bundle table: each bundle with its packages judged, its counts, and
  * its state. A bundle that does not resolve says so first, then one `bundles:`
- * does not adopt is shadowed or not adopted, then an adopted one is moved,
- * checking while a backend has not answered, fully realized, or n/m
- * installed.
+ * does not adopt is shadowed or not adopted, then an adopted one, shadowed
+ * or not (ADR 0062, #400), is moved, checking while a backend has not
+ * answered, fully realized, or n/m installed.
  */
 export function bundleRows(
   entries: readonly BundleEntry[],
@@ -491,6 +494,23 @@ export function stateLabel(row: BundleRow): string {
     case 'unresolved':
       return 'Does not resolve';
   }
+}
+
+/**
+ * The detail strip's second line for a bundle: where its definition lives,
+ * and the chain it resolves through when it extends others. An adopted
+ * definition that a nearer bare name shadows keeps its adopted state, so this
+ * line names the definition the bare name reaches instead (ADR 0062, #400).
+ */
+export function bundleWhere(entry: BundleEntry): string {
+  const chain = entry.parents.length === 0 ? [] : [...entry.parents, entry.name];
+  return [
+    entry.where,
+    ...(chain.length === 0 ? [] : [`resolves through ${chain.join(` ${GLYPHS.arrow} `)}`]),
+    ...(entry.adopted && entry.shadowedBy !== undefined
+      ? [`its bare name reaches the nearer definition: ${entry.shadowedBy}`]
+      : []),
+  ].join(', ');
 }
 
 /**

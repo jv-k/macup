@@ -97,8 +97,8 @@ describe('listComposite', () => {
     const p2 = fakePlugin('b', async () => [
       { ref: { kind: 'b', name: 'y' }, installed: true, updateStatus: 'current' },
     ]);
-    const result = await listComposite([p1, p2], makeCtx(), {});
-    expect(result.map((s) => s.ref.name).sort()).toEqual(['x', 'y']);
+    const { statuses } = await listComposite([p1, p2], makeCtx(), {});
+    expect(statuses.map((s) => s.ref.name).sort()).toEqual(['x', 'y']);
   });
 
   it('isolates a failing constituent — the others still report, and a warning names the failure', async () => {
@@ -113,9 +113,9 @@ describe('listComposite', () => {
       ...makeCtx(),
       log: { ...makeCtx().log, warn: (m) => warns.push(m) },
     };
-    const result = await listComposite([good, bad], ctx, {});
-    expect(result).toHaveLength(1);
-    expect(result[0]?.ref.name).toBe('ok');
+    const { statuses } = await listComposite([good, bad], ctx, {});
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]?.ref.name).toBe('ok');
     expect(warns.some((w) => w.includes('bad'))).toBe(true);
   });
 

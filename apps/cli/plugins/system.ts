@@ -12,6 +12,7 @@ import { boundedFailureMessage } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageChanges,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -19,6 +20,9 @@ import type {
 } from '../src/plugins/types';
 
 const LABEL_RE = /^\*\s*Label:\s*(.+?)\s*$/;
+// The line under a label: `Title: Safari 17.5, Version: 17.5, Size: 100000K, ...`.
+// The title runs to the first `, Field:` that follows it.
+const TITLE_RE = /^\s*Title:\s*(.+?)(?:,\s*[A-Z][A-Za-z ]*:.*)?,?\s*$/;
 
 // `softwareupdate --install <label>` exits 0 when the label matches nothing,
 // announcing `<label>: No such update` on stdout and installing nothing (#120).
@@ -49,19 +53,30 @@ function reportsNoSuchUpdate(result: { stdout: string; stderr: string }): boolea
     .some((line) => NO_SUCH_UPDATE_RE.test(line.trim()));
 }
 
-function parseSoftwareUpdateList(stdout: string): string[] {
-  const labels: string[] = [];
-  for (const line of stdout.split('\n')) {
-    const match = LABEL_RE.exec(line);
-    if (match) labels.push(match[1] as string);
-  }
-  return labels;
+interface PendingUpdate {
+  readonly label: string;
+  readonly title?: string;
+}
+
+// Each label with the title on the line that follows it, when that line is one.
+function parseSoftwareUpdateList(stdout: string): PendingUpdate[] {
+  const lines = stdout.split('\n');
+  return lines.flatMap((line, i): PendingUpdate[] => {
+    const label = LABEL_RE.exec(line)?.[1];
+    if (label === undefined) return [];
+    const title = TITLE_RE.exec(lines[i + 1] ?? '')?.[1];
+    return [title === undefined ? { label } : { label, title }];
+  });
+}
+
+async function listPending(ctx: PluginContext): Promise<PendingUpdate[]> {
+  const out = await ctx.exec.run('softwareupdate', ['-l'], { signal: ctx.signal });
+  return parseSoftwareUpdateList(out.stdout);
 }
 
 async function fetchUpdates(ctx: PluginContext): Promise<PackageStatus[]> {
-  const out = await ctx.exec.run('softwareupdate', ['-l'], { signal: ctx.signal });
-  const labels = parseSoftwareUpdateList(out.stdout);
-  return labels.map((label) => ({
+  const updates = await listPending(ctx);
+  return updates.map(({ label }) => ({
     ref: { kind: 'system', name: label },
     installed: false,
     updateStatus: 'outdated',
@@ -130,6 +145,20 @@ const system: Plugin = {
 
   async list(ctx: PluginContext, _opts: ListOptions): Promise<PackageStatus[]> {
     return fetchUpdates(ctx);
+  },
+
+  // Apple gives an update no page to link, so the answer is its title, read
+  // from a second `softwareupdate -l` (ADR 0083). Only `outdated --changes`
+  // asks, so a plain `outdated` lists once.
+  async changes(
+    ctx: PluginContext,
+    refs: readonly PackageRef[],
+  ): Promise<Array<PackageChanges | undefined>> {
+    const titles = new Map((await listPending(ctx)).map((u) => [u.label, u.title]));
+    return refs.map((ref) => {
+      const title = titles.get(ref.name);
+      return title === undefined ? undefined : { title };
+    });
   },
 
   async install(

@@ -21,7 +21,8 @@ extra subprocess. A throw costs that plugin's rows their links and is logged at 
 **One link per package.** `PackageChanges` holds one `url`, and `--json` adds it to each entry as
 `changesUrl`. The releases page of a GitHub source wins over a homepage, because it is where a
 version's changes are written. `changesFrom` in `src/plugins/changes.ts` holds that rule once for
-every plugin.
+every plugin. (Amended by ADR 0083, #401: `url` is optional, and a backend with no page to link
+answers a `title` instead, which `--json` adds as `changesTitle`.)
 
 **A major step is a rise in the leading version number**, read by the host from the versions the
 listing already reports. It needs no lookup.

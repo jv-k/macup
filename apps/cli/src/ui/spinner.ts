@@ -13,24 +13,12 @@
  * @module
  */
 
-import type { Writable } from 'node:stream';
 import { useColor } from '../runtime';
+import { CLEAR_LINE, HIDE_CURSOR, SHOW_CURSOR, type TerminalIO } from './terminal';
 import { SPINNER_FRAMES, paint } from './theme';
 import { clipAnsiToWidth } from './width';
 
-const HIDE_CURSOR = '\x1b[?25l';
-const SHOW_CURSOR = '\x1b[?25h';
-const CLEAR_LINE = '\r\x1b[K';
 const FRAME_MS = 80;
-
-/** Where a spinner draws. Each field is the live process's when omitted. */
-export interface SpinnerIO {
-  readonly output?: Writable & { columns?: number };
-  /** Whether to colour; the run's colour decision by default. */
-  readonly color?: boolean;
-  /** Where process exit is heard. */
-  readonly signals?: Pick<NodeJS.EventEmitter, 'on' | 'off'>;
-}
 
 /** A running spinner. */
 export interface Spinner {
@@ -43,7 +31,7 @@ export interface Spinner {
 }
 
 /** A spinner over `io`, idle until {@link Spinner.start}. */
-export function spinner(io: SpinnerIO = {}): Spinner {
+export function spinner(io: TerminalIO = {}): Spinner {
   const output = io.output ?? process.stdout;
   const signals = io.signals ?? process;
   const p = paint(io.color ?? useColor());

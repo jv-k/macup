@@ -2,7 +2,8 @@
  * The one window helper (#330): which rows of a list longer than its view are
  * in view, and where a key moves the cursor. The table, the drawer, and the
  * search overlay's pick list and results all scroll through it, so they keep
- * the same context rows and answer the same keys as the pager (`ui/pager.ts`).
+ * the same context rows. The keys are the shared map in `ui/scroll-keys.ts`,
+ * which the pager (`ui/pager.ts`) reads too.
  *
  * The view moves only when the cursor would leave it, and keeps
  * {@link SCROLL_CONTEXT} rows of context above and below the cursor, the way
@@ -17,6 +18,7 @@
  */
 
 import { useRef } from 'react';
+import { moveTo, scrollMove } from '../ui/scroll-keys';
 import { SCROLL_CONTEXT } from './layout';
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
@@ -49,9 +51,9 @@ export interface ScrollKey {
 
 /**
  * Where `key` moves position `at` in a list of `length`, paging by `page`
- * rows, or undefined when the key does not move. The keys are the pager's:
- * the arrows and `j`/`k` move a row, PgUp and PgDn a page, and Home and End,
- * or `g` and `G`, jump to either end.
+ * rows, or undefined when the key does not move. The keys are the shared
+ * movement keys of `ui/scroll-keys.ts`, with no extras: the dashboard gives
+ * the pager's `space`, `f` and `b` to other actions.
  */
 export function scrollKey(
   key: ScrollKey,
@@ -59,29 +61,10 @@ export function scrollKey(
   length: number,
   page: number,
 ): number | undefined {
-  const last = Math.max(0, length - 1);
-  const step = Math.max(1, page);
-  switch (key.name) {
-    case 'down':
-    case 'j':
-      return clamp(at + 1, 0, last);
-    case 'up':
-    case 'k':
-      return clamp(at - 1, 0, last);
-    case 'pagedown':
-      return clamp(at + step, 0, last);
-    case 'pageup':
-      return clamp(at - step, 0, last);
-    case 'home':
-      return 0;
-    case 'end':
-      return last;
-    case 'g':
-      // A terminal names `G` as `g` with shift held.
-      return key.shift ? last : 0;
-    default:
-      return undefined;
-  }
+  const move = scrollMove(key);
+  return move === undefined
+    ? undefined
+    : moveTo(move, at, Math.max(0, length - 1), Math.max(1, page));
 }
 
 /**

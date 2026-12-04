@@ -8,10 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import appstorePlugin from '../../../plugins/appstore';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
+import systemPlugin from '../../../plugins/system';
 import type { CliDeps } from '../../../src/cli/types';
 import { type OutdatedReport, buildOutdatedCommand } from '../../../src/commands/outdated';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
-import type { ExecResult, ExecRunner } from '../../../src/plugins/types';
+import type { ExecResult, ExecRunner, Plugin } from '../../../src/plugins/types';
 
 const RECORDINGS = join(__dirname, '../../fixtures/recordings');
 
@@ -98,17 +99,23 @@ async function runner(lookups: readonly FixtureEntry[] = LOOKUPS): Promise<Recor
   );
 }
 
-function mkDeps(exec: ExecRunner): CliDeps {
+function mkDeps(
+  exec: ExecRunner,
+  registry: readonly Plugin[] = [brewPlugin, npmPlugin, appstorePlugin],
+): CliDeps {
   const log = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
   const signal = new AbortController().signal;
   return {
     exec,
     log,
-    registry: [brewPlugin, npmPlugin, appstorePlugin],
+    registry,
     signal,
     suppressBar: true,
     color: false,
     pluginContext: { exec, log, signal },
+    platform: 'darwin',
+    // No applist, so it names no backend the PATH filter dropped.
+    resolvePaths: () => ({ applistPath: '/nonexistent/applist.yaml', explicit: false }),
   } as unknown as CliDeps;
 }
 
@@ -124,8 +131,12 @@ describe('macup outdated --changes (#12)', () => {
     vi.restoreAllMocks();
   });
 
-  async function outdated(exec: ExecRunner, rawArgs: string[]): Promise<string> {
-    await runCommand(buildOutdatedCommand(mkDeps(exec)) as CommandDef, { rawArgs });
+  async function outdated(
+    exec: ExecRunner,
+    rawArgs: string[],
+    registry?: readonly Plugin[],
+  ): Promise<string> {
+    await runCommand(buildOutdatedCommand(mkDeps(exec, registry)) as CommandDef, { rawArgs });
     return logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join('\n');
   }
 
@@ -217,5 +228,34 @@ describe('macup outdated --changes (#12)', () => {
       'https://github.com/microsoft/TypeScript/releases',
     );
     expect(text).toContain('5 packages outdated');
+  });
+
+  describe('pending system updates (#401, was #299)', () => {
+    // The recording offers two updates: macOS Sequoia 15.4 and Safari 17.5.
+    async function system(): Promise<RecordingRunner> {
+      const fixtures = await loadFixtures(join(RECORDINGS, 'system.json'));
+      return new RecordingRunner(new FixtureExecRunner({ fixtures, onPath: ['softwareupdate'] }));
+    }
+
+    it('lists each pending update as outdated', async () => {
+      const json = JSON.parse(
+        await outdated(await system(), ['--json'], [systemPlugin]),
+      ) as OutdatedReport;
+
+      expect(json.plugins[0]?.outdated.map((e) => e.ref.name)).toEqual([
+        'macOS Sequoia 15.4-24E5228e',
+        'Safari17.5-20H30SafariSeed1',
+      ]);
+      expect(json.totalOutdated).toBe(2);
+    });
+
+    // Catches a --changes run that leaves a system update without the
+    // softwareupdate title, the one description Apple gives it.
+    it('shows the softwareupdate title of each update under --changes', async () => {
+      const text = await outdated(await system(), ['--changes'], [systemPlugin]);
+
+      expect(rowFor(text, 'Safari17.5-20H30SafariSeed1')).toMatch(/\s+Safari 17\.5$/);
+      expect(rowFor(text, 'macOS Sequoia 15.4-24E5228e')).toMatch(/\s+macOS Sequoia 15\.4$/);
+    });
   });
 });

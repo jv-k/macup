@@ -170,3 +170,11 @@ the file cannot be read. ADR 0039 and ADR 0063 already made residue and surplus 
   scheduled-run logs of ADR 0079. Each has its own writer.
 - `CONTEXT.md` gains the state lock and amends Residue and Last-known set to match.
 - PRD section 5.8 picks this up in the single PRD pass that #80 owns.
+
+## Amendment: App Store records carry the app id (2026-12-04, #431)
+
+The rule "Names are stored as the backend reports them, and compared by identity" is amended for
+App Store records. ADR 0090 adds an optional `id` to every record. An App Store record carries the
+app's id beside its name, and two records that both carry an id are one package when the target and
+id match, whatever each is named. A record with no id, such as one an older macup wrote, is still
+compared by target, kind and identity. The field came with no format bump, as this ADR allows.

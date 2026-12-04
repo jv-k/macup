@@ -92,49 +92,57 @@ export function targetForKey(plugins: readonly Plugin[], key: string): string | 
   return manifestForConfigKey(plugins, key)?.id;
 }
 
+// The id field to spread into a record or a ref: an App Store id, or nothing.
+function withId(id: string | undefined): { id?: string } {
+  return id === undefined ? {} : { id };
+}
+
 /**
  * The record for a package an applist key lists, as a bundle file or the
  * applist spells it. A kind is kept only for a key that is a subtype's, as
- * brew's `formula` and `cask` (ADR 0035, ADR 0080). Undefined for a key no
- * plugin in the set declares.
+ * brew's `formula` and `cask` (ADR 0035, ADR 0080). An App Store app keeps its
+ * id beside its label (ADR 0090). Undefined for a key no plugin in the set
+ * declares.
  */
 export function recordForKey(
   plugins: readonly Plugin[],
   key: string,
   name: string,
+  id?: string,
 ): PackageRecord | undefined {
   const manifest = manifestForConfigKey(plugins, key);
   if (manifest === undefined) return undefined;
   const subtype = subtypeForKind(manifest, kindForConfigKey(manifest, key as ApplistKey));
-  return subtype === undefined
-    ? { target: manifest.id, name }
-    : { target: manifest.id, kind: subtype.kind, name };
+  const kind = subtype === undefined ? {} : { kind: subtype.kind };
+  return { target: manifest.id, ...kind, name, ...withId(id) };
 }
 
 /**
  * The ref a plugin acts on for a record: its kind and subtype from the
  * target's subtype table. A record whose kind names no subtype keeps that
  * kind, and one with no kind takes the target's id, which is the kind every
- * bundle target but brew lists.
+ * bundle target but brew lists. A record's App Store id goes on the ref, so
+ * the listed row matches by id (ADR 0090).
  */
 export function refFor(plugins: readonly Plugin[], record: PackageRecord): PackageRef {
   const manifest = manifestFor(plugins, record.target);
   const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, record.kind);
-  return subtype === undefined
-    ? { kind: record.kind ?? record.target, name: record.name }
-    : { kind: subtype.kind, name: record.name, subtype: subtype.id };
+  const ref =
+    subtype === undefined
+      ? { kind: record.kind ?? record.target, name: record.name }
+      : { kind: subtype.kind, name: record.name, subtype: subtype.id };
+  return { ...ref, ...withId(record.id) };
 }
 
 /**
  * The record for a ref a plugin listed or acts on. The kind is kept only when
  * it names one of the plugin's subtypes (ADR 0080). The name is the ref's, so
- * a listed ref gives the name the backend lists.
+ * a listed ref gives the name the backend lists, and so is an App Store id
+ * (ADR 0090).
  */
 export function recordFor(plugin: Plugin, ref: PackageRef): PackageRecord {
-  const { id } = plugin.manifest;
-  return subtypeForKind(plugin.manifest, ref.kind) === undefined
-    ? { target: id, name: ref.name }
-    : { target: id, kind: ref.kind, name: ref.name };
+  const kind = subtypeForKind(plugin.manifest, ref.kind) === undefined ? {} : { kind: ref.kind };
+  return { target: plugin.manifest.id, ...kind, name: ref.name, ...withId(ref.id) };
 }
 
 /**
@@ -187,7 +195,7 @@ export function bundleRecords(
   plugins: readonly Plugin[],
   flat: FlatBundle,
 ): { packages: PackageRecord[]; pins: PinRecord[] } {
-  const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name) ?? []);
+  const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name, p.id) ?? []);
   const pins = flat.pins.map((pin): PinRecord => {
     const manifest = manifestFor(plugins, pin.target);
     const kind = manifest === undefined ? undefined : pinKind(manifest, pin);
@@ -206,10 +214,9 @@ interface PinSlot {
   readonly version: string;
 }
 
-// One package before its row: its record, an App Store id, and its bundle.
+// One package before its row: its record and its bundle.
 interface Entry {
   readonly record: PackageRecord;
-  readonly id?: string;
   readonly from: string;
 }
 
@@ -243,9 +250,8 @@ function entriesOf(
 ): { entries: Entry[]; pins: PinSlot[] } {
   if ('flat' in source) {
     const entries = source.flat.packages.flatMap((p): Entry[] => {
-      const record = recordForKey(plugins, p.key, p.name);
-      if (record === undefined) return [];
-      return [{ record, ...(p.id === undefined ? {} : { id: p.id }), from: p.from }];
+      const record = recordForKey(plugins, p.key, p.name, p.id);
+      return record === undefined ? [] : [{ record, from: p.from }];
     });
     return { entries, pins: [...source.flat.pins] };
   }
@@ -270,9 +276,9 @@ export function bundlePackages(
 ): BundlePackage[] {
   const identity = identityRuleFor(plugins);
   const { entries, pins } = entriesOf(plugins, source);
-  return entries.flatMap(({ record, id, from }): BundlePackage[] => {
+  return entries.flatMap(({ record, from }): BundlePackage[] => {
     if (keyFor(plugins, record) === undefined) return [];
-    const ref = { ...refFor(plugins, record), ...(id === undefined ? {} : { id }) };
+    const ref = refFor(plugins, record);
     const pin = pinOf(pins, ref, record.target, identity);
     return [{ target: record.target, ref, record, ...(pin === undefined ? {} : { pin }), from }];
   });

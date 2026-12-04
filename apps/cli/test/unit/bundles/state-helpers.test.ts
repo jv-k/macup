@@ -6,12 +6,14 @@ import brewPlugin from '../../../plugins/brew';
 import {
   type IdentityRule,
   type LastKnownSet,
+  type PackageRecord,
   addProvenance,
   addResidue,
   clearResidue,
   deleteLastKnown,
   emptyState,
   hasProvenance,
+  samePackage,
   setLastKnown,
 } from '../../../src/bundles/state';
 
@@ -70,5 +72,37 @@ describe('state helpers', () => {
     expect(hasProvenance(state, foo, brewRule)).toBe(true);
     expect(hasProvenance(state, foo, byName)).toBe(false);
     expect(hasProvenance(state, { ...foo, kind: 'cask' }, brewRule)).toBe(false);
+  });
+
+  // #431: an App Store record carries the app's id. Two ids decide alone, and a
+  // record with no id, such as one an older macup wrote, falls back to the name.
+  it.each<[string, PackageRecord, PackageRecord, boolean]>([
+    [
+      'one id under two labels is one app',
+      { target: 'appstore', name: 'Keynote', id: '409183694' },
+      { target: 'appstore', name: 'My Keynote', id: '409183694' },
+      true,
+    ],
+    [
+      'two ids under one label are two apps',
+      { target: 'appstore', name: 'Keynote', id: '409183694' },
+      { target: 'appstore', name: 'Keynote', id: '1' },
+      false,
+    ],
+    [
+      'an old record with no id matches by name',
+      { target: 'appstore', name: 'Keynote' },
+      { target: 'appstore', name: 'Keynote', id: '409183694' },
+      true,
+    ],
+    [
+      'an old record with no id under another name is another app',
+      { target: 'appstore', name: 'Keynote' },
+      { target: 'appstore', name: 'My Keynote', id: '409183694' },
+      false,
+    ],
+  ])('samePackage: %s', (_, a, b, same) => {
+    expect(samePackage(a, b, byName)).toBe(same);
+    expect(samePackage(b, a, byName)).toBe(same);
   });
 });

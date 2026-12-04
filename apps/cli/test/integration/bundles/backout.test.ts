@@ -98,6 +98,24 @@ describe('bundle back-out (#346)', () => {
     ]);
   });
 
+  it('removes an App Store app macup installed when the bundle labels it apart from its listed name', async () => {
+    // #431: provenance names the app as `mas list` does, with its id, and the
+    // bundle's label is the user's own, so only the id joins the two.
+    await box.bundle('a', { appstore: { [KEYNOTE]: 'Slides' } });
+    await box.state({
+      provenance: [{ target: 'appstore', name: 'Keynote', id: KEYNOTE, at: 'x' }],
+    });
+    const machine = new MachineRunner({ apps: { [KEYNOTE]: 'Keynote' } });
+    const deps = box.deps(await box.applist({ bundles: ['a'] }), machine);
+
+    const report = await applyBackout(await planBackout('a', deps), deps, {
+      elevation: { granted: true },
+    });
+
+    expect(outcomes(report)).toEqual({ Keynote: 'removed' });
+    expect((await box.stateOnDisk())?.provenance).toEqual([]);
+  });
+
   it('records the package of a plugin with no uninstall as residue unavailable', async () => {
     const pip = BUILTIN_PLUGINS.find((p) => p.manifest.id === 'pip') as Plugin;
     const { uninstall: _none, ...pipWithout } = pip;

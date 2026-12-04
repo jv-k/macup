@@ -91,7 +91,9 @@ tree. New code should match, not invent.
   methods, and object-literal members (a backend's `check`, `list`, and the
   rest, whether method shorthand or an arrow). It reads only throws in a
   function's own body, since one inside a callback it returns belongs to that
-  callback.
+  callback. A plugin method that throws only through a helper needs no tag of
+  its own: the `@throws` on the `Plugin` interface method it implements is the
+  contract (`.out-of-scope/transitive-jsdoc-throws.md`).
 - **One paragraph for a symbol, as many as it needs for a file.** #43 asked for
   no multi-paragraph docstrings, which is right for a symbol. If a field needs
   two paragraphs, the design is probably the thing to fix. It is wrong for a

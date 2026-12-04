@@ -30,18 +30,6 @@ export interface SpinnerDeps {
 }
 
 /**
- * The printer for a verb's lines meant for a person (#188). JSON owns stdout,
- * so under `--json` every human line (headers, notices, the empty-run hints)
- * goes to stderr: a piped stdout holds only the document and the hints still
- * reach a watching terminal. Without `--json` they go to stdout as ever. The
- * spinners need no route of their own, because bootstrap suppresses the bar
- * under `--json` (#436).
- */
-export function routeOutput(showJson: boolean): (text: string) => void {
-  return showJson ? log.printErr : log.print;
-}
-
-/**
  * The wrapped unit of work. `update` re-titles a live spinner or prints a
  * progress line depending on the mode; it's a no-op when feedback is
  * suppressed, so callers never have to gate on TTY themselves.

@@ -19,6 +19,7 @@ import {
   fakePlugin,
   mutateFailure,
 } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 
 describe('install renders the report (#163)', () => {
   const applist = tempApplist();
@@ -45,17 +46,16 @@ describe('install renders the report (#163)', () => {
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json: exactly one report document on stdout and the human lines on stderr', async () => {
+  it('--json: the report document, every ref with its outcome and the backend message', async () => {
     const plugin = fakePlugin({
       verb: 'install',
       installed: ['alpha'],
       failWith: { gamma: mutateFailure('npm ERR! code EACCES') },
     });
-    await runCommand(commandFor(plugin, applist), {
-      rawArgs: ['alpha', 'beta', 'gamma', '--json'],
-    });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta', 'gamma', '--json'] }),
+    );
 
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.summary).toEqual({
@@ -75,18 +75,15 @@ describe('install renders the report (#163)', () => {
         detail: 'npm ERR! code EACCES',
       },
     ]);
-    // The header pill renders uppercase when colour is off (piped stdout).
-    expect(io.stderr()).toContain('INSTALLING FAKE (3)');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json with nothing tracked: the empty report, so stdout is still a document', async () => {
+  it('--json with nothing tracked: the empty report, so there is still a document', async () => {
     const plugin = fakePlugin({ verb: 'install' });
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(commandFor(plugin, applist), { rawArgs: ['--json'] }));
 
     expect(plugin.install).not.toHaveBeenCalled();
     expect(plugin.list).not.toHaveBeenCalled();
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
@@ -95,7 +92,6 @@ describe('install renders the report (#163)', () => {
       packages: [],
       summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
     });
-    expect(io.stderr()).toContain('No packages tracked in npm.');
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
@@ -114,13 +110,14 @@ describe('install renders the report (#163)', () => {
     const plugin = fakePlugin({ verb: 'install' });
     // A dry run mutates nothing, so no snapshot has anything to show.
     (plugin.install as Mock).mockImplementation(async () => {});
-    await runCommand(commandFor(plugin, applist), {
-      rawArgs: ['alpha', 'beta', '--json', '--dry-run'],
-    });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), {
+        rawArgs: ['alpha', 'beta', '--json', '--dry-run'],
+      }),
+    );
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
     expect(plugin.list).not.toHaveBeenCalled();
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.dryRun).toBe(true);

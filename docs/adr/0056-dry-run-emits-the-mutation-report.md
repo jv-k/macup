@@ -49,6 +49,7 @@ A dry run builds and emits the same `MutationReport` a wet run does, under these
 6. A plugin's `log.info` goes to stderr under `--json`, in every mode, joining the host's
    human lines. The `[dry-run]` command lines stay what a plugin prints. They are for a person
    reading the run, not part of the document.
+   ADR 0086 moves this rule to the print seam, which places every human line for every verb.
 7. A throw under dry-run is recorded, not rethrown. The tail rethrew because no report would
    carry the failure, and now one does. The failed ref classifies `failed` with its detail and
    the loop continues. Cancellation still rethrows, as in a wet run.

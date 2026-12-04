@@ -21,6 +21,7 @@ import {
 import type { CommandDeps } from '../../../src/commands/from-manifest';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ListOptions, PackageStatus, Plugin, PluginContext } from '../../../src/plugins/types';
+import { underJson } from '../../fixtures/json-output';
 
 function makeCtx(): PluginContext {
   return {
@@ -149,7 +150,7 @@ describe('buildCompositeCommand — list', () => {
     });
     try {
       const subCmds = cmd.subCommands as SubCommandsDef;
-      await runCommand(subCmds.list as CommandDef, { rawArgs: ['--json'] });
+      await underJson(() => runCommand(subCmds.list as CommandDef, { rawArgs: ['--json'] }));
     } finally {
       spy.mockRestore();
     }
@@ -177,7 +178,7 @@ describe('buildCompositeCommand — list', () => {
     });
     try {
       const subCmds = cmd.subCommands as SubCommandsDef;
-      await runCommand(subCmds.list as CommandDef, { rawArgs: ['--json'] });
+      await underJson(() => runCommand(subCmds.list as CommandDef, { rawArgs: ['--json'] }));
     } finally {
       spy.mockRestore();
     }

@@ -62,7 +62,7 @@ import {
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
-import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
+import { type SpinnerDeps, withSpinner, withUserActionSpinner } from './spinner';
 import { resolveSubtypeOrExit } from './subtype';
 
 /** What the generated per-plugin commands need. @see {@link commandsFromManifest} */
@@ -169,7 +169,6 @@ interface MutationRun {
   readonly before?: readonly PackageStatus[];
   readonly subtype: string | undefined;
   readonly dryRun: boolean;
-  readonly showJson: boolean;
   /** Held back because their app is open (ADR 0077), none of them in `refs`; reported `deferred`. */
   readonly deferred?: readonly DeferredPackage[];
 }
@@ -194,9 +193,8 @@ async function finishMutation(
   run: MutationRun,
 ): Promise<MutationReport> {
   const { manifest } = plugin;
-  const { mode, refs, dryRun, showJson, subtype } = run;
+  const { mode, refs, dryRun, subtype } = run;
   const reportOpts = { dryRun, deferred: run.deferred ?? [] };
-  const printHuman = routeOutput(showJson);
   // The same listing at both ends, so an unavailable backend surfaces the same
   // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
   const { label, listOptions } = MUTATE_VERBS[mode];
@@ -211,7 +209,7 @@ async function finishMutation(
       dryRun,
     });
     const report = buildMutationReport(mode, [none.run], reportOpts);
-    if (showJson || reportOpts.deferred.length > 0) printMutationReport(report, showJson);
+    if (log.isJsonOutput() || reportOpts.deferred.length > 0) printMutationReport(report);
     return report;
   }
 
@@ -231,9 +229,9 @@ async function finishMutation(
           probeOrThrow(plugin, makeCtx(deps), listOpts),
         ));
 
-  printHuman('');
-  printHuman(log.header(`${label} ${manifest.displayName}`, refs.length));
-  printHuman('');
+  log.print('');
+  log.print(log.header(`${label} ${manifest.displayName}`, refs.length));
+  log.print('');
   // Every ref is attempted whatever happened to the one before it (ADR 0052),
   // dry run or not (ADR 0056 rule 7), with the counter line around each and
   // the health check after the batch (#152), then the listing that judges it
@@ -254,10 +252,10 @@ async function finishMutation(
 
   if (dryRun) {
     const note = dryRunElevationNote([plugin], mode);
-    if (note) printHuman(log.info(note));
+    if (note) log.print(log.info(note));
   }
   const report = buildMutationReport(mode, [batch.run], reportOpts);
-  printMutationReport(report, showJson);
+  printMutationReport(report);
   return report;
 }
 
@@ -388,7 +386,6 @@ export interface ListRun {
   readonly onlyOutdated?: boolean;
   /** Everything installed, with no tracked scoping (`--all`). */
   readonly showAll?: boolean;
-  readonly showJson?: boolean;
 }
 
 /**
@@ -400,8 +397,7 @@ export interface ListRun {
  */
 export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, onlyOutdated = false, showAll = false, showJson = false } = run;
-  const printHuman = routeOutput(showJson);
+  const { subtype, onlyOutdated = false, showAll = false } = run;
 
   // Tracked scoping, the fell-back verdict, the plugin's warnings, and
   // `--all`'s tracked names all come back as data from the operation
@@ -416,14 +412,14 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
 
   if (result.fellBackToAll) {
     // Advice for a human, not part of the payload.
-    printHuman(
+    log.print(
       log.warning(
         `No tracked packages. Showing all installed. Track with: macup ${manifest.id} track <name...>`,
       ),
     );
   }
 
-  if (showJson) {
+  if (log.isJsonOutput()) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
@@ -436,7 +432,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     }));
     const payload =
       result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
-    console.log(JSON.stringify(payload, null, 2));
+    log.printDocument(payload);
   } else {
     log.print(
       renderList(
@@ -457,7 +453,6 @@ export interface InstallRun {
   /** Explicit names; the tracked set under the subtype's key when empty. */
   readonly names?: readonly string[];
   readonly dryRun?: boolean;
-  readonly showJson?: boolean;
   /** `--notify`: send one notification when the run ends (#88). The applist's `notify: true` asks too. */
   readonly notify?: boolean;
 }
@@ -477,8 +472,7 @@ export async function runInstall(
   run: InstallRun,
 ): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], dryRun = false, showJson = false } = run;
-  const printHuman = routeOutput(showJson);
+  const { subtype, names = [], dryRun = false } = run;
 
   // Availability first, before the applist is read or a snapshot taken,
   // so an unavailable backend fails outright exactly as it did before
@@ -491,15 +485,14 @@ export async function runInstall(
   // so an argless invocation has nothing to do and no key to point at.
   const plan = await planInstall(plugin, openTracked(deps, 'act'), { subtype, names });
   if (plan.emptyKey !== undefined) {
-    printHuman(log.info(`No packages tracked in ${plan.emptyKey}.`));
-    printHuman(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
+    log.print(log.info(`No packages tracked in ${plan.emptyKey}.`));
+    log.print(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
   }
   const report = await finishMutation(deps, plugin, {
     mode: 'install',
     refs: plan.refs,
     subtype,
     dryRun,
-    showJson,
   });
   await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
 }
@@ -513,7 +506,6 @@ export interface UpdateRun {
   /** Everything outdated, with no tracked scoping (`--all`). */
   readonly showAll?: boolean;
   readonly dryRun?: boolean;
-  readonly showJson?: boolean;
   /** Hold back a package whose app is open (ADR 0077). On unless `--no-defer`. */
   readonly defer?: boolean;
   /** `--yes`: ask nothing, so `--no-defer` quits no app. */
@@ -534,9 +526,8 @@ export interface UpdateRun {
  */
 export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
+  const { subtype, names = [], showAll = false, dryRun = false } = run;
   const { defer = true, yes = false } = run;
-  const printHuman = routeOutput(showJson);
 
   // The outdated listing, the pin/skip selection over it, and the scoping
   // to explicit names or the tracked set all come back as data from the
@@ -553,19 +544,19 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   // Unenforceable pins still upgrade (ADR 0023 stays permissive), but we
   // say so first instead of applying them silently (ADR 0034).
   if (plan.pinnedBlocked.length > 0) {
-    printHuman(
+    log.print(
       `Pinned (skipping): ${plan.pinnedBlocked.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ')}`,
     );
   }
   if (plan.pinUnenforceable.length > 0) {
-    printHuman(
+    log.print(
       `Pin not enforceable (upgrading anyway): ${plan.pinUnenforceable
         .map((s) => `${s.ref.name}@${s.pinnedAt}`)
         .join(', ')}`,
     );
   }
   if (plan.skipped.length > 0) {
-    printHuman(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
+    log.print(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
   }
 
   // Carry the whole plugin-reported ref as listed — appstore mutations
@@ -577,19 +568,19 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
   const open = await checkOpenApps(deps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
   const deferred = defer ? open : [];
   if (!defer) {
-    await offerQuit(open, { ctx: makeCtx(deps), printHuman, ask: deps.ask, yes, dryRun });
+    await offerQuit(open, { ctx: makeCtx(deps), ask: deps.ask, yes, dryRun });
   }
   const held = new Set(deferred.map((d) => refKey(d.ref)));
   const refs = plan.refs.filter((r) => !held.has(refKey(r)));
   if (plan.refs.length === 0) {
     if (names.length > 0) {
-      printHuman(
+      log.print(
         log.info(
           `No matching outdated packages for: ${plan.unmatched.join(', ')}. (Use \`${manifest.id} list --only-outdated\` to see what's outdated.)`,
         ),
       );
     } else {
-      printHuman(log.success(`All ${manifest.displayName} packages are up-to-date!`));
+      log.print(log.success(`All ${manifest.displayName} packages are up-to-date!`));
     }
   }
   // Before the batch, so a run cut short still leaves what it started from.
@@ -604,7 +595,6 @@ export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRu
     before: plan.statuses,
     subtype,
     dryRun,
-    showJson,
     deferred,
   });
   await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
@@ -654,7 +644,6 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           subtype,
           onlyOutdated: Boolean(args['only-outdated']),
           showAll: Boolean(args.all),
-          showJson: Boolean(args.json),
         });
       },
     });
@@ -673,7 +662,6 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           subtype: resolved.subtype,
           names,
           dryRun: Boolean(args['dry-run']),
-          showJson: Boolean(args.json),
           notify: Boolean(args.notify),
         });
       },
@@ -694,7 +682,6 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
           names,
           showAll: Boolean(args.all),
           dryRun: Boolean(args['dry-run']),
-          showJson: Boolean(args.json),
           defer: args.defer !== false,
           yes: Boolean(args.yes),
           notify: Boolean(args.notify),

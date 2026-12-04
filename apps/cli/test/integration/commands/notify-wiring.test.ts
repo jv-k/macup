@@ -19,6 +19,7 @@ import {
   fakeDeps,
   fakePlugin,
 } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 
 // A spy that says no proves `all install --yes` never asked: had it asked,
 // nothing installs.
@@ -114,7 +115,9 @@ describe('a run notifies when it is asked to (#88)', () => {
       // No applist, so it names no backend the PATH filter dropped.
       resolvePaths: () => ({ applistPath: '/nonexistent/applist.yaml', explicit: false }),
     } as unknown as CliDeps;
-    await runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] });
+    await underJson(() =>
+      runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] }),
+    );
 
     expect(notifications()).toEqual([
       'display notification "1 package outdated across 1 backend. 0 failed." with title "macup"',

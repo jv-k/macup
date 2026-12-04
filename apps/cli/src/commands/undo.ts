@@ -139,7 +139,6 @@ export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
 export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const dryRun = args['dry-run'] === true;
   const yes = args.yes === true;
-  const json = args.json === true;
   const report = await runUndoRun(
     {
       runs: new RunStore(runsDir(deps.env, deps.home)),
@@ -151,15 +150,15 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
         const ans = await confirm({
           message: `Put ${count} package(s) back to the versions they had before the run?`,
           initialValue: false,
-          ...(json ? { output: process.stderr } : {}),
+          ...(log.isJsonOutput() ? { output: process.stderr } : {}),
         });
         return confirmed(ans);
       },
-      print: json ? log.printErr : log.print,
+      print: log.print,
     },
     { dryRun },
   );
-  if (report) printMutationReport(report, json);
+  if (report) printMutationReport(report);
 }
 
 /**

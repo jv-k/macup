@@ -343,29 +343,18 @@ export function buildOutdatedCommand(deps: CliDeps) {
         { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
         applist.tracked,
       );
-      // JSON callers want a pristine payload — skip both the pill header
-      // and the spinner so nothing leaks onto stdout before the JSON.
       const notify = (report: OutdatedReport) =>
         notifyIfAsked(
           deps.pluginContext,
           { flag: Boolean(args.notify), getStore: deps.getStore },
           () => outdatedNotificationText(report),
         );
-      if (args.json) {
-        const report = await buildOutdatedReport({
-          plugins: deps.registry,
-          makeCtx: () => deps.pluginContext,
-          changes: Boolean(args.changes),
-          dropped,
-        });
-        console.log(JSON.stringify(report, null, 2));
-        await notify(report);
-        return;
-      }
 
-      // Print the pill upfront so it stays visible above the spinner
-      // throughout aggregation.
-      process.stdout.write(`\n  ${log.outdatedHeader('Outdated', undefined, deps.color)}\n`);
+      // One path whatever `--json` says (ADR 0086): the pill first, so it
+      // stays visible above the spinner throughout aggregation; the print
+      // seam puts it on stderr under --json, where bootstrap has also
+      // suppressed the spinner.
+      log.print(`\n  ${log.outdatedHeader('Outdated', undefined, deps.color)}`);
 
       // Same spinner seam as every other query wait (list/health): one
       // inline row that settles to its done line (ADR 0043).
@@ -380,9 +369,11 @@ export function buildOutdatedCommand(deps: CliDeps) {
           dropped,
         }),
       );
-      console.log(
-        formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
-      );
+      if (log.isJsonOutput()) log.printDocument(report);
+      else
+        log.print(
+          formatOutdatedReport(report, { color: deps.color, changes: Boolean(args.changes) }),
+        );
       await notify(report);
     },
   });

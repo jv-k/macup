@@ -16,6 +16,7 @@ import { type MainDeps, main } from '../../src/cli/main';
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
 import type { ExecRunner } from '../../src/plugins/types';
+import { setJsonOutput } from '../../src/ui/log';
 
 /** What one in-process run produced. */
 export interface MainRun {
@@ -120,5 +121,7 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
   } finally {
     for (const spy of spies) spy.mockRestore();
     restoreTerminal();
+    // Bootstrap set the json bit from this run's argv; the next test starts without it.
+    setJsonOutput(false);
   }
 }

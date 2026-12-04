@@ -19,6 +19,7 @@ import type {
   Plugin,
   PluginContext,
 } from '../../../src/plugins/types';
+import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 let workDir: string;
@@ -552,7 +553,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     expect(process.exitCode).toBe(savedExitCode);
   });
 
-  it('--json puts exactly one report document on stdout and the human lines on stderr', async () => {
+  it('--json puts every backend and ref in the report document', async () => {
     const store = await storeWith('skip:\n  all:\n    - system\n');
     const brew = mutateFake({
       verb,
@@ -576,9 +577,10 @@ describe('all update continues within and across backends, and reports (#164)', 
       },
     });
     const system = mutateFake({ verb, id: 'system', installed: ['macos-15.6'] });
-    await runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] });
+    await underJson(() =>
+      runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] }),
+    );
 
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
     expect(report.plugins).toEqual([
@@ -606,18 +608,15 @@ describe('all update continues within and across backends, and reports (#164)', 
       planned: 0,
       deferred: 0,
     });
-    expect(stderr()).toContain('system: excluded (skip.all)');
-    expect(stderr()).toContain('UPDATING ALL');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json prints the empty report when nothing is outdated anywhere, so stdout is still a document', async () => {
+  it('--json prints the empty report when nothing is outdated anywhere, so there is still a document', async () => {
     const store = await storeWith('');
     const brew = mutateFake({ verb, id: 'brew' });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.update).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
@@ -681,7 +680,7 @@ describe('all update continues within and across backends, and reports (#164)', 
         ];
       },
     });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.plugins).toEqual([
@@ -834,7 +833,7 @@ describe('all install continues within and across backends, distinguishes alread
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json puts exactly one report document on stdout and the human lines on stderr', async () => {
+  it('--json puts every backend and ref in the report document', async () => {
     const store = await storeWith(
       'brew:\n  formulas:\n    - git\n    - jq\n    - fd\nnpm:\n  - left-pad\nappstore:\n  - "123"\npip:\n  - black\nskip:\n  all:\n    - pip\n',
     );
@@ -859,11 +858,12 @@ describe('all install continues within and across backends, distinguishes alread
       },
     });
     const pip = mutateFake({ verb, id: 'pip' });
-    await runCommand(allCommand(verb, [brew, npm, appstore, pip], store), {
-      rawArgs: ['--json'],
-    });
+    await underJson(() =>
+      runCommand(allCommand(verb, [brew, npm, appstore, pip], store), {
+        rawArgs: ['--json'],
+      }),
+    );
 
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.plugins).toEqual([
@@ -899,18 +899,15 @@ describe('all install continues within and across backends, distinguishes alread
       unavailable: 1,
       planned: 0,
     });
-    expect(stderr()).toContain('pip: excluded (skip.all)');
-    expect(stderr()).toContain('INSTALLING ALL');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json prints the empty report when nothing is tracked anywhere, so stdout is still a document', async () => {
+  it('--json prints the empty report when nothing is tracked anywhere, so there is still a document', async () => {
     const store = await storeWith('');
     const brew = mutateFake({ verb, id: 'brew' });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.install).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
@@ -936,7 +933,7 @@ describe('all install continues within and across backends, distinguishes alread
         return [];
       },
     });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.list).toHaveBeenCalledTimes(2);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
@@ -1004,13 +1001,14 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
         installed: ['git', 'jq', 'fd'],
         failWith: { jq: () => new Error('plugin bug') },
       });
-      await runCommand(allCommand(verb, [planned, npm, appstore()], store), {
-        rawArgs: ['--json', '--dry-run'],
-      });
+      await underJson(() =>
+        runCommand(allCommand(verb, [planned, npm, appstore()], store), {
+          rawArgs: ['--json', '--dry-run'],
+        }),
+      );
 
       expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
       expect(planned.list).toHaveBeenCalledTimes(listings);
-      expect(logSpy).toHaveBeenCalledTimes(1);
       const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
       expect(report.dryRun).toBe(true);
       expect(report.plugins).toEqual([
@@ -1032,9 +1030,11 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       expect(process.exitCode).toBe(1);
 
       process.exitCode = savedExitCode;
-      await runCommand(allCommand(verb, [brew(), appstore()], store), {
-        rawArgs: ['--json', '--dry-run'],
-      });
+      await underJson(() =>
+        runCommand(allCommand(verb, [brew(), appstore()], store), {
+          rawArgs: ['--json', '--dry-run'],
+        }),
+      );
       expect(process.exitCode).toBe(savedExitCode);
     },
   );

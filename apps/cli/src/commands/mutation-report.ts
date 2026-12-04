@@ -614,20 +614,16 @@ function reportTable(report: MutationReport): ReportTable {
   };
 }
 
-/** The same report for `--json`: plain and uniform across environments, so a script can parse it back. */
-export function renderJson(report: MutationReport): string {
-  return JSON.stringify(report, null, 2);
-}
-
 /**
  * The end of every install and update run, single-plugin and `all` alike:
- * the JSON document alone on stdout under `--json`, otherwise a blank line
- * and the text report, then the exit code. A clean report writes no code, so
- * a non-zero one an earlier step set stands.
+ * the report as the JSON document under `--json`, plain and uniform across
+ * environments so a script can parse it back, otherwise a blank line and the
+ * text report, then the exit code. A clean report writes no code, so a
+ * non-zero one an earlier step set stands.
  */
-export function printMutationReport(report: MutationReport, showJson: boolean): void {
-  if (showJson) {
-    console.log(renderJson(report));
+export function printMutationReport(report: MutationReport): void {
+  if (log.isJsonOutput()) {
+    log.printDocument(report);
   } else {
     log.print('');
     log.print(renderText(report, { color: useColor() }));

@@ -58,7 +58,6 @@ export async function checkOpenApps(
 /** How one {@link offerQuit} call runs. */
 export interface OfferQuitOptions {
   readonly ctx: PluginContext;
-  readonly printHuman: (text: string) => void;
   /** The terminal to ask; {@link TERMINAL_ASKER} by default. */
   readonly ask?: Asker;
   /** `--yes`: ask nothing, so quit nothing. */
@@ -78,7 +77,7 @@ export interface OfferQuitOptions {
  */
 export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions): Promise<void> {
   if (open.length === 0) return;
-  const { ctx, printHuman, ask = TERMINAL_ASKER } = opts;
+  const { ctx, ask = TERMINAL_ASKER } = opts;
   // The gate comes first, so a dry run previews only the quits a real run
   // could ask for.
   if (opts.yes || !ask.isTerminal()) return;
@@ -87,12 +86,12 @@ export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions
     return;
   }
 
-  printHuman(log.info('These apps are open, and their update replaces them:'));
-  for (const app of open) printHuman(`  ${appName(app)} (${app.pluginId} ${app.ref.name})`);
+  log.print(log.info('These apps are open, and their update replaces them:'));
+  for (const app of open) log.print(`  ${appName(app)} (${app.pluginId} ${app.ref.name})`);
   const them = open.length === 1 ? appName(open[0] as OpenApp) : `these ${open.length} apps`;
   if (!(await ask.confirm(`Quit ${them} before the update? macup does not reopen them.`))) return;
 
   for (const app of await quitApps(ctx, open, opts.quit)) {
-    printHuman(log.warning(`${appName(app)} did not quit in time. Updating it while it is open.`));
+    log.print(log.warning(`${appName(app)} did not quit in time. Updating it while it is open.`));
   }
 }

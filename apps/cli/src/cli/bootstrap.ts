@@ -63,9 +63,9 @@ export interface BootstrapInput {
   /** `--theme <name>`, already stripped from argv (#248). Outranks the applist's `ui.theme`. */
   readonly theme?: string;
   /**
-   * `--json` is on the command line: stdout belongs to the document, so a
-   * plugin's informational lines go to stderr and no spinner draws (ADR 0056
-   * rule 6).
+   * `--json` is on the command line, read once from the raw argv: stdout
+   * belongs to the document, so bootstrap sets the json bit at the print seam
+   * and no spinner draws (ADR 0086).
    */
   readonly json?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
@@ -243,11 +243,16 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
 
+  // The json bit is module state at the print seam, set here once before any
+  // command prints, like the look below (ADR 0086). Every bootstrap sets it,
+  // so a run never inherits the one before it.
+  logui.setJsonOutput(input.json === true);
+
   // The Logger writes through the theme's print seams, like every other
-  // line (ADR 0033). Under --json, info joins warn and error on stderr, so
-  // stdout holds one document whatever the plugin says (ADR 0056 rule 6).
+  // line (ADR 0033). The seam puts info on stderr under --json, so stdout
+  // holds one document whatever the plugin says (ADR 0086).
   const log = {
-    info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
+    info: (m: string) => logui.print(m),
     warn: (m: string) => console.warn(m),
     error: (m: string) => logui.printErr(m),
     debug: () => {},
@@ -279,7 +284,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     const result = await store.load();
     if (result.migrated) {
       const suffix = result.migrationBackupPath ? ` (backup: ${result.migrationBackupPath})` : '';
-      console.log(logui.info(`migrated applist.yaml to new layout${suffix}`));
+      logui.print(logui.info(`migrated applist.yaml to new layout${suffix}`));
     }
     return store;
   };

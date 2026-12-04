@@ -8,7 +8,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import appstore from '../../../plugins/appstore';
 import brew from '../../../plugins/brew';
 import { type DriftReport, runDiff } from '../../../src/commands/diff';
@@ -17,6 +17,7 @@ import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures
 import type { TrackedStore } from '../../../src/plugins/operations';
 import type { PluginContext } from '../../../src/plugins/types';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
+import { underJson } from '../../fixtures/json-output';
 import { runMain } from '../../fixtures/run-main';
 
 const ok = (stdout: string) => ({ stdout, stderr: '', exitCode: 0 });
@@ -64,14 +65,21 @@ async function diff(
   fixtures: readonly FixtureEntry[] = BREW,
 ) {
   const out: string[] = [];
-  const code = await runDiff({
-    registry: [brew, appstore],
-    ctx: ctx(fixtures),
-    tracked,
-    json,
-    print: (s) => out.push(s),
-  });
-  return { code, stdout: out.join('\n') };
+  // The text goes to `print`, and the document to the print seam's stdout.
+  const document = vi.spyOn(console, 'log').mockImplementation((s) => void out.push(String(s)));
+  try {
+    const run = () =>
+      runDiff({
+        registry: [brew, appstore],
+        ctx: ctx(fixtures),
+        tracked,
+        print: (s) => out.push(s),
+      });
+    const code = await (json ? underJson(run) : run());
+    return { code, stdout: out.join('\n') };
+  } finally {
+    document.mockRestore();
+  }
 }
 
 // fd is tracked and a leaf, pcre2 is tracked and only a dependency, wget is

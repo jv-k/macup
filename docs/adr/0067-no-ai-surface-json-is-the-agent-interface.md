@@ -28,6 +28,7 @@ Work that makes that interface better is in scope: a JSON document for every mod
 
 - #92, #93 and #38 close with this decision. #94 to #98 close as moot.
 - A gap in `--json` is now a defect in the agent interface, not a nicety. #181 (a dry run under `--json` emits no document) is the first such gap.
+- ADR 0086 makes the print seam the one module that keeps stdout to the JSON document under `--json`.
 - A third party can still write an MCP wrapper over the command line. macup does not own it.
 - No provider key, prompt or model name appears in the applist schema, the settings or the docs.
 - Reversing this needs a new ADR that answers the questions #92 left open: the egress boundary and what enforces it, and how a nondeterministic call is tested.

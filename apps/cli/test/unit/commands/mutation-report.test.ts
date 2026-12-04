@@ -11,12 +11,12 @@ import {
   buildUninstallReport,
   exitCodeFor,
   printMutationReport,
-  renderJson,
   renderRows,
   renderText,
 } from '../../../src/commands/mutation-report';
 import type { PluginRun } from '../../../src/plugins/plugin-run';
 import type { PackageRef, PackageStatus } from '../../../src/plugins/types';
+import { setJsonOutput } from '../../../src/ui/log';
 
 function ref(name: string, kind = 'formula'): PackageRef {
   return { kind, name };
@@ -393,7 +393,7 @@ const EVERY_UPDATE_OUTCOME: readonly PluginRun[] = [
   { kind: 'failed', pluginId: 'pnpm', refs: [], reason: 'pnpm: global bin dir not found' },
 ];
 
-describe('renderJson', () => {
+describe('the report survives the JSON round trip', () => {
   it('round-trips: parsing the JSON gives back the same report, for every outcome of either mode', () => {
     for (const [mode, backends] of [
       ['install', EVERY_INSTALL_OUTCOME],
@@ -403,7 +403,7 @@ describe('renderJson', () => {
       // Strict, unlike the rest of the suite: `toEqual` ignores a key whose
       // value is undefined, and a `detail: undefined` that JSON drops is
       // exactly the round-trip drift this criterion exists to catch.
-      expect(JSON.parse(renderJson(report))).toStrictEqual(report);
+      expect(JSON.parse(JSON.stringify(report))).toStrictEqual(report);
     }
   });
 });
@@ -483,15 +483,17 @@ describe('printMutationReport', () => {
     process.exitCode = savedExitCode;
     vi.unstubAllEnvs();
     logSpy.mockRestore();
+    setJsonOutput(false);
   });
 
   it.each([
-    { showJson: true, printed: [[renderJson(clean)]] },
-    { showJson: false, printed: [[''], [renderText(clean)]] },
+    { json: true, printed: [[JSON.stringify(clean, null, 2)]] },
+    { json: false, printed: [[''], [renderText(clean)]] },
   ])(
-    'prints the JSON document alone, or a blank line then the text report (json: $showJson)',
-    ({ showJson, printed }) => {
-      printMutationReport(clean, showJson);
+    'prints the JSON document alone, or a blank line then the text report (json: $json)',
+    ({ json, printed }) => {
+      setJsonOutput(json);
+      printMutationReport(clean);
       expect(logSpy.mock.calls).toEqual(printed);
     },
   );
@@ -504,7 +506,7 @@ describe('printMutationReport', () => {
     { seed: undefined, exit: undefined },
   ])('writes no exit code for a clean report (earlier code: $seed)', ({ seed, exit }) => {
     process.exitCode = seed;
-    printMutationReport(clean, true);
+    printMutationReport(clean);
     expect(process.exitCode).toBe(exit);
   });
 });

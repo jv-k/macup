@@ -48,8 +48,6 @@ interface Scene {
   readonly setup: (cli: BundleCli) => Promise<ExecRunner>;
   /** A human line the run prints, which must land on stderr. */
   readonly human: (cli: BundleCli) => string;
-  /** The PR of #436 that makes the scene pass, while it still fails. */
-  readonly fixedBy?: string;
 }
 
 const formula = (name: string) => ({ target: 'brew', kind: 'formula', name });
@@ -120,7 +118,6 @@ const SCENES: Record<string, Scene> = {
     args: ['outdated', '--json'],
     setup: (cli) => brewMachine(cli),
     human: () => 'OUTDATED',
-    fixedBy: 'PR 2 of #436: outdated prints its pill on stderr',
   },
   diff: {
     args: ['diff', '--json'],
@@ -159,20 +156,17 @@ const SCENES: Record<string, Scene> = {
       return new MachineRunner({ formulas: ['jq'] });
     },
     human: () => 'brew  wget (formula)  planned',
-    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle uninstall': {
     args: ['bundle', 'uninstall', 'dev', '--json', '--yes'],
     setup: adoptedDev,
-    // The pill header, which the bundle verbs' printer drops under --json.
+    // The pill header, which the bundle verbs once dropped under --json.
     human: () => ' DEV ',
-    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle update': {
     args: ['bundle', 'update', 'dev', '--json', '--yes'],
     setup: adoptedDev,
     human: (cli) => `file ${cli.bundleFile('dev')}`,
-    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle diff': {
     args: ['bundle', 'diff', 'dev', '--json'],
@@ -192,8 +186,8 @@ describe('under --json at a terminal, stdout holds one JSON document (#436)', ()
     expect(Object.keys(SCENES).sort()).toEqual(jsonVerbs());
   });
 
-  for (const [verb, scene] of Object.entries(SCENES)) {
-    const run = async () => {
+  for (const scene of Object.values(SCENES)) {
+    it(`macup ${scene.args.join(' ')}`, async () => {
       const exec = await scene.setup(cli);
       const r = await runMain(scene.args, {
         env: cli.env,
@@ -206,9 +200,6 @@ describe('under --json at a terminal, stdout holds one JSON document (#436)', ()
       // second document after it.
       expect(() => JSON.parse(r.stdout), r.stdout).not.toThrow();
       expect(stripAnsi(r.stderr)).toContain(scene.human(cli));
-    };
-    if (scene.fixedBy === undefined) it(`macup ${scene.args.join(' ')}`, run);
-    // Fails until the PR named in `fixedBy` lands; that PR removes the mark.
-    else it.fails(`macup ${scene.args.join(' ')} (until ${scene.fixedBy})`, run);
+    });
   }
 });

@@ -43,9 +43,16 @@ const SCENES: readonly Scene[] = [
       await key(view, 'a');
     },
   },
+  // A tab can start a read of its own as it opens (BUNDLES reads its
+  // definitions), so each answers again before the frame: a frame taken while
+  // the read runs pins a spinner glyph, which differs between themes by when
+  // each capture lands (#418).
   ...Object.entries(TAB).map(([id, tabs]) => ({
     name: `${id.toUpperCase()}, tracked`,
-    steps: (view: View) => openTab(view, tabs),
+    steps: async (view: View) => {
+      await openTab(view, tabs);
+      await view.answer();
+    },
   })),
   {
     name: 'BREW, all installed',

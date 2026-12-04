@@ -846,10 +846,10 @@ mono:
 
 exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR        │
+│ …   CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR          │
 │ ──────────────────────────────────────────────────────────────────────────── │
-│      ◐ Reading bundles                                                       │
-│        Reading the bundle definitions, the cache and state.yaml.             │
+│      ℹ No bundles                                                            │
+│        No bundle is defined inline, in the bundles directory or in the…      │
 │        tab Next tab                                                          │
 │                                                                              │
   10 more rows the same as the one above
@@ -869,10 +869,10 @@ mono:
 
 exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR      │
+│ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      ◐ Reading bundles                                                                                               │
-│        Reading the bundle definitions, the cache and state.yaml.                                                     │
+│      ℹ No bundles                                                                                                    │
+│        No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.           │
 │        tab Next tab                                                                                                  │
 │                                                                                                                      │
   26 more rows the same as the one above
@@ -892,10 +892,10 @@ mono:
 
 exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES ◐   DOCTOR                                                                   │
+│   ALL 5 ✖    BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      ◐ Reading bundles                                                                                                                                                                               │
-│        Reading the bundle definitions, the cache and state.yaml.                                                                                                                                     │
+│      ℹ No bundles                                                                                                                                                                                    │
+│        No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.                                                                                           │
 │        tab Next tab                                                                                                                                                                                  │
 │                                                                                                                                                                                                      │
   46 more rows the same as the one above

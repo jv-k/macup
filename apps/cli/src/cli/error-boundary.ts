@@ -18,6 +18,16 @@ import type { ArgsDef, CommandDef } from 'citty';
 import { MacupError } from '../errors';
 
 /**
+ * Print a {@link MacupError} as the user reads it, its message alone, and
+ * return the exit code it carries. The boundary below and the dispatcher's
+ * catch for a `setup` hook (`dispatch.ts`) both print through it.
+ */
+export function reportMacupError(err: MacupError): number {
+  console.error(`error: ${err.message}`);
+  return err.exitCode;
+}
+
+/**
  * Wrap a command tree so a {@link MacupError} prints as its message alone and
  * sets the exit code, while anything else keeps its stack trace.
  *
@@ -38,8 +48,7 @@ export function withErrorBoundary<A extends ArgsDef>(cmd: CommandDef<A>): Comman
           // Set-and-return, not process.exit(): exit() can truncate a
           // piped stdout mid-flush, which would be a poor trade on the
           // one path whose whole job is getting a message to the user.
-          console.error(`error: ${err.message}`);
-          process.exitCode = err.exitCode;
+          process.exitCode = reportMacupError(err);
           return;
         }
         throw err;

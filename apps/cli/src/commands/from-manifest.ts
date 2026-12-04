@@ -323,7 +323,7 @@ function requireNames(
  * secret.
  * @throws ErrUsage on a flag the verb does not declare, or a dash-led name after `--`.
  */
-function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string[]): string[] {
+export function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string[]): string[] {
   const takesValue = new Set<string>();
   const known = new Set<string>();
   for (const [name, def] of Object.entries(verb.args)) {
@@ -358,6 +358,23 @@ function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string[]): st
     if (takesValue.has(flag) && !tok.includes('=')) i++;
   }
   return names;
+}
+
+/**
+ * The check a command whose children are verbs (a plugin, or `all`) runs before
+ * citty picks the verb: a flag typed between the command and its verb is a
+ * usage error (#405). citty hands the verb only the tokens after it, so
+ * {@link verbNames} never sees a flag there, and even a flag the verb declares
+ * would be dropped without a word.
+ * @throws ErrUsage on a dash-led token before the verb.
+ */
+export function rejectFlagBeforeVerb(command: string, rawArgs: readonly string[]): void {
+  const first = rawArgs[0];
+  if (first?.startsWith('-')) {
+    throw new ErrUsage(
+      `${first.split('=')[0]} goes after the verb: \`macup ${command}\` takes no option of its own`,
+    );
+  }
 }
 
 // Render the CLI flag a user would type to scope a command to `subtype`, read
@@ -872,6 +889,8 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
   return defineCommand({
     meta: { name: manifest.id, description: manifest.displayName },
+    /** @throws ErrUsage on a flag before the verb (see {@link rejectFlagBeforeVerb}). */
+    setup: ({ rawArgs }) => rejectFlagBeforeVerb(manifest.id, rawArgs),
     subCommands,
   });
 }

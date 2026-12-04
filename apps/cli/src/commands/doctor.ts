@@ -12,10 +12,10 @@
 
 import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
-import type { CliDeps, ParsedArgs } from '../cli/types';
+import type { CliDeps } from '../cli/types';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { collectSystemInfo } from '../system-info';
-import { terminalColumns } from '../ui/log';
+import { isJsonOutput, print, printDocument, terminalColumns } from '../ui/log';
 import { getVersion } from '../version';
 import { check as checkBundles } from './doctor/checks/bundles';
 import { check as checkConfig } from './doctor/checks/config';
@@ -28,11 +28,10 @@ import {
   type DoctorReport,
   buildReport,
   exitCodeFor,
-  renderJson,
   renderText,
 } from './doctor/report';
 
-export { exitCodeFor, renderJson, renderText };
+export { exitCodeFor, renderText };
 export type { CheckDeps, DoctorReport };
 
 /** Hard cap per plugin list() probe. */
@@ -90,13 +89,15 @@ export function buildCheckDeps(deps: CliDeps): CheckDeps {
 }
 
 /** `macup doctor`: the self-diagnostic. Exit code reflects the worst finding, and `--json` emits the same report machine-readably. */
-export async function runDoctor(args: ParsedArgs, deps: CliDeps): Promise<void> {
+export async function runDoctor(deps: CliDeps): Promise<void> {
   const report = await runDoctorChecks(buildCheckDeps(deps));
   // A pipe has no width of its own (nor does a disabled wrap dial), so the
   // box fits a classic 80 columns there rather than run one row out across
   // every backend.
   const width = terminalColumns() || PIPED_COLUMNS;
-  console.log(args.json === true ? renderJson(report) : renderText(report, { width }));
+  // The document is the report as it stands, stable enough to assert on in a script.
+  if (isJsonOutput()) printDocument(report);
+  else print(renderText(report, { width }));
   process.exitCode = exitCodeFor(report);
 }
 
@@ -104,6 +105,6 @@ export async function runDoctor(args: ParsedArgs, deps: CliDeps): Promise<void> 
 export function buildDoctorCommand(deps: CliDeps) {
   return defineCommand({
     ...nounCommandDef('doctor'),
-    run: ({ args }) => runDoctor(args, deps),
+    run: () => runDoctor(deps),
   });
 }

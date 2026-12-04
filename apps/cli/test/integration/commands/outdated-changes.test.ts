@@ -13,6 +13,7 @@ import type { CliDeps } from '../../../src/cli/types';
 import { type OutdatedReport, buildOutdatedCommand } from '../../../src/commands/outdated';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecResult, ExecRunner, Plugin } from '../../../src/plugins/types';
+import { underJson } from '../../fixtures/json-output';
 
 const RECORDINGS = join(__dirname, '../../fixtures/recordings');
 
@@ -124,20 +125,23 @@ describe('macup outdated --changes (#12)', () => {
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
+  // The report: the last line logged, after the pill, as text or as the
+  // document. A `--json` run sets the json bit, as bootstrap would.
   async function outdated(
     exec: ExecRunner,
     rawArgs: string[],
     registry?: readonly Plugin[],
   ): Promise<string> {
-    await runCommand(buildOutdatedCommand(mkDeps(exec, registry)) as CommandDef, { rawArgs });
-    return logSpy.mock.calls.map((c: unknown[]) => String(c[0])).join('\n');
+    const command = buildOutdatedCommand(mkDeps(exec, registry)) as CommandDef;
+    const run = () => runCommand(command, { rawArgs });
+    await (rawArgs.includes('--json') ? underJson(run) : run());
+    return String(logSpy.mock.calls.at(-1)?.[0] ?? '');
   }
 
   function rowFor(text: string, name: string): string {

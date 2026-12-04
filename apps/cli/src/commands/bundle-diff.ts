@@ -108,8 +108,8 @@ export async function diffVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const bdeps = await bundleDeps(deps);
   const diff = await diffBundle(String(args.name), bdeps);
   warnAll(diff.warnings);
-  if (args.json === true) {
-    console.log(JSON.stringify(diff, null, 2));
+  if (logui.isJsonOutput()) {
+    logui.printDocument(diff);
     return;
   }
   logui.print(diffText(diff, pluginsOf(bdeps), deps.color));

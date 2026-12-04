@@ -130,8 +130,3 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
   );
   return lines.join('\n');
 }
-
-/** The same report for `--json`, stable enough to assert on in a script. */
-export function renderJson(report: DoctorReport): string {
-  return JSON.stringify(report, null, 2);
-}

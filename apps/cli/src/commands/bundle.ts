@@ -158,8 +158,8 @@ async function listVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
     for (const name of catalogNames(entries)) process.stdout.write(`${name}\n`);
     return;
   }
-  if (args.json === true) {
-    console.log(JSON.stringify(entries.map(listRow), null, 2));
+  if (logui.isJsonOutput()) {
+    logui.printDocument(entries.map(listRow));
     return;
   }
   logui.print(renderCatalog(entries, deps.color));

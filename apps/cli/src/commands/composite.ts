@@ -67,7 +67,7 @@ import { type MutationMode, buildMutationReport, printMutationReport } from './m
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { checkOpenApps, offerQuit } from './open-apps';
 import { renderList } from './render-list';
-import { routeOutput, withSpinner } from './spinner';
+import { withSpinner } from './spinner';
 
 /**
  * The composite's self-declaration. Not a plugin — held here rather than in
@@ -194,8 +194,6 @@ function compositeRunFor(plan: ConstituentPlan, o: ConstituentOutcome): PluginRu
 /** The flags the composite reads off `all install` / `all update`. */
 interface CompositeFlags {
   readonly dryRun: boolean;
-  /** Render the end-of-run report as one JSON document on stdout. */
-  readonly json: boolean;
   /** `update` only: hold back a package whose app is open (ADR 0077). On unless `--no-defer`. */
   readonly defer: boolean;
   /** Ask nothing: skip the confirmation, and under `update --no-defer` quit no app. */
@@ -224,8 +222,6 @@ async function runCompositeMutation(
   flags: CompositeFlags,
 ): Promise<void> {
   const { dryRun } = flags;
-  const showJson = flags.json;
-  const printHuman = routeOutput(showJson);
   const verb = MUTATE_VERBS[mode].label;
   const store = await deps.getStore();
   const tracked = deps.trackedView === undefined ? store : await deps.trackedView(store, 'act');
@@ -257,14 +253,13 @@ async function runCompositeMutation(
         initialValue: true,
       });
       if (!confirmed(ans)) {
-        printHuman(log.warning(`${verb} cancelled.`));
+        log.print(log.warning(`${verb} cancelled.`));
         return;
       }
     }
     if (!flags.defer) {
       await offerQuit(open, {
         ctx: makeCtx(deps),
-        printHuman,
         ask: deps.ask,
         yes: flags.yes,
         dryRun,
@@ -280,9 +275,9 @@ async function runCompositeMutation(
     .map((p) => p.plugin);
   const elevation = await authorizeFor(deps, acting, mode, dryRun);
   if (total > 0) {
-    printHuman('');
-    printHuman(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
-    printHuman('');
+    log.print('');
+    log.print(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
+    log.print('');
   }
   if (mode === 'update') {
     // One record for the whole run, before any backend changes anything.
@@ -302,19 +297,19 @@ async function runCompositeMutation(
   // report (ADR 0040). It asks for nothing.
   if (dryRun) {
     const note = dryRunElevationNote(acting, mode);
-    if (note) printHuman(log.info(note));
+    if (note) log.print(log.info(note));
   }
 
   const planFor = new Map(plans.map((p) => [p.plugin.manifest.id, p]));
   const runs: PluginRun[] = [];
   for (const o of outcomes) {
-    if (o.status === 'excluded') printHuman(log.info(`${o.pluginId}: excluded (skip.all)`));
+    if (o.status === 'excluded') log.print(log.info(`${o.pluginId}: excluded (skip.all)`));
     const plan = planFor.get(o.pluginId);
     const run = plan && compositeRunFor(plan, o);
     if (run) runs.push(run);
   }
   const report = buildMutationReport(mode, runs, { dryRun, deferred });
-  printMutationReport(report, showJson);
+  printMutationReport(report);
   await notifyIfAsked(
     makeCtx(deps),
     { flag: flags.notify, getStore: async () => store, dryRun },
@@ -357,7 +352,6 @@ export function buildCompositeCommand(
   const list = defineCommand({
     ...define('list'),
     async run({ args }) {
-      const showJson = Boolean(args.json);
       const onlyOutdated = Boolean(args['only-outdated']);
 
       // Same query-warning capture as the generic list command
@@ -381,12 +375,12 @@ export function buildCompositeCommand(
         () => listComposite(constituents, listCtx, { onlyOutdated }, openTracked(deps, 'read')),
       );
 
-      if (showJson) {
+      if (log.isJsonOutput()) {
         // A row a moved bundle marks gains `marker`, as `list` gives it (ADR 0063).
         const packages = statuses.map((s) => withMarker(s, markers));
         const payload =
           queryWarnings.length > 0 ? { error: queryWarnings.join('; '), packages } : packages;
-        console.log(JSON.stringify(payload, null, 2));
+        log.printDocument(payload);
       } else {
         log.print(renderList(manifest.displayName, statuses, onlyOutdated, undefined, markers));
       }
@@ -398,7 +392,6 @@ export function buildCompositeCommand(
     async run({ args }) {
       await runCompositeMutation(constituents, deps, 'install', {
         dryRun: Boolean(args['dry-run']),
-        json: Boolean(args.json),
         defer: true,
         yes: Boolean(args.yes),
         notify: Boolean(args.notify),
@@ -411,7 +404,6 @@ export function buildCompositeCommand(
     async run({ args }) {
       await runCompositeMutation(constituents, deps, 'update', {
         dryRun: Boolean(args['dry-run']),
-        json: Boolean(args.json),
         defer: args.defer !== false,
         yes: Boolean(args.yes),
         notify: Boolean(args.notify),

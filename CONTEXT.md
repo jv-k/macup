@@ -212,6 +212,14 @@ _Avoid_: non-interactive mode, plain mode
 A word in the place a plugin id goes that names a thing macup does, such as `restore`, `doctor` or `bundle` (ADR 0029). Some command nouns take verbs of their own, as `bundle install` does.
 _Avoid_: action, flag action
 
+**Human line**:
+A line the command line writes for a person: a header, a preview, a notice, a status pill or a plugin's log line. Under `--json` every human line goes to stderr and none is dropped, so stdout holds only the JSON document (ADR 0056, ADR 0067).
+_Avoid_: chrome, decoration, log output
+
+**JSON document**:
+The one document a `--json` run writes on stdout. It is the agent interface (ADR 0067), and nothing else reaches stdout during that run, even at a terminal.
+_Avoid_: JSON output, payload, report (for the document as a whole)
+
 ### macup itself
 
 **Install channel**:

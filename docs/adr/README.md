@@ -113,3 +113,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0083](0083-a-changes-answer-can-be-a-title-and-outdated-lists-pending-system-updates.md) | A changes answer can be a title, and `outdated` lists pending system updates | accepted |
 | [0084](0084-a-plugin-declares-its-own-dashboard-check-time-limit-in-its-manifest.md) | A plugin declares its own dashboard check time limit in its manifest | accepted |
 | [0085](0085-init-and-diff-compare-against-one-tracked-set-by-claim.md) | `init` and `diff` compare against one tracked set, by claim | accepted |
+| [0086](0086-json-owns-stdout-at-the-print-seam.md) | JSON owns stdout at the print seam | accepted |

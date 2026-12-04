@@ -251,7 +251,7 @@ export interface DiffInput {
   readonly ctx: PluginContext;
   /** The tracked set, from a read that never writes, with the claims on each name where it names them. */
   readonly tracked: TrackedStore;
-  readonly json: boolean;
+  /** Where the text report goes; under `--json` the document goes to the print seam's stdout instead. */
   readonly print: (text: string) => void;
   readonly color?: boolean;
   /** Wraps the scan, so the CLI can show a spinner over it. Defaults to running it bare. */
@@ -273,11 +273,8 @@ export async function runDiff(input: DiffInput): Promise<number> {
     (d): BackendDrift => ({ ...d, status: 'unavailable', untracked: [], missing: [] }),
   );
   const report: DriftReport = { ...scanned, backends: [...scanned.backends, ...dropped] };
-  input.print(
-    input.json
-      ? JSON.stringify(report, null, 2)
-      : formatDriftReport(report, input.registry, { color: input.color ?? false }),
-  );
+  if (log.isJsonOutput()) log.printDocument(report);
+  else input.print(formatDriftReport(report, input.registry, { color: input.color ?? false }));
   return report.drift > 0 ? 1 : 0;
 }
 
@@ -285,8 +282,7 @@ export async function runDiff(input: DiffInput): Promise<number> {
 export function buildDiffCommand(deps: CliDeps) {
   return defineCommand({
     ...nounCommandDef('diff'),
-    async run({ args }) {
-      const json = args.json === true;
+    async run() {
       // The strict read: it refuses a broken or missing named applist, as
       // load() would, and never migrates or writes (ADR 0058).
       const applist = await new ConfigStore(deps.resolvePaths()).readStrict();
@@ -309,8 +305,7 @@ export function buildDiffCommand(deps: CliDeps) {
         registry: deps.registry,
         ctx: deps.pluginContext,
         tracked: store,
-        json,
-        print: (s) => console.log(s),
+        print: log.print,
         color: deps.color,
         dropped,
         during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),

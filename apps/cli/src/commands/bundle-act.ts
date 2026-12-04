@@ -13,8 +13,8 @@
  * surplus (ADR 0063, ADR 0082 decision 12). `add` and `remove` edit one
  * bundle file, and `fetch` fills the cache (ADR 0062, ADR 0082).
  *
- * `--json` prints the report document alone on stdout, and every warning
- * goes to stderr (ADR 0056).
+ * `--json` prints the report document alone on stdout, and every human line,
+ * the preview and the warnings included, goes to stderr (ADR 0056, ADR 0086).
  *
  * @module
  */
@@ -23,6 +23,7 @@ import { applyBackout, planBackout } from '../bundles/backout';
 import { isLabeled } from '../bundles/document';
 import { type BundleEditAction, editBundle } from '../bundles/edit';
 import {
+  type BundleInstallPlan,
   applyBundleInstall,
   bundleExitCode,
   placingPlugins,
@@ -58,7 +59,7 @@ import {
   surplusSection,
   updateTable,
 } from './bundle-render';
-import { exitCodeFor, renderJson } from './mutation-report';
+import { exitCodeFor } from './mutation-report';
 import { subtypeFromArgs, validateSubtypeArg } from './subtype';
 
 /** A bundle verb's handler: its parsed args, the run's deps, and how it asks. */
@@ -134,9 +135,10 @@ export async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
 
 const flag = (args: ParsedArgs, name: string): boolean => args[name] === true;
 
-// The human output, which `--json` keeps off stdout so the document is alone there.
-function printer(json: boolean): (text: string) => void {
-  return json ? () => {} : (text) => logui.print(text);
+// The plan's warnings the preview header does not carry: the untracked one,
+// which the text report prints in its effect line and `--json` on its own.
+function unheaded(plan: BundleInstallPlan): string[] {
+  return plan.warnings.filter((w) => !plan.resolved.warnings.includes(w));
 }
 
 // The line a dry run prints for each operation that would need root.
@@ -156,8 +158,7 @@ function dryRunNotes(acting: readonly [readonly Plugin[], ElevatableOperation][]
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const installVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
+  const json = logui.isJsonOutput();
   const bdeps = await bundleDeps(deps);
   const plugins = pluginsOf(bdeps);
   const plan = await planBundleInstall(String(args.name), bdeps, {
@@ -166,21 +167,22 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
     refresh: flag(args, 'refresh'),
   });
   // The header carries the resolve warnings, and the effect line the
-  // untracked one. Under --json both go to stderr.
-  if (json) warnAll(plan.warnings);
-  print(previewHeader(plan, deps.color));
+  // untracked one. Under --json the print seam puts the preview on stderr
+  // (ADR 0086), and the untracked warning goes there on its own.
+  if (json) warnAll(unheaded(plan));
+  logui.print(previewHeader(plan, deps.color));
   const acting = placingPlugins(plan);
   let elevation: Elevation | undefined;
   if (plan.dryRun) {
-    for (const note of dryRunNotes([[acting, 'install']])) print(note);
+    for (const note of dryRunNotes([[acting, 'install']])) logui.print(note);
   } else {
-    print('');
-    print(bundleReportText(plan.preview, plugins, deps.color));
+    logui.print('');
+    logui.print(bundleReportText(plan.preview, plugins, deps.color));
     elevation = await authorizeBundle(acting, 'install', prompts, deps);
   }
   const result = await applyBundleInstall(plan, bdeps, withElevation(elevation));
   if (json) {
-    console.log(renderJson(result.report));
+    logui.printDocument(result.report);
   } else {
     const bundle = plan.portable ?? plan.name;
     logui.print(
@@ -212,8 +214,6 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
   const name = String(args.name);
   const bdeps = await bundleDeps(deps);
   const plugins = pluginsOf(bdeps);
@@ -221,10 +221,10 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
     dryRun: flag(args, 'dry-run'),
     zap: flag(args, 'zap'),
   });
-  print(`  ${logui.header(plan.bundle, undefined, deps.color)}`);
+  logui.print(`  ${logui.header(plan.bundle, undefined, deps.color)}`);
   let elevation: Elevation | undefined;
   if (plan.dryRun) {
-    for (const note of dryRunNotes([[plan.elevating, 'uninstall']])) print(note);
+    for (const note of dryRunNotes([[plan.elevating, 'uninstall']])) logui.print(note);
   } else {
     const consent = await confirmRemoval(plan, {
       command: `bundle uninstall ${name}`,
@@ -232,17 +232,16 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
       prompts,
       deps,
       plugins,
-      json,
     });
     if (consent === null) {
-      (json ? logui.printErr : logui.print)(logui.info('Nothing removed.'));
+      logui.print(logui.info('Nothing removed.'));
       return;
     }
     elevation = consent.elevation;
   }
   const report = await applyBackout(plan, bdeps, withElevation(elevation));
-  if (json) {
-    console.log(renderJson(report));
+  if (logui.isJsonOutput()) {
+    logui.printDocument(report);
   } else {
     const { applistRef } = plan.forget;
     const dropped =
@@ -271,8 +270,7 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const updateVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
+  const json = logui.isJsonOutput();
   const name = String(args.name);
   const prune = flag(args, 'prune');
   const bdeps = await bundleDeps(deps);
@@ -283,8 +281,8 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
     prune,
   });
   const { place } = plan;
-  if (json) warnAll(place.warnings);
-  print(previewHeader(place, deps.color));
+  if (json) warnAll(unheaded(place));
+  logui.print(previewHeader(place, deps.color));
   const placing = placingPlugins(place);
   const updating = upgradingPlugins(plan);
   let elevation: Elevation | undefined;
@@ -294,7 +292,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       [updating, 'update'],
       [plan.prune?.elevating ?? [], 'uninstall'],
     ]);
-    for (const note of notes) print(note);
+    for (const note of notes) logui.print(note);
   } else {
     if (plan.prune !== undefined) {
       const consent = await confirmRemoval(plan.prune, {
@@ -303,10 +301,9 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
         prompts,
         deps,
         plugins,
-        json,
       });
       if (consent === null) {
-        (json ? logui.printErr : logui.print)(logui.info('Nothing changed.'));
+        logui.print(logui.info('Nothing changed.'));
         return;
       }
       elevation = consent.elevation;
@@ -318,7 +315,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
   const result = await applyBundleUpdate(plan, bdeps, withElevation(elevation));
   if (json) {
     const { warnings: _warnings, ...document } = result;
-    console.log(JSON.stringify(document, null, 2));
+    logui.printDocument(document);
   } else {
     const bundle = place.portable ?? place.name;
     logui.print(

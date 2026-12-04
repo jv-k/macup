@@ -4,7 +4,6 @@ import {
   type Section,
   buildReport,
   exitCodeFor,
-  renderJson,
   renderText,
 } from '../../../src/commands/doctor/report';
 
@@ -78,17 +77,5 @@ describe('doctor report — renderText', () => {
       ]),
     ]);
     expect(renderText(report)).toContain('SUMMARY: 0 ok, 2 warnings, 2 errors');
-  });
-});
-
-describe('doctor report — renderJson', () => {
-  it('round-trips to the report shape', () => {
-    const report = buildReport('9.9.9', [
-      section('Environment', [{ level: 'ok', label: 'Node', detail: 'v22' }]),
-    ]);
-    const parsed = JSON.parse(renderJson(report));
-    expect(parsed.version).toBe('9.9.9');
-    expect(parsed.summary).toEqual({ ok: 1, warnings: 0, errors: 0 });
-    expect(parsed.sections[0].results[0]).toEqual({ level: 'ok', label: 'Node', detail: 'v22' });
   });
 });

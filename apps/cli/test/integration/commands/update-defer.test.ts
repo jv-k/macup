@@ -12,6 +12,7 @@ import type { Asker } from '../../../src/commands/open-apps';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import { tempApplist } from '../../fixtures/applist';
 import { attemptedNames, captureConsole, commandFor, fakePlugin } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 const ITERM = '/Applications/iTerm.app';
@@ -32,7 +33,9 @@ describe('update defers a package whose app is open (#254)', () => {
   it('updates one package and defers the other in the same run, with the reason in the report', async () => {
     const p = plugin();
     const exec = new FixtureExecRunner({ fixtures: ITERM_OPEN });
-    await runCommand(commandFor(p, applist, { exec }), { rawArgs: ['--all', '--json'] });
+    await underJson(() =>
+      runCommand(commandFor(p, applist, { exec }), { rawArgs: ['--all', '--json'] }),
+    );
 
     expect(attemptedNames(p)).toEqual(['alpha']);
     const r = report(io.log);
@@ -64,9 +67,9 @@ describe('update defers a package whose app is open (#254)', () => {
     const p = plugin();
     (p.update as Mock).mockImplementation(async () => {});
     const exec = new FixtureExecRunner({ fixtures: ITERM_OPEN });
-    await runCommand(commandFor(p, applist, { exec }), {
-      rawArgs: ['--all', '--dry-run', '--json'],
-    });
+    await underJson(() =>
+      runCommand(commandFor(p, applist, { exec }), { rawArgs: ['--all', '--dry-run', '--json'] }),
+    );
 
     expect(attemptedNames(p)).toEqual(['alpha']);
     const r = report(io.log);

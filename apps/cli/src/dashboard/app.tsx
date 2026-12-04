@@ -27,8 +27,9 @@
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
- * place of the table first: Enter runs it, Escape drops it with nothing run,
- * and the preview takes every other key but q while it shows.
+ * place of the table first: Enter runs an install, y runs a back-out (a bare
+ * Enter must not delete software, ADR 0039), Escape drops it with nothing
+ * run, and the preview takes every other key but q while it shows.
  *
  * a switches a tab that can track between its tracked packages and
  * everything installed, where a bullet marks the tracked rows as `list --all`
@@ -58,6 +59,7 @@ import {
   doctorRunning,
   tableBlank,
 } from './blank';
+import { PREVIEW_CONFIRM } from './bundle-preview';
 import { BUNDLE_KEYS, type BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
@@ -877,14 +879,16 @@ export function Dashboard({
     if (key.ctrl && key.name === 'c') return onQuit();
     // A notice lasts until the next key.
     setNotice(undefined);
-    // A bundle's preview takes every key while it is planned or shows: Enter
-    // runs it once it shows, Escape drops it, and q still quits.
+    // A bundle's preview takes every key while it is planned or shows: its
+    // confirm key runs it once it shows, Enter for an install and y for a
+    // back-out (ADR 0039), Escape drops it, and q still quits.
     if (previewing !== undefined) {
       if (key.name === 'q') return onQuit();
       if (key.name === 'escape') return bundleAction.cancel();
       if (previewing.step !== 'preview') return;
       if (bundleAction.scroll(key, bundleArea)) return;
-      if (isReturn(key)) {
+      const confirm = PREVIEW_CONFIRM[previewing.preview.verb];
+      if (confirm === 'enter' ? isReturn(key) : key.name === confirm) {
         bundleAction.cancel();
         start(previewing.preview);
       }

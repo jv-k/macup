@@ -6,7 +6,9 @@
  * at the repository's default branch. The cache lives at
  * `$XDG_CACHE_HOME/macup/bundles`: a spec under `github/<owner>/<repo>/`, a
  * URL under `url/<host>/`. A body reaches the cache only after it passes the
- * bundle schema, so the cache never holds a file that fails resolve.
+ * bundle schema, so the cache never holds a file that fails resolve. Beside
+ * each body, an origin file holds the reference it was fetched from as given,
+ * because the layout keeps no URL scheme (#400).
  *
  * A cache hit is used as it is. Only the bundle verbs fetch on a miss
  * (decision 5), a refresh always fetches (ADR 0063), and a dry run never
@@ -176,12 +178,29 @@ async function obtain(ref: string, opts: RemoteOptions): Promise<Obtained> {
   checkExtends(parseBundleText(result.stdout, url, name), name, 'cache', url);
   await mkdir(dirname(path), { recursive: true });
   await atomicWriteFile(path, result.stdout);
+  await atomicWriteFile(originFile(path), `${ref}\n`);
   return { path, text: result.stdout, warnings: [], fetched: true };
 }
 
-// A cache path back to the reference it was fetched from. A URL keeps no
-// scheme on disk, and https is the one a bundle URL is expected to use.
-function originOf(rel: string): string {
+/** The file beside a cache entry that holds the reference it was fetched from (#400). */
+const originFile = (path: string): string => `${path}.origin`;
+
+// A cache path back to the reference it was fetched from: the entry's origin
+// file, which keeps the URL's scheme and extension as given. An entry cached
+// before origin files existed falls back to its path, which keeps no scheme,
+// so https stands in for it.
+async function originOf(cacheDir: string, rel: string): Promise<string> {
+  const recorded = originFile(join(cacheDir, rel));
+  try {
+    return (await readFile(recorded, 'utf8')).trim();
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw new ErrInvalidConfig(
+        recorded,
+        `cannot read the cached bundle's origin: ${(err as Error).message}`,
+      );
+    }
+  }
   const [root, ...rest] = rel.split(sep);
   const tail = rest.join('/');
   return root === 'github' ? tail.replace(/\.ya?ml$/, '') : `https://${tail}`;
@@ -191,7 +210,8 @@ function originOf(rel: string): string {
  * Every bundle in the cache, with the reference it was fetched from, in
  * sorted path order. Sorted path order decides between two origins with one
  * stem (ADR 0082 decision 13).
- * @throws ErrInvalidConfig when the cache directory exists and cannot be read.
+ * @throws ErrInvalidConfig when the cache directory, or an entry's origin
+ * file, exists and cannot be read.
  */
 export async function cachedRemotes(cacheDir: string): Promise<CachedRemote[]> {
   let entries: string[];
@@ -201,11 +221,16 @@ export async function cachedRemotes(cacheDir: string): Promise<CachedRemote[]> {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw new ErrInvalidConfig(cacheDir, `cannot read the bundle cache: ${(err as Error).message}`);
   }
-  return entries
+  const bodies = entries
     .filter((rel) => BUNDLE_FILE_EXT.test(rel))
     .filter((rel) => rel.startsWith(`github${sep}`) || rel.startsWith(`url${sep}`))
-    .sort()
-    .map((rel) => ({ path: join(cacheDir, rel), origin: originOf(rel) }));
+    .sort();
+  return Promise.all(
+    bodies.map(async (rel) => ({
+      path: join(cacheDir, rel),
+      origin: await originOf(cacheDir, rel),
+    })),
+  );
 }
 
 async function cachedNamed(cacheDir: string, name: string): Promise<CachedRemote[]> {

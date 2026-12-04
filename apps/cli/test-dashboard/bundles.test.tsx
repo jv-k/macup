@@ -103,7 +103,7 @@ describe('bundles tab', () => {
     }
   });
 
-  it('shows the back-out preview in place of the table with the reason for each kept package, and Enter backs it out', async () => {
+  it('shows the back-out preview in place of the table with the reason for each kept package, ignores Enter, and y backs it out', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
@@ -127,7 +127,14 @@ describe('bundles tab', () => {
       expect(preview.join('\n')).toMatch(/brew +fd \(formula\) +planned/);
       expect(preview.join('\n')).toContain('Drops team from bundles: in the applist.');
 
+      // A bare Enter must not delete software (ADR 0039): the back-out takes y.
+      expect(preview.join('\n')).toMatch(/y +Back out/);
       await view.press(() => view.mockInput.pressEnter());
+      await view.answer();
+      expect(view.captureCharFrame()).toContain('Back out team');
+      expect(await view.applist()).toBe(BUNDLED.applist as string);
+
+      await view.press(() => view.mockInput.pressKey('y'));
       await view.answer();
       expect(view.captureCharFrame()).toMatch(/Bundle +Source/);
       expect(await view.applist()).toContain('bundles: [ stack, editors ]');

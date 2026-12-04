@@ -162,3 +162,10 @@ the bundle surface (#29).
 The five targets named above predate the go and cargo plugins. Both declare `track`, so both are
 bundle targets (ADR 0041), and both get an `uninstall`. cargo runs `cargo uninstall`. go deletes the
 binary that `go install` put in its bin directory, through `ExecRunner`. ADR 0082 records the rule.
+
+## Amendment: the dashboard's back-out preview takes `y` (2026-12-04, #400)
+
+The default-no rule above binds the dashboard too. On the BUNDLES tab, `x` opens the back-out
+preview, and the preview runs the back-out only on an explicit `y`. A bare Enter does nothing there,
+because a bare Enter must not delete software. The install preview keeps Enter, since an install is
+recoverable. The hint line names the key each preview takes.

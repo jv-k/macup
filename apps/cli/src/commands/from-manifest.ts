@@ -37,6 +37,7 @@ import {
   unpinPackage,
   unskipPackages,
   untrackPackages,
+  withMarker,
 } from '../plugins/operations';
 import { errorMessage, probeOrThrow } from '../plugins/probe';
 import { flagForSubtype } from '../plugins/subtype-table';
@@ -423,14 +424,10 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     // under `--all` each entry gains `tracked` (#5), and a row a moved
     // bundle marks gains `marker` (ADR 0063).
     const { tracked, markers } = result;
-    const packages = result.statuses.map((s) => {
-      const marker = markers?.get(refKey(s.ref));
-      return {
-        ...s,
-        ...(tracked ? { tracked: tracked.has(s.ref.name) } : {}),
-        ...(marker === undefined ? {} : { marker }),
-      };
-    });
+    const packages = result.statuses.map((s) => ({
+      ...withMarker(s, markers),
+      ...(tracked ? { tracked: tracked.has(s.ref.name) } : {}),
+    }));
     const payload =
       result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
     console.log(JSON.stringify(payload, null, 2));

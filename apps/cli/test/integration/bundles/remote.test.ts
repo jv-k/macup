@@ -13,7 +13,11 @@ import {
   remoteCachePath,
   remoteUrl,
 } from '../../../src/bundles/remote';
-import { type ResolveContext, resolveBundle } from '../../../src/bundles/resolve';
+import {
+  type ResolveContext,
+  classifyReference,
+  resolveBundle,
+} from '../../../src/bundles/resolve';
 import { bundleCacheDir, bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
@@ -214,6 +218,26 @@ describe('remote bundles: the cache rung of a bare name (ADR 0062)', () => {
       `bundle "base" is defined in 2 places; using file ${file}, which shadows cached ${SPEC} at ${cachedSpec()}`,
     ]);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it('records the full origin of a cached URL, its http scheme and .yml extension kept (#400)', async () => {
+    const url = 'http://example.com/team/base.yml';
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        { cmd: 'curl', args: ['-fsSL', '--max-time', '20', url], result: ok({ npm: ['x'] }) },
+      ],
+      onPath: ['curl'],
+    });
+    await resolveBundle(url, context({ exec }));
+
+    const resolved = await resolveBundle('base', context({ exec, offline: true }));
+
+    expect(resolved.portable).toBe(url);
+    // A spec spelled with .yml stays a local path, so a remote .yml file is named by its URL.
+    expect([classifyReference('jv-k/bundles/base.yml'), classifyReference(url)]).toEqual([
+      'path',
+      'url',
+    ]);
   });
 
   it('picks the first of two cached origins in sorted path order, and names both', async () => {

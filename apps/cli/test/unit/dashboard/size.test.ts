@@ -9,6 +9,7 @@ import {
   drawerSplit,
   fitColumns,
   fitView,
+  overlayRows,
   resultNameCells,
   tabWindow,
 } from '../../../src/dashboard/size';
@@ -194,5 +195,21 @@ describe('drawerSplit', () => {
     { rows: 2, drawer: 0, gap: 0, table: 2 },
   ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, gap, table }) => {
     expect(drawerSplit(rows)).toEqual({ drawer, gap, table });
+  });
+});
+
+// #399 part 4: the help overlay and the doctor tab take the table's place and
+// hide the detail strip, so they get every row between the rule under the tab
+// bar and the activity line: the terminal less the frame (2), the tab bar,
+// its rule, the activity line and the key hints, whether or not the strip
+// would have shown.
+describe('overlayRows', () => {
+  it.each([
+    { size: '120x40, strip shown', width: 120, height: 40, detail: true, rows: 34 },
+    { size: '120x12, strip dropped', width: 120, height: 12, detail: false, rows: 6 },
+  ])('fills the body at $size', ({ width, height, detail, rows }) => {
+    const fit = fitView(width, height);
+    expect(fit.detail).toBe(detail);
+    expect(overlayRows(fit, fit.rows)).toBe(rows);
   });
 });

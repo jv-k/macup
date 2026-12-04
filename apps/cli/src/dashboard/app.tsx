@@ -139,6 +139,7 @@ import {
   columnWidths,
   drawerSplit,
   fitView,
+  overlayRows,
   tabWindow,
 } from './size';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
@@ -767,7 +768,7 @@ export function Dashboard({
     if (onDoctor && doctorState.step === 'idle') runDoctorAgain();
   }, [onDoctor, doctorState.step, runDoctorAgain]);
   // The doctor tab takes the rows the table, its head and the detail strip take.
-  const doctorRows = split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
+  const doctorRows = overlayRows(fit, split.table);
   const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
@@ -1109,7 +1110,7 @@ export function Dashboard({
         {help ? (
           // The help has the table's rows, its head's, and the detail strip's it hides.
           <HelpOverlayView
-            rows={split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0)}
+            rows={overlayRows(fit, split.table)}
             width={content}
             roundPills={roundPills}
             colors={theme}

@@ -15,11 +15,15 @@
 
 import { visualWidth } from '../ui/width';
 import {
+  ACTIVITY_ROWS,
   COLUMN_GAP,
   FRAME_ROWS,
+  HINT_ROWS,
   PANEL_GAP,
   RESULT_NAME_SHARE,
   RULE_ROWS,
+  TABLE_HEAD_ROWS,
+  TAB_BAR_ROWS,
   TAB_GAP,
   frameInner,
   panelInner,
@@ -64,11 +68,11 @@ const DROP_ORDER: readonly ColumnId[] = ['pin', 'backend', 'installed', 'latest'
 export const ROW_MARKER = 4;
 
 /**
- * Rows the view spends around the table body: the frame, the rule under the
- * tab bar, and one row each for the tab bar, the column heads, the activity
- * line and the key hints.
+ * Rows the view spends around the table body: the frame, the tab bar and the
+ * rule under it, the column heads, the activity line and the key hints.
  */
-const ROWS_AROUND_TABLE = FRAME_ROWS + RULE_ROWS + 4;
+const ROWS_AROUND_TABLE =
+  FRAME_ROWS + TAB_BAR_ROWS + RULE_ROWS + TABLE_HEAD_ROWS + ACTIVITY_ROWS + HINT_ROWS;
 
 /** Package rows the table keeps before the detail strip gives up its rows. */
 const TABLE_FLOOR = 3;
@@ -113,6 +117,16 @@ export function fitView(width: number, height: number): Fit {
   // The tab bar sits in the frame, outside any panel's padding.
   const badges = frameInner(width) >= BADGE_MIN_WIDTH;
   return { columns, detail, gap, badges, rows: rows - gap };
+}
+
+/**
+ * Rows a view drawn in the table's place may use when it hides the detail
+ * strip, as the help overlay and the doctor tab do: the `table` body rows,
+ * the column heads' row, and the strip's rows and gap when the strip would
+ * show at this size.
+ */
+export function overlayRows(fit: Fit, table: number): number {
+  return table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
 }
 
 /** What the open drawer takes from the table body, and what the table keeps. */

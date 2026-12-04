@@ -124,6 +124,15 @@ export const SCROLL_CONTEXT = 2;
 /** Rows the table's column heads take. */
 export const TABLE_HEAD_ROWS = 1;
 
+/** Rows the tab bar takes at the top of the frame. */
+export const TAB_BAR_ROWS = 1;
+
+/** Rows the activity line takes under the table. */
+export const ACTIVITY_ROWS = 1;
+
+/** Rows the key hints take at the foot of the frame. */
+export const HINT_ROWS = 1;
+
 /** Cells inside the frame of a terminal `width` columns wide. */
 export const frameInner = (width: number): number => width - FRAME_WIDTH;
 

@@ -15,9 +15,11 @@
  * bundle in `claimsOn` order, and `unresolved` names each dangling bundle with
  * no last-known set, so the Drift module can tell the two apart (#433).
  *
- * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
- * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
- * bundle's package is never mistaken for a literal entry.
+ * The verbs that edit the applist itself (`track`, `untrack`, `pin`,
+ * `unpin`, `skip`, `unskip`) keep the literal store, so a bundle's package is
+ * never mistaken for a literal entry. Bare `init` writes through the literal
+ * store and compares against the view, so it adds no name a bundle claims
+ * and prunes only names the applist claims (#433).
  *
  * {@link createTrackedOpener} is the host's one way in. It resolves the
  * adopted set once per run, offline, and prints its warnings once: the

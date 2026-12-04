@@ -116,11 +116,14 @@ export function buildInitCommand(deps: CliDeps) {
 
       // Bare `macup init` is the config scaffolder (#14).
       if (!shellArg) {
-        process.exitCode = await runInitScaffoldAction(deps, {
+        const code = await runInitScaffoldAction(deps, {
           dryRun: args['dry-run'] === true,
           force: args.force === true,
           prune: args.prune === true,
         });
+        // The tracked view may already have failed the run (ADR 0080), and a
+        // clean scaffold must not undo that.
+        process.exitCode = Math.max(code, Number(process.exitCode ?? 0));
         return;
       }
 
@@ -180,12 +183,18 @@ async function runInitScaffoldAction(
     });
   }
 
+  // Writes go through the literal store, and the comparison reads the view,
+  // so a name an adopted bundle claims is tracked and never copied into the
+  // applist (#433). It opens as a verb that acts, so a dangling bundle's line
+  // prints once, with its fix. The prompt guard still counts literal names.
   const store = await deps.getStore();
+  const tracked = deps.trackedView ? await deps.trackedView(store, 'act') : store;
   const trackedAlready = ApplistKeySchema.options.reduce((n, key) => n + store.list(key).length, 0);
 
   return runInitScaffold({
     ...shared,
     store,
+    tracked,
     trackedAlready,
     confirm: async () => {
       const ans = await confirm({

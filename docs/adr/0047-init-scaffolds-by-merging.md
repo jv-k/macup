@@ -64,3 +64,7 @@ Alternatives considered for the amendment:
 - **Report instead of act**: `init` lists tracked-but-not-installed entries and suggests `untrack` commands. Safe, and leaves 364 entries' worth of typing to the user, which is the problem `init` exists to remove.
 - **Fold into `check` or `doctor`** as a drift diagnostic. Arguably where "the applist disagrees with the machine" belongs, and worth doing as well. But a diagnostic still leaves the fix manual, and the issue's own framing (#127, and the paragraph above) is that `init` should be able to converge to the machine, not only upward.
 - **Fold the prune into the merge prompt** as one question. Fewer prompts, and a "yes" that both adds and removes is easy to give for the adds and regret for the removes.
+
+## Amendment: the merge and the prune read the tracked set by claim (2026-12-04, #433)
+
+The merge and the prune compare the scan against the tracked set with its adopted bundles, not against the applist's own lists. The merge adds no name that a bundle claims, the prune untracks only names that the applist claims, and an unresolved bundle withholds the adds. [ADR 0085](0085-init-and-diff-compare-against-one-tracked-set-by-claim.md) records the decision.

@@ -104,13 +104,16 @@ jobs:
 
       # Packed here so the publish job uploads exactly these bytes. A tarball
       # keeps the binary's executable bit, which an artifact upload drops.
+      # scripts/stage-npm.ts names the packages in publish-order.txt, which
+      # travels with the tarballs so the publish job reads the same list.
       - name: Pack the npm packages
         working-directory: apps/cli
         run: |
           mkdir -p dist/npm-packs
-          for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+          while IFS= read -r pkg; do
             npm pack --pack-destination dist/npm-packs "dist/npm/$pkg"
-          done
+          done <dist/npm/publish-order.txt
+          cp dist/npm/publish-order.txt dist/npm-packs/
       - uses: actions/upload-artifact@v4
         with:
           name: npm-packs
@@ -150,16 +153,21 @@ jobs:
           path: npm-packs
       # A package already at this version was published by an earlier run
       # that failed part-way, so a re-run skips it and finishes the set.
-      - name: Publish macup-darwin-arm64, macup-darwin-x64, then macup
+      - name: Publish the binary packages, then the launcher
         run: |
           VERSION=$(node -p "require('./apps/cli/package.json').version")
-          for pkg in macup-darwin-arm64 macup-darwin-x64 macup; do
+          ORDER=npm-packs/publish-order.txt
+          if [ ! -s "$ORDER" ]; then
+            echo "::error::$ORDER is missing or empty, so there is nothing to publish"
+            exit 1
+          fi
+          while IFS= read -r pkg; do
             if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
               echo "$pkg@$VERSION is already on npm, skipping"
               continue
             fi
             npm publish "npm-packs/$pkg-$VERSION.tgz" --access public --provenance
-          done
+          done <"$ORDER"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

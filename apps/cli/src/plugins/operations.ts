@@ -86,6 +86,20 @@ export function identityRule(manifest: PluginManifest): (name: string) => string
 }
 
 /**
+ * The tracked spellings a name stands for (ADR 0074): the same spelling when
+ * it is tracked, else every entry with the same identity, in file order. Two
+ * or more is an ambiguous name, none a name that is not tracked.
+ */
+export function trackedMatches(
+  tracked: readonly string[],
+  name: string,
+  identity: (name: string) => string,
+): string[] {
+  if (tracked.includes(name)) return [name];
+  return tracked.filter((t) => identity(t) === identity(name));
+}
+
+/**
  * What this plugin tracks for this scope: the names under one subtype's key,
  * or under every declared key when no subtype is given, so a plugin with
  * several subtypes (brew) reports its whole tracked set rather than half of
@@ -752,8 +766,7 @@ function trackedSpellings(
 ): string[] {
   const ambiguous = new Map<string, string[]>();
   const spellings = names.map((name) => {
-    if (tracked.includes(name)) return name;
-    const matches = tracked.filter((t) => identity(t) === identity(name));
+    const matches = trackedMatches(tracked, name, identity);
     if (matches.length > 1) ambiguous.set(name, matches);
     return matches.length === 1 ? (matches[0] as string) : name;
   });

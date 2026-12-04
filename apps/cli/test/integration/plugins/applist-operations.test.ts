@@ -178,6 +178,7 @@ describe('untrackPackages', () => {
     const refused = untrackPackages(brewPlugin, store, ['foo', 'bar'], 'formulas');
 
     await expect(refused).rejects.toThrow(ErrAmbiguousPackage);
+    await expect(refused).rejects.toMatchObject({ exitCode: 1 });
     await expect(refused).rejects.toThrow(/foo.*a\/tap\/foo, b\/tap\/foo/);
     expect(await backups()).toEqual([]);
     expect(await readFile(applistPath, 'utf8')).toBe(before);

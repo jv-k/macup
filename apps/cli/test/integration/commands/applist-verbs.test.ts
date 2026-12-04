@@ -137,7 +137,7 @@ describe('untrack renders what the operation returns', () => {
     expect(out).not.toContain('Backup:');
   });
 
-  it('exits 1 on a name two entries answer to, listing both, and removes nothing (#268)', async () => {
+  it('exits 1 on a name two entries answer to, and lists both spellings (#268)', async () => {
     const before = 'brew:\n  formulas: [a/tap/foo, b/tap/foo, bar]\n';
     const untrack = withErrorBoundary(await verb('untrack', { applist: before }));
     await runCommand(untrack, { rawArgs: ['foo', 'bar'] });
@@ -148,7 +148,6 @@ describe('untrack renders what the operation returns', () => {
     expect(io.stderr()).toContain('Give the full spelling');
     expect(io.stdout()).not.toContain('Untracked');
     expect(process.exitCode).toBe(1);
-    expect(await readFile(applistPath, 'utf8')).toBe(before);
   });
 });
 

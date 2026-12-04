@@ -154,7 +154,7 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
         });
         return !isCancel(ans) && ans === true;
       },
-      print: (s) => (json ? console.error(s) : console.log(s)),
+      print: json ? log.printErr : log.print,
     },
     { dryRun },
   );

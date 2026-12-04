@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistry, isOnPath } from '../../../src/plugins/registry';
+import { buildRegistry, droppedByPath, isOnPath } from '../../../src/plugins/registry';
 import type { Plugin, PluginManifest } from '../../../src/plugins/types';
 
 function plugin(manifest: Partial<PluginManifest> & Pick<PluginManifest, 'id'>): Plugin {
@@ -68,5 +68,24 @@ describe('isOnPath', () => {
 
   it('respects a custom env', () => {
     expect(isOnPath('node', { PATH: '' })).toBe(false);
+  });
+});
+
+describe('droppedByPath (#401)', () => {
+  // Only `mas` is missing from PATH, and the applist tracks `appstore` and `npm`.
+  const onPath = (bin: string) => bin !== 'mas';
+  const tracked = [{ key: 'appstore' as const }, { key: 'npm' as const }];
+
+  it.each([
+    ['named, off PATH and not in the registry', {}, [], ['`mas` not on PATH']],
+    ['not named by the applist', { configKeys: ['pnpm' as const] }, [], []],
+    ['on another OS', { supportedOS: ['linux' as const] }, [], []],
+    ['with every binary on PATH', { requires: ['npm'] }, [], []],
+    ['already in the registry', {}, ['appstore'], []],
+  ])('reports a backend %s accordingly', (_when, over, kept, reasons) => {
+    const p = plugin({ id: 'appstore', requires: ['mas'], configKeys: ['appstore'], ...over });
+    const registry = kept.map((id) => plugin({ id }));
+    const dropped = droppedByPath(registry, { platform: 'darwin', onPath }, tracked, [p]);
+    expect(dropped.map((d) => d.reason)).toEqual(reasons);
   });
 });

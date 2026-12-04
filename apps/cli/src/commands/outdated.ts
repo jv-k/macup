@@ -13,7 +13,7 @@ import { OUTDATED_ARGS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import { ConfigStore } from '../config/store';
 import { probe } from '../plugins/probe';
-import { BUILTIN_PLUGINS, type DroppedBackend, droppedByPath } from '../plugins/registry';
+import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
 import { notifyIfAsked, outdatedNotificationText } from './notify';
@@ -343,10 +343,9 @@ export function buildOutdatedCommand(deps: CliDeps) {
       // The lenient read: no applist names nothing, and outdated still runs.
       const applist = await new ConfigStore(deps.resolvePaths()).read();
       const dropped = droppedByPath(
-        BUILTIN_PLUGINS,
         deps.registry,
         { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
-        (key) => applist.tracked.some((t) => t.key === key),
+        applist.tracked,
       );
       // JSON callers want a pristine payload — skip both the pill header
       // and the spinner so nothing leaks onto stdout before the JSON.

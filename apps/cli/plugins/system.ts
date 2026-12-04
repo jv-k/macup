@@ -58,19 +58,15 @@ interface PendingUpdate {
   readonly title?: string;
 }
 
+// Each label with the title on the line that follows it, when that line is one.
 function parseSoftwareUpdateList(stdout: string): PendingUpdate[] {
-  const updates: { label: string; title?: string }[] = [];
-  for (const line of stdout.split('\n')) {
-    const label = LABEL_RE.exec(line);
-    if (label) {
-      updates.push({ label: label[1] as string });
-      continue;
-    }
-    const title = TITLE_RE.exec(line);
-    const last = updates[updates.length - 1];
-    if (title && last && last.title === undefined) last.title = title[1] as string;
-  }
-  return updates;
+  const lines = stdout.split('\n');
+  return lines.flatMap((line, i): PendingUpdate[] => {
+    const label = LABEL_RE.exec(line)?.[1];
+    if (label === undefined) return [];
+    const title = TITLE_RE.exec(lines[i + 1] ?? '')?.[1];
+    return [title === undefined ? { label } : { label, title }];
+  });
 }
 
 async function listPending(ctx: PluginContext): Promise<PendingUpdate[]> {

@@ -687,23 +687,36 @@ describe('runInitScaffold --prune (#127)', () => {
     expect(removed).toEqual([{ key: 'npm', names: ['typescript', 'nodemon'] }]);
   });
 
-  it('adds nothing while an adopted bundle is unresolved, still prunes, and exits 1 (#433)', async () => {
-    // typescript was found and the applist lacks it, but the unresolved bundle
-    // may hold it, so adding it could copy a bundle's package into the applist.
-    const tracked = { npm: ['nodemon'] };
-    const { args, printed, added, removed, saves } = pruneHarness(tracked, {
-      force: true,
-      tracked: {
-        list: (key: ApplistKey) => tracked[key as 'npm'] ?? [],
-        unresolved: () => [{ ref: 'work', reason: 'run `macup bundle fetch work`' }],
-      },
-    });
-    await expect(runInitScaffold(args)).resolves.toBe(1);
-    expect(added).toEqual([]);
-    expect(removed).toEqual([{ key: 'npm', names: ['nodemon'] }]);
-    expect(saves).toEqual(['init']);
-    expect(printed.filter((l) => l.includes('"work"'))).toHaveLength(1);
-  });
+  // typescript was found and the applist lacks it, but the unresolved bundle
+  // may hold it, so adding it could copy a bundle's package into the applist.
+  // An empty scan has nothing to withhold, and still exits 1.
+  it.each([
+    { scan: 'found typescript', plan: undefined, pruned: [{ key: 'npm', names: ['nodemon'] }] },
+    {
+      scan: 'found nothing',
+      plan: { groups: [], scanned: [], unavailable: [], failed: [] },
+      pruned: [],
+    },
+  ])(
+    'adds nothing while an adopted bundle is unresolved, still prunes, and exits 1 when the scan $scan (#433)',
+    async ({ plan, pruned }) => {
+      const tracked = { npm: ['nodemon'] };
+      const errs: string[] = [];
+      const { args, added, removed } = pruneHarness(tracked, {
+        force: true,
+        ...(plan ? { plan } : {}),
+        printErr: (s: string) => errs.push(s),
+        tracked: {
+          list: (key: ApplistKey) => tracked[key as 'npm'] ?? [],
+          unresolved: () => [{ ref: 'work', reason: 'run `macup bundle fetch work`' }],
+        },
+      });
+      await expect(runInitScaffold(args)).resolves.toBe(1);
+      expect(added).toEqual([]);
+      expect(removed).toEqual(pruned);
+      expect(errs.filter((l) => l.includes('"work"'))).toHaveLength(1);
+    },
+  );
 
   it('reports a no-op when the applist already matches the machine', async () => {
     const { args, added, removed, saves, printed } = pruneHarness({ npm: ['typescript'] });

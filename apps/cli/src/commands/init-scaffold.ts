@@ -154,6 +154,15 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // will see it.
   for (const s of plan.failed) printErr(`failed ${s.pluginId}: ${s.reason}`);
 
+  // What would actually change, computed before touching anything. An
+  // unresolved bundle withholds every add, but not the prune, which only ever
+  // touches names the applist claims, and the run exits 1 whatever else it
+  // does (#433). The dry run compares against the store, which names none.
+  const { perKey: drift, unresolved } = driftOf(plan, input.tracked ?? input.store);
+  const withheld = unresolved.length > 0;
+  const exitCode = withheld ? 1 : 0;
+  if (withheld) printErr(withheldLine(unresolved));
+
   // Without --prune an empty scan has nothing to do. With it, an empty listing
   // over a covered key is still an answer: everything tracked there is stale.
   // No covered key at all is the one case a prune cannot act on, and the user
@@ -162,7 +171,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   if (countDetected(plan) === 0 && !pruning) {
     print('Nothing to write.');
     if (input.prune) print('Nothing to prune: no backend could be scanned, so no key was covered.');
-    return 0;
+    return exitCode;
   }
 
   if (input.dryRun) {
@@ -170,7 +179,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     // The store here is a read that never writes (ADR 0058), so a dry run
     // names the same entries the live prompt would, by key.
     if (pruning) {
-      const stale = staleOf(driftOf(plan, input.store).perKey);
+      const stale = staleOf(drift);
       if (stale.length === 0) {
         print(
           `[dry-run] nothing to untrack: everything tracked under ${plan.scanned.join(', ')} was found`,
@@ -185,21 +194,14 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     return 0;
   }
 
-  // What would actually change, computed before touching anything. The prompts
-  // and the non-TTY refusal exist to guard a modification, so with nothing to
-  // add or untrack there is nothing to guard — failing there would contradict
-  // "running it again adds only what is new" (ADR 0047).
-  const { perKey: drift, unresolved } = driftOf(plan, input.tracked ?? input.store);
-  // An unresolved bundle withholds every add, but not the prune, which only
-  // ever touches names the applist claims. The run still exits 1 (#433).
-  const withheld = unresolved.length > 0;
-  const done = withheld ? 1 : 0;
-  if (withheld) printErr(withheldLine(unresolved));
+  // The prompts and the non-TTY refusal exist to guard a modification, so with
+  // nothing to add or untrack there is nothing to guard — failing there would
+  // contradict "running it again adds only what is new" (ADR 0047).
   const pending = withheld ? [] : drift.filter((d) => d.additions.length > 0);
   const stale = pruning ? staleOf(drift) : [];
 
   if (pending.length === 0 && stale.length === 0) {
-    if (withheld) return done;
+    if (withheld) return exitCode;
     print(
       pruning
         ? 'The applist already matches what was found — nothing to add or untrack.'
@@ -251,17 +253,17 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
 
   if (addedTotal === 0 && removedTotal === 0) {
     print('Cancelled — the applist was not modified.');
-    return done;
+    return exitCode;
   }
 
   const result = await input.store.save('init');
   if (!result.changed) {
     print('The applist is unchanged.');
-    return done;
+    return exitCode;
   }
 
   if (addedTotal > 0) print(`Tracked ${addedTotal} package(s) in ${input.applistPath}`);
   if (removedTotal > 0) print(`Untracked ${removedTotal} package(s) from ${input.applistPath}`);
   if (result.backupPath) print(`Backup: ${result.backupPath}`);
-  return done;
+  return exitCode;
 }

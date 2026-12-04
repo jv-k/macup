@@ -1,5 +1,9 @@
 /**
- * The bash completion script, generated from the plugin manifests.
+ * The bash renderer: the completion model as a bash completion script.
+ *
+ * The model decides what each slot offers. This file keeps only the bash
+ * syntax and the lookup helpers. bash shows no descriptions, so it writes no
+ * description text and has none to escape.
  *
  * Carries a file-wide shellcheck directive: the `$(compgen …)` word splitting is
  * the standard bash-completion idiom, and macOS ships bash 3.2, so the
@@ -8,18 +12,9 @@
  * @module
  */
 
-import {
-  COMPLETABLE_COMMANDS,
-  GLOBAL_FLAGS,
-  type NameLookup,
-  VERB_NOUNS,
-  nameLookups,
-  nounFlags,
-  nounVerbFlags,
-  pluginSurface,
-} from '../cli/surface';
-import type { Plugin } from '../plugins/types';
+import type { NameLookup } from '../cli/surface';
 import { boundedLookup } from './lookup';
+import type { CompletionModel } from './model';
 
 /** The helper a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `_macup_${lookup.id}`;
@@ -33,91 +28,71 @@ function lookupHelper(lookup: NameLookup): string {
 }`;
 }
 
+const offer = (words: readonly string[]): string =>
+  `COMPREPLY=( $(compgen -W "${words.join(' ')}" -- "$cur") )`;
+
 /**
- * The bash completion script, generated from the plugin manifests so a new
- * backend is completable without editing this file.
+ * The bash completion script for `model`.
  *
  * Emitted with a file-wide shellcheck directive: the `$(compgen …)` word splitting is the standard idiom, and macOS ships bash 3.2 so the `mapfile` alternative is unavailable.
  */
-export function generateBashCompletions(plugins: readonly Plugin[]): string {
-  // Stand-alone commands complete where a plugin id would go — `macup
-  // restore` is a noun, not a flag (ADR 0029). Only the true modifiers
-  // are left on the flag list.
-  const ids = [...plugins.map((p) => p.manifest.id), ...COMPLETABLE_COMMANDS.map((c) => c.name)];
-  const globalFlags = GLOBAL_FLAGS.map((f) => `--${f.name}`).join(' ');
+export function renderBash(model: CompletionModel): string {
+  // The command nouns complete where a plugin id would go: `macup restore` is
+  // a noun, not a flag (ADR 0029).
+  const ids = model.heads.map((h) => h.word);
+  const globalFlags = model.globalFlags
+    .flatMap((f) => (f.alias ? [f.word, f.alias] : [f.word]))
+    .join(' ');
   // The path-taking flags: bash completes a file after them, and offers them
   // wherever a flag can go, since both are usable alongside plugin/action args.
-  const pathFlags = GLOBAL_FLAGS.filter((f) => f.path).map((f) => `--${f.name}`);
+  const pathFlags = model.globalFlags.filter((f) => f.path).map((f) => f.word);
   const prevIsPath = pathFlags.map((f) => `"$prev" == "${f}"`).join(' || ');
   // The word-valued flags: bash offers the flag's words after it.
-  const valueFlags = GLOBAL_FLAGS.filter((f) => f.value);
+  const valueFlags = model.globalFlags.filter((f) => f.value);
   const valueCases = valueFlags
-    .map(
-      (f) =>
-        `    --${f.name}) COMPREPLY=( $(compgen -W "${f.value?.choices.join(' ')}" -- "$cur") ); return ;;`,
-    )
+    .map((f) => `    ${f.word}) ${offer(f.value?.choices ?? [])}; return ;;`)
     .join('\n');
-  const anywhereFlags = [...pathFlags, ...valueFlags.map((f) => `--${f.name}`)];
+  const anywhereFlags = [...pathFlags, ...valueFlags.map((f) => f.word)];
 
-  const surfaces = plugins.map((p) => pluginSurface(p.manifest));
-  const pluginCases = surfaces
-    .map(
-      (s) =>
-        `      ${s.manifest.id}) COMPREPLY=( $(compgen -W "${s.verbs.map((v) => v.name).join(' ')}" -- "$cur") ) ;;`,
-    )
-    .join('\n');
-
-  // `<plugin>/<command>) ...` cases offering that subcommand's flags.
-  const flagCases = surfaces
-    .flatMap((s) =>
-      s.verbs
-        .map((v) => ({ v, flags: v.flags.filter((f) => f.inCompletions).map((f) => f.flag) }))
-        .filter((x) => x.flags.length > 0)
-        .map(
-          (x) =>
-            `      ${s.manifest.id}/${x.v.name}) COMPREPLY=( $(compgen -W "${x.flags.join(' ')}" -- "$cur") ) ;;`,
-        ),
-    )
+  // The slot after the head word: a plugin's or a verb noun's verbs, a noun's
+  // shells and flags.
+  const secondCases = model.heads
+    .map((h) => {
+      const words = h.kind === 'noun' ? [...h.shells, ...h.flags] : h.verbs.map((v) => v.word);
+      return words.length > 0 ? `      ${h.word}) ${offer(words)} ;;` : '';
+    })
+    .filter((line) => line !== '')
     .join('\n');
 
-  // A noun's verbs, offered where a plugin's are (`macup bundle <TAB>`).
-  const verbNounCases = VERB_NOUNS.map(
-    (n) =>
-      `      ${n.name}) COMPREPLY=( $(compgen -W "${n.verbs.map((v) => v.name).join(' ')}" -- "$cur") ) ;;`,
-  ).join('\n');
-
-  // `<noun>/<verb>) ...` cases offering the verb's flags.
-  const verbNounFlagCases = VERB_NOUNS.flatMap((n) =>
-    n.verbs
-      .map((v) => ({ v, flags: nounVerbFlags(v).map((f) => f.flag) }))
-      .filter((x) => x.flags.length > 0)
-      .map(
-        (x) =>
-          `      ${n.name}/${x.v.name}) COMPREPLY=( $(compgen -W "${x.flags.join(' ')}" -- "$cur") ) ;;`,
-      ),
-  ).join('\n');
-
-  // `<noun>/<verb>) ...` cases offering what the verb's lookup prints, for
+  // `<head>/<verb>) ...` cases offering what the verb's lookup prints, for
   // its first positional.
-  const nameCases = VERB_NOUNS.flatMap((n) =>
-    n.verbs.flatMap((v) =>
-      v.names
-        ? [
-            `      ${n.name}/${v.name}) COMPREPLY=( $(compgen -W "$(${lookupFn(v.names)})" -- "$cur") ) ;;`,
-          ]
-        : [],
-    ),
-  ).join('\n');
-
-  const helpers = nameLookups().map(lookupHelper).join('\n\n');
-
-  const nounFlagCases = COMPLETABLE_COMMANDS.map((c) => ({ c, flags: nounFlags(c) }))
-    .filter((x) => x.flags.length > 0)
-    .map(
-      (x) =>
-        `      ${x.c.name}) COMPREPLY=( $(compgen -W "${x.flags.map((f) => f.flag).join(' ')}" -- "$cur") ) ;;`,
+  const nameCases = model.heads
+    .flatMap((h) =>
+      h.kind === 'noun'
+        ? []
+        : h.verbs.flatMap((v) =>
+            v.names
+              ? [
+                  `      ${h.word}/${v.word}) COMPREPLY=( $(compgen -W "$(${lookupFn(v.names)})" -- "$cur") ) ;;`,
+                ]
+              : [],
+          ),
     )
     .join('\n');
+
+  // `<head>/<verb>) ...` cases offering the verb's flags, and `<noun>/*) ...`
+  // cases offering a noun's flags past its first slot.
+  const flagCases = model.heads
+    .flatMap((h) => {
+      if (h.kind === 'noun')
+        return h.flags.length > 0 ? [`      ${h.word}/*) ${offer(h.flags)} ;;`] : [];
+      return h.verbs
+        .filter((v) => v.flags.length > 0)
+        .map((v) => `      ${h.word}/${v.word}) ${offer(v.flags)} ;;`);
+    })
+    .join('\n');
+
+  const helpers = model.lookups.map(lookupHelper).join('\n\n');
 
   // shellcheck disable=SC2207: the $(compgen ...) word-splitting below is the
   // standard bash-completion idiom. mapfile/read -a would be cleaner but need
@@ -152,9 +127,7 @@ ${valueCases}
 
   if [[ \${COMP_CWORD} -eq 2 ]]; then
     case "\${COMP_WORDS[1]}" in
-${pluginCases}
-${verbNounCases}
-${nounFlagCases}
+${secondCases}
     esac
     return
   fi
@@ -169,7 +142,6 @@ ${nameCases}
   if [[ \${COMP_CWORD} -ge 3 && "$cur" == -* ]]; then
     case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
 ${flagCases}
-${verbNounFlagCases}
     esac
     # --applist and --theme are usable alongside plugin/action args, so offer
     # them here too, appended rather than replacing the per-command flags above.

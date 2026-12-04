@@ -12,8 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLAG_COMMAND_ALIASES } from '../../src/cli/argv';
 import { COMPLETABLE_COMMANDS as TOP_LEVEL_COMMANDS } from '../../src/cli/surface';
-import { generateBashCompletions } from '../../src/completions/bash';
-import { generateZshCompletions } from '../../src/completions/zsh';
+import { completionScript } from '../../src/completions';
 import { docsMetadata } from '../../src/meta';
 import { BUILTIN_PLUGINS } from '../../src/plugins/registry';
 import { getVersion } from '../../src/version';
@@ -161,21 +160,21 @@ describe('regression: nothing still advertises a flag the CLI rejects', () => {
     }
   });
 
-  it.each([
-    ['zsh', generateZshCompletions],
-    ['bash', generateBashCompletions],
-  ])('offers the nouns as words in %s completion, not as flags', (_shell, generate) => {
-    const out = generate(BUILTIN_PLUGINS);
+  it.each(['zsh', 'bash'] as const)(
+    'offers the nouns as words in %s completion, not as flags',
+    (shell) => {
+      const out = completionScript(shell, BUILTIN_PLUGINS);
 
-    for (const noun of NOUNS) {
-      expect(out).toContain(noun);
-      expect(out).not.toContain(`--${noun}`);
-    }
-  });
+      for (const noun of NOUNS) {
+        expect(out).toContain(noun);
+        expect(out).not.toContain(`--${noun}`);
+      }
+    },
+  );
 
   it('completes every command the shells know about', () => {
     // TOP_LEVEL_COMMANDS is the one list feeding both shells and the docs.
-    const zsh = generateZshCompletions(BUILTIN_PLUGINS);
+    const zsh = completionScript('zsh', BUILTIN_PLUGINS);
 
     for (const c of TOP_LEVEL_COMMANDS) {
       expect(zsh).toContain(`'${c.name}:`);

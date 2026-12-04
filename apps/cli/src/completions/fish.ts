@@ -1,24 +1,17 @@
 /**
- * The fish completion script, generated from the plugin manifests.
+ * The fish renderer: the completion model as a fish completion script.
  *
  * File completion is disabled globally and re-enabled per flag that takes a
- * path, so a package name never completes to a filename.
+ * path, so a package name never completes to a filename. The model decides
+ * what each slot offers. This file keeps only the fish syntax, the lookup
+ * functions and the escaping of every `-d` text.
  *
  * @module
  */
 
-import {
-  COMPLETABLE_COMMANDS,
-  GLOBAL_FLAGS,
-  type NameLookup,
-  VERB_NOUNS,
-  nameLookups,
-  nounFlags,
-  nounVerbFlags,
-  pluginSurface,
-} from '../cli/surface';
-import type { Plugin } from '../plugins/types';
+import type { NameLookup } from '../cli/surface';
 import { boundedLookup } from './lookup';
+import type { CompletionModel } from './model';
 
 /** The function a script defines around one name lookup. */
 const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
@@ -26,20 +19,24 @@ const lookupFn = (lookup: NameLookup): string => `__macup_${lookup.id}`;
 /** Escapes the characters a fish double-quoted string treats specially: `\`, `"` and `$`. */
 export const fishQuoted = (s: string): string => s.replace(/[\\"$]/g, '\\$&');
 
+const d = (text: string): string => `-d "${fishQuoted(text)}"`;
+
+// A flag as fish declares it: `--json` is `-l json`, and `-V` is `-s V`.
+const long = (flag: string): string => `-l ${flag.replace(/^--/, '')}`;
+
 /**
- * The fish completion script, generated from the plugin manifests so a new
- * backend is completable without editing this file.
+ * The fish completion script for `model`.
  *
  * Disables file completion globally, then re-enables it per flag that takes a path.
  */
-export function generateFishCompletions(plugins: readonly Plugin[]): string {
+export function renderFish(model: CompletionModel): string {
   const lines: string[] = [
     '# Auto-generated from plugin manifests. Do not edit.',
     '',
     '# Disable file completions by default',
     'complete -c macup -f',
     '',
-    ...nameLookups().flatMap((lookup) => [
+    ...model.lookups.flatMap((lookup) => [
       `function ${lookupFn(lookup)}`,
       `    ${boundedLookup(lookup)}`,
       'end',
@@ -49,39 +46,39 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     // A path flag takes an argument (-r) and re-enables file completion for
     // it (-F): the file said `complete -c macup -f` at the top, which would
     // otherwise suppress path completion for the applist too. The modifiers
-    // are offered only in the subcommand position.
+    // are offered only in the subcommand position, each with its alias.
     // A word-valued flag takes an argument and offers its words, wherever a
     // path flag can go.
-    ...GLOBAL_FLAGS.map((f) =>
+    ...model.globalFlags.map((f) =>
       f.path
-        ? `complete -c macup -l ${f.name} -r -F -d "${f.description}"`
+        ? `complete -c macup ${long(f.word)} -r -F ${d(f.description)}`
         : f.value
-          ? `complete -c macup -l ${f.name} -x -a "${f.value.choices.join(' ')}" -d "${f.description}"`
-          : `complete -c macup -n "__fish_use_subcommand" -l ${f.name} -d "${f.description}"`,
+          ? `complete -c macup ${long(f.word)} -x -a "${f.value.choices.join(' ')}" ${d(f.description)}`
+          : `complete -c macup -n "__fish_use_subcommand"${f.alias ? ` -s ${f.alias.slice(1)}` : ''} ${long(f.word)} ${d(f.description)}`,
     ),
     '',
-    // Nouns, not flags (ADR 0029) — so they complete as subcommands,
-    // in the same position as a plugin id.
+    // Nouns, not flags (ADR 0029), so they complete as subcommands, in the
+    // same position as a plugin id.
     '# Stand-alone commands',
-    ...COMPLETABLE_COMMANDS.map(
-      (c) =>
-        `complete -c macup -n "__fish_use_subcommand" -a "${c.name}" -d "${c.description.replace(/"/g, '\\"')}"`,
-    ),
+    ...model.heads
+      .filter((h) => h.kind !== 'plugin')
+      .map(
+        (h) => `complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${d(h.description)}`,
+      ),
     '',
     '# Plugin subcommands',
   ];
 
-  for (const plugin of plugins) {
-    const { id, displayName } = plugin.manifest;
-    lines.push(`complete -c macup -n "__fish_use_subcommand" -a "${id}" -d "${displayName}"`);
-    for (const verb of pluginSurface(plugin.manifest).verbs) {
+  for (const h of model.heads) {
+    if (h.kind !== 'plugin') continue;
+    lines.push(`complete -c macup -n "__fish_use_subcommand" -a "${h.word}" ${d(h.description)}`);
+    for (const verb of h.verbs) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${id}" -a "${verb.name}" -d "${verb.name}"`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${h.word}" -a "${verb.word}" ${d(verb.word)}`,
       );
-      for (const { flag } of verb.flags.filter((f) => f.inCompletions)) {
-        const name = flag.replace(/^--/, '');
+      for (const flag of verb.flags) {
         lines.push(
-          `complete -c macup -n "__fish_seen_subcommand_from ${id}; and __fish_seen_subcommand_from ${verb.name}" -l ${name} -d "${flag}"`,
+          `complete -c macup -n "__fish_seen_subcommand_from ${h.word}; and __fish_seen_subcommand_from ${verb.word}" ${long(flag)} ${d(flag)}`,
         );
       }
     }
@@ -90,17 +87,18 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
   // A noun's verbs come after the noun and before any verb. Each verb's flags,
   // and the names its lookup prints, come after the verb. A lookup is bounded
   // and its stderr goes nowhere, so a slow or failed call offers nothing.
-  for (const noun of VERB_NOUNS) {
-    const verbs = noun.verbs.map((v) => v.name).join(' ');
+  for (const noun of model.heads) {
+    if (noun.kind !== 'verb-noun') continue;
+    const verbs = noun.verbs.map((v) => v.word).join(' ');
     lines.push('');
-    lines.push(`# ${noun.name} verbs`);
+    lines.push(`# ${noun.word} verbs`);
     for (const verb of noun.verbs) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${noun.name}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.name}" -d "${fishQuoted(verb.description)}"`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${noun.word}; and not __fish_seen_subcommand_from ${verbs}" -a "${verb.word}" ${d(verb.description ?? verb.word)}`,
       );
-      const gate = `__fish_seen_subcommand_from ${noun.name}; and __fish_seen_subcommand_from ${verb.name}`;
-      for (const { flag } of nounVerbFlags(verb)) {
-        lines.push(`complete -c macup -n "${gate}" -l ${flag.replace(/^--/, '')} -d "${flag}"`);
+      const gate = `__fish_seen_subcommand_from ${noun.word}; and __fish_seen_subcommand_from ${verb.word}`;
+      for (const flag of verb.flags) {
+        lines.push(`complete -c macup -n "${gate}" ${long(flag)} ${d(flag)}`);
       }
       // Names fill the first slot after the verb, `macup bundle show <TAB>`, and no later one.
       if (verb.names) {
@@ -111,12 +109,23 @@ export function generateFishCompletions(plugins: readonly Plugin[]): string {
     }
   }
 
+  const nouns = model.heads.filter((h) => h.kind === 'noun');
+
+  // The shells fill the first slot after a shell noun, `macup init <TAB>`, and no later one.
+  lines.push('');
+  lines.push('# Shells after the commands that take one');
+  for (const n of nouns.filter((n) => n.shells.length > 0)) {
+    lines.push(
+      `complete -c macup -n "__fish_seen_subcommand_from ${n.word}; and test (count (commandline -opc)) -eq 2" -a "${n.shells.join(' ')}"`,
+    );
+  }
+
   lines.push('');
   lines.push('# Flags on the stand-alone commands');
-  for (const c of COMPLETABLE_COMMANDS) {
-    for (const { flag } of nounFlags(c)) {
+  for (const n of nouns) {
+    for (const flag of n.flags) {
       lines.push(
-        `complete -c macup -n "__fish_seen_subcommand_from ${c.name}" -l ${flag.replace(/^--/, '')} -d "${flag}"`,
+        `complete -c macup -n "__fish_seen_subcommand_from ${n.word}" ${long(flag)} ${d(flag)}`,
       );
     }
   }

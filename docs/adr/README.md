@@ -118,3 +118,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0088](0088-one-completion-model-behind-the-shell-renderers.md) | One completion model behind the shell renderers | accepted |
 | [0089](0089-a-bundle-package-is-translated-only-in-the-bundle-package-module.md) | A bundle package is translated only in the bundle package module | accepted |
 | [0090](0090-app-store-state-records-carry-the-app-id-and-the-same-package-rule-compares-ids-first.md) | App Store state records carry the app id, and the same-package rule compares ids first | accepted |
+| [0091](0091-the-dashboards-keys-are-one-key-map.md) | The Dashboard's keys are one key map | accepted |

@@ -2307,11 +2307,11 @@ exports[`the gallery draws drawer, a verb running at 80x24 1`] = `
 │                                                                              │
   3 more rows the same as the one above
 │ ◐ 1/1 Updating typescript…                                                   │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
+│ tab Next  ↑↓ Move  / Filter  a Installed  o Output            ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
+23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨/⟩ Filter  ⟨a⟩ Installed          ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -2332,11 +2332,11 @@ exports[`the gallery draws drawer, a verb running at 120x40 1`] = `
 │                                                                                                                      │
   11 more rows the same as the one above
 │ ◐ 1/1 Updating typescript…                                                                                           │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  / Filter  a Installed  o Output                                    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
+39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨/⟩ Filter  ⟨a⟩ Installed  ⟨o⟩ Output                    ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 
@@ -2357,11 +2357,11 @@ exports[`the gallery draws drawer, a verb running at 200x60 1`] = `
 │                                                                                                                                                                                                      │
   21 more rows the same as the one above
 │ ◐ 1/1 Updating typescript…                                                                                                                                                                           │
-│ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
+│ tab Next  shift+tab Back  ↑↓ Move  / Filter  a Installed  o Output                                                                                                                    ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
+59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨/⟩ Filter  ⟨a⟩ Installed  ⟨o⟩ Output                                                                                                    ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
 

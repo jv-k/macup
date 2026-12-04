@@ -18,7 +18,7 @@
  */
 
 import { useRef } from 'react';
-import { moveTo, scrollMove } from '../ui/scroll-keys';
+import { type ScrollMove, moveTo, scrollMove } from '../ui/scroll-keys';
 import { SCROLL_CONTEXT } from './layout';
 
 const clamp = (n: number, low: number, high: number): number => Math.max(low, Math.min(high, n));
@@ -62,10 +62,12 @@ export function scrollKey(
   page: number,
 ): number | undefined {
   const move = scrollMove(key);
-  return move === undefined
-    ? undefined
-    : moveTo(move, at, Math.max(0, length - 1), Math.max(1, page));
+  return move === undefined ? undefined : scrollTo(move, at, length, page);
 }
+
+/** Where `move` takes position `at` in a list of `length`, paging by `page` rows. */
+export const scrollTo = (move: ScrollMove, at: number, length: number, page: number): number =>
+  moveTo(move, at, Math.max(0, length - 1), Math.max(1, page));
 
 /**
  * The first row a view `size` rows tall shows of `length` rows, for a

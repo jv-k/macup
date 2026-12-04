@@ -45,7 +45,6 @@ import type { PolicyStore } from '../plugins/operations';
 import { type BackendWithheld, applyRun, planUpdateRun } from '../plugins/run';
 import type { Plugin } from '../plugins/types';
 import type { AdoptedBundle, AdoptedSet } from './adopted';
-import { flatRecords } from './adopted';
 import { type BackoutPlan, backOutPlan, planPackageBackout } from './backout';
 import {
   type BundleInstallPlan,
@@ -64,6 +63,7 @@ import {
   resolveRef,
   withStateLock,
 } from './machine';
+import { bundleRecords } from './package';
 import type { ResolvedBundle } from './resolve';
 import type { PackageRecord, State } from './state';
 import { trackedView } from './tracked-store';
@@ -168,7 +168,7 @@ export async function planBundleUpdate(
 async function adoptedWithFresh(plan: BundleInstallPlan, deps: BundleDeps): Promise<AdoptedSet> {
   const keys = [plan.ref, ...(plan.portable === undefined ? [] : [plan.portable])];
   const others = await adoptedWithout(deps, keys);
-  const { packages, pins } = flatRecords(pluginsOf(deps), plan.resolved.flat);
+  const { packages, pins } = bundleRecords(pluginsOf(deps), plan.resolved.flat);
   const own: AdoptedBundle = {
     ref: plan.portable ?? plan.ref,
     resolved: plan.resolved,

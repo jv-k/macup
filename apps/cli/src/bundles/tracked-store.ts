@@ -33,17 +33,9 @@ import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
-import {
-  type AdoptedSet,
-  keyForRecord,
-  manifestForKey,
-  recordNames,
-  resolveAdopted,
-  subtypeForRecord,
-} from './adopted';
+import { type AdoptedSet, recordNames, resolveAdopted } from './adopted';
 import type { BundleBody } from './body';
-import { recordOf } from './machine';
-import { identityRuleFor } from './resolve';
+import { identityRuleFor, keyFor, recordFor, refFor, targetForKey } from './package';
 import { type PackageRecord, samePackage } from './state';
 
 /** The applist reads the view needs: the literal store, plus its bundle keys. */
@@ -68,11 +60,11 @@ export function trackedView(
   const bundleNames = (key: string) =>
     adopted.bundles.map((b) => ({
       ref: b.ref,
-      names: b.packages.filter((pkg) => keyForRecord(plugins, pkg) === key).map((p) => p.name),
+      names: b.packages.filter((pkg) => keyFor(plugins, pkg) === key).map((p) => p.name),
     }));
   return {
     list(key) {
-      const target = manifestForKey(plugins, key)?.id;
+      const target = targetForKey(plugins, key);
       const listed = [...literal.list(key)];
       if (target === undefined) return listed;
       const seen = new Set(listed.map((n) => identity(target, n)));
@@ -92,7 +84,7 @@ export function trackedView(
     marker(pluginId, ref) {
       const plugin = plugins.find((p) => p.manifest.id === pluginId);
       if (plugin === undefined) return undefined;
-      const listed = recordOf(plugin, ref);
+      const listed = recordFor(plugin, ref);
       const is = (r: PackageRecord) => samePackage(r, listed, identity);
       // Surplus first: a package another bundle added is claimed, so never surplus.
       if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
@@ -102,7 +94,7 @@ export function trackedView(
     claims(key, name) {
       // claimsOn's order, but the applist claim reads the literal store live,
       // as list() does, where claimsOn reads the resolve-time snapshot.
-      const target = manifestForKey(plugins, key)?.id;
+      const target = targetForKey(plugins, key);
       const same = (n: string) =>
         target === undefined ? n === name : identity(target, n) === identity(target, name);
       const claims = literal.list(key).some(same) ? [APPLIST_CLAIM] : [];
@@ -141,7 +133,7 @@ function withBundlePins(
   for (const bundle of adopted.bundles) {
     for (const pin of bundle.pins) {
       if (pin.target !== pluginId) continue;
-      const subtype = subtypeForRecord(plugins, pin);
+      const subtype = refFor(plugins, pin).subtype;
       const id = identity(pluginId, pin.name);
       const slot = `${subtype ?? ''}\0${id}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);

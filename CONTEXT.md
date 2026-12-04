@@ -84,6 +84,10 @@ _Avoid_: unknown (bare), unverified
 A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock. When two pins cover one package, the applist beats a bundle, a nearer bundle beats its parents (ADR 0046), and a subtype pin beats a flat pin.
 _Avoid_: locked, frozen
 
+**Package identity**:
+What two spellings must share to name one package. For an App Store app it is the app's id (planned). For any other package it is the name as its plugin's identity rule reads it, so a tapped `user/tap/foo` and the `foo` that brew lists are one package (ADR 0074).
+_Avoid_: same name, canonical name
+
 **Skipped**:
 A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the Composite the same mechanism operates at backend granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a backend like `system` out of `all update` while it stays runnable on its own (ADR 0037).
 _Avoid_: ignored, excluded
@@ -140,7 +144,7 @@ _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run report
 
 ### Bundles
 
-Bundles are designed (ADRs 0038 to 0041, 0046, 0057, 0061 to 0063) and not yet in the code.
+Bundles are designed in ADRs 0038 to 0041, 0046, 0057, 0061 to 0063, 0080 and 0082.
 
 **Bundle**:
 A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A declarative, version-controllable artifact that replaces a setup shell script.
@@ -165,6 +169,10 @@ _Avoid_: duplicate, overridden
 **Bundle target**:
 A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
 _Avoid_: bundle plugin, bundle key (the key is a target's in-file form)
+
+**Bundle package**:
+One package that a bundle contributes on this machine, with the bundle pin that applies to it and the bundle that first listed it. It comes from the bundle's current definition, or from its Last-known set when the definition is not available.
+_Avoid_: resolved package (a dangling bundle resolves nothing), member, entry
 
 **Provenance**:
 The per-machine record of what macup itself installed, kept in `state.yaml` rather than the applist. Observed fact, as against the applist's declared intent: never committed, different on every machine, and recording only packages an `installed` outcome produced, never already-present, never failed. Only bundle adoption writes it (ADR 0038, ADR 0039).

@@ -99,3 +99,7 @@ internal representation gained the extra fields.
 - Precedence (explicit `--subtype` over a shortcut over the first entry for install/track/
   untrack, every subtype for `list`, the flat form for pin/skip unless a flag is given) is
   unchanged. ADR 0035 stands.
+- Bundle packages are under the one-reader rule too (ADR 0089, #431). `plugins/subtype-table.ts`
+  gains two reverse lookups, `manifestForConfigKey` (applist key to manifest) and `subtypeForKind`
+  (kind to subtype entry), and `bundles/package.ts` reads the table only through them. No other
+  file under `bundles/` reads `configKeys` or `subtypes` to translate a bundle package.

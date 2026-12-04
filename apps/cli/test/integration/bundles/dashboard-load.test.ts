@@ -7,12 +7,19 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { statePath, writeState } from '../../../src/bundles/state';
-import { loadBundles, suppliedBy, supplierOrder } from '../../../src/dashboard/bundles';
+import { type State, statePath, writeState } from '../../../src/bundles/state';
+import { bundleRows, loadBundles, suppliedBy, supplierOrder } from '../../../src/dashboard/bundles';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import { writeApplistStore } from '../../fixtures/applist-store';
 
 let home: string;
+
+const sandboxEnv = () => ({
+  XDG_CONFIG_HOME: join(home, 'config'),
+  XDG_STATE_HOME: join(home, 'state'),
+  XDG_CACHE_HOME: join(home, 'cache'),
+});
 
 beforeEach(async () => {
   home = await mkdtemp(join(tmpdir(), 'macup-bundle-load-'));
@@ -24,11 +31,7 @@ afterEach(async () => {
 
 describe('loadBundles', () => {
   it('lists a dangling reference from its last-known set, and one with none by its name alone', async () => {
-    const env = {
-      XDG_CONFIG_HOME: join(home, 'config'),
-      XDG_STATE_HOME: join(home, 'state'),
-      XDG_CACHE_HOME: join(home, 'cache'),
-    };
+    const env = sandboxEnv();
     await writeState(statePath(env, home), {
       version: 1,
       provenance: [],
@@ -38,7 +41,8 @@ describe('loadBundles', () => {
           source: { kind: 'file', origin: 'kept' },
           resolvedAt: '2026-12-01T10:00:00Z',
           packages: [{ target: 'brew', kind: 'formula', name: 'wget' }],
-          pins: [{ target: 'brew', kind: 'formula', name: 'wget', version: '1.24' }],
+          // A flat pin has no kind: `flatRecords` writes it so, and it covers every subtype.
+          pins: [{ target: 'brew', name: 'wget', version: '1.24' }],
         },
       },
     });
@@ -65,5 +69,58 @@ describe('loadBundles', () => {
     expect(kept && suppliedBy(kept.packages, supplierOrder(kept).at(-1))).toHaveLength(1);
     expect(lost).toMatchObject({ name: 'lost', adopted: true, packages: [] });
     expect(lost?.source).toBeUndefined();
+  });
+
+  // The CLI enforces a subtype pin over a flat one (`pinFor`, ADR 0035), and
+  // the tab shows the pin the CLI enforces, on either path the tab reads.
+  it.each<{ path: string; applist: string; bundles: State['bundles'] }>([
+    {
+      path: 'a fresh bundle',
+      applist: `bundles: [web]
+bundle-definitions:
+  web:
+    brew:
+      casks: [firefox]
+    pins:
+      brew:
+        firefox: "1"
+        casks:
+          firefox: "2"
+`,
+      bundles: {},
+    },
+    {
+      path: 'a dangling bundle',
+      applist: 'bundles: [web]\n',
+      bundles: {
+        web: {
+          source: { kind: 'file', origin: 'web' },
+          resolvedAt: '2026-12-01T10:00:00Z',
+          packages: [{ target: 'brew', kind: 'cask', name: 'firefox' }],
+          pins: [
+            { target: 'brew', name: 'firefox', version: '1' },
+            { target: 'brew', kind: 'cask', name: 'firefox', version: '2' },
+          ],
+        },
+      },
+    },
+  ])('shows the casks pin over the flat pin for $path', async ({ applist, bundles }) => {
+    const env = sandboxEnv();
+    await writeState(statePath(env, home), { version: 1, provenance: [], residue: [], bundles });
+    const store = await writeApplistStore(home, applist);
+
+    const entries = await loadBundles({
+      store,
+      applistPath: join(home, 'applist.yaml'),
+      env,
+      home,
+      cwd: home,
+      exec: new FixtureExecRunner({ fixtures: [], onPath: ['curl'] }),
+    });
+
+    const web = bundleRows(entries, BUILTIN_PLUGINS, new Map()).find((r) => r.entry.name === 'web');
+    expect(web?.packages).toMatchObject([
+      { backend: 'brew', subtype: 'casks', name: 'firefox', pin: '2' },
+    ]);
   });
 });

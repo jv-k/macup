@@ -81,7 +81,7 @@ The `unknown` update status: macup could not determine whether the package is cu
 _Avoid_: unknown (bare), unverified
 
 **Pinned**:
-A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock.
+A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock. When two pins cover one package, the applist beats a bundle, a nearer bundle beats its parents (ADR 0046), and a subtype pin beats a flat pin.
 _Avoid_: locked, frozen
 
 **Skipped**:

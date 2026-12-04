@@ -9,7 +9,7 @@
  */
 
 import { defineCommand } from 'citty';
-import { OUTDATED_ARGS } from '../cli/surface';
+import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import { ConfigStore } from '../config/store';
 import { probe } from '../plugins/probe';
@@ -334,11 +334,7 @@ export function formatOutdatedReport(report: OutdatedReport, opts: FormatOptions
  */
 export function buildOutdatedCommand(deps: CliDeps) {
   return defineCommand({
-    meta: {
-      name: 'outdated',
-      description: 'Show outdated packages across every registered plugin in one pane.',
-    },
-    args: OUTDATED_ARGS,
+    ...nounCommandDef('outdated'),
     async run({ args }) {
       // The lenient read: no applist names nothing, and outdated still runs.
       const applist = await new ConfigStore(deps.resolvePaths()).read();

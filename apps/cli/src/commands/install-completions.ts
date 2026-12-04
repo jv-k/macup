@@ -11,10 +11,12 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { completionScript } from '../completions';
 import type { Plugin } from '../plugins/types';
-import { SUPPORTED_SHELLS, type Shell, resolveShellArg } from './shell';
+import { type Shell, resolveShellArg } from './shell';
 
 export type { Shell };
 
@@ -149,9 +151,7 @@ export function formatInstallReport(report: InstallReport): string {
 
 /** `macup install-completions`: write the script to the shell's standard location, detecting the shell when not told. */
 export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
-  const value = args['install-completions'];
-  if (typeof value !== 'string') return;
-  const shell = resolveShellArg(value, deps.env);
+  const shell = resolveShellArg(args.shell, deps.env);
   if (!shell) return;
 
   const report = await installCompletions(shell, deps.registry, {
@@ -161,18 +161,10 @@ export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Pr
   console.log(formatInstallReport(report));
 }
 
-/** `macup install-completions`. */
-export class InstallCompletionsAction implements ActionCommand {
-  readonly name = 'install-completions';
-  readonly description =
-    `Generate and write shell completions to the standard XDG path for ${SUPPORTED_SHELLS.join('|')} (omit value to auto-detect).`;
-  readonly args = {
-    'install-completions': {
-      type: 'string' as const,
-      required: false,
-      description: `Generate and write shell completions to the standard XDG path for ${SUPPORTED_SHELLS.join('|')} (omit value to auto-detect).`,
-    },
-  };
-
-  run = runInstallCompletions;
+/** `macup install-completions [shell]`. */
+export function buildInstallCompletionsCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('install-completions'),
+    run: ({ args }) => runInstallCompletions(args, deps),
+  });
 }

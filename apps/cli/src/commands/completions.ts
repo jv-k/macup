@@ -10,32 +10,24 @@
  * @module
  */
 
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { completionScript } from '../completions';
-import { SUPPORTED_SHELLS, resolveShellArg } from './shell';
+import { resolveShellArg } from './shell';
 
 /** `macup completions <shell>`: emit the script to stdout, for redirecting into a dotfile. */
 export async function runCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
-  const value = args.completions;
-  if (typeof value !== 'string') return;
-  const shell = resolveShellArg(value, deps.env);
+  const shell = resolveShellArg(args.shell, deps.env);
   if (!shell) return;
 
   console.log(completionScript(shell, deps.registry));
 }
 
-/** `macup completions`. */
-export class CompletionsAction implements ActionCommand {
-  readonly name = 'completions';
-  readonly description =
-    `Emit shell completions for ${SUPPORTED_SHELLS.join('|')} (omit value to auto-detect from $SHELL).`;
-  readonly args = {
-    completions: {
-      type: 'string' as const,
-      required: false,
-      description: `Emit shell completions for ${SUPPORTED_SHELLS.join('|')} (omit value to auto-detect from $SHELL).`,
-    },
-  };
-
-  run = runCompletions;
+/** `macup completions [shell]`. */
+export function buildCompletionsCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('completions'),
+    run: ({ args }) => runCompletions(args, deps),
+  });
 }

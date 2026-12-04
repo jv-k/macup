@@ -9,7 +9,7 @@
  *   4. intercept --version / --help (citty's defaults are unstyled).
  *      Done before the registry availability probe so `macup --help`
  *      on a fresh machine doesn't print missing-binary warnings.
- *   5. adapt the action commands + per-plugin subcommands into one tree
+ *   5. build the command nouns and the per-plugin subcommands into one tree
  *   6. defineCommand({ subCommands, run }) and dispatch it
  *
  * {@link main} resolves to the exit code and never exits the process, so a
@@ -21,33 +21,19 @@
  *   - src/cli/bootstrap.ts     — runtime wiring (exec/sink/registry/store/log)
  *   - src/cli/dispatch.ts      — citty's runMain, returning the exit code
  *   - src/cli/help.ts          — printVersionSplash, showCustomHelp
- *   - src/cli/types.ts         — CliDeps + ActionCommand shapes
- *   - src/commands/<name>.ts   — each ActionCommand + per-plugin subcommand factory
+ *   - src/cli/types.ts         — the CliDeps shape
+ *   - src/commands/nouns.ts    — every command noun's factory, keyed by name
+ *   - src/commands/<name>.ts   — each noun's run body + per-plugin subcommand factory
  *   - src/dashboard/open.tsx   — bare `macup` at a terminal (dynamic import)
  *
  * @module
  */
 
-import type { ArgsDef, CommandDef } from 'citty';
+import type { CommandDef } from 'citty';
 import { defineCommand } from 'citty';
-import { buildBundleCommand } from '../commands/bundle';
-import { buildCheckCommand } from '../commands/check';
-import { CleanupAction } from '../commands/cleanup';
-import { CompletionsAction } from '../commands/completions';
 import { buildCompositeCommand } from '../commands/composite';
-import { ConfigAction } from '../commands/config';
-import { buildDiffCommand } from '../commands/diff';
-import { DoctorAction } from '../commands/doctor';
 import { commandsFromManifest } from '../commands/from-manifest';
-import { buildInitCommand } from '../commands/init';
-import { InstallCompletionsAction } from '../commands/install-completions';
-import { LogoAction } from '../commands/logo';
-import { buildOutdatedCommand } from '../commands/outdated';
-import { PluginsAction } from '../commands/plugins';
-import { RestoreAction } from '../commands/restore';
-import { ScheduleAction } from '../commands/schedule';
-import { SelfUpdateAction } from '../commands/self-update';
-import { UndoAction } from '../commands/undo';
+import { nounCommands } from '../commands/nouns';
 import { MacupError } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import * as logui from '../ui/log';
@@ -63,8 +49,8 @@ import { type BootstrapInput, bootstrap, writeRunRecord } from './bootstrap';
 import { dispatch } from './dispatch';
 import { withErrorBoundary } from './error-boundary';
 import { printVersionSplash, showCustomHelp } from './help';
-import { GLOBAL_FLAGS, SHELL_POSITIONAL } from './surface';
-import type { ActionCommand, CliDeps } from './types';
+import { GLOBAL_FLAGS } from './surface';
+import type { CliDeps } from './types';
 
 /**
  * What {@link main} takes from the outside world: everything bootstrap takes
@@ -210,60 +196,6 @@ async function start(
   return dispatch(withErrorBoundary(root), args.slice(2));
 }
 
-// Command nouns. These name a thing macup DOES, so they're subcommands:
-// `macup restore`, not `macup --restore`. A flag modifies a command
-// (`--json`, `--dry-run`, `--verbose`); it isn't the command itself. They
-// were flags because the tool grew out of a bash script that only had
-// flags (ADR 0029).
-function nounActions(): readonly ActionCommand[] {
-  return [
-    new LogoAction(),
-    new PluginsAction(),
-    new CompletionsAction(),
-    new InstallCompletionsAction(),
-    new ConfigAction(),
-    new CleanupAction(),
-    new RestoreAction(),
-    new UndoAction(),
-    new DoctorAction(),
-    new SelfUpdateAction(),
-    new ScheduleAction(),
-  ];
-}
-
-/**
- * Adapts an ActionCommand into the citty subcommand it should always have
- * been. Invoking the subcommand IS the trigger, so the trigger arg is
- * dropped from the schema and synthesised for run() — the actions keep
- * their existing `run` contract, and everything driving them directly is
- * untouched.
- *
- * Two trigger shapes, and conflating them is a silent no-op rather than a
- * crash, so it's worth being explicit. A boolean trigger (`--restore`)
- * carries no information beyond "this one", and becomes `true`. A string
- * trigger (`--completions=zsh`) carries the shell, so it becomes a
- * positional `[shell]` — `''` when omitted, which is what these actions
- * already read as "auto-detect from $SHELL".
- */
-function subCommandFromAction(action: ActionCommand, deps: CliDeps): CommandDef {
-  const trigger = action.args[action.name] as { type?: string } | undefined;
-  const takesValue = trigger?.type === 'string';
-  const { [action.name]: _trigger, ...modifiers } = action.args;
-
-  const args: ArgsDef = takesValue
-    ? { ...(modifiers as ArgsDef), shell: SHELL_POSITIONAL }
-    : (modifiers as ArgsDef);
-
-  return defineCommand({
-    meta: { name: action.name, description: action.description },
-    args,
-    async run({ args: parsed }) {
-      const triggerValue = takesValue ? ((parsed.shell as string | undefined) ?? '') : true;
-      await action.run({ ...parsed, [action.name]: triggerValue }, deps);
-    },
-  });
-}
-
 function buildCommandTree(deps: CliDeps): CommandDef {
   const pluginSubCommands: Record<string, ReturnType<typeof commandsFromManifest>> = {};
   for (const plugin of deps.registry) {
@@ -296,27 +228,23 @@ function buildCommandTree(deps: CliDeps): CommandDef {
   // same verbs through the operations module and reports failures inline so
   // the session survives: routing it through a boundary that exits the
   // process would turn one failed action into a lost session.
-  const topLevelSubCommands = {
-    ...Object.fromEntries(
-      Object.entries(pluginSubCommands).map(([name, cmd]) => [name, withErrorBoundary(cmd)]),
-    ),
-    outdated: withErrorBoundary(buildOutdatedCommand(deps)),
-    check: withErrorBoundary(buildCheckCommand(deps)),
-    init: withErrorBoundary(buildInitCommand(deps)),
-    diff: withErrorBoundary(buildDiffCommand(deps)),
-    bundle: withErrorBoundary(buildBundleCommand(deps)),
-    ...Object.fromEntries(
-      nounActions().map((a) => [a.name, withErrorBoundary(subCommandFromAction(a, deps))]),
-    ),
-  };
+  //
+  // The command nouns name a thing macup DOES, so they are subcommands:
+  // `macup restore`, not `macup --restore` (ADR 0029). Each one's description
+  // and args are its surface entry's (ADR 0059).
+  const topLevelSubCommands: Record<string, CommandDef> = Object.fromEntries(
+    Object.entries({ ...pluginSubCommands, ...nounCommands(deps) }).map(([name, cmd]) => [
+      name,
+      withErrorBoundary(cmd),
+    ]),
+  );
 
   // Known top-level flags, for rejecting unknown ones (A-1). citty is
   // permissive about unrecognised --flags on the root command, so we detect
   // them ourselves before falling through to the dashboard. --help/--version are
   // intercepted above; the rest are stripped from argv before citty. Every
-  // action now owns a subcommand (ADR 0029), so the surface's global flags
-  // are the whole top-level flag surface. Nothing is merged in from the
-  // actions. The stripped flags stay listed so a change that stops stripping
+  // command noun is a subcommand (ADR 0029), so the surface's global flags
+  // are the whole top-level flag surface. The stripped flags stay listed so a change that stops stripping
   // one doesn't silently make it "unknown".
   const knownTopLevelFlags = new Set<string>(
     GLOBAL_FLAGS.flatMap((f) => [`--${f.name}`, ...(f.alias ? [`-${f.alias}`] : [])]),

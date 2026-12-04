@@ -13,7 +13,11 @@ import {
   remoteCachePath,
   remoteUrl,
 } from '../../../src/bundles/remote';
-import { type ResolveContext, resolveBundle } from '../../../src/bundles/resolve';
+import {
+  type ResolveContext,
+  classifyReference,
+  resolveBundle,
+} from '../../../src/bundles/resolve';
 import { bundleCacheDir, bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
@@ -229,6 +233,11 @@ describe('remote bundles: the cache rung of a bare name (ADR 0062)', () => {
     const resolved = await resolveBundle('base', context({ exec, offline: true }));
 
     expect(resolved.portable).toBe(url);
+    // A spec spelled with .yml stays a local path, so a remote .yml file is named by its URL.
+    expect([classifyReference('jv-k/bundles/base.yml'), classifyReference(url)]).toEqual([
+      'path',
+      'url',
+    ]);
   });
 
   it('picks the first of two cached origins in sorted path order, and names both', async () => {

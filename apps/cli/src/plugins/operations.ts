@@ -211,6 +211,15 @@ export async function listPackages(
   };
 }
 
+/** `status` with the `marker` a moved bundle gives its row, for a JSON listing (ADR 0063). */
+export function withMarker(
+  status: PackageStatus,
+  markers: ReadonlyMap<string, RowMarker> | undefined,
+): PackageStatus & { marker?: RowMarker } {
+  const marker = markers?.get(refKey(status.ref));
+  return marker === undefined ? status : { ...status, marker };
+}
+
 /**
  * The rows of `plugin`'s `statuses` a moved bundle marks, by {@link refKey}:
  * empty when the store marks none (ADR 0063). `list` and `all list` share it.

@@ -37,6 +37,7 @@ import {
   markersOf,
   mutateFor,
   refKey,
+  withMarker,
 } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import type {
@@ -133,8 +134,7 @@ export interface CompositeListing {
 
 /**
  * The `list` fan-out: ask every constituent, isolating one backend's failure
- * from the rest. Moved verbatim out of the old `createAllPlugin.list()` — the
- * loop-with-isolation shape is unchanged, only its home is (ADR 0033).
+ * from the rest. It is a host loop rather than a plugin method (ADR 0033).
  * `openStore` is the tracked opener the per-backend `list` reads its markers
  * through, so `all list` marks the rows a moved bundle added or removed
  * (#400). It runs once, after the first probe of a constituent that has
@@ -404,10 +404,7 @@ export function buildCompositeCommand(
 
       if (showJson) {
         // A row a moved bundle marks gains `marker`, as `list` gives it (ADR 0063).
-        const packages = statuses.map((s) => {
-          const marker = markers.get(refKey(s.ref));
-          return marker === undefined ? s : { ...s, marker };
-        });
+        const packages = statuses.map((s) => withMarker(s, markers));
         const payload =
           queryWarnings.length > 0 ? { error: queryWarnings.join('; '), packages } : packages;
         console.log(JSON.stringify(payload, null, 2));

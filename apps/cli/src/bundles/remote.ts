@@ -190,13 +190,13 @@ const originFile = (path: string): string => `${path}.origin`;
 // before origin files existed falls back to its path, which keeps no scheme,
 // so https stands in for it.
 async function originOf(cacheDir: string, rel: string): Promise<string> {
+  const recorded = originFile(join(cacheDir, rel));
   try {
-    const recorded = (await readFile(originFile(join(cacheDir, rel)), 'utf8')).trim();
-    if (recorded !== '') return recorded;
+    return (await readFile(recorded, 'utf8')).trim();
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
       throw new ErrInvalidConfig(
-        originFile(join(cacheDir, rel)),
+        recorded,
         `cannot read the cached bundle's origin: ${(err as Error).message}`,
       );
     }

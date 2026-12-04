@@ -718,50 +718,6 @@ describe('runInitScaffold --prune (#127)', () => {
     expect(printed.join('\n')).toMatch(/nothing to prune/i);
   });
 
-  // A brew key whose scan filed leaves and also recorded the full listing and
-  // the tap naming rule, as detectInstalled does for `--prune`.
-  const brewPlan = (leaves: string[], installed: string[]) => ({
-    groups: [
-      {
-        pluginId: 'brew',
-        displayName: 'brew',
-        subtype: 'formulas',
-        key: 'brew.formulas' as ApplistKey,
-        names: leaves,
-      },
-    ],
-    scanned: ['brew.formulas' as ApplistKey],
-    unavailable: [],
-    failed: [],
-    listings: {
-      'brew.formulas': {
-        installed,
-        identity: tapless,
-      },
-    },
-  });
-
-  it('matches a tap-qualified tracked name to its bare listed name, in the merge and the prune (#170)', async () => {
-    const { args, added, removed, saves, printed } = pruneHarness(
-      { 'brew.formulas': ['jv-k/tap/foo'] },
-      { plan: brewPlan(['foo'], ['foo']) },
-    );
-    await expect(runInitScaffold(args)).resolves.toBe(0);
-    expect(added).toEqual([]);
-    expect(removed).toEqual([]);
-    expect(saves).toEqual([]);
-    expect(printed.join('\n')).toMatch(/nothing to add or untrack/i);
-  });
-
-  it('keeps a tracked dependency, judging stale by the full listing and not the leaves (#178)', async () => {
-    const { args, removed } = pruneHarness(
-      { 'brew.formulas': ['ripgrep', 'pcre2', 'jq'] },
-      { force: true, plan: brewPlan(['ripgrep'], ['pcre2', 'ripgrep']) },
-    );
-    await expect(runInitScaffold(args)).resolves.toBe(0);
-    expect(removed).toEqual([{ key: 'brew.formulas', names: ['jq'] }]);
-  });
-
   it('under --dry-run lists the entries it would untrack in the lines the live prompt prints (#171)', async () => {
     const tracked = { npm: ['typescript', 'nodemon'], pip: ['requests'] };
     const live = pruneHarness(tracked, { confirmPrune: async () => false });

@@ -11,6 +11,9 @@
  * Skips come from the applist alone. `marker` names a moved bundle's added
  * packages and its surplus, so `list` can mark the rows instead of printing a
  * stderr line (ADR 0063).
+ * `claims` names who holds a name, the applist first and then each adopted
+ * bundle in `claimsOn` order, and `unresolved` names each dangling bundle with
+ * no last-known set, so the Drift module can tell the two apart (#433).
  *
  * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
  * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
@@ -24,7 +27,7 @@
  * @module
  */
 
-import type { PolicyStore } from '../plugins/operations';
+import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
@@ -59,19 +62,24 @@ export function trackedView(
   plugins: readonly Plugin[] = BUILTIN_PLUGINS,
 ): PolicyStore {
   const identity = identityRuleFor(plugins);
+  // Each adopted bundle's package names under one key, in `bundles:` order.
+  const bundleNames = (key: string) =>
+    adopted.bundles.map((b) => ({
+      ref: b.ref,
+      names: b.packages.filter((pkg) => keyForRecord(plugins, pkg) === key).map((p) => p.name),
+    }));
   return {
     list(key) {
       const target = manifestForKey(plugins, key)?.id;
       const listed = [...literal.list(key)];
       if (target === undefined) return listed;
       const seen = new Set(listed.map((n) => identity(target, n)));
-      for (const bundle of adopted.bundles) {
-        for (const pkg of bundle.packages) {
-          if (keyForRecord(plugins, pkg) !== key) continue;
-          const id = identity(target, pkg.name);
+      for (const { names } of bundleNames(key)) {
+        for (const name of names) {
+          const id = identity(target, name);
           if (seen.has(id)) continue;
           seen.add(id);
-          listed.push(pkg.name);
+          listed.push(name);
         }
       }
       return listed;
@@ -88,6 +96,24 @@ export function trackedView(
       if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
       if (adopted.bundles.some((b) => b.moved?.added.some(is))) return 'added';
       return undefined;
+    },
+    claims(key, name) {
+      // claimsOn's order, but the applist claim reads the literal store live,
+      // as list() does, where claimsOn reads the resolve-time snapshot.
+      const target = manifestForKey(plugins, key)?.id;
+      const same = (n: string) =>
+        target === undefined ? n === name : identity(target, n) === identity(target, name);
+      const claims = literal.list(key).some(same) ? [APPLIST_CLAIM] : [];
+      if (target === undefined) return claims;
+      for (const { ref, names } of bundleNames(key)) if (names.some(same)) claims.push(ref);
+      return claims;
+    },
+    unresolved() {
+      return adopted.bundles.flatMap((b) =>
+        b.dangling !== undefined && b.lastKnown === undefined
+          ? [{ ref: b.ref, reason: b.dangling }]
+          : [],
+      );
     },
   };
 }

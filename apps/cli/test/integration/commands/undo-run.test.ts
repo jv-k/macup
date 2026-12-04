@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, parseArgs, runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
+import { UNDO_ARGS } from '../../../src/cli/surface';
 import type { CliDeps } from '../../../src/cli/types';
 import { buildCompositeCommand } from '../../../src/commands/composite';
-import { UndoAction, undoTarget } from '../../../src/commands/undo';
+import { runUndoCommand, undoTarget } from '../../../src/commands/undo';
 import { type UndoRunDeps, runUndoRun } from '../../../src/commands/undo-run';
 import { RunStore } from '../../../src/config/runs';
 import { ErrUsage } from '../../../src/errors';
@@ -231,8 +232,8 @@ describe('`macup undo --run --json` (#401, was #305)', () => {
       pluginContext: { exec, log: silent, signal },
     } as unknown as CliDeps;
 
-    const args = parseArgs(['--run', '--json', '--dry-run'], new UndoAction().args);
-    await new UndoAction().run(args, deps);
+    const args = parseArgs(['--run', '--json', '--dry-run'], UNDO_ARGS);
+    await runUndoCommand(args, deps);
 
     const report = JSON.parse(output.stdout());
     expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual(['planned']);
@@ -241,8 +242,8 @@ describe('`macup undo --run --json` (#401, was #305)', () => {
 });
 
 describe('undoTarget', () => {
-  // Parsed by citty against the action's own args, as the CLI parses them.
-  const parse = (rawArgs: string[]) => parseArgs(rawArgs, new UndoAction().args);
+  // Parsed by citty against the surface's args, as the CLI parses them.
+  const parse = (rawArgs: string[]) => parseArgs(rawArgs, UNDO_ARGS);
 
   it.each([
     [[], 'applist'],

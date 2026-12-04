@@ -177,7 +177,7 @@ export const INIT_ARGS = {
   },
 } as const;
 
-/** `macup doctor`'s args beyond its trigger, spread into its subcommand by main.ts. */
+/** `macup doctor`'s args, on its entry below. */
 export const DOCTOR_ARGS = {
   json: {
     type: 'boolean',
@@ -185,7 +185,7 @@ export const DOCTOR_ARGS = {
   },
 } as const;
 
-/** `macup self-update`'s args beyond its trigger, spread into its subcommand by main.ts. */
+/** `macup self-update`'s args, on its entry below. */
 export const SELF_UPDATE_ARGS = {
   check: {
     type: 'boolean',
@@ -198,8 +198,7 @@ export const SELF_UPDATE_ARGS = {
 } as const;
 
 /**
- * `macup undo`'s args beyond its trigger, spread into its subcommand by
- * cli.ts. `--run` selects the update-run history (ADR 0078); the other two
+ * `macup undo`'s args, on its entry below. `--run` selects the update-run history (ADR 0078); the other two
  * apply to it alone, and plain `undo` refuses them.
  */
 export const UNDO_ARGS = {
@@ -223,8 +222,7 @@ export const UNDO_ARGS = {
 } as const;
 
 /**
- * `macup schedule`'s args beyond its trigger, spread into its subcommand by
- * cli.ts (#88). The action positional picks install or remove, and bare
+ * `macup schedule`'s args, on its entry below (#88). The action positional picks install or remove, and bare
  * `schedule` reports the status. `--interval` and `--update` apply to
  * install alone, and the other actions refuse them.
  */

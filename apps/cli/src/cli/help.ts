@@ -119,7 +119,7 @@ export function buildHelp(deps: CliDeps): string {
   say('');
 
   // Top-level (cross-plugin) commands, projected from the one registry
-  // (src/cli/commands.ts) so this screen can't drift from completions and docs,
+  // (src/cli/surface.ts) so this screen can't drift from completions and docs,
   // and can't silently omit a real command the way the hand-written list did.
   say(`${logui.header('COMMANDS')} ${s.dim('Stand-alone commands')}`);
   const commandRows: logui.ColumnRow[] = TOP_LEVEL_COMMANDS.map((c) => ({

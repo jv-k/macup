@@ -91,6 +91,7 @@ export default brew;
 | `capabilities` | Declares which operations the plugin implements. Must match the methods actually defined. |
 | `compareVersions` | Optional. Override the default semver comparator for non-semver versioning schemes (brew casks, mas, etc.). |
 | `packageIdentity` | Optional. Map a name to the package it denotes, so a tracked spelling matches the name the backend lists. brew maps `user/tap/foo` to `foo`. Default: the name itself. `init` compares with it and keeps the user's spelling (#170, ADR 0074). |
+| `checkTimeoutMs` | Optional. How long the dashboard's check of this backend may take, in milliseconds, when the default 30 seconds is too short. brew declares `90_000`, since `brew outdated` asks the network. A check that runs past it shows as timed out. See ADR 0084. |
 | `elevates` | Optional. The operations that need root, each named on its own (`['install', 'update']` for `system`). The host asks for the password once before the run and runs every command those operations issue as `sudo -n <command>`, or `sudo -n env KEY=VALUE <command>` when the call passes an `env`, so that env must hold no secret. The plugin never calls `sudo` itself. A refusal reports each ref as failed and the rest of the run carries on, and a dry run asks for nothing. See ADR 0040 and ADR 0075. |
 
 ## Cross-platform plugins

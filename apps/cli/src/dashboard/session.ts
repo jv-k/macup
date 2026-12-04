@@ -61,6 +61,7 @@ import {
   type UserMutateVerb,
   applyRefs,
   planInstall,
+  resolveUntrack,
   selectUpdate,
   trackPackages,
   untrackPackages,
@@ -446,9 +447,15 @@ export class DashboardSession {
         return this.apply('install', jobs, statuses, changing);
       }
       case 'untrack': {
-        const tracked = request.rows.filter((r) => r.tracked);
+        const groups = this.groups(request.rows.filter((r) => r.tracked));
+        // Each write is one group's, so every group resolves first: an
+        // ambiguous name in a later group would otherwise stop the selection
+        // after an earlier group had saved (#408).
+        for (const { plugin, subtype, names } of groups) {
+          resolveUntrack(plugin, this.deps.store, names, subtype);
+        }
         let wrote = false;
-        for (const { plugin, subtype, names } of this.groups(tracked)) {
+        for (const { plugin, subtype, names } of groups) {
           wrote = (await this.write('untrack', plugin, names, subtype)) || wrote;
         }
         return this.afterWrite(wrote);

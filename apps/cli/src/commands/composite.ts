@@ -27,7 +27,7 @@
  */
 
 import { type CommandDef, defineCommand } from 'citty';
-import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { recordUpdateRun } from '../config/runs';
 import { dryRunElevationNote } from '../plugins/elevation';
 import {
@@ -55,7 +55,14 @@ import {
   applyComposite,
   planComposite,
 } from './composite-mutate';
-import { type CommandDeps, authorizeFor, makeCtx, openTracked } from './from-manifest';
+import {
+  type CommandDeps,
+  authorizeFor,
+  makeCtx,
+  openTracked,
+  rejectFlagBeforeVerb,
+  verbNames,
+} from './from-manifest';
 import {
   type MutationMode,
   type PluginRun,
@@ -369,10 +376,22 @@ export function buildCompositeCommand(
 ): CommandDef {
   const { manifest } = COMPOSITE_DECLARATION;
   const surface = pluginSurface(manifest);
-  const define = (name: VerbName): ReturnType<typeof commandDefOf> => {
+  const verbOf = (name: VerbName): Verb => {
     const verb = surface.verbs.find((v) => v.name === name);
     if (!verb) throw new Error(`composite manifest does not admit \`${name}\``);
-    return commandDefOf(verb);
+    return verb;
+  };
+  // The composite takes no package names, but a flag its verb does not
+  // declare is a usage error, as on a plugin's verb (#404).
+  const define = (name: VerbName) => {
+    const verb = verbOf(name);
+    return {
+      ...commandDefOf(verb),
+      /** @throws ErrUsage on a flag the verb does not declare (see {@link verbNames}). */
+      setup: ({ rawArgs }: { rawArgs: string[] }) => {
+        verbNames(manifest.id, verb, rawArgs);
+      },
+    };
   };
 
   const list = defineCommand({
@@ -442,6 +461,8 @@ export function buildCompositeCommand(
 
   return defineCommand({
     meta: { name: manifest.id, description: manifest.displayName },
+    /** @throws ErrUsage on a flag before the verb (see {@link rejectFlagBeforeVerb}). */
+    setup: ({ rawArgs }) => rejectFlagBeforeVerb(manifest.id, rawArgs),
     subCommands: { list, install, update },
   });
 }

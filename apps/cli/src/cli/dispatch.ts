@@ -17,6 +17,7 @@
 import type { CommandDef } from 'citty';
 import { runCommand, showUsage } from 'citty';
 import consola from 'consola';
+import { MacupError } from '../errors';
 
 type Resolvable<T> = T | Promise<T> | (() => T) | (() => Promise<T>);
 
@@ -63,6 +64,13 @@ export async function dispatch(cmd: CommandDef, rawArgs: string[]): Promise<numb
     await runCommand(cmd, { rawArgs });
     return Number(process.exitCode ?? 0);
   } catch (error) {
+    // A command's `setup` runs before citty picks its verb, outside the error
+    // boundary, which wraps only `run`. A usage error raised there prints as
+    // the boundary would print it, with no trace (#405).
+    if (error instanceof MacupError) {
+      console.error(`error: ${error.message}`);
+      return error.exitCode;
+    }
     // citty's CLIError (unknown command, missing argument) is not exported, so
     // it is recognised by the name its constructor sets.
     const isCLIError = error instanceof Error && error.name === 'CLIError';

@@ -2,6 +2,7 @@
 // operations module, and on exit the session's mutation report (ADR 0056)
 // prints to scrollback. A session that changed nothing prints nothing.
 
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
@@ -263,5 +264,38 @@ describe('DashboardSession', () => {
     const untracked = await session.run({ verb: 'untrack', rows }, checks, () => {});
 
     expect(untracked.applist?.tracked).toEqual([]);
+  });
+
+  // #408: each group's untrack is all-or-nothing, and the selection must be too.
+  // The formulas group comes first in table order, so a loop that writes as it
+  // goes saves it before the casks group refuses.
+  it('writes nothing when one subtype group of the selection refuses (#408)', async () => {
+    const text = 'brew:\n  formulas: [git]\n  casks: [one/tap/foo, two/tap/foo]\n';
+    const store = await applist.store(text);
+    const plugins = [brewPlugin];
+    const listed: BackendCheck = {
+      state: 'loaded',
+      statuses: [
+        { ref: { kind: 'formula', name: 'git' }, installed: true, updateStatus: 'current' },
+        { ref: { kind: 'cask', name: 'foo' }, installed: true, updateStatus: 'current' },
+      ],
+    };
+    const checks = new Map([['brew', listed]]);
+    const session = new DashboardSession({
+      plugins,
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => listed,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed')
+      .filter((r) => r.name === 'git' || r.name === 'foo')
+      .map((r) => ({ ...r, tracked: true }));
+
+    await session.run({ verb: 'untrack', rows }, checks, () => {});
+
+    expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
   });
 });

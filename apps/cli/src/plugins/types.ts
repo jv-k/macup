@@ -226,7 +226,11 @@ export interface ExecRunOptions {
   readonly cwd?: string;
   /** Cancels the child; the CLI wires this to SIGINT so Ctrl-C reaches subprocesses. */
   readonly signal?: AbortSignal;
-  /** Replaces the child's environment rather than extending it. */
+  /**
+   * Extends the child's environment rather than replacing it: these keys are
+   * added to, or override, the parent's, as execa's default `extendEnv` does,
+   * and under elevation `env` adds them to root's environment the same way.
+   */
   readonly env?: Readonly<Record<string, string>>;
   /** How this call's output should be treated. @see {@link ExecRunKind} */
   readonly kind?: ExecRunKind;

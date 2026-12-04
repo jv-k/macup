@@ -778,8 +778,25 @@ export async function untrackPackages(
   subtype?: string,
 ): Promise<ApplistWriteResult<UntrackChange>> {
   const key = trackedKey(plugin.manifest, subtype);
-  const spellings = trackedSpellings(store.list(key), names, identityRule(plugin.manifest), key);
+  const spellings = resolveUntrack(plugin, store, names, subtype);
   return writeApplist(store, 'untrack', () => ({ key, ...store.remove(key, spellings) }));
+}
+
+/**
+ * The applist spellings {@link untrackPackages} would remove for these names,
+ * read and nothing written. A caller that untracks across several keys
+ * resolves every key first, so a refusal in one stops the writes to all (#408).
+ * @throws ErrAmbiguousPackage when a name matches two or more entries by identity and none by spelling.
+ * @throws Error when the plugin declares no `configKeys`; see {@link trackedKey}.
+ */
+export function resolveUntrack(
+  plugin: Plugin,
+  store: ApplistStore,
+  names: readonly string[],
+  subtype?: string,
+): string[] {
+  const key = trackedKey(plugin.manifest, subtype);
+  return trackedSpellings(store.list(key), names, identityRule(plugin.manifest), key);
 }
 
 // The applist spelling each requested name stands for. A name that matches

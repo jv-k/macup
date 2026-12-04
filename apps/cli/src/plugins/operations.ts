@@ -68,6 +68,9 @@ export interface TrackedStore {
   unresolved?(): readonly UnresolvedBundle[];
 }
 
+/** The claim a literal applist entry makes, named before any bundle's (#433). */
+export const APPLIST_CLAIM = 'applist';
+
 /** An adopted bundle that does not resolve and has no last-known set, with why. */
 export interface UnresolvedBundle {
   /** The reference as `bundles:` holds it. */

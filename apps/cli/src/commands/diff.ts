@@ -68,7 +68,7 @@ export function driftReport(
 ): DriftReport {
   // A key the scan did not cover has nothing on either side, so a backend
   // that could not answer is never drift by itself.
-  const byKey = new Map(driftOf(plan, tracked).keys.map((d) => [d.key, d]));
+  const byKey = new Map(driftOf(plan, tracked).perKey.map((d) => [d.key, d]));
 
   const backends = registry
     .filter((p) => tracksPackages(p.manifest))
@@ -196,7 +196,7 @@ export interface DiffInput {
 }
 
 /**
- * Scan, reconcile and print. Returns the exit code: 1 with drift, 0 without.
+ * Scan, compare and print. Returns the exit code: 1 with drift, 0 without.
  * The scan asks for the full listing, so a tracked dependency is installed
  * rather than missing (#178).
  */

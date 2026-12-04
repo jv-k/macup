@@ -151,7 +151,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
     // The store here is a read that never writes (ADR 0058), so a dry run
     // names the same entries the live prompt would, by key.
     if (pruning) {
-      const stale = staleOf(driftOf(plan, input.store).keys);
+      const stale = staleOf(driftOf(plan, input.store).perKey);
       if (stale.length === 0) {
         print(
           `[dry-run] nothing to untrack: everything tracked under ${plan.scanned.join(', ')} was found`,
@@ -170,7 +170,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // and the non-TTY refusal exist to guard a modification, so with nothing to
   // add or untrack there is nothing to guard — failing there would contradict
   // "running it again adds only what is new" (ADR 0047).
-  const drift = driftOf(plan, input.store).keys;
+  const drift = driftOf(plan, input.store).perKey;
   const pending = drift.filter((d) => d.additions.length > 0);
   const stale = pruning ? staleOf(drift) : [];
 

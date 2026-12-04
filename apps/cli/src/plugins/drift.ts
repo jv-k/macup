@@ -14,7 +14,7 @@
 
 import type { ApplistKey } from '../config/schema';
 import type { DetectionPlan } from './detect';
-import { type TrackedStore, type UnresolvedBundle, ownName } from './operations';
+import { APPLIST_CLAIM, type TrackedStore, type UnresolvedBundle, ownName } from './operations';
 
 /** A tracked name the scan did not find installed, with who claims it. */
 export interface MissingName {
@@ -47,7 +47,7 @@ export interface KeyDrift {
 /** The whole comparison: one entry per key, and the bundles that could not take part. */
 export interface Drift {
   /** Each key the scan covered, then each further key it filed names under. */
-  readonly keys: KeyDrift[];
+  readonly perKey: KeyDrift[];
   /** Adopted bundles that contribute nothing, so their packages are in neither side. */
   readonly unresolved: readonly UnresolvedBundle[];
 }
@@ -86,10 +86,10 @@ export function driftOf(plan: DetectionPlan, tracked: TrackedStore): Drift {
   for (const g of plan.groups) filed.set(g.key, g.names);
   const keys = new Set<ApplistKey>([...plan.scanned, ...filed.keys()]);
   const claimsOf = (key: ApplistKey, name: string): readonly string[] =>
-    tracked.claims ? tracked.claims(key, name) : ['applist'];
+    tracked.claims ? tracked.claims(key, name) : [APPLIST_CLAIM];
 
   return {
-    keys: [...keys].map((key): KeyDrift => {
+    perKey: [...keys].map((key): KeyDrift => {
       const identity = identityOf(plan, key);
       const names = tracked.list(key);
       const found = filed.get(key) ?? [];
@@ -107,7 +107,7 @@ export function driftOf(plan: DetectionPlan, tracked: TrackedStore): Drift {
         untracked: covered ? additions : [],
         missing,
         additions,
-        prunable: missing.filter((m) => m.claims.includes('applist')).map((m) => m.name),
+        prunable: missing.filter((m) => m.claims.includes(APPLIST_CLAIM)).map((m) => m.name),
       };
     }),
     unresolved: tracked.unresolved?.() ?? [],

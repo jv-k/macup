@@ -23,7 +23,7 @@
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
-import type { TrackedStore } from '../plugins/operations';
+import { APPLIST_CLAIM, type TrackedStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ExecRunner, Plugin, PluginManifest } from '../plugins/types';
 import type { BundleBody } from './body';
@@ -231,7 +231,7 @@ function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): Pack
  */
 export function claimsOn(set: AdoptedSet, pkg: PackageRecord): string[] {
   const claims: string[] = [];
-  if (set.literal.some((r) => samePackage(r, pkg, set.identity))) claims.push('applist');
+  if (set.literal.some((r) => samePackage(r, pkg, set.identity))) claims.push(APPLIST_CLAIM);
   for (const bundle of set.bundles) {
     if (bundle.packages.some((r) => samePackage(r, pkg, set.identity))) claims.push(bundle.ref);
   }

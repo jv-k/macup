@@ -16,6 +16,7 @@
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import type { ConfigStore } from '../config/store';
 import { ErrInvalidConfig } from '../errors';
+import { APPLIST_CLAIM } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { PackageRef, PackageStatus, Plugin, PluginContext } from '../plugins/types';
@@ -262,7 +263,7 @@ export function keepReason(
   pkg: PackageRecord,
 ): string | undefined {
   const claims = claimsOn(others, pkg);
-  if (claims.includes('applist')) return 'tracked in the applist';
+  if (claims.includes(APPLIST_CLAIM)) return 'tracked in the applist';
   const bundle = claims[0];
   if (bundle !== undefined) return `claimed by ${bundle}`;
   if (!hasProvenance(state, pkg, others.identity)) return 'not installed by macup';

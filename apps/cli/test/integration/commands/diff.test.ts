@@ -1,6 +1,7 @@
 // #256: `macup diff` reports the drift between the applist and the machine,
-// through the same reconciliation bare `macup init` uses. Driven with the real
-// brew and appstore plugins against the FixtureExecRunner: no live subprocess.
+// through the same Drift comparison bare `macup init` reads. Driven with the
+// real brew and appstore plugins against the FixtureExecRunner: no live
+// subprocess.
 // The comparison rules themselves (identity, leaves, covered keys, claims) are
 // the Drift module's, and test/unit/plugins/drift.test.ts pins them there.
 

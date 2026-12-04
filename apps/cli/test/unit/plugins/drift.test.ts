@@ -49,7 +49,7 @@ describe('driftOf', () => {
 
     const drift = driftOf(brewPlan(['git', 'ripgrep']), store);
 
-    expect(drift.keys).toEqual([
+    expect(drift.perKey).toEqual([
       {
         key: FORMULAS,
         untracked: ['ripgrep'],
@@ -67,8 +67,8 @@ describe('driftOf', () => {
   it('reads a store with only list() as the applist: every missing name is its claim, and nothing is unresolved', () => {
     const drift = driftOf(brewPlan(['git']), literal({ [FORMULAS]: ['git', 'wget'] }));
 
-    expect(drift.keys[0]?.missing).toEqual([{ name: 'wget', claims: ['applist'] }]);
-    expect(drift.keys[0]?.prunable).toEqual(['wget']);
+    expect(drift.perKey[0]?.missing).toEqual([{ name: 'wget', claims: ['applist'] }]);
+    expect(drift.perKey[0]?.prunable).toEqual(['wget']);
     expect(drift.unresolved).toEqual([]);
   });
 
@@ -84,7 +84,7 @@ describe('driftOf', () => {
 
     const drift = driftOf(plan, literal({ [NPM]: ['nodemon'] }));
 
-    expect(drift.keys).toEqual([
+    expect(drift.perKey).toEqual([
       { key: NPM, untracked: [], missing: [], additions: ['typescript'], prunable: [] },
     ]);
   });
@@ -92,7 +92,7 @@ describe('driftOf', () => {
   it('matches a tap-qualified tracked name to its bare listed name, on both sides (#170)', () => {
     const drift = driftOf(brewPlan(['foo']), literal({ [FORMULAS]: ['jv-k/tap/foo'] }));
 
-    expect(drift.keys).toEqual([
+    expect(drift.perKey).toEqual([
       { key: FORMULAS, untracked: [], missing: [], additions: [], prunable: [] },
     ]);
   });
@@ -103,6 +103,6 @@ describe('driftOf', () => {
       literal({ [FORMULAS]: ['ripgrep', 'pcre2', 'jq'] }),
     );
 
-    expect(drift.keys[0]?.missing).toEqual([{ name: 'jq', claims: ['applist'] }]);
+    expect(drift.perKey[0]?.missing).toEqual([{ name: 'jq', claims: ['applist'] }]);
   });
 });

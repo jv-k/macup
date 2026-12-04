@@ -27,7 +27,7 @@
  * @module
  */
 
-import type { PolicyStore } from '../plugins/operations';
+import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
@@ -62,19 +62,24 @@ export function trackedView(
   plugins: readonly Plugin[] = BUILTIN_PLUGINS,
 ): PolicyStore {
   const identity = identityRuleFor(plugins);
+  // Each adopted bundle's package names under one key, in `bundles:` order.
+  const bundleNames = (key: string) =>
+    adopted.bundles.map((b) => ({
+      ref: b.ref,
+      names: b.packages.filter((pkg) => keyForRecord(plugins, pkg) === key).map((p) => p.name),
+    }));
   return {
     list(key) {
       const target = manifestForKey(plugins, key)?.id;
       const listed = [...literal.list(key)];
       if (target === undefined) return listed;
       const seen = new Set(listed.map((n) => identity(target, n)));
-      for (const bundle of adopted.bundles) {
-        for (const pkg of bundle.packages) {
-          if (keyForRecord(plugins, pkg) !== key) continue;
-          const id = identity(target, pkg.name);
+      for (const { names } of bundleNames(key)) {
+        for (const name of names) {
+          const id = identity(target, name);
           if (seen.has(id)) continue;
           seen.add(id);
-          listed.push(pkg.name);
+          listed.push(name);
         }
       }
       return listed;
@@ -98,14 +103,9 @@ export function trackedView(
       const target = manifestForKey(plugins, key)?.id;
       const same = (n: string) =>
         target === undefined ? n === name : identity(target, n) === identity(target, name);
-      const claims = literal.list(key).some(same) ? ['applist'] : [];
+      const claims = literal.list(key).some(same) ? [APPLIST_CLAIM] : [];
       if (target === undefined) return claims;
-      for (const bundle of adopted.bundles) {
-        const listed = bundle.packages.some(
-          (pkg) => keyForRecord(plugins, pkg) === key && same(pkg.name),
-        );
-        if (listed) claims.push(bundle.ref);
-      }
+      for (const { ref, names } of bundleNames(key)) if (names.some(same)) claims.push(ref);
       return claims;
     },
     unresolved() {

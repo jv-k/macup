@@ -40,7 +40,7 @@ function adopted(bundles: AdoptedBundle[], literal: string[] = []): AdoptedSet {
 }
 
 // The literal store, as a live object the test can write to after the view opens.
-function literalStore(tracked: Partial<Record<ApplistKey, string[]>>): PolicyStore {
+function applistOf(tracked: Partial<Record<ApplistKey, string[]>>): PolicyStore {
   return {
     list: (key) => tracked[key] ?? [],
     selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
@@ -54,7 +54,7 @@ describe('trackedView claims', () => {
       [bundle('dev', ['wget', 'git']), bundle('work', ['jv-k/tap/git'])],
       ['jv-k/tap/wget'],
     );
-    const view = trackedView(literalStore({ [FORMULAS]: ['jv-k/tap/wget'] }), set);
+    const view = trackedView(applistOf({ [FORMULAS]: ['jv-k/tap/wget'] }), set);
 
     expect(view.claims?.(FORMULAS, 'wget')).toEqual(['applist', 'dev']);
     expect(view.claims?.(FORMULAS, 'git')).toEqual(['dev', 'work']);
@@ -66,7 +66,7 @@ describe('trackedView claims', () => {
 
   it('reads the applist claim from the literal store live, not from the resolve-time snapshot', () => {
     const tracked: Partial<Record<ApplistKey, string[]>> = { [FORMULAS]: [] };
-    const view = trackedView(literalStore(tracked), adopted([bundle('dev', ['jq'])]));
+    const view = trackedView(applistOf(tracked), adopted([bundle('dev', ['jq'])]));
 
     tracked[FORMULAS] = ['jq'];
 
@@ -87,7 +87,7 @@ describe('trackedView unresolved', () => {
       bundle('old', ['git'], { dangling: 'old.yaml is gone', lastKnown }),
       bundle('work', [], { dangling: 'not cached: run `macup bundle fetch work`' }),
     ]);
-    const view = trackedView(literalStore({}), set);
+    const view = trackedView(applistOf({}), set);
 
     expect(view.unresolved?.()).toEqual([
       { ref: 'work', reason: 'not cached: run `macup bundle fetch work`' },

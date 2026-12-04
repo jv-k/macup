@@ -11,6 +11,7 @@
  * @module
  */
 
+import type { ApplistKey } from '../config/schema';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin } from '../plugins/types';
 import { type BundleBody, bundleBodySchema } from './body';
@@ -35,7 +36,7 @@ export const BARE_IDENTITY = /^[a-z0-9][a-z0-9-_]*$/;
  * plugin with the `track` capability, in registry order. OS and PATH play no
  * part.
  */
-export function bundleTargetKeys(plugins: readonly Plugin[]): string[] {
+export function bundleTargetKeys(plugins: readonly Plugin[]): ApplistKey[] {
   return plugins.filter((p) => p.manifest.capabilities.track).flatMap((p) => p.manifest.configKeys);
 }
 

@@ -164,11 +164,14 @@ export function listedRow(
   );
 }
 
-// The kind a pin's subtype map names, such as `cask` for `casks`. Undefined
-// for a subtype the target does not declare.
-function kindOfSubtype(manifest: PluginManifest, subtype: string): string | undefined {
-  const { kind } = packageRefForSubtype(manifest, '', subtype);
-  return subtypeForKind(manifest, kind)?.id === subtype ? kind : undefined;
+// The kind of a pin under a subtype map, such as `cask` for a pin under
+// `casks`. The table gives a kind for any subtype id, so the answer stands only
+// when that kind leads back to the same subtype. Undefined for a subtype the
+// target does not declare.
+function pinKind(manifest: PluginManifest, pin: FlatBundle['pins'][number]): string | undefined {
+  if (pin.subtype === undefined) return undefined;
+  const { kind } = packageRefForSubtype(manifest, pin.name, pin.subtype);
+  return subtypeForKind(manifest, kind)?.id === pin.subtype ? kind : undefined;
 }
 
 /**
@@ -184,10 +187,7 @@ export function bundleRecords(
   const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name) ?? []);
   const pins = flat.pins.map((pin): PinRecord => {
     const manifest = manifestFor(plugins, pin.target);
-    const kind =
-      pin.subtype === undefined || manifest === undefined
-        ? undefined
-        : kindOfSubtype(manifest, pin.subtype);
+    const kind = manifest === undefined ? undefined : pinKind(manifest, pin);
     return kind === undefined
       ? { target: pin.target, name: pin.name, version: pin.version }
       : { target: pin.target, kind, name: pin.name, version: pin.version };

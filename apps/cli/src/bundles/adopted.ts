@@ -22,7 +22,6 @@
  */
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
-import type { ApplistKey } from '../config/schema';
 import { ErrInvalidConfig } from '../errors';
 import { APPLIST_CLAIM, type TrackedStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
@@ -161,7 +160,7 @@ export function moveOf(
 
 function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): PackageRecord[] {
   return bundleTargetKeys(plugins).flatMap((key) =>
-    literal.list(key as ApplistKey).flatMap((name) => recordForKey(plugins, key, name) ?? []),
+    literal.list(key).flatMap((name) => recordForKey(plugins, key, name) ?? []),
   );
 }
 

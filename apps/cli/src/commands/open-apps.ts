@@ -1,7 +1,7 @@
 /**
  * The command-line half of deferring an update while its app is open (#254,
- * ADR 0077): the spinner around the check, and what `--no-defer` does with
- * the open apps it finds. The operations in `plugins/open-apps.ts` decide
+ * ADR 0077): what `--no-defer` does with the open apps the Update run's plan
+ * found (`plugins/run.ts`). The operations in `plugins/open-apps.ts` decide
  * and act; this module is where a person is asked, and told.
  *
  * Shared by single-plugin `update` and `all update`, so the two cannot ask
@@ -10,19 +10,10 @@
  * @module
  */
 
-import {
-  type AppTarget,
-  type OpenApp,
-  type QuitOptions,
-  appName,
-  findOpenApps,
-  quitApps,
-  quitArgs,
-} from '../plugins/open-apps';
+import { type OpenApp, type QuitOptions, appName, quitApps, quitArgs } from '../plugins/open-apps';
 import type { PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
 import { confirm, confirmed } from '../ui/prompt';
-import { type SpinnerDeps, withSpinner } from './spinner';
 
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
 export interface Asker {
@@ -40,20 +31,6 @@ export const TERMINAL_ASKER: Asker = {
     return confirmed(answer);
   },
 };
-
-/**
- * The packages among `targets` whose app is open, behind a spinner. No
- * spinner and no call at all when no target can name an app, so an update
- * of npm globals prints nothing new.
- */
-export async function checkOpenApps(
-  spinner: SpinnerDeps,
-  ctx: PluginContext,
-  targets: readonly AppTarget[],
-): Promise<OpenApp[]> {
-  if (!targets.some((t) => t.plugin.appBundles && t.refs.length > 0)) return [];
-  return withSpinner(spinner, 'Checking for open apps…', () => findOpenApps(targets, ctx));
-}
 
 /** How one {@link offerQuit} call runs. */
 export interface OfferQuitOptions {

@@ -18,28 +18,25 @@
  *     real backends).
  *
  * No code outside this module asks whether a plugin is `all` (`CLAUDE.md`).
- * install/update stay host-owned via `composite-mutate.ts`'s
- * `planComposite`/`applyComposite` (ADR 0033) — this module only adds the
- * CLI wiring (confirmation prompt, the combined end-of-run report) around
- * them.
+ * install/update start the Install run / Update run over every constituent
+ * (`plugins/run.ts`, ADR 0087), which owns the order and every run rule —
+ * this module only adds the CLI wiring (the withheld lines, the confirmation
+ * prompt, the quit offer, the combined end-of-run report) around it.
  *
  * @module
  */
 
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
-import { recordUpdateRun } from '../config/runs';
-import { dryRunElevationNote } from '../plugins/elevation';
 import {
   MUTATE_VERBS,
   type RowMarker,
   type TrackedStore,
   markersOf,
-  refKey,
   withMarker,
 } from '../plugins/operations';
-import type { PluginRun } from '../plugins/plugin-run';
 import { probe } from '../plugins/probe';
+import { applyRun, planInstallRun, planUpdateRun } from '../plugins/run';
 import type {
   ListOptions,
   PackageStatus,
@@ -50,22 +47,19 @@ import type {
 import * as log from '../ui/log';
 import { confirm, confirmed } from '../ui/prompt';
 import {
-  type ConstituentOutcome,
-  type ConstituentPlan,
-  applyComposite,
-  planComposite,
-} from './composite-mutate';
-import {
   type CommandDeps,
-  authorizeFor,
   makeCtx,
   openTracked,
+  planEnv,
+  printElevationNote,
+  printWithheld,
   rejectFlagBeforeVerb,
+  runAdapters,
   verbNames,
 } from './from-manifest';
 import { type MutationMode, buildMutationReport, printMutationReport } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
-import { checkOpenApps, offerQuit } from './open-apps';
+import { offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { withSpinner } from './spinner';
 
@@ -168,29 +162,6 @@ export async function listComposite(
   return { statuses, markers };
 }
 
-// What one constituent of `all install` or `all update` contributes to the
-// combined report, or nothing for one that is not a run at all: excluded by
-// skip.all, or with no verb to run. A backend that acted or had nothing to do
-// brings the run its Backend batch judged (ADR 0052 rule 2): from the listing
-// right after it, failed as a whole when that listing could not be taken, dry
-// under a dry run (ADR 0056), or with the planning listing at both ends when
-// there was no work. An unavailable or failed backend reports as it was
-// planned.
-function compositeRunFor(plan: ConstituentPlan, o: ConstituentOutcome): PluginRun | undefined {
-  const pluginId = plan.plugin.manifest.id;
-  switch (o.status) {
-    case 'excluded':
-      return undefined;
-    case 'unavailable':
-      return { kind: 'unavailable', pluginId, refs: plan.refs, reason: o.message ?? 'unavailable' };
-    case 'error':
-      return { kind: 'failed', pluginId, refs: plan.refs, reason: o.message ?? 'error' };
-    case 'nothing':
-    case 'acted':
-      return o.run;
-  }
-}
-
 /** The flags the composite reads off `all install` / `all update`. */
 interface CompositeFlags {
   readonly dryRun: boolean;
@@ -203,17 +174,19 @@ interface CompositeFlags {
 }
 
 /**
- * `all install` / `all update`: the host fans out over the constituents
- * (ADR 0033), honoring per-plugin skip/pin and the `skip.all` backend
- * exclusion (ADR 0037), attempts every ref of every backend, and isolates
- * each failure (ADR 0052). Planning first (no mutation) lets us prompt with
- * a count and skip the prompt on a no-op. Both verbs end in one combined
+ * `all install` / `all update`: the Install run / Update run over every
+ * constituent (ADR 0087), which honors per-plugin skip and pin and the
+ * `skip.all` backend exclusion (ADR 0037), attempts every ref of every
+ * backend, isolates each failure (ADR 0033, ADR 0052), and holds back every
+ * constituent's open apps from one lookup (ADR 0077). Its plan comes first,
+ * with no mutation, so this says each backend's withheld buckets (ADR 0034),
+ * prompts with a count, skips the prompt on a no-op, and under `--no-defer`
+ * asks about the quit after the confirmation. Both verbs end in one combined
  * report, always printed, whose exit code a whole-backend error forces
  * non-zero and an unavailable backend never does (#164, #165). An excluded
  * backend is not a run at all, so it keeps its own info line rather than a
- * report status. An update holds back every constituent's open apps after
- * planning them all, so one `lsappinfo` call serves the run, and under
- * `--no-defer` asks about the quit after the confirmation (ADR 0077).
+ * report status. No constituent's health check runs: `all` never ran them,
+ * and the e2e dry-run guard reads every `[dry-run]` line as a mutating call.
  */
 async function runCompositeMutation(
   constituents: readonly Plugin[],
@@ -223,33 +196,23 @@ async function runCompositeMutation(
 ): Promise<void> {
   const { dryRun } = flags;
   const verb = MUTATE_VERBS[mode].label;
-  const store = await deps.getStore();
-  const tracked = deps.trackedView === undefined ? store : await deps.trackedView(store, 'act');
-  const planned = await planComposite(mode, constituents, tracked, () => makeCtx(deps), {
-    dryRun,
-  });
-  const open =
-    mode === 'update'
-      ? await checkOpenApps(
-          deps,
-          makeCtx(deps),
-          planned.filter((p) => p.status === 'planned'),
-        )
-      : [];
-  const deferred = flags.defer ? open : [];
-  const held = new Set(deferred.map((d) => `${d.pluginId}/${refKey(d.ref)}`));
-  const plans = planned.map((p) => ({
-    ...p,
-    refs: p.refs.filter((r) => !held.has(`${p.plugin.manifest.id}/${refKey(r)}`)),
-  }));
-  // Only what will run counts toward the prompt: a backend that never runs
-  // may still name its refs, for the report.
-  const total = plans.reduce((n, p) => n + (p.status === 'planned' ? p.refs.length : 0), 0);
+  // `all update` is the "update everything outdated" command, so it is not
+  // scoped to the tracked applist, but skip and pin still bind (ADR 0033).
+  // `all install` installs each constituent's whole tracked set.
+  const plan = await (mode === 'update' ? planUpdateRun : planInstallRun)(
+    constituents,
+    { composite: true, showAll: mode === 'update' },
+    { dryRun, defer: flags.defer, healthCheck: false },
+    planEnv(deps),
+  );
+  for (const backend of plan.backends) {
+    printWithheld(backend.withheld, `${backend.plugin.manifest.id}: `);
+  }
 
-  if (total > 0) {
+  if (plan.count > 0) {
     if (process.stdout.isTTY && !flags.yes) {
       const ans = await confirm({
-        message: `This ${mode}s ${total} package(s) across all backends. Continue?`,
+        message: `This ${mode}s ${plan.count} package(s) across all backends. Continue?`,
         initialValue: true,
       });
       if (!confirmed(ans)) {
@@ -258,62 +221,28 @@ async function runCompositeMutation(
       }
     }
     if (!flags.defer) {
-      await offerQuit(open, {
-        ctx: makeCtx(deps),
-        ask: deps.ask,
-        yes: flags.yes,
-        dryRun,
-      });
+      await offerQuit(plan.open, { ctx: makeCtx(deps), ask: deps.ask, yes: flags.yes, dryRun });
     }
   }
-  // The constituents that will act, and of those the ones whose verb needs
-  // root. Pre-authorized once, here at the confirmation step, before the
-  // header and any pane: a refusal is a shortfall for those constituents
-  // alone, and every other one still runs (ADR 0040).
-  const acting = plans
-    .filter((p) => p.status === 'planned' && p.refs.length > 0)
-    .map((p) => p.plugin);
-  const elevation = await authorizeFor(deps, acting, mode, dryRun);
-  if (total > 0) {
-    log.print('');
-    log.print(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
-    log.print('');
-  }
-  if (mode === 'update') {
-    // One record for the whole run, before any backend changes anything.
-    const batches = plans
-      .filter((p) => p.status === 'planned')
-      .map((p) => ({ pluginId: p.plugin.manifest.id, refs: p.refs, before: p.before }));
-    await recordUpdateRun(deps.recordRun, batches, dryRun);
-  }
-  const outcomes = await applyComposite(mode, plans, () => makeCtx(deps), {
-    dryRun,
-    elevation,
-    onListAfter: (plugin, list) =>
-      withSpinner(deps, `Verifying ${plugin.manifest.displayName} packages…`, list),
-  });
+  const result = await applyRun(
+    plan,
+    runAdapters(deps, {
+      begin: () => {
+        log.print('');
+        log.print(log.header(`${verb} ${COMPOSITE_MANIFEST.displayName}`));
+        log.print('');
+      },
+      onListAfter: (plugin, list) =>
+        withSpinner(deps, `Verifying ${plugin.manifest.displayName} packages…`, list),
+    }),
+  );
 
-  // A dry run that would run commands as root says so once, above the
-  // report (ADR 0040). It asks for nothing.
-  if (dryRun) {
-    const note = dryRunElevationNote(acting, mode);
-    if (note) log.print(log.info(note));
-  }
-
-  const planFor = new Map(plans.map((p) => [p.plugin.manifest.id, p]));
-  const runs: PluginRun[] = [];
-  for (const o of outcomes) {
-    if (o.status === 'excluded') log.print(log.info(`${o.pluginId}: excluded (skip.all)`));
-    const plan = planFor.get(o.pluginId);
-    const run = plan && compositeRunFor(plan, o);
-    if (run) runs.push(run);
-  }
-  const report = buildMutationReport(mode, runs, { dryRun, deferred });
+  printElevationNote(result.wouldElevate, mode);
+  for (const id of result.excluded) log.print(log.info(`${id}: excluded (skip.all)`));
+  const report = buildMutationReport(mode, result.runs, { dryRun, deferred: result.deferred });
   printMutationReport(report);
-  await notifyIfAsked(
-    makeCtx(deps),
-    { flag: flags.notify, getStore: async () => store, dryRun },
-    () => mutationNotificationText(report),
+  await notifyIfAsked(makeCtx(deps), { flag: flags.notify, getStore: deps.getStore, dryRun }, () =>
+    mutationNotificationText(report),
   );
 }
 

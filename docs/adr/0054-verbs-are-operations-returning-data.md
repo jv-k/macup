@@ -105,3 +105,11 @@ write verbs, which return their save outcome as data.
   running rather than after it.
 - The composite `all` is still a plugin with its own `list()`, and `install`
   and `update` are still command bodies. Each is a later slice of #134.
+
+## Amendment: install and update are one run in the plugin layer (2026-12-04, #435)
+
+The Consequences above leave `install` and `update` as command bodies. ADR 0087 takes them out:
+an install or update is the Install run / Update run in `src/plugins/run.ts`, planned and then
+applied, and `macup <plugin>` and `all` drive it. The command layer keeps what this ADR gives it:
+it prints the withheld lines, confirms, offers the quit, and renders the report. The run returns
+data and prints nothing.

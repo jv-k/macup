@@ -6,17 +6,18 @@
 //
 // What these prove is the shape of the calls. Whether the real `softwareupdate`
 // accepts a `sudo -n` invocation is the maintainer's check on real hardware.
+// That a declined elevation fails only its own backend's refs, and keeps them
+// off the Run record, is the Update run's rule (test/integration/plugins/run.test.ts).
 
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import systemPlugin from '../../../plugins/system';
-import { buildCompositeCommand } from '../../../src/commands/composite';
 import type { CommandDeps } from '../../../src/commands/from-manifest';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ExecResult, ExecRunOptions } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
-import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
+import { captureConsole } from '../../fixtures/fake-plugin';
 
 const LABEL = 'Safari17.5-20H30SafariSeed1';
 const INSTALL = ['softwareupdate', '--install', LABEL, '--verbose'];
@@ -150,33 +151,5 @@ describe('system install and update run elevated (#119)', () => {
     expect(info).toContain(`[dry-run] ${INSTALL.join(' ')}`);
     expect(io.stderr() + io.stdout()).toContain('sudo -n <command>');
     expect(process.exitCode).not.toBe(1);
-  });
-});
-
-describe('all update with a declined elevation (#119)', () => {
-  const io = captureConsole();
-  // The composite confirms on a TTY; a piped run never prompts.
-  let isTty: PropertyDescriptor | undefined;
-  beforeEach(() => {
-    isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', { value: false, configurable: true });
-  });
-  afterEach(() => {
-    if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-  });
-
-  it('still updates every unprivileged backend, and reports the system update it could not run', async () => {
-    const brew = fakePlugin({ verb: 'update', outdated: ['jq'] });
-    const exec = new SystemMachine([
-      { cmd: 'sudo', args: ['-n', '-v'], result: result(1, 'sudo: a password is required') },
-    ]);
-    const cmd = buildCompositeCommand([brew, systemPlugin], depsFor(exec, { interactive: false }));
-    await runCommand((cmd.subCommands as SubCommandsDef).update as CommandDef, { rawArgs: [] });
-
-    expect(exec.sudoCalls()).toEqual(['sudo -n -v']);
-    const out = io.stdout();
-    expect(out).toMatch(/jq\s+updated/);
-    expect(out).toMatch(new RegExp(`${LABEL}\\s+failed`));
-    expect(process.exitCode).toBe(1);
   });
 });

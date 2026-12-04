@@ -10,7 +10,9 @@
  *
  * The verbs are exported because the command tree is one of their two
  * consumers (ADR 0054). Each calls the operation and renders what comes back;
- * the citty `run()` bodies parse the flags into a scope and call one (#144).
+ * `install` and `update` start the Install run / Update run
+ * (`plugins/run.ts`, ADR 0087) and print, prompt and report around it. The
+ * citty `run()` bodies parse the flags into a scope and call one (#144).
  *
  * @module
  */
@@ -18,20 +20,16 @@
 import { type CommandDef, defineCommand } from 'citty';
 import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
-import { type RecordRun, recordUpdateRun } from '../config/runs';
+import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
-import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/elevation';
+import { authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
   listPackages,
   pinPackage,
-  planInstall,
-  planUpdate,
-  refKey,
-  runBatch,
   skipPackages,
   trackPackages,
   unpinPackage,
@@ -39,14 +37,23 @@ import {
   untrackPackages,
   withMarker,
 } from '../plugins/operations';
-import type { DeferredPackage } from '../plugins/plugin-run';
-import { errorMessage, probeOrThrow } from '../plugins/probe';
+import { errorMessage } from '../plugins/probe';
+import {
+  type Authorize,
+  type BackendPlan,
+  type PlanEnv,
+  type RunAdapters,
+  type RunPlan,
+  type RunProgress,
+  type Withheld,
+  applyRun,
+  planInstallRun,
+  planUpdateRun,
+} from '../plugins/run';
 import { flagForSubtype } from '../plugins/subtype-table';
 import type {
   ExecRunner,
-  ListOptions,
   Logger,
-  PackageRef,
   PackageStatus,
   Plugin,
   PluginContext,
@@ -60,7 +67,7 @@ import {
   printMutationReport,
 } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
-import { type Asker, checkOpenApps, offerQuit } from './open-apps';
+import { type Asker, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { type SpinnerDeps, withSpinner, withUserActionSpinner } from './spinner';
 import { resolveSubtypeOrExit } from './subtype';
@@ -102,20 +109,17 @@ export interface CommandDeps extends SpinnerDeps {
 }
 
 /**
- * The run's one pre-authorization for `mode` over the plugins that will act
- * (`authorizeRun`, ADR 0040), with the runner, terminal and signal read off
- * `deps`. Call it at the confirmation step, before the first spinner.
- * @returns undefined when no plugin needs root for `mode` or the run is dry.
+ * The run's one pre-authorization (`authorizeRun`, ADR 0040), with the
+ * runner, terminal and signal read off `deps`: the authorize adapter every
+ * run the command line starts hands to `applyRun`, which calls it at most
+ * once, after the caller's prompts and before the first spinner, and never on
+ * a dry run.
  */
-export function authorizeFor(
-  deps: CommandDeps,
-  plugins: readonly Plugin[],
-  mode: MutationMode,
-  dryRun: boolean,
-): Promise<Elevation | undefined> {
+export function authorizeFor(deps: CommandDeps): Authorize {
   const exec = deps.pluginContext?.exec ?? deps.exec;
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
-  return authorizeRun(plugins, mode, exec, { dryRun, interactive, signal: deps.signal });
+  return (plugins, verb) =>
+    authorizeRun(plugins, verb, exec, { dryRun: false, interactive, signal: deps.signal });
 }
 
 /**
@@ -157,106 +161,122 @@ function reportWrite<T>(
   if (result.backupPath) log.print(log.trace(`Backup: ${result.backupPath}`));
 }
 
-/** What {@link finishMutation} needs to know about the run beyond the plugin. */
-interface MutationRun {
-  readonly mode: MutationMode;
-  readonly refs: readonly PackageRef[];
-  /**
-   * The listing the verb already took to select its refs (`update`'s outdated
-   * set). Absent, the tail takes a full listing before the batch, the snapshot
-   * that tells `already-present` from `installed` (`install`, ADR 0052 rule 2).
-   */
-  readonly before?: readonly PackageStatus[];
-  readonly subtype: string | undefined;
-  readonly dryRun: boolean;
-  /** Held back because their app is open (ADR 0077), none of them in `refs`; reported `deferred`. */
-  readonly deferred?: readonly DeferredPackage[];
+/**
+ * The adapters every run the command line starts hands to `applyRun`: the
+ * runner's one pre-authorization (`authorizeRun`, ADR 0040), at a terminal
+ * when a person is there to type a password, and the Run record sink.
+ */
+export function runAdapters(deps: CommandDeps, progress: RunProgress): RunAdapters {
+  return {
+    ctx: () => makeCtx(deps),
+    authorize: authorizeFor(deps),
+    ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
+    progress,
+  };
 }
 
 /**
- * The apply → verify → report tail `install` and `update` share (#188): the
- * header, the Backend batch with its counter lines, health check and the
- * listing after it, the render, and the exit code. A dry run takes no
- * snapshot and reports every ref `planned` (ADR 0056). A listing after the
- * batch that cannot be taken is a failed backend in the printed report, text
- * or `--json`, with exit 1 (ADR 0052 rules 4 and 7). Callers plan the refs and
- * print their own pre-run lines; the invariant tail lived in both verbs before.
- * @returns the report, printed or not, so the caller can notify from it (#88).
- * @throws Error when the manifest advertises the verb without the method, which
- * a capability must not (the conformance suite holds every built-in to it);
- * otherwise whatever `check()` or `list()` raised from the listing before the
- * batch, or a ref's own `install()`/`update()` under cancellation.
+ * What a run the command line starts plans with: the tracked store, and a
+ * spinner around each backend's planning probe when `checking` names one,
+ * and around the open-app lookup.
  */
-async function finishMutation(
+export function planEnv(deps: CommandDeps, checking?: string): PlanEnv {
+  return {
+    ctx: () => makeCtx(deps),
+    openStore: openTracked(deps, 'act'),
+    ...(checking ? { onProbe: (_plugin, probe) => withSpinner(deps, checking, probe) } : {}),
+    onFindOpenApps: (find) => withSpinner(deps, 'Checking for open apps…', find),
+  };
+}
+
+/**
+ * Print a backend's withheld buckets (ADR 0034), each on its own line, with
+ * `prefix` ahead of each where the run spans several backends. Unenforceable
+ * pins still upgrade (ADR 0023 stays permissive), but the run says so first
+ * instead of applying them silently.
+ */
+export function printWithheld(withheld: Withheld, prefix = ''): void {
+  const pinned = (rows: readonly PackageStatus[]) =>
+    rows.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ');
+  if (withheld.pinnedBlocked.length > 0) {
+    log.print(`${prefix}Pinned (skipping): ${pinned(withheld.pinnedBlocked)}`);
+  }
+  if (withheld.pinUnenforceable.length > 0) {
+    log.print(
+      `${prefix}Pin not enforceable (upgrading anyway): ${pinned(withheld.pinUnenforceable)}`,
+    );
+  }
+  if (withheld.skipped.length > 0) {
+    log.print(`${prefix}Skipped: ${withheld.skipped.map((s) => s.ref.name).join(', ')}`);
+  }
+}
+
+/**
+ * The one backend of a `macup <plugin>` run. An unavailable backend still
+ * aborts the run before any ref is attempted (ADR 0052 rule 5), with the
+ * error its probe threw.
+ * @throws the probe's `ErrPluginUnavailable` when the backend is unavailable.
+ */
+function soleBackend(plan: RunPlan): BackendPlan | undefined {
+  const [backend] = plan.backends;
+  if (backend?.status === 'unavailable') throw backend.error;
+  return backend;
+}
+
+/**
+ * The apply → report tail `install` and `update` share (#188): the run with
+ * its header, counter lines, health check and the listing after the batch,
+ * then the render. A dry run reports every ref `planned` and says which
+ * commands would run as root (ADR 0056, ADR 0040). A planning listing or a
+ * listing after the batch that cannot be taken is a failed backend in the
+ * printed report, text or `--json`, with exit 1 (ADR 0052 rules 4 and 7).
+ * With nothing run, text mode prints no report unless a package was held back
+ * or the backend failed; `--json` still owes its caller a document.
+ * @returns the report, printed or not, so the caller can notify from it (#88).
+ * @throws a ref's own `install()`/`update()` failure once the run is cancelled.
+ */
+async function finishRun(
   deps: CommandDeps,
   plugin: Plugin,
-  run: MutationRun,
+  plan: RunPlan,
 ): Promise<MutationReport> {
   const { manifest } = plugin;
-  const { mode, refs, dryRun, subtype } = run;
-  const reportOpts = { dryRun, deferred: run.deferred ?? [] };
-  // The same listing at both ends, so an unavailable backend surfaces the same
-  // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
-  const { label, listOptions } = MUTATE_VERBS[mode];
-  const listOpts: ListOptions = { subtype, ...listOptions };
-
-  if (refs.length === 0) {
-    // Nothing ran, so text mode has nothing to report unless a package was
-    // held back; --json still owes its caller a document, and the empty
-    // report is that document.
-    const none = await runBatch(plugin, makeCtx(deps), mode, [], {
-      before: run.before ?? [],
-      dryRun,
-    });
-    const report = buildMutationReport(mode, [none.run], reportOpts);
-    if (log.isJsonOutput() || reportOpts.deferred.length > 0) printMutationReport(report);
-    return report;
-  }
-
-  // Pre-authorize here, before the first spinner, if the verb needs root:
-  // the terminal is quiet, so the password prompt cannot land in the
-  // output. A refusal comes back as data and the verb is reported as not
-  // run (ADR 0040). A dry run asks nothing.
-  const elevation = await authorizeFor(deps, [plugin], mode, dryRun);
-
-  // The before snapshot's only reader is a wet report, so a dry run takes
-  // none.
-  const before =
-    run.before ??
-    (dryRun
-      ? []
-      : await withSpinner(deps, `Checking ${manifest.displayName} packages…`, () =>
-          probeOrThrow(plugin, makeCtx(deps), listOpts),
-        ));
-
-  log.print('');
-  log.print(log.header(`${label} ${manifest.displayName}`, refs.length));
-  log.print('');
-  // Every ref is attempted whatever happened to the one before it (ADR 0052),
-  // dry run or not (ADR 0056 rule 7), with the counter line around each and
-  // the health check after the batch (#152), then the listing that judges it
-  // (ADR 0052 rule 2), all inside the batch. A dry health check runs nothing,
-  // so no spinner frames its `[dry-run]` line (#200).
-  const batch = await runBatch(plugin, makeCtx(deps), mode, refs, {
-    before,
-    subtype,
-    dryRun,
-    elevation,
-    onAttempt: (ref, index, total, attempt) =>
-      withUserActionSpinner(deps, log.counter(index, total, label, ref.name), attempt),
-    onHealthCheck: dryRun
-      ? undefined
-      : (check) => withSpinner(deps, `Checking ${manifest.id} health…`, check),
-    onListAfter: (list) => withSpinner(deps, `Verifying ${manifest.displayName} packages…`, list),
+  const { label } = MUTATE_VERBS[plan.verb];
+  const result = await applyRun(
+    plan,
+    runAdapters(deps, {
+      begin: () => {
+        log.print('');
+        log.print(log.header(`${label} ${manifest.displayName}`, plan.count));
+        log.print('');
+      },
+      onAttempt: (_plugin, ref, index, total, attempt) =>
+        withUserActionSpinner(deps, log.counter(index, total, label, ref.name), attempt),
+      onHealthCheck: (_plugin, check) =>
+        withSpinner(deps, `Checking ${manifest.id} health…`, check),
+      onListAfter: (_plugin, list) =>
+        withSpinner(deps, `Verifying ${manifest.displayName} packages…`, list),
+    }),
+  );
+  printElevationNote(result.wouldElevate, plan.verb);
+  const report = buildMutationReport(plan.verb, result.runs, {
+    dryRun: plan.policy.dryRun,
+    deferred: result.deferred,
   });
-
-  if (dryRun) {
-    const note = dryRunElevationNote([plugin], mode);
-    if (note) log.print(log.info(note));
+  const failed = result.runs.some((r) => r.kind === 'failed');
+  if (plan.count > 0 || failed || result.deferred.length > 0 || log.isJsonOutput()) {
+    printMutationReport(report);
   }
-  const report = buildMutationReport(mode, [batch.run], reportOpts);
-  printMutationReport(report);
   return report;
+}
+
+/**
+ * The line a dry run prints above its report when any backend would have run
+ * as root, since a dry run asks for no password (ADR 0040).
+ */
+export function printElevationNote(wouldElevate: readonly Plugin[], verb: MutationMode): void {
+  const note = dryRunElevationNote(wouldElevate, verb);
+  if (note) log.print(log.info(note));
 }
 
 /**
@@ -446,8 +466,8 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   }
 }
 
-/** How one `install` runs: the verb's flags and positionals, resolved. */
-export interface InstallRun {
+/** The flags and positionals one `install` takes, resolved. */
+export interface InstallFlags {
   /** The subtype whose applist key the tracked refs come from; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names; the tracked set under the subtype's key when empty. */
@@ -458,47 +478,42 @@ export interface InstallRun {
 }
 
 /**
- * `macup <plugin> install` for this scope: availability, the plan (#142),
- * then the apply → verify → report tail.
- * @throws whatever `check()`, `list()` or the store raised: an unavailable
- * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
- * A ref's own `install()` failure is caught and reported rather than thrown,
+ * `macup <plugin> install` for this scope: the Install run's plan (ADR 0087),
+ * with the listing before taken now, ahead of any password prompt, then the
+ * run and its report.
+ * @throws the backend's `ErrPluginUnavailable` before any ref is attempted
+ * (ADR 0052 rule 5), and whatever the store raised. A ref's own `install()`
+ * failure, or a listing that cannot be taken, is reported rather than thrown,
  * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
  * the run.
  */
 export async function runInstall(
   plugin: Plugin,
   deps: CommandDeps,
-  run: InstallRun,
+  flags: InstallFlags,
 ): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], dryRun = false } = run;
-
-  // Availability first, before the applist is read or a snapshot taken,
-  // so an unavailable backend fails outright exactly as it did before
-  // the report existed (ADR 0052 rule 5). The snapshots the tail takes
-  // run `check()` again inside the probe; it is a PATH lookup, so the
-  // repeat costs nothing and keeps both probes the shape `update` uses.
-  await plugin.check(makeCtx(deps));
+  const { subtype, names = [], dryRun = false } = flags;
   // The explicit names, or the tracked set under the subtype's key; a
   // plugin with no applist (system, xcode) installs explicit names only,
   // so an argless invocation has nothing to do and no key to point at.
-  const plan = await planInstall(plugin, openTracked(deps, 'act'), { subtype, names });
-  if (plan.emptyKey !== undefined) {
-    log.print(log.info(`No packages tracked in ${plan.emptyKey}.`));
+  const plan = await planInstallRun(
+    [plugin],
+    { subtype, names },
+    { dryRun },
+    planEnv(deps, `Checking ${manifest.displayName} packages…`),
+  );
+  const emptyKey = soleBackend(plan)?.emptyKey;
+  if (emptyKey !== undefined) {
+    log.print(log.info(`No packages tracked in ${emptyKey}.`));
     log.print(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
   }
-  const report = await finishMutation(deps, plugin, {
-    mode: 'install',
-    refs: plan.refs,
-    subtype,
-    dryRun,
-  });
-  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
+  const report = await finishRun(deps, plugin, plan);
+  await notifyAfterRun(deps, report, { notify: flags.notify, names, dryRun });
 }
 
-/** How one `update` runs: the verb's flags and positionals, resolved. */
-export interface UpdateRun {
+/** The flags and positionals one `update` takes, resolved. */
+export interface UpdateFlags {
   /** The subtype the listing and the tracked read are bound to; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names: only these, and tracked scoping does not apply. */
@@ -515,89 +530,49 @@ export interface UpdateRun {
 }
 
 /**
- * `macup <plugin> update` for this scope: the plan (#142) with its withheld
- * buckets said first, then the open apps (ADR 0077): held back, or under
- * `--no-defer` offered a quit, then the apply → verify → report tail.
- * @throws whatever `check()`, `list()` or the store raised: an unavailable
- * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
- * A ref's own `update()` failure is caught and reported rather than thrown,
- * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
- * the run.
+ * `macup <plugin> update` for this scope: the Update run's plan (ADR 0087)
+ * with its withheld buckets said first, then under `--no-defer` the quit
+ * offer for the open apps (ADR 0077), then the run and its report.
+ * @throws the backend's `ErrPluginUnavailable` before any ref is attempted
+ * (ADR 0052 rule 5), and whatever the store raised: invalid YAML or a denied
+ * read propagates, so the user finds out their pins are not honored rather
+ * than silently upgrading across them. A ref's own `update()` failure, or a
+ * listing that cannot be taken, is reported rather than thrown, dry run or
+ * not, unless the run was cancelled (`deps.signal`): Ctrl-C ends the run.
  */
-export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
+export async function runUpdate(
+  plugin: Plugin,
+  deps: CommandDeps,
+  flags: UpdateFlags,
+): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], showAll = false, dryRun = false } = run;
-  const { defer = true, yes = false } = run;
-
-  // The outdated listing, the pin/skip selection over it, and the scoping
-  // to explicit names or the tracked set all come back as data from the
-  // operation (#142). ConfigStore.load() returns an empty doc on ENOENT, so
-  // the "no config yet" case flows through with empty pin/skip sets and no
-  // filtering. Anything the store throws (invalid YAML, permission denied)
-  // is a real error and propagates, so the user finds out their pins aren't
-  // honored rather than silently upgrading across them.
-  const plan = await withSpinner(
-    deps,
-    `Checking ${manifest.displayName} for outdated packages…`,
-    () => planUpdate(plugin, makeCtx(deps), openTracked(deps, 'act'), { subtype, names, showAll }),
+  const { subtype, names = [], showAll = false, dryRun = false } = flags;
+  const { defer = true, yes = false } = flags;
+  const plan = await planUpdateRun(
+    [plugin],
+    { subtype, names, showAll },
+    { dryRun, defer },
+    planEnv(deps, `Checking ${manifest.displayName} for outdated packages…`),
   );
-  // Unenforceable pins still upgrade (ADR 0023 stays permissive), but we
-  // say so first instead of applying them silently (ADR 0034).
-  if (plan.pinnedBlocked.length > 0) {
-    log.print(
-      `Pinned (skipping): ${plan.pinnedBlocked.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ')}`,
-    );
-  }
-  if (plan.pinUnenforceable.length > 0) {
-    log.print(
-      `Pin not enforceable (upgrading anyway): ${plan.pinUnenforceable
-        .map((s) => `${s.ref.name}@${s.pinnedAt}`)
-        .join(', ')}`,
-    );
-  }
-  if (plan.skipped.length > 0) {
-    log.print(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
-  }
-
-  // Carry the whole plugin-reported ref as listed — appstore mutations
-  // resolve by Adam ID / bundle ID, so a name-only ref makes `mas upgrade`
-  // fail on any app whose name isn't its ID, and the kind is the one the
-  // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
-  // the id `xcode`, and the report matches each ref to its after-snapshot
-  // entry by kind and name.
-  const open = await checkOpenApps(deps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
-  const deferred = defer ? open : [];
+  const backend = soleBackend(plan);
+  if (backend?.status === 'planned') printWithheld(backend.withheld);
   if (!defer) {
-    await offerQuit(open, { ctx: makeCtx(deps), ask: deps.ask, yes, dryRun });
+    await offerQuit(plan.open, { ctx: makeCtx(deps), ask: deps.ask, yes, dryRun });
   }
-  const held = new Set(deferred.map((d) => refKey(d.ref)));
-  const refs = plan.refs.filter((r) => !held.has(refKey(r)));
-  if (plan.refs.length === 0) {
+  // Nothing outdated in scope, as against everything held back for an open app.
+  if (backend?.status === 'planned' && plan.count === 0 && plan.deferred.length === 0) {
     if (names.length > 0) {
       log.print(
         log.info(
-          `No matching outdated packages for: ${plan.unmatched.join(', ')}. (Use \`${manifest.id} list --only-outdated\` to see what's outdated.)`,
+          `No matching outdated packages for: ${backend.unmatched.join(', ')}. (Use \`${manifest.id} list --only-outdated\` to see what's outdated.)`,
         ),
       );
     } else {
       log.print(log.success(`All ${manifest.displayName} packages are up-to-date!`));
     }
   }
-  // Before the batch, so a run cut short still leaves what it started from.
-  await recordUpdateRun(
-    deps.recordRun,
-    [{ pluginId: manifest.id, refs, before: plan.statuses }],
-    dryRun,
-  );
-  const report = await finishMutation(deps, plugin, {
-    mode: 'update',
-    refs,
-    before: plan.statuses,
-    subtype,
-    dryRun,
-    deferred,
-  });
-  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
+  const report = await finishRun(deps, plugin, plan);
+  await notifyAfterRun(deps, report, { notify: flags.notify, names, dryRun });
 }
 
 /**

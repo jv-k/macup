@@ -188,7 +188,7 @@ export function planEnv(deps: CommandDeps, checking?: string): PlanEnv {
  * `prefix` ahead of each where the run spans several backends.
  */
 export function printWithheld(withheld: Withheld, prefix = ''): void {
-  for (const line of withheldLines(withheld)) log.print(`${prefix}${line}`);
+  for (const line of withheldLines(withheld, prefix)) log.print(line);
 }
 
 /**

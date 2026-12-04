@@ -10,8 +10,9 @@
  * `confirmRemoval`, which lists the removal set, defaults to no, aborts with
  * no terminal unless `--yes`, and pre-authorizes root (ADR 0039, ADR 0040).
  * `update` renders its place and upgrade reports as one table, then the
- * surplus (ADR 0063, ADR 0082 decision 12). `add` and `remove` edit one
- * bundle file, and `fetch` fills the cache (ADR 0062, ADR 0082).
+ * upgrade's withheld buckets and the surplus (ADR 0034, ADR 0063, ADR 0082
+ * decision 12). `add` and `remove` edit one bundle file, and `fetch` fills
+ * the cache (ADR 0062, ADR 0082).
  *
  * `--json` prints the report document alone on stdout, and every human line,
  * the preview and the warnings included, goes to stderr (ADR 0056, ADR 0086).
@@ -59,7 +60,7 @@ import {
   surplusSection,
   updateTable,
 } from './bundle-render';
-import { exitCodeFor } from './mutation-report';
+import { exitCodeFor, withheldLines } from './mutation-report';
 import { subtypeFromArgs, validateSubtypeArg } from './subtype';
 
 /** A bundle verb's handler: its parsed args, the run's deps, and how it asks. */
@@ -312,9 +313,14 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       (await authorizeBundle(placing, 'install', prompts, deps)) ??
       (await authorizeBundle(updating, 'update', prompts, deps));
   }
-  const result = await applyBundleUpdate(plan, bdeps, withElevation(elevation));
+  const result = await applyBundleUpdate(plan, bdeps, {
+    ...withElevation(elevation),
+    ...(deps.recordRun === undefined ? {} : { recordRun: deps.recordRun }),
+  });
+  const held = result.withheld.flatMap((w) => withheldLines(w, `${w.pluginId}: `));
   if (json) {
-    const { warnings: _warnings, ...document } = result;
+    for (const line of held) logui.print(line);
+    const { warnings: _warnings, withheld: _withheld, ...document } = result;
     logui.printDocument(document);
   } else {
     const bundle = place.portable ?? place.name;
@@ -322,6 +328,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       [
         '',
         updateTable(result, plugins, deps.color),
+        ...(held.length === 0 ? [] : ['', ...held]),
         ...surplusSection(
           bundle,
           result.surplus.map((s) => s.record),

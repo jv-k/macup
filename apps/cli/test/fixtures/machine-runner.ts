@@ -21,7 +21,7 @@ export interface MachineSetup {
   readonly formulas?: readonly string[];
   /** Installed casks. */
   readonly casks?: readonly string[];
-  /** Installed formulas that are behind, each with the version brew offers. */
+  /** Installed formulas and casks that are behind, each with the version brew offers. */
   readonly outdated?: Readonly<Record<string, string>>;
   /** Installed App Store apps, by Adam id. */
   readonly apps?: Readonly<Record<string, string>>;
@@ -105,8 +105,16 @@ export class MachineRunner extends FixtureExecRunner {
           }));
         return ok(JSON.stringify({ formulae, casks: [] }));
       }
-      if (line === 'outdated --json=v2 --cask')
-        return ok(JSON.stringify({ formulae: [], casks: [] }));
+      if (line === 'outdated --json=v2 --cask') {
+        const casks = [...this.outdated]
+          .filter(([n]) => this.casks.has(n))
+          .map(([name, current]) => ({
+            name,
+            installed_versions: '1.0.0',
+            current_version: current,
+          }));
+        return ok(JSON.stringify({ formulae: [], casks }));
+      }
       if (line === 'doctor') return ok();
       if (args[0] === 'install') {
         (args[1] === '--cask' ? this.casks : this.formulas).add(listedName);

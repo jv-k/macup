@@ -553,7 +553,9 @@ export class DashboardSession {
   }
 
   // Plan and run a bundle update. Root is asked for the place phase's
-  // install, else the upgrade's, as `bundle update` asks (ADR 0040).
+  // install, else the upgrade's, as `bundle update` asks (ADR 0040). Its
+  // upgrade phase is an Update run, so it defers open apps and writes the
+  // Run record, and its withheld buckets are said with the outcomes.
   private async bundleUpdate(ref: string): Promise<VerbResult> {
     const deps = this.bundleDeps();
     const plan = await planBundleUpdate(ref, deps);
@@ -562,7 +564,14 @@ export class DashboardSession {
       (await this.deps.authorize(upgradingPlugins(plan), 'update'));
     const bundle = plan.place.portable ?? plan.place.name;
     this.say('step', `${RUNNING['bundle-update']} ${bundle}${log.GLYPHS.ellipsis}`);
-    const result = await applyBundleUpdate(plan, deps, withElevation(elevation));
+    const result = await applyBundleUpdate(plan, deps, {
+      ...withElevation(elevation),
+      ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
+    });
+    for (const withheld of result.withheld) {
+      for (const line of withheldLines(withheld, `${withheld.pluginId}: `))
+        this.say('warning', line);
+    }
     this.sayEntries([...result.place.packages, ...result.upgrade.packages]);
     const surplus = result.surplus.map((s) => s.record);
     this.saySurplus(bundle, surplus);
@@ -633,9 +642,8 @@ export class DashboardSession {
     );
     for (const id of plan.excluded) this.say('warning', `Excluded by skip.all: ${id}`);
     for (const { plugin, withheld } of plan.backends) {
-      for (const line of withheldLines(withheld)) {
-        this.say('warning', `${plugin.manifest.id}: ${line}`);
-      }
+      for (const line of withheldLines(withheld, `${plugin.manifest.id}: `))
+        this.say('warning', line);
     }
     this.deferred.push(...plan.deferred);
     this.sayEntries(buildMutationReport('update', [], { deferred: plan.deferred }).packages);

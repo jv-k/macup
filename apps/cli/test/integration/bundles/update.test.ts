@@ -1,15 +1,17 @@
 // #346 part 3: `bundle update` reconciles up, and `--prune` backs the surplus
 // out. Real plugins run over a fixture runner with a machine behind it, and
 // every file lives in a mkdtemp sandbox.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { State } from '../../../src/bundles/state';
 import {
+  type BundleUpdateApplyOptions,
   applyBundleUpdate,
   bundleUpdateExitCode,
   planBundleUpdate,
 } from '../../../src/bundles/update';
 import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
 import { MachineRunner, failed } from '../../fixtures/machine-runner';
+import { lsappinfo } from '../../fixtures/open-apps';
 
 const box = bundleSandbox();
 
@@ -26,10 +28,14 @@ const installed: Partial<State> = {
   },
 };
 
-async function update(machine: MachineRunner, opts: { dryRun?: boolean; prune?: boolean } = {}) {
+async function update(
+  machine: MachineRunner,
+  opts: { dryRun?: boolean; prune?: boolean } = {},
+  apply: BundleUpdateApplyOptions = {},
+) {
   await box.state(installed);
   const deps = box.deps(await box.applist({ bundles: ['dev'] }), machine);
-  return applyBundleUpdate(await planBundleUpdate('dev', deps, opts), deps);
+  return applyBundleUpdate(await planBundleUpdate('dev', deps, opts), deps, apply);
 }
 
 describe('bundle update (#346)', () => {
@@ -89,7 +95,35 @@ describe('bundle update (#346)', () => {
     const result = await update(machine);
 
     expect(result.upgrade.packages).toEqual([]);
+    expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(['jq']);
     expect(machine.ran('brew upgrade')).toBe(false);
+  });
+
+  it('runs the upgrade phase as an Update run: an open app is held back, and the Run record holds what runs (ADR 0077, ADR 0078)', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq', 'fd'], casks: ['iterm2'] } });
+    const info = { casks: [{ token: 'iterm2', artifacts: [{ app: ['iTerm.app'] }] }] };
+    const machine = new MachineRunner({
+      formulas: ['jq', 'fd'],
+      casks: ['iterm2'],
+      outdated: { jq: '1.7.0', iterm2: '3.5.0' },
+      fixtures: [
+        {
+          cmd: 'brew',
+          args: ['info', '--json=v2', '--cask', 'iterm2'],
+          result: { stdout: JSON.stringify(info), stderr: '', exitCode: 0 },
+        },
+        { cmd: 'lsappinfo', args: ['list'], result: lsappinfo('/Applications/iTerm.app') },
+      ],
+    });
+    const recordRun = vi.fn(async () => {});
+
+    const result = await update(machine, {}, { recordRun });
+
+    expect(outcomes(result.upgrade)).toEqual({ jq: 'updated', iterm2: 'deferred' });
+    expect(machine.ran('brew upgrade --cask iterm2')).toBe(false);
+    expect(recordRun).toHaveBeenCalledWith([
+      { plugin: 'brew', kind: 'formula', name: 'jq', version: '1.0.0' },
+    ]);
   });
 
   it('plans a dry run and leaves state.yaml unchanged', async () => {

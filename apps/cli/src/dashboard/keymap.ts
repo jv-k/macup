@@ -234,6 +234,16 @@ const scrollBindings = (
     };
   });
 
+/** q, which quits from the layers that do not take it for typing. */
+const quits = (layer: LayerId): Binding => ({
+  layer,
+  takes: named('q'),
+  live: always,
+  action: () => ({ kind: 'quit' }),
+  hint: { cap: 'q', word: 'Quit' },
+  help: QUIT_HELP,
+});
+
 /**
  * Every binding, in the order the hint line shows them, and the rows with no
  * route yet in the order the help shows them. The drop ranks keep `? Help`
@@ -388,14 +398,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     action: () => ({ kind: 'clear-filter' }),
     help: ESCAPE_HELP,
   },
-  {
-    layer: 'global',
-    takes: named('q'),
-    live: always,
-    action: () => ({ kind: 'quit' }),
-    hint: { cap: 'q', word: 'Quit' },
-    help: QUIT_HELP,
-  },
+  quits('global'),
   // Ctrl-C quits from every mode, a modal one included.
   {
     layer: 'system',
@@ -445,14 +448,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     hint: { cap: 'esc', word: 'Cancel' },
     help: ESCAPE_HELP,
   },
-  {
-    layer: 'confirm',
-    takes: named('q'),
-    live: always,
-    action: () => ({ kind: 'quit' }),
-    hint: { cap: 'q', word: 'Quit' },
-    help: QUIT_HELP,
-  },
+  quits('confirm'),
   { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
   // The filter takes every key while it is typed: Return keeps it, Escape clears it.
   {
@@ -495,14 +491,7 @@ const BINDINGS: readonly (Binding | Unrouted)[] = [
     hint: { cap: '?', word: 'Help' },
     help: HELP_HELP,
   },
-  {
-    layer: 'help',
-    takes: named('q'),
-    live: always,
-    action: () => ({ kind: 'quit' }),
-    hint: { cap: 'q', word: 'Quit' },
-    help: QUIT_HELP,
-  },
+  quits('help'),
 ];
 
 /** The bindings that route a key. */
@@ -545,11 +534,11 @@ export function route(mode: Mode, key: Key): Action | undefined {
  */
 export function hints(mode: Mode): readonly KeyHint[] {
   const reached = new Set(stack(mode).map((l) => l.id));
-  const live = ROUTED.filter(
+  const hinted = ROUTED.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   ).sort((a, b) => Number(b.layer === 'drawer') - Number(a.layer === 'drawer'));
   const shown = new Set<string>();
-  return live.flatMap(({ hint }) => {
+  return hinted.flatMap(({ hint }) => {
     if (hint === undefined || shown.has(hint.cap)) return [];
     shown.add(hint.cap);
     return [

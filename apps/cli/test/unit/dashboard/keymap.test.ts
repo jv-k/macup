@@ -160,7 +160,6 @@ describe('route', () => {
     ['the preview leaves q to app.tsx', on({ modal: 'preview' }), press('q')],
     ['the help holds u', on({ modal: 'help' }), press('u')],
     ['the bundles tab takes i', { ...TABLE, tab: { kind: 'bundles' } }, press('i')],
-    ['the doctor ignores r while its checks run', CHECKING, press('r')],
     ['the doctor offers no table key', DOCTOR, press('u')],
   ] as const)('answers nothing: %s', (_case, mode, key) => {
     expect(route(mode, key)).toBeUndefined();

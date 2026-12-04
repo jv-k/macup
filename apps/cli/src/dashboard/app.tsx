@@ -982,8 +982,9 @@ export function Dashboard({
     }
     // The bundles tab: its own keys, r reads the bundles and checks every
     // backend again, and i, u and x act on the open bundle, else the one at
-    // the cursor. One verb at a time, as on every tab.
-    if (onBundles) {
+    // the cursor. One verb at a time, as on every tab. A modal layer the key
+    // map holds, such as the help, keeps every key it does not take.
+    if (onBundles && modal === undefined) {
       if (bundleTab.key(key, bundlePage)) return;
       if (running !== undefined) return;
       if (key.name === 'r') {

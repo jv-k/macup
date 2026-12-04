@@ -65,7 +65,7 @@ const HINTS: Record<Shell, string> = {
  * Write {@link completionScript}'s script for `shell` to the canonical
  * install path. For zsh, also wipes any `.zcompdump*` caches so the
  * next `compinit` picks up the new file.
- * @param registry the real backends only; the completions module appends `all`.
+ * @param registry the real backends, as {@link completionScript} takes them.
  */
 export async function installCompletions(
   shell: Shell,

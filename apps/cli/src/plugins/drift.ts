@@ -107,9 +107,42 @@ export function driftOf(plan: DetectionPlan, tracked: TrackedStore): Drift {
         untracked: covered ? additions : [],
         missing,
         additions,
-        prunable: missing.filter((m) => m.claims.includes(APPLIST_CLAIM)).map((m) => m.name),
+        prunable: remediesOf(missing).packages,
       };
     }),
     unresolved: tracked.unresolved?.() ?? [],
   };
+}
+
+/** What resolves a set of tracked names that are not installed, by who claims them. */
+export interface Remedies {
+  /**
+   * The names the applist claims. Each is resolved per package through its
+   * backend's own verbs: install it, or untrack it.
+   */
+  readonly packages: string[];
+  /**
+   * The bundles that claim at least one of the names, each once, in the order
+   * the names first claim them. `macup bundle update <ref>` places what the
+   * bundle lacks with provenance (ADR 0063), where a direct install writes
+   * none (ADR 0039), and nothing drops one package from a bundle (ADR 0085).
+   */
+  readonly bundles: string[];
+}
+
+/**
+ * The remedies for missing names, one per claim: the applist claim asks for
+ * the package verbs, and a bundle claim for that bundle's update. A name both
+ * claim gets both (ADR 0085).
+ */
+export function remediesOf(missing: readonly MissingName[]): Remedies {
+  const packages: string[] = [];
+  const bundles = new Set<string>();
+  for (const { name, claims } of missing) {
+    for (const claim of claims) {
+      if (claim === APPLIST_CLAIM) packages.push(name);
+      else bundles.add(claim);
+    }
+  }
+  return { packages, bundles: [...bundles] };
 }

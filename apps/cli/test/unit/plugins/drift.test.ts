@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ApplistKey } from '../../../src/config/schema';
 import type { DetectionPlan } from '../../../src/plugins/detect';
-import { driftOf } from '../../../src/plugins/drift';
+import { driftOf, remediesOf } from '../../../src/plugins/drift';
 import type { TrackedStore } from '../../../src/plugins/operations';
 
 const FORMULAS = 'brew.formulas' as ApplistKey;
@@ -104,5 +104,38 @@ describe('driftOf', () => {
     );
 
     expect(drift.perKey[0]?.missing).toEqual([{ name: 'jq', claims: ['applist'] }]);
+  });
+});
+
+describe('remediesOf', () => {
+  // The remedy follows the claim (ADR 0085): the applist's claim is resolved
+  // per package, by install or untrack, and a bundle's by one bundle update.
+  it.each([
+    {
+      rule: 'the applist alone: the package verbs, and no bundle',
+      missing: [{ name: 'wget', claims: ['applist'] }],
+      want: { packages: ['wget'], bundles: [] },
+    },
+    {
+      rule: 'a bundle alone: no package verb, and one bundle update',
+      missing: [{ name: 'wget', claims: ['dev'] }],
+      want: { packages: [], bundles: ['dev'] },
+    },
+    {
+      rule: 'both: the package verbs and the bundle update',
+      missing: [{ name: 'wget', claims: ['applist', 'dev'] }],
+      want: { packages: ['wget'], bundles: ['dev'] },
+    },
+    {
+      rule: 'several names: each bundle once, in first-claim order',
+      missing: [
+        { name: 'wget', claims: ['work', 'dev'] },
+        { name: 'jq', claims: ['applist', 'dev'] },
+        { name: 'fd', claims: ['dev'] },
+      ],
+      want: { packages: ['jq'], bundles: ['work', 'dev'] },
+    },
+  ])('$rule', ({ missing, want }) => {
+    expect(remediesOf(missing)).toEqual(want);
   });
 });

@@ -12,12 +12,9 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
-import { generateBashCompletions } from '../completions/bash';
-import { generateFishCompletions } from '../completions/fish';
-import { generateZshCompletions } from '../completions/zsh';
+import { completionScript } from '../completions';
 import type { Plugin } from '../plugins/types';
-import { withComposite } from './composite';
-import { SUPPORTED_SHELLS, type Shell, detectShellFromEnv, isShell } from './shell';
+import { SUPPORTED_SHELLS, type Shell, resolveShellArg } from './shell';
 
 export type { Shell };
 
@@ -58,12 +55,6 @@ export function resolveInstallPath(shell: Shell, deps: InstallDeps): string {
   }
 }
 
-const GENERATORS = {
-  zsh: generateZshCompletions,
-  bash: generateBashCompletions,
-  fish: generateFishCompletions,
-} as const;
-
 const HINTS: Record<Shell, string> = {
   zsh: "Run 'exec zsh' or open a new tab to load completions.",
   bash: "Start a new shell (or 'source ~/.bashrc') to load completions.",
@@ -71,13 +62,14 @@ const HINTS: Record<Shell, string> = {
 };
 
 /**
- * Generate completions for `shell` and write them to the canonical
+ * Write {@link completionScript}'s script for `shell` to the canonical
  * install path. For zsh, also wipes any `.zcompdump*` caches so the
  * next `compinit` picks up the new file.
+ * @param registry the real backends only; the completions module appends `all`.
  */
 export async function installCompletions(
   shell: Shell,
-  plugins: readonly Plugin[],
+  registry: readonly Plugin[],
   deps: InstallDeps,
 ): Promise<InstallReport> {
   const path = resolveInstallPath(shell, deps);
@@ -85,7 +77,7 @@ export async function installCompletions(
   const dirCreated = !existsSync(dir);
   await mkdir(dir, { recursive: true });
 
-  const content = GENERATORS[shell](plugins);
+  const content = completionScript(shell, registry);
   await writeFile(path, content, 'utf8');
 
   let zcompdumpsRemoved: string[] | undefined;
@@ -162,33 +154,11 @@ export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Pr
   const shell = resolveShellArg(value, deps.env);
   if (!shell) return;
 
-  // `deps.registry` holds only real backends (ADR 0033, ADR 0053); the
-  // composite `all` is appended from its own declaration so completions keep
-  // offering it exactly as they did when it lived in the registry.
-  const report = await installCompletions(shell, withComposite(deps.registry), {
+  const report = await installCompletions(shell, deps.registry, {
     home: deps.home,
     env: deps.env,
   });
   console.log(formatInstallReport(report));
-}
-
-function resolveShellArg(value: string, env: NodeJS.ProcessEnv): Shell | undefined {
-  if (value === '') {
-    const detected = detectShellFromEnv(env);
-    if (!detected) {
-      console.error(
-        `error: could not detect shell from $SHELL. Pass one of: ${SUPPORTED_SHELLS.join(', ')}.`,
-      );
-      process.exitCode = 1;
-      return undefined;
-    }
-    console.error(`[detected ${detected} from $SHELL]`);
-    return detected;
-  }
-  if (isShell(value)) return value;
-  console.error(`error: unknown shell "${value}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`);
-  process.exitCode = 1;
-  return undefined;
 }
 
 /** `macup install-completions`. */

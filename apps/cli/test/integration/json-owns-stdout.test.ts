@@ -13,7 +13,7 @@ import { COMPOSITE_MANIFEST } from '../../src/commands/composite';
 import { RunStore, runsDir } from '../../src/config/runs';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS } from '../../src/plugins/registry';
-import type { ExecRunner } from '../../src/plugins/types';
+import type { ExecRunOptions, ExecRunner } from '../../src/plugins/types';
 import { setWrapColumns } from '../../src/ui/log';
 import { stripAnsi } from '../../src/ui/width';
 import { type BundleCli, bundleCli } from '../fixtures/bundle-cli';
@@ -202,4 +202,31 @@ describe('under --json at a terminal, stdout holds one JSON document (#436)', ()
       expect(stripAnsi(r.stderr)).toContain(scene.human(cli));
     });
   }
+
+  // At a terminal bootstrap attaches the stream sink, which prints a backend's
+  // live output and the warnings its queries raise. The fixture runners above
+  // never stream, so this one does: each install line on stdout, and a
+  // warning on stderr from every query.
+  it('macup brew install --json --yes, with a backend that streams', async () => {
+    const machine = await brewMachine(cli);
+    const exec: ExecRunner = {
+      onPath: (cmd) => machine.onPath(cmd),
+      async run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}) {
+        if (opts.kind === 'user-action') opts.onStdout?.(`==> Pouring ${args.at(-1)}\n`);
+        else opts.onStderr?.('Warning: the core tap is stale\n');
+        return machine.run(cmd, args);
+      },
+    };
+    const r = await runMain(['brew', 'install', '--json', '--yes'], {
+      env: cli.env,
+      home: cli.home,
+      cwd: cli.home,
+      exec,
+      tty: true,
+    });
+
+    expect(() => JSON.parse(r.stdout), r.stdout).not.toThrow();
+    expect(stripAnsi(r.stderr)).toContain('==> Pouring wget');
+    expect(stripAnsi(r.stderr)).toContain('the core tap is stale');
+  });
 });

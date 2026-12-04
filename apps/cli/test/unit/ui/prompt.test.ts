@@ -4,7 +4,7 @@
 
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CANCEL,
   type PromptIO,
@@ -14,6 +14,8 @@ import {
   select,
 } from '../../../src/ui/prompt';
 import { stripAnsi } from '../../../src/ui/width';
+import { underJson } from '../../fixtures/json-output';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 class MockIn extends Readable {
   isTTY = true;
@@ -143,6 +145,50 @@ describe('multiselect', () => {
     expect(first).toContain('npm');
     expect(output.text.trimEnd().split('\n').at(-1)).toContain('2 of 3 selected');
     expect(input.raw).toEqual([true, false]);
+  });
+});
+
+// #436: under --json stdout holds the one JSON document, so a prompt given no
+// output of its own draws on stderr. An output the caller gives still wins.
+describe('where a prompt draws', () => {
+  it.each([
+    { json: false, given: false, on: 'stdout' },
+    { json: true, given: false, on: 'stderr' },
+    { json: true, given: true, on: 'given' },
+  ] as const)('json $json, output given $given: draws on $on', async ({ json, given, on }) => {
+    const { input, output, signals, press } = harness();
+    const drawn = { stdout: '', stderr: '', given: '' };
+    const spies = (['stdout', 'stderr'] as const).map((name) =>
+      vi.spyOn(process[name], 'write').mockImplementation((chunk) => {
+        drawn[name] += String(chunk);
+        return true;
+      }),
+    );
+    const restoreTerminal = fakeTerminal();
+    const ask = async () => {
+      const asked = confirm({
+        message: 'Go?',
+        initialValue: true,
+        input,
+        signals,
+        color: false,
+        ...(given ? { output } : {}),
+      });
+      await press('y');
+      return asked;
+    };
+    try {
+      expect(await (json ? underJson(ask) : ask())).toBe(true);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+      restoreTerminal();
+    }
+    drawn.given = output.text;
+
+    expect(stripAnsi(drawn[on])).toContain('? Go?');
+    for (const other of ['stdout', 'stderr', 'given'] as const) {
+      if (other !== on) expect(drawn[other], other).toBe('');
+    }
   });
 });
 

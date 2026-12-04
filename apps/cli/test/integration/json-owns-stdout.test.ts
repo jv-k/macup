@@ -3,8 +3,9 @@
 // whose args in `surface.ts` declare `json`, each run through the whole entry
 // point with a faked terminal on both streams, so bootstrap's real
 // `suppressBar`, the stream sink and the TTY-gated spinners all take part.
-// Per-verb tests build their deps with `fakeDeps`, whose `suppressBar` is
-// hard-coded true, and so missed every leak a terminal causes (80814e9).
+// Per-verb tests build their deps with `fakeDeps`, whose `suppressBar`
+// defaults to true, and so missed every leak a terminal causes (80814e9). This
+// suite subsumes list-json-error.test.ts's terminal case, which ran on those deps.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUNDLE_VERBS, TOP_LEVEL_COMMANDS, pluginSurface } from '../../src/cli/surface';
@@ -119,7 +120,7 @@ const SCENES: Record<string, Scene> = {
     args: ['outdated', '--json'],
     setup: (cli) => brewMachine(cli),
     human: () => 'OUTDATED',
-    fixedBy: 'PR 2: outdated prints its pill on stderr',
+    fixedBy: 'PR 2 of #436: outdated prints its pill on stderr',
   },
   diff: {
     args: ['diff', '--json'],
@@ -132,12 +133,17 @@ const SCENES: Record<string, Scene> = {
     human: () => NPM_MISSING,
   },
   undo: {
-    args: ['undo', '--run', '--json', '--dry-run'],
+    args: ['undo', '--run', '--json', '--yes'],
     async setup(cli) {
       await new RunStore(runsDir(cli.env, cli.home)).write([
         { plugin: 'npm', kind: 'npm', name: 'typescript', version: '5.3.3' },
       ]);
-      return new FixtureExecRunner({ fixtures: recording('npm'), onPath: ['npm'] });
+      const rollback = {
+        cmd: 'npm',
+        args: ['install', '-g', 'typescript@5.3.3'],
+        result: { stdout: '', stderr: '', exitCode: 0 },
+      };
+      return new FixtureExecRunner({ fixtures: [...recording('npm'), rollback], onPath: ['npm'] });
     },
     human: () => 'npm  typescript  back to 5.3.3',
   },
@@ -153,19 +159,20 @@ const SCENES: Record<string, Scene> = {
       return new MachineRunner({ formulas: ['jq'] });
     },
     human: () => 'brew  wget (formula)  planned',
-    fixedBy: 'PR 2: the bundle verbs print their preview on stderr, not nowhere',
+    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle uninstall': {
     args: ['bundle', 'uninstall', 'dev', '--json', '--yes'],
     setup: adoptedDev,
-    human: (cli) => `dropped dev from bundles: in ${cli.applistPath}`,
-    fixedBy: 'PR 2: the bundle verbs print their notices on stderr, not nowhere',
+    // The pill header, which the bundle verbs' printer drops under --json.
+    human: () => ' DEV ',
+    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle update': {
     args: ['bundle', 'update', 'dev', '--json', '--yes'],
     setup: adoptedDev,
     human: (cli) => `file ${cli.bundleFile('dev')}`,
-    fixedBy: 'PR 2: the bundle verbs print their preview on stderr, not nowhere',
+    fixedBy: 'PR 2 of #436: the bundle verbs print their preview on stderr, not nowhere',
   },
   'bundle diff': {
     args: ['bundle', 'diff', 'dev', '--json'],

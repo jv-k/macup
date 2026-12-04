@@ -101,31 +101,6 @@ describe('list renders the listing', () => {
     expect(parsed).toHaveLength(1);
   });
 
-  it('--json keeps stdout a document on a terminal: no spinner line, and the no-tracked notice on stderr', async () => {
-    // withSpinner only engages on a TTY, so CI would never catch chatter on
-    // stdout. The bar is off, as bootstrap sets it under --json (#436); the
-    // entry point's own setting is proven in json-owns-stdout.test.ts.
-    const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
-    const out = captureStdout();
-    const errLines: string[] = [];
-    const errSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation((m?: unknown) => void errLines.push(String(m)));
-    try {
-      await runCommand(listOf(healthyPlugin()), { rawArgs: ['--json'] });
-    } finally {
-      out.restore();
-      errSpy.mockRestore();
-      if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-    }
-
-    expect(() => JSON.parse(out.lines.join('\n'))).not.toThrow();
-    expect(out.lines.join('\n')).not.toMatch(/done\./);
-    expect(out.lines.join('\n')).not.toMatch(/No tracked packages/);
-    expect(errLines.join('\n')).toMatch(/No tracked packages/);
-  });
-
   it('text: the no-tracked notice and the table, both on stdout', async () => {
     const out = captureStdout();
     await runCommand(listOf(healthyPlugin()), { rawArgs: [] });

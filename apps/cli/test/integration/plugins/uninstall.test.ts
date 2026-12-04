@@ -194,13 +194,17 @@ describe('uninstall: go deletes the installed binary', () => {
 describe('uninstall: the App Store under elevation', () => {
   const pages: PackageRef = { kind: 'appstore', name: 'Pages', id: '409201541' };
   const keynote: PackageRef = { kind: 'appstore', name: 'Keynote', id: '409183694' };
-  const sudoMas = (id: string) => ok('sudo', ['-n', 'mas', 'uninstall', id]);
+  const sudoMas = (id: string) =>
+    ok('sudo', ['-n', 'env', 'MAS_NO_AUTO_INDEX=1', 'mas', 'uninstall', id]);
 
   it.each<[string, Elevation, string[], number]>([
     [
-      'granted: each ref runs as sudo -n mas uninstall <id>',
+      'granted: each ref runs as sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall <id>',
       { granted: true },
-      ['sudo -n mas uninstall 409201541', 'sudo -n mas uninstall 409183694'],
+      [
+        'sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall 409201541',
+        'sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall 409183694',
+      ],
       0,
     ],
     [
@@ -241,7 +245,7 @@ describe('uninstall: the App Store under elevation', () => {
     expect(result.failures).toEqual([
       { ref: nameless, message: 'no App Store id for Numbers, so mas cannot remove it' },
     ]);
-    expect(calls()).toEqual(['sudo -n mas uninstall 409201541']);
+    expect(calls()).toEqual(['sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall 409201541']);
   });
 });
 

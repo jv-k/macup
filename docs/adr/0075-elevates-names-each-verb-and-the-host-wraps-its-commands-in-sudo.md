@@ -53,10 +53,41 @@ never run a command bare.
 
 ## Consequences
 
-- The elevated surface is the union of `elevates` lists across `BUILTIN_PLUGINS`, today `system`'s
-  install and update.
+- The elevated surface is the union of `elevates` lists across `BUILTIN_PLUGINS`. The elevation
+  surface test in `apps/cli/test/integration/plugins/uninstall.test.ts` holds the current list:
+  `system`'s install and update, and `appstore`'s uninstall.
 - A plugin whose elevated verb also issues a query runs that query as root. Split the query into an
   unelevated verb or the probe if that matters.
 - The fixture runner proves the shape of the calls. Whether `softwareupdate` accepts a `sudo -n`
   invocation, and what Apple silicon's volume-owner credential (`--user`, `--stdinpass`) adds,
   is checked on real hardware.
+
+## Amendment: a command's env goes through sudo as `env KEY=VALUE` (2026-12-04, #396)
+
+sudo's default `env_reset` drops the environment sudo was started with. The App Store plugin runs
+every `mas` command with `MAS_NO_AUTO_INDEX=1`, which switches off mas v6's auto-indexing hook, and
+the App Store back-out (#343) runs `mas uninstall` under elevation. Handed to the `sudo` process,
+that variable never reaches `mas`, so the elevated removal would run with the hook on and print its
+per-app warnings.
+
+**`ElevatedExecRunner` carries `opts.env` through sudo as arguments.** A command with an env runs
+as `sudo -n env KEY=VALUE <command>`, one assignment per key in the order given, and a command with
+no env keeps `sudo -n <command>`. The `sudo` process itself gets no env, since sudo would drop it.
+This holds whatever a check on real hardware finds about the default sudoers (#290), because the
+argv form does not depend on `env_reset`, `env_keep` or `setenv`.
+
+Alternatives considered for the amendment:
+
+- `sudo -n --preserve-env=KEY <command>`, or sudo's own `KEY=VALUE` arguments. sudoers refuses
+  both for a variable outside `env_keep` unless the rule carries `SETENV` or allows `ALL`, so the
+  outcome would depend on the machine's sudoers.
+- `sudo -E`. It keeps the whole user environment under root, which widens what runs as root
+  beyond what the plugin asked for.
+
+Consequences: the values are on the command line, so they show in `ps`, in the `--debug` trace and
+in the subprocess log, through the same redaction as any argument. A plugin must not pass a secret
+in the env of an elevated verb. sudo now runs `env`, not the command, so a sudoers rule scoped to one
+binary (a NOPASSWD rule for `mas`) does not match an elevated command that has an env. The
+pre-authorization's cached credentials still cover it, so this matters only to an unattended run
+that relies on such a rule. The dry-run note still says `sudo -n <command>`, which stays true of
+the shape.

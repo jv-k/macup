@@ -102,7 +102,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
     },
   );
 
-  it('asks for root at the confirmation before any mas command of an App Store back-out', async () => {
+  it('asks for root at the confirmation before any mas command that changes the machine in an App Store back-out', async () => {
     await box.bundle('a', { appstore: { [KEYNOTE]: 'Keynote' } });
     await box.state({ provenance: [{ target: 'appstore', name: 'Keynote', at: 'x' }] });
     const machine = new MachineRunner({ apps: { [KEYNOTE]: 'Keynote' } });
@@ -116,6 +116,6 @@ describe('DashboardSession bundle verbs (#351)', () => {
     const firstMas = machine.calls.findIndex((c) => /(^| )mas /.test(c));
     expect(machine.calls[0]).toBe('authorize appstore uninstall');
     expect(firstMas).toBeGreaterThan(0);
-    expect(machine.ran(`sudo -n mas uninstall ${KEYNOTE}`)).toBe(true);
+    expect(machine.ran(`sudo -n env MAS_NO_AUTO_INDEX=1 mas uninstall ${KEYNOTE}`)).toBe(true);
   });
 });

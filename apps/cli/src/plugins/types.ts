@@ -165,8 +165,10 @@ export interface PluginManifest {
    * The operations that need root, one name per operation (ADR 0040). The
    * host pre-authorizes once before a run that calls one of them, then runs
    * every command the operation issues as `sudo -n <command>`; the plugin
-   * itself never calls `sudo`. Each operation is named on its own, so the
-   * whole elevated surface is this list (ADR 0075). Absent means none.
+   * itself never calls `sudo`. A command that passes an `env` runs as
+   * `sudo -n env KEY=VALUE <command>`, so that env is on the command line and
+   * must hold no secret. Each operation is named on its own, so the whole
+   * elevated surface is this list (ADR 0075). Absent means none.
    */
   readonly elevates?: readonly ElevatableOperation[];
   /** Optional: plugin-specific version comparator. Default uses semver. */

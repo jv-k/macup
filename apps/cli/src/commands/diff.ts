@@ -18,7 +18,7 @@
  */
 
 import { defineCommand } from 'citty';
-import { DIFF_ARGS, TOP_LEVEL_COMMANDS } from '../cli/surface';
+import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
@@ -219,18 +219,10 @@ export async function runDiff(input: DiffInput): Promise<number> {
   return report.drift > 0 ? 1 : 0;
 }
 
-/**
- * `macup diff`: the drift between the applist and the machine, written nowhere.
- *
- * @throws Error when `diff` is missing from `TOP_LEVEL_COMMANDS`, a wiring
- * error that fails at build rather than rendering an empty description.
- */
+/** `macup diff`: the drift between the applist and the machine, written nowhere. */
 export function buildDiffCommand(deps: CliDeps) {
-  const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'diff');
-  if (!entry) throw new Error('`diff` is missing from TOP_LEVEL_COMMANDS');
   return defineCommand({
-    meta: { name: entry.name, description: entry.description },
-    args: DIFF_ARGS,
+    ...nounCommandDef('diff'),
     async run({ args }) {
       const json = args.json === true;
       // The strict read: it refuses a broken or missing named applist, as

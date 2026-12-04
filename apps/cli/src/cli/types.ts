@@ -3,23 +3,14 @@
  *
  * `CliDeps` is the bag of everything wired up at startup (exec runner,
  * status bar, plugin registry, lazy config store, log, env-resolved
- * paths, color/verbose/debug flags). It's threaded through every
- * ActionCommand.run(); each action grabs what it needs and ignores the
- * rest. A single deps shape keeps the wiring trivial — no per-action
- * wiring in main.ts.
- *
- * `ActionCommand` covers the stand-alone commands: `macup cleanup`,
- * `restore`, `logo`, `plugins`, `config`, `completions`,
- * `install-completions`, `undo`, `doctor`, `self-update`. Each carries its own `args`
- * schema and a `run()`; main.ts adapts them into citty subcommands
- * (ADR 0029). They were `FlagAction`s — flag-triggered actions on the
- * main command with a `matches()` predicate — back when they were
- * spelled `--restore`.
+ * paths, color/verbose/debug flags). It's threaded through every command
+ * noun's factory (`commands/nouns.ts`); each run body grabs what it needs
+ * and ignores the rest. A single deps shape keeps the wiring trivial — no
+ * per-noun wiring in main.ts.
  *
  * @module
  */
 
-import type { ArgsDef } from 'citty';
 import type { TrackedOpener } from '../bundles/tracked-store';
 import type { PathResolution } from '../config/paths';
 import type { RecordRun } from '../config/runs';
@@ -96,25 +87,4 @@ export interface CliDeps {
    * pipe, `--debug`) and in deps a test builds by hand.
    */
   readonly streamTo?: (sink: UiSink) => () => void;
-}
-
-/**
- * A command noun with no plugin of its own (`restore`, `doctor`, `cleanup`).
- * Adapted into a citty subcommand by the entry point, which is what let these
- * stop being root flags without rewriting each one (ADR 0029).
- */
-export interface ActionCommand {
-  /** The command word: `macup <name>`. Also the key of the trigger arg in `args`. */
-  readonly name: string;
-  /** One line, shown in help and the shells' completions. */
-  readonly description: string;
-  /**
-   * The action's own arg schema. The entry keyed by `name` is the trigger:
-   * `boolean` for a plain command, `string` when the command takes a value
-   * (the shell, for the completion commands). main.ts reads that type to
-   * decide the subcommand's shape, so keep the two in step.
-   */
-  readonly args: ArgsDef;
-  /** Do the thing. Sets `process.exitCode` rather than calling exit, so piped output finishes flushing. */
-  run(args: ParsedArgs, deps: CliDeps): Promise<void>;
 }

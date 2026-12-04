@@ -18,8 +18,9 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { UNDO_ARGS } from '../cli/surface';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
@@ -161,19 +162,18 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
   if (report) printMutationReport(report, json);
 }
 
-/** `macup undo`, and `macup undo --run`. */
-export class UndoAction implements ActionCommand {
-  readonly name = 'undo';
-  readonly description = 'Revert the applist to the most recent backup (with a diff preview).';
-  readonly args = {
-    undo: {
-      type: 'boolean' as const,
-      description: 'Revert the applist to the most recent backup (with a diff preview).',
-    },
-    ...UNDO_ARGS,
-  };
+/**
+ * `macup undo`'s run body: the applist revert, or the update run's with `--run`.
+ * @throws ErrUsage from {@link undoTarget}.
+ */
+export function runUndoCommand(args: ParsedArgs, deps: CliDeps): Promise<void> {
+  return undoTarget(args) === 'run' ? runUndoRunAction(args, deps) : runUndoAction(args, deps);
+}
 
-  /** @throws ErrUsage from {@link undoTarget}. */
-  run = (args: ParsedArgs, deps: CliDeps): Promise<void> =>
-    undoTarget(args) === 'run' ? runUndoRunAction(args, deps) : runUndoAction(args, deps);
+/** `macup undo`, and `macup undo --run`. */
+export function buildUndoCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('undo'),
+    run: ({ args }) => runUndoCommand(args, deps),
+  });
 }

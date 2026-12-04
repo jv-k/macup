@@ -1,5 +1,5 @@
 /**
- * `macup --doctor` — sectioned self-diagnostic (issue #42).
+ * `macup doctor` — sectioned self-diagnostic (issue #42).
  *
  * Orchestration only: assemble CheckDeps from the CLI's runtime bag,
  * run the six check modules in parallel, and render. The checks live
@@ -10,8 +10,9 @@
  * @module
  */
 
-import { DOCTOR_ARGS } from '../cli/surface';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { collectSystemInfo } from '../system-info';
 import { terminalColumns } from '../ui/log';
@@ -100,23 +101,9 @@ export async function runDoctor(args: ParsedArgs, deps: CliDeps): Promise<void> 
 }
 
 /** `macup doctor`. */
-export class DoctorAction implements ActionCommand {
-  readonly name = 'doctor';
-  readonly description =
-    'Run a self-diagnostic report: environment, config, plugin probes, data integrity, bundles, shell integration.';
-  readonly args = {
-    doctor: {
-      type: 'boolean' as const,
-      description:
-        'Run a self-diagnostic report: environment, config, plugin probes, data integrity, bundles, shell integration.',
-    },
-    // The surface declares `--json` (#148), so `macup doctor` registers it
-    // and the shells and the reference list it. Before ADR 0029 `--doctor`
-    // was a root flag, and a root `--json` would have shadowed the
-    // subcommands' own, so the run read argv instead; as a subcommand arg
-    // the parsed bag is the one source.
-    ...DOCTOR_ARGS,
-  };
-
-  run = runDoctor;
+export function buildDoctorCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('doctor'),
+    run: ({ args }) => runDoctor(args, deps),
+  });
 }

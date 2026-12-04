@@ -18,10 +18,11 @@
 
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { defineCommand } from 'citty';
 import semver from 'semver';
 import { z } from 'zod';
-import { SELF_UPDATE_ARGS } from '../cli/surface';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { ErrSelfUpdate, ErrUsage } from '../errors';
 import { boundedFailureMessage, safeParseJson } from '../plugins/helpers';
 import type { ExecResult, ExecRunner } from '../plugins/types';
@@ -387,16 +388,10 @@ export async function runSelfUpdateAction(args: ParsedArgs, deps: CliDeps): Prom
   if (result.status === 'available') process.exitCode = 1;
 }
 
-const DESCRIPTION = 'Update macup itself through the package manager that installed it.';
-
 /** `macup self-update`. */
-export class SelfUpdateAction implements ActionCommand {
-  readonly name = 'self-update';
-  readonly description = DESCRIPTION;
-  readonly args = {
-    'self-update': { type: 'boolean' as const, description: DESCRIPTION },
-    ...SELF_UPDATE_ARGS,
-  };
-
-  run = runSelfUpdateAction;
+export function buildSelfUpdateCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('self-update'),
+    run: ({ args }) => runSelfUpdateAction(args, deps),
+  });
 }

@@ -33,11 +33,12 @@ export function detectShellFromEnv(env: NodeJS.ProcessEnv): Shell | undefined {
  * the one `$SHELL` names when the value is empty. Reports a shell it cannot
  * resolve on stderr and sets `process.exitCode` to 1, so the caller only has
  * to stop.
- * @param value the trigger arg's value; `''` asks for auto-detection.
+ * @param value the `shell` positional as citty parsed it; omitted or `''` asks
+ * for auto-detection.
  * @returns undefined when the shell is unknown or cannot be detected.
  */
-export function resolveShellArg(value: string, env: NodeJS.ProcessEnv): Shell | undefined {
-  if (value === '') {
+export function resolveShellArg(value: unknown, env: NodeJS.ProcessEnv): Shell | undefined {
+  if (value === undefined || value === '') {
     const detected = detectShellFromEnv(env);
     if (!detected) {
       console.error(
@@ -49,8 +50,10 @@ export function resolveShellArg(value: string, env: NodeJS.ProcessEnv): Shell | 
     console.error(`[detected ${detected} from $SHELL]`);
     return detected;
   }
-  if (isShell(value)) return value;
-  console.error(`error: unknown shell "${value}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`);
+  if (typeof value === 'string' && isShell(value)) return value;
+  console.error(
+    `error: unknown shell "${String(value)}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`,
+  );
   process.exitCode = 1;
   return undefined;
 }

@@ -25,7 +25,7 @@
  */
 
 import { defineCommand } from 'citty';
-import { INIT_ARGS } from '../cli/surface';
+import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
@@ -110,12 +110,7 @@ export function renderInitSnippet(shell: Shell): string {
 /** `macup init`: the applist scaffolder bare, or shell integration with a shell argument (ADR 0047). */
 export function buildInitCommand(deps: CliDeps) {
   return defineCommand({
-    meta: {
-      name: 'init',
-      description:
-        'Scaffold an applist from what is installed; with a shell, emit integration code.',
-    },
-    args: INIT_ARGS,
+    ...nounCommandDef('init'),
     async run({ args }) {
       const shellArg = args.shell as string | undefined;
 

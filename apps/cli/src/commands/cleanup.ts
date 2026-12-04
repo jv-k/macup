@@ -7,7 +7,9 @@
  * @module
  */
 
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { BackupStore } from '../config/backup';
 import { confirm, confirmed } from '../ui/prompt';
 
@@ -60,15 +62,9 @@ export async function runCleanupAction(_args: ParsedArgs, deps: CliDeps): Promis
 }
 
 /** `macup cleanup`. */
-export class CleanupAction implements ActionCommand {
-  readonly name = 'cleanup';
-  readonly description = 'Interactively delete all backup files.';
-  readonly args = {
-    cleanup: {
-      type: 'boolean' as const,
-      description: 'Interactively delete all backup files.',
-    },
-  };
-
-  run = runCleanupAction;
+export function buildCleanupCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('cleanup'),
+    run: ({ args }) => runCleanupAction(args, deps),
+  });
 }

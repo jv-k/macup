@@ -86,3 +86,15 @@ did not move.
   modifiers, which is what that page always claimed to be.
 - This is a breaking CLI change made while breaking costs nothing. The window closes at the first
   release, and after that the same cleanup would need a major version and a deprecation cycle.
+
+## Amendment: command nouns are factories over the surface (2026-12-04, #432)
+
+`ActionCommand`, its trigger arg and the adapter that read it are retired. The adapter lived in
+`main.ts` since d9f5747, not in `cli.ts` as the Decision says. Each noun is now a
+`build<Noun>Command(deps)` factory that spreads its surface entry and owns only `run`, and
+`commands/nouns.ts` keys the factories by noun name (ADR 0059).
+
+The consequence that the trigger's type decides the subcommand's shape no longer holds. A noun's
+positional is declared on its surface entry: `shell` for `completions` and `install-completions`,
+`scale` for `logo`. The parser and the run body read the same declaration, so a value-taking noun
+can no longer turn into a silent no-op, and the pairing holds by construction.

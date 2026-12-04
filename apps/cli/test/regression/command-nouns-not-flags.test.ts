@@ -68,8 +68,8 @@ describe('regression: the old flag spellings are gone', () => {
   });
 });
 
-// The commands whose trigger arg carries a value rather than a boolean.
-// Converting them to subcommands shipped a silent no-op: the adapter
+// The commands whose positional carries a value: the shell. Converting them
+// to subcommands once shipped a silent no-op: the adapter, since retired (#432),
 // synthesised `true` for the trigger, so `runInstallCompletions`'s
 // `if (typeof value !== 'string') return` bailed without a word and exited
 // 0. Nothing caught it because nothing drove these end to end.
@@ -88,8 +88,8 @@ describe('regression: the shell-taking commands actually do their work', () => {
     // only passed because the author's $SHELL is zsh.)
     const { status, stdout } = await run(['completions'], { SHELL: '/bin/zsh' });
 
-    // The empty trigger value means "auto-detect from $SHELL" — the thing
-    // a synthesised `true` destroyed.
+    // An omitted shell means "auto-detect from $SHELL" — the thing a
+    // synthesised `true` once destroyed.
     expect(status).toBe(0);
     expect(stdout).toContain('#compdef macup');
   });

@@ -11,7 +11,9 @@ import { buildHelp } from '../../../src/cli/help';
 import {
   BUNDLE_VERBS,
   GLOBAL_FLAGS,
+  type NounName,
   type PluginSurface,
+  TOP_LEVEL_COMMANDS,
   nounVerbFlags,
   pluginSurface,
 } from '../../../src/cli/surface';
@@ -22,6 +24,7 @@ import {
   withComposite,
 } from '../../../src/commands/composite';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
+import { nounCommands } from '../../../src/commands/nouns';
 import { generateBashCompletions } from '../../../src/completions/bash';
 import { generateFishCompletions } from '../../../src/completions/fish';
 import { generateZshCompletions } from '../../../src/completions/zsh';
@@ -102,6 +105,56 @@ describe("the citty tree's arg definitions are the surface's (#148)", () => {
       }
     });
   }
+});
+
+describe('every command noun is its surface entry, and only that (#432)', () => {
+  const nouns = nounCommands(deps as unknown as CliDeps) as Record<string, CommandDef>;
+  // `version` and `help` are entries citty never dispatches: argv maps the
+  // first onto `--version`, and main intercepts the second.
+  const dispatched = TOP_LEVEL_COMMANDS.filter((c) => c.name !== 'version' && c.name !== 'help');
+
+  it("dispatches exactly the table's nouns, each with its entry's description and args", () => {
+    expect(Object.keys(nouns).sort()).toEqual(dispatched.map((c) => c.name).sort());
+    for (const entry of dispatched) {
+      const cmd = nouns[entry.name] as CommandDef;
+      expect((cmd.meta as { description?: string }).description, entry.name).toBe(
+        entry.description,
+      );
+      expect(cmd.args ?? {}, entry.name).toEqual(entry.args ?? {});
+    }
+  });
+
+  // Catches a bundle factory whose verbs drift from the surface's list.
+  it('bundle registers the surface verbs, in order', () => {
+    const verbs = (nouns.bundle as CommandDef).subCommands as Record<string, CommandDef>;
+    expect(Object.keys(verbs)).toEqual(BUNDLE_VERBS.map((v) => v.name));
+  });
+
+  // Catches a NounName member with no table entry: the union types each
+  // entry's name, but nothing else makes every member appear.
+  it('the table holds every NounName member', () => {
+    const every: Record<NounName, true> = {
+      outdated: true,
+      check: true,
+      diff: true,
+      init: true,
+      doctor: true,
+      'self-update': true,
+      config: true,
+      plugins: true,
+      cleanup: true,
+      restore: true,
+      undo: true,
+      schedule: true,
+      bundle: true,
+      completions: true,
+      'install-completions': true,
+      version: true,
+      logo: true,
+      help: true,
+    };
+    expect(TOP_LEVEL_COMMANDS.map((c) => c.name).sort()).toEqual(Object.keys(every).sort());
+  });
 });
 
 describe('the shells offer exactly the surface (#148)', () => {

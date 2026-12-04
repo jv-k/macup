@@ -56,8 +56,8 @@ describe('generateZshCompletions', () => {
   it('offers the command nouns, and never their old flag spellings', () => {
     // `macup restore` is a command, not `--restore` (ADR 0029). Offering a
     // flag the CLI now rejects would be worse than offering nothing.
-    expect(out).toContain("'restore:Restore the applist from a backup'");
-    expect(out).toContain("'doctor:Run a self-diagnostic report'");
+    expect(out).toContain("'restore:Pick a backup and restore the applist from it'");
+    expect(out).toContain("'doctor:Run a self-diagnostic report on");
     expect(out).not.toContain('--restore');
     expect(out).not.toContain('--config[');
     expect(out).not.toContain('--plugins[');

@@ -96,14 +96,21 @@ export const GLOBAL_FLAGS: readonly GlobalFlag[] = [
 // ─── Nouns ───────────────────────────────────────────────────────────────────
 
 /**
- * The positional a shell-taking noun declares. `subCommandFromAction` in
- * main.ts synthesises it for `completions` and `install-completions`, whose
- * `ActionCommand` trigger carries the value; `init` declares it in its args.
+ * The positional a shell-taking noun declares: `completions` and
+ * `install-completions` on their entries below. `init` has its own, because
+ * bare `init` is the scaffolder rather than an auto-detect.
  */
 export const SHELL_POSITIONAL: ArgDef = {
   type: 'positional',
   required: false,
   description: `Shell to target: ${SUPPORTED_SHELLS.join(' | ')}. Omit to auto-detect from $SHELL.`,
+};
+
+/** `macup logo [scale]`: how large to draw the logo. */
+export const LOGO_SCALE_POSITIONAL: ArgDef = {
+  type: 'positional',
+  required: false,
+  description: 'Scale: a number in (0, 1], such as 0.25, 0.5, 0.75 or 1. Omit for 1.',
 };
 
 /**
@@ -170,7 +177,7 @@ export const INIT_ARGS = {
   },
 } as const;
 
-/** `macup doctor`'s args beyond its trigger, spread into its subcommand by main.ts. */
+/** `macup doctor`'s args, on its entry below. */
 export const DOCTOR_ARGS = {
   json: {
     type: 'boolean',
@@ -178,7 +185,7 @@ export const DOCTOR_ARGS = {
   },
 } as const;
 
-/** `macup self-update`'s args beyond its trigger, spread into its subcommand by main.ts. */
+/** `macup self-update`'s args, on its entry below. */
 export const SELF_UPDATE_ARGS = {
   check: {
     type: 'boolean',
@@ -191,9 +198,9 @@ export const SELF_UPDATE_ARGS = {
 } as const;
 
 /**
- * `macup undo`'s args beyond its trigger, spread into its subcommand by
- * cli.ts. `--run` selects the update-run history (ADR 0078); the other two
- * apply to it alone, and plain `undo` refuses them.
+ * `macup undo`'s args, on its entry below. `--run` selects the update-run
+ * history (ADR 0078); the other two apply to it alone, and plain `undo`
+ * refuses them.
  */
 export const UNDO_ARGS = {
   run: {
@@ -216,10 +223,10 @@ export const UNDO_ARGS = {
 } as const;
 
 /**
- * `macup schedule`'s args beyond its trigger, spread into its subcommand by
- * cli.ts (#88). The action positional picks install or remove, and bare
- * `schedule` reports the status. `--interval` and `--update` apply to
- * install alone, and the other actions refuse them.
+ * `macup schedule`'s args, on its entry below (#88). The action positional
+ * picks install or remove, and bare `schedule` reports the status.
+ * `--interval` and `--update` apply to install alone, and the other actions
+ * refuse them.
  */
 export const SCHEDULE_ARGS = {
   action: {
@@ -242,9 +249,34 @@ export const SCHEDULE_ARGS = {
   },
 } as const;
 
+/**
+ * Every command noun's name, one per {@link TOP_LEVEL_COMMANDS} entry. Written
+ * by hand, as {@link VerbName} is, so the factory map in `commands/nouns.ts`
+ * can be keyed by it and a noun with no factory fails the typecheck.
+ */
+export type NounName =
+  | 'outdated'
+  | 'check'
+  | 'diff'
+  | 'init'
+  | 'doctor'
+  | 'self-update'
+  | 'config'
+  | 'plugins'
+  | 'cleanup'
+  | 'restore'
+  | 'undo'
+  | 'schedule'
+  | 'bundle'
+  | 'completions'
+  | 'install-completions'
+  | 'version'
+  | 'logo'
+  | 'help';
+
 /** One command that sits where a plugin id would go: `macup restore`, not `macup --restore` (ADR 0029). */
 export interface TopLevelCommand {
-  readonly name: string;
+  readonly name: NounName;
   /** One terse line. The single description used by help, completions, and docs. */
   readonly description: string;
   /** Positional hint shown after the name in the help label, e.g. `<shell>`. */
@@ -519,7 +551,7 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   },
   {
     name: 'check',
-    description: 'Exit 0 if everything is current, 1 if anything is outdated',
+    description: 'Exit 0 if everything is current, 1 if anything is outdated or uncheckable',
     args: CHECK_ARGS,
   },
   {
@@ -533,7 +565,12 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     argHint: '[shell]',
     args: INIT_ARGS,
   },
-  { name: 'doctor', description: 'Run a self-diagnostic report', args: DOCTOR_ARGS },
+  {
+    name: 'doctor',
+    description:
+      'Run a self-diagnostic report on environment, config, plugin probes, data integrity, bundles and shell integration',
+    args: DOCTOR_ARGS,
+  },
   {
     name: 'self-update',
     description: 'Update macup itself through the package manager that installed it',
@@ -541,9 +578,13 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   },
   { name: 'config', description: 'Show config path, schema, and pin/skip counts' },
   { name: 'plugins', description: 'List built-in plugins and their availability' },
-  { name: 'cleanup', description: 'Delete all backup files' },
-  { name: 'restore', description: 'Restore the applist from a backup' },
-  { name: 'undo', description: 'Revert to the most recent backup (diff first)', args: UNDO_ARGS },
+  { name: 'cleanup', description: 'Delete all backup files, after you confirm' },
+  { name: 'restore', description: 'Pick a backup and restore the applist from it' },
+  {
+    name: 'undo',
+    description: 'Revert the applist to the most recent backup (diff first)',
+    args: UNDO_ARGS,
+  },
   {
     name: 'schedule',
     description: 'Run macup on a schedule through launchd, with a log and a notification',
@@ -564,11 +605,16 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   },
   {
     name: 'install-completions',
-    description: 'Install shell completions (auto-detects shell)',
+    description: 'Install shell completions to the standard XDG path (auto-detects shell)',
     args: { shell: SHELL_POSITIONAL },
   },
   { name: 'version', description: 'Show version with logo' },
-  { name: 'logo', description: 'Print the Apple logo' },
+  {
+    name: 'logo',
+    description: 'Print the Apple logo',
+    argHint: '[scale]',
+    args: { scale: LOGO_SCALE_POSITIONAL },
+  },
   { name: 'help', description: 'Show this help screen', inCompletions: false },
 ];
 
@@ -841,6 +887,24 @@ export function commandDefOf(verb: Verb): {
   args: ArgsDef;
 } {
   return { meta: { name: verb.name, description: verb.description }, args: verb.args };
+}
+
+/**
+ * The `meta` and `args` a command noun's `defineCommand` takes, as its
+ * {@link TOP_LEVEL_COMMANDS} entry declares them. Each noun's factory spreads
+ * this and adds only `run`, as a verb's spreads {@link commandDefOf}, so
+ * citty's per-noun `--help` shows the one description the help screen, the
+ * shells and the reference show.
+ * @throws Error when the table has no entry for `name`, a wiring error that
+ * fails at build rather than rendering an empty description.
+ */
+export function nounCommandDef(name: NounName): {
+  meta: { name: string; description: string };
+  args: ArgsDef;
+} {
+  const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === name);
+  if (!entry) throw new Error(`\`${name}\` is missing from TOP_LEVEL_COMMANDS`);
+  return { meta: { name, description: entry.description }, args: entry.args ?? {} };
 }
 
 /** What one plugin presents on the command line. @see {@link pluginSurface} */

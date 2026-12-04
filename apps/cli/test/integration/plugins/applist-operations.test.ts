@@ -12,7 +12,7 @@ import { parse } from 'yaml';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import { ConfigStore } from '../../../src/config/store';
-import { ErrInvalidConfig } from '../../../src/errors';
+import { ErrAmbiguousPackage, ErrInvalidConfig } from '../../../src/errors';
 import {
   type ApplistWriteResult,
   pinPackage,
@@ -124,6 +124,61 @@ describe('untrackPackages', () => {
 
     expect(result.change).toEqual({ key: 'brew.formulas', removed: [], missing: ['curl'] });
     expect(result.changed).toBe(false);
+    expect(await backups()).toEqual([]);
+    expect(await readFile(applistPath, 'utf8')).toBe(before);
+  });
+
+  // ADR 0074 (#268): a request matches a tracked entry by package identity,
+  // the same spelling first, and the applist's own spelling is what goes.
+  it.each([
+    {
+      case: 'a bare name removes the tap-qualified entry',
+      plugin: brewPlugin,
+      applist: 'brew:\n  formulas: [user/tap/foo, git]\n',
+      request: 'foo',
+      removed: ['user/tap/foo'],
+      left: { brew: { formulas: ['git'] } },
+    },
+    {
+      case: 'a tap-qualified name removes the bare entry',
+      plugin: brewPlugin,
+      applist: 'brew:\n  formulas: [foo, git]\n',
+      request: 'user/tap/foo',
+      removed: ['foo'],
+      left: { brew: { formulas: ['git'] } },
+    },
+    {
+      case: 'the same spelling wins over an identity match',
+      plugin: brewPlugin,
+      applist: 'brew:\n  formulas: [foo, user/tap/foo]\n',
+      request: 'foo',
+      removed: ['foo'],
+      left: { brew: { formulas: ['user/tap/foo'] } },
+    },
+    {
+      case: 'a plugin with no identity rule matches the spelling only',
+      plugin: npmPlugin,
+      applist: 'npm: [user/tap/foo]\n',
+      request: 'foo',
+      removed: [],
+      left: { npm: ['user/tap/foo'] },
+    },
+  ])('$case', async ({ plugin, applist, request, removed, left }) => {
+    const store = await storeFrom(applist);
+    const result = saved(await untrackPackages(plugin, store, [request]));
+
+    expect(result.change.removed).toEqual(removed);
+    expect(await onDisk()).toMatchObject(left);
+  });
+
+  it('refuses a name two tracked entries answer to, and writes nothing for the others', async () => {
+    const before = 'brew:\n  formulas: [a/tap/foo, b/tap/foo, bar]\n';
+    const store = await storeFrom(before);
+
+    const refused = untrackPackages(brewPlugin, store, ['foo', 'bar'], 'formulas');
+
+    await expect(refused).rejects.toThrow(ErrAmbiguousPackage);
+    await expect(refused).rejects.toThrow(/foo.*a\/tap\/foo, b\/tap\/foo/);
     expect(await backups()).toEqual([]);
     expect(await readFile(applistPath, 'utf8')).toBe(before);
   });

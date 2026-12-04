@@ -16,7 +16,7 @@
  */
 
 import type { ConfigStore } from '../config/store';
-import type { TrackedStore } from '../plugins/operations';
+import { type TrackedStore, identityRule } from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
@@ -184,9 +184,15 @@ function rowsFor(
   });
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
+    // A listed name is tracked under its own spelling or, failing that, by
+    // package identity, so brew's `foo` is the tracked `user/tap/foo` (#268).
+    const identity = identityRule(plugin.manifest);
     return check.statuses.map((status) => {
       const { kind, name } = status.ref;
-      const t = mine.find((p) => p.name === name && p.kind === kind);
+      const ofKind = mine.filter((p) => p.kind === kind);
+      const t =
+        ofKind.find((p) => p.name === name) ??
+        ofKind.find((p) => identity(p.name) === identity(name));
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
       return fromStatus(base(kind, name, t, subtype), status);

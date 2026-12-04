@@ -22,7 +22,7 @@
 
 import type { ApplistKey } from '../config/schema';
 import { ErrPluginUnavailable } from '../errors';
-import { trackedKeys } from '../plugins/operations';
+import { ownName, trackedKeys } from '../plugins/operations';
 import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 
@@ -309,7 +309,7 @@ export interface KeyDrift {
 // How names under one key compare: by the package they denote (#170), so the
 // applist keeps the user's spelling and a re-listed bare name is no news.
 function identityOf(plan: DetectionPlan, key: ApplistKey): (name: string) => string {
-  return plan.listings?.[key]?.identity ?? ((name) => name);
+  return plan.listings?.[key]?.identity ?? ownName;
 }
 
 // The names whose package is not among `others`. Both directions of the

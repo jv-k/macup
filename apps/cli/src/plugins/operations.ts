@@ -23,7 +23,7 @@
 
 import type { ApplistKey } from '../config/schema';
 import type { ConfigStore, SaveResult } from '../config/store';
-import { ErrMutateFailed, type MutateFailure } from '../errors';
+import { ErrAmbiguousPackage, ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
 import { type ProbeOptions, errorMessage, probeOrThrow } from './probe';
@@ -71,6 +71,18 @@ export function trackedKeys(manifest: PluginManifest, subtype?: string): Applist
   if (subtype === undefined) return [...manifest.configKeys];
   const key = configKeyForSubtype(manifest, subtype);
   return key === undefined ? [] : [key];
+}
+
+/** The identity a plugin with no `packageIdentity` rule gives a name: the name itself. */
+export const ownName = (name: string): string => name;
+
+/**
+ * The package a name denotes under this plugin, for comparing a tracked
+ * spelling with another: the manifest's `packageIdentity` rule, or
+ * {@link ownName} (ADR 0074).
+ */
+export function identityRule(manifest: PluginManifest): (name: string) => string {
+  return manifest.packageIdentity ?? ownName;
 }
 
 /**
@@ -611,13 +623,13 @@ export async function applyRefs(
 
 /**
  * The applist writes an operation makes: the mutation methods and `save()` of
- * `ConfigStore`, which a real store on a `mkdtemp` applist satisfies. Named as
- * a slice so a test can hand in a store whose `save()` fails without a
- * filesystem to break.
+ * `ConfigStore`, with the `list()` that `untrack` reads to match names, which
+ * a real store on a `mkdtemp` applist satisfies. Named as a slice so a test
+ * can hand in a store whose `save()` fails without a filesystem to break.
  */
 export type ApplistStore = Pick<
   ConfigStore,
-  'add' | 'remove' | 'pin' | 'unpin' | 'skip' | 'unskip' | 'save'
+  'add' | 'remove' | 'list' | 'pin' | 'unpin' | 'skip' | 'unskip' | 'save'
 >;
 
 /**
@@ -710,18 +722,44 @@ export interface UntrackChange {
 
 /**
  * Untrack names under one applist key: take them out of the applist, never
- * off the machine. Names that were not there are reported as missing, and a
- * call that removes nothing writes nothing.
+ * off the machine. Each name matches the entry with the same spelling, or
+ * else the one entry with the same package identity (ADR 0074), and the
+ * applist's own spelling is what `removed` reports. Names that match nothing
+ * are reported as missing, and a call that removes nothing writes nothing.
+ * @throws ErrAmbiguousPackage when a name matches two or more entries by
+ * identity and none by spelling. Nothing is staged or written, whatever the
+ * other names matched.
  * @throws Error when the plugin declares no `configKeys`; see {@link trackedKey}.
  */
-export function untrackPackages(
+export async function untrackPackages(
   plugin: Plugin,
   store: ApplistStore,
   names: readonly string[],
   subtype?: string,
 ): Promise<ApplistWriteResult<UntrackChange>> {
   const key = trackedKey(plugin.manifest, subtype);
-  return writeApplist(store, 'untrack', () => ({ key, ...store.remove(key, names) }));
+  const spellings = trackedSpellings(store.list(key), names, identityRule(plugin.manifest), key);
+  return writeApplist(store, 'untrack', () => ({ key, ...store.remove(key, spellings) }));
+}
+
+// The applist spelling each requested name stands for. A name that matches
+// nothing keeps its own spelling, so the store reports it missing.
+function trackedSpellings(
+  tracked: readonly string[],
+  names: readonly string[],
+  identity: (name: string) => string,
+  key: ApplistKey,
+): string[] {
+  const ambiguous = new Map<string, string[]>();
+  const spellings = names.map((name) => {
+    if (tracked.includes(name)) return name;
+    const matches = tracked.filter((t) => identity(t) === identity(name));
+    if (matches.length > 1) ambiguous.set(name, matches);
+    return matches.length === 1 ? (matches[0] as string) : name;
+  });
+  if (ambiguous.size > 0) throw new ErrAmbiguousPackage(key, ambiguous);
+  // `foo` and `user/tap/foo` in one call name one entry, removed once.
+  return [...new Set(spellings)];
 }
 
 /**

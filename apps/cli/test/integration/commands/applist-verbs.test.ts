@@ -13,6 +13,7 @@ import { type CommandDef, runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import brewPlugin from '../../../plugins/brew';
+import { withErrorBoundary } from '../../../src/cli/error-boundary';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { ConfigStore } from '../../../src/config/store';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
@@ -134,6 +135,20 @@ describe('untrack renders what the operation returns', () => {
     expect(out).toContain('Not tracked in brew.formulas: curl');
     expect(out).toContain('macup brew list');
     expect(out).not.toContain('Backup:');
+  });
+
+  it('exits 1 on a name two entries answer to, listing both, and removes nothing (#268)', async () => {
+    const before = 'brew:\n  formulas: [a/tap/foo, b/tap/foo, bar]\n';
+    const untrack = withErrorBoundary(await verb('untrack', { applist: before }));
+    await runCommand(untrack, { rawArgs: ['foo', 'bar'] });
+
+    expect(io.stderr()).toContain(
+      'foo matches more than one entry in brew.formulas: a/tap/foo, b/tap/foo',
+    );
+    expect(io.stderr()).toContain('Give the full spelling');
+    expect(io.stdout()).not.toContain('Untracked');
+    expect(process.exitCode).toBe(1);
+    expect(await readFile(applistPath, 'utf8')).toBe(before);
   });
 });
 

@@ -89,5 +89,5 @@ in the subprocess log, through the same redaction as any argument. A plugin must
 in the env of an elevated verb. sudo now runs `env`, not the command, so a sudoers rule scoped to one
 binary (a NOPASSWD rule for `mas`) does not match an elevated command that has an env. The
 pre-authorization's cached credentials still cover it, so this matters only to an unattended run
-that relies on such a rule. The dry-run note and the plugin docs still say `sudo -n <command>`,
-which stays true of the shape.
+that relies on such a rule. The dry-run note still says `sudo -n <command>`, which stays true of
+the shape.

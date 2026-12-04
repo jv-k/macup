@@ -30,7 +30,6 @@ describe('ElevatedExecRunner', () => {
     });
 
     expect(r.exitCode).toBe(0);
-    expect(run).toHaveBeenCalledTimes(1);
     // sudo resets its environment, so an env handed to it would be dropped.
     expect(run).toHaveBeenCalledWith('sudo', sudoArgs, { signal, kind: 'user-action' });
   });

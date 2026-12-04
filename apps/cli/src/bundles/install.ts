@@ -15,7 +15,7 @@
  * `install()` call. It runs every target and never rolls one back, then
  * classifies each new package from an after snapshot. Provenance goes only to
  * an `installed` package, under the name the backend lists after the
- * install. Whatever the install outcome, a tracked run advances the bundle's
+ * install and, for an App Store app, its id (ADR 0090). Whatever the install outcome, a tracked run advances the bundle's
  * last-known set, clears the residue the bundle claims again, and adopts the
  * portable identity under `bundles:`. A path reference is never adopted, and
  * `--no-track` writes nothing to `state.yaml` or the applist. A dry run
@@ -363,8 +363,8 @@ async function placeTarget(
     if (listed?.installed !== true && why !== undefined) {
       return bundleEntry(target, row, 'failed', why);
     }
-    // Provenance under the name the backend lists, so a later back-out
-    // compares like with like (ADR 0080).
+    // Provenance under the name the backend lists and an App Store id, so a
+    // later back-out compares like with like (ADR 0080, ADR 0090).
     if (opts.track) {
       next = addProvenance(next, { ...recordFor(plugin, listed?.ref ?? row.ref), at }, identity);
     }

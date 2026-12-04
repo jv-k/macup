@@ -84,16 +84,17 @@ const CASES: Record<string, Case> = {
       listing: [listed('formula', 'foo')],
       match: 0,
     },
-  'an App Store app keeps its label as the name and matches its listing by id': {
-    plugins: BUILT_INS,
-    pkg: { key: 'appstore', id: '497799835', name: 'Xcode', from: 'base' },
-    pins: [],
-    target: 'appstore',
-    ref: { kind: 'appstore', name: 'Xcode', id: '497799835' },
-    record: { target: 'appstore', name: 'Xcode' },
-    listing: [listed('appstore', 'Xcode-beta', '1'), listed('appstore', 'Xcode 16', '497799835')],
-    match: 1,
-  },
+  'an App Store app keeps its label as the name and its id in the record, and matches its listing by id':
+    {
+      plugins: BUILT_INS,
+      pkg: { key: 'appstore', id: '497799835', name: 'Xcode', from: 'base' },
+      pins: [],
+      target: 'appstore',
+      ref: { kind: 'appstore', name: 'Xcode', id: '497799835' },
+      record: { target: 'appstore', name: 'Xcode', id: '497799835' },
+      listing: [listed('appstore', 'Xcode-beta', '1'), listed('appstore', 'Xcode 16', '497799835')],
+      match: 1,
+    },
   'an npm package has no kind in its record, and another name is not it': {
     plugins: BUILT_INS,
     pkg: { key: 'npm', name: 'tsx', from: 'dev' },
@@ -120,11 +121,6 @@ const CASES: Record<string, Case> = {
   },
 };
 
-// A state record holds no App Store id yet, so a ref built from one has none.
-function withoutId({ id: _, ...ref }: PackageRef): PackageRef {
-  return ref;
-}
-
 describe('bundle package', () => {
   it.each(Object.entries(CASES))('%s', (_, c) => {
     const flat = { packages: [c.pkg], pins: c.pins };
@@ -137,9 +133,9 @@ describe('bundle package', () => {
     // A dangling bundle's last-known set builds the same row, its pin included.
     const lastKnown = bundleRecords(c.plugins, flat);
     expect(bundlePackages(c.plugins, { lastKnown, from: 'gone' })).toEqual([
-      { target: c.target, ref: withoutId(c.ref), record: c.record, ...pin, from: 'gone' },
+      { target: c.target, ref: c.ref, record: c.record, ...pin, from: 'gone' },
     ]);
-    expect(refFor(c.plugins, c.record)).toEqual(withoutId(c.ref));
+    expect(refFor(c.plugins, c.record)).toEqual(c.ref);
     expect(recordFor(plugin, c.ref)).toEqual(c.record);
     expect(keyFor(c.plugins, c.record)).toBe(c.pkg.key);
     expect(listedRow(c.listing, plugin, c.ref)).toBe(

@@ -281,7 +281,7 @@ export async function planPackageBackout(
       continue;
     }
     // The listed ref carries what the plugin removes by, such as an App
-    // Store id, which a state record does not hold.
+    // Store id, which a record an older macup wrote does not hold.
     const remove: BackoutRow[] = [];
     const gone: BackoutRow[] = [];
     for (const row of rows) {

@@ -85,7 +85,7 @@ A package held at a maximum allowed version. macup may upgrade it up to the pin 
 _Avoid_: locked, frozen
 
 **Package identity**:
-What two spellings must share to name one package. For an App Store app it is the app's id (planned). For any other package it is the name as its plugin's identity rule reads it, so a tapped `user/tap/foo` and the `foo` that brew lists are one package (ADR 0074).
+What two spellings must share to name one package. For an App Store app it is the app's id. For any other package it is the name as its plugin's identity rule reads it, so a tapped `user/tap/foo` and the `foo` that brew lists are one package (ADR 0074).
 _Avoid_: same name, canonical name
 
 **Skipped**:

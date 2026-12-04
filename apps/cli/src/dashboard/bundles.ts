@@ -34,6 +34,7 @@ import { createRemoteSource } from '../bundles/remote';
 import {
   type BundleSource,
   type FlatBundle,
+  type FlatPin,
   type ResolveContext,
   type ResolvedBundle,
   classifyReference,
@@ -148,13 +149,8 @@ function whereOf(source: BundleSource, home: string): string {
   }
 }
 
-/** A pin as {@link pinOf} reads it: a flat pin has no subtype. */
-interface PinSlot {
-  readonly target: string;
-  readonly subtype?: string;
-  readonly name: string;
-  readonly version: string;
-}
+/** A pin as {@link pinOf} reads it: a flat pin has no subtype. A last-known pin has no `from`. */
+type PinSlot = Omit<FlatPin, 'from'>;
 
 // The pin `pinFor` in `bundles/install.ts` enforces, so the tab shows that one:
 // a pin matches by Package identity, a flat pin covers every subtype, and a
@@ -218,12 +214,13 @@ function recordPackages(
   plugins: readonly Plugin[],
   identity: IdentityRule,
 ): BundlePackage[] {
+  const pins = pinSlots(bundle.pins, plugins);
   return bundle.packages.flatMap((record): BundlePackage[] => {
     const key = keyForRecord(plugins, record);
     const manifest = key === undefined ? undefined : manifestForKey(plugins, key);
     if (key === undefined || manifest === undefined) return [];
     const subtype = subtypeForRecord(plugins, record);
-    const pin = pinOf(pinSlots(bundle.pins, plugins), manifest.id, subtype, record.name, identity);
+    const pin = pinOf(pins, manifest.id, subtype, record.name, identity);
     return [
       {
         backend: manifest.id,

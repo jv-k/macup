@@ -1,6 +1,6 @@
 // The BUNDLES tab's row model (#350): each bundle's state and its n/m
-// installed count from the backends' checks, and the order `f` steps through
-// the suppliers of a bundle's packages. Pure, so it is proved here and the
+// installed count from the backends' checks, the order `f` steps through
+// the suppliers of a bundle's packages, and the tab's cursors. Pure, so it is proved here and the
 // render suite keeps to frames (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
@@ -11,13 +11,17 @@ import pnpmPlugin from '../../../plugins/pnpm';
 import type { PackageRecord } from '../../../src/bundles/state';
 import {
   type BundleEntry,
+  type Cursor,
+  type CursorStep,
   type TabPackage,
   bundleRows,
   bundleWhere,
   stateLabel,
+  stepCursor,
   suppliedBy,
   supplierOrder,
   tabPackages,
+  tabView,
 } from '../../../src/dashboard/bundles';
 import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import type { PackageStatus } from '../../../src/plugins/types';
@@ -189,5 +193,96 @@ describe('supplierOrder', () => {
       [],
       ['ripgrep'],
     ]);
+  });
+});
+
+// Two bundles: a diamond's top, stack, whose packages come from base, cli and
+// itself, and a lone one.
+const STACK = entry({
+  key: 'stack',
+  name: 'stack',
+  parents: ['base', 'cli'],
+  packages: [formula('git', 'base'), formula('jq', 'cli'), formula('ripgrep', 'stack')],
+});
+const ENTRIES = [entry({}), STACK];
+const at = (cursor: Partial<Cursor>): Cursor => ({ at: 0, packageAt: 0, supplier: 0, ...cursor });
+const view = (cursor: Cursor) => tabView(ENTRIES, cursor, PLUGINS, CHECKS);
+const shown = (cursor: Cursor) => {
+  const v = view(cursor);
+  return [v.at, v.open?.entry.key, v.supplier, v.packages.map((p) => p.name), v.packageAt];
+};
+
+describe('tabView', () => {
+  it.each([
+    [
+      'the table holds a cursor past its rows on the last',
+      at({ at: 9 }),
+      [1, undefined, undefined, [], 0],
+    ],
+    [
+      'an open bundle keeps the packages its supplier gave, the cursor on the last',
+      at({ at: 1, opened: 'stack', supplier: 2, packageAt: 5 }),
+      [1, 'stack', 'cli', ['jq'], 0],
+    ],
+    [
+      'the supplier wraps past the bundle itself to every package',
+      at({ at: 1, opened: 'stack', supplier: 5 }),
+      [1, 'stack', 'base', ['git'], 0],
+    ],
+    // A read again that drops the open bundle shows the table.
+    [
+      'a bundle no longer read is not open',
+      at({ opened: 'gone' }),
+      [0, undefined, undefined, [], 0],
+    ],
+  ])('%s', (_case, cursor, expected) => {
+    expect(shown(cursor)).toEqual(expected);
+  });
+});
+
+describe('stepCursor', () => {
+  // Catches a step applied to the wrong list, an open that forgets where the
+  // table's cursor was, and a supplier step that keeps a stale package cursor.
+  it.each<[string, Cursor, CursorStep, Cursor]>([
+    [
+      'a move on the table moves its cursor',
+      at({}),
+      { kind: 'move', move: 'row-down' },
+      at({ at: 1 }),
+    ],
+    [
+      'a move in a bundle moves through its packages',
+      at({ at: 1, opened: 'stack' }),
+      { kind: 'move', move: 'end' },
+      at({ at: 1, opened: 'stack', packageAt: 2 }),
+    ],
+    [
+      'open opens the bundle at the cursor',
+      at({ at: 1 }),
+      { kind: 'open' },
+      at({ at: 1, opened: 'stack' }),
+    ],
+    [
+      'back goes back to the bundle the table had',
+      at({ at: 1, opened: 'stack', packageAt: 2, supplier: 1 }),
+      { kind: 'back' },
+      at({ at: 1 }),
+    ],
+    [
+      'supplier steps to the next and starts its packages from the top',
+      at({ at: 1, opened: 'stack', packageAt: 2, supplier: 1 }),
+      { kind: 'supplier' },
+      at({ at: 1, opened: 'stack', supplier: 2 }),
+    ],
+  ])('%s', (_case, cursor, step, expected) => {
+    expect(stepCursor(cursor, view(cursor), step, 10)).toEqual(expected);
+  });
+
+  // Catches an open on an empty table that opens nothing yet leaves the
+  // cursor pointing at a bundle key of undefined.
+  it('opens nothing on a table with no bundles', () => {
+    const cursor = at({});
+    const empty = tabView([], cursor, PLUGINS, CHECKS);
+    expect(stepCursor(cursor, empty, { kind: 'open' }, 10)).toEqual(cursor);
   });
 });

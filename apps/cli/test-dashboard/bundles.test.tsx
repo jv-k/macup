@@ -145,7 +145,6 @@ describe('bundles tab', () => {
       expect(preview.join('\n')).toContain('Drops team from bundles: in the applist.');
 
       // A bare Enter must not delete software (ADR 0039): the back-out takes y.
-      expect(preview.join('\n')).toMatch(/y +Back out/);
       await view.press(() => view.mockInput.pressEnter());
       await view.answer();
       expect(view.captureCharFrame()).toContain('Back out team');
@@ -160,16 +159,11 @@ describe('bundles tab', () => {
     }
   });
 
-  it('runs nothing when Escape drops an install preview, and U does nothing on the tab', async () => {
+  it('runs nothing when Escape drops an install preview', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('U'));
-      await view.answer();
-      expect(view.captureCharFrame()).toBe(table);
-
       await down(view, 4);
       await view.press(() => view.mockInput.pressKey('i'));
       await view.answer();

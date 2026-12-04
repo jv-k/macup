@@ -25,11 +25,11 @@ import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { errorMessage } from '../plugins/probe';
 import type { Plugin } from '../plugins/types';
 import type { KeyHint } from '../ui/hints';
-import { ARROW_KEYS } from '../ui/hints';
 import { capital } from '../ui/log';
+import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
-import { PREVIEW_ACTION, PREVIEW_CONFIRM, previewLines } from './bundle-preview';
+import { PREVIEW_ACTION, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
@@ -37,9 +37,10 @@ import {
   type BundleRow,
   type BundleTabView,
   type Cursor,
+  type CursorStep,
   bundleWhere,
-  cursorKey,
   stateLabel,
+  stepCursor,
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
@@ -48,7 +49,7 @@ import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layou
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
-import { type ScrollKey, scrollKey } from './scroll';
+import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
 
@@ -84,14 +85,11 @@ export function useBundleLoad(load: () => Promise<readonly BundleEntry[]>): Bund
   return { state, run };
 }
 
-/** The tab: what it shows, and its keys. */
+/** The tab: what it shows, and how its cursors move. */
 export interface BundleTab {
   readonly view: BundleTabView;
-  /**
-   * Answer one key with `page` rows in view. True when the tab took it: a
-   * scroll key, Enter on a bundle, and Escape or `f` in a bundle.
-   */
-  key(key: ScrollKey, page: number): boolean;
+  /** Move the cursors by one step the key map routed, with `page` rows in view. */
+  step(step: CursorStep, page: number): void;
 }
 
 /** The tab's cursors over the read in `load`, with each package judged by `checks`. */
@@ -106,44 +104,17 @@ export function useBundleTab(
   latest.current = cursor;
   const entries = load.state.step === 'done' ? load.state.entries : [];
   const view = tabView(entries, cursor, plugins, checks);
-  const key = (pressed: ScrollKey, page: number) => {
-    const next = cursorKey(
+  const step = (taken: CursorStep, page: number) => {
+    const next = stepCursor(
       latest.current,
       tabView(entries, latest.current, plugins, checks),
-      pressed,
+      taken,
       page,
     );
-    if (next === undefined) return false;
     latest.current = next;
     setCursor(next);
-    return true;
   };
-  return { view, key };
-}
-
-/** The hint line on the bundle table, and in an open bundle. */
-export function bundleHints(open: boolean): readonly KeyHint[] {
-  return [
-    ...(open
-      ? [
-          { key: 'esc', action: 'Back', drop: 9 },
-          { key: ARROW_KEYS, action: 'Move', drop: 8 },
-          { key: 'f', action: 'Supplied by', drop: 4 },
-        ]
-      : [
-          { key: 'tab', action: 'Next', drop: 8 },
-          { key: 'shift+tab', action: 'Back', drop: 1 },
-          { key: ARROW_KEYS, action: 'Move', drop: 9 },
-          { key: 'enter', action: 'Open', drop: 4 },
-        ]),
-    { key: 'i', action: 'Install', drop: 7 },
-    { key: 'u', action: 'Update', drop: 6 },
-    { key: 'x', action: 'Back out', drop: 5 },
-    { key: 'r', action: 'Check', drop: 3 },
-    { key: 'o', action: 'Output', drop: 2 },
-    { key: '?', action: 'Help' },
-    { key: 'q', action: 'Quit' },
-  ];
+  return { view, step };
 }
 
 const bundleStateText = (row: BundleRow): string =>
@@ -565,8 +536,8 @@ export interface BundleAction {
   open(verb: BundlePreview['verb'], entry: BundleEntry): void;
   /** Drop the preview, or the plan still running, with nothing run. */
   cancel(): void;
-  /** Scroll the preview with `page` lines in view. True when the key moved it. */
-  scroll(key: ScrollKey, page: number): boolean;
+  /** Scroll the preview by `move` with `page` lines in view, once it shows. */
+  scroll(move: ScrollMove, page: number): void;
 }
 
 /**
@@ -599,29 +570,12 @@ export function useBundleAction(
     round.current++;
     setState(undefined);
   };
-  const scroll = (key: ScrollKey, page: number) => {
-    if (state?.step !== 'preview') return false;
+  const scroll = (move: ScrollMove, page: number) => {
+    if (state?.step !== 'preview') return;
     const last = Math.max(0, state.lines.length - page);
-    const to = scrollKey(key, state.top, last + 1, page);
-    if (to === undefined) return false;
-    setState({ ...state, top: to });
-    return true;
+    setState({ ...state, top: scrollTo(move, state.top, last + 1, page) });
   };
   return { state, open, cancel, scroll };
-}
-
-/** The hint line while a preview is planned or shows: its confirm key runs it once it shows. */
-export function previewHints(state: BundleActionState): readonly KeyHint[] {
-  return [
-    ...(state.step === 'preview'
-      ? [
-          { key: PREVIEW_CONFIRM[state.preview.verb], action: PREVIEW_ACTION[state.preview.verb] },
-          { key: ARROW_KEYS, action: 'Scroll', drop: 1 },
-        ]
-      : []),
-    { key: 'esc', action: 'Cancel' },
-    { key: 'q', action: 'Quit' },
-  ];
 }
 
 /** The tab's body while a preview is planned or shows, in `rows` rows. */

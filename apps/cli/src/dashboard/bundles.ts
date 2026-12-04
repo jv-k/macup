@@ -44,12 +44,11 @@ import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ExecRunner, Plugin } from '../plugins/types';
+import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { type Row, judgedRow, rowKey } from './rows';
-import { type ScrollKey, scrollKey } from './scroll';
-import type { VerbRequest } from './session';
-import { isReturn } from './widgets';
+import { scrollTo } from './scroll';
 
 /** Where a definition lives, as the source column says it. */
 export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
@@ -529,40 +528,45 @@ export function tabView(
 }
 
 /**
- * The cursors after one key with `page` rows in view, or undefined when the
- * tab does not take the key. On the bundle table the scroll keys move the
- * cursor and Enter opens the bundle at it. In a bundle the scroll keys move
- * through its packages, `f` steps to the next supplier and Escape goes back.
+ * What a bundles tab key does to its cursors, as the key map routes it
+ * (`keymap.ts`): a scroll move, open the bundle at the cursor, go back to the
+ * table, or step an open bundle to its next supplier.
  */
-export function cursorKey(
+export type CursorStep =
+  | { readonly kind: 'move'; readonly move: ScrollMove }
+  | { readonly kind: 'open' }
+  | { readonly kind: 'back' }
+  | { readonly kind: 'supplier' };
+
+/**
+ * The cursors after `step` with `page` rows in view. A move moves the cursor
+ * on the bundle table, or through an open bundle's packages. Open does
+ * nothing on a table with no bundles.
+ */
+export function stepCursor(
   cursor: Cursor,
   view: BundleTabView,
-  key: ScrollKey,
+  step: CursorStep,
   page: number,
-): Cursor | undefined {
-  if (view.open === undefined) {
-    const to = scrollKey(key, view.at, view.rows.length, page);
-    if (to !== undefined) return { ...cursor, at: to };
-    const row = view.rows[view.at];
-    if (isReturn(key) && row !== undefined) {
-      return { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
+): Cursor {
+  switch (step.kind) {
+    case 'move':
+      return view.open === undefined
+        ? { ...cursor, at: scrollTo(step.move, view.at, view.rows.length, page) }
+        : { ...cursor, packageAt: scrollTo(step.move, view.packageAt, view.packages.length, page) };
+    case 'open': {
+      const row = view.rows[view.at];
+      return row === undefined
+        ? cursor
+        : { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
     }
-    return undefined;
+    case 'back':
+      return { at: view.at, packageAt: 0, supplier: 0 };
+    case 'supplier':
+      return {
+        ...cursor,
+        packageAt: 0,
+        supplier: (cursor.supplier + 1) % view.suppliers.length,
+      };
   }
-  const to = scrollKey(key, view.packageAt, view.packages.length, page);
-  if (to !== undefined) return { ...cursor, packageAt: to };
-  if (key.name === 'escape') return { at: view.at, packageAt: 0, supplier: 0 };
-  if (key.name === 'f') {
-    return { ...cursor, packageAt: 0, supplier: (cursor.supplier + 1) % view.suppliers.length };
-  }
-  return undefined;
 }
-
-/** The bundle verb each action key runs on the bundle at the cursor (#351). */
-export const BUNDLE_KEYS: Readonly<
-  Record<'i' | 'u' | 'x', Extract<VerbRequest['verb'], `bundle-${string}`>>
-> = {
-  i: 'bundle-install',
-  u: 'bundle-update',
-  x: 'bundle-uninstall',
-};

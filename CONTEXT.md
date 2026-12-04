@@ -217,7 +217,7 @@ The full-screen interactive surface that bare `macup` opens at a terminal. It sh
 _Avoid_: wizard, TUI, app
 
 **Key map**:
-(Planned.) The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.
+The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.
 _Avoid_: keybindings, shortcuts, input model
 
 **Command line**:

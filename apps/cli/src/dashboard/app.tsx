@@ -64,16 +64,13 @@ import {
   doctorRunning,
   tableBlank,
 } from './blank';
-import { PREVIEW_CONFIRM } from './bundle-preview';
-import { BUNDLE_KEYS, type BundleEntry } from './bundles';
+import type { BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
   BundlePreviewBody,
   BundleStrip,
   BundleTabBody,
   bundleBodyRows,
-  bundleHints,
-  previewHints,
   useBundleAction,
   useBundleLoad,
   useBundleTab,
@@ -104,7 +101,7 @@ import {
   pillCells,
   spaces,
 } from './layout';
-import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
+import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import {
@@ -139,7 +136,7 @@ import {
   tabWindow,
 } from './size';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
-import { isReturn, useFilterInput, useMultiSelect, useSpinner } from './widgets';
+import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -858,21 +855,25 @@ export function Dashboard({
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
   const modal: Modal | undefined =
     search.overlay !== undefined
-      ? 'overlay'
+      ? { kind: 'overlay', overlay: search.overlay }
       : previewing !== undefined
-        ? 'preview'
+        ? {
+            kind: 'preview',
+            verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+            shows: previewing.step === 'preview',
+          }
         : confirming !== undefined
-          ? 'confirm'
+          ? { kind: 'confirm' }
           : filtering
-            ? 'filter'
+            ? { kind: 'filter' }
             : helpOpen
-              ? 'help'
+              ? { kind: 'help' }
               : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
     tab: onBundles
-      ? { kind: 'bundles' }
+      ? { kind: 'bundles', open: bundleOpen }
       : onDoctor
         ? { kind: 'doctor', checking: doctorState.step === 'running' }
         : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
@@ -880,7 +881,7 @@ export function Dashboard({
   };
 
   // Carries out what a key does in the key map. `key` is the press itself,
-  // which the filter's input reads.
+  // which the filter's input and the search overlay read.
   const dispatch = (action: Action, key: KeyEvent) => {
     switch (action.kind) {
       case 'quit':
@@ -903,6 +904,7 @@ export function Dashboard({
         return setCursor(scrollTo(action.move, at, rows.length, split.table));
       case 'scroll':
         if (action.pane === 'drawer') return drawer.scroll(action.move);
+        if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
         return setDoctorTop(scrollTo(action.move, top, lastTop + 1, doctorRows));
       case 'filter':
         return setFiltering(true);
@@ -954,51 +956,33 @@ export function Dashboard({
         return;
       case 'cancel':
         return setConfirming(undefined);
+      case 'bundle-cursor':
+        return bundleTab.step(action.step, bundlePage);
+      case 'read-bundles':
+        checkAgain();
+        return readBundlesAgain();
+      case 'bundle-verb': {
+        const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
+        if (entry === undefined) return;
+        if (action.verb === 'bundle-update') return start({ verb: action.verb, ref: entry.ref });
+        return bundleAction.open(action.verb, entry);
+      }
+      case 'run-preview':
+        if (previewing?.step !== 'preview') return;
+        bundleAction.cancel();
+        return start(previewing.preview);
+      case 'cancel-preview':
+        return bundleAction.cancel();
+      case 'search-key':
+        return search.key(key);
     }
   };
 
   useKeyboard((key) => {
     const action = route(mode, key);
-    // The search overlay takes every key but Ctrl-C while it is open.
-    if (action === undefined && search.overlay !== undefined) return search.key(key);
-    // A notice lasts until the next key.
-    setNotice(undefined);
-    if (action !== undefined) return dispatch(action, key);
-    // The layers the key map does not hold yet. A bundle's preview takes
-    // every key while it is planned or shows: its confirm key runs it once it
-    // shows, Enter for an install and y for a back-out (ADR 0039), Escape
-    // drops it, and q still quits.
-    if (previewing !== undefined) {
-      if (key.name === 'q') return onQuit();
-      if (key.name === 'escape') return bundleAction.cancel();
-      if (previewing.step !== 'preview') return;
-      if (bundleAction.scroll(key, bundleArea)) return;
-      const confirm = PREVIEW_CONFIRM[previewing.preview.verb];
-      if (confirm === 'enter' ? isReturn(key) : key.name === confirm) {
-        bundleAction.cancel();
-        start(previewing.preview);
-      }
-      return;
-    }
-    // The bundles tab: its own keys, r reads the bundles and checks every
-    // backend again, and i, u and x act on the open bundle, else the one at
-    // the cursor. One verb at a time, as on every tab. A modal layer the key
-    // map holds, such as the help, keeps every key it does not take.
-    if (onBundles && modal === undefined) {
-      if (bundleTab.key(key, bundlePage)) return;
-      if (running !== undefined) return;
-      if (key.name === 'r') {
-        checkAgain();
-        readBundlesAgain();
-        return;
-      }
-      if (key.shift || !Object.hasOwn(BUNDLE_KEYS, key.name)) return;
-      const verb = BUNDLE_KEYS[key.name as keyof typeof BUNDLE_KEYS];
-      const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
-      if (entry === undefined) return;
-      if (verb === 'bundle-update') return start({ verb, ref: entry.ref });
-      return bundleAction.open(verb, entry);
-    }
+    // A notice lasts until the next key, but for one typed into the search.
+    if (action?.kind !== 'search-key') setNotice(undefined);
+    if (action !== undefined) dispatch(action, key);
   });
 
   // The tab bar and the status lines sit in the frame.
@@ -1006,14 +990,7 @@ export function Dashboard({
   const overlay = search.overlay !== undefined;
   const help = helpOpen && !overlay;
   const detail = fit.detail && !onDoctor && !overlay && !help;
-  const hints =
-    search.overlay !== undefined
-      ? overlayHints(search.overlay)
-      : previewing !== undefined
-        ? previewHints(previewing)
-        : onBundles && modal === undefined && !scrolling
-          ? bundleHints(bundleOpen)
-          : keyMapHints(mode);
+  const hints = keyMapHints(mode);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const marksTracked = view === 'installed';

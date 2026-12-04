@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { type Key, type Mode, helpGroups, hints, route } from '../../../src/dashboard/keymap';
+import type { Overlay } from '../../../src/dashboard/search';
 import { ARROW_KEYS } from '../../../src/ui/hints';
 
 const press = (name: string, mods: Partial<Key> = {}): Key => ({
@@ -31,16 +32,28 @@ const DRAWER = { open: true, room: true, focused: false };
 const FOCUSED = { ...DRAWER, focused: true };
 const DOCTOR: Mode = { ...TABLE, tab: { kind: 'doctor', checking: false } };
 const CHECKING: Mode = { ...TABLE, tab: { kind: 'doctor', checking: true } };
+const BUNDLES: Mode = { ...TABLE, tab: { kind: 'bundles', open: false } };
+const BUNDLE: Mode = { ...TABLE, tab: { kind: 'bundles', open: true } };
+/** A bundle's preview over the bundles tab: planned, or shown and waiting for its confirm key. */
+const preview = (verb: 'bundle-install' | 'bundle-uninstall', shows = true): Mode => ({
+  ...BUNDLES,
+  modal: { kind: 'preview', verb, shows },
+});
+const NPM = { backend: 'npm', label: 'npm' };
+const overlay = (at: Overlay): Mode => ({ ...TABLE, modal: { kind: 'overlay', overlay: at } });
+const FOUND = overlay({
+  step: 'results',
+  target: NPM,
+  query: 'prettier',
+  outcome: { kind: 'found', results: [{ name: 'prettier' }] },
+  cursor: 0,
+});
 
 describe('route', () => {
   it.each([
     ['ctrl+c quits', TABLE, press('c', { ctrl: true }), { kind: 'quit' }],
-    [
-      'ctrl+c quits under a modal layer',
-      on({ modal: 'preview' }),
-      press('c', { ctrl: true }),
-      { kind: 'quit' },
-    ],
+    // The search takes every other key, so Ctrl-C sits above every modal layer.
+    ['ctrl+c quits from the search', FOUND, press('c', { ctrl: true }), { kind: 'quit' }],
     ['q quits', TABLE, press('q'), { kind: 'quit' }],
     ['? opens the help', TABLE, press('?'), { kind: 'help' }],
     ['o shows a closed drawer', TABLE, press('o'), { kind: 'output', to: 'open' }],
@@ -85,25 +98,45 @@ describe('route', () => {
     // The filter being typed takes every key: Return keeps it, Escape clears it.
     [
       'the filter keeps on Return',
-      on({ modal: 'filter' }),
+      on({ modal: { kind: 'filter' } }),
       press('return'),
       { kind: 'keep-filter' },
     ],
     [
       'the filter clears on Escape',
-      on({ modal: 'filter' }),
+      on({ modal: { kind: 'filter' } }),
       press('escape'),
       { kind: 'clear-filter' },
     ],
-    ['the filter types q', on({ modal: 'filter' }), press('q'), { kind: 'type' }],
+    ['the filter types q', on({ modal: { kind: 'filter' } }), press('q'), { kind: 'type' }],
     // An untrack waiting to be confirmed: y untracks, q quits, any other key cancels.
-    ['the confirmation untracks on y', on({ modal: 'confirm' }), press('y'), { kind: 'untrack' }],
-    ['the confirmation quits on q', on({ modal: 'confirm' }), press('q'), { kind: 'quit' }],
-    ['the confirmation cancels on u', on({ modal: 'confirm' }), press('u'), { kind: 'cancel' }],
+    [
+      'the confirmation untracks on y',
+      on({ modal: { kind: 'confirm' } }),
+      press('y'),
+      { kind: 'untrack' },
+    ],
+    [
+      'the confirmation quits on q',
+      on({ modal: { kind: 'confirm' } }),
+      press('q'),
+      { kind: 'quit' },
+    ],
+    [
+      'the confirmation cancels on u',
+      on({ modal: { kind: 'confirm' } }),
+      press('u'),
+      { kind: 'cancel' },
+    ],
     // The help: Escape or ? closes it, and q quits.
-    ['the help closes on Escape', on({ modal: 'help' }), press('escape'), { kind: 'close-help' }],
-    ['the help closes on ?', on({ modal: 'help' }), press('?'), { kind: 'close-help' }],
-    ['the help quits on q', on({ modal: 'help' }), press('q'), { kind: 'quit' }],
+    [
+      'the help closes on Escape',
+      on({ modal: { kind: 'help' } }),
+      press('escape'),
+      { kind: 'close-help' },
+    ],
+    ['the help closes on ?', on({ modal: { kind: 'help' } }), press('?'), { kind: 'close-help' }],
+    ['the help quits on q', on({ modal: { kind: 'help' } }), press('q'), { kind: 'quit' }],
     // The drawer with the scroll keys takes them, Escape and o, and passes the rest down.
     [
       'the focused drawer scrolls on down',
@@ -149,18 +182,91 @@ describe('route', () => {
       press('up'),
       { kind: 'scroll', pane: 'drawer', move: 'row-up' },
     ],
+    // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
+    [
+      'the bundle table moves on j',
+      BUNDLES,
+      press('j'),
+      { kind: 'bundle-cursor', step: { kind: 'move', move: 'row-down' } },
+    ],
+    [
+      'the bundle table opens on Enter',
+      BUNDLES,
+      press('return'),
+      { kind: 'bundle-cursor', step: { kind: 'open' } },
+    ],
+    // An open bundle: the scroll keys move through its packages, Escape goes back, f steps the supplier.
+    [
+      'an open bundle moves on end',
+      BUNDLE,
+      press('end'),
+      { kind: 'bundle-cursor', step: { kind: 'move', move: 'end' } },
+    ],
+    [
+      'an open bundle goes back on Escape',
+      BUNDLE,
+      press('escape'),
+      { kind: 'bundle-cursor', step: { kind: 'back' } },
+    ],
+    [
+      'an open bundle steps its supplier on f',
+      BUNDLE,
+      press('f'),
+      { kind: 'bundle-cursor', step: { kind: 'supplier' } },
+    ],
+    // i, u and x act on the open bundle, else the one at the cursor, and r reads the bundles again.
+    ['i installs a bundle', BUNDLES, press('i'), { kind: 'bundle-verb', verb: 'bundle-install' }],
+    [
+      'u updates the open bundle',
+      BUNDLE,
+      press('u'),
+      { kind: 'bundle-verb', verb: 'bundle-update' },
+    ],
+    [
+      'x backs out a bundle',
+      BUNDLES,
+      press('x'),
+      { kind: 'bundle-verb', verb: 'bundle-uninstall' },
+    ],
+    ['r reads the bundles again', BUNDLES, press('r'), { kind: 'read-bundles' }],
+    // A bundle's preview: q quits, Escape drops it, and once it shows the scroll
+    // keys scroll it and the key from PREVIEW_CONFIRM runs it (ADR 0039).
+    ['the preview quits on q', preview('bundle-install', false), press('q'), { kind: 'quit' }],
+    [
+      'the preview cancels on Escape while it plans',
+      preview('bundle-install', false),
+      press('escape'),
+      { kind: 'cancel-preview' },
+    ],
+    [
+      'the preview scrolls on down',
+      preview('bundle-install'),
+      press('down'),
+      { kind: 'scroll', pane: 'preview', move: 'row-down' },
+    ],
+    [
+      'an install runs on Enter',
+      preview('bundle-install'),
+      press('return'),
+      { kind: 'run-preview' },
+    ],
+    ['a back-out runs on y', preview('bundle-uninstall'), press('y'), { kind: 'run-preview' }],
+    // The search overlay takes every key but Ctrl-C, and its hook reads it.
+    ['the search takes tab', FOUND, press('tab'), { kind: 'search-key' }],
   ] as const)('%s', (_case, mode, key, action) => {
     expect(route(mode, key)).toEqual(action);
   });
 
-  // Catches a key map that takes a key from a layer that holds it or that
-  // app.tsx still handles, such as tab under the search or i on the bundles tab.
+  // Catches a key map that lets a key through a layer that holds it, or
+  // reach a binding of another tab or step.
   it.each([
-    ['the search holds tab', on({ modal: 'overlay' }), press('tab')],
-    ['the preview leaves q to app.tsx', on({ modal: 'preview' }), press('q')],
-    ['the help holds u', on({ modal: 'help' }), press('u')],
-    ['the bundles tab takes i', { ...TABLE, tab: { kind: 'bundles' } }, press('i')],
+    ['the help holds u', on({ modal: { kind: 'help' } }), press('u')],
     ['the doctor offers no table key', DOCTOR, press('u')],
+    ['the bundles tab offers no U', BUNDLES, press('u', { shift: true })],
+    ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
+    // A bare Enter must not delete software (ADR 0039).
+    ['a back-out ignores Enter', preview('bundle-uninstall'), press('return')],
+    ['a planned preview does not run', preview('bundle-install', false), press('return')],
   ] as const)('answers nothing: %s', (_case, mode, key) => {
     expect(route(mode, key)).toBeUndefined();
   });
@@ -205,13 +311,13 @@ describe('hints', () => {
         'q Quit -',
       ],
     ],
-    ['the filter being typed', on({ modal: 'filter' }), ['enter Keep 1', 'esc Clear -']],
+    ['the filter being typed', on({ modal: { kind: 'filter' } }), ['enter Keep 1', 'esc Clear -']],
     [
       'an untrack to confirm',
-      on({ modal: 'confirm' }),
+      on({ modal: { kind: 'confirm' } }),
       ['y Untrack -', 'esc Cancel -', 'q Quit -'],
     ],
-    ['the help', on({ modal: 'help' }), ['esc Close 1', '? Help -', 'q Quit -']],
+    ['the help', on({ modal: { kind: 'help' } }), ['esc Close 1', '? Help -', 'q Quit -']],
     [
       'the doctor at rest',
       DOCTOR,
@@ -254,6 +360,72 @@ describe('hints', () => {
         'q Quit -',
       ],
     ],
+    [
+      'the bundle table',
+      BUNDLES,
+      [
+        'tab Next 8',
+        'shift+tab Back 1',
+        `${ARROW_KEYS} Move 9`,
+        'enter Open 4',
+        'i Install 7',
+        'u Update 6',
+        'x Back out 5',
+        'r Check 3',
+        'o Output 2',
+        '? Help -',
+        'q Quit -',
+      ],
+    ],
+    [
+      'an open bundle',
+      BUNDLE,
+      [
+        'tab Next 8',
+        'shift+tab Back 1',
+        'esc Back 9',
+        `${ARROW_KEYS} Move 8`,
+        'f Supplied by 4',
+        'i Install 7',
+        'u Update 6',
+        'x Back out 5',
+        'r Check 3',
+        'o Output 2',
+        '? Help -',
+        'q Quit -',
+      ],
+    ],
+    ['a preview being planned', preview('bundle-install', false), ['esc Cancel -', 'q Quit -']],
+    [
+      'an install preview',
+      preview('bundle-install'),
+      ['enter Install -', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
+    ],
+    [
+      'a back-out preview',
+      preview('bundle-uninstall'),
+      ['y Back out -', `${ARROW_KEYS} Scroll 1`, 'esc Cancel -', 'q Quit -'],
+    ],
+    [
+      'the search picking a backend',
+      overlay({ step: 'pick', targets: [NPM], cursor: 0 }),
+      [`${ARROW_KEYS} Move 1`, 'enter Choose 2', 'esc Close -'],
+    ],
+    [
+      'the search query',
+      overlay({ step: 'query', target: NPM }),
+      ['enter Search 1', 'esc Close -'],
+    ],
+    [
+      'the search running',
+      overlay({ step: 'searching', target: NPM, query: 'prettier' }),
+      ['esc Close -'],
+    ],
+    [
+      'the search results',
+      FOUND,
+      [`${ARROW_KEYS} Move 1`, 'space Mark 2', 'enter Track 3', 'esc Close -'],
+    ],
   ] as const)('derives the line for %s', (_case, mode, line) => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
   });
@@ -267,12 +439,28 @@ describe('hints', () => {
   });
 
   // Catches the dead hints of the gallery's "drawer, a verb running": the
-  // verb keys offered while the handler drops them.
-  it('hides the verb keys while a verb runs, and keeps the rest', () => {
-    const mode = on({ running: true, drawer: DRAWER });
-    for (const key of VERB_KEYS) expect(route(mode, key)).toBeUndefined();
-    expect(caps(mode)).toEqual(['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q']);
-  });
+  // verb keys offered while the handler drops them, on the table and on the
+  // bundles tab, whose cursor keys still act.
+  it.each([
+    [
+      'the table',
+      on({ running: true, drawer: DRAWER }),
+      VERB_KEYS,
+      ['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q'],
+    ],
+    [
+      'an open bundle',
+      { ...BUNDLE, running: true },
+      [press('r'), press('i'), press('u'), press('x')],
+      ['tab', 'shift+tab', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
+    ],
+  ] as const)(
+    'hides the verb keys on %s while a verb runs, and keeps the rest',
+    (_case, mode, keys, shown) => {
+      for (const key of keys) expect(route(mode, key)).toBeUndefined();
+      expect(caps(mode)).toEqual(shown);
+    },
+  );
 
   // Catches a tab that cannot track (Xcode, System) offering a or t.
   it('offers neither a nor t on a tab that cannot track', () => {
@@ -368,8 +556,8 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('i'), cap: 'i', help: 'i' },
   { key: press('t'), cap: 't', help: 't' },
   { key: press('y'), cap: 'y', help: 'y' },
-  { key: press('x') },
-  { key: press('f') },
+  { key: press('x'), cap: 'x', help: 'x' },
+  { key: press('f'), cap: 'f', help: 'f' },
   { key: press('c') },
 ];
 
@@ -390,12 +578,20 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the drawer open, no room', on({ drawer: { open: true, room: false, focused: false } })],
   ['the drawer focused', on({ drawer: FOCUSED })],
   ['the drawer focused, a kept filter', on({ drawer: FOCUSED }, { filtered: true })],
-  ['the bundles tab', { ...TABLE, tab: { kind: 'bundles' } }],
+  ['the bundle table', BUNDLES],
+  ['an open bundle', BUNDLE],
+  ['an open bundle, a verb running', { ...BUNDLE, running: true }],
+  ['the bundle table, the drawer focused', { ...BUNDLES, drawer: FOCUSED }],
+  ['a preview being planned', preview('bundle-uninstall', false)],
+  ['an install preview', preview('bundle-install')],
+  ['a back-out preview', preview('bundle-uninstall')],
+  ['the search picking a backend', overlay({ step: 'pick', targets: [NPM], cursor: 0 })],
+  ['the search results', FOUND],
   ['the doctor tab', DOCTOR],
   ['the doctor checking, a verb running', { ...CHECKING, running: true }],
   ['the doctor, the drawer focused', { ...DOCTOR, drawer: FOCUSED }],
-  ...(['overlay', 'preview', 'confirm', 'filter', 'help'] as const).map(
-    (modal) => [`the ${modal} open`, on({ modal })] as const,
+  ...(['confirm', 'filter', 'help'] as const).map(
+    (kind) => [`the ${kind} open`, on({ modal: { kind } })] as const,
   ),
 ];
 

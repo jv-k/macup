@@ -63,7 +63,8 @@ describe('pill ends', () => {
       expect(plain.startsWith(LEFT)).toBe(true);
       expect(plain.endsWith(RIGHT)).toBe(true);
     }
-    expect(stripAnsi(outdatedHeader('Outdated', 3, true))).toBe(`${LEFT}OUTDATED (3)${RIGHT}`);
+    // One cell of padding inside each cap (#401, was #362).
+    expect(stripAnsi(outdatedHeader('Outdated', 3, true))).toBe(`${LEFT} OUTDATED (3) ${RIGHT}`);
   });
 
   it('fills a dimmed pill in its own role, its caps in the fill colour, never the dim attribute', () => {
@@ -82,8 +83,9 @@ describe('pill ends', () => {
 
   it('pads a pill with spaces when pills are square', () => {
     vi.stubEnv('MACUP_PILLS', 'square');
-    expect(stripAnsi(header('usage', undefined, true))).toBe(' USAGE ');
-    expect(stripAnsi(badge('macup', true))).toBe(' macup ');
+    // A space in place of each cap, and one cell of padding inside it.
+    expect(stripAnsi(header('usage', undefined, true))).toBe('  USAGE  ');
+    expect(stripAnsi(badge('macup', true))).toBe('  macup  ');
   });
 
   it('keeps the same width in both styles, so columns do not shift', () => {

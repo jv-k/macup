@@ -18,7 +18,7 @@ import pnpmPlugin from '../../plugins/pnpm';
 import systemPlugin from '../../plugins/system';
 import xcodePlugin from '../../plugins/xcode';
 import { isOnPath, pathTo } from '../exec/on-path';
-import type { Plugin } from './types';
+import type { Plugin, PluginManifest } from './types';
 
 /** The two machine facts registry filtering depends on, injected so it is testable. */
 export interface RegistryDeps {
@@ -38,6 +38,38 @@ export function buildRegistry(plugins: readonly Plugin[], deps: RegistryDeps): P
   return plugins.filter((p) => {
     if (!p.manifest.supportedOS.includes(deps.platform)) return false;
     return p.manifest.requires.every((bin) => deps.onPath(bin));
+  });
+}
+
+/** A backend the PATH filter dropped, as a read command reports it. */
+export interface DroppedBackend {
+  readonly pluginId: string;
+  readonly displayName: string;
+  /** Which binaries are missing: `` `mas` not on PATH ``. */
+  readonly reason: string;
+}
+
+/**
+ * The backends in `plugins` that the PATH filter dropped and the applist
+ * names, so `diff` and `outdated` can report each one rather than omit it
+ * (#401). A backend counts when it supports `deps.platform`, is not in
+ * `registry`, misses a required binary on PATH, and has a config key that
+ * `named` reports as tracked. Order follows `plugins`.
+ */
+export function droppedByPath(
+  plugins: readonly Plugin[],
+  registry: readonly Plugin[],
+  deps: RegistryDeps,
+  named: (key: PluginManifest['configKeys'][number]) => boolean,
+): DroppedBackend[] {
+  const kept = new Set(registry.map((p) => p.manifest.id));
+  return plugins.flatMap(({ manifest: m }) => {
+    if (kept.has(m.id) || !m.supportedOS.includes(deps.platform)) return [];
+    if (!m.configKeys.some(named)) return [];
+    const missing = m.requires.filter((bin) => !deps.onPath(bin));
+    if (missing.length === 0) return [];
+    const bins = missing.map((bin) => `\`${bin}\``).join(', ');
+    return [{ pluginId: m.id, displayName: m.displayName, reason: `${bins} not on PATH` }];
   });
 }
 

@@ -35,6 +35,11 @@ Rows read as:
 - `? <id>  N uncheckable`: nothing is known to be outdated, but the backend
   could not tell whether N packages are current.
 - `? <id>  unavailable: <reason>`: the backend failed while being queried.
+- `? <id>  unavailable: \`<binary>\` not on PATH`: the applist tracks packages
+  for this backend, but its binary is not on PATH. `macup diff` reports it the
+  same way.
+
+Pending macOS updates from `softwareupdate` count as outdated, under `system`.
 
 When something is outdated the footer points at `macup all update` to upgrade
 everything. See [the all plugin](/docs/reference/all) for how that runs. When
@@ -62,8 +67,9 @@ macup outdated --changes
 The link comes from the backend: the releases page for a package with a GitHub
 source, otherwise its homepage or repository. brew reads `brew info`, npm and
 pnpm read `npm view <name> repository.url`, and pip reads `pip3 show`. App
-Store apps and Xcode have no link. A lookup that fails leaves that row without
-a link and never fails the command. Without `--changes`, `outdated` runs none
+Store apps and Xcode have no link. A pending system update has no link either,
+so its row shows the `softwareupdate` title in its place. A lookup that fails
+leaves that row without a link and never fails the command. Without `--changes`, `outdated` runs none
 of these lookups.
 
 ## JSON for scripting
@@ -77,7 +83,8 @@ macup outdated --json
 
 [Scripting macup](/docs/guides/scripting#json-output) documents the payload and
 how to parse it with jq. With `--changes`, each outdated entry also has a
-`changesUrl` string when a link is known.
+`changesUrl` string when a link is known, or a `changesTitle` string when the
+backend gives a title instead.
 
 ## Per-plugin listings
 

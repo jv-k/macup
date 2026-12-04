@@ -10,7 +10,8 @@
  * store's read, which never migrates or writes (ADR 0058).
  *
  * A backend that cannot answer is reported as such and is not drift by itself
- * (ADR 0036). The exit code is 1 when there is drift and 0 when there is none,
+ * (ADR 0036). So is one that the applist names and the PATH filter dropped
+ * (#401), which never reaches the registry. The exit code is 1 when there is drift and 0 when there is none,
  * so a script can gate on it.
  *
  * @module
@@ -21,6 +22,7 @@ import { DIFF_ARGS, TOP_LEVEL_COMMANDS } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
 import { ConfigStore } from '../config/store';
+import { BUILTIN_PLUGINS, type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
 import { type DetectionPlan, detectInstalled, reconcile, tracksPackages } from './init-scaffold';
@@ -191,6 +193,8 @@ export interface DiffInput {
   readonly color?: boolean;
   /** Wraps the scan, so the CLI can show a spinner over it. Defaults to running it bare. */
   readonly during?: <T>(work: () => Promise<T>) => Promise<T>;
+  /** Backends the applist names that the PATH filter dropped, each reported unavailable after the registry's. */
+  readonly dropped?: readonly DroppedBackend[];
 }
 
 /**
@@ -201,7 +205,11 @@ export interface DiffInput {
 export async function runDiff(input: DiffInput): Promise<number> {
   const scan = () => detectInstalled(input.registry, input.ctx, { fullListing: true });
   const plan = await (input.during ? input.during(scan) : scan());
-  const report = driftReport(input.registry, plan, input.tracked);
+  const scanned = driftReport(input.registry, plan, input.tracked);
+  const dropped = (input.dropped ?? []).map(
+    (d): BackendDrift => ({ ...d, status: 'unavailable', untracked: [], missing: [] }),
+  );
+  const report: DriftReport = { ...scanned, backends: [...scanned.backends, ...dropped] };
   input.print(
     input.json
       ? JSON.stringify(report, null, 2)
@@ -237,6 +245,12 @@ export function buildDiffCommand(deps: CliDeps) {
       // The adopted bundles count as tracked (#81). A read verb prints no
       // bundle warning but the damaged state file's (ADR 0063).
       const store = deps.trackedView ? await deps.trackedView(literal, 'read') : literal;
+      const dropped = droppedByPath(
+        BUILTIN_PLUGINS,
+        deps.registry,
+        { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
+        (key) => store.list(key).length > 0,
+      );
       const code = await runDiff({
         registry: deps.registry,
         ctx: deps.pluginContext,
@@ -244,6 +258,7 @@ export function buildDiffCommand(deps: CliDeps) {
         json,
         print: (s) => console.log(s),
         color: deps.color,
+        dropped,
         // JSON callers get a pristine stdout, so no spinner draws there.
         ...(json
           ? {}

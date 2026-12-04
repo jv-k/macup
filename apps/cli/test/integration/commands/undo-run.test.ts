@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, parseArgs, runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import npmPlugin from '../../../plugins/npm';
+import type { CliDeps } from '../../../src/cli/types';
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import { UndoAction, undoTarget } from '../../../src/commands/undo';
 import { type UndoRunDeps, runUndoRun } from '../../../src/commands/undo-run';
@@ -214,6 +215,31 @@ describe('undo --run (#252)', () => {
   });
 });
 
+describe('`macup undo --run --json` (#401, was #305)', () => {
+  const output = captureConsole();
+
+  // Catches a --json run whose preview lands on stdout, where it breaks the
+  // document, or that prints the report as text.
+  it('prints the report as JSON on stdout and the preview on stderr', async () => {
+    await new RunStore(join(workDir, 'macup', 'runs')).write(typescriptRun);
+    const exec = new FixtureExecRunner({ fixtures: [], onPath: ['npm'] });
+    const signal = new AbortController().signal;
+    const deps = {
+      env: { XDG_STATE_HOME: workDir },
+      home: workDir,
+      registry: [npmPlugin],
+      pluginContext: { exec, log: silent, signal },
+    } as unknown as CliDeps;
+
+    const args = parseArgs(['--run', '--json', '--dry-run'], new UndoAction().args);
+    await new UndoAction().run(args, deps);
+
+    const report = JSON.parse(output.stdout());
+    expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual(['planned']);
+    expect(output.stderr()).toContain('  npm  typescript  back to 5.3.3');
+  });
+});
+
 describe('undoTarget', () => {
   // Parsed by citty against the action's own args, as the CLI parses them.
   const parse = (rawArgs: string[]) => parseArgs(rawArgs, new UndoAction().args);
@@ -225,6 +251,7 @@ describe('undoTarget', () => {
     [['--dry-run'], '--dry-run applies'],
     [['--yes'], '--yes applies'],
     [['--dry-run', '--yes'], '--dry-run and --yes applies'],
+    [['--json'], '--json applies'],
   ])('%o reverts the %s, or is refused', (rawArgs, expected) => {
     let target: string | undefined;
     let thrown: unknown;

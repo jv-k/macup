@@ -122,7 +122,7 @@ describe('the theme set', () => {
     setTheme('mono');
     const mono = header('usage', undefined, true);
     expect(pill).toContain('\x1b[38;');
-    expect(mono).toBe('\x1b[7m\x1b[1m USAGE \x1b[22m\x1b[27m');
+    expect(mono).toBe('\x1b[7m\x1b[1m  USAGE  \x1b[22m\x1b[27m');
   });
 
   it('reopens the outer colour after a nested role span closes', () => {

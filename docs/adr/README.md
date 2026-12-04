@@ -116,3 +116,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0086](0086-json-owns-stdout-at-the-print-seam.md) | JSON owns stdout at the print seam | accepted |
 | [0087](0087-an-install-or-update-is-one-run-planned-then-applied-in-the-plugin-layer.md) | An install or update is one run, planned then applied in the plugin layer | accepted |
 | [0088](0088-one-completion-model-behind-the-shell-renderers.md) | One completion model behind the shell renderers | accepted |
+| [0089](0089-a-bundle-package-is-translated-only-in-the-bundle-package-module.md) | A bundle package is translated only in the bundle package module | accepted |

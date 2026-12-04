@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { type AdoptedBundle, type AdoptedSet, claimsOn } from '../../../src/bundles/adopted';
-import { identityRuleFor } from '../../../src/bundles/resolve';
+import { identityRuleFor } from '../../../src/bundles/package';
 import { trackedView } from '../../../src/bundles/tracked-store';
 import type { ApplistKey } from '../../../src/config/schema';
 import type { PolicyStore } from '../../../src/plugins/operations';

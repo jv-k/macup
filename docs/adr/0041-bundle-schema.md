@@ -178,3 +178,12 @@ PRD section 5.8 now contradicts the record in four places, on top of the correct
 bundles under
 `bundles:`, 5.8.6 merges bundle pins into the applist, and 5.8.7's schema block is stale in nearly
 every line. They are corrected in one pass at handoff, not piecemeal.
+
+## Amendment: one module translates a bundle package (2026-12-04, #431)
+
+The Consequences said that `bundle create` and `bundle install` "each own a small translation"
+between the bundle file's spelling of a package and the plugin's. That is replaced. ADR 0089 puts
+every translation of a bundle package in `bundles/package.ts`: the key to a record or a ref, the
+record to a key or a ref, the ref to a record, the App Store id and label, and the bundle pin that
+applies. `bundle install`, `update`, `diff`, `uninstall` and `create` call it. The key membership
+the conformance test asserts is unchanged.

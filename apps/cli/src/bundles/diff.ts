@@ -20,20 +20,18 @@
 
 import type { RowMarker } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
-import { flatRecords, moveOf } from './adopted';
+import { moveOf } from './adopted';
 import {
   type BundleDeps,
   adoptedWithout,
-  findListed,
   identityOf,
   pluginsOf,
   probeTarget,
-  recordOf,
-  refOf,
   resolveRef,
   surplusOf,
 } from './machine';
-import { type BundleSource, resolvedPackages } from './resolve';
+import { bundlePackages, listedRow, refFor } from './package';
+import type { BundleSource } from './resolve';
 import { type PackageRecord, readState, samePackage, statePath } from './state';
 import { damagedStateWarning } from './tracked-store';
 
@@ -123,40 +121,40 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
   const lastKnown =
     state === undefined || portable === undefined ? undefined : state.bundles[portable];
 
-  const fresh = flatRecords(plugins, resolved.flat).packages;
+  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const fresh = rows.map((row) => row.record);
   const moved = lastKnown === undefined ? undefined : moveOf(fresh, lastKnown.packages, identity);
-  const byTarget = resolvedPackages(resolved.flat, plugins);
 
   const targets: DiffTarget[] = [];
   for (const plugin of plugins) {
     const id = plugin.manifest.id;
-    const rows: { ref: PackageRef; marker?: RowMarker }[] = [
-      ...(byTarget[id] ?? []).map(({ ref: pkg }) => {
-        const added = moved?.added.some((a) => samePackage(a, recordOf(plugin, pkg), identity));
-        return added === true ? { ref: pkg, marker: 'added' as const } : { ref: pkg };
-      }),
+    const targetRows: { ref: PackageRef; marker?: RowMarker }[] = [
+      ...rows
+        .filter((row) => row.target === id)
+        .map(({ ref: pkg, record }) => {
+          const added = moved?.added.some((a) => samePackage(a, record, identity));
+          return added === true ? { ref: pkg, marker: 'added' as const } : { ref: pkg };
+        }),
       ...(moved?.dropped ?? [])
         .filter((r) => r.target === id)
-        .map((r) => ({ ref: refOf(plugin, r), marker: 'removed' as const })),
+        .map((r) => ({ ref: refFor(plugins, r), marker: 'removed' as const })),
     ];
-    if (rows.length === 0) continue;
+    if (targetRows.length === 0) continue;
     const probe = await probeTarget(plugin, deps.ctx);
     if (probe.status !== 'ok') {
       targets.push({
         pluginId: id,
         status: probe.status,
         reason: probe.reason,
-        packages: rows.map((r) => diffRow(r.ref, r.marker, undefined)),
+        packages: targetRows.map((r) => diffRow(r.ref, r.marker, undefined)),
       });
       continue;
     }
     targets.push({
       pluginId: id,
       status: 'ok',
-      packages: rows.map((r) =>
-        diffRow(r.ref, r.marker, {
-          status: findListed(probe.statuses, plugin, r.ref, identity),
-        }),
+      packages: targetRows.map((r) =>
+        diffRow(r.ref, r.marker, { status: listedRow(probe.statuses, plugin, r.ref) }),
       ),
     });
   }

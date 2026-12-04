@@ -44,23 +44,21 @@ import { ErrInvalidConfig, ErrUsage } from '../errors';
 import { type Elevation, elevates } from '../plugins/elevation';
 import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
-import { flatRecords } from './adopted';
 import {
   type BundleDeps,
   type TargetProbe,
   adoptedWithout,
-  findListed,
   identityOf,
   keepReason,
   listAfter,
   pluginsOf,
   probeTarget,
   readStateForWrite,
-  refOf,
   resolveRef,
   stamp,
   withStateLock,
 } from './machine';
+import { bundleRecords, listedRow, refFor } from './package';
 import type { ResolvedBundle } from './resolve';
 import {
   type IdentityRule,
@@ -157,13 +155,8 @@ function uniquePackages(
   return out;
 }
 
-function plainRef(record: PackageRecord): PackageRef {
-  return { kind: record.kind ?? record.target, name: record.name };
-}
-
 function rowFor(plugins: readonly Plugin[], record: PackageRecord): BackoutRow {
-  const plugin = plugins.find((p) => p.manifest.id === record.target);
-  return { record, ref: plugin === undefined ? plainRef(record) : refOf(plugin, record) };
+  return { record, ref: refFor(plugins, record) };
 }
 
 async function probeFor(
@@ -292,7 +285,7 @@ export async function planPackageBackout(
     const remove: BackoutRow[] = [];
     const gone: BackoutRow[] = [];
     for (const row of rows) {
-      const listed = findListed(probe.statuses, plugin, row.ref, identity);
+      const listed = listedRow(probe.statuses, plugin, row.ref);
       if (listed?.installed === true) remove.push({ record: row.record, ref: listed.ref });
       else gone.push(row);
     }
@@ -361,7 +354,7 @@ export async function planBackout(
   // bundle's surplus comes off with the rest.
   const fresh =
     applistRef !== undefined && resolved !== undefined
-      ? flatRecords(pluginsOf(deps), resolved.flat).packages
+      ? bundleRecords(pluginsOf(deps), resolved.flat).packages
       : [];
   return planPackageBackout(
     {
@@ -465,10 +458,7 @@ export async function backOutPlan(
       const failure = failureForRef(failures, row.ref);
       if (run.kind === 'failed') {
         residue(row, 'failed', failure?.message ?? run.reason);
-      } else if (
-        run.kind === 'ran' &&
-        findListed(run.after, plugin, row.ref, identity)?.installed === true
-      ) {
+      } else if (run.kind === 'ran' && listedRow(run.after, plugin, row.ref)?.installed === true) {
         residue(
           row,
           failure?.refused === true ? 'refused' : 'failed',

@@ -22,13 +22,16 @@
  */
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
+import type { ApplistKey } from '../config/schema';
 import { ErrInvalidConfig } from '../errors';
 import { APPLIST_CLAIM, type TrackedStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { ExecRunner, Plugin, PluginManifest } from '../plugins/types';
+import type { ExecRunner, Plugin } from '../plugins/types';
 import type { BundleBody } from './body';
+import { type PinRecord, bundleRecords, identityRuleFor, recordForKey, refFor } from './package';
 import { createRemoteSource } from './remote';
-import { type FlatBundle, type ResolvedBundle, identityRuleFor, resolveBundle } from './resolve';
+import { type ResolvedBundle, resolveBundle } from './resolve';
+import { bundleTargetKeys } from './schema';
 import {
   type IdentityRule,
   type LastKnownSet,
@@ -41,8 +44,7 @@ import {
   statePath,
 } from './state';
 
-/** One pin as `state.yaml` names it: a package record with its version ceiling. */
-export type PinRecord = LastKnownSet['pins'][number];
+export type { PinRecord };
 
 /** What an adopted bundle moved by since its last-known set: packages only, never pins (ADR 0080). */
 export interface BundleMove {
@@ -117,81 +119,21 @@ export interface AdoptedInput {
   readonly plugins?: readonly Plugin[];
 }
 
-function manifestFor(plugins: readonly Plugin[], target: string): PluginManifest | undefined {
-  return plugins.find((p) => p.manifest.id === target)?.manifest;
-}
-
-// A record carries a kind only for a plugin with subtypes, as brew's
-// `formula` and `cask` (ADR 0035, ADR 0080).
-/** The manifest of the plugin that declares an applist key, if any in this set does. */
-export function manifestForKey(
-  plugins: readonly Plugin[],
-  key: string,
-): PluginManifest | undefined {
-  return plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))?.manifest;
-}
-
 /** Package names for a message, comma-separated, or `none`. */
 export function recordNames(records: readonly { readonly name: string }[]): string {
   return records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
 }
 
-function recordForKey(
-  plugins: readonly Plugin[],
-  key: string,
-  name: string,
-): PackageRecord | undefined {
-  const manifest = manifestForKey(plugins, key);
-  if (manifest === undefined) return undefined;
-  const kind = manifest.subtypes?.find((s) => s.configKey === key)?.kind;
-  return kind === undefined ? { target: manifest.id, name } : { target: manifest.id, kind, name };
-}
-
-/**
- * The applist key a package record belongs under: its subtype's key, or the
- * plugin's one key. Undefined for a target this plugin set does not know.
- */
-export function keyForRecord(
-  plugins: readonly Plugin[],
-  record: PackageRecord,
-): string | undefined {
-  const manifest = manifestFor(plugins, record.target);
-  if (manifest === undefined) return undefined;
-  if (record.kind !== undefined) {
-    return manifest.subtypes?.find((s) => s.kind === record.kind)?.configKey;
-  }
-  return manifest.configKeys[0];
-}
+// The BUNDLES tab's imports, until it reads its rows from `./package` (#431).
+export { keyFor as keyForRecord } from './package';
+export { manifestForConfigKey as manifestForKey } from '../plugins/subtype-table';
 
 /** The subtype id a pin record's kind names, such as `casks` for brew's `cask`. */
 export function subtypeForRecord(
   plugins: readonly Plugin[],
   record: PackageRecord,
 ): string | undefined {
-  if (record.kind === undefined) return undefined;
-  return manifestFor(plugins, record.target)?.subtypes?.find((s) => s.kind === record.kind)?.id;
-}
-
-/**
- * A flattened bundle as `state.yaml` records it: its packages and its pins,
- * each with the kind its plugin's subtype gives it. What a last-known set
- * stores (ADR 0080).
- */
-export function flatRecords(
-  plugins: readonly Plugin[],
-  flat: FlatBundle,
-): { packages: PackageRecord[]; pins: PinRecord[] } {
-  const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name) ?? []);
-  const pins = flat.pins.map((pin): PinRecord => {
-    const kind =
-      pin.subtype === undefined
-        ? undefined
-        : manifestFor(plugins, pin.target)?.subtypes?.find((s) => s.id === pin.subtype)?.kind;
-    return kind === undefined
-      ? { target: pin.target, name: pin.name, version: pin.version }
-      : { target: pin.target, kind, name: pin.name, version: pin.version };
-  });
-  return { packages, pins };
+  return refFor(plugins, record).subtype;
 }
 
 function without(
@@ -218,10 +160,8 @@ export function moveOf(
 }
 
 function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): PackageRecord[] {
-  return plugins.flatMap((p) =>
-    p.manifest.configKeys.flatMap((key) =>
-      literal.list(key).flatMap((name) => recordForKey(plugins, key, name) ?? []),
-    ),
+  return bundleTargetKeys(plugins).flatMap((key) =>
+    literal.list(key as ApplistKey).flatMap((name) => recordForKey(plugins, key, name) ?? []),
   );
 }
 
@@ -303,7 +243,7 @@ export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
 
   const partial = resolutions.map((r) => {
     const lastKnown = lastKnownOf(r);
-    const fresh = r.resolved === undefined ? undefined : flatRecords(plugins, r.resolved.flat);
+    const fresh = r.resolved === undefined ? undefined : bundleRecords(plugins, r.resolved.flat);
     const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
     const moved =
       fresh === undefined || lastKnown === undefined

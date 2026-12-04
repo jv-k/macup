@@ -3,12 +3,19 @@
 // positional, so `macup logo --help` labelled the argument SHELL, and a bad
 // scale was reported as `invalid --logo scale`, a flag that no longer exists.
 
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { LogLevels, consola } from 'consola';
 import { describe, expect, it } from 'vitest';
 import { renderAppleLogo } from '../../src/ui/logo';
 import { runMain } from '../fixtures/run-main';
 
-const run = (args: string[]) => runMain(args, { env: { NO_COLOR: '1' } });
+const ENV = {
+  NO_COLOR: '1',
+  MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-logo-')), 'applist.yaml'),
+};
+const run = (args: string[]) => runMain(args, { env: ENV });
 
 describe('regression: macup logo takes its scale as a positional (#432)', () => {
   it('prints the logo at the scale given', async () => {

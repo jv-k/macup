@@ -198,8 +198,9 @@ export const SELF_UPDATE_ARGS = {
 } as const;
 
 /**
- * `macup undo`'s args, on its entry below. `--run` selects the update-run history (ADR 0078); the other two
- * apply to it alone, and plain `undo` refuses them.
+ * `macup undo`'s args, on its entry below. `--run` selects the update-run
+ * history (ADR 0078); the other two apply to it alone, and plain `undo`
+ * refuses them.
  */
 export const UNDO_ARGS = {
   run: {
@@ -222,9 +223,10 @@ export const UNDO_ARGS = {
 } as const;
 
 /**
- * `macup schedule`'s args, on its entry below (#88). The action positional picks install or remove, and bare
- * `schedule` reports the status. `--interval` and `--update` apply to
- * install alone, and the other actions refuse them.
+ * `macup schedule`'s args, on its entry below (#88). The action positional
+ * picks install or remove, and bare `schedule` reports the status.
+ * `--interval` and `--update` apply to install alone, and the other actions
+ * refuse them.
  */
 export const SCHEDULE_ARGS = {
   action: {
@@ -566,7 +568,7 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
   {
     name: 'doctor',
     description:
-      'Run a self-diagnostic report on environment, config, plugins, data, bundles and shell',
+      'Run a self-diagnostic report on environment, config, plugin probes, data integrity, bundles and shell integration',
     args: DOCTOR_ARGS,
   },
   {

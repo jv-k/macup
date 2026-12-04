@@ -87,5 +87,5 @@ imports no renderer, so any of them can read it without a cycle.
 as `commandDefOf` does for a verb, and each noun's factory owns only `run`. A hand-written
 `NounName` union types every entry's name, and `nounCommands(deps)` in `commands/nouns.ts` is keyed
 by every dispatched noun, so a noun with no factory fails the typecheck. A new noun is one surface
-entry, its factory and one line in `nouns.ts`. citty's per-noun `--help` now shows the surface's one
+entry, its member of `NounName`, its factory and one line in `nouns.ts`. citty's per-noun `--help` now shows the surface's one
 description, and the projection test holds every noun's description and args to its entry.

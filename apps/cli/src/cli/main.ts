@@ -244,8 +244,8 @@ function buildCommandTree(deps: CliDeps): CommandDef {
   // them ourselves before falling through to the dashboard. --help/--version are
   // intercepted above; the rest are stripped from argv before citty. Every
   // command noun is a subcommand (ADR 0029), so the surface's global flags
-  // are the whole top-level flag surface. The stripped flags stay listed so a change that stops stripping
-  // one doesn't silently make it "unknown".
+  // are the whole top-level flag surface. The stripped flags stay listed so a
+  // change that stops stripping one doesn't silently make it "unknown".
   const knownTopLevelFlags = new Set<string>(
     GLOBAL_FLAGS.flatMap((f) => [`--${f.name}`, ...(f.alias ? [`-${f.alias}`] : [])]),
   );

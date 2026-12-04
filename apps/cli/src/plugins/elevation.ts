@@ -90,6 +90,11 @@ export async function authorizeRun(
  * through the runner it wraps, so dry-run, logging, and redaction still apply.
  * `-n` fails at once with "a password is required" if the credentials the
  * run pre-authorized have lapsed, rather than prompting mid-render.
+ *
+ * sudo's default `env_reset` drops the environment sudo was started with, so
+ * a command's `opts.env` goes through sudo as arguments instead,
+ * `sudo -n env KEY=VALUE <cmd> <args...>`, and sudo itself gets no env. The
+ * values are then on the command line, so they must not be secrets.
  */
 export class ElevatedExecRunner implements ExecRunner {
   private readonly inner: ExecRunner;
@@ -98,8 +103,11 @@ export class ElevatedExecRunner implements ExecRunner {
     this.inner = inner;
   }
 
-  run(cmd: string, args: readonly string[], opts?: ExecRunOptions): Promise<ExecResult> {
-    return this.inner.run('sudo', ['-n', cmd, ...args], opts);
+  run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}): Promise<ExecResult> {
+    const { env, ...rest } = opts;
+    const assignments = Object.entries(env ?? {}).map(([k, v]) => `${k}=${v}`);
+    const command = assignments.length > 0 ? ['env', ...assignments, cmd] : [cmd];
+    return this.inner.run('sudo', ['-n', ...command, ...args], rest);
   }
 
   onPath(cmd: string): boolean {

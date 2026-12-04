@@ -41,7 +41,7 @@ describe('loadBundles', () => {
           source: { kind: 'file', origin: 'kept' },
           resolvedAt: '2026-12-01T10:00:00Z',
           packages: [{ target: 'brew', kind: 'formula', name: 'wget' }],
-          // A flat pin has no kind: `flatRecords` writes it so, and it covers every subtype.
+          // A flat pin has no kind: `bundleRecords` writes it so, and it covers every subtype.
           pins: [{ target: 'brew', name: 'wget', version: '1.24' }],
         },
       },
@@ -71,7 +71,7 @@ describe('loadBundles', () => {
     expect(lost?.source).toBeUndefined();
   });
 
-  // The CLI enforces a subtype pin over a flat one (`pinFor`, ADR 0035), and
+  // The CLI enforces a subtype pin over a flat one (`bundles/package.ts`, ADR 0035), and
   // the tab shows the pin the CLI enforces, on either path the tab reads.
   it.each<{ path: string; applist: string; bundles: State['bundles'] }>([
     {

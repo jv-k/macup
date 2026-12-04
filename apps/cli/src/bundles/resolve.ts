@@ -31,9 +31,6 @@ import { identityRuleFor } from './package';
 import { type BundleBody, BundleSchema, LABELED_TARGETS } from './schema';
 import type { IdentityRule } from './state';
 
-// The BUNDLES tab's import, until it reads its rows from `./package` (#431).
-export { identityRuleFor };
-
 /** The extensions of a bundle file, which also mark a reference as a path. */
 export const BUNDLE_FILE_EXT = /\.ya?ml$/;
 

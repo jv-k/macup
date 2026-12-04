@@ -11,44 +11,39 @@
  *
  * {@link bundleRows} then judges each bundle against the backends' checks
  * the dashboard already runs, so the n/m installed count fills in as each
- * backend answers. A package matches its backend's listing through the
- * plugin's `packageIdentity` rule (ADR 0074). {@link supplierOrder} is the
- * order `f` steps through: every package, each parent in resolve order, then
- * the bundle itself (ADR 0046).
+ * backend answers. A bundle's packages, their pins and their match against
+ * a backend's listing all come from the Bundle package module
+ * (`bundles/package.ts`, ADR 0089), so the tab gives the CLI's answers.
+ * {@link supplierOrder} is the order `f` steps through: every package, each
+ * parent in resolve order, then the bundle itself (ADR 0046).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
  */
 
-import {
-  type AdoptedBundle,
-  type PinRecord,
-  keyForRecord,
-  manifestForKey,
-  resolveAdopted,
-  subtypeForRecord,
-} from '../bundles/adopted';
+import { type AdoptedBundle, resolveAdopted } from '../bundles/adopted';
 import { type CatalogEntry, listBundles } from '../bundles/catalog';
+import {
+  type BundlePackage,
+  type BundlePackageSource,
+  bundlePackages,
+  listedRow,
+} from '../bundles/package';
 import { createRemoteSource } from '../bundles/remote';
 import {
   type BundleSource,
-  type FlatBundle,
-  type FlatPin,
   type ResolveContext,
   type ResolvedBundle,
   classifyReference,
-  identityRuleFor,
   resolveBundle,
 } from '../bundles/resolve';
-import type { IdentityRule, PackageRecord } from '../bundles/state';
+import type { PackageRecord } from '../bundles/state';
 import type { AdoptingStore } from '../bundles/tracked-store';
 import { bundleCacheDir, bundlesDir } from '../config/paths';
-import type { ApplistKey } from '../config/schema';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import { kindForConfigKey } from '../plugins/subtype-table';
-import type { ExecRunner, PackageKind, Plugin } from '../plugins/types';
+import type { ExecRunner, Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { type Row, judgedRow, rowKey } from './rows';
@@ -59,22 +54,24 @@ import { isReturn } from './widgets';
 /** Where a definition lives, as the source column says it. */
 export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
 
-/** One package a bundle resolves to, before any backend answers. */
-export interface BundlePackage {
+/**
+ * One package of a bundle as the tab lists it, before any backend answers:
+ * its Bundle package row, with the backend and name its package table shows.
+ */
+export interface TabPackage extends BundlePackage {
   /** The plugin id of its bundle target. */
   readonly backend: string;
-  /** Its PackageKind, to match it against the backend's listing. */
-  readonly kind: PackageKind;
-  /** The subtype whose key lists it, for a target with subtypes. */
-  readonly subtype?: string;
-  /** The package name, or the label of an App Store id. */
+  /** The package name, or the label of an App Store app. */
   readonly name: string;
-  /** The App Store id. */
-  readonly id?: string;
-  /** The version ceiling the bundle's chain pins it at, nearest first. */
-  readonly pin?: string;
-  /** The first bundle in resolve order that listed it (ADR 0057). */
-  readonly from: string;
+}
+
+/** A bundle's packages as the tab lists them, one Bundle package row each. */
+export function tabPackages(plugins: readonly Plugin[], source: BundlePackageSource): TabPackage[] {
+  return bundlePackages(plugins, source).map((pkg) => ({
+    ...pkg,
+    backend: pkg.target,
+    name: pkg.ref.name,
+  }));
 }
 
 /** One bundle the tab lists, as {@link loadBundles} read it. */
@@ -105,7 +102,7 @@ export interface BundleEntry {
    */
   readonly shadowedBy?: string;
   /** What it resolves to, or, when it does not resolve, its last-known set. */
-  readonly packages: readonly BundlePackage[];
+  readonly packages: readonly TabPackage[];
   /** The package names it gained and lost since its last-known set. Present only when it moved. */
   readonly moved?: { readonly added: readonly string[]; readonly dropped: readonly string[] };
   /** Dropped packages macup installed and nothing else claims (ADR 0063). */
@@ -149,101 +146,19 @@ function whereOf(source: BundleSource, home: string): string {
   }
 }
 
-/** A pin as {@link pinOf} reads it: a flat pin has no subtype. A last-known pin has no `from`. */
-type PinSlot = Omit<FlatPin, 'from'>;
-
-// The pin `pinFor` in `bundles/install.ts` enforces, so the tab shows that one:
-// a pin matches by Package identity, a flat pin covers every subtype, and a
-// pin on the package's own subtype beats a flat one (ADR 0035).
-function pinOf(
-  pins: readonly PinSlot[],
-  target: string,
-  subtype: string | undefined,
-  name: string,
-  identity: IdentityRule,
-): string | undefined {
-  const same = identity(target, name);
-  const matches = pins.filter(
-    (p) =>
-      p.target === target &&
-      (p.subtype === undefined || p.subtype === subtype) &&
-      identity(target, p.name) === same,
-  );
-  return (matches.find((p) => p.subtype !== undefined) ?? matches[0])?.version;
-}
-
-// A last-known set's pins as slots. A pin with no kind is flat, as
-// `flatRecords` writes it. A kind no subtype of its target names covers nothing.
-function pinSlots(pins: readonly PinRecord[], plugins: readonly Plugin[]): PinSlot[] {
-  return pins.flatMap((pin): PinSlot[] => {
-    if (pin.kind === undefined) return [pin];
-    const subtype = subtypeForRecord(plugins, pin);
-    return subtype === undefined ? [] : [{ ...pin, subtype }];
-  });
-}
-
-function flatPackages(
-  flat: FlatBundle,
-  plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  return flat.packages.flatMap((pkg): BundlePackage[] => {
-    const manifest = manifestForKey(plugins, pkg.key);
-    if (manifest === undefined) return [];
-    const subtype = manifest.subtypes?.find((s) => s.configKey === pkg.key)?.id;
-    const pin = pinOf(flat.pins, manifest.id, subtype, pkg.name, identity);
-    return [
-      {
-        backend: manifest.id,
-        kind: kindForConfigKey(manifest, pkg.key as ApplistKey),
-        ...(subtype === undefined ? {} : { subtype }),
-        name: pkg.name,
-        ...(pkg.id === undefined ? {} : { id: pkg.id }),
-        ...(pin === undefined ? {} : { pin }),
-        from: pkg.from,
-      },
-    ];
-  });
-}
-
-// A dangling bundle's last-known set, which stands in for it (ADR 0080),
-// each package supplied by `from`, the name the row goes by.
-function recordPackages(
-  bundle: AdoptedBundle,
-  from: string,
-  plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  const pins = pinSlots(bundle.pins, plugins);
-  return bundle.packages.flatMap((record): BundlePackage[] => {
-    const key = keyForRecord(plugins, record);
-    const manifest = key === undefined ? undefined : manifestForKey(plugins, key);
-    if (key === undefined || manifest === undefined) return [];
-    const subtype = subtypeForRecord(plugins, record);
-    const pin = pinOf(pins, manifest.id, subtype, record.name, identity);
-    return [
-      {
-        backend: manifest.id,
-        kind: kindForConfigKey(manifest, key as ApplistKey),
-        ...(subtype === undefined ? {} : { subtype }),
-        name: record.name,
-        ...(pin === undefined ? {} : { pin }),
-        from,
-      },
-    ];
-  });
-}
-
-/** What a bundle resolves to, else its last-known set, else nothing. */
+/**
+ * What a bundle resolves to, else its last-known set, else nothing. A
+ * dangling bundle's last-known set stands in for it (ADR 0080), each package
+ * supplied by `name`, the name the row goes by.
+ */
 function packagesOf(
   resolved: ResolvedBundle | undefined,
   adopted: AdoptedBundle | undefined,
   name: string,
   plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  if (resolved !== undefined) return flatPackages(resolved.flat, plugins, identity);
-  return adopted === undefined ? [] : recordPackages(adopted, name, plugins, identity);
+): TabPackage[] {
+  if (resolved !== undefined) return tabPackages(plugins, { flat: resolved.flat });
+  return adopted === undefined ? [] : tabPackages(plugins, { lastKnown: adopted, from: name });
 }
 
 // Where a reference the catalog does not hold was defined: its last-known
@@ -308,7 +223,6 @@ async function resolveQuietly(
  */
 export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]> {
   const plugins = input.plugins ?? BUILTIN_PLUGINS;
-  const identity = identityRuleFor(plugins);
   const { env, home } = input;
   const refs = input.store.adoptedBundles();
   const definitions = input.store.bundleDefinitions();
@@ -373,7 +287,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       parents: parentsOf(resolved),
       adopted: entry.adopted,
       ...(winner === undefined ? {} : { shadowedBy: whereOf(winner.source, home) }),
-      packages: packagesOf(resolved, adopted, entry.name, plugins, identity),
+      packages: packagesOf(resolved, adopted, entry.name, plugins),
       ...drift(adopted),
       ...(problem === undefined ? {} : { problem }),
     });
@@ -395,7 +309,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       extends: resolved?.body.extends ?? [],
       parents: parentsOf(resolved),
       adopted: true,
-      packages: packagesOf(resolved, bundle, name, plugins, identity),
+      packages: packagesOf(resolved, bundle, name, plugins),
       ...drift(bundle),
       ...(bundle.dangling === undefined ? {} : { problem: bundle.dangling }),
     });
@@ -440,17 +354,17 @@ export function packageRows(
   plugins: readonly Plugin[],
   checks: ReadonlyMap<string, BackendCheck>,
 ): BundlePackageRow[] {
-  const identity = identityRuleFor(plugins);
   return entry.packages.map((pkg): BundlePackageRow => {
     const base = {
-      key: rowKey(pkg.backend, pkg.kind, pkg.name),
+      key: rowKey(pkg.backend, pkg.ref.kind, pkg.name),
       backend: pkg.backend,
       name: pkg.name,
       tracked: entry.adopted,
-      ...(pkg.subtype === undefined ? {} : { subtype: pkg.subtype }),
+      ...(pkg.ref.subtype === undefined ? {} : { subtype: pkg.ref.subtype }),
       ...(pkg.pin === undefined ? {} : { pin: pkg.pin }),
     };
-    if (!plugins.some((p) => p.manifest.id === pkg.backend)) {
+    const plugin = plugins.find((p) => p.manifest.id === pkg.backend);
+    if (plugin === undefined) {
       return {
         ...base,
         state: 'unavailable',
@@ -458,15 +372,10 @@ export function packageRows(
         from: pkg.from,
       };
     }
-    const same = identity(pkg.backend, pkg.name);
     const row = judgedRow(
       base,
       checks.get(pkg.backend) ?? CHECKING,
-      (s) =>
-        s.ref.kind === pkg.kind &&
-        (pkg.id !== undefined && s.ref.id !== undefined
-          ? s.ref.id === pkg.id
-          : identity(pkg.backend, s.ref.name) === same),
+      (s) => listedRow([s], plugin, pkg.ref) !== undefined,
     );
     return { ...row, from: pkg.from };
   });

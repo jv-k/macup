@@ -185,23 +185,19 @@ describe('list --all marks the tracked packages', () => {
     expect(text.match(/• Tracked in applist\.yaml/g)).toHaveLength(1);
   });
 
-  it.each([
-    { plugin: 'one with applist keys', configKeys: ['npm'], tracked: [true, false] },
-    { plugin: 'one with no applist keys', configKeys: [], tracked: [false, false] },
-  ] as const)(
-    '--json: each entry carries tracked, for $plugin',
-    async ({ configKeys, tracked }) => {
-      const parsed = JSON.parse(
-        await run(twoPackagePlugin([...configKeys]), ['--all', '--json']),
-      ) as { tracked: boolean }[];
+  // A plugin with no applist keys is not offered `--all` (cli/surface.ts), and
+  // a verb rejects a flag it is not offered (#395), so only the keyed case runs.
+  it('--json: each entry carries tracked', async () => {
+    const parsed = JSON.parse(await run(twoPackagePlugin(['npm']), ['--all', '--json'])) as {
+      tracked: boolean;
+    }[];
 
-      expect(parsed.map((p) => p.tracked)).toEqual(tracked);
-    },
-  );
+    expect(parsed.map((p) => p.tracked)).toEqual([true, false]);
+  });
 
   it.each([
     { scope: 'list without --all', configKeys: ['npm'], args: [] },
-    { scope: 'a plugin with no applist keys', configKeys: [], args: ['--all'] },
+    { scope: 'a plugin with no applist keys', configKeys: [], args: [] },
   ] as const)('no mark and no legend for $scope', async ({ configKeys, args }) => {
     const text = await run(twoPackagePlugin([...configKeys]), [...args]);
 

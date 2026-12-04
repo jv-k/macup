@@ -52,8 +52,14 @@ import { MacupError } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
-import { type PreparedArgv, findUnknownTopLevelFlags, hasJsonFlag, prepareArgv } from './argv';
-import { type BootstrapInput, bootstrap } from './bootstrap';
+import {
+  type PreparedArgv,
+  findUnknownTopLevelFlags,
+  hasJsonFlag,
+  prepareArgv,
+  salvageRunFlags,
+} from './argv';
+import { type BootstrapInput, bootstrap, writeRunRecord } from './bootstrap';
 import { dispatch } from './dispatch';
 import { withErrorBoundary } from './error-boundary';
 import { printVersionSplash, showCustomHelp } from './help';
@@ -121,8 +127,10 @@ async function start(
     prepared = prepareArgv(args, trackablePluginIds);
   } catch (err) {
     // The only error preprocessing raises is a flag with no value, and it
-    // happens before the error boundary below exists.
+    // happens before the error boundary below exists. The run still leaves
+    // its record, as a usage error after bootstrap does (#395).
     if (err instanceof MacupError) {
+      writeRunRecord({ ...input, ...salvageRunFlags(argvAsTyped), argv: argvAsTyped });
       console.error(`error: ${err.message}`);
       return err.exitCode;
     }

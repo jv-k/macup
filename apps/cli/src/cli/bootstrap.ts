@@ -146,6 +146,54 @@ export function resolveUiSettings(themeFlag: string | undefined, applistPath: st
   };
 }
 
+// The guarded sink for `--log`, else `$MACUP_LOG`; none when neither is set.
+function logSinkFor(
+  input: RunRecordInput,
+  env: NodeJS.ProcessEnv,
+  home: string,
+): ((line: string) => void) | undefined {
+  const logPath = input.log ?? env.MACUP_LOG;
+  return logPath
+    ? guardedSink(fileLogSink(expandUserPath(logPath, home, input.cwd ?? process.cwd())))
+    : undefined;
+}
+
+function configPathsFor(
+  input: RunRecordInput,
+  env: NodeJS.ProcessEnv,
+  home: string,
+  exists: (path: string) => boolean,
+) {
+  return resolveConfigPaths({
+    env: env as Partial<Record<string, string>>,
+    home,
+    exists,
+    applist: input.applist,
+    cwd: input.cwd,
+  });
+}
+
+/** What the run record needs: where the log goes, which applist, and the argv as typed. */
+export type RunRecordInput = Pick<
+  BootstrapInput,
+  'env' | 'home' | 'cwd' | 'exists' | 'applist' | 'log' | 'argv'
+>;
+
+/**
+ * Write the run record (#124) for a run that stopped before {@link bootstrap},
+ * on a global flag with no value (#395). It goes where the log would go and
+ * names the applist the run would read, as bootstrap's own record does. With
+ * no `--log` and no `$MACUP_LOG` there is no log, and nothing is written.
+ */
+export function writeRunRecord(input: RunRecordInput): void {
+  const env = input.env ?? process.env;
+  const home = input.home ?? homedir();
+  const logSink = logSinkFor(input, env, home);
+  if (!logSink) return;
+  const { applistPath } = configPathsFor(input, env, home, input.exists ?? existsSync);
+  logSink(runRecordLine({ version: getVersion(), argv: input.argv ?? [], applist: applistPath }));
+}
+
 /**
  * Assemble everything the commands need: the exec runner with its decorators,
  * the plugin registry, config path resolution, and the store accessor.
@@ -189,10 +237,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // is exactly what it was before, so the default path pays nothing. Guarded
   // once and shared, so the run record and the subprocess records report one
   // unwritable log between them.
-  const logPath = input.log ?? env.MACUP_LOG;
-  const logSink = logPath
-    ? guardedSink(fileLogSink(expandUserPath(logPath, home, input.cwd ?? process.cwd())))
-    : undefined;
+  const logSink = logSinkFor(input, env, home);
 
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
 
@@ -210,14 +255,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // same object instead of re-assembling the triple by hand (#136).
   const pluginContext: PluginContext = { exec, log, signal: sigintController.signal };
 
-  const resolvePaths = () =>
-    resolveConfigPaths({
-      env: env as Partial<Record<string, string>>,
-      home,
-      exists,
-      applist: input.applist,
-      cwd: input.cwd,
-    });
+  const resolvePaths = () => configPathsFor(input, env, home, exists);
 
   const { applistPath } = resolvePaths();
 

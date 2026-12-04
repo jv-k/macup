@@ -159,12 +159,14 @@ describe('--log composes with the other global flags (#16)', () => {
 describe('the run record (#124)', () => {
   it('opens the run with one redacted run record, before its subprocess records', async () => {
     const { dir, env, log } = sandbox();
-    await run(env, ['--log', log, ...PROBE, '--token', 'SEKRET']);
+    // After `--`, so `list` takes the pair as names to ignore rather than
+    // rejecting `--token` as a flag it does not declare (#395).
+    await run(env, ['--log', log, ...PROBE, '--', '--token', 'SEKRET']);
     const [first, ...rest] = records(log) as unknown as [RunRecord, ...Record[]];
     expect(first).toMatchObject({
       kind: 'run',
       version: getVersion(),
-      argv: ['--log', log, ...PROBE, '--token', '***'],
+      argv: ['--log', log, ...PROBE, '--', '--token', '***'],
       applist: join(dir, 'applist.yaml'),
     });
     expect(first.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -181,5 +183,26 @@ describe('the run record (#124)', () => {
     const { code } = await run(env, ['--log', log, ...args]);
     expect(code).not.toBe(0);
     expect(records(log).filter((r) => r.kind === 'run')).toHaveLength(1);
+  });
+});
+
+// #395 (was #321): a global flag with no value stopped the run before
+// bootstrap wrote the run record, so the log stayed empty. The record goes
+// where the log would go without the broken flag, and names the applist the
+// run would use without it.
+describe('a global flag with no value still leaves a run record (#395)', () => {
+  it.each([
+    ['--theme, to $MACUP_LOG', ['--theme'], 'env.log'],
+    ['--log, to $MACUP_LOG instead', ['--log'], 'env.log'],
+    ['--applist, naming $MACUP_APPLIST', ['--applist'], 'env.log'],
+    ['--theme, to a --log that has its value', ['--log', 'flag.log', '--theme'], 'flag.log'],
+  ])('%s', async (_why, args, where) => {
+    const { dir } = sandbox();
+    const applist = join(dir, 'applist.yaml');
+    const env = { MACUP_APPLIST: applist, MACUP_LOG: join(dir, 'env.log') };
+    const { code } = await run(env, args, dir);
+    expect(code).toBe(1);
+    const rs = records(join(dir, where)) as unknown as RunRecord[];
+    expect(rs).toEqual([expect.objectContaining({ kind: 'run', argv: args, applist })]);
   });
 });

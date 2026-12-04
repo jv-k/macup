@@ -17,6 +17,7 @@ import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
 import type { ExecRunner } from '../../src/plugins/types';
 import { setJsonOutput } from '../../src/ui/log';
+import { fakeTerminal } from './terminal';
 
 /** What one in-process run produced. */
 export interface MainRun {
@@ -45,23 +46,6 @@ export interface MainEnv {
    * default, so a run sees the pipe vitest gives it.
    */
   readonly tty?: boolean;
-}
-
-// Set `isTTY` on both streams for the length of a run, and return the undo.
-// Defined as an own property, so a stream that had none gets none back.
-function fakeTerminal(): () => void {
-  const streams = [process.stdout, process.stderr];
-  const saved = streams.map((s) => Object.getOwnPropertyDescriptor(s, 'isTTY'));
-  for (const s of streams) {
-    Object.defineProperty(s, 'isTTY', { value: true, configurable: true, writable: true });
-  }
-  return () => {
-    streams.forEach((s, i) => {
-      const was = saved[i];
-      if (was) Object.defineProperty(s, 'isTTY', was);
-      else Reflect.deleteProperty(s, 'isTTY');
-    });
-  };
 }
 
 const RECORDINGS = join(import.meta.dirname, 'recordings');

@@ -40,17 +40,19 @@ function sandbox() {
 
 describe('a plugin verb rejects a flag it does not declare (#395)', () => {
   it.each([
-    ['install', ['brew', 'install', '--token', 'SEKRET']],
-    ['update', ['brew', 'update', '--token', 'SEKRET']],
-    ['track', ['brew', 'track', '--token', 'SEKRET', 'rg']],
-    ['the = spelling', ['brew', 'install', '--token=SEKRET']],
+    ['install', ['brew', 'install', '--token', 'SEKRET'], 'unknown option --token'],
+    ['update', ['brew', 'update', '--token', 'SEKRET'], 'unknown option --token'],
+    ['track', ['brew', 'track', '--token', 'SEKRET', 'rg'], 'unknown option --token'],
+    ['the = spelling', ['brew', 'install', '--token=SEKRET'], 'unknown option --token'],
+    // `--` ends the flags, but a dash-led name would still reach brew's argv as a flag.
+    ['after --', ['brew', 'install', '--', '--token', 'SEKRET'], '--token is not a package name'],
   ])(
     '%s: a usage error, and the value reaches neither a subprocess nor the applist',
-    async (_why, args) => {
+    async (_why, args, message) => {
       const { applist, calls, run } = sandbox();
       const { code, stderr } = await run(args);
       expect(code).toBe(1);
-      expect(stderr).toContain('unknown option --token');
+      expect(stderr).toContain(message);
       expect(calls.filter((c) => c.includes('SEKRET'))).toEqual([]);
       expect(readFileSync(applist, 'utf8')).toBe(APPLIST);
     },

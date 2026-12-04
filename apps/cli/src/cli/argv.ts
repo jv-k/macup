@@ -204,6 +204,7 @@ export function extractThemeFlag(argv: string[]): string | undefined {
  * read (#395). A flag missing its own value counts as absent, so the run falls
  * back to `$MACUP_LOG` / `$MACUP_APPLIST` or the default, as it would with no
  * flag at all. Reads a copy and leaves `argv` alone.
+ * @throws Error when an extractor raises anything but ErrUsage, which none does today.
  */
 export function salvageRunFlags(argv: readonly string[]): {
   readonly applist: string | undefined;

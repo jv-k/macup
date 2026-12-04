@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { createTrackedOpener } from '../bundles/tracked-store';
-import { expandUserPath, resolveConfigPaths } from '../config/paths';
+import { type PathResolution, expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
 import { UiSchema, formatApplistIssueLines } from '../config/schema';
 import { ConfigStore } from '../config/store';
@@ -158,12 +158,13 @@ function logSinkFor(
     : undefined;
 }
 
+// The applist and config paths for `--applist`, else the env vars, else the default.
 function configPathsFor(
   input: RunRecordInput,
   env: NodeJS.ProcessEnv,
   home: string,
   exists: (path: string) => boolean,
-) {
+): PathResolution {
   return resolveConfigPaths({
     env: env as Partial<Record<string, string>>,
     home,

@@ -157,21 +157,32 @@ describe('--log composes with the other global flags (#16)', () => {
 // block of records belongs to, and a run that dies before its first subprocess
 // still leaves a line.
 describe('the run record (#124)', () => {
-  it('opens the run with one redacted run record, before its subprocess records', async () => {
+  it('opens the run with one run record, before its subprocess records', async () => {
     const { dir, env, log } = sandbox();
-    // After `--`, so `list` takes the pair as names to ignore rather than
-    // rejecting `--token` as a flag it does not declare (#395).
-    await run(env, ['--log', log, ...PROBE, '--', '--token', 'SEKRET']);
+    await run(env, ['--log', log, ...PROBE]);
     const [first, ...rest] = records(log) as unknown as [RunRecord, ...Record[]];
     expect(first).toMatchObject({
       kind: 'run',
       version: getVersion(),
-      argv: ['--log', log, ...PROBE, '--', '--token', '***'],
+      argv: ['--log', log, ...PROBE],
       applist: join(dir, 'applist.yaml'),
     });
     expect(first.ts).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(rest.length).toBeGreaterThan(0);
     for (const r of rest) expect(r).toMatchObject({ kind: 'exec', pid: first.pid });
+  });
+
+  // A verb now rejects `--token` (#395), and the record of that rejected run
+  // still has to hide the value: the issue's own reproduction.
+  it('redacts a credential flag in the run record', async () => {
+    const { env, log } = sandbox();
+    await run(env, ['--log', log, 'brew', 'install', '--token', 'SEKRET']);
+    expect(records(log)).toEqual([
+      expect.objectContaining({
+        kind: 'run',
+        argv: ['--log', log, 'brew', 'install', '--token', '***'],
+      }),
+    ]);
   });
 
   it.each([

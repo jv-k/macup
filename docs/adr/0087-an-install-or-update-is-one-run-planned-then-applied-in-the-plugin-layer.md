@@ -87,7 +87,7 @@ the order of its output: each backend's "Verifying" spinner now follows its own 
 last one. The open-app lookup belongs to the plan, so `macup <plugin> update` checks for open apps
 before it prints the withheld lines.
 
-## Amendment: the Dashboard drives the run (2026-12-04, #435)
+## Amendment: the Dashboard starts the run (2026-12-04, #435)
 
 The Dashboard now starts its installs and updates through this run. It plans with the refs of the
 marked rows and its table's listing per backend, so it lists each backend once. Two adapters join

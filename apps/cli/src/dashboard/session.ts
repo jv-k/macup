@@ -399,6 +399,11 @@ export class DashboardSession {
     return this.deps.plugins.find((p) => p.manifest.id === id);
   }
 
+  // What the table and the plans read: the applist with the adopted bundles over it.
+  private get tracked(): TableStore & PolicyStore {
+    return this.deps.tracked ?? this.deps.store;
+  }
+
   // The backends these ids name, in registry order.
   private backends(ids: Iterable<string>): Plugin[] {
     const wanted = new Set(ids);
@@ -424,7 +429,6 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const store = this.deps.tracked ?? this.deps.store;
     const listing = (id: string): readonly PackageStatus[] => {
       const check = checks.get(id);
       return check?.state === 'loaded' ? check.statuses : [];
@@ -456,7 +460,7 @@ export class DashboardSession {
         const missing = request.rows.filter((r) => r.tracked && r.state === 'not-installed');
         const refs = new Map<string, PackageRef[]>();
         for (const { plugin, subtype, names } of this.groups(missing)) {
-          const plan = await planInstall(plugin, async () => store, { names, subtype });
+          const plan = await planInstall(plugin, async () => this.tracked, { names, subtype });
           const id = plugin.manifest.id;
           refs.set(id, [...(refs.get(id) ?? []), ...plan.refs]);
         }
@@ -598,7 +602,7 @@ export class DashboardSession {
   // What an install or update plans with: the session's context and the
   // tracked store. The table's listing stands in for each backend's probe.
   private planEnv(): PlanEnv {
-    const store = this.deps.tracked ?? this.deps.store;
+    const store = this.tracked;
     return {
       ctx: () => this.ctx,
       openStore: async () => store,
@@ -694,7 +698,7 @@ export class DashboardSession {
   private afterWrite(wrote: boolean): VerbResult {
     if (!wrote) return { checks: new Map() };
     const { plugins } = this.deps;
-    const store = this.deps.tracked ?? this.deps.store;
+    const store = this.tracked;
     return {
       checks: new Map(),
       applist: { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) },

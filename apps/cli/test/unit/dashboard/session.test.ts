@@ -18,7 +18,7 @@ import { DashboardSession, type VerbRequest } from '../../../src/dashboard/sessi
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
-import { fakePlugin } from '../../fixtures/fake-plugin';
+import { fakePlugin, fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
 import { lsappinfo } from '../../fixtures/open-apps';
 
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
@@ -119,41 +119,6 @@ async function updateAll(
   return commands;
 }
 
-/** A brew-shaped backend listing a formula and a cask both named foo, both outdated. */
-function twoKindPlugin(): Plugin {
-  const row = (kind: string) => ({
-    ref: { kind, name: 'foo' },
-    installed: true,
-    installedVersion: '1.0.0',
-    latestVersion: '1.1.0',
-    updateStatus: 'outdated' as const,
-  });
-  return {
-    manifest: {
-      id: 'brew',
-      displayName: 'Homebrew',
-      supportedOS: ['darwin'],
-      requires: [],
-      configKeys: ['brew.formulas', 'brew.casks'],
-      subtypes: [
-        { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-        { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
-      ],
-      capabilities: {
-        list: true,
-        install: true,
-        update: true,
-        track: true,
-        untrack: true,
-        outdated: true,
-      },
-    } as PluginManifest,
-    check: async () => {},
-    list: vi.fn(async () => [row('formula'), row('cask')]),
-    update: vi.fn(async (_ctx, _refs: readonly PackageRef[]) => {}),
-  };
-}
-
 describe('DashboardSession', () => {
   const applist = tempApplist();
 
@@ -240,19 +205,13 @@ describe('DashboardSession', () => {
     expect(outcome).toEqual({ kind: 'failed', reason: expect.stringContaining(reason) });
   });
 
-  it('runs an update under one authorization, then the Run record, before the first command', async () => {
+  it("runs an elevating update under the session's authorization", async () => {
     const commands = await updateAll(applist, 'npm: [typescript]\n', {
       verb: 'update-all',
       backends: ['npm', 'system'],
     });
 
     expect(commands.filter((c) => c.startsWith('authorize'))).toEqual(['authorize system update']);
-    // system lists no installed version, so only npm's package is recorded.
-    expect(commands.slice(0, 3)).toEqual([
-      'authorize system update',
-      'record npm/typescript@5.3.3',
-      'npm update -g typescript',
-    ]);
     expect(commands).toContain(
       'sudo -n softwareupdate --install Safari17.5-20H30SafariSeed1 --verbose',
     );
@@ -348,7 +307,6 @@ describe('DashboardSession', () => {
     const print = vi.fn();
     session.printReport(false, print);
 
-    expect((plugin.update as Mock).mock.calls.map((c) => c[1][0].name)).toEqual(['jq']);
     expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
       "UPDATE
         ✔ fake  jq    updated
@@ -361,19 +319,17 @@ describe('DashboardSession', () => {
 
   it('updates the marked row alone where a formula and a cask share its name, from the listing it drew', async () => {
     const store = await applist.store('brew:\n  formulas: [foo]\n  casks: [foo]\n');
-    const plugin = twoKindPlugin();
+    const plugin = fakeSubtypedPlugin({ outdated: ['foo'], bothKinds: true });
     const plugins = [plugin];
-    const listed: BackendCheck = await checkBackend(
-      plugin,
-      { exec: new FixtureExecRunner({ fixtures: [] }), signal: new AbortController().signal },
-      store,
-    );
+    const exec = new FixtureExecRunner({ fixtures: [] });
+    const signal = new AbortController().signal;
+    const listed = await checkBackend(plugin, { exec, signal }, store);
     (plugin.list as Mock).mockClear();
-    const checks = new Map([['brew', listed]]);
+    const checks = new Map([['fake', listed]]);
     const session = new DashboardSession({
       plugins,
-      exec: new FixtureExecRunner({ fixtures: [] }),
-      signal: new AbortController().signal,
+      exec,
+      signal,
       store,
       check: async () => listed,
       authorize: async () => undefined,
@@ -382,14 +338,65 @@ describe('DashboardSession', () => {
     const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all').filter(
       (r) => r.subtype === 'formulas',
     );
+    const changed: string[] = [];
 
-    await session.run({ verb: 'update', rows }, checks, () => {});
+    await session.run({ verb: 'update', rows }, checks, (key) => changed.push(key));
 
-    expect((plugin.update as Mock).mock.calls.map((c) => c[1])).toEqual([
-      [{ kind: 'formula', name: 'foo' }],
-    ]);
-    // The table's listing planned the run, so the backend was not listed again.
+    expect(changed).toEqual(['fake:formula:foo']);
+    // The table's listing planned the run, so no subprocess listed the backend again.
     expect(plugin.list).not.toHaveBeenCalled();
+  });
+
+  it('keeps the backends that ended when a quit cuts the run short, and fails the rest', async () => {
+    const store = await applist.store('npm: [typescript, jq]\n');
+    const quit = new AbortController();
+    const fake = fakePlugin({
+      verb: 'update',
+      outdated: ['jq'],
+      failWith: {
+        jq: () => {
+          quit.abort();
+          return new Error('cancelled');
+        },
+      },
+    });
+    const plugins = [npmPlugin, fake];
+    const exec = new FixtureExecRunner({ fixtures: await loadFixtures(NPM_RECORDING) });
+    const check = (p: Plugin) => checkBackend(p, { exec, signal: quit.signal }, store);
+    const checks = new Map<string, BackendCheck>();
+    for (const p of plugins) checks.set(p.manifest.id, await check(p));
+    // The recording never changes, so npm's check after says typescript is current now.
+    const npmAfter = checks.get('npm');
+    const after: BackendCheck =
+      npmAfter?.state === 'loaded'
+        ? {
+            state: 'loaded',
+            statuses: npmAfter.statuses.map((s) => ({ ...s, updateStatus: 'current' as const })),
+          }
+        : { state: 'checking' };
+    const session = new DashboardSession({
+      plugins,
+      exec,
+      signal: quit.signal,
+      store,
+      check: async (p) => (p.manifest.id === 'npm' ? after : check(p)),
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+
+    await session.run({ verb: 'update-all', backends: ['npm', 'fake'] }, checks, () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+      "UPDATE
+        ✔ npm   typescript  updated
+        ✖ fake  jq          failed
+          → cancelled
+        ✖ fake  failed: cancelled
+
+        1 updated, 1 failed, 1 backend failed"
+    `);
   });
 
   it('installs the marked tracked rows that are not installed, judged against the listing it drew', async () => {

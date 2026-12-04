@@ -151,6 +151,11 @@ export interface FakeSubtypedOptions {
   readonly outdated?: readonly string[];
   /** Makes `check()` throw, for the unavailable-backend case. */
   readonly check?: () => Promise<void>;
+  /**
+   * Asked for no subtype, list each name as a formula and as a cask, as brew
+   * lists a formula and a cask that share a name. Otherwise as a formula.
+   */
+  readonly bothKinds?: boolean;
 }
 
 /**
@@ -182,15 +187,23 @@ export function fakeSubtypedPlugin(opts: FakeSubtypedOptions = {}): Plugin {
       },
     } as PluginManifest,
     check: opts.check ?? (async () => {}),
-    list: vi.fn(async (_ctx, listOpts) =>
-      [...outdated].map((name) => ({
-        ref: { kind: listOpts?.subtype === 'casks' ? 'cask' : 'formula', name },
-        installed: true,
-        installedVersion: '1.0.0',
-        latestVersion: '1.1.0',
-        updateStatus: 'outdated' as const,
-      })),
-    ),
+    list: vi.fn(async (_ctx, listOpts) => {
+      const kinds =
+        listOpts?.subtype === 'casks'
+          ? ['cask']
+          : opts.bothKinds && listOpts?.subtype === undefined
+            ? ['formula', 'cask']
+            : ['formula'];
+      return [...outdated].flatMap((name) =>
+        kinds.map((kind) => ({
+          ref: { kind, name },
+          installed: true,
+          installedVersion: '1.0.0',
+          latestVersion: '1.1.0',
+          updateStatus: 'outdated' as const,
+        })),
+      );
+    }),
     install: vi.fn(async () => {}),
     update: vi.fn(async (_ctx, refs: readonly PackageRef[]) => {
       for (const ref of refs) outdated.delete(ref.name);

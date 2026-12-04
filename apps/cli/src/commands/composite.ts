@@ -27,7 +27,7 @@
  */
 
 import { type CommandDef, defineCommand } from 'citty';
-import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
+import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import { recordUpdateRun } from '../config/runs';
 import { dryRunElevationNote } from '../plugins/elevation';
 import {
@@ -376,17 +376,14 @@ export function buildCompositeCommand(
 ): CommandDef {
   const { manifest } = COMPOSITE_DECLARATION;
   const surface = pluginSurface(manifest);
-  const verbOf = (name: VerbName): Verb => {
+  const define = (name: VerbName) => {
     const verb = surface.verbs.find((v) => v.name === name);
     if (!verb) throw new Error(`composite manifest does not admit \`${name}\``);
-    return verb;
-  };
-  // The composite takes no package names, but a flag its verb does not
-  // declare is a usage error, as on a plugin's verb (#404).
-  const define = (name: VerbName) => {
-    const verb = verbOf(name);
     return {
       ...commandDefOf(verb),
+      // The composite takes no package names, so the names verbNames reads
+      // are dropped: the call is for its check, which makes a flag the verb
+      // does not declare a usage error, as on a plugin's verb (#404).
       /** @throws ErrUsage on a flag the verb does not declare (see {@link verbNames}). */
       setup: ({ rawArgs }: { rawArgs: string[] }) => {
         verbNames(manifest.id, verb, rawArgs);

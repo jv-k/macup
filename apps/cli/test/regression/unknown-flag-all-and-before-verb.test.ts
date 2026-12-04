@@ -14,7 +14,7 @@ import { FixtureExecRunner } from '../../src/exec/fixtures';
 import type { ExecRunner } from '../../src/plugins/types';
 import { recording, runMain } from '../fixtures/run-main';
 
-const APPLIST = 'version: 1\nbrew:\n  formulae: [rg]\n  casks: []\n';
+const APPLIST = 'version: 1\nbrew:\n  formulas: [rg]\n  casks: []\n';
 
 async function run(args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), 'macup-unknown-flag-'));
@@ -54,7 +54,7 @@ describe('a flag between the command and its verb is a usage error (#405)', () =
   ])('%s: rejected, and the verb never runs', async (_why, args, command) => {
     const { code, stderr, calls, applist } = await run(args);
     expect(code).toBe(1);
-    expect(stderr).toContain(`unknown option ${args[1]} for \`${command}\``);
+    expect(stderr).toContain(`${args[1]} goes after the verb: \`${command}\``);
     expect(calls).toEqual([]);
     expect(applist).toBe(APPLIST);
   });

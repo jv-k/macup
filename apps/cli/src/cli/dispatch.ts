@@ -8,6 +8,9 @@
  * keeps runMain's branches and its consola output as they are, and returns
  * the code it would have exited with.
  *
+ * One branch is added: a MacupError raised by a command's `setup` hook, which
+ * the error boundary does not reach, prints as the boundary prints it (#405).
+ *
  * The one runMain branch left out is its bare `--version`: the entry point
  * answers every `--version` before the tree is built, so citty never sees one.
  *
@@ -18,6 +21,7 @@ import type { CommandDef } from 'citty';
 import { runCommand, showUsage } from 'citty';
 import consola from 'consola';
 import { MacupError } from '../errors';
+import { reportMacupError } from './error-boundary';
 
 type Resolvable<T> = T | Promise<T> | (() => T) | (() => Promise<T>);
 
@@ -67,10 +71,7 @@ export async function dispatch(cmd: CommandDef, rawArgs: string[]): Promise<numb
     // A command's `setup` runs before citty picks its verb, outside the error
     // boundary, which wraps only `run`. A usage error raised there prints as
     // the boundary would print it, with no trace (#405).
-    if (error instanceof MacupError) {
-      console.error(`error: ${error.message}`);
-      return error.exitCode;
-    }
+    if (error instanceof MacupError) return reportMacupError(error);
     // citty's CLIError (unknown command, missing argument) is not exported, so
     // it is recognised by the name its constructor sets.
     const isCLIError = error instanceof Error && error.name === 'CLIError';

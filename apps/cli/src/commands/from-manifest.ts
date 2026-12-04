@@ -369,11 +369,10 @@ export function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string
  * @throws ErrUsage on a dash-led token before the verb.
  */
 export function rejectFlagBeforeVerb(command: string, rawArgs: readonly string[]): void {
-  const verb = rawArgs.findIndex((a) => !a.startsWith('-'));
-  const flag = (verb === -1 ? rawArgs : rawArgs.slice(0, verb))[0];
-  if (flag !== undefined) {
+  const first = rawArgs[0];
+  if (first?.startsWith('-')) {
     throw new ErrUsage(
-      `unknown option ${flag.split('=')[0]} for \`macup ${command}\`: a verb's flags go after the verb`,
+      `${first.split('=')[0]} goes after the verb: \`macup ${command}\` takes no option of its own`,
     );
   }
 }

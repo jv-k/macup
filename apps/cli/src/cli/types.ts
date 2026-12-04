@@ -25,7 +25,8 @@ export type ParsedArgs = Record<string, unknown>;
 /**
  * Everything a command is handed: the exec runner, the registry, config access,
  * and the machine facts. Assembled once by `bootstrap` (`src/cli/bootstrap.ts`)
- * and passed down, so no command reaches for a global.
+ * and passed down, so no command reaches for a global. The one exception is the
+ * json bit at the print seam (`ui/log.ts`), set once by bootstrap (ADR 0086).
  */
 export interface CliDeps {
   /** The assembled runner, decorators included. @see {@link ExecRunner} */

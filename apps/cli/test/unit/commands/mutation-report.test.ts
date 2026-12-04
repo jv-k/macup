@@ -393,7 +393,7 @@ const EVERY_UPDATE_OUTCOME: readonly PluginRun[] = [
   { kind: 'failed', pluginId: 'pnpm', refs: [], reason: 'pnpm: global bin dir not found' },
 ];
 
-describe('the --json document', () => {
+describe('the report survives the JSON round trip', () => {
   it('round-trips: parsing the JSON gives back the same report, for every outcome of either mode', () => {
     for (const [mode, backends] of [
       ['install', EVERY_INSTALL_OUTCOME],

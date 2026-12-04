@@ -91,6 +91,33 @@ export class ErrApplistNotFound extends MacupError {
   }
 }
 
+/**
+ * A name given to `untrack` that two or more tracked entries under one key
+ * answer to by package identity, as `foo` does to `a/tap/foo` and `b/tap/foo`
+ * (ADR 0074). macup will not guess which one the user means, so the verb
+ * removes nothing and the message lists each spelling to choose from.
+ */
+export class ErrAmbiguousPackage extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'ambiguous-package';
+
+  constructor(
+    readonly key: string,
+    /** Each ambiguous name, and the tracked spellings it matches in file order. */
+    readonly matches: ReadonlyMap<string, readonly string[]>,
+  ) {
+    super(
+      [...matches]
+        .map(
+          ([name, spellings]) =>
+            `${name} matches more than one entry in ${key}: ${spellings.join(', ')}`,
+        )
+        .concat('Give the full spelling of the entry to untrack. Nothing was untracked.')
+        .join('\n'),
+    );
+  }
+}
+
 /** A backup listed a moment ago is gone — deleted or moved between listing and restore. */
 export class ErrBackupNotFound extends MacupError {
   /** @see {@link MacupError.kind} */

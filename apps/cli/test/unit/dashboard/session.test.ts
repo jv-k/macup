@@ -4,6 +4,7 @@
 
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
 import type { ConfigStore } from '../../../src/config/store';
@@ -236,5 +237,31 @@ describe('DashboardSession', () => {
     session.printReport(false, print);
 
     expect(print).not.toHaveBeenCalled();
+  });
+
+  it('untracks a tap-qualified entry from the row brew lists by its bare name (#268)', async () => {
+    const store = await applist.store('brew:\n  formulas: [user/tap/foo]\n');
+    const plugins = [brewPlugin];
+    const listed: BackendCheck = {
+      state: 'loaded',
+      statuses: [
+        { ref: { kind: 'formula', name: 'foo' }, installed: true, updateStatus: 'current' },
+      ],
+    };
+    const checks = new Map([['brew', listed]]);
+    const session = new DashboardSession({
+      plugins,
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => listed,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed');
+
+    const untracked = await session.run({ verb: 'untrack', rows }, checks, () => {});
+
+    expect(untracked.applist?.tracked).toEqual([]);
   });
 });

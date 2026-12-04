@@ -69,7 +69,7 @@ An installed package a person chose, as against one its backend pulled in as a d
 _Avoid_: top-level, explicit install, on-request, root package
 
 **Drift**:
-The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
+The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Tracked" counts an adopted bundle's packages as well as the applist's own lists. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
 _Avoid_: mismatch, out of sync, stale (for drift as a whole)
 
 **Outdated**:
@@ -145,6 +145,10 @@ _Avoid_: group, profile, preset
 **Adopt**:
 To add a portable bundle reference to the applist, making the bundle and the packages it resolves part of declared tracked intent. `bundle install` adopts unless `--no-track`; whether a package is newly installed is a separate outcome.
 _Avoid_: track (for the act), activate, enable
+
+**Claim**:
+The applist or an adopted bundle that holds a package in the tracked set. A package can have several claims, and the applist comes first. A back-out keeps a package that another claim still holds.
+_Avoid_: owner, source, reference count
 
 **Bundle definition**:
 The body behind a bundle identity: its envelope, package targets, pins, and parents. An inline applist block, a local bundle file, or a cached remote can supply the definition.

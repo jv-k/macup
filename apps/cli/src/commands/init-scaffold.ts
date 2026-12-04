@@ -20,6 +20,7 @@
 import type { ApplistKey } from '../config/schema';
 import { type DetectionPlan, countDetected } from '../plugins/detect';
 import { type KeyDrift, driftOf } from '../plugins/drift';
+import type { TrackedStore, UnresolvedBundle } from '../plugins/operations';
 
 /**
  * What the scan found, as the block shown before writing anything and under
@@ -60,7 +61,13 @@ export interface ScaffoldStore {
 /** @see {@link runInitScaffold} */
 export interface ScaffoldInput {
   readonly plan: DetectionPlan;
+  /** The literal applist, which every add and untrack writes through. */
   readonly store: ScaffoldStore;
+  /**
+   * The tracked set the scan is compared against: the bundle view, so a name
+   * an adopted bundle claims is tracked (#433). The store when absent.
+   */
+  readonly tracked?: TrackedStore;
   readonly applistPath: string;
   /** How many packages the applist already tracks; 0 means nothing to lose. */
   readonly trackedAlready: number;
@@ -93,6 +100,18 @@ function staleLines(stale: readonly KeyDrift[]): string[] {
 
 function countStale(stale: readonly KeyDrift[]): number {
   return stale.reduce((n, d) => n + d.prunable.length, 0);
+}
+
+/**
+ * Why init adds nothing this run: an adopted bundle that does not resolve has
+ * no packages in the tracked set, so any name found here may be one of its own,
+ * and adding it would copy a bundle's package into the applist (#433).
+ */
+function withheldLine(unresolved: readonly UnresolvedBundle[]): string {
+  const refs = unresolved.map((b) => `"${b.ref}"`).join(', ');
+  const which =
+    unresolved.length === 1 ? `bundle ${refs} does not resolve` : `bundles ${refs} do not resolve`;
+  return `Added nothing to the applist: ${which}, so macup cannot tell its packages from untracked ones. Fix it, then run \`macup init\` again.`;
 }
 
 /** The answer to one guarded write, with the pipe case kept apart from a plain "no". */
@@ -170,11 +189,17 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   // and the non-TTY refusal exist to guard a modification, so with nothing to
   // add or untrack there is nothing to guard — failing there would contradict
   // "running it again adds only what is new" (ADR 0047).
-  const drift = driftOf(plan, input.store).perKey;
-  const pending = drift.filter((d) => d.additions.length > 0);
+  const { perKey: drift, unresolved } = driftOf(plan, input.tracked ?? input.store);
+  // An unresolved bundle withholds every add, but not the prune, which only
+  // ever touches names the applist claims. The run still exits 1 (#433).
+  const withheld = unresolved.length > 0;
+  const done = withheld ? 1 : 0;
+  if (withheld) printErr(withheldLine(unresolved));
+  const pending = withheld ? [] : drift.filter((d) => d.additions.length > 0);
   const stale = pruning ? staleOf(drift) : [];
 
   if (pending.length === 0 && stale.length === 0) {
+    if (withheld) return done;
     print(
       pruning
         ? 'The applist already matches what was found — nothing to add or untrack.'
@@ -226,17 +251,17 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
 
   if (addedTotal === 0 && removedTotal === 0) {
     print('Cancelled — the applist was not modified.');
-    return 0;
+    return done;
   }
 
   const result = await input.store.save('init');
   if (!result.changed) {
     print('The applist is unchanged.');
-    return 0;
+    return done;
   }
 
   if (addedTotal > 0) print(`Tracked ${addedTotal} package(s) in ${input.applistPath}`);
   if (removedTotal > 0) print(`Untracked ${removedTotal} package(s) from ${input.applistPath}`);
   if (result.backupPath) print(`Backup: ${result.backupPath}`);
-  return 0;
+  return done;
 }

@@ -687,6 +687,24 @@ describe('runInitScaffold --prune (#127)', () => {
     expect(removed).toEqual([{ key: 'npm', names: ['typescript', 'nodemon'] }]);
   });
 
+  it('adds nothing while an adopted bundle is unresolved, still prunes, and exits 1 (#433)', async () => {
+    // typescript was found and the applist lacks it, but the unresolved bundle
+    // may hold it, so adding it could copy a bundle's package into the applist.
+    const tracked = { npm: ['nodemon'] };
+    const { args, printed, added, removed, saves } = pruneHarness(tracked, {
+      force: true,
+      tracked: {
+        list: (key: ApplistKey) => tracked[key as 'npm'] ?? [],
+        unresolved: () => [{ ref: 'work', reason: 'run `macup bundle fetch work`' }],
+      },
+    });
+    await expect(runInitScaffold(args)).resolves.toBe(1);
+    expect(added).toEqual([]);
+    expect(removed).toEqual([{ key: 'npm', names: ['nodemon'] }]);
+    expect(saves).toEqual(['init']);
+    expect(printed.filter((l) => l.includes('"work"'))).toHaveLength(1);
+  });
+
   it('reports a no-op when the applist already matches the machine', async () => {
     const { args, added, removed, saves, printed } = pruneHarness({ npm: ['typescript'] });
     await expect(runInitScaffold(args)).resolves.toBe(0);

@@ -129,6 +129,18 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     expect(`${res.stdout}${res.stderr}`).not.toContain('wget');
   });
 
+  it('init adds an installed leaf nothing claims, and never copies a bundle package into the applist (#433)', async () => {
+    // The recording's leaves are git and ripgrep, and dev already claims git.
+    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['git', 'jq'] } } });
+
+    const res = await runMain(['init', '--force'], { env, home });
+
+    expect(res.code).toBe(0);
+    const after = YAML.parse(await readFile(applistPath, 'utf8'));
+    expect(after.brew.formulas).toEqual(['ripgrep']);
+    expect(after.bundles).toEqual(['dev']);
+  });
+
   it('warns once that a bundle moved on update, on stderr under --json', async () => {
     await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
     await state({
@@ -195,6 +207,17 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     const res = await runMain(['brew', 'list'], { env, home });
 
     expect(count(res.stderr, 'state.yaml is damaged')).toBe(1);
+    expect(res.code).toBe(1);
+  });
+
+  it('init keeps the failure the tracked view set, even when it has nothing to write (#433)', async () => {
+    await setUp({ bundles: ['dev', 'gone'] }, { dev: { brew: { formulas: ['jq'] } } });
+    await put(statePath(env, home), 'version: 1\nbundles: [not, a, map]\n');
+
+    // No backend on PATH, so the scan finds nothing and init's own answer is 0.
+    const res = await runMain(['init', '--force'], { env, home, onPath: [] });
+
+    expect(res.stdout).toContain('Nothing to write.');
     expect(res.code).toBe(1);
   });
 });

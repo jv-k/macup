@@ -102,5 +102,7 @@ had ended. The ALL tab's `U` scopes as `all update` does, and a backend tab's `U
 The upgrade phase of `bundle update` now plans and applies through this run, after its place
 phase. It plans over the bundle's resolved set as the tracked names, with the bundle pins laid
 under the applist's, and its authorize adapter returns the elevation the bundle update already
-holds (ADR 0040, ADR 0063 amendment). With it, every surface that installs or updates starts this
-run, and no surface writes the order itself.
+holds (ADR 0040, ADR 0063 amendment). With it, the four surfaces this ADR names, `macup <plugin>`,
+`all`, the Dashboard and the upgrade phase of `bundle update`, all start this run. The place phase
+of `bundle install` and `bundle update` still runs its own install batch, because it installs with
+provenance (ADR 0038). The bundle back-out runs its own uninstall batch (ADR 0039).

@@ -266,9 +266,10 @@ export const DEFERRED_REASON = 'app is open';
  * A backend's withheld buckets (ADR 0034) as the lines a surface says before
  * the run, one per bucket that holds anything. Unenforceable pins still
  * upgrade (ADR 0023 stays permissive), but the run says so first instead of
- * applying them silently.
+ * applying them silently. Each line starts with `prefix`, the backend's
+ * `<id>: ` on a surface that says several backends.
  */
-export function withheldLines(withheld: Withheld): string[] {
+export function withheldLines(withheld: Withheld, prefix = ''): string[] {
   const pinned = (rows: readonly PackageStatus[]) =>
     rows.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ');
   const lines: string[] = [];
@@ -281,7 +282,7 @@ export function withheldLines(withheld: Withheld): string[] {
   if (withheld.skipped.length > 0) {
     lines.push(`Skipped: ${withheld.skipped.map((s) => s.ref.name).join(', ')}`);
   }
-  return lines;
+  return lines.map((line) => `${prefix}${line}`);
 }
 
 /** How {@link buildMutationReport} describes the run beyond its plugins. */

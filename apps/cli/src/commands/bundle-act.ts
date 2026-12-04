@@ -11,8 +11,8 @@
  * no terminal unless `--yes`, and pre-authorizes root (ADR 0039, ADR 0040).
  * `update` renders its place and upgrade reports as one table, then the
  * upgrade's withheld buckets and the surplus (ADR 0034, ADR 0063, ADR 0082
- * decision 12). `add` and `remove` edit one
- * bundle file, and `fetch` fills the cache (ADR 0062, ADR 0082).
+ * decision 12). `add` and `remove` edit one bundle file, and `fetch` fills
+ * the cache (ADR 0062, ADR 0082).
  *
  * `--json` prints the report document alone on stdout, and every human line,
  * the preview and the warnings included, goes to stderr (ADR 0056, ADR 0086).
@@ -317,7 +317,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
     ...withElevation(elevation),
     ...(deps.recordRun === undefined ? {} : { recordRun: deps.recordRun }),
   });
-  const held = result.withheld.flatMap((w) => withheldLines(w).map((l) => `${w.pluginId}: ${l}`));
+  const held = result.withheld.flatMap((w) => withheldLines(w, `${w.pluginId}: `));
   if (json) {
     for (const line of held) logui.print(line);
     const { warnings: _warnings, withheld: _withheld, ...document } = result;

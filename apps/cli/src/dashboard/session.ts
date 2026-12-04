@@ -569,8 +569,8 @@ export class DashboardSession {
       ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
     });
     for (const withheld of result.withheld) {
-      for (const line of withheldLines(withheld))
-        this.say('warning', `${withheld.pluginId}: ${line}`);
+      for (const line of withheldLines(withheld, `${withheld.pluginId}: `))
+        this.say('warning', line);
     }
     this.sayEntries([...result.place.packages, ...result.upgrade.packages]);
     const surplus = result.surplus.map((s) => s.record);
@@ -642,9 +642,8 @@ export class DashboardSession {
     );
     for (const id of plan.excluded) this.say('warning', `Excluded by skip.all: ${id}`);
     for (const { plugin, withheld } of plan.backends) {
-      for (const line of withheldLines(withheld)) {
-        this.say('warning', `${plugin.manifest.id}: ${line}`);
-      }
+      for (const line of withheldLines(withheld, `${plugin.manifest.id}: `))
+        this.say('warning', line);
     }
     this.deferred.push(...plan.deferred);
     this.sayEntries(buildMutationReport('update', [], { deferred: plan.deferred }).packages);

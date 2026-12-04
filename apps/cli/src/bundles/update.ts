@@ -22,9 +22,9 @@
  * The result is four parts, rendered by the command as one table: the place
  * phase as an install report, the upgrade phase as an update report, the
  * surplus, and the prune report when one ran. Beside them it carries the
- * upgrade's withheld buckets, for the command to say (ADR 0034). Exit follows the fully realized
- * rule: surplus alone never forces non-zero, and a prune that leaves residue
- * does (ADR 0038, ADR 0063).
+ * upgrade's withheld buckets, for the command to say (ADR 0034). Exit
+ * follows the fully realized rule: surplus alone never forces non-zero, and a
+ * prune that leaves residue does (ADR 0038, ADR 0063).
  *
  * The operation returns data. It prints nothing, reads no TTY, and sets no
  * exit code (ADR 0054).

@@ -21,7 +21,7 @@ import {
 } from '../plugins/open-apps';
 import type { PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 import { type SpinnerDeps, withSpinner } from './spinner';
 
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
@@ -37,7 +37,7 @@ export const TERMINAL_ASKER: Asker = {
   isTerminal: () => process.stdin.isTTY === true && process.stdout.isTTY === true,
   confirm: async (message) => {
     const answer = await confirm({ message, initialValue: false });
-    return !isCancel(answer) && answer === true;
+    return confirmed(answer);
   },
 };
 

@@ -9,7 +9,7 @@
 
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { BackupStore } from '../config/backup';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 
 /** Injected so the confirmation and output are the caller's, keeping the decision logic testable. */
 export interface CleanupDeps {
@@ -53,7 +53,7 @@ export async function runCleanupAction(_args: ParsedArgs, deps: CliDeps): Promis
         message: 'Delete ALL backup files? This cannot be undone.',
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
     print: (s) => console.log(s),
   });

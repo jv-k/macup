@@ -23,24 +23,22 @@
  */
 
 import { emitKeypressEvents } from 'node:readline';
-import type { Readable, Writable } from 'node:stream';
 import { ARROW_KEYS, type KeyHint, paintHints } from './hints';
+import {
+  CLEAR_BELOW,
+  CLEAR_TO_LINE_END,
+  CURSOR_HOME,
+  ENTER_ALT_SCREEN,
+  HIDE_CURSOR,
+  LEAVE_ALT_SCREEN,
+  SHOW_CURSOR,
+  type TtyIn,
+  type TtyOut,
+  WHEEL_AS_ARROWS_OFF,
+  WHEEL_AS_ARROWS_ON,
+} from './terminal';
 import { GLYPHS, paint } from './theme';
 import { wrapAnsiToWidth } from './width';
-
-const ENTER_ALT_SCREEN = '\x1b[?1049h';
-const LEAVE_ALT_SCREEN = '\x1b[?1049l';
-// DECSET 1007: on the alternate screen the wheel arrives as up/down arrows.
-const WHEEL_AS_ARROWS_ON = '\x1b[?1007h';
-const WHEEL_AS_ARROWS_OFF = '\x1b[?1007l';
-const HIDE_CURSOR = '\x1b[?25l';
-const SHOW_CURSOR = '\x1b[?25h';
-const CURSOR_HOME = '\x1b[H';
-const CLEAR_TO_LINE_END = '\x1b[K';
-const CLEAR_BELOW = '\x1b[J';
-
-type TtyIn = Readable & { isTTY?: boolean; setRawMode?: (raw: boolean) => void };
-type TtyOut = Writable & { isTTY?: boolean; rows?: number; columns?: number };
 
 /** The streams to scroll over and whether to colour the status line; the pager owns the terminal until the reader quits. */
 export interface PagerOptions {

@@ -48,7 +48,7 @@ import type {
   PluginManifest,
 } from '../plugins/types';
 import * as log from '../ui/log';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 import {
   type ConstituentOutcome,
   type ConstituentPlan,
@@ -291,7 +291,7 @@ async function runCompositeMutation(
         message: `This ${mode}s ${total} package(s) across all backends. Continue?`,
         initialValue: true,
       });
-      if (isCancel(ans) || !ans) {
+      if (!confirmed(ans)) {
         printHuman(log.warning(`${verb} cancelled.`));
         return;
       }

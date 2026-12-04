@@ -25,7 +25,7 @@ import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
 import { computeLineDiff, formatDiff, hasDiff } from '../ui/diff';
 import * as log from '../ui/log';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 import { printMutationReport } from './mutation-report';
 import { runUndoRun } from './undo-run';
 
@@ -105,7 +105,7 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
         message: `Revert ${paths.applistPath} to ${entry.filename}?`,
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
     print: (s) => console.log(s),
   });
@@ -152,7 +152,7 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
           initialValue: false,
           ...(json ? { output: process.stderr } : {}),
         });
-        return !isCancel(ans) && ans === true;
+        return confirmed(ans);
       },
       print: json ? log.printErr : log.print,
     },

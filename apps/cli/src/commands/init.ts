@@ -30,7 +30,7 @@ import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore } from '../config/store';
-import { confirm, isCancel } from '../ui/prompt';
+import { confirm, confirmed } from '../ui/prompt';
 import {
   type ScaffoldStore,
   countDetected,
@@ -201,14 +201,14 @@ async function runInitScaffoldAction(
         message: 'Add the packages found on this machine to it?',
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
     confirmPrune: async () => {
       const ans = await confirm({
         message: 'Untrack them?',
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
   });
 }

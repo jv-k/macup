@@ -452,20 +452,23 @@ export async function backOutPlan(
       continue;
     }
     const refs = target.remove.map((r) => r.ref);
-    const { failures, run, after } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
+    const { failures, run } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
       before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,
       listAfter,
       ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
     });
     // The back-out classifies by package identity (ADR 0074), so it reads
-    // the batch's listing rather than its run.
+    // the batch's listing rather than the report's classifier. A wet batch
+    // is never dry-ran.
     for (const row of target.remove) {
       const failure = failureForRef(failures, row.ref);
-      if (after === undefined) {
-        const reason = run.kind === 'failed' ? run.reason : 'not listed after the batch';
-        residue(row, 'failed', failure?.message ?? reason);
-      } else if (findListed(after, plugin, row.ref, identity)?.installed === true) {
+      if (run.kind === 'failed') {
+        residue(row, 'failed', failure?.message ?? run.reason);
+      } else if (
+        run.kind === 'ran' &&
+        findListed(run.after, plugin, row.ref, identity)?.installed === true
+      ) {
         residue(
           row,
           failure?.refused === true ? 'refused' : 'failed',

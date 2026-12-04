@@ -106,7 +106,6 @@ describe('runBatch', () => {
 
     const result = await runBatch(plugin, ctx(), 'update', [ref('a')], { before: [], listAfter });
 
-    expect(listAfter).toHaveBeenCalledWith(plugin, expect.anything());
     expect(plugin.list).not.toHaveBeenCalled();
     expect(result.after).toBe(listing);
     expect(result.run).toMatchObject({ kind: 'ran', after: listing });

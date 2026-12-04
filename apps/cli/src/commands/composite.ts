@@ -35,11 +35,10 @@ import {
   type RowMarker,
   type TrackedStore,
   markersOf,
-  mutateFor,
   refKey,
   withMarker,
 } from '../plugins/operations';
-import { type PluginRun, dryRan } from '../plugins/plugin-run';
+import type { PluginRun } from '../plugins/plugin-run';
 import { probe } from '../plugins/probe';
 import type {
   ListOptions,
@@ -171,18 +170,13 @@ export async function listComposite(
 
 // What one constituent of `all install` or `all update` contributes to the
 // combined report, or nothing for one that is not a run at all: excluded by
-// skip.all, or with no verb to run. A backend that acted brings the run its
-// Backend batch judged from the listing right after it (ADR 0052 rule 2),
-// failed as a whole when that listing could not be taken, or dry under a dry
-// run (ADR 0056). `nothing` is a backend that ran and had no work, so its
-// planning listing stands in for both snapshots. An unavailable or failed
-// backend reports as it was planned.
-function compositeRunFor(
-  mode: MutationMode,
-  plan: ConstituentPlan,
-  o: ConstituentOutcome,
-  dryRun: boolean,
-): PluginRun | undefined {
+// skip.all, or with no verb to run. A backend that acted or had nothing to do
+// brings the run its Backend batch judged (ADR 0052 rule 2): from the listing
+// right after it, failed as a whole when that listing could not be taken, dry
+// under a dry run (ADR 0056), or with the planning listing at both ends when
+// there was no work. An unavailable or failed backend reports as it was
+// planned.
+function compositeRunFor(plan: ConstituentPlan, o: ConstituentOutcome): PluginRun | undefined {
   const pluginId = plan.plugin.manifest.id;
   switch (o.status) {
     case 'excluded':
@@ -192,9 +186,6 @@ function compositeRunFor(
     case 'error':
       return { kind: 'failed', pluginId, refs: plan.refs, reason: o.message ?? 'error' };
     case 'nothing':
-      if (!mutateFor(mode, plan.plugin)) return undefined;
-      if (dryRun) return dryRan(pluginId, []);
-      return { kind: 'ran', pluginId, refs: [], before: plan.before, after: plan.before };
     case 'acted':
       return o.run;
   }
@@ -319,7 +310,7 @@ async function runCompositeMutation(
   for (const o of outcomes) {
     if (o.status === 'excluded') printHuman(log.info(`${o.pluginId}: excluded (skip.all)`));
     const plan = planFor.get(o.pluginId);
-    const run = plan && compositeRunFor(mode, plan, o, dryRun);
+    const run = plan && compositeRunFor(plan, o);
     if (run) runs.push(run);
   }
   const report = buildMutationReport(mode, runs, { dryRun, deferred });

@@ -26,7 +26,7 @@ import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrAmbiguousPackage, ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
-import { type PluginRun, dryRan } from './plugin-run';
+import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
 import { type ProbeOptions, errorMessage, probe, probeOrThrow, probeOutcomeReason } from './probe';
 import { type SelectionPolicy, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
@@ -690,8 +690,8 @@ export interface BatchOptions extends ApplyOptions {
 
 /** What {@link runBatch} returns: the apply step's result, the run judged, and the listing after. */
 export interface BatchResult extends ApplyResult {
-  /** The backend's run, for the report. */
-  readonly run: PluginRun;
+  /** The backend's run, for the report. A batch never reports its backend unavailable: planning does. */
+  readonly run: RanPlugin | DryRanPlugin | FailedPlugin;
   /** The listing taken after the batch; absent when none was taken or it failed. */
   readonly after?: readonly PackageStatus[];
 }
@@ -728,7 +728,7 @@ export async function runBatch(
   const pluginId = plugin.manifest.id;
   const { before } = opts;
   if (refs.length === 0) {
-    const run: PluginRun = opts.dryRun
+    const run: RanPlugin | DryRanPlugin = opts.dryRun
       ? dryRan(pluginId, [])
       : { kind: 'ran', pluginId, refs, before, after: before };
     return { outcomes: [], failures: [], run };

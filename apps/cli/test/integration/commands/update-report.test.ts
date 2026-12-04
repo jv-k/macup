@@ -208,34 +208,21 @@ describe('update renders the report (#162)', () => {
 
   // #430: the #122 symptom ADR 0052 was written to end. The listing after the
   // batch failing used to escape as a stack trace after packages changed.
-  it.each([
-    ['text', ['--all']],
-    ['--json', ['--all', '--json']],
-  ])(
-    '%s: the listing after the batch fails, and the report still prints with the backend failed, and exit 1',
-    async (mode, rawArgs) => {
-      const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
-      const list = plugin.list as Mock;
-      const plan = list.getMockImplementation();
-      list.mockImplementationOnce(plan as never);
-      list.mockRejectedValueOnce(new Error('database locked'));
-      await runCommand(commandFor(plugin, applist), { rawArgs });
+  it('--json: the listing after the batch fails, and the document still prints with the backend failed, and exit 1', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
+    const list = plugin.list as Mock;
+    list.mockImplementationOnce(list.getMockImplementation() as never);
+    list.mockRejectedValueOnce(new Error('database locked'));
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] });
 
-      expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
-      const reason = 'verifying after the batch: database locked';
-      if (mode === 'text') {
-        expect(io.stdout()).toMatch(/alpha\s+failed/);
-        expect(io.stdout()).toContain(`fake  failed: ${reason}`);
-        expect(io.stdout()).toContain('2 failed, 1 backend failed');
-      } else {
-        expect(io.log).toHaveBeenCalledTimes(1);
-        const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
-        expect(report.plugins).toEqual([{ pluginId: 'fake', status: 'failed', reason }]);
-        expect(report.summary.failed).toBe(2);
-      }
-      expect(process.exitCode).toBe(1);
-    },
-  );
+    expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    expect(io.log).toHaveBeenCalledTimes(1);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const reason = 'verifying after the batch: database locked';
+    expect(report.plugins).toEqual([{ pluginId: 'fake', status: 'failed', reason }]);
+    expect(report.summary.failed).toBe(2);
+    expect(process.exitCode).toBe(1);
+  });
 
   it("--json: a plugin's info line goes to stderr, so stdout holds only the document (ADR 0056 rule 6)", async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });

@@ -76,22 +76,39 @@ export interface PlanOptions {
   readonly dryRun?: boolean;
 }
 
-/** How one backend fared inside an `all` run. Recorded per backend so a single failure is isolated rather than aborting the fan-out (ADR 0033). */
-export interface ConstituentOutcome {
+// What every constituent outcome carries, whatever its status.
+interface OutcomeFields {
   readonly pluginId: string;
-  /**
-   * acted: mutate ran, every ref attempted. nothing: no work. excluded:
-   * skip.all. unavailable: backend not installed (ErrPluginUnavailable).
-   * error: the backend errored out before any ref could be selected.
-   */
-  readonly status: 'acted' | 'nothing' | 'excluded' | 'unavailable' | 'error';
   readonly refs: readonly PackageRef[];
-  /** Per-ref detail for the refs whose mutate threw, absent when every ref's call returned. Only on `acted`; a whole-backend failure is `error` with `message`. */
-  readonly failures?: readonly MutateFailure[];
   readonly message?: string;
-  /** The Backend batch's run, judged from the listing after it. Set on every `acted` outcome. */
-  readonly run?: PluginRun;
 }
+
+/**
+ * How one backend fared inside an `all` run. Recorded per backend so a single
+ * failure is isolated rather than aborting the fan-out (ADR 0033). acted: its
+ * Backend batch ran, every ref attempted, with `failures` the per-ref detail
+ * for the refs whose mutate threw and `run` the batch judged from the listing
+ * after it. nothing: no work, with the empty batch's `run` where the backend
+ * has the verb. excluded: skip.all. unavailable: backend not installed
+ * (ErrPluginUnavailable). error: the backend errored out before any ref could
+ * be selected, with `message`.
+ */
+export type ConstituentOutcome =
+  | (OutcomeFields & {
+      readonly status: 'acted';
+      readonly failures?: readonly MutateFailure[];
+      readonly run: PluginRun;
+    })
+  | (OutcomeFields & {
+      readonly status: 'nothing';
+      readonly failures?: undefined;
+      readonly run?: PluginRun;
+    })
+  | (OutcomeFields & {
+      readonly status: 'excluded' | 'unavailable' | 'error';
+      readonly failures?: undefined;
+      readonly run?: undefined;
+    });
 
 /**
  * Plan the composite `all` fan-out (ADR 0033) WITHOUT mutating: drop backends
@@ -214,8 +231,17 @@ export async function applyComposite(
       outcomes.push({ pluginId, status: plan.status, refs: [], message: plan.message });
       continue;
     }
-    if (!mutateFor(mode, plan.plugin) || plan.refs.length === 0) {
+    if (!mutateFor(mode, plan.plugin)) {
       outcomes.push({ pluginId, status: 'nothing', refs: [] });
+      continue;
+    }
+    if (plan.refs.length === 0) {
+      // The empty batch lists nothing: its planning listing stands for both ends.
+      const { run } = await runBatch(plan.plugin, makeCtx(), mode, [], {
+        before: plan.before,
+        dryRun: opts.dryRun,
+      });
+      outcomes.push({ pluginId, status: 'nothing', refs: [], run });
       continue;
     }
     const { onListAfter } = opts;

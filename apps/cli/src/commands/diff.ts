@@ -313,12 +313,7 @@ export function buildDiffCommand(deps: CliDeps) {
         print: (s) => console.log(s),
         color: deps.color,
         dropped,
-        // JSON callers get a pristine stdout, so no spinner draws there.
-        ...(json
-          ? {}
-          : {
-              during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
-            }),
+        during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
       });
       // The view may already have failed the run (ADR 0080), and no drift
       // must not undo that.

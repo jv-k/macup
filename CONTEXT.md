@@ -98,6 +98,10 @@ _Avoid_: add, remove (they invite the install/uninstall mental model, which is e
 Backend verbs that act on the machine: install puts a package on the machine through its backend; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
 _Avoid_: upgrade (for update)
 
+**Install run / Update run**:
+(Planned.) One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface.
+_Avoid_: mutation run, job, constituent
+
 **Backend batch**:
 One backend's share of an Install run or Update run: each of its packages attempted, then the backend listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
 _Avoid_: job, constituent plan
@@ -115,7 +119,7 @@ The Update outcome of a package whose app is open when the run starts: a cask or
 _Avoid_: skipped (that is a user choice in the applist), postponed, blocked, held
 
 **Run record**:
-What one update run was about to change, written before the batch: each package with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
+What one Update run was about to change, written after the run's one Elevation and before its first Backend batch: each package that will run, with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
 _Avoid_: history, snapshot, lockfile, journal
 
 **Rollback**:

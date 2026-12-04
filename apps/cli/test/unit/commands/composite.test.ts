@@ -2,11 +2,11 @@
 // ADR 0053): COMPOSITE_MANIFEST/COMPOSITE_DECLARATION are what help,
 // completions, the docs reference, and `macup plugins` read instead of
 // finding an `all` entry in BUILTIN_PLUGINS; listComposite is the host loop
-// that replaced the old plugin's own list() method. The install/update
-// fan-out itself (skip/pin, skip.all, failure isolation) is already covered
-// by composite-mutate.test.ts, through fanOutComposite and through the citty
-// subcommand tree. This file covers the declaration, the list fan-out, and
-// the citty wiring of `all list`.
+// that replaced the old plugin's own list() method. The install/update run
+// itself (skip/pin, skip.all, failure isolation) is covered at the Install
+// run / Update run (test/integration/plugins/run.test.ts), and its rendering
+// through the citty subcommand tree in composite-mutate.test.ts. This file
+// covers the declaration, the list fan-out, and the citty wiring of `all list`.
 
 import { runCommand } from 'citty';
 import type { CommandDef, SubCommandsDef } from 'citty';

@@ -152,8 +152,8 @@ describe('install renders the report (#163)', () => {
   });
 
   it('unavailable backend: throws before any ref is attempted, and prints nothing', async () => {
-    // The verb's own `check()` call, ahead of the plan (ADR 0052 rule 5):
-    // `planInstall` asks no backend anything, so this guard is the command's.
+    // The run's plan classifies the probe, and the verb rethrows an
+    // unavailable backend's error before any ref is attempted (ADR 0052 rule 5).
     const unavailable = new ErrPluginUnavailable('fake', 'fake not on PATH');
     const plugin = fakePlugin({
       verb: 'install',

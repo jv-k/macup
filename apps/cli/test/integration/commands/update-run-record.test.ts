@@ -1,8 +1,9 @@
-// A single-backend `update` hands what it is about to change to the run
-// recorder before the batch (#252, ADR 0078). Which entries a run records,
-// and that a dry run records none, is decided by `recordUpdateRun` and proven
-// at it (test/integration/config/runs.test.ts); `all update` is driven end to
-// end with `undo --run` in test/integration/commands/undo-run.test.ts.
+// A single-backend `update` hands the Run record to the recorder its deps
+// carry (#252, ADR 0078). When the run writes it, and over which refs, is the
+// Update run's rule (test/integration/plugins/run.test.ts); which entries a
+// record holds is `recordUpdateRun`'s (test/integration/config/runs.test.ts);
+// `all update` is driven end to end with `undo --run` in
+// test/integration/commands/undo-run.test.ts.
 
 import { runCommand } from 'citty';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,25 +15,18 @@ describe('update records the run (#252)', () => {
   const applist = tempApplist();
   captureConsole();
 
-  it('records each ref with its version before, before the batch runs', async () => {
+  it('hands each ref with its version before to the recorder', async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
-    const recorded: { packages: readonly RunPackage[]; updatesBefore: number }[] = [];
-    const recordRun = vi.fn(async (packages: readonly RunPackage[]) => {
-      recorded.push({
-        packages,
-        updatesBefore: vi.mocked(plugin.update ?? vi.fn()).mock.calls.length,
-      });
-    });
+    const recordRun = vi.fn(async (_packages: readonly RunPackage[]) => {});
     await runCommand(commandFor(plugin, applist, { recordRun }), { rawArgs: ['--all'] });
 
-    expect(recorded).toEqual([
-      {
-        packages: [
+    expect(recordRun.mock.calls).toEqual([
+      [
+        [
           { plugin: 'fake', kind: 'fake', name: 'alpha', version: '1.0.0' },
           { plugin: 'fake', kind: 'fake', name: 'beta', version: '1.0.0' },
         ],
-        updatesBefore: 0,
-      },
+      ],
     ]);
   });
 });

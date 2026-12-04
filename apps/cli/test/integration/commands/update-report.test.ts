@@ -210,6 +210,18 @@ describe('update renders the report (#162)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
+  it('text: the planning listing fails, and the report prints the backend failed, with exit 1 (ADR 0052)', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });
+    (plugin.list as Mock).mockRejectedValueOnce(new Error('database locked'));
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all'] });
+
+    expect(plugin.update).not.toHaveBeenCalled();
+    const out = io.stdout();
+    expect(out).toContain('fake  failed: database locked');
+    expect(out).not.toContain('up-to-date');
+    expect(process.exitCode).toBe(1);
+  });
+
   // #430: the #122 symptom ADR 0052 was written to end. The listing after the
   // batch failing used to escape as a stack trace after packages changed.
   it('--json: the listing after the batch fails, and the document still prints with the backend failed, and exit 1', async () => {

@@ -96,3 +96,11 @@ listing that judges the batch is the Dashboard's own check, the one its table sh
 `progress.onRun` hears each backend's `PluginRun` as its batch ends, so the drawer says a
 backend's outcomes while the run goes on, and a run cut short by the quit keeps the backends that
 had ended. The ALL tab's `U` scopes as `all update` does, and a backend tab's `U` stays tracked.
+
+## Amendment: the upgrade phase of `bundle update` starts the run (2026-12-04, #435)
+
+The upgrade phase of `bundle update` now plans and applies through this run, after its place
+phase. It plans over the bundle's resolved set as the tracked names, with the bundle pins laid
+under the applist's, and its authorize adapter returns the elevation the bundle update already
+holds (ADR 0040, ADR 0063 amendment). With it, every surface that installs or updates starts this
+run, and no surface writes the order itself.

@@ -9,15 +9,20 @@
  * that before apply (#348).
  *
  * Apply takes the state lock once. It places every absent package with
- * provenance, as `bundle install` does, then runs `update` over the resolved
- * set under the ordinary pin and skip policy, with the bundle pins laid under
- * the applist's as the tracked view lays them (#81). With `prune` it then
- * backs out the surplus. The last-known set advances whenever resolve
- * succeeded, and a dry run advances nothing and writes nothing.
+ * provenance, as `bundle install` does, then starts an Update run
+ * (`src/plugins/run.ts`, ADR 0087) over the resolved set under the ordinary
+ * pin and skip policy, with the bundle pins laid under the applist's as the
+ * tracked view lays them (#81). That run holds back a package whose app is
+ * open (ADR 0077), writes the Run record (ADR 0078), and hands its one
+ * authorization the elevation the bundle update already holds (ADR 0040).
+ * With `prune` it then backs out the surplus. The last-known set advances
+ * whenever resolve succeeded, and a dry run advances nothing and writes
+ * nothing.
  *
  * The result is four parts, rendered by the command as one table: the place
  * phase as an install report, the upgrade phase as an update report, the
- * surplus, and the prune report when one ran. Exit follows the fully realized
+ * surplus, and the prune report when one ran. Beside them it carries the
+ * upgrade's withheld buckets, for the command to say (ADR 0034). Exit follows the fully realized
  * rule: surplus alone never forces non-zero, and a prune that leaves residue
  * does (ADR 0038, ADR 0063).
  *
@@ -34,10 +39,10 @@ import {
   buildMutationReport,
   exitCodeFor,
 } from '../commands/mutation-report';
+import type { RecordRun } from '../config/runs';
 import type { Elevation } from '../plugins/elevation';
-import { type PolicyStore, runBatch, selectUpdate } from '../plugins/operations';
-import type { PluginRun } from '../plugins/plugin-run';
-import { probe, probeOutcomeReason } from '../plugins/probe';
+import type { PolicyStore } from '../plugins/operations';
+import { type BackendWithheld, applyRun, planUpdateRun } from '../plugins/run';
 import type { Plugin } from '../plugins/types';
 import type { AdoptedBundle, AdoptedSet } from './adopted';
 import { flatRecords } from './adopted';
@@ -96,6 +101,8 @@ export interface BundleUpdatePlan {
 export interface BundleUpdateApplyOptions {
   /** The run's one pre-authorization, for every phase (ADR 0040). */
   readonly elevation?: Elevation;
+  /** Where the upgrade phase's Run record goes (ADR 0078). Absent, nothing is recorded. */
+  readonly recordRun?: RecordRun;
 }
 
 /** What {@link applyBundleUpdate} returns: the four parts of ADR 0082 decision 12. */
@@ -108,6 +115,8 @@ export interface BundleUpdateResult {
   readonly surplus: readonly SurplusPackage[];
   /** The prune report, when a prune ran. */
   readonly prune?: UninstallReport;
+  /** The upgrade phase's withheld buckets, per backend it planned (ADR 0034), for the command to say. */
+  readonly withheld: readonly BackendWithheld[];
   /** The resolve warnings, for the command to print. */
   readonly warnings: readonly string[];
 }
@@ -185,46 +194,34 @@ function upgradeStore(resolved: ResolvedBundle, set: AdoptedSet, deps: BundleDep
   };
 }
 
-async function upgradeTarget(
-  plugin: Plugin,
-  store: PolicyStore,
-  deps: BundleDeps,
-  opts: { readonly dryRun: boolean; readonly elevation?: Elevation },
-): Promise<PluginRun> {
-  const pluginId = plugin.manifest.id;
-  const outcome = await probe(plugin, deps.ctx, { onlyOutdated: true });
-  if (outcome.kind !== 'ok') {
-    return { kind: 'failed', pluginId, refs: [], reason: probeOutcomeReason(outcome) };
-  }
-  const { refs } = selectUpdate(plugin, outcome.statuses, store, {});
-  const { run } = await runBatch(plugin, deps.ctx, 'update', refs, {
-    before: outcome.statuses,
-    dryRun: opts.dryRun,
-    listAfter,
-    ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
-  });
-  return run;
-}
-
-// The upgrade phase: only the targets the place phase could probe. A target
-// that never ran is in the place report already, so it is not counted twice.
+// The upgrade phase: an Update run over the targets the place phase could
+// probe. A target that never ran is in the place report already, so it is
+// not counted twice. Its one authorization is the elevation the bundle
+// update already holds, so root is never asked for twice (ADR 0040).
 async function upgrade(
   plan: BundleUpdatePlan,
   deps: BundleDeps,
   opts: BundleUpdateApplyOptions,
-): Promise<UpdateReport> {
+): Promise<{ report: UpdateReport; withheld: readonly BackendWithheld[] }> {
   const store = upgradeStore(plan.place.resolved, await adoptedWithFresh(plan.place, deps), deps);
-  const runs: PluginRun[] = [];
-  for (const target of plan.place.targets) {
-    if (target.probe.status !== 'ok' || target.plugin.update === undefined) continue;
-    runs.push(
-      await upgradeTarget(target.plugin, store, deps, {
-        dryRun: plan.place.dryRun,
-        ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
-      }),
-    );
-  }
-  return buildMutationReport('update', runs, { dryRun: plan.place.dryRun }) as UpdateReport;
+  const { dryRun } = plan.place;
+  const run = await planUpdateRun(
+    upgradingPlugins(plan),
+    {},
+    { dryRun },
+    { ctx: () => deps.ctx, openStore: async () => store },
+  );
+  const result = await applyRun(run, {
+    ctx: () => deps.ctx,
+    authorize: async () => opts.elevation,
+    ...(opts.recordRun === undefined ? {} : { recordRun: opts.recordRun }),
+    listAfter,
+  });
+  const report = buildMutationReport('update', result.runs, {
+    dryRun,
+    deferred: result.deferred,
+  }) as UpdateReport;
+  return { report, withheld: result.withheld };
 }
 
 async function runPhases(
@@ -246,8 +243,9 @@ async function runPhases(
     state: next,
     result: {
       place: placed.report,
-      upgrade: upgraded,
+      upgrade: upgraded.report,
       surplus: plan.surplus,
+      withheld: upgraded.withheld,
       ...(prune === undefined ? {} : { prune }),
       warnings: plan.place.warnings,
     },

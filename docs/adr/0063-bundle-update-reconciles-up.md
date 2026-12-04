@@ -135,3 +135,23 @@ section, at three moments as that ADR describes.
 
 PRD section 5.8.3's lines for `bundle update` and `bundle diff` are corrected in the single PRD
 pass ADR 0041 defers to handoff.
+
+## Amendment: the upgrade phase is an Update run (2026-12-04, #435)
+
+The decision above has `bundle update` run `update` over the resolved set under the ordinary pin
+and skip policy. That upgrade phase now starts the same Update run as `macup <plugin> update`,
+`all update` and the Dashboard (ADR 0087). It runs after the place phase, under the same state
+lock, and the run brings its rules with it:
+
+- It holds back each package whose app is open (ADR 0077). The table lists the package as
+  `deferred`, with "app is open". `bundle update` has no `--no-defer` and never offers to quit an
+  app, so it always defers, as the Dashboard does.
+- It writes a Run record of the upgrades that will run (ADR 0078), so `undo --run` can put them
+  back. The place phase's installs are not in the record, because an install writes none.
+- It reports every withheld bucket per backend (ADR 0034). The command prints them under the
+  table, on stderr under `--json`, and the Dashboard says them in the drawer.
+- The run's one authorization takes the elevation `bundle update` already holds for all its
+  phases (ADR 0040), so a person is not asked for a password twice.
+
+The upgrade phase no longer types the order itself: `src/bundles/update.ts` plans and applies
+through `src/plugins/run.ts`.

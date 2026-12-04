@@ -29,7 +29,7 @@ import { ARROW_KEYS } from '../ui/hints';
 import { capital } from '../ui/log';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
-import { PREVIEW_ACTION, PREVIEW_CONFIRM, type PreviewLine, previewLines } from './bundle-preview';
+import { PREVIEW_ACTION, PREVIEW_CONFIRM, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
@@ -43,7 +43,7 @@ import {
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
-import { DoctorView } from './doctor';
+import { type DoctorLine, DoctorView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
@@ -552,7 +552,7 @@ export type BundleActionState =
   | {
       readonly step: 'preview';
       readonly preview: BundlePreview;
-      readonly lines: readonly PreviewLine[];
+      readonly lines: readonly DoctorLine[];
       /** The first line in view. */
       readonly top: number;
     };

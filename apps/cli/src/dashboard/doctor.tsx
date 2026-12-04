@@ -64,15 +64,18 @@ export function useDoctor(check: () => Promise<DoctorReport>): Doctor {
   return { state, run };
 }
 
-/** One run of a doctor line: its text, its role, and whether it is bold. */
-interface Run {
+/**
+ * One run of a line {@link DoctorView} draws: its text, its role, and whether
+ * it is bold. The doctor report's lines and a bundle preview's share it.
+ */
+export interface LineRun {
   readonly text: string;
   readonly role?: Role;
   readonly bold?: boolean;
 }
 
-/** One line of the doctor tab. */
-export type DoctorLine = readonly Run[];
+/** One line {@link DoctorView} draws: the doctor tab's, or a bundle preview's. An empty line is a gap. */
+export type DoctorLine = readonly LineRun[];
 
 const LEVELS: Readonly<Record<CheckLevel, readonly [glyph: string, role: Role]>> = {
   ok: [GLYPHS.success, 'good'],
@@ -114,14 +117,14 @@ function systemBox(report: DoctorReport, width: number): DoctorLine[] {
   const natural = labelCells + Math.max(...facts.map((f) => cells(f.value)));
   const edge = visualWidth(GLYPHS.side) + BOX_PADDING;
   const inner = Math.max(labelCells + 1, Math.min(natural, width - 2 * edge));
-  const side: Run = { text: GLYPHS.side, role: 'muted' };
+  const side: LineRun = { text: GLYPHS.side, role: 'muted' };
   const pad = spaces(BOX_PADDING);
   const body = facts.flatMap(({ label, value }) =>
     wrapParts(value, inner - labelCells).map(
       (parts, i): DoctorLine => [
         side,
         { text: `${pad}${(i === 0 ? label : '').padEnd(labelCells)}`, role: 'muted' },
-        ...parts.map((part): Run => (part.role === undefined ? { text: part.text } : part)),
+        ...parts.map((part): LineRun => (part.role === undefined ? { text: part.text } : part)),
         { text: `${spaces(inner - labelCells - cells(parts))}${pad}` },
         side,
       ],

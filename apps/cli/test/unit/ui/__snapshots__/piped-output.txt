@@ -47,10 +47,6 @@ macup v1.2.3
 
 A plugin-based CLI for tracking and updating developer packages on macOS.
 --
-│    ✔ in the wizard
-│
-│  next
---
 
 BREW (2)
 

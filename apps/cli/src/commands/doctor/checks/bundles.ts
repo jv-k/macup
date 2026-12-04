@@ -17,7 +17,7 @@
 
 import { type AdoptedSet, claimsOn, recordNames, resolveAdopted } from '../../../bundles/adopted';
 import { type ResidueRecord, samePackage, statePath } from '../../../bundles/state';
-import { ConfigStore } from '../../../config/store';
+import { ConfigStore, literalStore } from '../../../config/store';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
 import { listOnce, missingBinaries } from './probe';
@@ -175,7 +175,7 @@ export async function check(deps: CheckDeps): Promise<Section> {
   }
   const set = await resolveAdopted({
     refs: found.bundles,
-    literal: { list: (key) => found.tracked.filter((t) => t.key === key).map((t) => t.name) },
+    literal: literalStore(found),
     definitions: found.bundleDefinitions,
     applistPath: deps.paths.applistPath,
     env: deps.env,

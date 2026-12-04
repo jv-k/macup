@@ -13,6 +13,7 @@ import {
   exitCodeFor,
   printMutationReport,
   renderJson,
+  renderRows,
   renderText,
 } from '../../../src/commands/mutation-report';
 import type { PackageRef, PackageStatus } from '../../../src/plugins/types';
@@ -577,4 +578,30 @@ describe('buildUninstallReport (#346, ADR 0082 decision 2)', () => {
       expect(exitCodeFor(report)).toBe(code);
     },
   );
+});
+
+// #399 part 12: the bundle preview mutes the lines under a row. The renderer
+// marks them, so a reader never has to find them by their indent.
+describe('renderRows', () => {
+  it('gives one row per printed line, and marks each line of a backend message as detail', () => {
+    const report = buildMutationReport('install', [
+      {
+        kind: 'ran',
+        pluginId: 'brew',
+        refs: [ref('jq'), ref('fd')],
+        before: [],
+        after: [installed('jq')],
+        failures: [{ ref: ref('fd'), message: 'no bottle\nfor this macOS' }],
+      },
+      { kind: 'failed', pluginId: 'npm', refs: [], reason: 'registry down\ntry later' },
+    ]);
+    const rows = renderRows(report);
+    expect(rows.map((r) => r.text).join('\n')).toBe(renderText(report));
+    // A plugin's reason that spans lines is a row per line, as it prints.
+    expect(rows.filter((r) => r.text.includes('\n'))).toEqual([]);
+    expect(rows.filter((r) => r.detail).map((r) => r.text.trim())).toEqual([
+      '→ no bottle',
+      '→ for this macOS',
+    ]);
+  });
 });

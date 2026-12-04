@@ -42,7 +42,7 @@ import {
 } from '../commands/mutation-report';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
 import { type Elevation, elevates } from '../plugins/elevation';
-import { applyRefs, refKey } from '../plugins/operations';
+import { applyRefs, failureForRef } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import { flatRecords } from './adopted';
 import {
@@ -458,7 +458,7 @@ export async function backOutPlan(
     });
     const after = await listAfter(plugin, deps.ctx);
     for (const row of target.remove) {
-      const failure = failures.find((f) => refKey(f.ref) === refKey(row.ref));
+      const failure = failureForRef(failures, row.ref);
       if ('error' in after) {
         residue(row, 'failed', failure?.message ?? after.error);
       } else if (findListed(after, plugin, row.ref, identity)?.installed === true) {

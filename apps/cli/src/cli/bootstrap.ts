@@ -247,7 +247,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // stdout holds one document whatever the plugin says (ADR 0056 rule 6).
   const log = {
     info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
-    warn: (m: string) => console.warn(logui.framed(m)),
+    warn: (m: string) => console.warn(m),
     error: (m: string) => logui.printErr(m),
     debug: () => {},
   };

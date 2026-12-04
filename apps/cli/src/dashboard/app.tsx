@@ -91,8 +91,6 @@ import {
   CLIP_GAP,
   CLIP_MARK,
   COLUMN_GAP,
-  DETAIL_GAP,
-  DETAIL_STATE_GAP,
   FRAME_PADDING,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -110,6 +108,7 @@ import {
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
+import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import {
   type Activity,
@@ -139,6 +138,7 @@ import {
   columnWidths,
   drawerSplit,
   fitView,
+  overlayRows,
   tabWindow,
 } from './size';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
@@ -427,7 +427,6 @@ function DetailStrip({
       />
     );
   }
-  const [, , role] = STATES[row.state];
   const from = targetText(row);
   const where = [
     row.tracked
@@ -437,18 +436,7 @@ function DetailStrip({
   ].join(', ');
   return (
     <>
-      <text wrapMode="none">
-        <span fg={colors.text} attributes={TextAttributes.BOLD}>
-          {row.name}
-        </span>
-        {row.installed === undefined ? null : (
-          <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${row.installed}`}</span>
-        )}
-        {row.state === 'outdated' && row.latest !== undefined ? (
-          <span fg={colors.good}>{` ${GLYPHS.arrow} ${row.latest}`}</span>
-        ) : null}
-        <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}</span>
-      </text>
+      <PackageLine row={row} colors={colors} />
       <text wrapMode="none" fg={colors.muted}>
         {fitWords(row.reason ?? where, width).trimEnd()}
       </text>
@@ -767,7 +755,7 @@ export function Dashboard({
     if (onDoctor && doctorState.step === 'idle') runDoctorAgain();
   }, [onDoctor, doctorState.step, runDoctorAgain]);
   // The doctor tab takes the rows the table, its head and the detail strip take.
-  const doctorRows = split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
+  const doctorRows = overlayRows(fit, split.table);
   const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
@@ -1109,7 +1097,7 @@ export function Dashboard({
         {help ? (
           // The help has the table's rows, its head's, and the detail strip's it hides.
           <HelpOverlayView
-            rows={split.table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0)}
+            rows={overlayRows(fit, split.table)}
             width={content}
             roundPills={roundPills}
             colors={theme}

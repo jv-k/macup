@@ -168,6 +168,22 @@ export class ErrStateLocked extends MacupError {
   }
 }
 
+/**
+ * A backend's probe outlived the time limit its caller set, so a caller can
+ * tell a backend that took too long from one that failed. `probeOrThrow`
+ * throws it (`src/plugins/probe.ts`), and the dashboard's checks show it as a
+ * `Timed out` state. Exit code 1, as for every other diagnosed failure: the
+ * backend did not answer, and a script reads that as it reads a failure.
+ */
+export class ProbeTimeoutError extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'probe-timeout';
+
+  constructor(readonly timeoutMs: number) {
+    super(`probe timed out after ${Math.round(timeoutMs / 1000)}s`);
+  }
+}
+
 /** One failed ref inside an install/update batch, and its bounded failure text. */
 export interface MutateFailure {
   /**

@@ -60,8 +60,6 @@ export const GLYPHS = {
   cornerTopRight: '╮',
   cornerBottomLeft: '╰',
   cornerBottomRight: '╯',
-  /** The gutter bar a framed transcript hangs off. */
-  bar: '│',
   /** The thin brackets either side of a key cap where the theme gives the
    *  cap no background, as `mono` does, so the cap never rests on colour. */
   capLeft: '⟨',

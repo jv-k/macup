@@ -307,6 +307,8 @@ const brew: Plugin = {
       untrack: true,
       outdated: true,
     },
+    // `brew outdated` asks the network for every formula and cask (#303).
+    checkTimeoutMs: 90_000,
     packageIdentity,
   },
 

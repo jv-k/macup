@@ -41,7 +41,7 @@
  */
 
 import type { MutateFailure } from '../errors';
-import { type UserMutateVerb, refKey } from '../plugins/operations';
+import { type UserMutateVerb, failureForRef, refKey } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as log from '../ui/log';
@@ -233,10 +233,6 @@ function isInstalledIn(index: ReadonlyMap<string, PackageStatus>, ref: PackageRe
   return index.get(refKey(ref))?.installed === true;
 }
 
-function failureFor(run: RanPlugin | DryRanPlugin, ref: PackageRef): MutateFailure | undefined {
-  return run.failures?.find((f) => refKey(f.ref) === refKey(ref));
-}
-
 // The backend's message only explains a failure; it is kept off the entry
 // entirely when absent so the JSON render carries no `detail: undefined` noise.
 function entry<O extends PackageOutcome>(
@@ -244,7 +240,7 @@ function entry<O extends PackageOutcome>(
   ref: PackageRef,
   outcome: O,
 ): PackageOutcomeEntry<O> {
-  const failure = outcome === 'failed' ? failureFor(run, ref) : undefined;
+  const failure = outcome === 'failed' ? failureForRef(run.failures, ref) : undefined;
   return failure
     ? { pluginId: run.pluginId, ref, outcome, detail: failure.message }
     : { pluginId: run.pluginId, ref, outcome };
@@ -261,7 +257,7 @@ function classifyInstall(run: RanPlugin): PackageOutcomeEntry<InstallOutcome>[] 
   return run.refs.map((ref) => {
     const outcome: InstallOutcome = isInstalledIn(before, ref)
       ? 'already-present'
-      : isInstalledIn(after, ref) || failureFor(run, ref) === undefined
+      : isInstalledIn(after, ref) || failureForRef(run.failures, ref) === undefined
         ? 'installed'
         : 'failed';
     return entry(run, ref, outcome);
@@ -278,7 +274,8 @@ function classifyUpdate(run: RanPlugin): PackageOutcomeEntry<UpdateOutcome>[] {
   return run.refs.map((ref) => {
     const status = after.get(refKey(ref))?.updateStatus;
     const failed =
-      status === 'outdated' || (status === 'unknown' && failureFor(run, ref) !== undefined);
+      status === 'outdated' ||
+      (status === 'unknown' && failureForRef(run.failures, ref) !== undefined);
     return entry(run, ref, failed ? 'failed' : 'updated');
   });
 }
@@ -286,7 +283,9 @@ function classifyUpdate(run: RanPlugin): PackageOutcomeEntry<UpdateOutcome>[] {
 // Nothing changed, so there is nothing to reconcile: a ref is what the run
 // would have done, unless its call threw anyway.
 function classifyDry(run: DryRanPlugin): PackageOutcomeEntry<'planned' | 'failed'>[] {
-  return run.refs.map((ref) => entry(run, ref, failureFor(run, ref) ? 'failed' : 'planned'));
+  return run.refs.map((ref) =>
+    entry(run, ref, failureForRef(run.failures, ref) ? 'failed' : 'planned'),
+  );
 }
 
 function unavailableEntries(run: UnavailablePlugin): PackageOutcomeEntry<'unavailable'>[] {
@@ -300,7 +299,7 @@ function failedEntries(run: FailedPlugin): PackageOutcomeEntry<'failed'>[] {
     pluginId: run.pluginId,
     ref,
     outcome: 'failed',
-    detail: run.failures?.find((f) => refKey(f.ref) === refKey(ref))?.message ?? run.reason,
+    detail: failureForRef(run.failures, ref)?.message ?? run.reason,
   }));
 }
 
@@ -545,12 +544,32 @@ function bundleCells(p: PackageOutcomeEntry): [string, string] {
 }
 
 /**
+ * One line of the human report, as {@link reportRows} gives it. `detail` marks
+ * a line under a package's row, a backend's message or a kept package's
+ * reason, so a reader that styles those lines need not find them by their
+ * indent.
+ */
+export interface ReportRow {
+  /** The line as {@link renderTable} prints it. */
+  readonly text: string;
+  /** Whether the line is the message under the row above it. */
+  readonly detail: boolean;
+}
+
+/**
  * The rows, plugin lines and totals of {@link renderText}, over any set of
  * entries. A row with a pin or a parent bundle gets the two dimmed bundle
  * columns after its outcome. Rows with neither, as in every ordinary report,
  * render as they always have.
  */
 export function renderTable(table: ReportTable, opts: RenderOptions = {}): string {
+  return reportRows(table, opts)
+    .map((row) => row.text)
+    .join('\n');
+}
+
+/** {@link renderTable}'s lines, each marked whether it is a detail line. */
+export function reportRows(table: ReportTable, opts: RenderOptions = {}): ReportRow[] {
   const painter = log.paint(opts.color ?? false);
   const { muted } = painter;
   const paint = (outcome: PackageOutcome, text: string) => painter[STYLE[outcome].tone](text);
@@ -568,7 +587,12 @@ export function renderTable(table: ReportTable, opts: RenderOptions = {}): strin
   const wordPad = Math.max(0, ...table.packages.map((p) => STYLE[p.outcome].word.length));
   const pinPad = Math.max(0, ...cells.map(([pin]) => pin.length));
 
-  const lines: string[] = [];
+  const rows: ReportRow[] = [];
+  // One row per printed line: a plugin's reason may span lines, and a reader
+  // that draws rows must not get a newline inside one.
+  const line = (text: string): void => {
+    for (const part of text.split('\n')) rows.push({ text: part, detail: false });
+  };
   for (const [i, p] of table.packages.entries()) {
     const style = STYLE[p.outcome];
     const id = p.pluginId.padEnd(idPad);
@@ -580,10 +604,10 @@ export function renderTable(table: ReportTable, opts: RenderOptions = {}): strin
       const gap = ' '.repeat(wordPad - style.word.length);
       if (tail.trim() !== '') row += `${gap}${muted(tail.trimEnd())}`;
     }
-    lines.push(row);
+    line(row);
     if (p.detail) {
-      for (const line of p.detail.split('\n')) {
-        lines.push(`    ${muted(`${log.GLYPHS.arrow} ${line}`)}`);
+      for (const text of p.detail.split('\n')) {
+        rows.push({ text: `    ${muted(`${log.GLYPHS.arrow} ${text}`)}`, detail: true });
       }
     }
   }
@@ -593,17 +617,17 @@ export function renderTable(table: ReportTable, opts: RenderOptions = {}): strin
     if (plugin.status === 'ran') continue;
     const id = plugin.pluginId.padEnd(idPad);
     const style = STYLE[plugin.status];
-    lines.push(
+    line(
       `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
     );
   }
 
-  if (lines.length > 0) lines.push('');
+  if (rows.length > 0) line('');
   const backendsFailed = table.plugins.filter((p) => p.status === 'failed').length;
   if (table.packages.length === 0 && backendsFailed === 0) {
     const { verb } = table;
-    lines.push(`  ${muted(table.dryRun ? `Dry run: nothing to ${verb}.` : `Nothing to ${verb}.`)}`);
-    return lines.join('\n');
+    line(`  ${muted(table.dryRun ? `Dry run: nothing to ${verb}.` : `Nothing to ${verb}.`)}`);
+    return rows;
   }
   const counts = new Map<PackageOutcome, number>();
   for (const p of table.packages) counts.set(p.outcome, (counts.get(p.outcome) ?? 0) + 1);
@@ -615,8 +639,8 @@ export function renderTable(table: ReportTable, opts: RenderOptions = {}): strin
       paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
     );
   }
-  lines.push(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
-  return lines.join('\n');
+  line(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
+  return rows;
 }
 
 /**
@@ -647,16 +671,22 @@ export function outcomeWord(outcome: PackageOutcome): string {
  * parent columns (ADR 0057).
  */
 export function renderText(report: MutationReport, opts: RenderOptions = {}): string {
-  return renderTable(
-    {
-      dryRun: report.dryRun,
-      plugins: report.plugins,
-      packages: report.packages,
-      order: OUTCOME_ORDER[report.mode],
-      verb: report.mode,
-    },
-    opts,
-  );
+  return renderTable(reportTable(report), opts);
+}
+
+/** {@link renderText}'s lines, each marked whether it is a detail line. */
+export function renderRows(report: MutationReport, opts: RenderOptions = {}): ReportRow[] {
+  return reportRows(reportTable(report), opts);
+}
+
+function reportTable(report: MutationReport): ReportTable {
+  return {
+    dryRun: report.dryRun,
+    plugins: report.plugins,
+    packages: report.packages,
+    order: OUTCOME_ORDER[report.mode],
+    verb: report.mode,
+  };
 }
 
 /** The same report for `--json`: plain and uniform across environments, so a script can parse it back. */

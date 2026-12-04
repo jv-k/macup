@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { type Document, Scalar, YAMLMap, YAMLSeq, parseDocument } from 'yaml';
 import type { BundleBody } from '../bundles/body';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
+import type { TrackedStore } from '../plugins/operations';
 import type { SelectionPolicy } from '../plugins/selection';
 import { backupFileRe, backupPrefixFor, uniqueBackupPath } from './backup';
 import { type PathSource, selectorLabel } from './paths';
@@ -130,6 +131,16 @@ export interface ApplistRead {
   readonly bundles: readonly string[];
   /** The inline bundle bodies under `bundle-definitions:`, by name. Empty unless the file validates. */
   readonly bundleDefinitions: Readonly<Record<string, BundleBody>>;
+}
+
+/**
+ * The literal store view of one read: `list(key)` answers from the read's
+ * `tracked` names, in file order, without reading the file again. `diff`,
+ * the read-only `init` scaffold and the doctor's bundle check each resolve
+ * bundles or plans against a strict read through it.
+ */
+export function literalStore(read: Pick<ApplistRead, 'tracked'>): TrackedStore {
+  return { list: (key) => read.tracked.filter((t) => t.key === key).map((t) => t.name) };
 }
 
 interface ConfigStoreDeps {

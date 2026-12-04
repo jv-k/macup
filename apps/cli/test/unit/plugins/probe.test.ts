@@ -5,7 +5,7 @@
 // alone (the dry-run install plan's contract, #194), and probeOrThrow's rethrow.
 
 import { describe, expect, it } from 'vitest';
-import { ErrPluginUnavailable } from '../../../src/errors';
+import { ErrPluginUnavailable, MacupError, ProbeTimeoutError } from '../../../src/errors';
 import { type ProbeDeps, type ProbeOptions, probe, probeOrThrow } from '../../../src/plugins/probe';
 import type { ListOptions, PackageStatus, Plugin, PluginContext } from '../../../src/plugins/types';
 
@@ -246,10 +246,13 @@ describe('probeOrThrow', () => {
     await expect(probeOrThrow(plugin, makeDeps(), {})).rejects.toBe(err);
   });
 
-  it('throws a plain Error naming the timeout when there is nothing to relay', async () => {
+  // #399 part 7: a timeout is a failure macup diagnosed, so the error
+  // boundary prints its one line and exits 1 rather than a stack trace.
+  it('throws a ProbeTimeoutError, a MacupError that exits 1, when there is nothing to relay', async () => {
     const plugin = mkPlugin({ list: () => new Promise<PackageStatus[]>(() => {}) });
-    await expect(probeOrThrow(plugin, makeDeps(), {}, { timeoutMs: 10 })).rejects.toThrow(
-      /timed out/,
-    );
+    const attempt = probeOrThrow(plugin, makeDeps(), {}, { timeoutMs: 10 });
+    await expect(attempt).rejects.toBeInstanceOf(ProbeTimeoutError);
+    await expect(attempt).rejects.toBeInstanceOf(MacupError);
+    await expect(attempt).rejects.toMatchObject({ exitCode: 1, kind: 'probe-timeout' });
   });
 });

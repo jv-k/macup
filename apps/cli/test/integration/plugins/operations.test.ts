@@ -13,7 +13,7 @@ import npmPlugin from '../../../plugins/npm';
 import pnpmPlugin from '../../../plugins/pnpm';
 import systemPlugin from '../../../plugins/system';
 import { ConfigStore } from '../../../src/config/store';
-import { ErrPluginUnavailable } from '../../../src/errors';
+import { ErrPluginUnavailable, ProbeTimeoutError } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import { listPackages, trackedNames } from '../../../src/plugins/operations';
 import type { Logger, PluginContext } from '../../../src/plugins/types';
@@ -211,5 +211,21 @@ describe('listPackages', () => {
     );
     await expect(attempt).rejects.toBeInstanceOf(ErrPluginUnavailable);
     await expect(attempt).rejects.toMatchObject({ exitCode: 1, pluginId: 'npm' });
+  });
+
+  // #399 part 7: the one probeOrThrow caller that passes a time limit, so the
+  // one where a timeout reaches a consumer (the dashboard's checks).
+  it('rejects with ProbeTimeoutError, exit code 1, when the probe outlives timeoutMs', async () => {
+    const stuck = { ...npmPlugin, list: () => new Promise<never>(() => {}) };
+    const ctx = await ctxFrom('npm.json', 'npm');
+    const attempt = listPackages(
+      stuck,
+      ctx,
+      async () => storeFrom('npm: []\n'),
+      {},
+      { timeoutMs: 10 },
+    );
+    await expect(attempt).rejects.toBeInstanceOf(ProbeTimeoutError);
+    await expect(attempt).rejects.toMatchObject({ exitCode: 1, timeoutMs: 10 });
   });
 });

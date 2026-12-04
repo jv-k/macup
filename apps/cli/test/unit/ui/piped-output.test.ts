@@ -30,7 +30,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   process.stdout.isTTY = isTTY;
-  log.setFrame(false);
   log.setWrapColumns(undefined);
 });
 
@@ -91,9 +90,6 @@ function catalogue(): string[] {
       logo: false,
     }),
   );
-  log.setFrame(true);
-  out.push(log.framed(`${log.success('in the wizard')}\n\nnext`));
-  log.setFrame(false);
 
   out.push(
     renderList('brew', [st('jq', '1.7'), st('node', '20.0.0', '22.1.0')], false),

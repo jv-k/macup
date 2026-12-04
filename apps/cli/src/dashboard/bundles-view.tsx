@@ -29,7 +29,7 @@ import { ARROW_KEYS } from '../ui/hints';
 import { capital } from '../ui/log';
 import { GLYPHS, type Role } from '../ui/theme';
 import { Blank, type BlankState } from './blank';
-import { PREVIEW_ACTION, PREVIEW_CONFIRM, type PreviewLine, previewLines } from './bundle-preview';
+import { PREVIEW_ACTION, PREVIEW_CONFIRM, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
@@ -43,8 +43,9 @@ import {
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
-import { DoctorView } from './doctor';
+import { DoctorView, type ViewLine } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
+import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
 import { type ScrollKey, scrollKey } from './scroll';
@@ -485,20 +486,7 @@ export function BundleStrip({
     ].join(', ');
     return (
       <>
-        <text wrapMode="none">
-          <span fg={colors.text} attributes={TextAttributes.BOLD}>
-            {row.name}
-          </span>
-          {row.installed === undefined ? null : (
-            <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${row.installed}`}</span>
-          )}
-          {row.state === 'outdated' && row.latest !== undefined ? (
-            <span fg={colors.good}>{` ${GLYPHS.arrow} ${row.latest}`}</span>
-          ) : null}
-          <span fg={colors[STATES[row.state][2]]}>
-            {`${spaces(DETAIL_STATE_GAP)}${stateText(row.state)}`}
-          </span>
-        </text>
+        <PackageLine row={row} colors={colors} />
         {line(row.reason ?? where)}
         {line(
           `${view.packages.length} of ${open.packages.length} packages, ${
@@ -564,7 +552,7 @@ export type BundleActionState =
   | {
       readonly step: 'preview';
       readonly preview: BundlePreview;
-      readonly lines: readonly PreviewLine[];
+      readonly lines: readonly ViewLine[];
       /** The first line in view. */
       readonly top: number;
     };

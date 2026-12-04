@@ -10,7 +10,7 @@
 import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import * as log from '../ui/log';
-import { confirm, isCancel, select } from '../ui/prompt';
+import { confirm, confirmed, isCancel, select } from '../ui/prompt';
 
 /** Injected so the prompt and output belong to the caller. @see {@link runRestore} */
 export interface RestoreDeps {
@@ -67,7 +67,7 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
         message: `Overwrite ${paths.applistPath} with ${entry.filename}?`,
         initialValue: false,
       });
-      return !isCancel(ans) && ans === true;
+      return confirmed(ans);
     },
     print: (s) => console.log(s),
   });

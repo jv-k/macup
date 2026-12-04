@@ -171,6 +171,13 @@ export interface PluginManifest {
    * elevated surface is this list (ADR 0075). Absent means none.
    */
   readonly elevates?: readonly ElevatableOperation[];
+  /**
+   * How long the dashboard's check of this backend may take, in
+   * milliseconds, when it needs longer than the dashboard's default. brew
+   * declares 90 000, since `brew outdated` asks the network for every formula
+   * and cask. Absent means the default (ADR 0084).
+   */
+  readonly checkTimeoutMs?: number;
   /** Optional: plugin-specific version comparator. Default uses semver. */
   compareVersions?(a: string, b: string): -1 | 0 | 1;
   /**

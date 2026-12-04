@@ -17,20 +17,11 @@
  */
 
 import { bundleRenderOptions, sourceLine } from '../commands/bundle-render';
-import { renderText } from '../commands/mutation-report';
+import { type ReportRow, renderRows } from '../commands/mutation-report';
 import type { Plugin } from '../plugins/types';
-import type { Role } from '../ui/theme';
+// A type import, erased at run time, so OpenTUI stays out of this module.
+import type { ViewLine } from './doctor';
 import type { BundlePreview } from './session';
-
-/** One run of a preview line: its text, its role, and whether it is bold. */
-export interface PreviewRun {
-  readonly text: string;
-  readonly role?: Role;
-  readonly bold?: boolean;
-}
-
-/** One line of the preview. An empty line is a gap. */
-export type PreviewLine = readonly PreviewRun[];
 
 /** What the confirm key does on each preview, as its title and its hint say it. */
 export const PREVIEW_ACTION: Readonly<Record<BundlePreview['verb'], string>> = {
@@ -52,18 +43,16 @@ const INDENT = '  ';
 
 // The report's rows, as the CLI prints them without colour. The line under a
 // row, a backend's message or a kept package's reason, reads muted.
-function reportLines(text: string): PreviewLine[] {
-  return text
-    .split('\n')
-    .map((line) =>
-      line === '' ? [] : [{ text: line, role: line.startsWith('    ') ? 'muted' : 'text' }],
-    );
+function reportLines(rows: readonly ReportRow[]): ViewLine[] {
+  return rows.map(({ text, detail }) =>
+    text === '' ? [] : [{ text, role: detail ? 'muted' : 'text' }],
+  );
 }
 
 /** The preview's lines, top to bottom. */
-export function previewLines(preview: BundlePreview, plugins: readonly Plugin[]): PreviewLine[] {
+export function previewLines(preview: BundlePreview, plugins: readonly Plugin[]): ViewLine[] {
   const options = bundleRenderOptions(plugins, false);
-  const title = (name: string, description?: string): PreviewLine => [
+  const title = (name: string, description?: string): ViewLine => [
     { text: `${INDENT}${PREVIEW_ACTION[preview.verb]} ${name}`, role: 'text', bold: true },
     ...(description === undefined ? [] : [{ text: `  ${description}`, role: 'muted' as const }]),
   ];
@@ -73,9 +62,9 @@ export function previewLines(preview: BundlePreview, plugins: readonly Plugin[])
     return [
       title(plan.name, plan.description),
       [{ text: `${INDENT}${[sourceLine(plan.source), ...parents].join(', ')}`, role: 'muted' }],
-      ...plan.warnings.map((w): PreviewLine => [{ text: `${INDENT}${w}`, role: 'warning' }]),
+      ...plan.warnings.map((w): ViewLine => [{ text: `${INDENT}${w}`, role: 'warning' }]),
       [],
-      ...reportLines(renderText(plan.preview, options)),
+      ...reportLines(renderRows(plan.preview, options)),
       [],
       [
         {
@@ -94,7 +83,7 @@ export function previewLines(preview: BundlePreview, plugins: readonly Plugin[])
   return [
     title(plan.bundle),
     [],
-    ...reportLines(renderText(plan.preview, options)),
+    ...reportLines(renderRows(plan.preview, options)),
     [],
     [
       {

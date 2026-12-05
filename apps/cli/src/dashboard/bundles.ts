@@ -22,7 +22,12 @@
  * @module
  */
 
-import { type AdoptedBundle, resolveAdopted } from '../bundles/adopted';
+import {
+  type AdoptedBundle,
+  type AdoptedMachine,
+  type AdoptedSource,
+  openAdoptedSet,
+} from '../bundles/adopted';
 import { type CatalogEntry, listBundles } from '../bundles/catalog';
 import {
   type BundlePackage,
@@ -39,11 +44,10 @@ import {
   resolveBundle,
 } from '../bundles/resolve';
 import type { PackageRecord } from '../bundles/state';
-import type { AdoptingStore } from '../bundles/tracked-store';
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { ExecRunner, Plugin } from '../plugins/types';
+import type { Plugin } from '../plugins/types';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
@@ -110,21 +114,10 @@ export interface BundleEntry {
   readonly problem?: string;
 }
 
-/** What {@link loadBundles} reads. */
-export interface BundleLoadInput {
+/** What {@link loadBundles} reads: the adopted set's source, and the machine it resolves on. */
+export interface BundleLoadInput extends AdoptedMachine {
   /** The literal applist: its lists, `bundles:` and `bundle-definitions:`. */
-  readonly store: Pick<AdoptingStore, 'list' | 'adoptedBundles' | 'bundleDefinitions'>;
-  /** The applist this run reads. */
-  readonly applistPath: string;
-  /** For the bundles, cache and state directories. */
-  readonly env: Readonly<Record<string, string | undefined>>;
-  readonly home: string;
-  /** For a relative path reference. */
-  readonly cwd: string;
-  /** The runner a fetch would go through. The read is offline, so nothing reaches it. */
-  readonly exec: ExecRunner;
-  /** The plugins whose keys and identity rules apply. The built-ins when absent. */
-  readonly plugins?: readonly Plugin[];
+  readonly store: AdoptedSource;
 }
 
 const homeRelative = (path: string, home: string): string =>
@@ -242,17 +235,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
     bundlesDir: ctx.bundlesDir,
     cacheDir,
   });
-  const set = await resolveAdopted({
-    refs,
-    literal: input.store,
-    definitions,
-    applistPath: input.applistPath,
-    env,
-    home,
-    cwd: input.cwd,
-    exec: input.exec,
-    plugins,
-  });
+  const set = await openAdoptedSet(input.store, input);
 
   const shown = new Set<AdoptedBundle>();
   const entries: BundleEntry[] = [];

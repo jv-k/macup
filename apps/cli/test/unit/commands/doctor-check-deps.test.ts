@@ -66,4 +66,14 @@ describe('buildCheckDeps — doctor entry plugin context (#136)', () => {
     expect(checkDeps.log.info).not.toThrow();
     expect(checkDeps.log.warn).not.toThrow();
   });
+
+  // #434: the bundle check resolves a relative path reference from the run's
+  // cwd, which only the host knows; the live process cwd is the fallback.
+  it.each([
+    ["the run's cwd", '/work/dotfiles', '/work/dotfiles'],
+    ['the process cwd when the run names none', undefined, process.cwd()],
+  ])('sets cwd to %s', (_name, cwd, expected) => {
+    const deps = { ...fakeCliDeps(), cwd } as CliDeps;
+    expect(buildCheckDeps(deps).cwd).toBe(expected);
+  });
 });

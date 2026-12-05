@@ -323,19 +323,3 @@ export function deleteLastKnown(state: State, bundle: string): State {
   const { [bundle]: _dropped, ...rest } = state.bundles;
   return { ...state, bundles: rest };
 }
-
-/**
- * The reader view of the state: residue whose package is no longer installed
- * is hidden. Readers never write, so the record leaves the disk at the next
- * bundle verb (ADR 0080).
- */
-export function residueStillInstalled(
-  state: State,
-  installed: readonly PackageRecord[],
-  identity: IdentityRule,
-): State {
-  return {
-    ...state,
-    residue: state.residue.filter((r) => installed.some((pkg) => samePackage(r, pkg, identity))),
-  };
-}

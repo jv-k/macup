@@ -6,7 +6,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
-import { type AdoptedInput, claimsOn, resolveAdopted } from '../../../src/bundles/adopted';
+import {
+  type AdoptedMachine,
+  type AdoptedSet,
+  claimsOn,
+  openAdoptedSet,
+} from '../../../src/bundles/adopted';
+import type { BundleBody } from '../../../src/bundles/body';
 import { type LastKnownSet, type State, statePath, writeState } from '../../../src/bundles/state';
 import { bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
@@ -55,30 +61,38 @@ async function state(over: Partial<State>): Promise<void> {
   });
 }
 
-function input(over: Partial<AdoptedInput> & { lists?: Record<string, string[]> }): AdoptedInput {
-  const { lists = {}, ...rest } = over;
-  return {
-    refs: [],
-    literal: { list: (key) => lists[key] ?? [] },
-    definitions: {},
-    applistPath: join(home, 'config', 'macup', 'applist.yaml'),
-    env,
-    home,
-    cwd: home,
-    exec: new FixtureExecRunner({ fixtures: [], onPath: ['curl'] }),
-    ...rest,
-  };
+interface Open extends Partial<AdoptedMachine> {
+  readonly refs?: readonly string[];
+  readonly lists?: Record<string, string[]>;
+  readonly definitions?: Readonly<Record<string, BundleBody>>;
 }
 
-describe('resolveAdopted', () => {
+function open(over: Open): Promise<AdoptedSet> {
+  const { refs = [], lists = {}, definitions = {}, ...machine } = over;
+  return openAdoptedSet(
+    {
+      list: (key) => lists[key] ?? [],
+      adoptedBundles: () => refs,
+      bundleDefinitions: () => definitions,
+    },
+    {
+      applistPath: join(home, 'config', 'macup', 'applist.yaml'),
+      env,
+      home,
+      cwd: home,
+      exec: new FixtureExecRunner({ fixtures: [], onPath: ['curl'] }),
+      ...machine,
+    },
+  );
+}
+
+describe('openAdoptedSet', () => {
   it('claims a shared package for both bundles and a literal entry for the applist, and passes the resolver warnings on', async () => {
     await bundle('a', { brew: { formulas: ['git', 'jq'] } });
     await bundle('b', { brew: { formulas: ['jq'] }, npm: ['tsx'] });
     const definitions = { a: InlineBundleSchema.parse({ brew: { formulas: ['git', 'jq'] } }) };
 
-    const set = await resolveAdopted(
-      input({ refs: ['a', 'b'], definitions, lists: { 'brew.formulas': ['git'] } }),
-    );
+    const set = await open({ refs: ['a', 'b'], definitions, lists: { 'brew.formulas': ['git'] } });
 
     expect(set.bundles.map((b) => b.packages)).toEqual([
       [formula('git'), formula('jq')],
@@ -97,7 +111,7 @@ describe('resolveAdopted', () => {
     const pin = { target: 'brew', name: 'node', version: '22' };
     await state({ bundles: { kept: lastKnown([formula('wget')], [pin]) } });
 
-    const set = await resolveAdopted(input({ refs: ['kept', 'lost'] }));
+    const set = await open({ refs: ['kept', 'lost'] });
 
     const [kept, lost] = set.bundles;
     expect(kept).toMatchObject({ packages: [formula('wget')], pins: [pin] });
@@ -112,7 +126,7 @@ describe('resolveAdopted', () => {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, 'version: 1\nbundles: [not, a, map]\n');
 
-    const set = await resolveAdopted(input({ refs: ['a', 'lost'] }));
+    const set = await open({ refs: ['a', 'lost'] });
 
     expect(set.state).toBe('damaged');
     expect(set.stateIssues.length).toBeGreaterThan(0);
@@ -134,7 +148,7 @@ describe('resolveAdopted', () => {
       },
     });
 
-    const set = await resolveAdopted(input({ refs: ['a', 'p'] }));
+    const set = await open({ refs: ['a', 'p'] });
 
     expect(set.bundles[0]?.moved).toEqual({ added: [formula('jq')], dropped: [formula('wget')] });
     expect(set.bundles[1]?.moved).toBeUndefined();
@@ -157,7 +171,7 @@ describe('resolveAdopted', () => {
       },
     });
 
-    const set = await resolveAdopted(input({ refs: ['a', 'b'] }));
+    const set = await open({ refs: ['a', 'b'] });
 
     expect(set.bundles[0]?.surplus).toEqual([formula('wget')]);
   });
@@ -166,7 +180,7 @@ describe('resolveAdopted', () => {
     await bundle('a', { brew: { formulas: ['user/tap/foo'] } });
     await state({ bundles: { a: lastKnown([formula('foo')]) } });
 
-    const set = await resolveAdopted(input({ refs: ['a'] }));
+    const set = await open({ refs: ['a'] });
 
     expect(set.bundles[0]?.moved).toBeUndefined();
     expect(claimsOn(set, formula('foo'))).toEqual(['a']);
@@ -176,7 +190,7 @@ describe('resolveAdopted', () => {
     const exec = new FixtureExecRunner({ fixtures: [], onPath: ['curl'] });
     const run = vi.spyOn(exec, 'run');
 
-    const set = await resolveAdopted(input({ refs: ['jv-k/bundles/base'], exec }));
+    const set = await open({ refs: ['jv-k/bundles/base'], exec });
 
     expect(run).not.toHaveBeenCalled();
     expect(set.bundles[0]?.dangling).toContain('not cached');
@@ -186,7 +200,7 @@ describe('resolveAdopted', () => {
     await bundle('a', { npm: ['tsx'] });
     await state({ bundles: { old: lastKnown([formula('wget')]) } });
 
-    const set = await resolveAdopted(input({ refs: ['a'] }));
+    const set = await open({ refs: ['a'] });
 
     expect(set.stateOnly).toEqual(['old']);
     expect(set.noState).toEqual(['a']);

@@ -73,6 +73,7 @@ function checks(): Promise<DoctorReport> {
   const deps: CheckDeps = {
     env,
     home,
+    cwd: home,
     // The recording lists git, curl, jq and ripgrep as installed formulas.
     exec: new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] }),
     log: { info() {}, warn() {}, error() {}, debug() {} },
@@ -193,6 +194,12 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
     expect(results.filter((r) => r.label === expected.label)).toEqual([
       expect.objectContaining(expected),
     ]);
+  });
+
+  it("resolves a relative path reference from the run's cwd, not the process cwd", async () => {
+    await put(join(home, 'team.yaml'), YAML.stringify({ npm: ['tsx'] }));
+    const results = bundlesSection(await doctor({ applist: { bundles: ['./team.yaml'] } }));
+    expect(results.map((r) => r.label)).toEqual(['Bundle ./team.yaml']);
   });
 
   it('shows one ok line when there are no adopted bundles and no state', async () => {

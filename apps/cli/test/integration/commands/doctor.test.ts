@@ -82,6 +82,7 @@ function makeDeps(overrides: Partial<CheckDeps>): CheckDeps {
   return {
     env: {},
     home: '/home/test',
+    cwd: '/home/test',
     exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
     log: silentLog,
     signal: new AbortController().signal,

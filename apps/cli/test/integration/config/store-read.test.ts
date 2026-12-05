@@ -7,7 +7,7 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ConfigStore, literalStore } from '../../../src/config/store';
+import { ConfigStore, adoptedSource, literalStore } from '../../../src/config/store';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../../../src/errors';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 
@@ -294,8 +294,9 @@ describe('ConfigStore — a named applist must exist (ADR 0044)', () => {
   });
 });
 
-// #399 part 6: diff, init and the doctor's bundle check take the same
-// literal view of a read, so its per-key filter is proved here once.
+// #399 part 6: init takes the literal view of a read, and adoptedSource builds
+// on it for diff and the doctor's bundle check, so its per-key filter is
+// proved here once.
 describe('literalStore', () => {
   it('lists the names under each key from the read, in file order', async () => {
     await seed(
@@ -305,5 +306,25 @@ describe('literalStore', () => {
     expect(store.list('brew.formulas')).toEqual(['jq', 'ripgrep']);
     expect(store.list('brew.casks')).toEqual(['iterm2']);
     expect(store.list('cargo')).toEqual([]);
+  });
+});
+
+// #434: the doctor's bundle check and `macup diff` open the adopted set over
+// a read through this one adapter, so its two bundle answers are proved here.
+describe('adoptedSource', () => {
+  it('answers the references under bundles: and the inline bodies from the read', async () => {
+    await seed(
+      [
+        'version: 1',
+        'bundles: [base, ./team.yaml]',
+        'bundle-definitions:',
+        '  base:',
+        '    npm: [tsx]',
+        '',
+      ].join('\n'),
+    );
+    const source = adoptedSource(await read());
+    expect(source.adoptedBundles()).toEqual(['base', './team.yaml']);
+    expect(Object.keys(source.bundleDefinitions())).toEqual(['base']);
   });
 });

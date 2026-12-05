@@ -3,7 +3,7 @@
 //   B  Sidebar: the backends move to a list card on the left, like k9s and lazygit.
 //   C  Overview and split: summary tiles on top, the table and a full detail card side by side.
 
-import { BUTTON, BrandName, LabelPill } from './brand';
+import { BrandName, LabelPill } from './brand';
 import type { Pkg } from './data';
 import { infoFor } from './info';
 import type { Actions, Model } from './parts';
@@ -484,8 +484,6 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={m.marked.size ? `Update ${m.updatable} marked` : 'Update'}
                   k="u"
-                  fill={BUTTON.update}
-                  fillText={BUTTON.text}
                   disabled={!m.updatable}
                   onClick={() => a.update()}
                 />
@@ -493,8 +491,6 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={`Update all ${m.allOutdated.length}`}
                   k="U"
-                  fill={BUTTON.updateAll}
-                  fillText={BUTTON.text}
                   disabled={!m.allOutdated.length}
                   onClick={() => a.askUpdateAll()}
                 />

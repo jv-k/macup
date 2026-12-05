@@ -6,14 +6,6 @@
 import { renderAppleLogo } from '../../src/ui/logo';
 import type { Theme } from './theme';
 
-// The two update buttons' fills: one fixed pair at the same lightness, so
-// they read as a pair in every theme. Update is a soft orchid between
-// claude-gauge's violet and the wordmark's purple. Update all is a stronger
-// fuchsia, claude-gauge's pink turned away from the red of "failed". Bold
-// dark text gives at least 4.99:1 on both, and each fill stays at least
-// 3.86:1 from every theme's background and panel.
-export const BUTTON = { update: '#a97cc9', updateAll: '#dd56b8', text: '#1d1a21' };
-
 export const ABOUT = {
   name: 'macup',
   version: '1.0.0',

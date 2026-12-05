@@ -9,9 +9,9 @@
  * applist wins, then the first adopted bundle that pins the package, whose
  * pin the resolver already took nearest-first from its parents (ADR 0046).
  * A bundle pin on an App Store label is keyed by the id the bundle lists
- * under it (#485). Skips come from the applist alone. `marker` names a moved bundle's added
- * packages and its surplus, so `list` can mark the rows instead of printing a
- * stderr line (ADR 0063).
+ * under it (#485). Skips come from the applist alone. `marker` names a moved
+ * bundle's added packages and its surplus, so `list` can mark the rows
+ * instead of printing a stderr line (ADR 0063).
  * `id` gives the App Store id an adopted bundle lists a label under, so the
  * host matches the app `mas list` names by id (ADR 0090, #429).
  * `claims` names who holds a name, the applist first and then each adopted
@@ -153,21 +153,25 @@ function withBundlePins(
       const subtype = pinSubtype(plugins, pin);
       // A pin on a label the bundle lists an App Store id under is keyed by
       // that id, so it holds the app `mas list` prints under another name (#485).
-      const key =
-        bundle.packages.find((p) => p.target === pluginId && p.name === pin.name)?.id ?? pin.name;
-      const spellings = new Set([pin.name, key].map((n) => identity(pluginId, n)));
-      const slot = `${subtype ?? ''}\0${identity(pluginId, key)}`;
+      const pinKey =
+        bundle.packages.find(
+          (p) => p.id !== undefined && p.target === pluginId && p.name === pin.name,
+        )?.id ?? pin.name;
+      const pinIds = new Set([pin.name, pinKey].map((n) => identity(pluginId, n)));
+      const slot = `${subtype ?? ''}\0${identity(pluginId, pinKey)}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
       const applistLayerIds =
         applistLayer === undefined ? new Set<string>() : ids(applistLayer.pinned.keys());
-      const inApplist = [...spellings].some((id) => applistFlat.has(id) || applistLayerIds.has(id));
+      const inApplist = [...pinIds].some(
+        (pinId) => applistFlat.has(pinId) || applistLayerIds.has(pinId),
+      );
       if (inApplist || taken.has(slot)) continue;
       taken.add(slot);
       if (subtype === undefined) {
-        flat.pinned.set(key, pin.version);
+        flat.pinned.set(pinKey, pin.version);
       } else {
         const layer = layers.get(subtype) ?? { pinned: new Map(), skipped: new Set() };
-        layer.pinned.set(key, pin.version);
+        layer.pinned.set(pinKey, pin.version);
         layers.set(subtype, layer);
       }
     }

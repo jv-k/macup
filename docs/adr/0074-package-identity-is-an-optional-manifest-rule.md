@@ -92,6 +92,8 @@ an App Store app be either its app id or its label.
   from the receipt fallback (ADR 0090), matches by name as before.
 - **A bundle pin on a label is keyed by the id the bundle lists under it.** `withBundlePins` in
   `bundles/tracked-store.ts` does this, so a bundle pin on `Slides` holds the app `mas list` prints
-  as `Keynote`. An applist pin on the label or on the id still wins over it.
+  as `Keynote`. An applist pin on the id still wins over it, and holds the app. An applist pin on
+  the label also wins over it, but the applist keeps that key as written, so it holds only a listed
+  app of that name.
 
 Nothing is rewritten: the applist and the bundles keep the key the user wrote.

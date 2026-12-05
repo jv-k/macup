@@ -1144,7 +1144,6 @@ export function Dashboard({
                   view,
                   filter: viewRows.length > 0 ? filter.value : undefined,
                   trackable,
-                  searchable,
                   spinner,
                 })}
                 rows={split.table}

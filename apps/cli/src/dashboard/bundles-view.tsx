@@ -24,7 +24,6 @@ import { TextAttributes } from '@opentui/core';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { errorMessage } from '../plugins/probe';
 import type { Plugin } from '../plugins/types';
-import type { KeyHint } from '../ui/hints';
 import { capital } from '../ui/log';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
@@ -310,37 +309,35 @@ function SupplierLine({
   );
 }
 
-const NEXT_TAB: KeyHint = { key: 'tab', action: 'Next tab' };
-
 /** The tab's state while the read runs. */
-const reading = (spinner: string): BlankState => ({
+export const reading = (spinner: string): BlankState => ({
   glyph: spinner,
   role: 'muted',
   title: 'Reading bundles',
   why: 'Reading the bundle definitions, the cache and state.yaml.',
-  keys: [NEXT_TAB],
 });
 
-/** The tab's state when the read did not finish. */
-const readFailed = (reason: string): BlankState => ({
+/**
+ * The tab's state when the read did not finish. It can show while a verb
+ * runs, when the tab reads nothing again, so it offers no retry (#479).
+ */
+export const readFailed = (reason: string): BlankState => ({
   glyph: GLYPHS.error,
   role: 'bad',
   title: 'Could not read bundles',
   why: reason,
-  keys: [{ key: 'r', action: 'Read again' }],
 });
 
 /** The tab's state when no bundle is defined or adopted. */
-const NO_BUNDLES: BlankState = {
+export const NO_BUNDLES: BlankState = {
   glyph: GLYPHS.info,
   role: 'muted',
   title: 'No bundles',
   why: 'No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.',
-  keys: [NEXT_TAB],
 };
 
 /** An open bundle's state when the supplier filter keeps no package. */
-const noPackages = (supplier: string | undefined): BlankState => ({
+export const noPackages = (supplier: string | undefined): BlankState => ({
   glyph: GLYPHS.info,
   role: 'muted',
   title: 'No packages',
@@ -348,10 +345,23 @@ const noPackages = (supplier: string | undefined): BlankState => ({
     supplier === undefined
       ? 'This bundle resolves to no package.'
       : `${supplier} supplies no package that a bundle before it did not.`,
-  keys: [
-    { key: 'f', action: 'Supplied by' },
-    { key: 'esc', action: 'Back' },
-  ],
+  next:
+    supplier === undefined
+      ? 'Go back to the bundle list.'
+      : 'Choose another supplier, or go back to the bundle list.',
+});
+
+/** The tab's state while the plan for `verb` on bundle `name` runs. */
+export const planning = (
+  verb: BundlePreview['verb'],
+  name: string,
+  spinner: string,
+): BlankState => ({
+  glyph: spinner,
+  role: 'muted',
+  title: `Planning ${PREVIEW_ACTION[verb].toLowerCase()} ${name}`,
+  why: 'Resolving the bundle and checking each backend. Nothing runs until you confirm it.',
+  next: 'Cancel to drop the plan.',
 });
 
 /**
@@ -593,14 +603,15 @@ export function BundlePreviewBody({
   colors: Palette;
 }): ReactNode {
   if (state.step === 'planning') {
-    const planning: BlankState = {
-      glyph: spinner,
-      role: 'muted',
-      title: `Planning ${PREVIEW_ACTION[state.verb].toLowerCase()} ${state.name}`,
-      why: 'Resolving the bundle and checking each backend. Nothing runs until you confirm it.',
-      keys: [{ key: 'esc', action: 'Cancel' }],
-    };
-    return <Blank state={planning} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />;
+    return (
+      <Blank
+        state={planning(state.verb, state.name, spinner)}
+        rows={rows}
+        width={width}
+        indent={ROW_MARKER}
+        colors={colors}
+      />
+    );
   }
   return <DoctorView lines={state.lines} top={state.top} rows={rows} colors={colors} />;
 }

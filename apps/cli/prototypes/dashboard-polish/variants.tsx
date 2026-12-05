@@ -473,6 +473,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={m.marked.size ? `Update ${m.updatable} marked` : 'Update'}
                   k="u"
+                  fill={t.info}
                   disabled={!m.updatable}
                   onClick={() => a.update()}
                 />
@@ -480,6 +481,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={`Update all ${m.allOutdated.length}`}
                   k="U"
+                  fill={t.warn}
                   disabled={!m.allOutdated.length}
                   onClick={() => a.askUpdateAll()}
                 />

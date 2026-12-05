@@ -4,7 +4,7 @@
 
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CANCEL,
   type PromptIO,
@@ -231,26 +231,15 @@ describe('canPrompt', () => {
       ),
     ),
   );
-  const names = ['stdin', 'stdout', 'stderr'] as const;
-  let saved: (PropertyDescriptor | undefined)[] = [];
-  beforeEach(() => {
-    saved = names.map((n) => Object.getOwnPropertyDescriptor(process[n], 'isTTY'));
-  });
-  afterEach(() => {
-    names.forEach((n, i) => {
-      const was = saved[i];
-      if (was) Object.defineProperty(process[n], 'isTTY', was);
-      else Reflect.deleteProperty(process[n], 'isTTY');
-    });
-  });
-
   it.each(rows)(
     'json $json, stdin $stdin, stdout $stdout, stderr $stderr: $can',
     async ({ json, can, ...tty }) => {
-      for (const n of names) {
-        Object.defineProperty(process[n], 'isTTY', { value: tty[n], configurable: true });
+      const restore = fakeTerminal(tty);
+      try {
+        expect(await (json ? underJson(async () => canPrompt()) : canPrompt())).toBe(can);
+      } finally {
+        restore();
       }
-      expect(await (json ? underJson(async () => canPrompt()) : canPrompt())).toBe(can);
     },
   );
 });

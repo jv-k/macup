@@ -100,8 +100,8 @@ export function canPrompt(io: PromptIO = {}): boolean {
 
 /** The live streams, or null when nobody can answer ({@link canPrompt}). */
 function live(io: PromptIO): Live | null {
-  if (!canPrompt(io)) return null;
   const { input, output } = streams(io);
+  if (!canPrompt({ input, output })) return null;
   const color = io.color ?? useColor();
   return { input, output, color, p: paint(color), signals: io.signals ?? process };
 }

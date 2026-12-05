@@ -1,16 +1,24 @@
-// A faked terminal on both streams, for a test that runs code which asks
-// `process.stdout.isTTY` or `process.stderr.isTTY` itself.
+// A faked terminal, for a test that runs code which asks a process stream's
+// `isTTY` itself.
+
+/** Which process streams read as a terminal, and which do not. A stream left out keeps its own. */
+export type FakeTty = Partial<Record<'stdin' | 'stdout' | 'stderr', boolean>>;
 
 /**
- * Make `process.stdout.isTTY` and `process.stderr.isTTY` read true.
+ * Make each named stream's `isTTY` read the value given: by default stdout
+ * and stderr read true.
  * @returns the undo, which puts back what each stream had. The value is an own
  * property, so a stream that had none gets none back.
  */
-export function fakeTerminal(): () => void {
-  const streams = [process.stdout, process.stderr];
+export function fakeTerminal(tty: FakeTty = { stdout: true, stderr: true }): () => void {
+  const streams = (Object.keys(tty) as (keyof FakeTty)[]).map((name) => process[name]);
   const saved = streams.map((s) => Object.getOwnPropertyDescriptor(s, 'isTTY'));
-  for (const s of streams) {
-    Object.defineProperty(s, 'isTTY', { value: true, configurable: true, writable: true });
+  for (const [name, value] of Object.entries(tty)) {
+    Object.defineProperty(process[name as keyof FakeTty], 'isTTY', {
+      value,
+      configurable: true,
+      writable: true,
+    });
   }
   return () => {
     streams.forEach((s, i) => {

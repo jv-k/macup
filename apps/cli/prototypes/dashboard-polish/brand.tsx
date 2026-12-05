@@ -112,11 +112,12 @@ export function Apple({ rows }: { rows: string[] }) {
 }
 
 // The name in the top bar, with the same gradient across its letters.
-// The name in the top bar, in a pill: dark letters on the theme's cool info
-// colour (cyan in Monokai Pro), square on the left edge and rounded on the
-// right with the Powerline half circle (U+E0B4, a Nerd Font glyph).
+// The name in the top bar, in a pill: dark letters on the theme's good colour
+// (green in Monokai Pro), the colour of the loader's version pill. Square on
+// the left edge, rounded on the right with the Powerline half circle (U+E0B4,
+// a Nerd Font glyph).
 export function BrandName({ t }: { t: Theme }) {
-  const bg = t.info;
+  const bg = t.good;
   const fg = t.onAccent;
   return (
     <text flexShrink={0}>

@@ -2,7 +2,8 @@
 // out. Real plugins run over a fixture runner with a machine behind it, and
 // every file lives in a mkdtemp sandbox.
 import { describe, expect, it, vi } from 'vitest';
-import type { State } from '../../../src/bundles/state';
+import { resolveBundle } from '../../../src/bundles/resolve';
+import { type State, readState } from '../../../src/bundles/state';
 import {
   type BundleUpdateApplyOptions,
   applyBundleUpdate,
@@ -12,6 +13,17 @@ import {
 import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
 import { MachineRunner, type MachineSetup, failed } from '../../fixtures/machine-runner';
 import { lsappinfo } from '../../fixtures/open-apps';
+
+// The state read and the resolver, counted and passed through, so a test can
+// see how often one run reads state.yaml and resolves each bundle (#434).
+vi.mock('../../../src/bundles/state', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/bundles/state')>();
+  return { ...actual, readState: vi.fn(actual.readState) };
+});
+vi.mock('../../../src/bundles/resolve', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/bundles/resolve')>();
+  return { ...actual, resolveBundle: vi.fn(actual.resolveBundle) };
+});
 
 const box = bundleSandbox();
 
@@ -86,6 +98,25 @@ describe('bundle update (#346)', () => {
     expect(result.prune && outcomes(result.prune)).toEqual({ fd: outcome });
     expect((await box.stateOnDisk())?.provenance.map((p) => p.name)).toEqual(kept);
     expect(bundleUpdateExitCode(result)).toBe(code);
+  });
+
+  it('reads state.yaml once to plan and once under the lock, and resolves each other adopted bundle once', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq'] } });
+    await box.bundle('tools', { brew: { formulas: ['wget'] } });
+    await box.state(installed);
+    const machine = new MachineRunner({ formulas: ['jq', 'fd', 'wget'] });
+    const deps = box.deps(await box.applist({ bundles: ['dev', 'tools'] }), machine);
+    vi.mocked(readState).mockClear();
+    vi.mocked(resolveBundle).mockClear();
+
+    const result = await applyBundleUpdate(
+      await planBundleUpdate('dev', deps, { prune: true }),
+      deps,
+    );
+
+    expect(result.prune && outcomes(result.prune)).toEqual({ fd: 'removed' });
+    expect(vi.mocked(readState)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(resolveBundle).mock.calls.filter(([ref]) => ref === 'tools')).toHaveLength(1);
   });
 
   it('holds an upgrade back for a bundle pin', async () => {

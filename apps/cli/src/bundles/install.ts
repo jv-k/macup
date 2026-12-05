@@ -37,18 +37,17 @@ import {
 import type { Elevation } from '../plugins/elevation';
 import { refKey, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
+import { type AdoptedSet, freshSurplus, spellingsOf, stateForWrite } from './adopted';
 import {
   type BundleDeps,
   type TargetProbe,
-  adoptedWithout,
   identityOf,
   listAfter,
+  openAdoptedFor,
   pluginsOf,
   probeTarget,
-  readStateForWrite,
   resolveRef,
   stamp,
-  surplusOf,
   withStateLock,
 } from './machine';
 import { type BundlePackage, bundlePackages, bundleRecords, listedRow, recordFor } from './package';
@@ -59,7 +58,6 @@ import {
   type State,
   addProvenance,
   clearResidue,
-  emptyState,
   setLastKnown,
 } from './state';
 
@@ -112,6 +110,8 @@ export interface BundleInstallPlan {
   readonly preview: InstallReport;
   /** Packages the last-known set lists and this resolution no longer does (ADR 0063). Never pruned here. */
   readonly surplus: readonly PackageRecord[];
+  /** The adopted set the plan was judged against, which apply reuses (ADR 0054). */
+  readonly set: AdoptedSet;
 }
 
 /** How {@link applyBundleInstall} runs, beyond the plan. */
@@ -236,18 +236,22 @@ export async function planBundleInstall(
 
 /**
  * The plan for a reference already resolved: what `bundle update` shares
- * with `bundle install`, so both place packages one way (ADR 0063).
- * @throws ErrInvalidConfig when `state.yaml` is damaged.
+ * with `bundle install`, so both place packages one way (ADR 0063). It opens
+ * the adopted set unless the caller hands it one.
+ * @throws ErrInvalidConfig when `state.yaml` is damaged, before any probe.
  */
 export async function planResolved(
   ref: string,
   resolved: ResolvedBundle,
   deps: BundleDeps,
   opts: BundleInstallOptions,
+  adopted?: AdoptedSet,
 ): Promise<BundleInstallPlan> {
   const dryRun = opts.dryRun ?? false;
   const plugins = pluginsOf(deps);
-  const state = await readStateForWrite(deps);
+  const set = adopted ?? (await openAdoptedFor(deps));
+  // A writer stops on a damaged state file before any probe (ADR 0080).
+  stateForWrite(set);
   const track = (opts.track ?? true) && resolved.portable !== undefined;
   const bundle = resolved.name;
 
@@ -272,14 +276,7 @@ export async function planResolved(
   const portable = resolved.portable;
   const fresh = bundleRecords(plugins, resolved.flat).packages;
   const surplus =
-    portable === undefined
-      ? []
-      : surplusOf(
-          state.bundles[portable],
-          fresh,
-          await adoptedWithout(deps, [ref, portable]),
-          state,
-        );
+    portable === undefined ? [] : freshSurplus(set, spellingsOf(ref, portable), fresh);
   const warnings = [
     ...resolved.warnings,
     ...(resolved.source.kind === 'path' ? [untrackedWarning(ref)] : []),
@@ -298,6 +295,7 @@ export async function planResolved(
     targets,
     preview: previewOf(targets, dryRun),
     surplus,
+    set,
   };
 }
 
@@ -451,10 +449,10 @@ export async function adoptPlan(plan: BundleInstallPlan, deps: BundleDeps): Prom
 }
 
 /**
- * Apply a plan. A dry run writes nothing and takes no lock. A wet run takes
- * the state lock before any `install()` call, installs, records provenance
- * and the last-known set, gives the lock up, and adopts the name. It never
- * rolls back and never prunes.
+ * Apply a plan. A dry run writes nothing and takes no lock, and reads the
+ * state its plan carries. A wet run takes the state lock before any
+ * `install()` call, installs, records provenance and the last-known set, gives
+ * the lock up, and adopts the name. It never rolls back and never prunes.
  * @throws ErrStateLocked when a live process holds the state lock. Nothing has run.
  * @throws ErrInvalidConfig when `state.yaml` became damaged since the plan.
  */
@@ -465,7 +463,7 @@ export async function applyBundleInstall(
 ): Promise<BundleInstallResult> {
   const carried = { warnings: plan.warnings, surplus: plan.surplus };
   if (plan.dryRun) {
-    const { report } = await placePlan(plan, emptyState(), deps, opts);
+    const { report } = await placePlan(plan, stateForWrite(plan.set), deps, opts);
     return { report, adopted: false, ...carried };
   }
   const report = await withStateLock(deps, async (state) => {

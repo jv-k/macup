@@ -148,6 +148,14 @@ export async function readState(path: string): Promise<StateRead> {
   return { status: 'valid', state: parsed.data };
 }
 
+/** Why no bundle verb writes a damaged state file: a writer never treats it as empty (ADR 0080). */
+export function damagedForWrite(path: string, issues: readonly string[]): ErrInvalidConfig {
+  return new ErrInvalidConfig(
+    path,
+    `state.yaml is damaged, so no bundle verb can write it (${issues.join('; ')}). Run \`macup doctor\`.`,
+  );
+}
+
 /**
  * Write `state.yaml` atomically. No backup: the file holds no comments, and a
  * lost provenance record makes a back-out remove less, the safe direction

@@ -9,14 +9,23 @@ import YAML from 'yaml';
 import {
   type AdoptedMachine,
   type AdoptedSet,
+  adoptedEntryOf,
   claimsOn,
+  freshSurplus,
+  keepReasonOf,
+  lastKnownOf,
   openAdoptedSet,
+  stateForWrite,
+  viewWithFresh,
+  viewWithout,
 } from '../../../src/bundles/adopted';
 import type { BundleBody } from '../../../src/bundles/body';
 import { type LastKnownSet, type State, statePath, writeState } from '../../../src/bundles/state';
 import { bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
+import { ErrInvalidConfig } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 
 let home: string;
 let env: Record<string, string>;
@@ -86,6 +95,9 @@ function open(over: Open): Promise<AdoptedSet> {
   );
 }
 
+// The set's data, for comparing two opens: each holds its own identity rule.
+const data = ({ identity: _rule, ...rest }: AdoptedSet) => rest;
+
 describe('openAdoptedSet', () => {
   it('claims a shared package for both bundles and a literal entry for the applist, and passes the resolver warnings on', async () => {
     await bundle('a', { brew: { formulas: ['git', 'jq'] } });
@@ -136,6 +148,19 @@ describe('openAdoptedSet', () => {
     ]);
     expect(set.bundles[1]?.packages).toEqual([]);
     expect(set.noState).toEqual([]);
+    // A writer's plan stops here, with the message the read under the lock gives (ADR 0080).
+    const refused = (() => {
+      try {
+        stateForWrite(set);
+      } catch (err) {
+        return err;
+      }
+    })();
+    expect(refused).toBeInstanceOf(ErrInvalidConfig);
+    expect(refused).toMatchObject({
+      exitCode: 1,
+      message: expect.stringMatching(/state\.yaml is damaged, so no bundle verb can write it/),
+    });
   });
 
   it('marks a bundle moved when it adds one package and drops one, and not when only a pin changed', async () => {
@@ -174,6 +199,76 @@ describe('openAdoptedSet', () => {
     const set = await open({ refs: ['a', 'b'] });
 
     expect(set.bundles[0]?.surplus).toEqual([formula('wget')]);
+    // The surplus of a fresh resolution, as `bundle update` and `bundle diff` ask for it.
+    expect(freshSurplus(set, ['a'], [formula('git')])).toEqual([formula('wget')]);
+  });
+
+  it('gives the keep reasons in order: the applist, then a claiming bundle, then missing provenance', async () => {
+    // Backing a out: the applist and b both claim jq, b claims git, and macup
+    // installed only wget.
+    await bundle('a', { brew: { formulas: ['jq', 'git', 'curl', 'wget'] } });
+    await bundle('b', { brew: { formulas: ['git', 'jq'] } });
+    await state({ provenance: [{ ...formula('wget'), at: '2026-12-01T10:00:00Z' }] });
+
+    const set = await open({ refs: ['a', 'b'], lists: { 'brew.formulas': ['jq'] } });
+    const others = viewWithout(set, ['a']);
+
+    expect(
+      ['jq', 'git', 'curl', 'wget'].map((name) => keepReasonOf(others, formula(name))),
+    ).toEqual(['tracked in the applist', 'claimed by b', 'not installed by macup', undefined]);
+  });
+
+  it('finds the last-known set and the adopted entry by the first spelling that has one', async () => {
+    await bundle('a', { npm: ['tsx'] });
+    await state({ bundles: { a: lastKnown([formula('jq')]), p: lastKnown([formula('fd')]) } });
+
+    const set = await open({ refs: ['a'] });
+
+    expect(
+      [['a', 'p'], ['z', 'p'], ['z']].map((spellings) => lastKnownOf(set, spellings)?.key),
+    ).toEqual(['a', 'p', undefined]);
+    expect(lastKnownOf(set, ['z', 'p'])?.lastKnown.packages).toEqual([formula('fd')]);
+    expect([['z', 'a'], ['z']].map((spellings) => adoptedEntryOf(set, spellings)?.ref)).toEqual([
+      'a',
+      undefined,
+    ]);
+  });
+
+  it('leaves bundles out in memory with the answers a fresh open of the shorter bundles: gives', async () => {
+    // a dropped wget, which macup installed and only b claims.
+    await bundle('a', { brew: { formulas: ['git'] } });
+    await bundle('b', { brew: { formulas: ['wget'] } });
+    await state({
+      provenance: [{ ...formula('wget'), at: '2026-12-01T10:00:00Z' }],
+      bundles: { a: lastKnown([formula('git'), formula('wget')]), b: lastKnown([formula('wget')]) },
+    });
+
+    const set = await open({ refs: ['a', 'b'] });
+    const without = viewWithout(set, ['b']);
+
+    expect(set.bundles[0]?.surplus).toEqual([]);
+    expect(without.bundles[0]?.surplus).toEqual([formula('wget')]);
+    expect(data(without)).toEqual(data(await open({ refs: ['a'] })));
+  });
+
+  it.each([
+    ['at its place under bundles:', ['a', 'dev', 'b'], ['a', 'dev', 'b']],
+    ['appended when it is not adopted', ['a', 'b'], ['a', 'b', 'dev']],
+  ])('lays a fresh resolution %s, with its own pins', async (_case, refs, after) => {
+    await bundle('a', { npm: ['tsx'] });
+    await bundle('b', { npm: ['vite'] });
+    await bundle('dev', { brew: { formulas: ['jq'] }, pins: { brew: { jq: '1.6' } } });
+    const set = await open({ refs });
+    await bundle('dev', { brew: { formulas: ['jq'] }, pins: { brew: { jq: '1.7' } } });
+    const fresh = (await open({ refs: ['dev'] })).bundles[0]?.resolved;
+    if (fresh === undefined) throw new Error('dev did not resolve');
+
+    const view = viewWithFresh(set, 'dev', fresh, BUILTIN_PLUGINS);
+
+    expect(view.bundles.find((b) => b.ref === 'dev')?.pins).toEqual([
+      { target: 'brew', name: 'jq', version: '1.7' },
+    ]);
+    expect(data(view)).toEqual(data(await open({ refs: after })));
   });
 
   it('matches user/tap/foo in a bundle with foo in the state through the brew identity rule', async () => {

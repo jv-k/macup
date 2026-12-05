@@ -30,7 +30,7 @@ describe('the search and track overlay', () => {
       expect(query).toMatchSnapshot();
       expect(results).toMatchSnapshot();
       expect(tracked).toContain('Tracked in npm: prettier');
-      expect(tracked).toContain('NPM 2');
+      expect(tracked).toMatch(/Tracked 2 +All installed/);
     } finally {
       await view.dispose();
     }

@@ -1,5 +1,6 @@
-// Scrolling in long lists and long output (#330): the table's top rule says
-// which rows are in view once the list outgrows it, and the drawer follows the
+// Scrolling in long lists and long output (#330, #445): the package card says
+// where the cursor is in a list that outgrows it, and its scroll track shows
+// which rows are in view, and the drawer follows the
 // tail until the person scrolls it back, when a marker counts the lines below.
 // The window arithmetic is proved under vitest (`test/unit/dashboard/scroll.test.ts`).
 
@@ -11,14 +12,17 @@ const names = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);
 
 describe('scrolling', () => {
-  it('shows which rows of 300 are in view on the table rule, and End jumps to the last', async () => {
-    // At 120 by 24 the table holds 13 rows.
+  it('shows where the cursor is in 300 rows on the card, and End jumps to the last', async () => {
+    // At 120 by 24 the table holds 11 rows.
     const view = await renderDashboard(120, 24, { applist: `npm: [${names(300).join(', ')}]\n` });
     try {
-      expect(view.captureCharFrame()).toContain('1–13 of 300');
+      expect(view.captureCharFrame()).toContain('1 / 300');
 
       await view.press(() => view.mockInput.pressKey('END'));
-      expect(view.captureCharFrame()).toContain('288–300 of 300');
+      const frame = view.captureCharFrame();
+      expect(frame).toContain('300 / 300');
+      expect(frame).toContain('pkg-290');
+      expect(frame).not.toContain('pkg-289');
     } finally {
       await view.dispose();
     }

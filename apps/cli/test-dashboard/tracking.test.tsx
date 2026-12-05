@@ -92,7 +92,7 @@ describe('tracking from the full list', () => {
       const applist = await view.applist();
       expect(applist).toContain('formulas: [ git, ripgrep, jq ]');
       expect(applist).toContain('casks: [ iterm2, firefox ]');
-      expect(view.captureCharFrame()).toContain('BREW 5');
+      expect(view.captureCharFrame()).toMatch(/Tracked 5 +All installed/);
     } finally {
       await view.dispose();
     }
@@ -114,7 +114,7 @@ describe('tracking from the full list', () => {
       expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
       expect(cancelled).toBe(before);
       expect(await view.applist()).not.toContain('typescript');
-      expect(view.captureCharFrame()).toContain('NPM 0');
+      expect(view.captureCharFrame()).toMatch(/Tracked 0 +All installed/);
     } finally {
       await view.dispose();
     }
@@ -150,7 +150,6 @@ describe('tracking from the full list', () => {
       await view.press(() => view.mockInput.pressKey('END'));
       await view.press(() => view.mockInput.pressKey('t'));
 
-      expect(installed).toContain('All installed, • tracked');
       expect(installed).toMatch(/ {2}nodemon +npm /);
       expect(view.captureCharFrame()).toContain('! Packages from system cannot be tracked');
       expect(await view.applist()).toBe(before);

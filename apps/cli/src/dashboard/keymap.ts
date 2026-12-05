@@ -98,6 +98,8 @@ export type Action =
    */
   | { readonly kind: 'output'; readonly to: 'open' | 'focus' | 'release' | 'close' }
   | { readonly kind: 'tab'; readonly step: 1 | -1 }
+  /** 1 to 9: open the tab at that place in the bar, counted from 0 here (#445). */
+  | { readonly kind: 'open-tab'; readonly index: number }
   | { readonly kind: 'move'; readonly move: ScrollMove }
   /** A scroll key for the drawer's output, the doctor's report or a bundle's preview. */
   | {
@@ -227,6 +229,7 @@ const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 const HELP = {
   tab: { group: 'Navigate', keys: 'tab', says: 'Next tab' },
   back: { group: 'Navigate', keys: 'shift+tab', says: 'Previous tab' },
+  jump: { group: 'Navigate', keys: '1-9', says: 'Open a tab by its place' },
   row: { group: 'Navigate', keys: `${ARROW_KEYS} j k`, says: 'Move the cursor' },
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
   start: { group: 'Navigate', keys: 'home g', says: 'Jump to the top' },
@@ -250,6 +253,9 @@ const HELP = {
   escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
   quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
 } as const satisfies Record<string, HelpRow>;
+
+/** The keys that open a tab by its place in the bar, the first tab first. */
+const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /** The scroll keys by kind, and the moves each kind makes. */
 const SCROLL_KINDS = {
@@ -337,6 +343,14 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'tab', step: -1 }),
     hint: { cap: 'shift+tab', word: 'Back', drop: 1 },
     help: HELP.back,
+  },
+  {
+    layer: 'global',
+    takes: (key) => !key.ctrl && TAB_DIGITS.includes(key.sequence),
+    live: always,
+    action: (_mode, key) => ({ kind: 'open-tab', index: TAB_DIGITS.indexOf(key.sequence) }),
+    hint: { cap: '1-9', word: 'Tab', drop: 2 },
+    help: HELP.jump,
   },
   // Only the row keys have a hint, under the arrows' cap.
   ...scrollBindings('table', (move) => ({ kind: 'move', move }), {
@@ -721,4 +735,27 @@ export function helpGroups(): readonly HelpGroup[] {
     head,
     keys: rows.filter((row) => row.group === head).map((row) => [row.keys, row.says] as const),
   }));
+}
+
+/** The caps whose key a click on the hint cannot send by its name alone. */
+const CAP_KEYS: Readonly<Record<string, Key>> = {
+  'shift+tab': { name: 'tab', shift: true, ctrl: false, sequence: '\x1b[Z' },
+  space: { name: 'space', shift: false, ctrl: false, sequence: ' ' },
+  enter: { name: 'return', shift: false, ctrl: false, sequence: '\r' },
+  esc: { name: 'escape', shift: false, ctrl: false, sequence: '\x1b' },
+  tab: { name: 'tab', shift: false, ctrl: false, sequence: '\t' },
+  end: { name: 'end', shift: false, ctrl: false, sequence: '' },
+};
+
+/**
+ * The key a click on the hint with cap `cap` sends (#445), so a clicked hint
+ * goes through {@link route} as its key does. A cap that names more than one
+ * key, as the arrows' and `1-9` do, sends none.
+ */
+export function hintKey(cap: string): Key | undefined {
+  const special = CAP_KEYS[cap];
+  if (special !== undefined) return special;
+  if ([...cap].length !== 1) return undefined;
+  const lower = cap.toLowerCase();
+  return { name: lower, shift: cap !== lower, ctrl: false, sequence: cap };
 }

@@ -2,7 +2,14 @@
 // the hint line each mode shows, and the help's rows, read from one table.
 
 import { describe, expect, it } from 'vitest';
-import { type Key, type Mode, helpGroups, hints, route } from '../../../src/dashboard/keymap';
+import {
+  type Key,
+  type Mode,
+  helpGroups,
+  hintKey,
+  hints,
+  route,
+} from '../../../src/dashboard/keymap';
 import type { Overlay } from '../../../src/dashboard/search';
 import { ARROW_KEYS } from '../../../src/ui/hints';
 
@@ -71,6 +78,7 @@ describe('route', () => {
     ],
     ['tab moves to the next tab', TABLE, press('tab'), { kind: 'tab', step: 1 }],
     ['shift+tab moves back a tab', TABLE, press('tab', { shift: true }), { kind: 'tab', step: -1 }],
+    ['3 opens the third tab', TABLE, press('3'), { kind: 'open-tab', index: 2 }],
     [
       'esc clears a kept filter',
       on({}, { filtered: true }),
@@ -296,6 +304,7 @@ describe('hints', () => {
       [
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         `${ARROW_KEYS} Move 13`,
         'space Mark 12',
         '/ Filter 10',
@@ -324,6 +333,7 @@ describe('hints', () => {
       [
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         `${ARROW_KEYS} Scroll 4`,
         'r Run again 3',
         'o Output 2',
@@ -337,6 +347,7 @@ describe('hints', () => {
       [
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         `${ARROW_KEYS} Scroll 4`,
         'o Output 2',
         '? Help -',
@@ -354,6 +365,7 @@ describe('hints', () => {
         'o Hide 24',
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         '/ Filter 10',
         'a Installed 7',
         '? Help -',
@@ -366,6 +378,7 @@ describe('hints', () => {
       [
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         `${ARROW_KEYS} Move 9`,
         'enter Open 4',
         'i Install 7',
@@ -383,6 +396,7 @@ describe('hints', () => {
       [
         'tab Next 8',
         'shift+tab Back 1',
+        '1-9 Tab 2',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
         'f Supplied by 4',
@@ -446,13 +460,13 @@ describe('hints', () => {
       'the table',
       on({ running: true, drawer: DRAWER }),
       VERB_KEYS,
-      ['tab', 'shift+tab', ARROW_KEYS, '/', 'a', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'a', 'o', '?', 'q'],
     ],
     [
       'an open bundle',
       { ...BUNDLE, running: true },
       [press('r'), press('i'), press('u'), press('x')],
-      ['tab', 'shift+tab', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
     ],
   ] as const)(
     'hides the verb keys on %s while a verb runs, and keeps the rest',
@@ -482,6 +496,7 @@ describe('helpGroups', () => {
         keys: [
           ['tab', 'Next tab'],
           ['shift+tab', 'Previous tab'],
+          ['1-9', 'Open a tab by its place'],
           [`${ARROW_KEYS} j k`, 'Move the cursor'],
           ['pgup pgdn', 'Move a page'],
           ['home g', 'Jump to the top'],
@@ -558,6 +573,8 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('y'), cap: 'y', help: 'y' },
   { key: press('x'), cap: 'x', help: 'x' },
   { key: press('f'), cap: 'f', help: 'f' },
+  { key: press('1'), cap: '1-9', help: '1-9' },
+  { key: press('9'), cap: '1-9', help: '1-9' },
   { key: press('c') },
 ];
 
@@ -606,6 +623,12 @@ describe('the sweep over every mode and key', () => {
       const named = KEYS.filter((k) => k.cap === hint.key);
       expect(named, `the hint ${hint.key} names a key in the set`).not.toEqual([]);
       for (const { key } of named) expect(route(mode, key), `${hint.key} acts`).toBeDefined();
+      // A click on the hint sends its key, or none where the cap names several (#445).
+      const sent = hintKey(hint.key);
+      if (named.length === 1 && named[0] !== undefined)
+        expect(sent && route(mode, sent), `a click on ${hint.key}`).toEqual(
+          route(mode, named[0].key),
+        );
     }
     const any = route(mode, ANY);
     for (const { key, help } of KEYS) {

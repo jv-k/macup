@@ -25,7 +25,7 @@ const SPINNER_FRAME_MS = 150;
 /** The activity line: two rows above the frame's foot, without the frame's side. */
 const activityLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 3] ?? '').slice(1).trim();
+  return (rows[rows.length - 2] ?? '').slice(1).trim();
 };
 
 describe('the blank, loading and error states', () => {
@@ -182,11 +182,10 @@ describe('the check time limit', () => {
       await view.answer();
       const again = view.captureCharFrame();
 
-      expect(timedOut).toContain('NPM 1 ◷');
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
       expect(activityLine(timedOut)).toContain('1 timed out: npm');
-      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↑ Outdated/);
+      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
     } finally {
       await view.dispose();

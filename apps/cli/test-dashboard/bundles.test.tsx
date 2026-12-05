@@ -13,8 +13,8 @@ const render = () => renderDashboard(120, 30, BUNDLED);
 const body = (view: View): string[] => {
   const lines = view.captureCharFrame().split('\n');
   const head = lines.findIndex((l) => /Bundle +Source|Name +Target/.test(l));
-  // Each line without the frame's sides.
-  return lines.slice(head).map((l) => l.slice(1, -1).trimEnd());
+  // Each line without the screen's padding and the card's sides.
+  return lines.slice(head).map((l) => l.slice(2, -2).trimEnd());
 };
 
 const down = (view: View, times: number) =>
@@ -78,7 +78,7 @@ describe('bundles tab', () => {
           .filter(Boolean);
       expect(names()).toEqual(['git', 'ripgrep', 'jq', 'typescript', 'prettier', 'eslint']);
       expect(body(view).find((l) => l.includes('typescript'))).toMatch(
-        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +web +↑ Outdated/,
+        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +web +↓ Outdated/,
       );
 
       const steps: string[][] = [];

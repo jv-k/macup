@@ -60,6 +60,11 @@ export const GLYPHS = {
   cornerTopRight: '╮',
   cornerBottomLeft: '╰',
   cornerBottomRight: '╯',
+  /** The thumb on a card's scroll track, heavier than the side it runs along (#445). */
+  thumb: '┃',
+  /** Either end of a top bar that hides tabs, before the count it hides: `‹2` and `3›`. */
+  overflowLeft: '‹',
+  overflowRight: '›',
   /** The thin brackets either side of a key cap where the theme gives the
    *  cap no background, as `mono` does, so the cap never rests on colour. */
   capLeft: '⟨',

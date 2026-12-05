@@ -1,0 +1,91 @@
+// The mouse (#445): a click on a tab, a row, a half of the section control or
+// a hint, the wheel over the package card, and a drag on its scroll thumb.
+// Each drives OpenTUI's mock mouse at the cells the frame draws, so it proves
+// the hit testing as well as what each does. The thumb's arithmetic is proved
+// under vitest (`test/unit/dashboard/scrollbar.test.ts`).
+
+import { describe, expect, it } from 'bun:test';
+import { act } from 'react';
+import { GLYPHS } from '../src/ui/theme';
+import { renderDashboard } from './harness';
+
+type View = Awaited<ReturnType<typeof renderDashboard>>;
+
+/** Run a mouse gesture, then draw the frame. */
+async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
+  await act(async () => run(view.mockMouse));
+  await view.renderOnce();
+}
+
+/** The cell where `text` first starts in the frame. */
+function locate(view: View, text: string): { x: number; y: number } {
+  const lines = view.captureCharFrame().split('\n');
+  const y = lines.findIndex((line) => line.includes(text));
+  if (y < 0) throw new Error(`${text} is not in the frame`);
+  return { x: (lines[y] as string).indexOf(text), y };
+}
+
+/** The line the cursor is on. */
+const cursorLine = (view: View): string | undefined =>
+  view
+    .captureCharFrame()
+    .split('\n')
+    .find((line) => line.includes(GLYPHS.cursor));
+
+const names = (count: number): string[] =>
+  Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);
+
+describe('the mouse', () => {
+  it('opens a tab, moves the cursor to a row, switches the section and runs a hint on a click', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      const brew = locate(view, 'BREW');
+      await gesture(view, (m) => m.click(brew.x, brew.y));
+      expect(view.captureCharFrame()).toContain('BREW packages');
+
+      const ripgrep = locate(view, 'ripgrep');
+      await gesture(view, (m) => m.click(ripgrep.x, ripgrep.y));
+      expect(cursorLine(view)).toContain('ripgrep');
+
+      // Each half of the section control shows its view and its count.
+      const installed = locate(view, 'All installed');
+      await gesture(view, (m) => m.click(installed.x, installed.y));
+      // The counter counts every installed package, as the half says.
+      expect(view.captureCharFrame()).toMatch(/All installed (\d+) [^\n]* 1 \/ \1 /);
+      const tracked = locate(view, 'Tracked');
+      await gesture(view, (m) => m.click(tracked.x, tracked.y));
+      expect(view.captureCharFrame()).toMatch(/Tracked 3 [^\n]* 1 \/ 3 /);
+
+      const help = locate(view, '? Help');
+      await gesture(view, (m) => m.click(help.x, help.y));
+      // The help takes the package card, and its title says so.
+      expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  it('scrolls the package card with the wheel and with a drag on its thumb', async () => {
+    // At 120 by 24 the table holds 11 of the 300 rows.
+    const view = await renderDashboard(120, 24, { applist: `npm: [${names(300).join(', ')}]\n` });
+    try {
+      const row = locate(view, 'pkg-001');
+      await gesture(view, (m) => m.scroll(row.x, row.y, 'down'));
+      // Three rows a notch, and the cursor stays in view, past its context rows.
+      let frame = view.captureCharFrame();
+      expect(frame).toContain('pkg-004');
+      expect(frame).not.toContain('pkg-003');
+      expect(cursorLine(view)).toContain('pkg-006');
+
+      // The thumb is one cell of the track's eleven, so each cell it moves is about 29 rows.
+      const thumb = locate(view, GLYPHS.thumb);
+      await gesture(view, (m) => m.drag(thumb.x, thumb.y, thumb.x, thumb.y + 3));
+      frame = view.captureCharFrame();
+      expect(frame).not.toContain('pkg-004');
+      expect(locate(view, GLYPHS.thumb).y).toBe(thumb.y + 3);
+    } finally {
+      await view.dispose();
+    }
+  });
+});

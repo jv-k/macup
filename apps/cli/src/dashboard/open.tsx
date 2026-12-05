@@ -63,7 +63,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     cwd: deps.cwd ?? process.cwd(),
   };
   const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec }, round.set);
-  const renderer = await createCliRenderer({ exitOnCtrlC: false });
+  const renderer = await createCliRenderer({ exitOnCtrlC: false, useMouse: true });
   const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,

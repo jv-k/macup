@@ -1,85 +1,85 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│       SEARCH NPM  prettier                                                                                         │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ enter Search                                                                                               esc Close │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+                                                                                                                        
+ ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │      SEARCH NPM  prettier                                                                                        │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ enter Search                                                                                                 esc Close 
 "
 `;
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│       SEARCH NPM  prettier                                                                                         │
-│  ❯   prettier                Prettier is an opinionated code formatter                                               │
-│      eslint-config-prettier  Turns off rules that conflict with Prettier                                             │
-│      typescript              Tracked                                                                                 │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ ↑↓ Move  space Mark  enter Track                                                                           esc Close │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+                                                                                                                        
+ ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │      SEARCH NPM  prettier                                                                                        │ 
+ │ ❯   prettier                Prettier is an opinionated code formatter                                              │ 
+ │     eslint-config-prettier  Turns off rules that conflict with Prettier                                            │ 
+ │     typescript              Tracked                                                                                │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ↑↓ Move  space Mark  enter Track                                                                             esc Close 
 "
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   …      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│       SEARCH  Which backend?                                                                                       │
-│  ❯   brew formulas                                                                                                   │
-│      brew casks                                                                                                      │
-│      npm                                                                                                             │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ ↑↓ Move  enter Choose                                                                                      esc Close │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+                                                                                                                        
+ ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │      SEARCH  Which backend?                                                                                      │ 
+ │ ❯   brew formulas                                                                                                  │ 
+ │     brew casks                                                                                                     │ 
+ │     npm                                                                                                            │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ↑↓ Move  enter Choose                                                                                        esc Close 
 "
 `;

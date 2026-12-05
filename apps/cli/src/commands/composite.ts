@@ -55,13 +55,13 @@ import {
   printWithheld,
   rejectFlagBeforeVerb,
   runAdapters,
-  verbNames,
 } from './from-manifest';
 import { type MutationMode, buildMutationReport, printMutationReport } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { withSpinner } from './spinner';
+import { readVerbArgs } from './verb-args';
 
 /**
  * The composite's self-declaration. Not a plugin — held here rather than in
@@ -268,12 +268,13 @@ export function buildCompositeCommand(
     if (!verb) throw new Error(`composite manifest does not admit \`${name}\``);
     return {
       ...commandDefOf(verb),
-      // The composite takes no package names, so the names verbNames reads
-      // are dropped: the call is for its check, which makes a flag the verb
-      // does not declare a usage error, as on a plugin's verb (#404).
-      /** @throws ErrUsage on a flag the verb does not declare (see {@link verbNames}). */
-      setup: ({ rawArgs }: { rawArgs: string[] }) => {
-        verbNames(manifest.id, verb, rawArgs);
+      // The composite takes no package names and has no subtypes, so what
+      // readVerbArgs reads is dropped: the call is for its check, which makes
+      // a flag the verb does not declare a usage error, as on a plugin's verb
+      // (#404).
+      /** @throws ErrUsage on a flag the verb does not declare (see `readVerbArgs`). */
+      setup: ({ args, rawArgs }: { args: Record<string, unknown>; rawArgs: string[] }) => {
+        readVerbArgs(COMPOSITE_DECLARATION, verb, { args, rawArgs });
       },
     };
   };

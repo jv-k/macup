@@ -12,6 +12,7 @@ import { runCommand } from 'citty';
 import type { CommandDef, SubCommandsDef } from 'citty';
 import { type Mock, describe, expect, it } from 'vitest';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
+import type { Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import {
   captureConsole,
@@ -97,5 +98,45 @@ describe('each flag reaches the operation (#144)', () => {
 
     expect(refsPerCall(named.update as Mock)).toEqual([[{ kind: 'cask', name: 'beta' }]]);
     expect(optsPerCall(named.update as Mock)).toEqual([{ dryRun: false }]);
+  });
+});
+
+// #437: the subtype a verb acts on comes from the verb's Subtype default and
+// the manifest's own flag names, never brew's. The shortcut flags here are
+// `alpha` and `beta`; the applist keys stay brew's because the schema knows
+// no others.
+describe("a subtyped plugin whose flags are not brew's (#437)", () => {
+  const applist = tempApplist();
+  captureConsole();
+
+  function alphaBetaPlugin(): Plugin {
+    const base = fakeSubtypedPlugin();
+    return {
+      ...base,
+      manifest: {
+        ...base.manifest,
+        subtypes: [
+          { id: 'alpha', kind: 'formula', configKey: 'brew.formulas', flag: 'alpha' },
+          { id: 'beta', kind: 'cask', configKey: 'brew.casks', flag: 'beta' },
+        ],
+      },
+    };
+  }
+
+  it('list --beta lists only beta, and pin --beta writes the beta pin, not the flat one', async () => {
+    const plugin = alphaBetaPlugin();
+    const deps = fakeDeps(applist);
+    const tree = commandsFromManifest(plugin, deps).subCommands as SubCommandsDef;
+
+    await runCommand(tree.list as CommandDef, { rawArgs: ['--beta'] });
+    expect(plugin.list).toHaveBeenCalledWith(expect.anything(), {
+      subtype: 'beta',
+      onlyOutdated: false,
+    });
+
+    await runCommand(tree.pin as CommandDef, { rawArgs: ['--beta', 'foo', '1.0'] });
+    const policy = (await deps.getStore()).selectionFor('fake');
+    expect(policy.pinned.size).toBe(0);
+    expect(policy.bySubtype?.get('beta')?.pinned.get('foo')).toBe('1.0');
   });
 });

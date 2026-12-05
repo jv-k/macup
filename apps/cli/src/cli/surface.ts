@@ -709,10 +709,20 @@ export type VerbName =
  */
 export type VerbAdmission = 'capability' | 'configKeys';
 
+/**
+ * The subtype a verb acts on when its command line names none (ADR 0092):
+ * `every` subtype, the `first` declared one, or the `flat` entry that covers
+ * every subtype. A fact about the verb, the same for every plugin, so the
+ * argument reader (`commands/verb-args.ts`) reads it here rather than
+ * re-deriving it from a plugin's flag names.
+ */
+export type SubtypeDefault = 'every' | 'first' | 'flat';
+
 // One verb as the catalogue declares it, before a manifest is applied.
 interface VerbSpec {
   readonly name: VerbName;
   readonly admittedBy: VerbAdmission;
+  readonly subtypeDefault: SubtypeDefault;
   readonly description: (manifest: PluginManifest) => string;
   /** The verb's own args; a subtyped plugin's subtype args precede them. */
   readonly args: ArgsDef;
@@ -726,6 +736,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'list',
     admittedBy: 'capability',
+    subtypeDefault: 'every',
     description: (m) => `List packages tracked by ${m.displayName}.`,
     args: {
       'only-outdated': {
@@ -745,6 +756,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'install',
     admittedBy: 'capability',
+    subtypeDefault: 'first',
     description: () => 'Install packages via the plugin.',
     args: {
       'dry-run': {
@@ -770,6 +782,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'update',
     admittedBy: 'capability',
+    subtypeDefault: 'first',
     description: () => 'Upgrade outdated packages to latest.',
     args: {
       'dry-run': {
@@ -805,6 +818,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'track',
     admittedBy: 'capability',
+    subtypeDefault: 'first',
     description: () => 'Track packages in the applist (config-only).',
     args: {
       packages: {
@@ -817,6 +831,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'untrack',
     admittedBy: 'capability',
+    subtypeDefault: 'first',
     description: () => 'Untrack packages from the applist (config-only).',
     args: {
       packages: {
@@ -829,6 +844,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'pin',
     admittedBy: 'configKeys',
+    subtypeDefault: 'flat',
     description: () => 'Pin a package to a maximum version.',
     args: {
       name: { type: 'positional', required: true, description: 'Package name.' },
@@ -838,6 +854,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'unpin',
     admittedBy: 'configKeys',
+    subtypeDefault: 'flat',
     description: () => 'Remove a version pin.',
     args: {
       name: { type: 'positional', required: true, description: 'Package name.' },
@@ -846,6 +863,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'skip',
     admittedBy: 'configKeys',
+    subtypeDefault: 'flat',
     description: () => 'Skip packages from future updates.',
     args: {
       packages: { type: 'positional', required: true, description: 'Package name(s).' },
@@ -854,6 +872,7 @@ const VERBS: readonly VerbSpec[] = [
   {
     name: 'unskip',
     admittedBy: 'configKeys',
+    subtypeDefault: 'flat',
     description: () => 'Remove packages from the skip list.',
     args: {
       packages: { type: 'positional', required: true, description: 'Package name(s).' },
@@ -867,6 +886,8 @@ export interface Verb {
   /** The citty subcommand description. */
   readonly description: string;
   readonly admittedBy: VerbAdmission;
+  /** The subtype the verb acts on when its command line names none. */
+  readonly subtypeDefault: SubtypeDefault;
   /**
    * The citty arg definitions, in the order citty renders them: the plugin's
    * subtype args (`--subtype` and one shortcut per table entry that declares
@@ -978,6 +999,7 @@ export function pluginSurface(manifest: PluginManifest): PluginSurface {
       name: spec.name,
       description: spec.description(manifest),
       admittedBy: spec.admittedBy,
+      subtypeDefault: spec.subtypeDefault,
       args: { ...subtypeArgs, ...args },
       flags: [...flagsOf(args), ...shortcuts, ...subtypeFlag],
     };

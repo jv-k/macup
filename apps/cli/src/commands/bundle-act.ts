@@ -45,6 +45,7 @@ import { type ApplistRead, ConfigStore } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
 import { type Elevation, dryRunElevationNote } from '../plugins/elevation';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
+import { configKeyForSubtype } from '../plugins/subtype-table';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
 import {
@@ -61,7 +62,7 @@ import {
   updateTable,
 } from './bundle-render';
 import { exitCodeFor, withheldLines } from './mutation-report';
-import { subtypeFromArgs, validateSubtypeArg } from './subtype';
+import { readSubtypeArgs } from './verb-args';
 
 /** A bundle verb's handler: its parsed args, the run's deps, and how it asks. */
 export type BundleHandler = (
@@ -360,14 +361,12 @@ function bundleTarget(id: string): Plugin {
 }
 
 // The key the package sits under: the subtype's key from `--formula` or
-// `--cask`, read as `track` reads them, else the plugin's one key.
+// `--cask`, read as `track` reads them, else the plugin's one key. The
+// shortcuts only: these verbs declare no `--subtype`.
+/** @throws ErrUsage on two shortcut flags at once (see `readSubtypeArgs`). */
 function targetKey(plugin: Plugin, args: ParsedArgs): string {
-  const flags = { ...args, subtype: undefined };
-  const valid = validateSubtypeArg(plugin, flags);
-  if (!valid.ok) throw new ErrUsage(valid.error);
-  const subtype = subtypeFromArgs(plugin, flags);
-  const entry = plugin.manifest.subtypes?.find((s) => s.id === subtype);
-  return entry?.configKey ?? (plugin.manifest.configKeys[0] as string);
+  const subtype = readSubtypeArgs(plugin, { ...args, subtype: undefined }, 'first');
+  return configKeyForSubtype(plugin.manifest, subtype) as string;
 }
 
 // An App Store app's label: the name `list()` gives the installed app with this id.

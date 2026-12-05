@@ -34,7 +34,8 @@ reads it:
   in the order the shells and the reference show them, with `--subtype` marked as not offered to
   the shells. A verb records what admits it, a capability of the same name or the presence of
   applist keys, which is the split the help screen draws between the PLUGINS rows and the PIN /
-  SKIP section.
+  SKIP section. ADR 0092 amends this: a `Verb` also carries its Subtype default, which the
+  argument reader and the help copy read.
 
 The command factory and the composite module hand the surface's `meta` and `args` to
 `defineCommand` and own only the `run` bodies. The composite's verbs come from

@@ -53,6 +53,7 @@ export interface Model {
   updatable: number; // outdated rows among the target: what Update changes
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
   confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
+  bar: 0 | 1; // the prototype's own bar takes the last row: off unless --bar
 }
 
 export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;

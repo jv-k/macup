@@ -93,12 +93,12 @@ function TabBar({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
 }
 
 export function VariantA({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
-  const tableH = m.height - 13;
+  const tableH = m.height - 12 - m.bar;
   return (
     <box
       flexDirection="column"
       width={m.width}
-      height={m.height - 1}
+      height={m.height - m.bar}
       paddingLeft={1}
       paddingRight={1}
     >
@@ -144,13 +144,13 @@ export function VariantA({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
 export function VariantB({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const t = m.t;
   const side = 26;
-  const tableH = m.height - 12;
+  const tableH = m.height - 11 - m.bar;
   const outdated = all.filter((p) => p.tracked && p.state === 'outdated').length;
   return (
     <box
       flexDirection="column"
       width={m.width}
-      height={m.height - 1}
+      height={m.height - m.bar}
       paddingLeft={1}
       paddingRight={1}
     >
@@ -255,7 +255,7 @@ export function VariantC({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const t = m.t;
   const p = m.rows[m.cursor];
   const leftW = Math.floor((m.width - 3) * 0.62);
-  const tableH = m.height - 15;
+  const tableH = m.height - 14 - m.bar;
   const outdated = all.filter((x) => x.tracked && x.state === 'outdated').length;
   const cw = tabWindow(
     TABS.map((tab) => tab.label.length + 3),
@@ -266,7 +266,7 @@ export function VariantC({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     <box
       flexDirection="column"
       width={m.width}
-      height={m.height - 1}
+      height={m.height - m.bar}
       paddingLeft={1}
       paddingRight={1}
     >
@@ -399,7 +399,7 @@ function InfoPane({ m, w }: { m: Model; w: number }) {
 
 export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const t = m.t;
-  const tableH = m.height - 13;
+  const tableH = m.height - 12 - m.bar;
   const side = Math.min(48, Math.max(36, Math.floor(m.width * 0.34)));
   // Under 100 columns the table needs the whole width, so Info floats instead.
   const docked = m.info && m.width >= 100;
@@ -416,7 +416,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     <box
       flexDirection="column"
       width={m.width}
-      height={m.height - 1}
+      height={m.height - m.bar}
       paddingLeft={1}
       paddingRight={1}
     >

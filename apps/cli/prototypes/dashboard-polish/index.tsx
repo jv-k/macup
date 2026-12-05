@@ -5,7 +5,7 @@
 // Run: pnpm proto:polish   (or: bun index.tsx --variant=B --theme=Dracula)
 //
 // D is the owner's pick and opens first, in Monokai Pro.
-// [ and ] switch the layout. c and C switch the colours. L replays the loading
+// [ and ] switch the layout (--bar shows the prototype's switcher bar). c and C switch the colours. L replays the loading
 // card. Every other key is in the bottom bar or in the help window (?).
 // Hold Alt to see each button's key.
 // The mouse works on tabs, rows, the section halves, the buttons and tiles,
@@ -20,6 +20,9 @@ import type { Actions, Float, Model, Section } from './parts';
 import { Floats, Switcher, TABS, actionsFor, bigWindow, pkgKey, windowLength } from './parts';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
+
+// The prototype's switcher bar is off. Run with --bar to show it.
+const BAR: 0 | 1 = process.argv.includes('--bar') ? 1 : 0;
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 
@@ -101,7 +104,7 @@ export function App({
     );
   }, [pkgs, tab, section]);
 
-  const visible = Math.max(3, height - VARIANTS[variant].chrome);
+  const visible = Math.max(3, height - VARIANTS[variant].chrome + 1 - BAR);
   const pageRows = bigWindow(width, height).rows;
   const wLen = windowLength({ float, doctorTicks, updateTicks, width, height });
   const wMax = Math.max(0, wLen - pageRows);
@@ -379,12 +382,13 @@ export function App({
     updatable,
     allOutdated,
     confirmAt,
+    bar: BAR,
   };
   const V = VARIANTS[variant];
   return (
     <box flexDirection="column" width={width} height={height} backgroundColor={m.t.bg}>
       <V.C m={m} a={a} all={pkgs} />
-      <Switcher variant={V.key} name={V.name} theme={m.t.name} note={m.t.note} />
+      {BAR ? <Switcher variant={V.key} name={V.name} theme={m.t.name} note={m.t.note} /> : null}
       <Floats m={m} a={a} />
     </box>
   );

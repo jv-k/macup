@@ -50,21 +50,12 @@ export type BundleApplist = Pick<
   | 'save'
 >;
 
-/** What every bundle verb reads. */
-export interface BundleDeps {
+/** What every bundle verb reads: the machine, less the runner, which `ctx` carries. */
+export interface BundleDeps extends Omit<AdoptedMachine, 'exec'> {
   /** The applist this run reads and writes. */
   readonly store: BundleApplist;
-  /** That applist's path, to name in messages. */
-  readonly applistPath: string;
-  /** For the bundles, cache and state directories. */
-  readonly env: Readonly<Record<string, string | undefined>>;
-  readonly home: string;
-  /** For a relative path reference. */
-  readonly cwd: string;
   /** The runner, logger and signal every plugin call and fetch goes through. */
   readonly ctx: PluginContext;
-  /** The plugins whose targets apply. The built-ins when absent. */
-  readonly plugins?: readonly Plugin[];
   /** The process facts the state lock reads, for a test to fake. */
   readonly lock?: StateLockDeps;
   /** The clock for the times `state.yaml` records. */

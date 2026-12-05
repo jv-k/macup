@@ -36,9 +36,10 @@
 import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
-import type { ExecRunner, Plugin } from '../plugins/types';
+import type { Plugin } from '../plugins/types';
 import {
   type AdoptedBundle,
+  type AdoptedMachine,
   type AdoptedSet,
   type AdoptedSource,
   openAdoptedSet,
@@ -233,22 +234,13 @@ export type TrackedUse = 'read' | 'act';
 export type TrackedOpener = (literal: AdoptingStore, use: TrackedUse) => Promise<PolicyStore>;
 
 /** What {@link createTrackedOpener} reads, and where it reports. */
-export interface TrackedOpenerDeps {
-  /** For the bundles, cache and state directories. */
-  readonly env: Readonly<Record<string, string | undefined>>;
-  readonly home: string;
-  /** For a relative path reference. */
-  readonly cwd: string;
-  /** The runner a fetch would go through. The resolve is offline, so nothing reaches it. */
-  readonly exec: ExecRunner;
-  /** The applist this run reads, to name in messages. */
+export interface TrackedOpenerDeps extends Omit<AdoptedMachine, 'applistPath'> {
+  /** The applist this run reads, to name in messages. Read when the set opens. */
   readonly applistPath: () => string;
   /** Print one warning line to stderr. */
   readonly warn: (line: string) => void;
   /** Make the run exit non-zero. */
   readonly fail: () => void;
-  /** The plugins whose keys and identity rules apply. The built-ins when absent. */
-  readonly plugins?: readonly Plugin[];
 }
 
 // The adopted set over a literal store, opened offline on the opener's machine.

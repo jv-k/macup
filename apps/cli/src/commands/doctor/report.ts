@@ -12,6 +12,7 @@
  * @module
  */
 
+import type { AdoptedMachine } from '../../bundles/adopted';
 import type { PathResolution } from '../../config/paths';
 import type { ExecRunner, Logger, Plugin } from '../../plugins/types';
 import type { SystemInfo } from '../../system-info';
@@ -38,11 +39,9 @@ export interface Section {
 
 /** Everything a check needs, injected so tests can drive the checks
  * against a FixtureExecRunner + tmp dirs without touching the machine. */
-export interface CheckDeps {
+export interface CheckDeps extends Omit<AdoptedMachine, 'applistPath'> {
   readonly env: NodeJS.ProcessEnv;
-  readonly home: string;
-  /** For a relative bundle path reference. */
-  readonly cwd: string;
+  /** The runner every plugin probe goes through. The bundles check's resolve is offline. */
   readonly exec: ExecRunner;
   /** Logger handed to plugin probes. Doctor passes a silent one — probe
    * chatter becomes CheckResults, not loose console lines. */

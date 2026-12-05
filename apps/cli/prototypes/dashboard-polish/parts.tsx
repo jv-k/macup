@@ -63,7 +63,6 @@ export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;
 
 export type ActionId =
   | 'update'
-  | 'updateAll'
   | 'install'
   | 'reinstall'
   | 'track'
@@ -84,15 +83,10 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 // the cursor when none is marked. Each one names how many rows it touches.
 // The menu for the marked rows, or the row at the cursor. Each entry counts
 // the rows it changes, and an entry that changes none is left out. Update all
-// reaches past the rows, to every tracked outdated package in the tab. The
-// one destructive entry, Uninstall, comes last, in the bad colour, and asks
+// is not here: it acts on the whole tab, not on these rows, so it stays a
+// button and the U key. The one destructive entry, Uninstall, comes last, in the bad colour, and asks
 // before it runs.
-export function actionsFor(
-  target: Pkg[],
-  sidebar: boolean,
-  allOutdated: number,
-  scope: string,
-): Action[] {
+export function actionsFor(target: Pkg[], sidebar: boolean): Action[] {
   const out: Action[] = [];
   const outdated = target.filter((p) => p.state === 'outdated').length;
   const missing = target.filter((p) => p.state === 'missing').length;
@@ -101,8 +95,6 @@ export function actionsFor(
   const tracked = target.length - untracked;
   if (outdated)
     out.push({ id: 'update', key: 'u', label: `Update ${plural(outdated, 'package')}` });
-  if (allOutdated)
-    out.push({ id: 'updateAll', key: 'U', label: `Update all ${allOutdated} in ${scope}` });
   if (missing)
     out.push({ id: 'install', key: 'i', label: `Install ${plural(missing, 'package')}` });
   if (installed)
@@ -801,8 +793,8 @@ export function AboutWindow({ m, a }: { m: Model; a: Actions }) {
 export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
   const title = m.marked.size
-    ? `Actions for ${plural(m.marked.size, 'marked row')}`
-    : `Actions for ${m.rows[m.cursor]?.name ?? ''}`;
+    ? `Actions for: ${plural(m.marked.size, 'marked row')}`
+    : `Actions for: ${m.rows[m.cursor]?.name ?? ''}`;
   const w = Math.max(40, title.length + 8);
   return (
     <Floating

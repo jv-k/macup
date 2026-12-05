@@ -194,12 +194,7 @@ export function App({
     (p) =>
       (TABS[tab].id === 'all' || p.backend === TABS[tab].id) && p.tracked && p.state === 'outdated',
   );
-  const actions = actionsFor(
-    target,
-    VARIANTS[variant].key === 'D',
-    allOutdated.length,
-    TABS[tab].id === 'all' ? 'every plugin' : TABS[tab].label,
-  );
+  const actions = actionsFor(target, VARIANTS[variant].key === 'D');
   // A confirm dialog: Update all starts on its yes button, Uninstall on Cancel.
   const ask = (kind: ConfirmKind, list: Pkg[]) => {
     setConfirmKind(kind);
@@ -287,7 +282,6 @@ export function App({
           'uninstall',
           target.filter((p) => p.state !== 'missing'),
         );
-      if (id === 'updateAll') return a.askUpdateAll();
       if (id === 'update' || id === 'install' || id === 'reinstall') a.open('update');
       else {
         if (id === 'track' || id === 'untrack')

@@ -8,6 +8,9 @@
  * @module
  */
 
+import { ErrUsage } from '../errors';
+import { printErr } from '../ui/log';
+
 /** The shells macup emits integration and completions for. */
 export type Shell = 'zsh' | 'bash' | 'fish';
 
@@ -30,30 +33,26 @@ export function detectShellFromEnv(env: NodeJS.ProcessEnv): Shell | undefined {
 
 /**
  * A completion command's shell argument as a {@link Shell}: the named shell, or
- * the one `$SHELL` names when the value is empty. Reports a shell it cannot
- * resolve on stderr and sets `process.exitCode` to 1, so the caller only has
- * to stop.
+ * the one `$SHELL` names when the value is empty, with a note on stderr saying
+ * which it detected.
  * @param value the `shell` positional as citty parsed it; omitted or `''` asks
  * for auto-detection.
- * @returns undefined when the shell is unknown or cannot be detected.
+ * @throws ErrUsage when the shell is unknown or cannot be detected. The error
+ * boundary prints it as `error: <message>` and exits 1.
  */
-export function resolveShellArg(value: unknown, env: NodeJS.ProcessEnv): Shell | undefined {
+export function resolveShellArg(value: unknown, env: NodeJS.ProcessEnv): Shell {
   if (value === undefined || value === '') {
     const detected = detectShellFromEnv(env);
     if (!detected) {
-      console.error(
-        `error: could not detect shell from $SHELL. Pass one of: ${SUPPORTED_SHELLS.join(', ')}.`,
+      throw new ErrUsage(
+        `could not detect shell from $SHELL. Pass one of: ${SUPPORTED_SHELLS.join(', ')}.`,
       );
-      process.exitCode = 1;
-      return undefined;
     }
-    console.error(`[detected ${detected} from $SHELL]`);
+    printErr(`[detected ${detected} from $SHELL]`);
     return detected;
   }
   if (typeof value === 'string' && isShell(value)) return value;
-  console.error(
-    `error: unknown shell "${String(value)}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`,
+  throw new ErrUsage(
+    `unknown shell "${String(value)}". Supported: ${SUPPORTED_SHELLS.join(', ')}.`,
   );
-  process.exitCode = 1;
-  return undefined;
 }

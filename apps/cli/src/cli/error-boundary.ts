@@ -16,14 +16,15 @@
 
 import type { ArgsDef, CommandDef } from 'citty';
 import { MacupError } from '../errors';
+import { printErr } from '../ui/log';
 
 /**
  * Print a {@link MacupError} as the user reads it, its message alone, and
- * return the exit code it carries. The boundary below and the dispatcher's
- * catch for a `setup` hook (`dispatch.ts`) both print through it.
+ * return the exit code it carries. Shared, so an error caught outside the
+ * boundary below prints exactly as one caught inside it.
  */
 export function reportMacupError(err: MacupError): number {
-  console.error(`error: ${err.message}`);
+  printErr(`error: ${err.message}`);
   return err.exitCode;
 }
 

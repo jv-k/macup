@@ -30,7 +30,9 @@ import type { CliDeps } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
+import { ErrUsage } from '../errors';
 import { detectInstalled } from '../plugins/detect';
+import { printErr } from '../ui/log';
 import { confirm, confirmed } from '../ui/prompt';
 import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
@@ -111,6 +113,7 @@ export function renderInitSnippet(shell: Shell): string {
 export function buildInitCommand(deps: CliDeps) {
   return defineCommand({
     ...nounCommandDef('init'),
+    /** @throws ErrUsage when the shell argument names an unsupported shell. */
     async run({ args }) {
       const shellArg = args.shell as string | undefined;
 
@@ -128,11 +131,7 @@ export function buildInitCommand(deps: CliDeps) {
       }
 
       if (!isShell(shellArg)) {
-        console.error(
-          `error: unknown shell "${shellArg}" (expected ${SUPPORTED_SHELLS.join(', ')})`,
-        );
-        process.exitCode = 1;
-        return;
+        throw new ErrUsage(`unknown shell "${shellArg}" (expected ${SUPPORTED_SHELLS.join(', ')})`);
       }
 
       process.stdout.write(renderInitSnippet(shellArg));
@@ -160,7 +159,7 @@ async function runInitScaffoldAction(
     plan,
     applistPath: paths.applistPath,
     print: (s: string) => console.log(s),
-    printErr: (s: string) => console.error(s),
+    printErr,
     dryRun: opts.dryRun,
     interactive: process.stdin.isTTY === true,
     force: opts.force,

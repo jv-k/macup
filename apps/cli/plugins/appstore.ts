@@ -53,13 +53,16 @@ async function fetchStatus(ctx: PluginContext, onlyOutdated: boolean): Promise<P
   // Adam id — so currency is undeterminable. Report 'unknown' rather than a
   // false 'current' (ADR 0036). 'unknown' is not 'outdated', so an onlyOutdated
   // query returns nothing, and there is no point querying `mas outdated`.
+  // A fallback row has no id: the bundle identifier is not an App Store id, so
+  // it stays on the MasEntry for the Xcode filter, and the row matches by name
+  // (ADR 0080, ADR 0090 amendment, #475).
   if (listed.length === 0) {
     if (onlyOutdated) return [];
     const fsApps = (await discoverInstalledMasApps(ctx, APP_STORE_SEARCH_DIRS)).filter(
       (e) => !XCODE_IDS.has(e.id),
     );
     return fsApps.map((e) => ({
-      ref: { kind: 'appstore', name: e.name, id: e.id },
+      ref: { kind: 'appstore', name: e.name },
       installed: true,
       installedVersion: e.version,
       updateStatus: 'unknown' as const,

@@ -30,7 +30,9 @@ export interface PackageRef {
   /**
    * Backend-assigned identifier where the name is not the handle for
    * operations — an App Store numeric id, say. Dropping this is what made
-   * `mas upgrade` receive a display name and fail (#73).
+   * `mas upgrade` receive a display name and fail (#73). It holds only an id
+   * the backend assigned, never a bundle identifier: a ref with no such id
+   * leaves it unset and matches by name (ADR 0090, #475).
    */
   id?: string;
   /** Version ceiling from the applist's `pins`, when this package has one. */

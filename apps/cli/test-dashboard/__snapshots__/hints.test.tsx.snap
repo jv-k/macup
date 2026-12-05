@@ -21,7 +21,7 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
  │     pgup pgdn  Move a page                t    Track or untrack            │ 
  │     home g     Jump to the top            s    Search and track            │ 
  │     end G      Jump to the bottom         r    Check again                 │ 
- │     enter      Open a bundle              y    Confirm untrack or back out │ 
+ │     enter      Open a bundle              y    Confirm a question          │ 
  │                                                                            │ 
  │     Select                                View                             │ 
  │     space      Mark the row               a    Tracked or all installed    │ 

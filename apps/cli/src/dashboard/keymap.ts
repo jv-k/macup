@@ -72,7 +72,8 @@ export type Modal =
   | { readonly kind: 'overlay'; readonly overlay: Overlay }
   /** A bundle's preview of `verb`, planned or shown. */
   | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
-  | { readonly kind: 'confirm' | 'filter' | 'help' };
+  /** Update all's confirm dialog (#445): its buttons answer it. */
+  | { readonly kind: 'confirm' | 'confirm-all' | 'filter' | 'help' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -114,6 +115,12 @@ export type Action =
   | { readonly kind: 'type' }
   | { readonly kind: 'keep-filter' }
   | { readonly kind: 'clear-filter' }
+  /** In Update all's dialog: y confirms, enter presses the focused button, an arrow moves the focus. */
+  | { readonly kind: 'confirm-all' }
+  | { readonly kind: 'press-dialog' }
+  | { readonly kind: 'dialog-focus' }
+  /** n or Escape in Update all's dialog: close it with nothing run. */
+  | { readonly kind: 'cancel-all' }
   /** Escape on the table with rows marked and no filter kept: drop every mark (#445). */
   | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
@@ -250,7 +257,7 @@ const HELP = {
   track: { group: 'Act', keys: 't', says: 'Track or untrack' },
   search: { group: 'Act', keys: 's', says: 'Search and track' },
   check: { group: 'Act', keys: 'r', says: 'Check again' },
-  confirm: { group: 'Act', keys: 'y', says: 'Confirm untrack or back out' },
+  confirm: { group: 'Act', keys: 'y', says: 'Confirm a question' },
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
@@ -597,6 +604,38 @@ const BINDINGS: readonly Binding[] = [
   },
   quits('confirm'),
   { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
+  // Update all's dialog (#445): it holds every key but these.
+  {
+    layer: 'confirm-all',
+    takes: isReturn,
+    live: always,
+    action: () => ({ kind: 'press-dialog' }),
+    hint: { cap: 'enter', word: 'Choose' },
+    help: HELP.confirm,
+  },
+  {
+    layer: 'confirm-all',
+    takes: named('y'),
+    live: always,
+    action: () => ({ kind: 'confirm-all' }),
+    hint: { cap: 'y', word: 'Update' },
+    help: HELP.confirm,
+  },
+  {
+    layer: 'confirm-all',
+    takes: (key) => key.name === 'escape' || key.name === 'n',
+    live: always,
+    action: () => ({ kind: 'cancel-all' }),
+    hint: { cap: 'esc', word: 'Cancel' },
+    help: HELP.escape,
+  },
+  {
+    layer: 'confirm-all',
+    takes: (key) => ['left', 'right', 'up', 'down', 'tab'].includes(key.name),
+    live: always,
+    action: () => ({ kind: 'dialog-focus' }),
+  },
+  quits('confirm-all'),
   // The filter takes every key while it is typed: Return keeps it, Escape clears it.
   {
     layer: 'filter',

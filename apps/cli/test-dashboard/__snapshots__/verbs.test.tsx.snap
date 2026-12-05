@@ -4,7 +4,7 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
 " ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                 
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 1  All installed 4                                                                                  1 / 1 │ 
+ │  Tracked 1  All installed 4                                                           Update   Update all 0  1 / 1 │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   typescript                                                       5.3.3                         ✔ Current       │ 
  │                                                                                                                    │ 

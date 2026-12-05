@@ -86,6 +86,24 @@ describe('route', () => {
       { kind: 'clear-filter' },
     ],
     ['esc clears the marks', on({}, { marked: true }), press('escape'), { kind: 'clear-marks' }],
+    ...(
+      [
+        ['y', { kind: 'confirm-all' }],
+        ['return', { kind: 'press-dialog' }],
+        ['n', { kind: 'cancel-all' }],
+        ['escape', { kind: 'cancel-all' }],
+        ['right', { kind: 'dialog-focus' }],
+        ['q', { kind: 'quit' }],
+      ] as const
+    ).map(
+      ([key, action]) =>
+        [
+          `Update all's dialog takes ${key}`,
+          on({ modal: { kind: 'confirm-all' } }),
+          press(key),
+          action,
+        ] as const,
+    ),
     [
       'esc clears a kept filter before the marks',
       on({}, { filtered: true, marked: true }),
@@ -530,7 +548,7 @@ describe('helpGroups', () => {
           ['t', 'Track or untrack'],
           ['s', 'Search and track'],
           ['r', 'Check again'],
-          ['y', 'Confirm untrack or back out'],
+          ['y', 'Confirm a question'],
         ],
       },
       {
@@ -595,6 +613,7 @@ const ANY = press('c');
 
 const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],
+  ["Update all's dialog", on({ modal: { kind: 'confirm-all' } })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
   ['a kept filter', on({}, { filtered: true })],

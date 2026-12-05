@@ -95,4 +95,28 @@ describe('the mouse', () => {
       await view.dispose();
     }
   });
+
+  it('asks before Update all, lists what it will update, and answers to a click or y', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      const button = locate(view, 'Update all 5');
+      await gesture(view, (m) => m.click(button.x, button.y));
+      const asked = view.captureCharFrame();
+      expect(asked).toContain('Update 5 outdated packages in every plugin?');
+      expect(asked).toContain(`git  brew  2.40.0 ${GLYPHS.arrow} 2.43.0`);
+
+      // Cancel closes it with nothing run, and y runs it.
+      const cancel = locate(view, ' Cancel ');
+      await gesture(view, (m) => m.click(cancel.x + 1, cancel.y));
+      expect(view.captureCharFrame()).not.toContain('outdated packages in every plugin?');
+      expect(view.captureCharFrame()).not.toContain('Output');
+      await view.press(() => view.mockInput.pressKey('U'));
+      await view.press(() => view.mockInput.pressKey('y'));
+      expect(view.captureCharFrame()).toContain('Output');
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
 });

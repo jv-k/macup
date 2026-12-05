@@ -52,6 +52,30 @@ export const TAG_GAP = 1;
 /** Cells of padding either side of a tag's word, inside its fill. */
 export const TAG_PADDING = 1;
 
+/** Cells between two controls in a row: the header's buttons, its filter and its counter. */
+export const CONTROL_GAP = 1;
+
+/** Cells of padding either side of a button's word, inside its fill. */
+export const BUTTON_PADDING = 1;
+
+/** Cells, or rows, a floating window's border takes from its size: one each side. */
+export const WINDOW_BORDER = 2;
+
+/** Cells between a floating window's border and what it holds, each side. */
+export const WINDOW_PADDING = 2;
+
+/** Cells a floating window keeps clear of the screen's sides at the least. */
+export const WINDOW_MARGIN = 2;
+
+/** Cells between the two buttons of a confirm dialog. */
+export const DIALOG_BUTTON_GAP = 2;
+
+/** Cells of padding either side of a dialog button's words, inside its fill. */
+export const DIALOG_BUTTON_PADDING = 1;
+
+/** The packages a confirm dialog lists before it says how many more there are. */
+export const DIALOG_LIST_ROWS = 8;
+
 /** Rows the wheel moves a card's list for each notch. */
 export const WHEEL_ROWS = 3;
 

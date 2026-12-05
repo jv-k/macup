@@ -4,7 +4,7 @@ exports[`tracking from the full list switches a tab to everything installed on a
 " ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 3  All installed 6                                                                                  1 / 6 │ 
+ │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 6 │ 
  │       Name                                                           Installed  Latest     Pin     State           │ 
  │ ❯   • git                                                            2.40.0     2.43.0             ↓ Outdated      │ 
  │       curl                                                           8.0.0                         ✔ Current       │ 
@@ -32,7 +32,7 @@ exports[`tracking from the full list filters the table by a part of the name, sh
 " ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                            /RIP 1 / 2 │ 
+ │  Tracked 9  All installed 17                                                    /RIP  Update   Update all 5  1 / 2 │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep                                                brew      14.0.0                        ✔ Current       │ 
  │     typescript                                             npm       5.3.3      5.4.0              ↓ Outdated      │ 

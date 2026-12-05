@@ -20,7 +20,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { CLIP_GAP, TAB_GAP, TAB_PADDING, spaces } from './layout';
+import { BUTTON_PADDING, CLIP_GAP, TAB_GAP, TAB_PADDING, spaces } from './layout';
 import type { Palette } from './pill';
 import type { TabMark } from './rows';
 import { tabWindow } from './size';
@@ -119,11 +119,47 @@ export function TabBar({
   );
 }
 
+/** Cells a header button takes around its `label`: its padding. */
+export const headerButtonCells = (label: string): number => visualWidth(label) + 2 * BUTTON_PADDING;
+
+/**
+ * A button in the package card's header: its word on the theme's faint
+ * fill, in the text colour. A button with nothing to do is drawn faint and
+ * takes no click.
+ */
+export function HeaderButton({
+  label,
+  live,
+  colors,
+  onPress,
+}: {
+  label: string;
+  live: boolean;
+  colors: Palette;
+  onPress: () => void;
+}): ReactNode {
+  const pad = spaces(BUTTON_PADDING);
+  return (
+    <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
+      <span {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted })}>
+        {`${pad}${label}${pad}`}
+      </span>
+    </text>
+  );
+}
+
 /** One half of the section control. */
 export interface Segment {
   readonly label: string;
   readonly count: number;
 }
+
+/** Cells the section control takes. */
+export const segmentCells = (segments: readonly Segment[]): number =>
+  segments.reduce(
+    (sum, s) => sum + visualWidth(s.label) + String(s.count).length + 3 * TAB_PADDING,
+    0,
+  );
 
 /** The section control: each half's label and count, the active one filled. */
 export function Segments({

@@ -91,12 +91,14 @@ import {
 import { Card } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
+import { UpdateAllDialog } from './dialog';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HelpOverlayView, HintLine } from './help';
 import { type Action, type Modal, type Mode, hintKey, hints as keyMapHints, route } from './keymap';
 import {
   CARD_HEADER_ROWS,
+  CONTROL_GAP,
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -146,7 +148,7 @@ import {
   fitView,
   overlayRows,
 } from './size';
-import { Segments, TabBar } from './tab-bar';
+import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 
@@ -583,6 +585,8 @@ export function Dashboard({
   // A line the activity line says until the next key, and the rows an untrack waits to untrack.
   const [notice, setNotice] = useState<string | undefined>();
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
+  // Update all's dialog while it is open, and the button with the focus: 0 for yes.
+  const [updatingAll, setUpdatingAll] = useState<{ readonly focus: 0 | 1 } | undefined>();
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
@@ -750,6 +754,16 @@ export function Dashboard({
     setConfirming(picked);
   };
 
+  // The tracked packages on the tab with an update, which Update all updates.
+  const outdated = tableRows(plugins, tracked, checks, tabId, 'tracked').filter(
+    (r) => r.state === 'outdated',
+  );
+  const updateAll = () => {
+    setUpdatingAll(undefined);
+    if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
+    start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
+  };
+
   const clearFilter = () => {
     dropFilter();
     setCursor(0);
@@ -772,13 +786,15 @@ export function Dashboard({
             verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
             shows: previewing.step === 'preview',
           }
-        : confirming !== undefined
-          ? { kind: 'confirm' }
-          : filtering
-            ? { kind: 'filter' }
-            : helpOpen
-              ? { kind: 'help' }
-              : undefined;
+        : updatingAll !== undefined
+          ? { kind: 'confirm-all' }
+          : confirming !== undefined
+            ? { kind: 'confirm' }
+            : filtering
+              ? { kind: 'filter' }
+              : helpOpen
+                ? { kind: 'help' }
+                : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -859,13 +875,20 @@ export function Dashboard({
         if (row !== undefined) marks.toggle(row.key);
         return setCursor(scrollTo('row-down', at, rows.length, split.table));
       }
+      // U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
-        if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
-        return start({
-          verb: 'update-all',
-          backends: plugins.map((p) => p.manifest.id),
-          composite: true,
-        });
+        if (outdated.length === 0) return setNotice('Every tracked package here is current');
+        return setUpdatingAll({ focus: 0 });
+      case 'confirm-all':
+        return updateAll();
+      case 'press-dialog':
+        return updatingAll?.focus === 1 ? setUpdatingAll(undefined) : updateAll();
+      case 'dialog-focus':
+        return setUpdatingAll((now) =>
+          now === undefined ? now : { focus: now.focus === 0 ? 1 : 0 },
+        );
+      case 'cancel-all':
+        return setUpdatingAll(undefined);
       case 'update':
         return start({ verb: 'update', rows: targets() });
       case 'install':
@@ -985,7 +1008,7 @@ export function Dashboard({
     short,
   );
   // The package table: a header row, the column heads, then the rows.
-  const table = !help && !overlay && !onBundles && !onDoctor;
+  const table = !help && !overlay && !onBundles && !onDoctor && updatingAll === undefined;
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
@@ -1011,17 +1034,33 @@ export function Dashboard({
           : tabId === ALL_TAB
             ? 'Showing from all plugins'
             : `${label} packages`;
-  // The header's right end: the filter, and the cursor's place in the list.
-  const headerRight = [
-    ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
-    ...(rows.length > 0 ? [`${at + 1} / ${rows.length}`] : []),
-  ].join(spaces(TITLE_GAP));
+  // The header's right end: the filter, the two update buttons, and the
+  // cursor's place in the list, which hides when the header has no room for it.
+  const filterText = filtering || filter.value !== '' ? `/${filter.value}` : '';
+  const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
+  const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
   const trackedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'tracked').length
     : viewRows.length;
   const installedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'installed').length
     : 0;
+  const segments = [
+    { label: 'Tracked', count: trackedCount },
+    { label: 'All installed', count: installedCount },
+  ];
+  const updateLabel = marks.marked.size > 0 ? `Update ${marks.marked.size} marked` : 'Update';
+  const updateAllLabel = `Update all ${outdated.length}`;
+  const showCounter =
+    counterText !== '' &&
+    (trackable ? segmentCells(segments) : 0) +
+      (filterText === '' ? 0 : visualWidth(filterText) + CONTROL_GAP) +
+      headerButtonCells(updateLabel) +
+      CONTROL_GAP +
+      headerButtonCells(updateAllLabel) +
+      CONTROL_GAP +
+      visualWidth(counterText) <=
+      content;
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -1084,7 +1123,18 @@ export function Dashboard({
             }
           : {})}
       >
-        {help ? (
+        {updatingAll !== undefined ? (
+          <UpdateAllDialog
+            rows={outdated}
+            where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
+            focus={updatingAll.focus}
+            width={content}
+            height={cardRows}
+            colors={theme}
+            onYes={updateAll}
+            onNo={() => setUpdatingAll(undefined)}
+          />
+        ) : help ? (
           // The help has the header's rows, the table's, its head's, and the Selected card's it hides.
           <HelpOverlayView
             rows={overlayRows(fit, split.table)}
@@ -1142,19 +1192,36 @@ export function Dashboard({
             <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
               {trackable ? (
                 <Segments
-                  segments={[
-                    { label: 'Tracked', count: trackedCount },
-                    { label: 'All installed', count: installedCount },
-                  ]}
+                  segments={segments}
                   active={view === 'installed' ? 1 : 0}
                   colors={theme}
                   onPick={(i) => pickView(i === 1)}
                 />
               ) : null}
               <box flexGrow={1} />
-              <text wrapMode="none" fg={filtering ? theme.selection : theme.muted}>
-                {headerRight}
-              </text>
+              {filterText === '' ? null : (
+                <text wrapMode="none" fg={filtering ? theme.selection : theme.muted}>
+                  {`${filterText}${spaces(CONTROL_GAP)}`}
+                </text>
+              )}
+              <HeaderButton
+                label={updateLabel}
+                live={canUpdate}
+                colors={theme}
+                onPress={() => pressHint('u')}
+              />
+              <text>{spaces(CONTROL_GAP)}</text>
+              <HeaderButton
+                label={updateAllLabel}
+                live={outdated.length > 0 && running === undefined}
+                colors={theme}
+                onPress={() => pressHint('U')}
+              />
+              {showCounter ? (
+                <text wrapMode="none" fg={theme.muted}>
+                  {`${spaces(CONTROL_GAP)}${counterText}`}
+                </text>
+              ) : null}
             </box>
             <TableHead
               columns={columns}

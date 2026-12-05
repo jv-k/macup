@@ -115,7 +115,8 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
   const identity = identityOf(deps);
   const resolved = await resolveRef(deps, ref, { offline: true });
   const set = await openAdoptedFor(deps);
-  const spellings = spellingsOf(ref, resolved.portable);
+  // A path reference is never tracked, so it has no last-known set to move from (ADR 0041).
+  const spellings = resolved.portable === undefined ? [] : spellingsOf(ref, resolved.portable);
 
   const rows = bundlePackages(plugins, { flat: resolved.flat });
   const fresh = rows.map((row) => row.record);

@@ -17,10 +17,8 @@
  *
  * The set is a data record that keeps the state it read, and the functions
  * here take it as an argument, so a bundle plan that carries it stays data
- * (ADR 0054). They judge in memory, with no second read or resolve: the
- * last-known set and the adopted entry by every spelling, the claims and keep
- * reason of a package, the "without" and "with-fresh" views, the move and
- * surplus of a fresh resolution, and the writers' plan-time state.
+ * (ADR 0054). They judge in memory, so a run reads `state.yaml` and resolves
+ * each adopted bundle once, however many answers its plan needs.
  *
  * Every comparison goes through the plugin's `packageIdentity` rule
  * (ADR 0074). This module reads only: it writes no file.
@@ -176,18 +174,25 @@ export function spellingsOf(ref: string, portable: string | undefined): string[]
   return portable === undefined || portable === ref ? [ref] : [ref, portable];
 }
 
-// The first spelling `state.yaml` holds a last-known set under. Writers
-// record one only under the portable identity (ADR 0080), and a reader tries
-// the reference first.
-function lastKnownKey(state: State | undefined, spellings: readonly string[]): string | undefined {
-  if (state === undefined) return undefined;
-  return spellings.find((key) => Object.hasOwn(state.bundles, key));
-}
-
 /** A last-known set, and the key `state.yaml` holds it under. */
 export interface LastKnownEntry {
   readonly key: string;
   readonly lastKnown: LastKnownSet;
+}
+
+// The last-known set under the first spelling `state.yaml` holds. Writers
+// record one only under the portable identity (ADR 0080), and a reader tries
+// the reference first.
+function findLastKnown(
+  state: State | undefined,
+  spellings: readonly string[],
+): LastKnownEntry | undefined {
+  if (state === undefined) return undefined;
+  for (const key of spellings) {
+    const lastKnown = state.bundles[key];
+    if (Object.hasOwn(state.bundles, key) && lastKnown !== undefined) return { key, lastKnown };
+  }
+  return undefined;
 }
 
 /**
@@ -198,9 +203,7 @@ export function lastKnownOf(
   set: AdoptedSet,
   spellings: readonly string[],
 ): LastKnownEntry | undefined {
-  const key = lastKnownKey(set.stateFile, spellings);
-  const lastKnown = key === undefined ? undefined : set.stateFile?.bundles[key];
-  return key === undefined || lastKnown === undefined ? undefined : { key, lastKnown };
+  return findLastKnown(set.stateFile, spellings);
 }
 
 /** A bundle's entry under `bundles:` by every spelling, in the order given. */
@@ -263,7 +266,7 @@ interface Resolution {
 }
 
 /** One bundle before the set judges its surplus, which needs every other bundle. */
-type Judged = Omit<AdoptedBundle, 'surplus'>;
+type Unjudged = Omit<AdoptedBundle, 'surplus'>;
 
 /** What the set holds beside its bundles and the answers judged over them. */
 type SetBase = Omit<AdoptedSet, 'bundles' | 'stateOnly' | 'noState'>;
@@ -273,9 +276,8 @@ function entryOf(
   state: State | undefined,
   plugins: readonly Plugin[],
   identity: IdentityRule,
-): Judged {
-  const key = lastKnownKey(state, spellingsOf(r.ref, r.resolved?.portable));
-  const lastKnown = key === undefined ? undefined : state?.bundles[key];
+): Unjudged {
+  const lastKnown = findLastKnown(state, spellingsOf(r.ref, r.resolved?.portable))?.lastKnown;
   const fresh = r.resolved === undefined ? undefined : bundleRecords(plugins, r.resolved.flat);
   const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
   const moved =
@@ -299,22 +301,25 @@ function entryOf(
 // none of them reads, and the bundles with none. Surplus needs every bundle's
 // contribution first, because a package another bundle claims is never
 // surplus (ADR 0063).
-function judge(base: SetBase, entries: readonly Judged[]): AdoptedSet {
+function judge(base: SetBase, entries: readonly Unjudged[]): AdoptedSet {
   const state = base.stateFile;
-  const claims: AdoptedSet = {
+  // Every bundle's contribution, for the claims a surplus check reads.
+  const claimants: AdoptedSet = {
     ...base,
     bundles: entries.map((e) => ({ ...e, surplus: [] })),
     stateOnly: [],
     noState: [],
   };
   const used = new Set(
-    entries.flatMap((e) => lastKnownKey(state, spellingsOf(e.ref, e.resolved?.portable)) ?? []),
+    entries.flatMap(
+      (e) => findLastKnown(state, spellingsOf(e.ref, e.resolved?.portable))?.key ?? [],
+    ),
   );
   return {
     ...base,
     bundles: entries.map((e) => ({
       ...e,
-      surplus: (e.moved?.dropped ?? []).filter((pkg) => keepReasonOf(claims, pkg) === undefined),
+      surplus: (e.moved?.dropped ?? []).filter((pkg) => keepReasonOf(claimants, pkg) === undefined),
     })),
     stateOnly: state === undefined ? [] : Object.keys(state.bundles).filter((k) => !used.has(k)),
     noState: state === undefined ? [] : entries.filter((e) => !e.lastKnown).map((e) => e.ref),
@@ -354,7 +359,7 @@ export function viewWithFresh(
     set.identity,
   );
   const at = set.bundles.findIndex((b) => spellings.includes(b.ref));
-  const bundles: Judged[] = set.bundles.filter((b) => !spellings.includes(b.ref));
+  const bundles: Unjudged[] = set.bundles.filter((b) => !spellings.includes(b.ref));
   bundles.splice(at === -1 ? bundles.length : at, 0, own);
   return judge(set, bundles);
 }
@@ -437,7 +442,7 @@ export async function openAdoptedSet(
     cacheDir: bundleCacheDir(machine.env, machine.home),
     offline: true,
   });
-  const entries: Judged[] = [];
+  const entries: Unjudged[] = [];
   for (const ref of source.adoptedBundles()) {
     const resolution = await resolveOffline(ref, definitions, machine, remote);
     entries.push(entryOf(resolution, state, plugins, identity));

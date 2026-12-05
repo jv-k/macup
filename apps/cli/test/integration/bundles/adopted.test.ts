@@ -149,10 +149,18 @@ describe('openAdoptedSet', () => {
     expect(set.bundles[1]?.packages).toEqual([]);
     expect(set.noState).toEqual([]);
     // A writer's plan stops here, with the message the read under the lock gives (ADR 0080).
-    expect(() => stateForWrite(set)).toThrow(ErrInvalidConfig);
-    expect(() => stateForWrite(set)).toThrow(
-      /state\.yaml is damaged, so no bundle verb can write it/,
-    );
+    const refused = (() => {
+      try {
+        stateForWrite(set);
+      } catch (err) {
+        return err;
+      }
+    })();
+    expect(refused).toBeInstanceOf(ErrInvalidConfig);
+    expect(refused).toMatchObject({
+      exitCode: 1,
+      message: expect.stringMatching(/state\.yaml is damaged, so no bundle verb can write it/),
+    });
   });
 
   it('marks a bundle moved when it adds one package and drops one, and not when only a pin changed', async () => {

@@ -14,7 +14,11 @@ import systemPlugin from '../../../plugins/system';
 import type { ConfigStore } from '../../../src/config/store';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
-import { DashboardSession, type VerbRequest } from '../../../src/dashboard/session';
+import {
+  DashboardSession,
+  type DrawerLine,
+  type VerbRequest,
+} from '../../../src/dashboard/session';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
@@ -67,12 +71,13 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
  * Run one update-all over npm and system from their recordings, and return
  * every command the session ran after the first checks, with each
  * authorization it asked for as `authorize <ids> <verb>` and the Run record
- * as `record <plugin>/<name>@<version>,...`.
+ * as `record <plugin>/<name>@<version>,...`. `listen` hears the drawer.
  */
 async function updateAll(
   applist: ReturnType<typeof tempApplist>,
   text: string,
   request: VerbRequest,
+  listen: (line: DrawerLine) => void = () => {},
 ): Promise<string[]> {
   const store = await applist.store(text);
   const recordings = [
@@ -114,6 +119,7 @@ async function updateAll(
     },
     bundles: noBundles(store),
   });
+  session.listen(listen);
   commands.length = 0;
   await session.run(request, checks, () => {});
   return commands;
@@ -243,6 +249,20 @@ describe('DashboardSession', () => {
       'npm list -g --json',
       'npm outdated -g --json',
     ]);
+  });
+
+  it('says each backend the ALL tab excludes by skip.all in the drawer', async () => {
+    const warned: string[] = [];
+    await updateAll(
+      applist,
+      'npm: [typescript]\nskip:\n  all: [system]\n',
+      { verb: 'update-all', backends: ['npm', 'system'], composite: true },
+      (line) => {
+        if (line.tone === 'warning') warned.push(line.text);
+      },
+    );
+
+    expect(warned).toEqual(['Excluded by skip.all: system']);
   });
 
   it("says each backend's withheld buckets in the drawer", async () => {

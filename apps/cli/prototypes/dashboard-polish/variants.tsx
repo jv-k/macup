@@ -114,7 +114,7 @@ export function VariantA({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
       <Card
         m={m}
         title={
-          TABS[m.tab].id === 'all' ? 'Packages in every plugin' : `${TABS[m.tab].label} packages`
+          TABS[m.tab].id === 'all' ? 'Showing from all plugins' : `${TABS[m.tab].label} packages`
         }
         focus
         flexGrow={1}
@@ -471,7 +471,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
             m={m}
             title={
               TABS[m.tab].id === 'all'
-                ? 'Packages in every plugin'
+                ? 'Showing from all plugins'
                 : `${TABS[m.tab].label} packages`
             }
             focus

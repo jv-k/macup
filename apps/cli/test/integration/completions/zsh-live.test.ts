@@ -13,12 +13,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
 import { completionScript } from '../../../src/completions';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 
 const run = promisify(execFile);
 
-const zshOnPath = (): boolean => {
+// zsh is on PATH and can load the zpty module the capture needs.
+const zshWithZpty = (): boolean => {
   try {
     execFileSync('zsh', ['-fc', 'zmodload zsh/zpty'], { stdio: 'ignore' });
     return true;
@@ -84,8 +86,11 @@ beforeEach(async () => {
   await writeFile(join(dir, 'init.zsh'), init(dir));
   await writeFile(join(dir, 'capture.zsh'), capture);
   // The bundle name lookup runs `macup` at TAB time: a stub first on PATH
-  // prints known names.
-  await writeFile(join(dir, 'macup'), '#!/bin/sh\nprintf "base\\nweb\\n"\n');
+  // prints known names, and only for the lookup's own arguments.
+  await writeFile(
+    join(dir, 'macup'),
+    `#!/bin/sh\n[ "$*" = "${BUNDLE_NAME_LOOKUP.argv.join(' ')}" ] && printf "base\\nweb\\n"\n`,
+  );
   await chmod(join(dir, 'macup'), 0o755);
 });
 
@@ -109,7 +114,7 @@ async function complete(line: string): Promise<string[]> {
     .filter(Boolean);
 }
 
-describe.skipIf(!zshOnPath())("zsh's _macup", () => {
+describe.skipIf(!zshWithZpty())("zsh's _macup", () => {
   it.each([
     [
       "a noun's flags past its first slot",
@@ -117,7 +122,7 @@ describe.skipIf(!zshOnPath())("zsh's _macup", () => {
       ['--json', '--changes', '--notify'],
     ],
     [
-      "the bundle names the lookup prints, then the verb's flags",
+      "the bundle names and the verb's flags in a verb's first slot",
       'macup bundle show ',
       ['base', 'web', '--resolved'],
     ],

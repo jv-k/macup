@@ -521,4 +521,53 @@ describe('DashboardSession', () => {
 
     expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
   });
+
+  // #441: a selection of two groups is one save, so a failed save leaves both
+  // groups as they were and says so once. A loop that saves each group says
+  // the failure twice, and saves the first group when only the second fails.
+  it.each([
+    ['untrack', 'brew:\n  formulas: [git]\n  casks: [foo]\n'],
+    ['track', 'brew:\n  formulas: []\n  casks: []\n'],
+  ] as const)(
+    '%s of two subtype groups writes nothing when the save fails (#441)',
+    async (verb, text) => {
+      const store = await applist.store(text);
+      vi.spyOn(store, 'save').mockRejectedValue(new Error('disk full'));
+      const plugins = [brewPlugin];
+      const listed: BackendCheck = {
+        state: 'loaded',
+        statuses: [
+          { ref: { kind: 'formula', name: 'git' }, installed: true, updateStatus: 'current' },
+          { ref: { kind: 'cask', name: 'foo' }, installed: true, updateStatus: 'current' },
+        ],
+      };
+      const checks = new Map([['brew', listed]]);
+      const session = new DashboardSession({
+        plugins,
+        exec: new FixtureExecRunner({ fixtures: [] }),
+        signal: new AbortController().signal,
+        store,
+        check: async () => listed,
+        authorize: async () => undefined,
+        bundles: noBundles(store),
+      });
+      const said: string[] = [];
+      session.listen((line) => said.push(line.text));
+      const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed');
+
+      await session.run({ verb, rows }, checks, () => {});
+      const print = vi.fn();
+      session.printReport(false, print);
+
+      expect(rows.map((r) => [r.name, r.tracked])).toEqual([
+        ['git', verb === 'untrack'],
+        ['foo', verb === 'untrack'],
+      ]);
+      expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
+      expect(said.filter((t) => t.startsWith('Could not save the applist'))).toEqual([
+        'Could not save the applist: disk full',
+      ]);
+      expect(print).not.toHaveBeenCalled();
+    },
+  );
 });

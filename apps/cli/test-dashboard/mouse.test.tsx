@@ -36,7 +36,7 @@ const names = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);
 
 describe('the mouse', () => {
-  it('opens a tab, moves the cursor to a row, switches the section and runs a hint on a click', async () => {
+  it('opens a tab, moves the cursor to a row, switches the section, runs a hint and closes the help on a click', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
@@ -61,6 +61,13 @@ describe('the mouse', () => {
       await gesture(view, (m) => m.click(help.x, help.y));
       // The help takes the package card, and its title says so.
       expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
+
+      // A click in the help keeps it, and a click outside it closes it.
+      const inside = locate(view, 'Navigate');
+      await gesture(view, (m) => m.click(inside.x, inside.y));
+      expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
+      await gesture(view, (m) => m.click(118, 0));
+      expect(view.captureCharFrame()).toContain('BREW packages');
     } finally {
       await view.dispose();
     }

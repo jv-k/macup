@@ -93,7 +93,7 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit
@@ -124,7 +124,7 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit
@@ -155,7 +155,7 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                       ? Help  q Quit
@@ -186,7 +186,7 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track      ? Help  q Quit
@@ -225,7 +225,7 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked       ? Help  q Quit
@@ -264,7 +264,7 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Tracked  o Output                                           ? Help  q Quit
@@ -289,7 +289,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit
@@ -314,7 +314,7 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit
@@ -339,7 +339,7 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                       ? Help  q Quit
@@ -362,7 +362,7 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                     │ 
- │ Tracked in the applist under npm                                           │ 
+ │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit
@@ -385,7 +385,7 @@ exports[`the gallery draws NPM, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                             │ 
- │ Tracked in the applist under npm                                                                                   │ 
+ │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit
@@ -408,7 +408,7 @@ exports[`the gallery draws NPM, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                                                                                                             │ 
- │ Tracked in the applist under npm                                                                                                                                                                   │ 
+ │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                       ? Help  q Quit
@@ -431,7 +431,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                           │ 
- │ The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g… │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture…   │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit
@@ -454,7 +454,7 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                   │ 
- │ The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the…     │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture…  │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed    ? Help  q Quit
@@ -477,7 +477,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                                                                                                   │ 
- │ The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                                                │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  o Output                                                 ? Help  q Quit
@@ -792,7 +792,7 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                            │ 
- │ From xcode, not tracked in the applist                                     │ 
+ │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install    ? Help  q Quit
@@ -816,7 +816,7 @@ exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                    │ 
- │ From xcode, not tracked in the applist                                                                             │ 
+ │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output         ? Help  q Quit
@@ -840,7 +840,7 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                                                                                                    │ 
- │ From xcode, not tracked in the applist                                                                                                                                                             │ 
+ │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                         ? Help  q Quit
@@ -864,7 +864,7 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
- │ From system, not tracked in the applist                                    │ 
+ │  UNTRACKED   SYSTEM                                                        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install    ? Help  q Quit
@@ -888,7 +888,7 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
- │ From system, not tracked in the applist                                                                            │ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output         ? Help  q Quit
@@ -912,7 +912,7 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
- │ From system, not tracked in the applist                                                                                                                                                            │ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                         ? Help  q Quit
@@ -1009,7 +1009,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Track      ? Help  q Quit
@@ -1037,7 +1037,7 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked       ? Help  q Quit
@@ -1065,7 +1065,7 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  r Check  a Tracked  o Output                                           ? Help  q Quit
@@ -1709,7 +1709,7 @@ exports[`the gallery draws filter at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ ripgrep  14.0.0   ✔ Current                                                │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.              
  enter Keep                                                           esc Clear
@@ -1733,7 +1733,7 @@ exports[`the gallery draws filter at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ ripgrep  14.0.0   ✔ Current                                                                                        │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  enter Keep                                                                                                   esc Clear
@@ -1757,7 +1757,7 @@ exports[`the gallery draws filter at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ ripgrep  14.0.0   ✔ Current                                                                                                                                                                        │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                      
  enter Keep                                                                                                                                                                                   esc Clear
@@ -2126,7 +2126,7 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                            │ 
- │ From xcode, not tracked in the applist                                     │ 
+ │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                  
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install    ? Help  q Quit
@@ -2150,7 +2150,7 @@ exports[`the gallery draws search, no target at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                    │ 
- │ From xcode, not tracked in the applist                                                                             │ 
+ │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                                                          
  tab Next  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output         ? Help  q Quit
@@ -2174,7 +2174,7 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                                                                                                    │ 
- │ From xcode, not tracked in the applist                                                                                                                                                             │ 
+ │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                                                                                                                                          
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  r Check  o Output                                                                         ? Help  q Quit
@@ -2201,9 +2201,9 @@ exports[`the gallery draws help at 80x24 1`] = `
  │                                                                            │ 
  │     Select                                View                             │ 
  │     space      Mark the row               a    Tracked or all installed    │ 
- │     /          Filter by name             f    Bundle packages by supplier │ 
- │     enter      Track in the search        o    Show, scroll or hide output │ 
- │                                           ?    Show this help              │ 
+ │     esc        Clear the marks            f    Bundle packages by supplier │ 
+ │     /          Filter by name             o    Show, scroll or hide output │ 
+ │     enter      Track in the search        ?    Show this help              │ 
  │                                           esc  Go back or clear the filter │ 
  │                                           q    Quit, as ctrl+c does        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -2222,10 +2222,10 @@ mono:
 13  │     ⟨enter⟩      Open a bundle                                             │ 
 15  │     Select                                                                 │ 
 16  │     ⟨space⟩      Mark the row                                              │ 
-17  │     ⟨/⟩          Filter by name                                            │ 
-18  │     ⟨enter⟩      Track in the search                                       │ 
-19  │                                                                            │ 
-20  │     Act                                                                    │ 
+17  │     ⟨esc⟩        Clear the marks                                           │ 
+18  │     ⟨/⟩          Filter by name                                            │ 
+19  │     ⟨enter⟩      Track in the search                                       │ 
+20  │                                                                            │ 
 21  │     … More keys show in a taller terminal                                  │ 
 24  ⟨esc⟩ Close                                                 ⟨?⟩ Help  ⟨q⟩ Quit 
 "
@@ -2248,9 +2248,9 @@ exports[`the gallery draws help at 120x40 1`] = `
  │                                                                                                                    │ 
  │     Select                                View                                                                     │ 
  │     space      Mark the row               a    Tracked or all installed                                            │ 
- │     /          Filter by name             f    Bundle packages by supplier                                         │ 
- │     enter      Track in the search        o    Show, scroll or hide output                                         │ 
- │                                           ?    Show this help                                                      │ 
+ │     esc        Clear the marks            f    Bundle packages by supplier                                         │ 
+ │     /          Filter by name             o    Show, scroll or hide output                                         │ 
+ │     enter      Track in the search        ?    Show this help                                                      │ 
  │                                           esc  Go back or clear the filter                                         │ 
  │                                           q    Quit, as ctrl+c does                                                │ 
  │                                                                                                                    │ 
@@ -2271,9 +2271,9 @@ mono:
 13  │     ⟨enter⟩      Open a bundle              ⟨y⟩    Confirm untrack or back out                                     │ 
 15  │     Select                                  View                                                                   │ 
 16  │     ⟨space⟩      Mark the row               ⟨a⟩    Tracked or all installed                                        │ 
-17  │     ⟨/⟩          Filter by name             ⟨f⟩    Bundle packages by supplier                                     │ 
-18  │     ⟨enter⟩      Track in the search        ⟨o⟩    Show, scroll or hide output                                     │ 
-19  │                                             ⟨?⟩    Show this help                                                  │ 
+17  │     ⟨esc⟩        Clear the marks            ⟨f⟩    Bundle packages by supplier                                     │ 
+18  │     ⟨/⟩          Filter by name             ⟨o⟩    Show, scroll or hide output                                     │ 
+19  │     ⟨enter⟩      Track in the search        ⟨?⟩    Show this help                                                  │ 
 20  │                                             ⟨esc⟩  Go back or clear the filter                                     │ 
 21  │                                             ⟨q⟩    Quit, as ctrl+c does                                            │ 
 40  ⟨esc⟩ Close                                                                                         ⟨?⟩ Help  ⟨q⟩ Quit 
@@ -2287,9 +2287,9 @@ exports[`the gallery draws help at 200x60 1`] = `
  │      HELP  Every key the dashboard answers to                                                                                                                                                    │ 
  │     Navigate                              Select                        Act                               View                                                                                     │ 
  │     tab        Next tab                   space  Mark the row           u  Update                         a    Tracked or all installed                                                            │ 
- │     shift+tab  Previous tab               /      Filter by name         U  Update all outdated            f    Bundle packages by supplier                                                         │ 
- │     1-9        Open a tab by its place    enter  Track in the search    i  Install                        o    Show, scroll or hide output                                                         │ 
- │     ↑↓ j k     Move the cursor                                          x  Back out a bundle              ?    Show this help                                                                      │ 
+ │     shift+tab  Previous tab               esc    Clear the marks        U  Update all outdated            f    Bundle packages by supplier                                                         │ 
+ │     1-9        Open a tab by its place    /      Filter by name         i  Install                        o    Show, scroll or hide output                                                         │ 
+ │     ↑↓ j k     Move the cursor            enter  Track in the search    x  Back out a bundle              ?    Show this help                                                                      │ 
  │     pgup pgdn  Move a page                                              t  Track or untrack               esc  Go back or clear the filter                                                         │ 
  │     home g     Jump to the top                                          s  Search and track               q    Quit, as ctrl+c does                                                                │ 
  │     end G      Jump to the bottom                                       r  Check again                                                                                                             │ 
@@ -2303,9 +2303,9 @@ exports[`the gallery draws help at 200x60 1`] = `
 mono:
  5  │     Navigate                                Select                          Act                                 View                                                                               │ 
  6  │     ⟨tab⟩        Next tab                   ⟨space⟩  Mark the row           ⟨u⟩  Update                         ⟨a⟩    Tracked or all installed                                                    │ 
- 7  │     ⟨shift+tab⟩  Previous tab               ⟨/⟩      Filter by name         ⟨U⟩  Update all outdated            ⟨f⟩    Bundle packages by supplier                                                 │ 
- 8  │     ⟨1-9⟩        Open a tab by its place    ⟨enter⟩  Track in the search    ⟨i⟩  Install                        ⟨o⟩    Show, scroll or hide output                                                 │ 
- 9  │     ⟨↑↓ j k⟩     Move the cursor                                            ⟨x⟩  Back out a bundle              ⟨?⟩    Show this help                                                              │ 
+ 7  │     ⟨shift+tab⟩  Previous tab               ⟨esc⟩    Clear the marks        ⟨U⟩  Update all outdated            ⟨f⟩    Bundle packages by supplier                                                 │ 
+ 8  │     ⟨1-9⟩        Open a tab by its place    ⟨/⟩      Filter by name         ⟨i⟩  Install                        ⟨o⟩    Show, scroll or hide output                                                 │ 
+ 9  │     ⟨↑↓ j k⟩     Move the cursor            ⟨enter⟩  Track in the search    ⟨x⟩  Back out a bundle              ⟨?⟩    Show this help                                                              │ 
 10  │     ⟨pgup pgdn⟩  Move a page                                                ⟨t⟩  Track or untrack               ⟨esc⟩  Go back or clear the filter                                                 │ 
 11  │     ⟨home g⟩     Jump to the top                                            ⟨s⟩  Search and track               ⟨q⟩    Quit, as ctrl+c does                                                        │ 
 12  │     ⟨end G⟩      Jump to the bottom                                         ⟨r⟩  Check again                                                                                                       │ 
@@ -2328,7 +2328,7 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │ Tracked in the applist under brew formulas                                 │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
  ╭─ Output ───────────────────────────────────────────────────────────────────╮ 
@@ -2366,7 +2366,7 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2404,7 +2404,7 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                                                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2434,7 +2434,7 @@ exports[`the gallery draws drawer, a verb running at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                     │ 
- │ Tracked in the applist under npm                                           │ 
+ │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
  ╭─ Output ───────────────────────────────────────────────────────────────────╮ 
@@ -2463,7 +2463,7 @@ exports[`the gallery draws drawer, a verb running at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                             │ 
- │ Tracked in the applist under npm                                                                                   │ 
+ │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2492,7 +2492,7 @@ exports[`the gallery draws drawer, a verb running at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                                                                                                             │ 
- │ Tracked in the applist under npm                                                                                                                                                                   │ 
+ │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2521,7 +2521,7 @@ exports[`the gallery draws drawer, a verb done at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3   ✔ Current                                              │ 
- │ Tracked in the applist under npm                                           │ 
+ │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
  ╭─ Output ───────────────────────────────────────────────────────────────────╮ 
@@ -2551,7 +2551,7 @@ exports[`the gallery draws drawer, a verb done at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3   ✔ Current                                                                                      │ 
- │ Tracked in the applist under npm                                                                                   │ 
+ │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2582,7 +2582,7 @@ exports[`the gallery draws drawer, a verb done at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3   ✔ Current                                                                                                                                                                      │ 
- │ Tracked in the applist under npm                                                                                                                                                                   │ 
+ │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
  ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -2613,7 +2613,7 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                     │ 
- │ Tracked in the applist under npm                                           │ 
+ │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                  
                                                   y Untrack  esc Cancel  q Quit
@@ -2636,7 +2636,7 @@ exports[`the gallery draws untrack, confirm at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                             │ 
- │ Tracked in the applist under npm                                                                                   │ 
+ │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                                                          
                                                                                           y Untrack  esc Cancel  q Quit
@@ -2659,7 +2659,7 @@ exports[`the gallery draws untrack, confirm at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated                                                                                                                                                             │ 
- │ Tracked in the applist under npm                                                                                                                                                                   │ 
+ │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                                                                                                                                          
                                                                                                                                                                           y Untrack  esc Cancel  q Quit

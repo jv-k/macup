@@ -117,6 +117,7 @@ export function Card({
   gap = 0,
   track,
   mouse,
+  onMouseDown,
   colors,
   children,
 }: {
@@ -127,6 +128,8 @@ export function Card({
   gap?: number;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
+  /** A press anywhere on the card. */
+  onMouseDown?: ((event: MouseEvent) => void) | undefined;
   colors: Palette;
   children: ReactNode;
 }): ReactNode {
@@ -138,6 +141,7 @@ export function Card({
       height={rows + CARD_BORDER_ROWS}
       marginTop={gap}
       flexShrink={0}
+      {...(onMouseDown === undefined ? {} : { onMouseDown })}
       {...(wheel === undefined
         ? {}
         : {

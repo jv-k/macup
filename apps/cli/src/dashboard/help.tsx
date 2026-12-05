@@ -13,7 +13,7 @@
  * @module
  */
 
-import { TextAttributes } from '@opentui/core';
+import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { type KeyHint, capText, fitHints } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
@@ -66,7 +66,15 @@ const hintRun = (
     <text
       key={hint.key}
       wrapMode="none"
-      {...(onPress === undefined ? {} : { onMouseDown: () => onPress(hint.key) })}
+      {...(onPress === undefined
+        ? {}
+        : {
+            // The hint's key is the whole of the click, so nothing under it takes it too.
+            onMouseDown: (event: MouseEvent) => {
+              event.stopPropagation();
+              onPress(hint.key);
+            },
+          })}
     >
       {i > 0 ? spaces(HINT_GAP) : ''}
       <Hint hint={hint} colors={colors} />

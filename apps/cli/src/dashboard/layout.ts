@@ -46,6 +46,12 @@ export const CARD_HEADER_ROWS = 1;
  */
 export const TAB_PADDING = 1;
 
+/** Cells between two tags in the Selected card. */
+export const TAG_GAP = 1;
+
+/** Cells of padding either side of a tag's word, inside its fill. */
+export const TAG_PADDING = 1;
+
 /** Rows the wheel moves a card's list for each notch. */
 export const WHEEL_ROWS = 3;
 

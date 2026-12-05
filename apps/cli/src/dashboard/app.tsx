@@ -56,7 +56,13 @@
  * @module
  */
 
-import { type ColorInput, type KeyEvent, RGBA, TextAttributes } from '@opentui/core';
+import {
+  type ColorInput,
+  type KeyEvent,
+  type MouseEvent,
+  RGBA,
+  TextAttributes,
+} from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
@@ -96,6 +102,8 @@ import {
   GLYPH_GAP,
   SCREEN_PADDING,
   TABLE_HEAD_ROWS,
+  TAG_GAP,
+  TAG_PADDING,
   TITLE_GAP,
   WHEEL_ROWS,
   cardInner,
@@ -118,6 +126,7 @@ import {
   fitCell,
   fitWords,
   primaryVerb,
+  rowTags,
   stateText,
   tabMark,
   tableRows,
@@ -305,7 +314,7 @@ function TableRow({
   onPress: () => void;
 }): ReactNode {
   // The mark shares the cursor's marker cells, so a marked row keeps its columns in line.
-  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`;
+  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.marked : ' '}`;
   return (
     <text wrapMode="none" onMouseDown={onPress}>
       <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
@@ -333,11 +342,17 @@ function confirmText(rows: readonly Row[]): string {
   return `Untrack ${what}? Nothing is uninstalled.`;
 }
 
+/**
+ * The Selected card: the package line for the row at the cursor, then its
+ * facts as tags on the faint fill (`rowTags`), as many as fit, and a failed
+ * check's reason after them.
+ */
 function DetailStrip({
   row,
+  marked,
   width,
   colors,
-}: { row: Row | undefined; width: number; colors: Palette }): ReactNode {
+}: { row: Row | undefined; marked: number; width: number; colors: Palette }): ReactNode {
   if (row === undefined) {
     return (
       <Blank
@@ -349,18 +364,29 @@ function DetailStrip({
       />
     );
   }
-  const from = targetText(row);
-  const where = [
-    row.tracked
-      ? `Tracked in the applist under ${from}`
-      : `From ${from}, not tracked in the applist`,
-    ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
-  ].join(', ');
+  const pad = spaces(TAG_PADDING);
+  let room = width;
+  const tags: ReactNode[] = [];
+  for (const [word, role] of rowTags(row, marked)) {
+    const cells = visualWidth(word) + 2 * TAG_PADDING + (tags.length > 0 ? TAG_GAP : 0);
+    if (cells > room) break;
+    room -= cells;
+    tags.push(
+      <span key={word}>
+        {tags.length > 0 ? spaces(TAG_GAP) : ''}
+        <span fg={colors[role]} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
+          {`${pad}${word}${pad}`}
+        </span>
+      </span>,
+    );
+  }
+  const reason = row.reason === undefined ? '' : fitWords(` ${row.reason}`, room).trimEnd();
   return (
     <>
       <PackageLine row={row} colors={colors} />
-      <text wrapMode="none" fg={colors.muted}>
-        {fitWords(row.reason ?? where, width).trimEnd()}
+      <text wrapMode="none">
+        {tags}
+        <span fg={colors.muted}>{reason}</span>
       </text>
     </>
   );
@@ -760,7 +786,14 @@ export function Dashboard({
       ? { kind: 'bundles', open: bundleOpen }
       : onDoctor
         ? { kind: 'doctor', checking: doctorState.step === 'running' }
-        : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
+        : {
+            kind: 'table',
+            trackable,
+            searchable,
+            view,
+            filtered: filter.value !== '',
+            marked: marks.marked.size > 0,
+          },
     running: running !== undefined,
   };
 
@@ -801,6 +834,8 @@ export function Dashboard({
         return setFiltering(false);
       case 'clear-filter':
         return clearFilter();
+      case 'clear-marks':
+        return marks.clear();
       case 'view':
         setInstalledTabs((prev) => {
           const next = new Set(prev);
@@ -818,10 +853,11 @@ export function Dashboard({
         const label = (tabs[selected]?.label ?? tabId).toUpperCase();
         return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
       }
+      // space marks the row and moves on to the next, so a run of rows marks in one go.
       case 'mark': {
         const row = rows[at];
         if (row !== undefined) marks.toggle(row.key);
-        return;
+        return setCursor(scrollTo('row-down', at, rows.length, split.table));
       }
       case 'update-all':
         if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
@@ -872,6 +908,19 @@ export function Dashboard({
     if (action !== undefined) dispatch(action, key);
   };
   useKeyboard(press);
+
+  // A click outside an overlay in the package card's place, or outside the
+  // question on the activity line, closes it as Escape does. A click in the
+  // package card goes no further while one is open.
+  const layered = mode.modal !== undefined && mode.modal.kind !== 'filter';
+  const closeLayer = () => {
+    const esc = hintKey('esc');
+    if (layered && esc !== undefined) press(esc as KeyEvent);
+  };
+  const keepLayer = (event: MouseEvent) => {
+    const inCard = helpOpen || search.overlay !== undefined || previewing !== undefined;
+    if (layered && inCard) event.stopPropagation();
+  };
 
   // A click on a hint runs its key, as the key map routes it.
   const pressHint = (cap: string) => {
@@ -995,6 +1044,7 @@ export function Dashboard({
       flexDirection="column"
       paddingLeft={SCREEN_PADDING}
       paddingRight={SCREEN_PADDING}
+      onMouseDown={closeLayer}
     >
       <TabBar
         tabs={tabs}
@@ -1016,6 +1066,7 @@ export function Dashboard({
         focused={!scrolling}
         rows={cardRows}
         gap={fit.barGap}
+        onMouseDown={keepLayer}
         colors={theme}
         {...(table
           ? {
@@ -1162,7 +1213,7 @@ export function Dashboard({
         </Card>
       ) : detail ? (
         <Card title="Selected" focused={false} rows={DETAIL_LINES} gap={fit.gap} colors={theme}>
-          <DetailStrip row={rows[at]} width={content} colors={theme} />
+          <DetailStrip row={rows[at]} marked={marks.marked.size} width={content} colors={theme} />
         </Card>
       ) : null}
       {split.drawer > 0 ? (

@@ -351,6 +351,27 @@ export const columnText = (text: string, width: number, last: boolean): string =
 export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
   row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
 
+/** One of the Selected card's tags: a short word in capitals, and its role. */
+export type RowTag = readonly [word: string, role: Role];
+
+/**
+ * The facts the Selected card shows about `row` as tags (#445): tracked or
+ * not, first, then how many rows are `marked`, the plugin, the kind, and the
+ * pin's ceiling. An applist key names its kind in the plural, and a tag says
+ * one.
+ */
+export function rowTags(row: Row, marked: number): RowTag[] {
+  return [
+    row.tracked ? ['TRACKED', 'good'] : ['UNTRACKED', 'muted'],
+    ...(marked > 0 ? [[`${marked} MARKED`, 'accent'] as const] : []),
+    [row.backend.toUpperCase(), 'text'],
+    ...(row.subtype === undefined
+      ? []
+      : [[row.subtype.replace(/s$/, '').toUpperCase(), 'text'] as const]),
+    ...(row.pin === undefined ? [] : [[`PIN ${GLYPHS.ceiling} ${row.pin}`, 'warning'] as const]),
+  ];
+}
+
 /**
  * `text` in exactly `width` terminal cells: padded with spaces, or cut with an
  * ellipsis. A wide character (CJK, emoji) counts two cells, and a cut that

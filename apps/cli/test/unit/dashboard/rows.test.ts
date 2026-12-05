@@ -18,6 +18,7 @@ import {
   fitCell,
   fitWords,
   primaryVerb,
+  rowTags,
   tabMark,
   tableRows,
   trackedPackages,
@@ -225,6 +226,29 @@ describe('primaryVerb', () => {
     { case: 'leaves a tracked current row', state: 'current', tracked: true, verb: undefined },
   ] as const)('$case', ({ state, tracked, verb }) => {
     expect(primaryVerb(row(state, tracked), true)).toBe(verb);
+  });
+});
+
+// #445: the Selected card's tags, the tracked one first.
+describe('rowTags', () => {
+  const row = (extra: Partial<Row>): Row =>
+    ({ key: 'k', backend: 'brew', name: 'git', state: 'current', tracked: true, ...extra }) as Row;
+
+  it.each([
+    {
+      case: 'a tracked, pinned formula with rows marked',
+      row: row({ subtype: 'formulas', pin: '0.10' }),
+      marked: 3,
+      words: ['TRACKED', '3 MARKED', 'BREW', 'FORMULA', 'PIN ≤ 0.10'],
+    },
+    {
+      case: 'an untracked package',
+      row: row({ tracked: false }),
+      marked: 0,
+      words: ['UNTRACKED', 'BREW'],
+    },
+  ])('tags $case', ({ row, marked, words }) => {
+    expect(rowTags(row, marked).map(([word]) => word)).toEqual(words);
   });
 });
 

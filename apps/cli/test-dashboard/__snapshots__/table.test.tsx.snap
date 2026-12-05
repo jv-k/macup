@@ -21,7 +21,7 @@ exports[`package table draws the table checking 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git   ◐ Checking                                                                                                   │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ◐ Checking 9 of 9 backends…                                                                                            
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
@@ -49,7 +49,7 @@ exports[`package table draws the table loaded 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │ Tracked in the applist under brew formulas                                                                         │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
@@ -77,7 +77,7 @@ exports[`package table draws the table failed 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                   │ 
- │ The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the…     │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture…  │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed    ? Help  q Quit 

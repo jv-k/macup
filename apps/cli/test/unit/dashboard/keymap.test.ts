@@ -85,6 +85,13 @@ describe('route', () => {
       press('escape'),
       { kind: 'clear-filter' },
     ],
+    ['esc clears the marks', on({}, { marked: true }), press('escape'), { kind: 'clear-marks' }],
+    [
+      'esc clears a kept filter before the marks',
+      on({}, { filtered: true, marked: true }),
+      press('escape'),
+      { kind: 'clear-filter' },
+    ],
     ['j moves the cursor down', TABLE, press('j'), { kind: 'move', move: 'row-down' }],
     ['pgup moves a page up', TABLE, press('pageup'), { kind: 'move', move: 'page-up' }],
     ['G jumps to the bottom', TABLE, press('g', { shift: true }), { kind: 'move', move: 'end' }],
@@ -508,6 +515,7 @@ describe('helpGroups', () => {
         head: 'Select',
         keys: [
           ['space', 'Mark the row'],
+          ['esc', 'Clear the marks'],
           ['/', 'Filter by name'],
           ['enter', 'Track in the search'],
         ],

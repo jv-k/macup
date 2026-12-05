@@ -54,6 +54,8 @@ export interface TableTab {
   readonly view: TableView;
   /** Whether a filter was typed and kept. */
   readonly filtered: boolean;
+  /** Whether any row is marked. */
+  readonly marked?: boolean;
 }
 
 /** The open tab: a package table, the bundles tab or the doctor tab. */
@@ -112,6 +114,8 @@ export type Action =
   | { readonly kind: 'type' }
   | { readonly kind: 'keep-filter' }
   | { readonly kind: 'clear-filter' }
+  /** Escape on the table with rows marked and no filter kept: drop every mark (#445). */
+  | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
   | { readonly kind: 'check' }
   | { readonly kind: 'run-doctor' }
@@ -236,6 +240,7 @@ const HELP = {
   end: { group: 'Navigate', keys: 'end G', says: 'Jump to the bottom' },
   open: { group: 'Navigate', keys: 'enter', says: 'Open a bundle' },
   mark: { group: 'Select', keys: 'space', says: 'Mark the row' },
+  unmark: { group: 'Select', keys: 'esc', says: 'Clear the marks' },
   filter: { group: 'Select', keys: '/', says: 'Filter by name' },
   pick: { group: 'Select', keys: 'enter', says: 'Track in the search' },
   update: { group: 'Act', keys: 'u', says: 'Update' },
@@ -532,6 +537,13 @@ const BINDINGS: readonly Binding[] = [
     live: (mode) => table(mode)?.filtered === true,
     action: () => ({ kind: 'clear-filter' }),
     help: HELP.escape,
+  },
+  {
+    layer: 'global',
+    takes: named('escape'),
+    live: (mode) => table(mode)?.marked === true,
+    action: () => ({ kind: 'clear-marks' }),
+    help: HELP.unmark,
   },
   quits('global'),
   // Ctrl-C quits from every mode, a modal one included.

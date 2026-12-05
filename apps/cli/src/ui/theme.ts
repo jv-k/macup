@@ -37,6 +37,8 @@ export const GLYPHS = {
   cursor: '❯',
   /** A row marked in the dashboard's multi-select, after the cursor cell. */
   mark: '●',
+  /** A row marked in the Dashboard's table (#445), apart from the prompts' {@link GLYPHS.mark}. */
+  marked: '◆',
   /** A row left unmarked in a multi-select prompt, where {@link GLYPHS.mark} marks a chosen one. */
   unmarked: '○',
   /** Before a version ceiling: `≤ 1.6` on a pinned package (ADR 0057). */

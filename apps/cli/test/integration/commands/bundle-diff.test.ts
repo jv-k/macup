@@ -122,3 +122,61 @@ describe('bundle diff (#349)', () => {
     expect(machine.calls.filter((c) => !reads.test(c))).toEqual([]);
   });
 });
+
+// #434 PR 4: `gone` is adopted, and no definition of it is on this machine,
+// so it does not resolve offline: it is Dangling (ADR 0082 decision 5).
+describe('bundle diff on a Dangling bundle (#434)', () => {
+  const machine = () => new MachineRunner({ formulas: ['jq'], casks: [] });
+
+  it('shows the Last-known packages with no markers, and warns with the dangling cause', async () => {
+    await cli.put(cli.applistPath, { bundles: ['gone'] });
+    await cli.state({
+      bundles: {
+        gone: {
+          source: { kind: 'file', origin: 'gone' },
+          resolvedAt: at,
+          packages: [formula('jq'), cask('iterm2')],
+          pins: [],
+        },
+      },
+    });
+
+    const r = await cli.run(['bundle', 'diff', 'gone'], machine());
+
+    expect(r.code).toBe(0);
+    const brew = r.stdout.slice(r.stdout.indexOf('BREW'));
+    expect(brew.split('\n').slice(0, 3)).toEqual([
+      'BREW (2)',
+      '    ✔ jq (formula)   1.0.0',
+      '    ✖ iterm2 (cask)  missing',
+    ]);
+    expect(r.stdout).not.toMatch(/added|removed|NO LONGER LISTED/);
+    expect(r.stderr).toContain(
+      `bundle "gone" does not resolve, so its last-known set from ${at} stands in (`,
+    );
+  });
+
+  it('with no Last-known set shows no rows, warns that this machine has none, and exits 1', async () => {
+    await cli.put(cli.applistPath, { bundles: ['gone'] });
+
+    const r = await cli.run(['bundle', 'diff', 'gone'], machine());
+
+    expect(r.code).toBe(1);
+    expect(r.stdout).not.toContain('BREW');
+    expect(r.stderr).toContain(
+      'bundle "gone" does not resolve, and this machine has no last-known set for it',
+    );
+  });
+
+  it('a reference that is not adopted and does not resolve still stops with the resolve error', async () => {
+    await cli.put(cli.applistPath, { bundles: [] });
+
+    const r = await cli.run(['bundle', 'diff', 'gone'], machine());
+
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe('');
+    expect(r.stderr).toContain('error: Invalid configuration');
+    expect(r.stderr).toContain('no bundle named "gone"');
+    expect(r.stderr).not.toContain('does not resolve');
+  });
+});

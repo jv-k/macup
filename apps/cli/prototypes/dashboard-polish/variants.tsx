@@ -5,6 +5,7 @@
 
 import type { Pkg } from './data';
 import type { Actions, Model } from './parts';
+import { infoFor } from './info';
 import { Button, Card, Detail, Hints, Segmented, TABS, Table, countFor, failedFor, fit, outdatedFor, tabWindow } from './parts';
 
 function Brand({ m }: { m: Model }) {
@@ -255,8 +256,107 @@ export function VariantC({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   );
 }
 
+// ---------- D: the owner's pick ----------
+// A's cards, C's underlined tab bar, and an optional Info sidebar on the right
+// that runs the backend's info command for the selected row.
+
+function InfoPane({ m, w }: { m: Model; w: number }) {
+  const t = m.t;
+  const p = m.rows[m.cursor];
+  if (!p) return <text fg={t.muted}>Nothing is selected.</text>;
+  const info = infoFor(p);
+  const loading = m.infoTicks < 6;
+  return (
+    <box flexDirection="column">
+      <text>
+        <span fg={t.border}>{'$ '}</span>
+        <span fg={t.muted}>{fit(info.command, w - 2)}</span>
+      </text>
+      <text> </text>
+      {loading ? (
+        <text>
+          <span fg={t.accent}>{`${'⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[m.tick % 10]} `}</span>
+          <span fg={t.muted}>Running</span>
+        </text>
+      ) : (
+        info.lines.map((l, i) => (
+          <text key={i} fg={l.startsWith('==>') ? t.accent : i === 0 ? t.text : t.muted}>
+            {fit(l, w)}
+          </text>
+        ))
+      )}
+    </box>
+  );
+}
+
+export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
+  const t = m.t;
+  const tableH = m.height - 13;
+  const side = Math.min(48, Math.max(36, Math.floor(m.width * 0.34)));
+  const mainW = m.width - 2 - (m.info ? side + 1 : 0);
+  const cw = tabWindow(TABS.map((tab, i) => tab.label.length + 3 + (outdatedFor(all, i) ? String(outdatedFor(all, i)).length + 2 : 0)), m.tab, m.width - 2 - 7 - 31);
+  return (
+    <box flexDirection="column" width={m.width} height={m.height - 1} paddingLeft={1} paddingRight={1}>
+      <box flexDirection="row" height={1} justifyContent="space-between">
+        <box flexDirection="row">
+          <Brand m={m} />
+          <Overflow m={m} n={cw[0]} dir="‹" onClick={() => a.setTab(cw[0] - 1)} />
+          {TABS.map((tab, i) => {
+            if (i < cw[0] || i >= cw[1]) return null;
+            const on = i === m.tab;
+            const out = outdatedFor(all, i);
+            const bad = failedFor(all, i);
+            return (
+              <box key={tab.id} height={1} onMouseDown={() => a.setTab(i)}>
+                <text>
+                  {on ? <u fg={t.accent}>{` ${tab.label} `}</u> : <span fg={t.muted}>{` ${tab.label} `}</span>}
+                  {out ? <span fg={t.warn}>{`↑${out}`}</span> : null}
+                  {bad ? <span fg={t.bad}>{'✖'}</span> : null}
+                  <span>{' '}</span>
+                </text>
+              </box>
+            );
+          })}
+          <Overflow m={m} n={TABS.length - cw[1]} dir="›" onClick={() => a.setTab(cw[1])} />
+        </box>
+        <box flexDirection="row" gap={1} height={1} flexShrink={0}>
+          <box height={1} onMouseDown={() => a.toggleInfo()}>
+            <text>
+              <span fg={m.info ? t.onAccent : t.text} bg={m.info ? t.accent : t.faint}>{' Info '}</span>
+            </text>
+          </box>
+          <Buttons m={m} a={a} />
+        </box>
+      </box>
+      <box height={1} />
+      <box flexDirection="row" flexGrow={1} gap={1}>
+        <box flexDirection="column" width={mainW}>
+          <Card m={m} title={TABS[m.tab].id === 'all' ? 'Packages in every backend' : `${TABS[m.tab].label} packages`} focus flexGrow={1}>
+            <box flexDirection="row" height={1} justifyContent="space-between">
+              <Segmented m={m} a={a} all={all} />
+              <text fg={t.muted}>{`${m.cursor + 1} of ${m.rows.length}`}</text>
+            </box>
+            <box height={1} />
+            <Table m={m} a={a} height={tableH} width={mainW - 4} showBackend={TABS[m.tab].id === 'all' && !m.info} />
+          </Card>
+          <Card m={m} title="Selected" height={4}>
+            <Detail m={m} />
+          </Card>
+        </box>
+        {m.info ? (
+          <Card m={m} title={`Info  ${m.rows[m.cursor]?.name ?? ''}`} width={side}>
+            <InfoPane m={m} w={side - 4} />
+          </Card>
+        ) : null}
+      </box>
+      <Hints m={m} />
+    </box>
+  );
+}
+
 export const VARIANTS = [
   { key: 'A', name: 'Cards and top tabs', C: VariantA, chrome: 14 },
   { key: 'B', name: 'Sidebar', C: VariantB, chrome: 13 },
   { key: 'C', name: 'Overview and split', C: VariantC, chrome: 16 },
+  { key: 'D', name: 'Your pick: A, C tabs, Info sidebar', C: VariantD, chrome: 14 },
 ];

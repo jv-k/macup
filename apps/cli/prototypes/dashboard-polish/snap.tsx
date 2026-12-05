@@ -6,7 +6,9 @@ import type { Float } from './parts';
 
 const width = Number(process.argv[2] ?? 120);
 const height = Number(process.argv[3] ?? 36);
-const scenes: [number, Float, number, string][] = [
+const scenes: [number, Float, number, string, boolean?][] = [
+  [3, null, 0, 'D'],
+  [3, null, 0, 'D + Info', true],
   [0, null, 0, 'A'],
   [1, null, 0, 'B'],
   [2, null, 0, 'C'],
@@ -15,8 +17,8 @@ const scenes: [number, Float, number, string][] = [
   [0, 'doctor', 400, 'A + doctor'],
   [0, 'help', 0, 'A + help'],
 ];
-for (const [v, f, ticks, label] of scenes) {
-  const { renderer, renderOnce, captureCharFrame } = await testRender(<App variant0={v} theme0={0} float0={f} ticks0={ticks} />, { width, height });
+for (const [v, f, ticks, label, info] of scenes) {
+  const { renderer, renderOnce, captureCharFrame } = await testRender(<App variant0={v} theme0={3} float0={f} ticks0={ticks} info0={info} />, { width, height });
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
   await new Promise((r) => setTimeout(r, 250));
   await renderOnce();

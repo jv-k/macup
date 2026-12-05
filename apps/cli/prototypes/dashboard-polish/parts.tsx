@@ -33,6 +33,8 @@ export interface Model {
   wOffset: number; // the open window's first line
   follow: boolean; // the open window keeps its last line in view
   hints: [string, string][];
+  info: boolean; // the Info sidebar is open
+  infoTicks: number; // ticks since the selected row changed
 }
 
 export interface Actions {
@@ -43,6 +45,7 @@ export interface Actions {
   open(f: Float): void;
   wScroll(delta: number): void;
   track(): void;
+  toggleInfo(): void;
 }
 
 export const TABS = [{ id: 'all', label: 'ALL' }, ...BACKENDS.map((b) => ({ id: b.id, label: b.label.toUpperCase() }))];

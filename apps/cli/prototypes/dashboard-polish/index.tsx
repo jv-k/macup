@@ -4,6 +4,7 @@
 //
 // Run: pnpm proto:polish   (or: bun index.tsx --variant=B --theme=Dracula)
 //
+// D is the owner's pick and opens first, in Monokai Pro.
 // [ and ] switch the layout. c and C switch the colours. L replays the loading
 // card. Every other key is in the bottom bar or in the help window (?).
 // The mouse works on tabs, rows, the section halves, the buttons and tiles,
@@ -12,7 +13,7 @@
 
 import { createCliRenderer } from '@opentui/core';
 import { createRoot, useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKENDS, PACKAGES } from './data';
 import type { Actions, Float, Model, Section } from './parts';
 import { Floats, Switcher, TABS, bigWindow, windowLength } from './parts';
@@ -24,12 +25,12 @@ const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`
 const MAIN_HINTS: [string, string][] = [
   ['tab', 'Backend'],
   ['↑↓', 'Move'],
-  ['a', 'Tracked or all'],
+  ['a', 'View'],
   ['t', 'Track'],
+  ['I', 'Info'],
   ['u', 'Update'],
-  ['/', 'Filter'],
   ['D', 'Doctor'],
-  ['I', 'System'],
+  ['S', 'System'],
   ['?', 'Help'],
   ['q', 'Quit'],
 ];
@@ -40,11 +41,11 @@ const PAGER_HINTS: [string, string][] = [
   ['g G', 'Top, end'],
 ];
 
-export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; theme0?: number; float0?: Float; ticks0?: number }) {
+export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: number; theme0?: number; float0?: Float; ticks0?: number; info0?: boolean }) {
   const renderer = useRenderer();
   const { width, height } = useTerminalDimensions();
-  const [variant, setVariant] = useState(variant0 ?? Math.max(0, VARIANTS.findIndex((v) => v.key === arg('variant'))));
-  const [themeIdx, setThemeIdx] = useState(theme0 ?? Math.max(0, THEMES.findIndex((t) => t.name === arg('theme'))));
+  const [variant, setVariant] = useState(variant0 ?? VARIANTS.findIndex((v) => v.key === (arg('variant') ?? 'D')));
+  const [themeIdx, setThemeIdx] = useState(theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Pro')));
   const [tab, setTabState] = useState(0);
   const [section, setSectionState] = useState<Section>('tracked');
   const [cursor, setCursorState] = useState(0);
@@ -57,6 +58,8 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
   const [wOffset, setWOffset] = useState(0);
   const [follow, setFollow] = useState(float0 === 'update');
   const [pkgs, setPkgs] = useState(PACKAGES);
+  const [info, setInfo] = useState(info0 ?? false);
+  const [infoAt, setInfoAt] = useState(info0 ? -10 : 0);
 
   const rows = useMemo(() => {
     const id = TABS[tab].id;
@@ -98,10 +101,14 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
     }
   }, [float, loaded]);
 
+  const tickRef = useRef(0);
+  tickRef.current = tick;
+
   const setCursor = useCallback(
     (i: number) => {
       const c = Math.max(0, Math.min(rows.length - 1, i));
       setCursorState(c);
+      setInfoAt(tickRef.current);
       setOffset((o) => (c < o ? c : c >= o + visible ? c - visible + 1 : o));
     },
     [rows.length, visible],
@@ -117,6 +124,7 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
   const a: Actions = {
     setTab: (i) => {
       setTabState(Math.max(0, Math.min(TABS.length - 1, i)));
+      setInfoAt(tick);
       setCursorState(0);
       setOffset(0);
     },
@@ -135,6 +143,10 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
       setFloat(f);
     },
     wScroll,
+    toggleInfo: () => {
+      setInfo((x) => !x);
+      setInfoAt(tick);
+    },
     track: () => {
       const p = rows[cursor];
       if (p && !p.tracked) setPkgs((all) => all.map((x) => (x === p ? { ...x, tracked: true } : x)));
@@ -168,12 +180,13 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
     if (s === ']') setVariant((v) => (v + 1) % VARIANTS.length);
     else if (s === '[') setVariant((v) => (v + VARIANTS.length - 1) % VARIANTS.length);
     else if (s === 'D') a.open('doctor');
-    else if (s === 'I') a.open('system');
+    else if (s === 'S') a.open('system');
     else if (s === '?') a.open('help');
     else if (s === 'u' || s === 'U') a.open('update');
     else if (s === 'L') load();
     else if (s === 'a') a.setSection(section === 'tracked' ? 'all' : 'tracked');
     else if (s === 't') a.track();
+    else if (s === 'I') a.toggleInfo();
     else if (s && /^[1-9]$/.test(s)) a.setTab(Number(s) - 1);
     else if (key.name === 'tab') a.setTab((tab + (key.shift ? TABS.length - 1 : 1)) % TABS.length);
     else if (key.name === 'down' || s === 'j') setCursor(cursor + 1);
@@ -208,6 +221,8 @@ export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; t
     wOffset,
     follow,
     hints,
+    info,
+    infoTicks: tick - infoAt,
   };
   const V = VARIANTS[variant];
   return (

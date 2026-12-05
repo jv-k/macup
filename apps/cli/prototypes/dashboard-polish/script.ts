@@ -302,7 +302,8 @@ const HELP: [string, [string, string][]][] = [
     'Windows',
     [
       ['D', 'Doctor: check the setup and say how to fix it'],
-      ['I', 'System: the facts about this Mac'],
+      ['I', 'Info: show or hide the sidebar with the backend\'s info for the row'],
+      ['S', 'System: the facts about this Mac'],
       ['o', 'Output of the last run'],
       ['?', 'This help'],
       ['esc', 'Close the window on top'],

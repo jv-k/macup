@@ -451,7 +451,6 @@ export function App({
     actions,
     menuAt,
     target: target.length,
-    picked: target,
     copied,
     updatable,
     allOutdated,

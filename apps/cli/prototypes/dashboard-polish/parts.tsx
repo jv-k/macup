@@ -50,7 +50,6 @@ export interface Model {
   actions: Action[]; // what enter offers for the target rows
   menuAt: number; // the Actions menu's cursor
   target: number; // how many rows an action applies to
-  picked: Pkg[]; // those rows: the marked rows, or the row at the cursor
   copied: boolean; // the Copy button reads Copied for a moment
   updatable: number; // outdated rows among the target: what Update changes
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
@@ -845,49 +844,15 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
   const title = m.marked.size
     ? `Actions for: ${plural(m.marked.size, 'marked row')}`
     : `Actions for: ${m.rows[m.cursor]?.name ?? ''}`;
-  const w = Math.min(m.width - 6, Math.max(52, title.length + 8));
-  // The row's facts first, quiet: its tags and versions (the title already
-  // names it), or for marked rows a short list of them. A rule parts them
-  // from the menu.
-  const list = m.picked.slice(0, 4);
-  const more = m.picked.length - list.length;
-  const head = m.marked.size ? list.length + (more > 0 ? 1 : 0) : 2;
-  const one = m.rows[m.cursor];
-  const rule = <text fg={t.faint}>{'─'.repeat(w - 6)}</text>;
+  const w = Math.max(40, title.length + 8);
   return (
     <Floating
       m={m}
       a={a}
       title={title}
       w={w}
-      h={Math.max(1, m.actions.length) + 4 + (m.actions.some((x) => x.danger) ? 1 : 0) + head + 1}
+      h={Math.max(1, m.actions.length) + 4 + (m.actions.some((x) => x.danger) ? 1 : 0)}
     >
-      {m.marked.size ? (
-        <>
-          {list.map((p) => {
-            const s = glyph(t, p);
-            return (
-              <text key={pkgKey(p)}>
-                <span fg={t.muted}>{`${s.g} `}</span>
-                <span fg={t.muted}>{fit(p.name, 18)}</span>
-                <span fg={t.muted}>{fit(p.backend, 10)}</span>
-                <span fg={t.muted}>
-                  {`${p.installed || 'Not installed'}${p.state === 'outdated' ? ` → ${p.latest}` : ''}`}
-                </span>
-              </text>
-            );
-          })}
-          {more > 0 ? <text fg={t.muted}>{`  And ${more} more.`}</text> : null}
-        </>
-      ) : one ? (
-        <>
-          <Tags m={m} p={one} quiet />
-          <text fg={t.muted}>
-            {`${one.installed || 'Not installed'}${one.state === 'outdated' ? ` → ${one.latest}` : ''}${one.pin ? `   pinned to ${one.pin}` : ''}`}
-          </text>
-        </>
-      ) : null}
-      {rule}
       {m.actions.length ? (
         m.actions.map((x, i) => {
           const at = i === m.menuAt;

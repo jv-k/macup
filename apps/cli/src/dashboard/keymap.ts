@@ -299,6 +299,18 @@ const quits = (layer: LayerId): Binding => ({
   help: HELP.quit,
 });
 
+/**
+ * Each key that runs a preview: what it takes, and its help row. Enter runs
+ * an install, and y confirms a back-out, which shares the untrack's row.
+ */
+const PREVIEW_KEYS = {
+  enter: { takes: isReturn, help: HELP.preview },
+  y: { takes: named('y'), help: HELP.confirm },
+} as const satisfies Record<
+  (typeof PREVIEW_CONFIRM)[BundlePreview['verb']],
+  Pick<Binding, 'takes' | 'help'>
+>;
+
 /** The preview open, when one is. */
 const previewing = (mode: Mode) => (mode.modal?.kind === 'preview' ? mode.modal : undefined);
 
@@ -631,11 +643,10 @@ const BINDINGS: readonly Binding[] = [
   ...(Object.keys(PREVIEW_CONFIRM) as BundlePreview['verb'][]).map(
     (verb): Binding => ({
       layer: 'preview',
-      takes: PREVIEW_CONFIRM[verb] === 'enter' ? isReturn : named(PREVIEW_CONFIRM[verb]),
+      ...PREVIEW_KEYS[PREVIEW_CONFIRM[verb]],
       live: (mode) => previewing(mode)?.verb === verb && previewing(mode)?.shows === true,
       action: () => ({ kind: 'run-preview' }),
       hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb] },
-      help: PREVIEW_CONFIRM[verb] === 'enter' ? HELP.preview : HELP.confirm,
     }),
   ),
   ...scrollBindings(

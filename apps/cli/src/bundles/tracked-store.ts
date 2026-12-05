@@ -37,7 +37,13 @@ import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
-import { type AdoptedSet, type AdoptedSource, openAdoptedSet, recordNames } from './adopted';
+import {
+  type AdoptedBundle,
+  type AdoptedSet,
+  type AdoptedSource,
+  openAdoptedSet,
+  recordNames,
+} from './adopted';
 import { identityRuleFor, keyFor, recordFor, refFor, targetForKey } from './package';
 import { type PackageRecord, samePackage } from './state';
 
@@ -175,6 +181,20 @@ export function damagedStateWarning(
 }
 
 /**
+ * The line a Dangling bundle gets: its last-known set stands in, or there is
+ * none and it tracks nothing. Undefined when the bundle resolves.
+ */
+export function danglingWarning(
+  bundle: Pick<AdoptedBundle, 'ref' | 'dangling' | 'lastKnown'>,
+): string | undefined {
+  const { ref, dangling, lastKnown } = bundle;
+  if (dangling === undefined) return undefined;
+  return lastKnown === undefined
+    ? `bundle "${ref}" does not resolve, and this machine has no last-known set for it, so none of its packages are tracked (${dangling}). Restore the definition, or run \`macup bundle uninstall ${ref}\`.`
+    : `bundle "${ref}" does not resolve, so its last-known set from ${lastKnown.resolvedAt} stands in (${dangling}). Restore the definition.`;
+}
+
+/**
  * The lines `update`, `install` and the dashboard print at resolve: each
  * shadow and pin collision once, then each dangling and moved bundle. A
  * damaged state file skips the dangling and moved lines (ADR 0080).
@@ -184,13 +204,10 @@ export function resolveWarnings(set: AdoptedSet): string[] {
   for (const bundle of set.bundles) for (const w of bundle.warnings) lines.add(w);
   if (set.state === 'damaged') return [...lines];
   for (const bundle of set.bundles) {
-    const { ref, dangling, lastKnown, moved } = bundle;
+    const { ref, moved } = bundle;
+    const dangling = danglingWarning(bundle);
     if (dangling !== undefined) {
-      lines.add(
-        lastKnown === undefined
-          ? `bundle "${ref}" does not resolve, and this machine has no last-known set for it, so none of its packages are tracked (${dangling}). Restore the definition, or run \`macup bundle uninstall ${ref}\`.`
-          : `bundle "${ref}" does not resolve, so its last-known set from ${lastKnown.resolvedAt} stands in (${dangling}). Restore the definition.`,
-      );
+      lines.add(dangling);
     } else if (moved !== undefined) {
       lines.add(
         `bundle "${ref}" has moved since it was last installed: adds ${recordNames(moved.added)}; surplus ${recordNames(bundle.surplus)}. Run \`macup bundle update ${ref}\`.`,

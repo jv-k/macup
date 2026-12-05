@@ -33,4 +33,4 @@ This cites ADR 0054, ADR 0063, ADR 0080 and ADR 0082 decision 5, and it reopens 
 - A new reader opens the set through `openAdoptedSet`, or through the tracked opener or the round opener in `bundles/tracked-store.ts`. It does not build the input or read `state.yaml` itself.
 - A bundle plan is larger, because it holds the set. That set is data, so the plan stays data.
 - The Dashboard resolves every adopted bundle again after each bundle verb and each applist write. The resolve is offline, so this costs a state read and some files read from disk.
-- Until #434's last change lands, `bundle diff` still stops on a Dangling adopted bundle. Decision 5 is the rule that change implements.
+- `bundle diff` on a Dangling adopted bundle shows its Last-known set with no markers. With no Last-known set it shows no rows and exits 1, because `doctor` reports that case as an error.

@@ -190,6 +190,10 @@ _Avoid_: history, lockfile, receipt, install log
 The package set and pins an adopted bundle resolved to the last time an acting verb accepted its definition, kept in `state.yaml` under the bundle's portable identity. It is the comparison baseline when current resolution moves or becomes unavailable. Only the packages decide whether the bundle has moved. The pins keep a dangling bundle maintained (ADR 0080).
 _Avoid_: lock, snapshot, cached bundle
 
+**Dangling**:
+An adopted bundle whose definition does not resolve offline, such as a remote bundle with no cache entry. Every verb that reads it falls back to its Last-known set. With no Last-known set it contributes no packages, and `doctor` reports it as an error (ADR 0080, ADR 0082).
+_Avoid_: broken, missing, unresolved bundle
+
 **Moved**:
 An adopted bundle is moved when the package set it currently resolves to differs from its Last-known set. Additions and removals both count as movement.
 _Avoid_: changed, updated, drifted

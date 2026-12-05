@@ -44,7 +44,7 @@ describe('regression: a --dry-run health check runs without its spinner (#200)',
 
   // Run the command, then return everything it wrote anywhere: console lines
   // and raw stream writes.
-  const everything = async (plugin: Plugin, args: string[]) => {
+  const runAndCollect = async (plugin: Plugin, args: string[]) => {
     const { stdout, stderr } = await captureStreams(() =>
       runCommand(commandFor(plugin, applist, { suppressBar: false }), { rawArgs: args }),
     );
@@ -59,7 +59,7 @@ describe('regression: a --dry-run health check runs without its spinner (#200)',
     async ({ opts, args }) => {
       const plugin = withHealthCheck(opts);
 
-      expect(await everything(plugin, args)).not.toContain(HEALTH_SPINNER);
+      expect(await runAndCollect(plugin, args)).not.toContain(HEALTH_SPINNER);
       expect(plugin.healthCheck).toHaveBeenCalledTimes(1);
       expect(plugin.healthCheck).toHaveBeenCalledWith(expect.anything(), { dryRun: true });
     },
@@ -68,6 +68,6 @@ describe('regression: a --dry-run health check runs without its spinner (#200)',
   it('without --dry-run the health check keeps its spinner', async () => {
     const plugin = withHealthCheck({ verb: 'install' });
 
-    expect(await everything(plugin, ['alpha'])).toContain(HEALTH_SPINNER);
+    expect(await runAndCollect(plugin, ['alpha'])).toContain(HEALTH_SPINNER);
   });
 });

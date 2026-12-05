@@ -74,7 +74,7 @@ describe('macup init — argument handling', () => {
   it('writes the snippet to stdout for a valid shell', async () => {
     const { stdout } = await captureStreams(() => runInit(['zsh']));
     expect(process.exitCode).toBe(savedExitCode);
-    expect(stdout).toContain(renderInitSnippet('zsh'));
+    expect(stdout).toBe(renderInitSnippet('zsh'));
   });
 
   it('bare `macup init` scaffolds instead of erroring (#14)', async () => {

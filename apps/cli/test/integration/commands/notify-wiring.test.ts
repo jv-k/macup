@@ -111,6 +111,7 @@ describe('a run notifies when it is asked to (#88)', () => {
       // No applist, so it names no backend the PATH filter dropped.
       resolvePaths: () => ({ applistPath: '/nonexistent/applist.yaml', explicit: false }),
     } as unknown as CliDeps;
+    // Captured only to keep the --json document out of the test output.
     await captureStreams(() =>
       underJson(() =>
         runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] }),

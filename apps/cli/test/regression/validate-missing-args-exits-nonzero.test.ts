@@ -2,9 +2,9 @@
 // returned `exit 0` on failure, silently masking "missing packages" as success.
 // In the TS design, citty rejects the missing PACKAGES positional that
 // `track` declares as required, before the run handler is reached, and the
-// run exits 1. Spelled here via the
-// deprecated `add` alias (ADR 0031), which routes to `track` — so this also
-// pins that the alias still enforces the required-args contract.
+// run exits 1. Spelled here via the deprecated `add` alias (ADR 0031), which
+// routes to `track`, so this also pins that the alias still enforces the
+// required-args contract.
 //
 // Driven in-process through `main` (#150); the code it resolves to is the one
 // the process adapter exits with.

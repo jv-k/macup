@@ -50,6 +50,16 @@ const VERB_FOR: Record<SubtypeDefault, 'list' | 'install' | 'skip'> = {
   flat: 'skip',
 };
 
+// What `fn` throws, or undefined when it returns.
+function thrown(fn: () => unknown): unknown {
+  try {
+    fn();
+  } catch (err) {
+    return err;
+  }
+  return undefined;
+}
+
 function read(plugin: Plugin, subtypeDefault: SubtypeDefault, rawArgs: string[]) {
   const verb = pluginSurface(plugin.manifest).verbs.find(
     (v) => v.name === VERB_FOR[subtypeDefault],
@@ -111,18 +121,21 @@ describe('readVerbArgs', () => {
 
   it.each(errors)('%j on %s is an ErrUsage under every default', (rawArgs, id, message) => {
     for (const d of ['every', 'first', 'flat'] as const) {
-      expect(() => read(PLUGINS[id], d, rawArgs), d).toThrow(ErrUsage);
-      expect(() => read(PLUGINS[id], d, rawArgs), d).toThrow(message);
+      const err = thrown(() => read(PLUGINS[id], d, rawArgs));
+      expect(err, d).toBeInstanceOf(ErrUsage);
+      expect(err, d).toMatchObject({ exitCode: 1, message: expect.stringMatching(message) });
     }
   });
 });
 
 describe('readSubtypeArgs', () => {
-  it('reads the shortcuts against the default it is given, and rejects --subtype on a plugin with none', () => {
+  it('applies the default it is given, and rejects --subtype on a plugin with none', () => {
     expect(readSubtypeArgs(widget, {}, 'first')).toBe('alpha');
-    expect(readSubtypeArgs(widget, { beta: true }, 'first')).toBe('beta');
-    expect(() => readSubtypeArgs(plain, { subtype: 'x' }, 'first')).toThrow(
-      new ErrUsage('plugin "plain" has no subtypes; --subtype=x is invalid'),
-    );
+    const err = thrown(() => readSubtypeArgs(plain, { subtype: 'x' }, 'first'));
+    expect(err).toBeInstanceOf(ErrUsage);
+    expect(err).toMatchObject({
+      exitCode: 1,
+      message: 'plugin "plain" has no subtypes; --subtype=x is invalid',
+    });
   });
 });

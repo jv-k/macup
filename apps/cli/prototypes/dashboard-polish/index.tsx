@@ -17,7 +17,16 @@ import { createRoot, useKeyboard, useRenderer, useTerminalDimensions } from '@op
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKENDS, PACKAGES } from './data';
 import type { Actions, Float, Model, Section } from './parts';
-import { Floats, Switcher, TABS, actionsFor, bigWindow, pkgKey, windowLength } from './parts';
+import {
+  Floats,
+  Switcher,
+  TABS,
+  ThemeFlash,
+  actionsFor,
+  bigWindow,
+  pkgKey,
+  windowLength,
+} from './parts';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
 
@@ -34,6 +43,7 @@ function mainHints(o: { section: Section; marks: number; sidebar: boolean }): [s
     ['↑↓', 'Move'],
     ['space', 'Mark'],
     ['enter', 'Actions'],
+    ['c', 'Theme'],
     ['tab', 'Plugin'],
     ['a', 'View'],
     ['t', o.section === 'tracked' ? 'Untrack' : 'Track'],
@@ -61,6 +71,7 @@ export function App({
   info0,
   alt0,
   marks0,
+  flash0,
 }: {
   variant0?: number;
   theme0?: number;
@@ -69,6 +80,7 @@ export function App({
   info0?: boolean;
   alt0?: boolean;
   marks0?: string[];
+  flash0?: boolean;
 }) {
   const renderer = useRenderer();
   const { width, height } = useTerminalDimensions();
@@ -78,6 +90,15 @@ export function App({
   const [themeIdx, setThemeIdx] = useState(
     theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Pro')),
   );
+  // c and C change the theme, save it, and flash its name for a moment.
+  const [flash, setFlash] = useState(Boolean(flash0));
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cycleTheme = (step: number) => {
+    setThemeIdx((i) => (i + step + THEMES.length) % THEMES.length);
+    setFlash(true);
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(false), 1500);
+  };
   const [tab, setTabState] = useState(0);
   const [section, setSectionState] = useState<Section>('tracked');
   const [cursor, setCursorState] = useState(0);
@@ -269,8 +290,7 @@ export function App({
         renderer.destroy();
         process.exit(0);
       }
-      if (s === 'c') return setThemeIdx((i) => (i + 1) % THEMES.length);
-      if (s === 'C') return setThemeIdx((i) => (i + THEMES.length - 1) % THEMES.length);
+      if (s === 'c' || s === 'C') return cycleTheme(s === 'c' ? 1 : -1);
       if (float === 'confirm') {
         if (key.name === 'escape' || s === 'n') a.answer(false);
         else if (s === 'y') a.answer(true);
@@ -383,6 +403,7 @@ export function App({
     allOutdated,
     confirmAt,
     bar: BAR,
+    flash,
   };
   const V = VARIANTS[variant];
   return (
@@ -390,6 +411,7 @@ export function App({
       <V.C m={m} a={a} all={pkgs} />
       {BAR ? <Switcher variant={V.key} name={V.name} theme={m.t.name} note={m.t.note} /> : null}
       <Floats m={m} a={a} />
+      {flash ? <ThemeFlash m={m} /> : null}
     </box>
   );
 }

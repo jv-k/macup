@@ -357,6 +357,13 @@ const HELP: [string, [string, string][]][] = [
     ],
   ],
   [
+    'Look',
+    [
+      ['c', 'Next theme. macup saves it as your theme in the applist'],
+      ['C', 'Previous theme'],
+    ],
+  ],
+  [
     'Inside a window',
     [
       ['↑ ↓  j k', 'Scroll one line'],

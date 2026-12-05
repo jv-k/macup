@@ -54,6 +54,7 @@ export interface Model {
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
   confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
   bar: 0 | 1; // the prototype's own bar takes the last row: off unless --bar
+  flash: boolean; // the theme's name shows in the middle of the screen
 }
 
 export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;
@@ -771,6 +772,37 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
         <text fg={t.muted}>Nothing applies to these rows.</text>
       )}
     </Floating>
+  );
+}
+
+// The theme's name, in the middle of the screen for a moment after c or C,
+// over whatever is open. It says the theme is saved: the Dashboard writes it
+// to the applist's ui block, as `ui.theme`, so the next run opens with it.
+export function ThemeFlash({ m }: { m: Model }) {
+  const t = m.t;
+  const note = 'Saved as your theme';
+  const w = Math.max(t.name.length, note.length) + 8;
+  const h = 4;
+  return (
+    <box
+      position="absolute"
+      left={Math.floor((m.width - w) / 2)}
+      top={Math.floor((m.height - h) / 2)}
+      width={w}
+      height={h}
+      zIndex={50}
+      border
+      borderStyle="rounded"
+      borderColor={t.accent}
+      backgroundColor={t.panel}
+      flexDirection="column"
+      alignItems="center"
+    >
+      <text>
+        <strong fg={t.accent}>{t.name}</strong>
+      </text>
+      <text fg={t.muted}>{note}</text>
+    </box>
   );
 }
 

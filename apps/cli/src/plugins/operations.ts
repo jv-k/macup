@@ -66,6 +66,13 @@ export interface TrackedStore {
    * set to stand in (#433). Absent means none.
    */
   unresolved?(): readonly UnresolvedBundle[];
+  /**
+   * The backend id a tracked name carries: an App Store app's id, from an
+   * adopted bundle that lists the app by a label (ADR 0090). Undefined for a
+   * name with none, and absent on a store with no adopted bundles, so the
+   * name is matched by Package identity alone.
+   */
+  id?(key: ApplistKey, name: string): string | undefined;
 }
 
 /** The claim a literal applist entry makes, named before any bundle's (#433). */
@@ -123,6 +130,56 @@ export function trackedMatches(
   return tracked.filter((t) => identity(t) === identity(name));
 }
 
+/** One tracked package as the host matches it against a listing: its spelling, and its id where it carries one. */
+export interface TrackedEntry {
+  readonly name: string;
+  /** An App Store app's id (ADR 0090). */
+  readonly id?: string;
+}
+
+/**
+ * Whether a listed ref is this tracked package (ADR 0074, amended for #429):
+ * by id where both carry one, so a bundle's relabelled App Store app is the
+ * app `mas list` names otherwise, as `samePackage` compares state records
+ * (ADR 0090). Otherwise by Package identity, so a tracked `user/tap/foo` is
+ * the `foo` brew lists. Tracked scoping in `list` and `update` and the
+ * dashboard's tracked rows all match through it.
+ */
+export function sameTracked(
+  entry: TrackedEntry,
+  ref: PackageRef,
+  identity: (name: string) => string,
+): boolean {
+  if (entry.id !== undefined && ref.id !== undefined) return entry.id === ref.id;
+  return identity(entry.name) === identity(ref.name);
+}
+
+/**
+ * {@link trackedNames}, each with the id the store gives it, for matching
+ * against a listing through {@link sameTracked}.
+ */
+export function trackedEntries(
+  plugin: Plugin,
+  store: TrackedStore,
+  subtype?: string,
+): TrackedEntry[] {
+  const entries = new Map<string, TrackedEntry>();
+  for (const key of trackedKeys(plugin.manifest, subtype)) {
+    for (const name of store.list(key)) {
+      if (entries.has(name)) continue;
+      const id = store.id?.(key, name);
+      entries.set(name, id === undefined ? { name } : { name, id });
+    }
+  }
+  return [...entries.values()];
+}
+
+// Whether any of `entries` is the listed ref, under this plugin's identity rule.
+function tracksRef(plugin: Plugin, entries: readonly TrackedEntry[]): (ref: PackageRef) => boolean {
+  const identity = identityRule(plugin.manifest);
+  return (ref) => entries.some((e) => sameTracked(e, ref, identity));
+}
+
 /**
  * What this plugin tracks for this scope: the names under one subtype's key,
  * or under every declared key when no subtype is given, so a plugin with
@@ -160,9 +217,10 @@ export interface ListResult {
    */
   readonly warnings: string[];
   /**
-   * Under `showAll` only, the names the applist tracks for the scope, so a
-   * consumer can mark them among everything installed (#5). Empty for a
-   * plugin with no applist keys, which tracks nothing.
+   * Under `showAll` only, the listed names the tracked set covers, matched as
+   * {@link sameTracked} matches them, so a consumer marks a row by its own
+   * name among everything installed (#5, #429). Empty for a plugin with no
+   * applist keys, which tracks nothing.
    */
   readonly tracked?: ReadonlySet<string>;
   /**
@@ -214,21 +272,21 @@ export async function listPackages(
       : { statuses, fellBackToAll: false, warnings };
   }
   const store = await openStore();
-  const tracked = new Set(trackedNames(plugin, store, scope.subtype));
+  const entries = trackedEntries(plugin, store, scope.subtype);
+  const isTracked = tracksRef(plugin, entries);
   const markers = markersOf(plugin, store, statuses);
   const marked = markers.size > 0 ? { markers } : {};
   if (showAll) {
+    const tracked = new Set(statuses.filter((s) => isTracked(s.ref)).map((s) => s.ref.name));
     return { statuses, fellBackToAll: false, warnings, tracked, ...marked };
   }
-  if (tracked.size === 0) {
+  if (entries.length === 0) {
     return { statuses, fellBackToAll: true, warnings, ...marked };
   }
   // A removed row stays in the listing although nothing tracks it now: the
   // marker is where a read verb says a moved bundle left it (ADR 0063).
   return {
-    statuses: statuses.filter(
-      (s) => tracked.has(s.ref.name) || markers.get(refKey(s.ref)) === 'removed',
-    ),
+    statuses: statuses.filter((s) => isTracked(s.ref) || markers.get(refKey(s.ref)) === 'removed'),
     fellBackToAll: false,
     warnings,
     ...marked,
@@ -331,6 +389,7 @@ export function selectUpdate(
     statuses,
     store.selectionFor(manifest.id),
     manifest.compareVersions,
+    identityRule(manifest),
   );
   // Unenforceable pins still upgrade (ADR 0023 stays permissive), after the
   // upgradable set, as the verb always ordered them.
@@ -342,8 +401,8 @@ export function selectUpdate(
   } else if (!scope.showAll && manifest.configKeys.length > 0) {
     // Tracked scoping by default, consistent with `install` and `list`. A
     // plugin with no applist keys (system, xcode) stays system-wide.
-    const tracked = new Set(trackedNames(plugin, store, scope.subtype));
-    selected = selected.filter((s) => tracked.has(s.ref.name));
+    const isTracked = tracksRef(plugin, trackedEntries(plugin, store, scope.subtype));
+    selected = selected.filter((s) => isTracked(s.ref));
   }
   const refs = selected.map((s) => s.ref);
   const matched = new Set(refs.map((r) => r.name));

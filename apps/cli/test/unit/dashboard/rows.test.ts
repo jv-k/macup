@@ -5,11 +5,14 @@
 // and the render suite keeps to frames (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
+import appstorePlugin from '../../../plugins/appstore';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import xcodePlugin from '../../../plugins/xcode';
+import type { ApplistKey } from '../../../src/config/schema';
 import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import {
+  type TableStore,
   activity,
   fitCell,
   fitWords,
@@ -17,7 +20,7 @@ import {
   tableRows,
   trackedPackages,
 } from '../../../src/dashboard/rows';
-import type { PackageStatus } from '../../../src/plugins/types';
+import type { PackageStatus, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 
 const PLUGINS = [brewPlugin, npmPlugin, xcodePlugin];
@@ -139,6 +142,46 @@ describe('tableRows', () => {
       ['git', 'checking'],
       ['iterm2', 'checking'],
     ]);
+  });
+
+  // #429: the tracked row finds its listed row as `list` scopes to it.
+  it.each<[string, Plugin, ApplistKey, string, string | undefined, PackageStatus]>([
+    [
+      'a tapped spelling of the name brew lists',
+      brewPlugin,
+      'brew.formulas',
+      'user/tap/foo',
+      undefined,
+      status('formula', 'foo'),
+    ],
+    [
+      'a bundle label of the App Store app mas lists, by id',
+      appstorePlugin,
+      'appstore',
+      'Slides',
+      '409183694',
+      {
+        ...status('appstore', 'Keynote'),
+        ref: { kind: 'appstore', name: 'Keynote', id: '409183694' },
+      },
+    ],
+  ])('matches %s', (_case, plugin, key, name, id, listed) => {
+    const store: TableStore = {
+      list: (k) => (k === key ? [name] : []),
+      selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
+      id: (k, n) => (k === key && n === name ? id : undefined),
+    };
+    const loaded: BackendCheck = { state: 'loaded', statuses: [listed] };
+    const tab = plugin.manifest.id;
+
+    const rows = tableRows(
+      [plugin],
+      trackedPackages([plugin], store),
+      new Map([[tab, loaded]]),
+      tab,
+    );
+
+    expect(rows.map((r) => [r.name, r.state, r.installed])).toEqual([[name, 'current', '1.0.0']]);
   });
 
   it('lists what a backend with no applist keys reports, once its check answers', async () => {

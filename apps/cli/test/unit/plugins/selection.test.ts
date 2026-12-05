@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type SelectionPolicy,
+  type SelectionResult,
   resolveSelection,
   semverCompare,
 } from '../../../src/plugins/selection';
@@ -168,6 +169,60 @@ describe('resolveSelection', () => {
     const r = resolveSelection([cask, formula], policy);
     expect(r.skipped.map((s) => s.ref.kind)).toEqual(['cask']);
     expect(r.upgradable.map((s) => s.ref.kind)).toEqual(['formula']);
+  });
+
+  // #429: a pin or skip spelled `user/tap/foo` binds the `foo` brew lists, and
+  // a pin on the same spelling wins over one on another spelling of it.
+  it.each<[string, SelectionPolicy, keyof SelectionResult, string | undefined]>([
+    [
+      'a pin on a tapped spelling holds',
+      { pinned: new Map([['user/tap/foo', '1.5.0']]), skipped: new Set() },
+      'pinnedBlocked',
+      '1.5.0',
+    ],
+    [
+      'a skip on a tapped spelling skips',
+      { pinned: new Map(), skipped: new Set(['user/tap/foo']) },
+      'skipped',
+      undefined,
+    ],
+    [
+      'a subtype-layer skip on a tapped spelling skips',
+      {
+        pinned: new Map(),
+        skipped: new Set(),
+        bySubtype: new Map([
+          ['formulas', { pinned: new Map(), skipped: new Set(['user/tap/foo']) }],
+        ]),
+      },
+      'skipped',
+      undefined,
+    ],
+    [
+      'a pin on the same spelling wins over a tapped one',
+      {
+        pinned: new Map([
+          ['user/tap/foo', '1.5.0'],
+          ['foo', '3.0.0'],
+        ]),
+        skipped: new Set(),
+      },
+      'upgradable',
+      '3.0.0',
+    ],
+  ])('%s', (_case, policy, bucket, pinnedAt) => {
+    const foo: PackageStatus = {
+      ref: { kind: 'formula', name: 'foo', subtype: 'formulas' },
+      installed: true,
+      installedVersion: '1.0.0',
+      latestVersion: '2.0.0',
+      updateStatus: 'outdated',
+    };
+    const tap = (name: string) => name.split('/').pop() as string;
+
+    const r = resolveSelection([foo], policy, semverCompare, tap);
+
+    expect(r[bucket]).toEqual([pinnedAt === undefined ? foo : { ...foo, pinnedAt }]);
   });
 
   it('excludes non-outdated packages from upgradable (nothing to do)', () => {

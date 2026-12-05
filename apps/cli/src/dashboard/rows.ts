@@ -16,7 +16,12 @@
  */
 
 import type { ConfigStore } from '../config/store';
-import { type TrackedStore, identityRule, trackedMatches } from '../plugins/operations';
+import {
+  type TrackedStore,
+  identityRule,
+  sameTracked,
+  trackedMatches,
+} from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
@@ -37,6 +42,8 @@ export interface TrackedPackage {
   readonly subtype?: string;
   /** The version ceiling the applist pins it at. */
   readonly pin?: string;
+  /** The App Store id an adopted bundle gives it, to match the listed app by (ADR 0090). */
+  readonly id?: string;
 }
 
 /** Whether a backend can track packages: it declares the verb and has an applist key to write. */
@@ -53,17 +60,20 @@ export function trackedPackages(plugins: readonly Plugin[], store: TableStore): 
     const { manifest } = plugin;
     if (manifest.configKeys.length === 0) continue;
     const policy = store.selectionFor(manifest.id);
+    const identity = identityRule(manifest);
     for (const key of manifest.configKeys) {
       const subtype = manifest.subtypes?.find((s) => s.configKey === key)?.id;
       const kind = kindForConfigKey(manifest, key);
       for (const name of store.list(key)) {
-        const pin = pinFor(policy, name, subtype);
+        const pin = pinFor(policy, name, subtype, identity);
+        const id = store.id?.(key, name);
         out.push({
           backend: manifest.id,
           name,
           kind,
           ...(subtype === undefined ? {} : { subtype }),
           ...(pin === undefined ? {} : { pin }),
+          ...(id === undefined ? {} : { id }),
         });
       }
     }
@@ -182,12 +192,12 @@ function rowsFor(
     ...(subtype === undefined ? {} : { subtype }),
     ...(t?.pin === undefined ? {} : { pin: t.pin }),
   });
+  const identity = identityRule(plugin.manifest);
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
     // A listed name is tracked as `untrack` matches it, so brew's `foo` is the
     // tracked `user/tap/foo` (#268). Of two entries it answers to, the row
     // takes the first, and untracking it asks for the full spelling.
-    const identity = identityRule(plugin.manifest);
     return check.statuses.map((status) => {
       const { kind, name } = status.ref;
       const ofKind = mine.filter((p) => p.kind === kind);
@@ -202,12 +212,14 @@ function rowsFor(
       return fromStatus(base(kind, name, t, subtype), status);
     });
   }
+  // A tracked row finds its listed row as `list` scopes to it (#429): by id
+  // for an App Store app a bundle labels, else by Package identity.
   return mine.map(
     (t): Row =>
       judgedRow(
         base(t.kind, t.name, t, t.subtype),
         check,
-        (s) => s.ref.name === t.name && s.ref.kind === t.kind,
+        (s) => s.ref.kind === t.kind && sameTracked(t, s.ref, identity),
       ),
   );
 }

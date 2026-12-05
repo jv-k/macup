@@ -94,3 +94,18 @@ describe('trackedView unresolved', () => {
     ]);
   });
 });
+
+// #429: an adopted bundle lists an App Store app by id under a label, and the
+// host matches the listed app by that id, so the view gives it with the label.
+describe('trackedView id', () => {
+  it('gives the App Store id an adopted bundle lists a label under, and none for a name without one', () => {
+    const slides = { target: 'appstore', name: 'Slides', id: '409183694' };
+    const set = adopted([bundle('dev', ['git'], { packages: [formula('git'), slides] })]);
+    const view = trackedView(applistOf({ appstore: ['Pages'] }), set);
+
+    expect(view.list('appstore')).toEqual(['Pages', 'Slides']);
+    expect(view.id?.('appstore', 'Slides')).toBe('409183694');
+    expect(view.id?.('appstore', 'Pages')).toBeUndefined();
+    expect(view.id?.(FORMULAS, 'git')).toBeUndefined();
+  });
+});

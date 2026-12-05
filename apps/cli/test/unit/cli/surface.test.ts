@@ -139,6 +139,32 @@ describe('pluginSurface — args and flags', () => {
     }
   });
 
+  it("projects each shortcut's copy from the verb's Subtype default (#437)", () => {
+    const copy = {
+      first: [
+        'Operate on alpha (the default — explicit form for symmetry with the other shortcuts).',
+        'Operate on beta instead of the default.',
+      ],
+      every: [
+        'Operate on alpha only. With no subtype flag, the verb acts on every subtype.',
+        'Operate on beta only. With no subtype flag, the verb acts on every subtype.',
+      ],
+      flat: [
+        'Act on the alpha entry only. With no subtype flag, the verb acts on the flat entry, which covers every subtype.',
+        'Act on the beta entry only. With no subtype flag, the verb acts on the flat entry, which covers every subtype.',
+      ],
+    };
+    const verbs = pluginSurface(subtyped).verbs;
+    expect(verbs.map((v) => v.subtypeDefault)).toEqual(
+      expect.arrayContaining(['every', 'first', 'flat']),
+    );
+    for (const verb of verbs) {
+      expect([verb.args.alpha?.description, verb.args.beta?.description], verb.name).toEqual(
+        copy[verb.subtypeDefault],
+      );
+    }
+  });
+
   it('gives a single-subtype tracking plugin no flags on pin', () => {
     const pin = pluginSurface(mkManifest({ configKeys: ['npm'] })).verbs.find(
       (v) => v.name === 'pin',

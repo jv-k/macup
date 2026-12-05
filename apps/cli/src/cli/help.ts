@@ -26,8 +26,8 @@ import type { CliDeps } from './types';
 export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
   { label: 'macup', desc: 'Open the dashboard' },
   { label: 'macup outdated', desc: 'Outdated summary across every plugin' },
-  { label: 'macup brew list', desc: 'Show tracked brew formulas' },
-  { label: 'macup brew list --all', desc: 'Show all installed formulas' },
+  { label: 'macup brew list', desc: 'Show tracked brew formulas and casks' },
+  { label: 'macup brew list --all', desc: 'Show all installed formulas and casks' },
   { label: 'macup brew list --only-outdated', desc: 'Show only outdated' },
   { label: 'macup all update', desc: 'Update everything (with confirmation)' },
   { label: 'macup brew track git curl jq', desc: 'Track new packages' },

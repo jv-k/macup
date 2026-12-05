@@ -379,11 +379,12 @@ const BUNDLE_YES_ARG = {
 } as const;
 
 // The subtype shortcuts of the bundle targets, `--formula` and `--cask`, as
-// every plugin verb declares them, so a new subtyped target needs no edit
-// here. `add` and `remove` take no `--subtype`.
+// a plugin verb whose Subtype default is `first` declares them, so a new
+// subtyped target needs no edit here. `add` and `remove` act on the first
+// subtype when given no shortcut, and take no `--subtype`.
 const BUNDLE_SUBTYPE_ARGS: ArgsDef = Object.fromEntries(
   BUILTIN_PLUGINS.filter((p) => p.manifest.capabilities.track).flatMap((p) =>
-    Object.entries(subtypeArgsFor(p.manifest)).filter(([name]) => name !== 'subtype'),
+    Object.entries(subtypeArgsFor(p.manifest, 'first')).filter(([name]) => name !== 'subtype'),
   ),
 );
 
@@ -935,11 +936,28 @@ export interface PluginSurface {
   readonly verbs: readonly Verb[];
 }
 
+// The copy of one subtype shortcut, projected from the verb's Subtype default
+// so `--help` never calls a subtype the default on a verb whose default is
+// every subtype or the flat entry (#437, ADR 0092).
+function shortcutCopy(id: string, index: number, subtypeDefault: SubtypeDefault): string {
+  switch (subtypeDefault) {
+    case 'first':
+      return index === 0
+        ? `Operate on ${id} (the default — explicit form for symmetry with the other shortcuts).`
+        : `Operate on ${id} instead of the default.`;
+    case 'every':
+      return `Operate on ${id} only. With no subtype flag, the verb acts on every subtype.`;
+    case 'flat':
+      return `Act on the ${id} entry only. With no subtype flag, the verb acts on the flat entry, which covers every subtype.`;
+  }
+}
+
 // The subtype args a plugin with more than one subtype spreads into every
 // verb: the explicit `--subtype`, then one boolean per table entry that
 // declares a shortcut (`flag`), so a new subtyped plugin's shortcuts appear
-// with no edit here, only in its own manifest table (#138, ADR 0049).
-function subtypeArgsFor(manifest: PluginManifest): ArgsDef {
+// with no edit here, only in its own manifest table (#138, ADR 0049). The
+// shortcuts' copy follows the verb's Subtype default.
+function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault): ArgsDef {
   const subtypes = manifest.subtypes ?? [];
   if (subtypes.length <= 1) return {};
   return {
@@ -952,13 +970,7 @@ function subtypeArgsFor(manifest: PluginManifest): ArgsDef {
         .filter((e): e is typeof e & { flag: string } => e.flag !== undefined)
         .map((e, i) => [
           e.flag,
-          {
-            type: 'boolean' as const,
-            description:
-              i === 0
-                ? `Operate on ${e.id} (the default — explicit form for symmetry with the other shortcuts).`
-                : `Operate on ${e.id} instead of the default.`,
-          },
+          { type: 'boolean' as const, description: shortcutCopy(e.id, i, subtypeDefault) },
         ]),
     ),
   };
@@ -989,11 +1001,11 @@ function admits(spec: VerbSpec, manifest: PluginManifest): boolean {
  * declaration and a synthetic test plugin pass through unchanged.
  */
 export function pluginSurface(manifest: PluginManifest): PluginSurface {
-  const subtypeArgs = subtypeArgsFor(manifest);
-  const shortcuts = flagsOf(subtypeArgs).filter((f) => f.flag !== '--subtype');
-  const subtypeFlag: SurfaceFlag[] =
-    'subtype' in subtypeArgs ? [{ flag: '--subtype', inCompletions: false }] : [];
   const verbs = VERBS.filter((spec) => admits(spec, manifest)).map((spec): Verb => {
+    const subtypeArgs = subtypeArgsFor(manifest, spec.subtypeDefault);
+    const shortcuts = flagsOf(subtypeArgs).filter((f) => f.flag !== '--subtype');
+    const subtypeFlag: SurfaceFlag[] =
+      'subtype' in subtypeArgs ? [{ flag: '--subtype', inCompletions: false }] : [];
     const args = scopedArgs(spec.args, manifest);
     return {
       name: spec.name,

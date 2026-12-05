@@ -65,8 +65,9 @@ export function trackedPackages(plugins: readonly Plugin[], store: TableStore): 
       const subtype = manifest.subtypes?.find((s) => s.configKey === key)?.id;
       const kind = kindForConfigKey(manifest, key);
       for (const name of store.list(key)) {
-        const pin = pinFor(policy, name, subtype, identity);
+        // The id the tracked view gives a bundle label, so a pin on the app id holds its row (#485).
         const id = store.id?.(key, name);
+        const pin = pinFor(policy, { name, subtype, id }, identity);
         out.push({
           backend: manifest.id,
           name,

@@ -77,3 +77,21 @@ The applist and the bundles still keep the spelling the user wrote. Nothing is r
 Two tapped spellings of one package, such as `a/tap/foo` and `b/tap/foo`, both match the listed
 `foo`. That is one package on this machine, so `list` and `update` treat it as one. `untrack foo`
 still stops on the ambiguous name, as #268 decided.
+
+## Amendment: an App Store pin or skip may name the app id (2026-12-05, #485)
+
+This replaces "Pins and skips have no id, so an App Store pin or skip still matches by name" in the
+#429 amendment. The applist tracks `appstore` as a list of names and a bundle lists it as an
+id-to-label map, so both spellings were already in use. The owner chose to let a pin or skip key on
+an App Store app be either its app id or its label.
+
+- **A key may name the listed ref's id.** `policyLookups` in `plugins/selection.ts` matches a key
+  in this order: the same spelling, then a key equal to the listed ref's `id`, then the same
+  Package identity. `resolveSelection` and `pinFor` take the listed ref, so they pass its id. The
+  Dashboard's tracked row passes the id the tracked view gives it. A ref with no id, such as a row
+  from the receipt fallback (ADR 0090), matches by name as before.
+- **A bundle pin on a label is keyed by the id the bundle lists under it.** `withBundlePins` in
+  `bundles/tracked-store.ts` does this, so a bundle pin on `Slides` holds the app `mas list` prints
+  as `Keynote`. An applist pin on the label or on the id still wins over it.
+
+Nothing is rewritten: the applist and the bundles keep the key the user wrote.

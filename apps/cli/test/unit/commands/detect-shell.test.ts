@@ -66,8 +66,15 @@ describe('resolveShellArg', () => {
 
     if (error) {
       // An argument error is the boundary's to print, as `error: <message>`.
-      expect(() => resolveShellArg(value, env)).toThrow(new ErrUsage(error));
-      expect(() => resolveShellArg(value, env)).toThrow(ErrUsage);
+      const thrown = (() => {
+        try {
+          resolveShellArg(value, env);
+        } catch (err) {
+          return err;
+        }
+      })();
+      expect(thrown).toBeInstanceOf(ErrUsage);
+      expect(thrown).toMatchObject({ message: error, exitCode: 1 });
     } else {
       expect(resolveShellArg(value, env)).toBe(shell);
     }

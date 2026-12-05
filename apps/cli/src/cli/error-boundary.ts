@@ -20,9 +20,8 @@ import { printErr } from '../ui/log';
 
 /**
  * Print a {@link MacupError} as the user reads it, its message alone, and
- * return the exit code it carries. The boundary below, the dispatcher's catch
- * for a `setup` hook (`dispatch.ts`) and the setup errors `main.ts` meets
- * before the boundary exists all print through it.
+ * return the exit code it carries. Shared, so an error caught outside the
+ * boundary below prints exactly as one caught inside it.
  */
 export function reportMacupError(err: MacupError): number {
   printErr(`error: ${err.message}`);

@@ -47,3 +47,33 @@ spelling the user wrote, and a prune removes that spelling.
   the user gives the full spelling instead. The dashboard's installed view marks a listed name
   tracked by the same match, so it no longer offers to track `foo` beside a tracked `user/tap/foo`.
 - A plugin whose backend has aliases has one place to declare them.
+
+## Amendment: the host's tracked scoping, pins and skips match by identity (2026-12-05, #429)
+
+#268 left four host paths that compared the literal text of a tracked name: tracked scoping in
+`list`, tracked scoping in `update`, the pin and skip lookups in `SelectionPolicy`, and the
+Dashboard's tracked rows. With a tracked `user/tap/foo` and a brew listing of `foo`, `list` left
+`foo` out, `update` never upgraded it, a pin on `user/tap/foo` did not hold, and the tracked row
+found no listed row. The upgrade phase of `bundle update` scopes through the same code, so it
+skipped a bundle's tapped package, and it held a tapped bundle pin only in the `bundle install`
+preview. An App Store app had a second form of the gap: a bundle lists it by id under a label, and
+`mas list` may print another name. The owner chose to match every one of these paths by identity.
+
+- **A listed package is tracked when a tracked entry is the same package.** `sameTracked` in
+  `plugins/operations.ts` is the one rule: by id where both sides carry one, as `samePackage`
+  compares state records (ADR 0090), and otherwise by Package identity. `list` and `update` scope
+  through it, `list --all` marks its rows through it, and the Dashboard's tracked row finds its
+  listed row through it. A tracked name gets its id from the store's optional `id(key, name)`: the
+  tracked view gives the id an adopted bundle lists a label under, and the upgrade phase of
+  `bundle update` gives its resolved set's ids. A literal applist entry carries no id, so it is
+  matched by name.
+- **A pin or skip binds every spelling of its package.** `resolveSelection` and `pinFor` take the
+  plugin's identity rule. Within one scope, a pin on the same spelling wins, then the first pin on
+  a spelling with the same identity. A subtype layer still beats the flat scope (ADR 0035). Pins
+  and skips have no id, so an App Store pin or skip still matches by name.
+
+The applist and the bundles still keep the spelling the user wrote. Nothing is rewritten.
+
+Two tapped spellings of one package, such as `a/tap/foo` and `b/tap/foo`, both match the listed
+`foo`. That is one package on this machine, so `list` and `update` treat it as one. `untrack foo`
+still stops on the ambiguous name, as #268 decided.

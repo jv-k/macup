@@ -10,7 +10,7 @@ import {
   planBundleUpdate,
 } from '../../../src/bundles/update';
 import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
-import { MachineRunner, failed } from '../../fixtures/machine-runner';
+import { MachineRunner, type MachineSetup, failed } from '../../fixtures/machine-runner';
 import { lsappinfo } from '../../fixtures/open-apps';
 
 const box = bundleSandbox();
@@ -97,6 +97,40 @@ describe('bundle update (#346)', () => {
     expect(result.upgrade.packages).toEqual([]);
     expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(['jq']);
     expect(machine.ran('brew upgrade')).toBe(false);
+  });
+
+  // #429: the upgrade phase matches the bundle's packages as `update` does,
+  // by Package identity, and an App Store app by id.
+  it.each<[string, object, MachineSetup, Record<string, string>, string[]]>([
+    [
+      'upgrades a tapped formula brew lists by its bare name',
+      { brew: { formulas: ['user/tap/foo'] } },
+      { formulas: ['foo'], outdated: { foo: '2.0.0' } },
+      { foo: 'updated' },
+      [],
+    ],
+    [
+      'upgrades an App Store app the bundle labels apart from mas',
+      { appstore: { '409183694': 'Slides' } },
+      { apps: { '409183694': 'Keynote' }, outdated: { '409183694': '2.0' } },
+      { Keynote: 'updated' },
+      [],
+    ],
+    [
+      'holds a tapped formula back for its bundle pin',
+      { brew: { formulas: ['user/tap/foo'] }, pins: { brew: { 'user/tap/foo': '1.5.0' } } },
+      { formulas: ['foo'], outdated: { foo: '2.0.0' } },
+      {},
+      ['foo'],
+    ],
+  ])('%s', async (_case, body, setup, upgraded, held) => {
+    await box.bundle('dev', body);
+    const machine = new MachineRunner(setup);
+
+    const result = await update(machine);
+
+    expect(outcomes(result.upgrade)).toEqual(upgraded);
+    expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(held);
   });
 
   it('runs the upgrade phase as an Update run: an open app is held back, and the Run record holds what runs (ADR 0077, ADR 0078)', async () => {

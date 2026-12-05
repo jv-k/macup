@@ -15,8 +15,14 @@ import systemPlugin from '../../../plugins/system';
 import { ConfigStore } from '../../../src/config/store';
 import { ErrPluginUnavailable, ProbeTimeoutError } from '../../../src/errors';
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
-import { listPackages, trackedNames } from '../../../src/plugins/operations';
-import type { Logger, PluginContext } from '../../../src/plugins/types';
+import {
+  type TrackedEntry,
+  identityRule,
+  listPackages,
+  sameTracked,
+  trackedNames,
+} from '../../../src/plugins/operations';
+import type { Logger, PackageRef, PluginContext } from '../../../src/plugins/types';
 
 let workDir: string;
 
@@ -71,6 +77,35 @@ describe('trackedNames', () => {
   it('is empty for a plugin that declares no applist keys', async () => {
     const store = await storeFrom('brew:\n  formulas:\n    - git\n');
     expect(trackedNames(systemPlugin, store)).toEqual([]);
+  });
+});
+
+// #429: the one rule the host's tracked scoping matches a listed package by,
+// in list, update and the dashboard's tracked rows (ADR 0074).
+describe('sameTracked', () => {
+  const brew = identityRule(brewPlugin.manifest);
+  const formula = (name: string): PackageRef => ({ kind: 'formula', name });
+  const app = (name: string, id: string): PackageRef => ({ kind: 'appstore', name, id });
+
+  it.each<[string, TrackedEntry, PackageRef, boolean]>([
+    ['the same spelling', { name: 'foo' }, formula('foo'), true],
+    ['a tapped spelling of the listed name', { name: 'user/tap/foo' }, formula('foo'), true],
+    ['another package', { name: 'user/tap/bar' }, formula('foo'), false],
+    [
+      'an App Store id under another label',
+      { name: 'Slides', id: '409183694' },
+      app('Keynote', '409183694'),
+      true,
+    ],
+    [
+      'another App Store id under the same label',
+      { name: 'Keynote', id: '1' },
+      app('Keynote', '2'),
+      false,
+    ],
+    ['an App Store name with no id to compare', { name: 'Keynote' }, app('Keynote', '2'), true],
+  ])('matches %s: %#', (_case, entry, ref, same) => {
+    expect(sameTracked(entry, ref, brew)).toBe(same);
   });
 });
 
@@ -180,6 +215,17 @@ describe('listPackages', () => {
     expect(result.statuses).toHaveLength(4);
     expect(result.tracked).toEqual(new Set(['typescript']));
     expect(result.fellBackToAll).toBe(false);
+  });
+
+  it('scopes to, and under showAll marks, a tracked tapped spelling of the name brew lists (#429)', async () => {
+    const store = await storeFrom('brew:\n  formulas:\n    - homebrew/core/git\n');
+    const list = (showAll: boolean) =>
+      ctxFrom('brew.json', 'brew').then((ctx) =>
+        listPackages(brewPlugin, ctx, async () => store, { subtype: 'formulas', showAll }),
+      );
+
+    expect((await list(false)).statuses.map((s) => s.ref.name)).toEqual(['git']);
+    expect((await list(true)).tracked).toEqual(new Set(['git']));
   });
 
   it('never opens the applist for a plugin that declares no keys, and never falls back', async () => {

@@ -185,11 +185,15 @@ async function adoptedWithFresh(plan: BundleInstallPlan, deps: BundleDeps): Prom
 }
 
 // The policy the upgrade selects under: the resolved set as the tracked
-// names, and the applist's pins and skips with the bundle pins laid under.
+// names, each App Store label with its id so the app `mas list` names is
+// matched by it (#429), and the applist's pins and skips with the bundle pins
+// laid under.
 function upgradeStore(resolved: ResolvedBundle, set: AdoptedSet, deps: BundleDeps): PolicyStore {
   const view = trackedView(deps.store, set, pluginsOf(deps));
+  const own = (key: string) => resolved.flat.packages.filter((p) => p.key === key);
   return {
-    list: (key) => resolved.flat.packages.filter((p) => p.key === key).map((p) => p.name),
+    list: (key) => own(key).map((p) => p.name),
+    id: (key, name) => own(key).find((p) => p.name === name)?.id,
     selectionFor: (pluginId) => view.selectionFor(pluginId),
   };
 }

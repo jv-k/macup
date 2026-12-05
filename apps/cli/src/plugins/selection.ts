@@ -64,13 +64,13 @@ function policyLookups(identity: NameIdentity) {
  * The pin in force for one package: its subtype layer's pin when it has one,
  * since a subtype pin is more specific, else the flat pin (ADR 0035). Within
  * a scope, a pin on the same spelling wins, then one on a spelling with the
- * same Package identity (ADR 0074). `identity` defaults to {@link ownName}.
+ * same Package identity (ADR 0074).
  */
 export function pinFor(
   policy: SelectionPolicy,
   name: string,
   subtype: string | undefined,
-  identity: NameIdentity = ownName,
+  identity: NameIdentity,
 ): string | undefined {
   const { pinIn } = policyLookups(identity);
   const layer = subtype === undefined ? undefined : policy.bySubtype?.get(subtype);
@@ -138,8 +138,8 @@ export const semverCompare: VersionComparator = (a, b) => {
 export function resolveSelection(
   statuses: readonly PackageStatus[],
   policy: SelectionPolicy,
+  identity: NameIdentity,
   compare: VersionComparator = semverCompare,
-  identity: NameIdentity = ownName,
 ): SelectionResult {
   const { skippedIn } = policyLookups(identity);
   const result: SelectionResult = {

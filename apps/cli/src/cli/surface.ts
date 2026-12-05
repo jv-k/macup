@@ -938,11 +938,13 @@ export interface PluginSurface {
 
 // The copy of one subtype shortcut, projected from the verb's Subtype default
 // so `--help` never calls a subtype the default on a verb whose default is
-// every subtype or the flat entry (#437, ADR 0092).
-function shortcutCopy(id: string, index: number, subtypeDefault: SubtypeDefault): string {
+// every subtype or the flat entry (#437, ADR 0092). On a `first` verb the
+// default is `subtypes[0]`, flag or not, as `readVerbArgs` reads it, so a
+// table whose first entry has no shortcut calls none of them the default (#487).
+function shortcutCopy(id: string, isDefault: boolean, subtypeDefault: SubtypeDefault): string {
   switch (subtypeDefault) {
     case 'first':
-      return index === 0
+      return isDefault
         ? `Operate on ${id} (the default — explicit form for symmetry with the other shortcuts).`
         : `Operate on ${id} instead of the default.`;
     case 'every':
@@ -967,9 +969,12 @@ function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault
     ...Object.fromEntries(
       subtypes
         .filter((e): e is typeof e & { flag: string } => e.flag !== undefined)
-        .map((e, i) => [
+        .map((e) => [
           e.flag,
-          { type: 'boolean' as const, description: shortcutCopy(e.id, i, subtypeDefault) },
+          {
+            type: 'boolean' as const,
+            description: shortcutCopy(e.id, e.id === subtypes[0]?.id, subtypeDefault),
+          },
         ]),
     ),
   };

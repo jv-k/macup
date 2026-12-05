@@ -165,6 +165,23 @@ describe('pluginSurface — args and flags', () => {
     }
   });
 
+  it('calls no shortcut the default when the first subtype, the default, has no flag (#487)', () => {
+    const unflaggedFirst = mkManifest({
+      configKeys: ['npm', 'pnpm'],
+      subtypes: [
+        { id: 'alpha', kind: 'alpha', configKey: 'npm' },
+        { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+      ],
+    });
+    const first = pluginSurface(unflaggedFirst).verbs.filter((v) => v.subtypeDefault === 'first');
+    expect(first.length).toBeGreaterThan(0);
+    for (const verb of first) {
+      expect(verb.args.beta?.description, verb.name).toBe(
+        'Operate on beta instead of the default.',
+      );
+    }
+  });
+
   it('gives a single-subtype tracking plugin no flags on pin', () => {
     const pin = pluginSurface(mkManifest({ configKeys: ['npm'] })).verbs.find(
       (v) => v.name === 'pin',

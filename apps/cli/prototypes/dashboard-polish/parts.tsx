@@ -127,6 +127,7 @@ export interface Actions {
   mark(): void;
   runAction(id: ActionId): void;
   copy(): void; // the finished update's output, to the clipboard
+  star(): void; // opens the repo on GitHub, to star it
   update(): void; // the marked rows, or the row at the cursor
   askUpdateAll(): void; // opens the confirm dialog
   answer(yes: boolean): void; // the confirm dialog's answer
@@ -831,8 +832,12 @@ export function AboutWindow({ m, a }: { m: Model; a: Actions }) {
   const inner = w - 2 - 4;
   const descRows = Math.ceil(ABOUT.description.length / inner) + 1;
   return (
-    <Floating m={m} a={a} title="About" w={w} h={3 + 1 + 1 + 1 + descRows + 3 + 3}>
+    <Floating m={m} a={a} title="About" w={w} h={3 + 1 + 1 + 1 + descRows + 3 + 3 + 3}>
       <AboutBody t={m.t} width={inner} />
+      <text> </text>
+      {/* The one place macup asks for a star: people who open About want to
+          know about the project, so it never nags. */}
+      <Button m={m} label="★ Star on GitHub" k="s" onClick={() => a.star()} />
     </Floating>
   );
 }

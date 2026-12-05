@@ -403,6 +403,7 @@ const HELP: [string, [string, string][]][] = [
       ['G', 'Go to the end and follow new output'],
       ['r', 'Run doctor again'],
       ['y', 'Copy the finished update to the clipboard'],
+      ['s', 'In About: open macup on GitHub, to star it'],
     ],
   ],
   [

@@ -28,6 +28,7 @@ import {
   pkgKey,
   windowLength,
 } from './parts';
+import { ABOUT } from './brand';
 import { lineText, updateLines } from './script';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
@@ -287,6 +288,10 @@ export function App({
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
       copiedTimer.current = setTimeout(() => setCopied(false), 2000);
     },
+    star: () => {
+      // The real Dashboard runs `open <url>` through ExecRunner.
+      Bun.spawn(['open', ABOUT.homepage]);
+    },
     runAction: (id) => {
       const keys = target.map(pkgKey);
       // Uninstall asks first and keeps the marks until the answer.
@@ -351,6 +356,7 @@ export function App({
         if (key.name === 'escape') setFloat(null);
         else if (s === 'r' && float === 'doctor') a.open('doctor');
         else if (s === 'y' && float === 'update') a.copy();
+        else if (s === 's' && float === 'about') a.star();
         else if (key.name === 'down' || s === 'j') wScroll(1);
         else if (key.name === 'up' || s === 'k') wScroll(-1);
         else if (key.name === 'pagedown' || s === ' ') wScroll(pageRows - 1);
@@ -400,32 +406,37 @@ export function App({
         ? [['esc', 'Close'], ...PAGER_HINTS]
         : float === 'doctor'
           ? [['esc', 'Close'], ['r', 'Run again'], ...PAGER_HINTS]
-          : float === 'confirm'
+          : float === 'about'
             ? [
-                ['esc', 'Cancel'],
-                [
-                  'enter',
-                  confirmAt === 0
-                    ? confirmKind === 'uninstall'
-                      ? 'Uninstall'
-                      : 'Update'
-                    : 'Cancel',
-                ],
-                ['←→', 'Choose'],
+                ['esc', 'Close'],
+                ['s', 'Star on GitHub'],
               ]
-            : float === 'actions'
+            : float === 'confirm'
               ? [
-                  ['esc', 'Close'],
-                  ['↑↓', 'Move'],
-                  ['enter', 'Run'],
+                  ['esc', 'Cancel'],
+                  [
+                    'enter',
+                    confirmAt === 0
+                      ? confirmKind === 'uninstall'
+                        ? 'Uninstall'
+                        : 'Update'
+                      : 'Cancel',
+                  ],
+                  ['←→', 'Choose'],
                 ]
-              : float
-                ? [['esc', 'Close']]
-                : mainHints({
-                    section,
-                    marks: marked.size,
-                    sidebar: VARIANTS[variant].key === 'D',
-                  });
+              : float === 'actions'
+                ? [
+                    ['esc', 'Close'],
+                    ['↑↓', 'Move'],
+                    ['enter', 'Run'],
+                  ]
+                : float
+                  ? [['esc', 'Close']]
+                  : mainHints({
+                      section,
+                      marks: marked.size,
+                      sidebar: VARIANTS[variant].key === 'D',
+                    });
 
   const m: Model = {
     t: THEMES[themeIdx],

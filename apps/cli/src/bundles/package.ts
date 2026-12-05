@@ -127,17 +127,26 @@ export function recordForKey(
  */
 export function refFor(plugins: readonly Plugin[], record: PackageRecord): PackageRef {
   const manifest = manifestFor(plugins, record.target);
-  const kind =
-    record.kind ??
-    (manifest === undefined
-      ? record.target
-      : packageRefForSubtype(manifest, record.name, undefined).kind);
-  const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, kind);
+  if (manifest === undefined) {
+    return { kind: record.kind ?? record.target, name: record.name, ...withId(record.id) };
+  }
+  const kind = record.kind ?? packageRefForSubtype(manifest, record.name, undefined).kind;
+  const subtype = subtypeForKind(manifest, kind);
   const ref =
     subtype === undefined
       ? { kind, name: record.name }
       : { kind: subtype.kind, name: record.name, subtype: subtype.id };
   return { ...ref, ...withId(record.id) };
+}
+
+/**
+ * The subtype a bundle pin record applies to: none for a pin with no kind,
+ * which is a flat pin and covers every subtype (ADR 0035), and none for a kind
+ * no subtype names. A pin never takes the first subtype as {@link refFor}
+ * gives a kind-less record (#473).
+ */
+export function pinSubtype(plugins: readonly Plugin[], pin: PinRecord): string | undefined {
+  return pin.kind === undefined ? undefined : refFor(plugins, pin).subtype;
 }
 
 /**
@@ -265,7 +274,7 @@ function entriesOf(
   const pins = lastKnown.pins.flatMap((pin): PinSlot[] => {
     const slot = { target: pin.target, name: pin.name, version: pin.version };
     if (pin.kind === undefined) return [slot];
-    const subtype = refFor(plugins, pin).subtype;
+    const subtype = pinSubtype(plugins, pin);
     return subtype === undefined ? [] : [{ ...slot, subtype }];
   });
   return { entries: lastKnown.packages.map((record) => ({ record, from })), pins };

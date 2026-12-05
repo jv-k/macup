@@ -44,7 +44,7 @@ import {
   openAdoptedSet,
   recordNames,
 } from './adopted';
-import { identityRuleFor, keyFor, recordFor, refFor, targetForKey } from './package';
+import { identityRuleFor, keyFor, pinSubtype, recordFor, targetForKey } from './package';
 import { type PackageRecord, samePackage } from './state';
 
 /** The applist reads the view needs: the literal store, plus the adopted set's source. */
@@ -148,9 +148,7 @@ function withBundlePins(
   for (const bundle of adopted.bundles) {
     for (const pin of bundle.pins) {
       if (pin.target !== pluginId) continue;
-      // A pin with no kind is flat and covers every subtype, so it skips
-      // `refFor`, which files a kind-less record under the first one (#473).
-      const subtype = pin.kind === undefined ? undefined : refFor(plugins, pin).subtype;
+      const subtype = pinSubtype(plugins, pin);
       const id = identity(pluginId, pin.name);
       const slot = `${subtype ?? ''}\0${id}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);

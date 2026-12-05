@@ -94,7 +94,7 @@ by spelling outside bundles are out of scope (#429).
 
 **A kind-less record of a subtyped target takes its first subtype's kind and subtype id.** The first declared subtype is a subtyped target's default (ADR 0049), so the ref and the key now agree: a kind-less brew record is kind `formula`, subtype `formulas`. A record of a target with no subtypes keeps the target id as its kind, as before. The change reaches `bundle diff`, the back-out and the BUNDLES tab together, since all three take the ref from `refFor`.
 
-A kind-less pin is a different thing: it is a flat pin, and a flat pin covers every subtype (the pin rule above). The pin slots and the tracked view's bundle pins therefore keep a kind-less pin flat and never ask `refFor` for its subtype.
+A kind-less pin is a different thing: it is a flat pin, and a flat pin covers every subtype (the pin rule above). The module answers a pin record's subtype with `pinSubtype`, which keeps a kind-less pin flat, and the pin slots and the tracked view's bundle pins both ask it rather than `refFor`.
 
 Alternatives considered for the amendment:
 

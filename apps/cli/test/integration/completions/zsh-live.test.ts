@@ -30,12 +30,15 @@ const zshWithZpty = (): boolean => {
 };
 
 // Sourced by the zsh in the pty. compinit autoloads `_macup` from the fpath
-// the way an installed completion is found. Each completion is bracketed by a
-// NUL line before and after, and the shell exits after it. The compadd
-// wrapper prints each match instead of adding it, and passes through the calls
-// that only collect matches (-O, -A, -D) so `_values` and `_describe` still work.
+// the way an installed completion is found. The fpath is the fresh dir and
+// zsh's own functions alone: the host's site-functions can shadow a helper
+// `_macup` calls, and a dangling link there makes compinit print errors. Each
+// completion is bracketed by a NUL line before and after, and the shell exits
+// after it. The compadd wrapper prints each match instead of adding it, and
+// passes through the calls that only collect matches (-O, -A, -D) so `_values`
+// and `_describe` still work.
 const init = (dir: string): string => `PROMPT=
-fpath=(${dir} $fpath)
+fpath=(${dir} \${fpath:#*site-functions*})
 autoload -U compinit
 compinit -u -d ${dir}/zcompdump
 bindkey '^I' complete-word
@@ -58,16 +61,19 @@ print ok
 `;
 
 // Run by the outer zsh: start the pty shell, wait for init to report ok, type
-// the line and a TAB, and print what lies between the two NUL lines.
+// the line and a TAB, and print what lies between the two NUL lines. The wait
+// reads until ok or the shell's end, however much the init prints first, and
+// a shell that ends without ok fails with what it printed.
 const capture = `zmodload zsh/zpty || exit 1
 zpty z zsh -f -i
 zpty -w z "source \${(q)1}"
 local line
-repeat 8; do
-  zpty -r z line || break
+local -a got
+while zpty -r z line; do
   [[ $line == ok* ]] && break
+  got+=($line)
 done
-[[ $line == ok* ]] || { print -u2 'zsh did not load the init file'; exit 2 }
+[[ $line == ok* ]] || { print -u2 -rl -- 'zsh did not load the init file:' $got; exit 2 }
 zpty -w z "$2"$'\\t'
 integer seen=0
 while zpty -r z; do :; done | while IFS= read -r line; do
@@ -104,7 +110,8 @@ async function complete(line: string): Promise<string[]> {
     'zsh',
     ['-f', join(dir, 'capture.zsh'), join(dir, 'init.zsh'), line],
     {
-      env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ''}` },
+      // FPATH, when the caller exports one, would replace zsh's own fpath.
+      env: { ...process.env, FPATH: undefined, PATH: `${dir}:${process.env.PATH ?? ''}` },
       timeout: 20_000,
     },
   );

@@ -154,3 +154,17 @@ describe('createRoundOpener', () => {
     },
   );
 });
+
+describe('trackedView selectionFor', () => {
+  it('keeps a kind-less bundle pin flat, so it covers every subtype (#473)', () => {
+    const pins = [
+      { target: 'brew', name: 'git', version: '2.40' },
+      { target: 'brew', kind: 'cask', name: 'zed', version: '0.1' },
+    ];
+    const view = trackedView(applistOf({}), adopted([bundle('dev', ['git'], { pins })]));
+
+    const policy = view.selectionFor('brew');
+    expect([...policy.pinned]).toEqual([['git', '2.40']]);
+    expect([...(policy.bySubtype?.keys() ?? [])]).toEqual(['casks']);
+  });
+});

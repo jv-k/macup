@@ -120,18 +120,33 @@ export function recordForKey(
 /**
  * The ref a plugin acts on for a record: its kind and subtype from the
  * target's subtype table. A record whose kind names no subtype keeps that
- * kind, and one with no kind takes the target's id, which is the kind every
- * bundle target but brew lists. A record's App Store id goes on the ref, so
- * the listed row matches by id (ADR 0090).
+ * kind. A record with no kind takes its target's first subtype, as
+ * {@link keyFor} files it, so a kind-less brew record is a formula (#473,
+ * ADR 0089); a target with no subtypes gives its id as the kind. A record's
+ * App Store id goes on the ref, so the listed row matches by id (ADR 0090).
  */
 export function refFor(plugins: readonly Plugin[], record: PackageRecord): PackageRef {
   const manifest = manifestFor(plugins, record.target);
-  const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, record.kind);
+  if (manifest === undefined) {
+    return { kind: record.kind ?? record.target, name: record.name, ...withId(record.id) };
+  }
+  const kind = record.kind ?? packageRefForSubtype(manifest, record.name, undefined).kind;
+  const subtype = subtypeForKind(manifest, kind);
   const ref =
     subtype === undefined
-      ? { kind: record.kind ?? record.target, name: record.name }
+      ? { kind, name: record.name }
       : { kind: subtype.kind, name: record.name, subtype: subtype.id };
   return { ...ref, ...withId(record.id) };
+}
+
+/**
+ * The subtype a bundle pin record applies to: none for a pin with no kind,
+ * which is a flat pin and covers every subtype (ADR 0035), and none for a kind
+ * no subtype names. A pin never takes the first subtype as {@link refFor}
+ * gives a kind-less record (#473).
+ */
+export function pinSubtype(plugins: readonly Plugin[], pin: PinRecord): string | undefined {
+  return pin.kind === undefined ? undefined : refFor(plugins, pin).subtype;
 }
 
 /**
@@ -259,7 +274,7 @@ function entriesOf(
   const pins = lastKnown.pins.flatMap((pin): PinSlot[] => {
     const slot = { target: pin.target, name: pin.name, version: pin.version };
     if (pin.kind === undefined) return [slot];
-    const subtype = refFor(plugins, pin).subtype;
+    const subtype = pinSubtype(plugins, pin);
     return subtype === undefined ? [] : [{ ...slot, subtype }];
   });
   return { entries: lastKnown.packages.map((record) => ({ record, from })), pins };

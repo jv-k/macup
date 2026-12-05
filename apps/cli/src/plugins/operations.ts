@@ -378,8 +378,8 @@ export function selectUpdate(
   const { upgradable, pinnedBlocked, skipped, pinUnenforceable, uncheckable } = resolveSelection(
     statuses,
     store.selectionFor(manifest.id),
-    manifest.compareVersions,
     identityRule(manifest),
+    manifest.compareVersions,
   );
   // Unenforceable pins still upgrade (ADR 0023 stays permissive), after the
   // upgradable set, as the verb always ordered them.

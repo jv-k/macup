@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type SelectionPolicy,
   type SelectionResult,
+  ownName,
   resolveSelection,
   semverCompare,
 } from '../../../src/plugins/selection';
@@ -26,7 +27,7 @@ const emptyPolicy: SelectionPolicy = { pinned: new Map(), skipped: new Set() };
 
 describe('resolveSelection', () => {
   it('returns all-empty buckets for empty input', () => {
-    expect(resolveSelection([], emptyPolicy)).toEqual({
+    expect(resolveSelection([], emptyPolicy, ownName)).toEqual({
       upgradable: [],
       pinnedBlocked: [],
       skipped: [],
@@ -37,7 +38,7 @@ describe('resolveSelection', () => {
 
   it('puts plain outdated packages into upgradable', () => {
     const s = status('typescript', '5.3.3', '5.4.0', true);
-    const r = resolveSelection([s], emptyPolicy);
+    const r = resolveSelection([s], emptyPolicy, ownName);
     expect(r.upgradable).toEqual([s]);
     expect(r.pinnedBlocked).toEqual([]);
     expect(r.skipped).toEqual([]);
@@ -49,15 +50,23 @@ describe('resolveSelection', () => {
     // throwing — the pin is surfaced as unenforceable, not silently applied.
     const s = status('coolapp', '2024-01-01', '2024-06-15', true);
     expect(() =>
-      resolveSelection([s], {
+      resolveSelection(
+        [s],
+        {
+          pinned: new Map([['coolapp', '2024-03-01']]),
+          skipped: new Set(),
+        },
+        ownName,
+      ),
+    ).not.toThrow();
+    const r = resolveSelection(
+      [s],
+      {
         pinned: new Map([['coolapp', '2024-03-01']]),
         skipped: new Set(),
-      }),
-    ).not.toThrow();
-    const r = resolveSelection([s], {
-      pinned: new Map([['coolapp', '2024-03-01']]),
-      skipped: new Set(),
-    });
+      },
+      ownName,
+    );
     expect(r.pinUnenforceable.map((x) => x.ref.name)).toEqual(['coolapp']);
   });
 
@@ -66,27 +75,39 @@ describe('resolveSelection', () => {
     // so the pin can't be enforced. It must be surfaced (ADR 0034), not dropped
     // into upgradable as though the ceiling had been honored.
     const s = status('coolapp', '2024-01-01', '2024-06-15', true);
-    const r = resolveSelection([s], {
-      pinned: new Map([['coolapp', '2024-03-01']]),
-      skipped: new Set(),
-    });
+    const r = resolveSelection(
+      [s],
+      {
+        pinned: new Map([['coolapp', '2024-03-01']]),
+        skipped: new Set(),
+      },
+      ownName,
+    );
     expect(r.pinUnenforceable.map((x) => x.ref.name)).toEqual(['coolapp']);
     expect(r.upgradable).toEqual([]);
   });
 
   it('routes skipped names to the skipped bucket regardless of outdated state', () => {
     const s = status('legacy-pkg', '1.0.0', '2.0.0', true);
-    const r = resolveSelection([s], { pinned: new Map(), skipped: new Set(['legacy-pkg']) });
+    const r = resolveSelection(
+      [s],
+      { pinned: new Map(), skipped: new Set(['legacy-pkg']) },
+      ownName,
+    );
     expect(r.skipped).toEqual([s]);
     expect(r.upgradable).toEqual([]);
   });
 
   it('blocks upgrade when semver pin is lower than latest', () => {
     const s = status('typescript', '5.3.3', '5.4.0', true);
-    const r = resolveSelection([s], {
-      pinned: new Map([['typescript', '5.3.3']]),
-      skipped: new Set(),
-    });
+    const r = resolveSelection(
+      [s],
+      {
+        pinned: new Map([['typescript', '5.3.3']]),
+        skipped: new Set(),
+      },
+      ownName,
+    );
     expect(r.pinnedBlocked).toHaveLength(1);
     expect(r.pinnedBlocked[0]?.pinnedAt).toBe('5.3.3');
     expect(r.upgradable).toEqual([]);
@@ -94,10 +115,14 @@ describe('resolveSelection', () => {
 
   it('allows upgrade when pin is >= latest', () => {
     const s = status('typescript', '5.3.0', '5.3.3', true);
-    const r = resolveSelection([s], {
-      pinned: new Map([['typescript', '5.3.3']]),
-      skipped: new Set(),
-    });
+    const r = resolveSelection(
+      [s],
+      {
+        pinned: new Map([['typescript', '5.3.3']]),
+        skipped: new Set(),
+      },
+      ownName,
+    );
     expect(r.upgradable).toHaveLength(1);
     expect(r.upgradable[0]?.pinnedAt).toBe('5.3.3');
     expect(r.pinnedBlocked).toEqual([]);
@@ -105,10 +130,14 @@ describe('resolveSelection', () => {
 
   it('skip wins over pin when both configured on the same package', () => {
     const s = status('typescript', '5.3.0', '5.4.0', true);
-    const r = resolveSelection([s], {
-      pinned: new Map([['typescript', '5.3.3']]),
-      skipped: new Set(['typescript']),
-    });
+    const r = resolveSelection(
+      [s],
+      {
+        pinned: new Map([['typescript', '5.3.3']]),
+        skipped: new Set(['typescript']),
+      },
+      ownName,
+    );
     expect(r.skipped).toHaveLength(1);
     expect(r.pinnedBlocked).toEqual([]);
     expect(r.upgradable).toEqual([]);
@@ -125,6 +154,7 @@ describe('resolveSelection', () => {
     const r = resolveSelection(
       [s],
       { pinned: new Map([['some-formula', '2024-03-01']]), skipped: new Set() },
+      ownName,
       dateCmp,
     );
     expect(r.pinnedBlocked).toHaveLength(1);
@@ -136,10 +166,14 @@ describe('resolveSelection', () => {
       installed: true,
       updateStatus: 'outdated',
     };
-    const r = resolveSelection([s], {
-      pinned: new Map([['mystery', '1.0.0']]),
-      skipped: new Set(),
-    });
+    const r = resolveSelection(
+      [s],
+      {
+        pinned: new Map([['mystery', '1.0.0']]),
+        skipped: new Set(),
+      },
+      ownName,
+    );
     expect(r.upgradable).toEqual([s]);
   });
 
@@ -166,7 +200,7 @@ describe('resolveSelection', () => {
       skipped: new Set(),
       bySubtype: new Map([['casks', { pinned: new Map(), skipped: new Set(['docker']) }]]),
     };
-    const r = resolveSelection([cask, formula], policy);
+    const r = resolveSelection([cask, formula], policy, ownName);
     expect(r.skipped.map((s) => s.ref.kind)).toEqual(['cask']);
     expect(r.upgradable.map((s) => s.ref.kind)).toEqual(['formula']);
   });
@@ -220,14 +254,14 @@ describe('resolveSelection', () => {
     };
     const tap = (name: string) => name.split('/').pop() as string;
 
-    const r = resolveSelection([foo], policy, semverCompare, tap);
+    const r = resolveSelection([foo], policy, tap);
 
     expect(r[bucket]).toEqual([pinnedAt === undefined ? foo : { ...foo, pinnedAt }]);
   });
 
   it('excludes non-outdated packages from upgradable (nothing to do)', () => {
     const s = status('ripgrep', '14.0.0', '14.0.0', false);
-    const r = resolveSelection([s], emptyPolicy);
+    const r = resolveSelection([s], emptyPolicy, ownName);
     expect(r.upgradable).toEqual([]);
     expect(r.pinnedBlocked).toEqual([]);
   });
@@ -242,7 +276,7 @@ describe('resolveSelection', () => {
       installed: true,
       updateStatus: 'unknown',
     };
-    const r = resolveSelection([s], emptyPolicy);
+    const r = resolveSelection([s], emptyPolicy, ownName);
     expect(r.uncheckable).toEqual([s]);
     expect(r.upgradable).toEqual([]);
   });

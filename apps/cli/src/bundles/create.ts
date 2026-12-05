@@ -20,15 +20,10 @@ import { type DetectionPlan, type SkippedBackend, detectInstalled } from '../plu
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginContext } from '../plugins/types';
-import { manifestForKey } from './adopted';
 import { type DocumentPin, bundleDocument, isLabeled } from './document';
-import {
-  BUNDLE_FILE_EXT,
-  type ResolvedBundle,
-  classifyReference,
-  identityRuleFor,
-} from './resolve';
-import { BARE_IDENTITY } from './schema';
+import { identityRuleFor, targetForKey } from './package';
+import { BUNDLE_FILE_EXT, type ResolvedBundle, classifyReference } from './resolve';
+import { BARE_IDENTITY, BUNDLE_TARGET_KEYS } from './schema';
 
 /** A package row: one name under one target key. */
 export interface PackageRow {
@@ -112,7 +107,7 @@ const identity = identityRuleFor(BUILTIN_PLUGINS);
 
 // The plugin whose applist keys hold `key`, from the built-ins, since the keys
 // are the same on every machine.
-const pluginForKey = (key: string): string | undefined => manifestForKey(BUILTIN_PLUGINS, key)?.id;
+const pluginForKey = (key: string): string | undefined => targetForKey(BUILTIN_PLUGINS, key);
 
 const slotOf = (row: Pick<PackageRow, 'key' | 'name'>): string =>
   `${row.key}\0${identity(pluginForKey(row.key) ?? row.key, row.name)}`;
@@ -211,9 +206,7 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
   }
 
   const keyOrder = (row: PackageRow) => {
-    const i = BUILTIN_PLUGINS.flatMap((p) => p.manifest.configKeys as readonly string[]).indexOf(
-      row.key,
-    );
+    const i = BUNDLE_TARGET_KEYS.indexOf(row.key);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
   };
   const packageRows = [...packages.values()].sort((a, b) => keyOrder(a) - keyOrder(b));

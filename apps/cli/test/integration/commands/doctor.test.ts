@@ -20,6 +20,7 @@ import type {
 } from '../../../src/plugins/types';
 import { visualWidth } from '../../../src/ui/width';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
+import { underJson } from '../../fixtures/json-output';
 
 const silentLog = { info() {}, warn() {}, error() {}, debug() {} };
 
@@ -81,6 +82,7 @@ function makeDeps(overrides: Partial<CheckDeps>): CheckDeps {
   return {
     env: {},
     home: '/home/test',
+    cwd: '/home/test',
     exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
     log: silentLog,
     signal: new AbortController().signal,
@@ -654,8 +656,8 @@ describe('doctor — the system box (#262)', () => {
     const out = vi.spyOn(console, 'log').mockImplementation(() => {});
     const exitCode = process.exitCode;
     try {
-      await runDoctor({}, deps);
-      await runDoctor({ json: true }, deps);
+      await runDoctor(deps);
+      await underJson(() => runDoctor(deps));
       const [text = '', json = ''] = out.mock.calls.map(([line]) => String(line));
 
       const [box = '', sections = ''] = text.split('\nENVIRONMENT:');

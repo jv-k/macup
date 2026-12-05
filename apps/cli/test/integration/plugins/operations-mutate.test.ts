@@ -195,6 +195,22 @@ describe('planUpdate', () => {
     expect(formulas.refs).toEqual([]);
   });
 
+  it('upgrades a tracked tapped spelling of the name brew lists, and holds its pin (#429)', async () => {
+    // git is outdated (2.40.0 → 2.43.0) in the brew recording.
+    const plan = async (pins: string) =>
+      planUpdate(
+        brewPlugin,
+        await ctxFrom('brew.json', 'brew'),
+        async () => storeFrom(`brew:\n  formulas:\n    - homebrew/core/git\n${pins}`),
+        { subtype: 'formulas' },
+      );
+
+    expect(refNames((await plan('')).refs)).toEqual(['git']);
+    const pinned = await plan('pins:\n  brew:\n    homebrew/core/git: 2.42.0\n');
+    expect(pinned.refs).toEqual([]);
+    expect(pinned.pinnedBlocked.map((s) => [s.ref.name, s.pinnedAt])).toEqual([['git', '2.42.0']]);
+  });
+
   it('never upgrades an uncheckable package, and reports it (ADR 0036)', async () => {
     const unknown: PackageStatus = {
       ref: { kind: 'fake', name: 'mystery' },

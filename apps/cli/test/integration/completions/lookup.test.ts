@@ -11,10 +11,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
-import { generateBashCompletions } from '../../../src/completions/bash';
-import { generateFishCompletions } from '../../../src/completions/fish';
+import { completionScript } from '../../../src/completions';
 import { boundedLookup } from '../../../src/completions/lookup';
-import { generateZshCompletions } from '../../../src/completions/zsh';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 
 const run = promisify(execFile);
@@ -69,26 +67,21 @@ describe('boundedLookup', () => {
   // zsh's helper hands its names to compadd, which runs only inside a
   // completion widget, so a stand-in prints them.
   it.for([
-    ['bash', 'macup.bash', generateBashCompletions, '_macup_bundle_names'],
-    [
-      'zsh',
-      '_macup',
-      generateZshCompletions,
-      'compadd() { print -l -- "${(@P)2}"; }; _macup_bundle_names',
-    ],
-    ['fish', 'macup.fish', generateFishCompletions, '__macup_bundle_names'],
-  ] as const)(
-    '%s offers what the bounded lookup prints',
-    async ([shell, file, generate, call], { skip }) => {
-      if (!onPath(shell)) skip();
-      await stub('printf "base\\nweb\\n"');
-      const script = join(dir, file);
-      // zsh would run the completion function the script ends by calling.
-      await writeFile(script, generate(BUILTIN_PLUGINS).replace(/\n_macup "\$@"\n?$/, '\n'));
+    ['bash', 'macup.bash', '_macup_bundle_names'],
+    ['zsh', '_macup', 'compadd() { print -l -- "${(@P)2}"; }; _macup_bundle_names'],
+    ['fish', 'macup.fish', '__macup_bundle_names'],
+  ] as const)('%s offers what the bounded lookup prints', async ([shell, file, call], { skip }) => {
+    if (!onPath(shell)) skip();
+    await stub('printf "base\\nweb\\n"');
+    const script = join(dir, file);
+    // zsh would run the completion function the script ends by calling.
+    await writeFile(
+      script,
+      completionScript(shell, BUILTIN_PLUGINS).replace(/\n_macup "\$@"\n?$/, '\n'),
+    );
 
-      const { stdout } = await run(shell, ['-c', `source ${script}; ${call}`], { env: env() });
+    const { stdout } = await run(shell, ['-c', `source ${script}; ${call}`], { env: env() });
 
-      expect(stdout.split('\n').filter(Boolean)).toEqual(['base', 'web']);
-    },
-  );
+    expect(stdout.split('\n').filter(Boolean)).toEqual(['base', 'web']);
+  });
 });

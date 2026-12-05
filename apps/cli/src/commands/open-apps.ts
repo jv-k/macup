@@ -1,7 +1,7 @@
 /**
  * The command-line half of deferring an update while its app is open (#254,
- * ADR 0077): the spinner around the check, and what `--no-defer` does with
- * the open apps it finds. The operations in `plugins/open-apps.ts` decide
+ * ADR 0077): what `--no-defer` does with the open apps the Update run's plan
+ * found (`plugins/run.ts`). The operations in `plugins/open-apps.ts` decide
  * and act; this module is where a person is asked, and told.
  *
  * Shared by single-plugin `update` and `all update`, so the two cannot ask
@@ -10,19 +10,10 @@
  * @module
  */
 
-import {
-  type AppTarget,
-  type OpenApp,
-  type QuitOptions,
-  appName,
-  findOpenApps,
-  quitApps,
-  quitArgs,
-} from '../plugins/open-apps';
+import { type OpenApp, type QuitOptions, appName, quitApps, quitArgs } from '../plugins/open-apps';
 import type { PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
 import { confirm, confirmed } from '../ui/prompt';
-import { type SpinnerDeps, withSpinner } from './spinner';
 
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
 export interface Asker {
@@ -41,24 +32,9 @@ export const TERMINAL_ASKER: Asker = {
   },
 };
 
-/**
- * The packages among `targets` whose app is open, behind a spinner. No
- * spinner and no call at all when no target can name an app, so an update
- * of npm globals prints nothing new.
- */
-export async function checkOpenApps(
-  spinner: SpinnerDeps,
-  ctx: PluginContext,
-  targets: readonly AppTarget[],
-): Promise<OpenApp[]> {
-  if (!targets.some((t) => t.plugin.appBundles && t.refs.length > 0)) return [];
-  return withSpinner(spinner, 'Checking for open apps…', () => findOpenApps(targets, ctx));
-}
-
 /** How one {@link offerQuit} call runs. */
 export interface OfferQuitOptions {
   readonly ctx: PluginContext;
-  readonly printHuman: (text: string) => void;
   /** The terminal to ask; {@link TERMINAL_ASKER} by default. */
   readonly ask?: Asker;
   /** `--yes`: ask nothing, so quit nothing. */
@@ -78,7 +54,7 @@ export interface OfferQuitOptions {
  */
 export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions): Promise<void> {
   if (open.length === 0) return;
-  const { ctx, printHuman, ask = TERMINAL_ASKER } = opts;
+  const { ctx, ask = TERMINAL_ASKER } = opts;
   // The gate comes first, so a dry run previews only the quits a real run
   // could ask for.
   if (opts.yes || !ask.isTerminal()) return;
@@ -87,12 +63,12 @@ export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions
     return;
   }
 
-  printHuman(log.info('These apps are open, and their update replaces them:'));
-  for (const app of open) printHuman(`  ${appName(app)} (${app.pluginId} ${app.ref.name})`);
+  log.print(log.info('These apps are open, and their update replaces them:'));
+  for (const app of open) log.print(`  ${appName(app)} (${app.pluginId} ${app.ref.name})`);
   const them = open.length === 1 ? appName(open[0] as OpenApp) : `these ${open.length} apps`;
   if (!(await ask.confirm(`Quit ${them} before the update? macup does not reopen them.`))) return;
 
   for (const app of await quitApps(ctx, open, opts.quit)) {
-    printHuman(log.warning(`${appName(app)} did not quit in time. Updating it while it is open.`));
+    log.print(log.warning(`${appName(app)} did not quit in time. Updating it while it is open.`));
   }
 }

@@ -10,7 +10,9 @@
  *
  * The verbs are exported because the command tree is one of their two
  * consumers (ADR 0054). Each calls the operation and renders what comes back;
- * the citty `run()` bodies parse the flags into a scope and call one (#144).
+ * `install` and `update` start the Install run / Update run
+ * (`plugins/run.ts`, ADR 0087) and print, prompt and report around it. The
+ * citty `run()` bodies parse the flags into a scope and call one (#144).
  *
  * @module
  */
@@ -18,20 +20,16 @@
 import { type CommandDef, defineCommand } from 'citty';
 import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
-import { type RecordRun, recordUpdateRun } from '../config/runs';
+import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
-import { type Elevation, authorizeRun, dryRunElevationNote } from '../plugins/elevation';
+import { authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
-  applyRefs,
   listPackages,
   pinPackage,
-  planInstall,
-  planUpdate,
-  refKey,
   skipPackages,
   trackPackages,
   unpinPackage,
@@ -39,33 +37,34 @@ import {
   untrackPackages,
   withMarker,
 } from '../plugins/operations';
-import { errorMessage, probeOrThrow } from '../plugins/probe';
+import { errorMessage } from '../plugins/probe';
+import {
+  type Authorize,
+  type BackendPlan,
+  type PlanEnv,
+  type RunAdapters,
+  type RunPlan,
+  type RunProgress,
+  type Withheld,
+  applyRun,
+  planInstallRun,
+  planUpdateRun,
+} from '../plugins/run';
 import { flagForSubtype } from '../plugins/subtype-table';
-import type {
-  ExecRunner,
-  ListOptions,
-  Logger,
-  PackageRef,
-  PackageStatus,
-  Plugin,
-  PluginContext,
-  PluginManifest,
-} from '../plugins/types';
+import type { ExecRunner, Logger, Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
 import {
-  type DeferredPackage,
   type MutationMode,
   type MutationReport,
-  type PluginRun,
   buildMutationReport,
-  dryRan,
   printMutationReport,
+  withheldLines,
 } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
-import { type Asker, checkOpenApps, offerQuit } from './open-apps';
+import { type Asker, offerQuit } from './open-apps';
 import { renderList } from './render-list';
-import { type SpinnerDeps, routeOutput, withSpinner, withUserActionSpinner } from './spinner';
-import { resolveSubtypeOrExit } from './subtype';
+import { type SpinnerDeps, withSpinner, withUserActionSpinner } from './spinner';
+import { readVerbArgs } from './verb-args';
 
 /** What the generated per-plugin commands need. @see {@link commandsFromManifest} */
 export interface CommandDeps extends SpinnerDeps {
@@ -104,20 +103,17 @@ export interface CommandDeps extends SpinnerDeps {
 }
 
 /**
- * The run's one pre-authorization for `mode` over the plugins that will act
- * (`authorizeRun`, ADR 0040), with the runner, terminal and signal read off
- * `deps`. Call it at the confirmation step, before the first spinner.
- * @returns undefined when no plugin needs root for `mode` or the run is dry.
+ * The run's one pre-authorization (`authorizeRun`, ADR 0040), with the
+ * runner, terminal and signal read off `deps`: the authorize adapter every
+ * run the command line starts hands to `applyRun`, which calls it at most
+ * once, after the caller's prompts and before the first spinner, and never on
+ * a dry run.
  */
-export function authorizeFor(
-  deps: CommandDeps,
-  plugins: readonly Plugin[],
-  mode: MutationMode,
-  dryRun: boolean,
-): Promise<Elevation | undefined> {
+function authorizeFor(deps: CommandDeps): Authorize {
   const exec = deps.pluginContext?.exec ?? deps.exec;
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
-  return authorizeRun(plugins, mode, exec, { dryRun, interactive, signal: deps.signal });
+  return (plugins, verb) =>
+    authorizeRun(plugins, verb, exec, { dryRun: false, interactive, signal: deps.signal });
 }
 
 /**
@@ -159,117 +155,108 @@ function reportWrite<T>(
   if (result.backupPath) log.print(log.trace(`Backup: ${result.backupPath}`));
 }
 
-/** What {@link finishMutation} needs to know about the run beyond the plugin. */
-interface MutationRun {
-  readonly mode: MutationMode;
-  readonly refs: readonly PackageRef[];
-  /**
-   * The listing the verb already took to select its refs (`update`'s outdated
-   * set). Absent, the tail takes a full listing before the batch, the snapshot
-   * that tells `already-present` from `installed` (`install`, ADR 0052 rule 2).
-   */
-  readonly before?: readonly PackageStatus[];
-  readonly subtype: string | undefined;
-  readonly dryRun: boolean;
-  readonly showJson: boolean;
-  /** Held back because their app is open (ADR 0077), none of them in `refs`; reported `deferred`. */
-  readonly deferred?: readonly DeferredPackage[];
+/**
+ * The adapters every run the command line starts hands to `applyRun`: the
+ * runner's one pre-authorization (`authorizeRun`, ADR 0040), at a terminal
+ * when a person is there to type a password, and the Run record sink.
+ */
+export function runAdapters(deps: CommandDeps, progress: RunProgress): RunAdapters {
+  return {
+    ctx: () => makeCtx(deps),
+    authorize: authorizeFor(deps),
+    ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
+    progress,
+  };
 }
 
 /**
- * The apply → verify → report tail `install` and `update` share (#188): the
- * header, the apply operation with its counter lines and health check, the
- * after probe, the render, and the exit code. A dry run takes no snapshot and
- * reports every ref `planned` (ADR 0056). Callers plan the refs and print
- * their own pre-run lines; the invariant tail lived in both verbs before.
- * @returns the report, printed or not, so the caller can notify from it (#88).
- * @throws Error when the manifest advertises the verb without the method, which
- * a capability must not (the conformance suite holds every built-in to it);
- * otherwise whatever `list()` raised from either probe, or a ref's own
- * `install()`/`update()` under cancellation.
+ * What a run the command line starts plans with: the tracked store, and a
+ * spinner around each backend's planning when `checking` names one,
+ * and around the open-app lookup.
  */
-async function finishMutation(
+export function planEnv(deps: CommandDeps, checking?: string): PlanEnv {
+  return {
+    ctx: () => makeCtx(deps),
+    openStore: openTracked(deps, 'act'),
+    ...(checking ? { onPlan: (_plugin, plan) => withSpinner(deps, checking, plan) } : {}),
+    onFindOpenApps: (find) => withSpinner(deps, 'Checking for open apps…', find),
+  };
+}
+
+/**
+ * Print a backend's withheld buckets (ADR 0034), each on its own line, with
+ * `prefix` ahead of each where the run spans several backends.
+ */
+export function printWithheld(withheld: Withheld, prefix = ''): void {
+  for (const line of withheldLines(withheld, prefix)) log.print(line);
+}
+
+/**
+ * The one backend of a `macup <plugin>` run. An unavailable backend still
+ * aborts the run before any ref is attempted (ADR 0052 rule 5), with the
+ * error its probe threw.
+ * @throws the probe's `ErrPluginUnavailable` when the backend is unavailable.
+ */
+function soleBackend(plan: RunPlan): BackendPlan | undefined {
+  const [backend] = plan.backends;
+  if (backend?.status === 'unavailable') throw backend.error;
+  return backend;
+}
+
+/**
+ * The apply → report tail `install` and `update` share (#188): the run with
+ * its header, counter lines, health check and the listing after the batch,
+ * then the render. A dry run reports every ref `planned` and says which
+ * commands would run as root (ADR 0056, ADR 0040). A planning listing or a
+ * listing after the batch that cannot be taken is a failed backend in the
+ * printed report, text or `--json`, with exit 1 (ADR 0052 rules 4 and 7).
+ * With nothing run, text mode prints no report unless a package was held back
+ * or the backend failed; `--json` still owes its caller a document.
+ * @returns the report, printed or not, so the caller can notify from it (#88).
+ * @throws a ref's own `install()`/`update()` failure once the run is cancelled.
+ */
+async function finishRun(
   deps: CommandDeps,
   plugin: Plugin,
-  run: MutationRun,
+  plan: RunPlan,
 ): Promise<MutationReport> {
   const { manifest } = plugin;
-  const { mode, refs, dryRun, showJson } = run;
-  const reportOpts = { dryRun, deferred: run.deferred ?? [] };
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
-  // The same listing at both ends, so an unavailable backend surfaces the same
-  // way at each. Which listing each verb takes is the table's (`MUTATE_VERBS`).
-  const { label, listOptions } = MUTATE_VERBS[mode];
-  const listOpts: ListOptions = { subtype: run.subtype, ...listOptions };
-
-  if (refs.length === 0) {
-    // Nothing ran, so text mode has nothing to report unless a package was
-    // held back; --json still owes its caller a document, and the empty
-    // report is that document.
-    const snapshot = run.before ?? [];
-    const none: PluginRun = dryRun
-      ? dryRan(manifest.id, [])
-      : { kind: 'ran', pluginId: manifest.id, refs: [], before: snapshot, after: snapshot };
-    const report = buildMutationReport(mode, [none], reportOpts);
-    if (showJson || reportOpts.deferred.length > 0) printMutationReport(report, showJson);
-    return report;
-  }
-
-  // Pre-authorize here, before the first spinner, if the verb needs root:
-  // the terminal is quiet, so the password prompt cannot land in the
-  // output. A refusal comes back as data and the verb is reported as not
-  // run (ADR 0040). A dry run asks nothing.
-  const elevation = await authorizeFor(deps, [plugin], mode, dryRun);
-
-  // The before snapshot's only reader is a wet report, so a dry run takes
-  // none.
-  const before =
-    run.before ??
-    (dryRun
-      ? []
-      : await withSpinner(spinnerDeps, `Checking ${manifest.displayName} packages…`, () =>
-          probeOrThrow(plugin, makeCtx(deps), listOpts),
-        ));
-
-  printHuman('');
-  printHuman(log.header(`${label} ${manifest.displayName}`, refs.length));
-  printHuman('');
-  // Every ref is attempted whatever happened to the one before it (ADR 0052),
-  // dry run or not (ADR 0056 rule 7), with the counter line around each and
-  // the health check after the batch (#152), all inside the operation. A dry
-  // health check runs nothing, so no spinner frames its `[dry-run]` line (#200).
-  const applied = await applyRefs(plugin, makeCtx(deps), mode, refs, {
-    dryRun,
-    elevation,
-    onAttempt: (ref, index, total, attempt) =>
-      withUserActionSpinner(spinnerDeps, log.counter(index, total, label, ref.name), attempt),
-    onHealthCheck: dryRun
-      ? undefined
-      : (check) => withSpinner(spinnerDeps, `Checking ${manifest.id} health…`, check),
-  });
-
-  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
-  // A dry run mutates nothing, so an after snapshot would call every ref
-  // failed. Each ref is what the run would have done instead (ADR 0056).
-  if (dryRun) {
-    const note = dryRunElevationNote([plugin], mode);
-    if (note) printHuman(log.info(note));
-    const planned = dryRan(manifest.id, refs, applied.failures);
-    const report = buildMutationReport(mode, [planned], reportOpts);
-    printMutationReport(report, showJson);
-    return report;
-  }
-
-  // The verdict is the backend's own listing, not the exit code (ADR 0052
-  // rule 2): a ref on disk, or no longer behind, afterwards succeeded whatever
-  // `install()` or `update()` said.
-  const after = await withSpinner(spinnerDeps, `Verifying ${manifest.displayName} packages…`, () =>
-    probeOrThrow(plugin, makeCtx(deps), listOpts),
+  const { label } = MUTATE_VERBS[plan.verb];
+  const result = await applyRun(
+    plan,
+    runAdapters(deps, {
+      begin: () => {
+        log.print('');
+        log.print(log.header(`${label} ${manifest.displayName}`, plan.count));
+        log.print('');
+      },
+      onAttempt: (_plugin, ref, index, total, attempt) =>
+        withUserActionSpinner(deps, log.counter(index, total, label, ref.name), attempt),
+      onHealthCheck: (_plugin, check) =>
+        withSpinner(deps, `Checking ${manifest.id} health…`, check),
+      onListAfter: (_plugin, list) =>
+        withSpinner(deps, `Verifying ${manifest.displayName} packages…`, list),
+    }),
   );
-  const ran: PluginRun = { kind: 'ran', pluginId: manifest.id, refs, before, after, ...failures };
-  const report = buildMutationReport(mode, [ran], reportOpts);
-  printMutationReport(report, showJson);
+  printElevationNote(result.wouldElevate, plan.verb);
+  const report = buildMutationReport(plan.verb, result.runs, {
+    dryRun: plan.policy.dryRun,
+    deferred: result.deferred,
+  });
+  const failed = result.runs.some((r) => r.kind === 'failed');
+  if (plan.count > 0 || failed || result.deferred.length > 0 || log.isJsonOutput()) {
+    printMutationReport(report);
+  }
   return report;
+}
+
+/**
+ * The line a dry run prints above its report when any backend would have run
+ * as root, since a dry run asks for no password (ADR 0040).
+ */
+export function printElevationNote(wouldElevate: readonly Plugin[], verb: MutationMode): void {
+  const note = dryRunElevationNote(wouldElevate, verb);
+  if (note) log.print(log.info(note));
 }
 
 /**
@@ -295,76 +282,10 @@ async function notifyAfterRun(
 }
 
 /**
- * The names a verb read ({@link verbNames}), or prints usage + sets exit 1 and
- * returns null when there are none.
- * @throws ErrUsage on a flag the verb does not declare.
- */
-function requireNames(
-  pluginId: string,
-  verb: Verb,
-  rawArgs: readonly string[],
-  usage: string,
-): string[] | null {
-  const names = verbNames(pluginId, verb, rawArgs);
-  if (names.length === 0) {
-    log.printErr(`Usage: macup ${pluginId} ${usage} <name...>`);
-    process.exitCode = 1;
-    return null;
-  }
-  return names;
-}
-
-/**
- * The package names on a verb's command line, read against the flags the verb
- * declares (#395). A declared flag that takes a value keeps it, so
- * `--subtype casks` names no package called `casks`, and `--` ends the flags.
- * A flag the verb does not declare is a usage error: dropping it would leave
- * its value behind as a name, and `install --token SEKRET` would install the
- * secret.
- * @throws ErrUsage on a flag the verb does not declare, or a dash-led name after `--`.
- */
-export function verbNames(pluginId: string, verb: Verb, rawArgs: readonly string[]): string[] {
-  const takesValue = new Set<string>();
-  const known = new Set<string>();
-  for (const [name, def] of Object.entries(verb.args)) {
-    if (def.type === 'positional') continue;
-    known.add(`--${name}`);
-    // citty reads `--no-<name>` as false for any boolean, as `--no-defer` is.
-    if (def.type === 'boolean') known.add(`--no-${name}`);
-    else takesValue.add(`--${name}`);
-  }
-  const names: string[] = [];
-  for (let i = 0; i < rawArgs.length; i++) {
-    const tok = rawArgs[i] as string;
-    if (tok === '--') {
-      // The end of the flags, but not a way past the check: every name goes
-      // to the backend's argv, where a dash-led one is read as its flag.
-      const rest = rawArgs.slice(i + 1);
-      const dashed = rest.find((a) => a.startsWith('-'));
-      if (dashed !== undefined) {
-        throw new ErrUsage(`${dashed} is not a package name: a name cannot start with a dash`);
-      }
-      names.push(...rest);
-      break;
-    }
-    if (!tok.startsWith('-')) {
-      names.push(tok);
-      continue;
-    }
-    const flag = tok.split('=')[0] as string;
-    if (!known.has(flag)) {
-      throw new ErrUsage(`unknown option ${flag} for \`macup ${pluginId} ${verb.name}\``);
-    }
-    if (takesValue.has(flag) && !tok.includes('=')) i++;
-  }
-  return names;
-}
-
-/**
  * The check a command whose children are verbs (a plugin, or `all`) runs before
  * citty picks the verb: a flag typed between the command and its verb is a
  * usage error (#405). citty hands the verb only the tokens after it, so
- * {@link verbNames} never sees a flag there, and even a flag the verb declares
+ * `readVerbArgs` never sees a flag there, and even a flag the verb declares
  * would be dropped without a word.
  * @throws ErrUsage on a dash-led token before the verb.
  */
@@ -399,7 +320,6 @@ export interface ListRun {
   readonly onlyOutdated?: boolean;
   /** Everything installed, with no tracked scoping (`--all`). */
   readonly showAll?: boolean;
-  readonly showJson?: boolean;
 }
 
 /**
@@ -411,13 +331,12 @@ export interface ListRun {
  */
 export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, onlyOutdated = false, showAll = false, showJson = false } = run;
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
+  const { subtype, onlyOutdated = false, showAll = false } = run;
 
   // Tracked scoping, the fell-back verdict, the plugin's warnings, and
   // `--all`'s tracked names all come back as data from the operation
   // (#141, #5).
-  const result = await withSpinner(spinnerDeps, `Fetching ${manifest.displayName} packages…`, () =>
+  const result = await withSpinner(deps, `Fetching ${manifest.displayName} packages…`, () =>
     listPackages(plugin, makeCtx(deps), openTracked(deps, 'read'), {
       subtype,
       onlyOutdated,
@@ -427,14 +346,14 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
 
   if (result.fellBackToAll) {
     // Advice for a human, not part of the payload.
-    printHuman(
+    log.print(
       log.warning(
         `No tracked packages. Showing all installed. Track with: macup ${manifest.id} track <name...>`,
       ),
     );
   }
 
-  if (showJson) {
+  if (log.isJsonOutput()) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
@@ -447,7 +366,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     }));
     const payload =
       result.warnings.length > 0 ? { error: result.warnings.join('; '), packages } : packages;
-    console.log(JSON.stringify(payload, null, 2));
+    log.printDocument(payload);
   } else {
     log.print(
       renderList(
@@ -461,62 +380,54 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   }
 }
 
-/** How one `install` runs: the verb's flags and positionals, resolved. */
-export interface InstallRun {
+/** The flags and positionals one `install` takes, resolved. */
+export interface InstallFlags {
   /** The subtype whose applist key the tracked refs come from; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names; the tracked set under the subtype's key when empty. */
   readonly names?: readonly string[];
   readonly dryRun?: boolean;
-  readonly showJson?: boolean;
   /** `--notify`: send one notification when the run ends (#88). The applist's `notify: true` asks too. */
   readonly notify?: boolean;
 }
 
 /**
- * `macup <plugin> install` for this scope: availability, the plan (#142),
- * then the apply → verify → report tail.
- * @throws whatever `check()`, `list()` or the store raised: an unavailable
- * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
- * A ref's own `install()` failure is caught and reported rather than thrown,
+ * `macup <plugin> install` for this scope: the Install run's plan (ADR 0087),
+ * with the listing before taken now, ahead of any password prompt, then the
+ * run and its report.
+ * @throws the backend's `ErrPluginUnavailable` before any ref is attempted
+ * (ADR 0052 rule 5), and whatever the store raised. A ref's own `install()`
+ * failure, or a listing that cannot be taken, is reported rather than thrown,
  * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
  * the run.
  */
 export async function runInstall(
   plugin: Plugin,
   deps: CommandDeps,
-  run: InstallRun,
+  flags: InstallFlags,
 ): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], dryRun = false, showJson = false } = run;
-  const { printHuman } = routeOutput(deps, showJson);
-
-  // Availability first, before the applist is read or a snapshot taken,
-  // so an unavailable backend fails outright exactly as it did before
-  // the report existed (ADR 0052 rule 5). The snapshots the tail takes
-  // run `check()` again inside the probe; it is a PATH lookup, so the
-  // repeat costs nothing and keeps both probes the shape `update` uses.
-  await plugin.check(makeCtx(deps));
+  const { subtype, names = [], dryRun = false } = flags;
   // The explicit names, or the tracked set under the subtype's key; a
   // plugin with no applist (system, xcode) installs explicit names only,
   // so an argless invocation has nothing to do and no key to point at.
-  const plan = await planInstall(plugin, openTracked(deps, 'act'), { subtype, names });
-  if (plan.emptyKey !== undefined) {
-    printHuman(log.info(`No packages tracked in ${plan.emptyKey}.`));
-    printHuman(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
+  const plan = await planInstallRun(
+    [plugin],
+    { subtype, names },
+    { dryRun },
+    planEnv(deps, `Checking ${manifest.displayName} packages…`),
+  );
+  const emptyKey = soleBackend(plan)?.emptyKey;
+  if (emptyKey !== undefined) {
+    log.print(log.info(`No packages tracked in ${emptyKey}.`));
+    log.print(log.trace(`macup ${manifest.id} track ${subtypeCliFlag(manifest, subtype)}<name>`));
   }
-  const report = await finishMutation(deps, plugin, {
-    mode: 'install',
-    refs: plan.refs,
-    subtype,
-    dryRun,
-    showJson,
-  });
-  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
+  const report = await finishRun(deps, plugin, plan);
+  await notifyAfterRun(deps, report, { notify: flags.notify, names, dryRun });
 }
 
-/** How one `update` runs: the verb's flags and positionals, resolved. */
-export interface UpdateRun {
+/** The flags and positionals one `update` takes, resolved. */
+export interface UpdateFlags {
   /** The subtype the listing and the tracked read are bound to; the first declared when unset. */
   readonly subtype?: string;
   /** Explicit names: only these, and tracked scoping does not apply. */
@@ -524,7 +435,6 @@ export interface UpdateRun {
   /** Everything outdated, with no tracked scoping (`--all`). */
   readonly showAll?: boolean;
   readonly dryRun?: boolean;
-  readonly showJson?: boolean;
   /** Hold back a package whose app is open (ADR 0077). On unless `--no-defer`. */
   readonly defer?: boolean;
   /** `--yes`: ask nothing, so `--no-defer` quits no app. */
@@ -534,91 +444,49 @@ export interface UpdateRun {
 }
 
 /**
- * `macup <plugin> update` for this scope: the plan (#142) with its withheld
- * buckets said first, then the open apps (ADR 0077): held back, or under
- * `--no-defer` offered a quit, then the apply → verify → report tail.
- * @throws whatever `check()`, `list()` or the store raised: an unavailable
- * backend still aborts the run before any ref is attempted (ADR 0052 rule 5).
- * A ref's own `update()` failure is caught and reported rather than thrown,
- * dry run or not, unless the run was cancelled (`deps.signal`): Ctrl-C ends
- * the run.
+ * `macup <plugin> update` for this scope: the Update run's plan (ADR 0087)
+ * with its withheld buckets said first, then under `--no-defer` the quit
+ * offer for the open apps (ADR 0077), then the run and its report.
+ * @throws the backend's `ErrPluginUnavailable` before any ref is attempted
+ * (ADR 0052 rule 5), and whatever the store raised: invalid YAML or a denied
+ * read propagates, so the user finds out their pins are not honored rather
+ * than silently upgrading across them. A ref's own `update()` failure, or a
+ * listing that cannot be taken, is reported rather than thrown, dry run or
+ * not, unless the run was cancelled (`deps.signal`): Ctrl-C ends the run.
  */
-export async function runUpdate(plugin: Plugin, deps: CommandDeps, run: UpdateRun): Promise<void> {
+export async function runUpdate(
+  plugin: Plugin,
+  deps: CommandDeps,
+  flags: UpdateFlags,
+): Promise<void> {
   const { manifest } = plugin;
-  const { subtype, names = [], showAll = false, dryRun = false, showJson = false } = run;
-  const { defer = true, yes = false } = run;
-  const { deps: spinnerDeps, printHuman } = routeOutput(deps, showJson);
-
-  // The outdated listing, the pin/skip selection over it, and the scoping
-  // to explicit names or the tracked set all come back as data from the
-  // operation (#142). ConfigStore.load() returns an empty doc on ENOENT, so
-  // the "no config yet" case flows through with empty pin/skip sets and no
-  // filtering. Anything the store throws (invalid YAML, permission denied)
-  // is a real error and propagates, so the user finds out their pins aren't
-  // honored rather than silently upgrading across them.
-  const plan = await withSpinner(
-    spinnerDeps,
-    `Checking ${manifest.displayName} for outdated packages…`,
-    () => planUpdate(plugin, makeCtx(deps), openTracked(deps, 'act'), { subtype, names, showAll }),
+  const { subtype, names = [], showAll = false, dryRun = false } = flags;
+  const { defer = true, yes = false } = flags;
+  const plan = await planUpdateRun(
+    [plugin],
+    { subtype, names, showAll },
+    { dryRun, defer },
+    planEnv(deps, `Checking ${manifest.displayName} for outdated packages…`),
   );
-  // Unenforceable pins still upgrade (ADR 0023 stays permissive), but we
-  // say so first instead of applying them silently (ADR 0034).
-  if (plan.pinnedBlocked.length > 0) {
-    printHuman(
-      `Pinned (skipping): ${plan.pinnedBlocked.map((s) => `${s.ref.name}@${s.pinnedAt}`).join(', ')}`,
-    );
-  }
-  if (plan.pinUnenforceable.length > 0) {
-    printHuman(
-      `Pin not enforceable (upgrading anyway): ${plan.pinUnenforceable
-        .map((s) => `${s.ref.name}@${s.pinnedAt}`)
-        .join(', ')}`,
-    );
-  }
-  if (plan.skipped.length > 0) {
-    printHuman(`Skipped: ${plan.skipped.map((s) => s.ref.name).join(', ')}`);
-  }
-
-  // Carry the whole plugin-reported ref as listed — appstore mutations
-  // resolve by Adam ID / bundle ID, so a name-only ref makes `mas upgrade`
-  // fail on any app whose name isn't its ID, and the kind is the one the
-  // listing reported (#183): xcode lists `xcode-app` and `xcode-clt` under
-  // the id `xcode`, and the report matches each ref to its after-snapshot
-  // entry by kind and name.
-  const open = await checkOpenApps(spinnerDeps, makeCtx(deps), [{ plugin, refs: plan.refs }]);
-  const deferred = defer ? open : [];
+  const backend = soleBackend(plan);
+  if (backend?.status === 'planned') printWithheld(backend.withheld);
   if (!defer) {
-    await offerQuit(open, { ctx: makeCtx(deps), printHuman, ask: deps.ask, yes, dryRun });
+    await offerQuit(plan.open, { ctx: makeCtx(deps), ask: deps.ask, yes, dryRun });
   }
-  const held = new Set(deferred.map((d) => refKey(d.ref)));
-  const refs = plan.refs.filter((r) => !held.has(refKey(r)));
-  if (plan.refs.length === 0) {
+  // Nothing outdated in scope, as against everything held back for an open app.
+  if (backend?.status === 'planned' && plan.count === 0 && plan.deferred.length === 0) {
     if (names.length > 0) {
-      printHuman(
+      log.print(
         log.info(
-          `No matching outdated packages for: ${plan.unmatched.join(', ')}. (Use \`${manifest.id} list --only-outdated\` to see what's outdated.)`,
+          `No matching outdated packages for: ${backend.unmatched.join(', ')}. (Use \`${manifest.id} list --only-outdated\` to see what's outdated.)`,
         ),
       );
     } else {
-      printHuman(log.success(`All ${manifest.displayName} packages are up-to-date!`));
+      log.print(log.success(`All ${manifest.displayName} packages are up-to-date!`));
     }
   }
-  // Before the batch, so a run cut short still leaves what it started from.
-  await recordUpdateRun(
-    deps.recordRun,
-    [{ pluginId: manifest.id, refs, before: plan.statuses }],
-    dryRun,
-  );
-  const report = await finishMutation(deps, plugin, {
-    mode: 'update',
-    refs,
-    before: plan.statuses,
-    subtype,
-    dryRun,
-    showJson,
-    deferred,
-  });
-  await notifyAfterRun(deps, report, { notify: run.notify, names, dryRun });
+  const report = await finishRun(deps, plugin, plan);
+  await notifyAfterRun(deps, report, { notify: flags.notify, names, dryRun });
 }
 
 /**
@@ -645,27 +513,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (list) {
     subCommands.list = defineCommand({
       ...commandDefOf(list),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
         // `list` takes no names, but an unknown flag is still an error.
-        verbNames(manifest.id, list, rawArgs);
-        const resolved = resolveSubtypeOrExit(plugin, args);
-        if (!resolved.ok) return;
-        // For `list`, "no subtype flag" means "show every subtype" — so we
-        // override the resolveSubtypeOrExit default (first subtype) with
-        // undefined when neither --subtype nor a shortcut flag was set.
-        // install/track/untrack keep the default-to-first behavior because
-        // they need a concrete subtype to act on.
-        const userSpecifiedSubtype =
-          (typeof args.subtype === 'string' && args.subtype !== '') ||
-          Boolean(args.cask) ||
-          Boolean(args.formula);
-        const subtype = userSpecifiedSubtype ? resolved.subtype : undefined;
+        const { subtype } = readVerbArgs(plugin, list, { args, rawArgs });
         await runList(plugin, deps, {
           subtype,
           onlyOutdated: Boolean(args['only-outdated']),
           showAll: Boolean(args.all),
-          showJson: Boolean(args.json),
         });
       },
     });
@@ -675,16 +530,13 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (install) {
     subCommands.install = defineCommand({
       ...commandDefOf(install),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}); otherwise see {@link runInstall}. */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`); otherwise see {@link runInstall}. */
       async run({ args, rawArgs }) {
-        const names = verbNames(manifest.id, install, rawArgs);
-        const resolved = resolveSubtypeOrExit(plugin, args);
-        if (!resolved.ok) return;
+        const { subtype, names } = readVerbArgs(plugin, install, { args, rawArgs });
         await runInstall(plugin, deps, {
-          subtype: resolved.subtype,
+          subtype,
           names,
           dryRun: Boolean(args['dry-run']),
-          showJson: Boolean(args.json),
           notify: Boolean(args.notify),
         });
       },
@@ -695,17 +547,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   if (update) {
     subCommands.update = defineCommand({
       ...commandDefOf(update),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}); otherwise see {@link runUpdate}. */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`); otherwise see {@link runUpdate}. */
       async run({ args, rawArgs }) {
-        const names = verbNames(manifest.id, update, rawArgs);
-        const resolved = resolveSubtypeOrExit(plugin, args);
-        if (!resolved.ok) return;
+        const { subtype, names } = readVerbArgs(plugin, update, { args, rawArgs });
         await runUpdate(plugin, deps, {
-          subtype: resolved.subtype,
+          subtype,
           names,
           showAll: Boolean(args.all),
           dryRun: Boolean(args['dry-run']),
-          showJson: Boolean(args.json),
           defer: args.defer !== false,
           yes: Boolean(args.yes),
           notify: Boolean(args.notify),
@@ -722,13 +571,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
     // citty's per-plugin help and the generated completions.
     subCommands.track = defineCommand({
       ...commandDefOf(track),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const names = requireNames(manifest.id, track, rawArgs, 'track');
-        if (!names) return;
-        const resolved = resolveSubtypeOrExit(plugin, args);
-        if (!resolved.ok) return;
-        const subtype = resolved.subtype;
+        const { subtype, names } = readVerbArgs(plugin, track, { args, rawArgs });
         const result = await trackPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'track', ({ key, added, skipped }) => {
           if (added.length > 0) {
@@ -758,13 +603,9 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
     // Deprecated `remove` alias: see the argv-rewrite note on `track` above.
     subCommands.untrack = defineCommand({
       ...commandDefOf(untrack),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const names = requireNames(manifest.id, untrack, rawArgs, 'untrack');
-        if (!names) return;
-        const resolved = resolveSubtypeOrExit(plugin, args);
-        if (!resolved.ok) return;
-        const subtype = resolved.subtype;
+        const { subtype, names } = readVerbArgs(plugin, untrack, { args, rawArgs });
         const result = await untrackPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'untrack', ({ key, removed, missing }) => {
           if (removed.length > 0) {
@@ -797,37 +638,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
   const skip = verb('skip');
   const unskip = verb('unskip');
   if (pin && unpin && skip && unskip) {
-    // skip/pin default to the FLAT form (binds every subtype); a subtype scopes
-    // the write only when --cask/--formula/--subtype is given explicitly. This
-    // differs from track/update, which default to the first subtype (ADR 0035).
-    const configSubtype = (
-      args: Record<string, unknown>,
-    ): { ok: true; subtype: string | undefined } | { ok: false } => {
-      const resolved = resolveSubtypeOrExit(plugin, args);
-      if (!resolved.ok) return { ok: false };
-      const flagGiven =
-        Boolean(args.cask) ||
-        Boolean(args.formula) ||
-        (typeof args.subtype === 'string' && args.subtype !== '');
-      return { ok: true, subtype: flagGiven ? resolved.subtype : undefined };
-    };
-
     subCommands.pin = defineCommand({
       ...commandDefOf(pin),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const positionals = requireNames(manifest.id, pin, rawArgs, 'pin <name> <version>');
-        if (!positionals || positionals.length < 2) {
-          if (positionals) {
-            log.printErr(`Usage: macup ${manifest.id} pin <name> <version>`);
-            process.exitCode = 1;
-          }
-          return;
-        }
-        const sub = configSubtype(args);
-        if (!sub.ok) return;
-        const [name, version] = positionals as [string, string];
-        const result = await pinPackage(plugin, await deps.getStore(), name, version, sub.subtype);
+        // citty has already rejected a missing name or version.
+        const { subtype, names } = readVerbArgs(plugin, pin, { args, rawArgs });
+        const [name, version] = names as [string, string];
+        const result = await pinPackage(plugin, await deps.getStore(), name, version, subtype);
         reportWrite(result, 'pin', (pinned) =>
           log.print(
             log.success(`Pinned ${pinned.name} to ${pinned.maxVersion} (${pinned.pluginId})`),
@@ -838,17 +656,14 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.unpin = defineCommand({
       ...commandDefOf(unpin),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const names = requireNames(manifest.id, unpin, rawArgs, 'unpin');
-        if (!names) return;
-        const sub = configSubtype(args);
-        if (!sub.ok) return;
+        const { subtype, names } = readVerbArgs(plugin, unpin, { args, rawArgs });
         const result = await unpinPackage(
           plugin,
           await deps.getStore(),
           names[0] as string,
-          sub.subtype,
+          subtype,
         );
         reportWrite(result, 'unpin', (unpinned) =>
           log.print(log.success(`Unpinned ${unpinned.name} (${unpinned.pluginId})`)),
@@ -858,13 +673,10 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.skip = defineCommand({
       ...commandDefOf(skip),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const names = requireNames(manifest.id, skip, rawArgs, 'skip');
-        if (!names) return;
-        const sub = configSubtype(args);
-        if (!sub.ok) return;
-        const result = await skipPackages(plugin, await deps.getStore(), names, sub.subtype);
+        const { subtype, names } = readVerbArgs(plugin, skip, { args, rawArgs });
+        const result = await skipPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'skip', ({ pluginId, names: skipped }) =>
           log.print(log.success(`Skipped from ${pluginId} updates: ${skipped.join(', ')}`)),
         );
@@ -873,13 +685,10 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
 
     subCommands.unskip = defineCommand({
       ...commandDefOf(unskip),
-      /** @throws ErrUsage on an undeclared flag (see {@link verbNames}). */
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`). */
       async run({ args, rawArgs }) {
-        const names = requireNames(manifest.id, unskip, rawArgs, 'unskip');
-        if (!names) return;
-        const sub = configSubtype(args);
-        if (!sub.ok) return;
-        const result = await unskipPackages(plugin, await deps.getStore(), names, sub.subtype);
+        const { subtype, names } = readVerbArgs(plugin, unskip, { args, rawArgs });
+        const result = await unskipPackages(plugin, await deps.getStore(), names, subtype);
         reportWrite(result, 'unskip', ({ pluginId, names: unskipped }) =>
           log.print(log.success(`Unskipped (${pluginId}): ${unskipped.join(', ')}`)),
         );

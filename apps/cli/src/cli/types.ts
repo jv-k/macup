@@ -3,24 +3,15 @@
  *
  * `CliDeps` is the bag of everything wired up at startup (exec runner,
  * status bar, plugin registry, lazy config store, log, env-resolved
- * paths, color/verbose/debug flags). It's threaded through every
- * ActionCommand.run(); each action grabs what it needs and ignores the
- * rest. A single deps shape keeps the wiring trivial — no per-action
- * wiring in main.ts.
- *
- * `ActionCommand` covers the stand-alone commands: `macup cleanup`,
- * `restore`, `logo`, `plugins`, `config`, `completions`,
- * `install-completions`, `undo`, `doctor`, `self-update`. Each carries its own `args`
- * schema and a `run()`; main.ts adapts them into citty subcommands
- * (ADR 0029). They were `FlagAction`s — flag-triggered actions on the
- * main command with a `matches()` predicate — back when they were
- * spelled `--restore`.
+ * paths, color/verbose/debug flags). It's threaded through every command
+ * noun's factory (`commands/nouns.ts`); each run body grabs what it needs
+ * and ignores the rest. A single deps shape keeps the wiring trivial — no
+ * per-noun wiring in main.ts.
  *
  * @module
  */
 
-import type { ArgsDef } from 'citty';
-import type { TrackedOpener } from '../bundles/tracked-store';
+import type { RoundOpener, TrackedOpener } from '../bundles/tracked-store';
 import type { PathResolution } from '../config/paths';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
@@ -34,14 +25,15 @@ export type ParsedArgs = Record<string, unknown>;
 /**
  * Everything a command is handed: the exec runner, the registry, config access,
  * and the machine facts. Assembled once by `bootstrap` (`src/cli/bootstrap.ts`)
- * and passed down, so no command reaches for a global.
+ * and passed down, so no command reaches for a global. The one exception is the
+ * json bit at the print seam (`ui/log.ts`), set once by bootstrap (ADR 0086).
  */
 export interface CliDeps {
   /** The assembled runner, decorators included. @see {@link ExecRunner} */
   readonly exec: ExecRunner;
   /** Host-routed output. @see {@link Logger} */
   readonly log: Logger;
-  /** Suppress spinners and progress; set under `--debug`, where the tracer owns output. */
+  /** Suppress spinners and progress; set under `--debug`, where the tracer owns output, and under `--json`, where the document owns stdout. */
   readonly suppressBar: boolean;
   /** `--verbose`. */
   readonly verbose: boolean;
@@ -64,6 +56,11 @@ export interface CliDeps {
    * paths (#81). Resolves once per run and prints its warnings once.
    */
   readonly trackedView?: TrackedOpener;
+  /**
+   * Open one Dashboard round of the adopted set over a literal store. Opens
+   * the set again on every call, and only the first call warns (ADR 0093).
+   */
+  readonly trackedRound: RoundOpener;
   /** The environment, passed rather than read so tests can vary it. */
   readonly env: NodeJS.ProcessEnv;
   /** Home directory, passed rather than read for the same reason as {@link CliDeps.env}. */
@@ -96,25 +93,4 @@ export interface CliDeps {
    * pipe, `--debug`) and in deps a test builds by hand.
    */
   readonly streamTo?: (sink: UiSink) => () => void;
-}
-
-/**
- * A command noun with no plugin of its own (`restore`, `doctor`, `cleanup`).
- * Adapted into a citty subcommand by the entry point, which is what let these
- * stop being root flags without rewriting each one (ADR 0029).
- */
-export interface ActionCommand {
-  /** The command word: `macup <name>`. Also the key of the trigger arg in `args`. */
-  readonly name: string;
-  /** One line, shown in help and the shells' completions. */
-  readonly description: string;
-  /**
-   * The action's own arg schema. The entry keyed by `name` is the trigger:
-   * `boolean` for a plain command, `string` when the command takes a value
-   * (the shell, for the completion commands). main.ts reads that type to
-   * decide the subcommand's shape, so keep the two in step.
-   */
-  readonly args: ArgsDef;
-  /** Do the thing. Sets `process.exitCode` rather than calling exit, so piped output finishes flushing. */
-  run(args: ParsedArgs, deps: CliDeps): Promise<void>;
 }

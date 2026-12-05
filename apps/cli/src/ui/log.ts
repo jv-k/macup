@@ -219,9 +219,40 @@ function hang(prefix: string, body: string, opts: { hard?: boolean } = {}): stri
   return [`${prefix}${lead}${head}`, ...tail.map((r) => `${hangStr}${r}`)].join('\n');
 }
 
-/** console.log for view output. The one stdout seam for it. */
+// ── JSON owns stdout (ADR 0086) ─────────────────────────────────
+// Under `--json`, stdout holds one JSON document and every human line goes to
+// stderr (ADR 0056 rule 6, ADR 0067). The bit is module state like the wrap
+// width and the look: bootstrap sets it once from the raw argv, `print` applies
+// it at the write seam, and a verb asks it whether to build the document, so
+// no verb chooses where a line goes.
+
+let jsonOutput = false;
+
+/** Set once by bootstrap from `--json`; tests set it and put it back, as with {@link setWrapColumns}. */
+export function setJsonOutput(on: boolean): void {
+  jsonOutput = on;
+}
+
+/** True when this run writes a JSON document: the verb builds it, and every human line goes to stderr. */
+export function isJsonOutput(): boolean {
+  return jsonOutput;
+}
+
+/**
+ * A human line: console.log, or console.error under the json bit, so stdout
+ * holds only the document. The one seam for view output.
+ */
 export function print(text: string): void {
-  console.log(text);
+  if (jsonOutput) console.error(text);
+  else console.log(text);
+}
+
+/**
+ * The run's JSON document on stdout, unframed (ADR 0042), two-space indented.
+ * The only stdout write under the json bit.
+ */
+export function printDocument(value: unknown): void {
+  console.log(JSON.stringify(value, null, 2));
 }
 
 /**

@@ -8,7 +8,6 @@ import {
   type State,
   emptyState,
   readState,
-  residueStillInstalled,
   statePath,
   takeStateLock,
   writeState,
@@ -109,27 +108,5 @@ describe('state.yaml', () => {
     expect(await readFile(`${path}.lock`, 'utf8')).toBe('200');
     await second.release();
     await expect(takeStateLock(path, { pid: 300, isAlive })).resolves.toBeDefined();
-  });
-
-  it('hides residue whose package is gone from the reader view, and leaves the file unchanged', async () => {
-    const gone = {
-      target: 'npm',
-      name: 'left-pad',
-      bundle: 'jv-k/bundles/base',
-      reason: 'failed',
-      at: '2026-12-03T11:00:00Z',
-    } as const;
-    await writeState(path, { ...STATE, residue: [...STATE.residue, gone] });
-    const before = await readFile(path, 'utf8');
-    const read = await readState(path);
-    if (read.status !== 'valid') throw new Error(read.status);
-
-    const view = residueStillInstalled(
-      read.state,
-      [{ target: 'appstore', name: 'Xcode' }],
-      (_t, n) => n,
-    );
-    expect(view.residue).toEqual(STATE.residue);
-    expect(await readFile(path, 'utf8')).toBe(before);
   });
 });

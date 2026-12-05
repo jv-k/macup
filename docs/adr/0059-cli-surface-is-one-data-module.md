@@ -34,7 +34,8 @@ reads it:
   in the order the shells and the reference show them, with `--subtype` marked as not offered to
   the shells. A verb records what admits it, a capability of the same name or the presence of
   applist keys, which is the split the help screen draws between the PLUGINS rows and the PIN /
-  SKIP section.
+  SKIP section. ADR 0092 amends this: a `Verb` also carries its Subtype default, which the
+  argument reader and the help copy read.
 
 The command factory and the composite module hand the surface's `meta` and `args` to
 `defineCommand` and own only the `run` bodies. The composite's verbs come from
@@ -80,3 +81,12 @@ imports no renderer, so any of them can read it without a cycle.
   now history.
 - The help screen's PIN / SKIP rows and EXAMPLES stay prose, checked against the tree by test
   rather than generated, because their copy carries meaning no projection could produce.
+
+## Amendment: nouns are projected like verbs (2026-12-04, #432)
+
+`nounCommandDef(name)` hands a `TOP_LEVEL_COMMANDS` entry's `meta` and `args` to `defineCommand`,
+as `commandDefOf` does for a verb, and each noun's factory owns only `run`. A hand-written
+`NounName` union types every entry's name, and `nounCommands(deps)` in `commands/nouns.ts` is keyed
+by every dispatched noun, so a noun with no factory fails the typecheck. A new noun is one surface
+entry, its member of `NounName`, its factory and one line in `nouns.ts`. citty's per-noun `--help` now shows the surface's one
+description, and the projection test holds every noun's description and args to its entry.

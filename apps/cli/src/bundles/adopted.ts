@@ -15,6 +15,11 @@
  * state file gives no last-known sets and no provenance, and the result says
  * it is damaged, so the caller skips the moved and dangling checks.
  *
+ * The set is a data record that keeps the state it read, and the functions
+ * here take it as an argument, so a bundle plan that carries it stays data
+ * (ADR 0054). They judge in memory, so a run reads `state.yaml` and resolves
+ * each adopted bundle once, however many answers its plan needs.
+ *
  * Every comparison goes through the plugin's `packageIdentity` rule
  * (ADR 0074). This module reads only: it writes no file.
  *
@@ -23,26 +28,27 @@
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
-import type { TrackedStore } from '../plugins/operations';
+import { APPLIST_CLAIM, type TrackedStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { ExecRunner, Plugin, PluginManifest } from '../plugins/types';
+import type { ExecRunner, Plugin } from '../plugins/types';
 import type { BundleBody } from './body';
+import { type PinRecord, bundleRecords, identityRuleFor, recordForKey } from './package';
 import { createRemoteSource } from './remote';
-import { type FlatBundle, type ResolvedBundle, identityRuleFor, resolveBundle } from './resolve';
+import { type ResolveContext, type ResolvedBundle, resolveBundle } from './resolve';
+import { bundleTargetKeys } from './schema';
 import {
   type IdentityRule,
   type LastKnownSet,
   type PackageRecord,
   type ResidueRecord,
+  type State,
   type StateRead,
+  damagedForWrite,
   hasProvenance,
   readState,
   samePackage,
   statePath,
 } from './state';
-
-/** One pin as `state.yaml` names it: a package record with its version ceiling. */
-export type PinRecord = LastKnownSet['pins'][number];
 
 /** What an adopted bundle moved by since its last-known set: packages only, never pins (ADR 0080). */
 export interface BundleMove {
@@ -76,7 +82,7 @@ export interface AdoptedBundle {
   readonly surplus: readonly PackageRecord[];
 }
 
-/** Everything {@link resolveAdopted} found, all of it data. */
+/** Everything {@link openAdoptedSet} found, all of it data. */
 export interface AdoptedSet {
   /** One entry per reference, in `bundles:` order. */
   readonly bundles: readonly AdoptedBundle[];
@@ -84,6 +90,10 @@ export interface AdoptedSet {
   readonly state: StateRead['status'];
   /** Why the state file is damaged. Empty unless it is. */
   readonly stateIssues: readonly string[];
+  /** The state file as read, once: undefined when it is damaged. A writer's plan reads it through {@link stateForWrite}. */
+  readonly stateFile: State | undefined;
+  /** Where the state file is, to name in a writer's error. */
+  readonly statePath: string;
   /** The packages the applist lists literally, as records. */
   readonly literal: readonly PackageRecord[];
   /** Last-known sets whose identity is not in `bundles:`. */
@@ -96,14 +106,21 @@ export interface AdoptedSet {
   readonly identity: IdentityRule;
 }
 
-/** What {@link resolveAdopted} reads. */
-export interface AdoptedInput {
+/**
+ * Where the adopted set's applist facts come from: the literal package lists,
+ * the references under `bundles:` and the inline bodies under
+ * `bundle-definitions:`. The loaded `ConfigStore` satisfies it, and
+ * `adoptedSource` in `config/store` adapts a read that never writes to it.
+ */
+export interface AdoptedSource extends TrackedStore {
   /** The references under `bundles:`, in file order. */
-  readonly refs: readonly string[];
-  /** The applist's literal package lists. */
-  readonly literal: TrackedStore;
+  adoptedBundles(): readonly string[];
   /** The inline bodies under `bundle-definitions:`. */
-  readonly definitions: Readonly<Record<string, BundleBody>>;
+  bundleDefinitions(): Readonly<Record<string, BundleBody>>;
+}
+
+/** The machine the adopted set resolves on, and the applist it names in messages. */
+export interface AdoptedMachine {
   /** The applist this run reads, to name in messages. */
   readonly applistPath: string;
   /** For the bundles, cache and state directories. */
@@ -117,81 +134,9 @@ export interface AdoptedInput {
   readonly plugins?: readonly Plugin[];
 }
 
-function manifestFor(plugins: readonly Plugin[], target: string): PluginManifest | undefined {
-  return plugins.find((p) => p.manifest.id === target)?.manifest;
-}
-
-// A record carries a kind only for a plugin with subtypes, as brew's
-// `formula` and `cask` (ADR 0035, ADR 0080).
-/** The manifest of the plugin that declares an applist key, if any in this set does. */
-export function manifestForKey(
-  plugins: readonly Plugin[],
-  key: string,
-): PluginManifest | undefined {
-  return plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))?.manifest;
-}
-
 /** Package names for a message, comma-separated, or `none`. */
 export function recordNames(records: readonly { readonly name: string }[]): string {
   return records.length === 0 ? 'none' : records.map((r) => r.name).join(', ');
-}
-
-function recordForKey(
-  plugins: readonly Plugin[],
-  key: string,
-  name: string,
-): PackageRecord | undefined {
-  const manifest = manifestForKey(plugins, key);
-  if (manifest === undefined) return undefined;
-  const kind = manifest.subtypes?.find((s) => s.configKey === key)?.kind;
-  return kind === undefined ? { target: manifest.id, name } : { target: manifest.id, kind, name };
-}
-
-/**
- * The applist key a package record belongs under: its subtype's key, or the
- * plugin's one key. Undefined for a target this plugin set does not know.
- */
-export function keyForRecord(
-  plugins: readonly Plugin[],
-  record: PackageRecord,
-): string | undefined {
-  const manifest = manifestFor(plugins, record.target);
-  if (manifest === undefined) return undefined;
-  if (record.kind !== undefined) {
-    return manifest.subtypes?.find((s) => s.kind === record.kind)?.configKey;
-  }
-  return manifest.configKeys[0];
-}
-
-/** The subtype id a pin record's kind names, such as `casks` for brew's `cask`. */
-export function subtypeForRecord(
-  plugins: readonly Plugin[],
-  record: PackageRecord,
-): string | undefined {
-  if (record.kind === undefined) return undefined;
-  return manifestFor(plugins, record.target)?.subtypes?.find((s) => s.kind === record.kind)?.id;
-}
-
-/**
- * A flattened bundle as `state.yaml` records it: its packages and its pins,
- * each with the kind its plugin's subtype gives it. What a last-known set
- * stores (ADR 0080).
- */
-export function flatRecords(
-  plugins: readonly Plugin[],
-  flat: FlatBundle,
-): { packages: PackageRecord[]; pins: PinRecord[] } {
-  const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name) ?? []);
-  const pins = flat.pins.map((pin): PinRecord => {
-    const kind =
-      pin.subtype === undefined
-        ? undefined
-        : manifestFor(plugins, pin.target)?.subtypes?.find((s) => s.id === pin.subtype)?.kind;
-    return kind === undefined
-      ? { target: pin.target, name: pin.name, version: pin.version }
-      : { target: pin.target, kind, name: pin.name, version: pin.version };
-  });
-  return { packages, pins };
 }
 
 function without(
@@ -202,12 +147,10 @@ function without(
   return from.filter((a) => !minus.some((b) => samePackage(a, b, identity)));
 }
 
-/**
- * What a bundle moved by: the fresh packages its last-known set lacks, and
- * the last-known packages the fresh resolution no longer lists. Undefined
- * when the two sets hold the same packages.
- */
-export function moveOf(
+// What a bundle moved by: the fresh packages its last-known set lacks, and
+// the last-known packages the fresh resolution no longer lists. Undefined
+// when the two sets hold the same packages.
+function moveOf(
   fresh: readonly PackageRecord[],
   lastKnown: readonly PackageRecord[],
   identity: IdentityRule,
@@ -218,11 +161,61 @@ export function moveOf(
 }
 
 function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): PackageRecord[] {
-  return plugins.flatMap((p) =>
-    p.manifest.configKeys.flatMap((key) =>
-      literal.list(key).flatMap((name) => recordForKey(plugins, key, name) ?? []),
-    ),
+  return bundleTargetKeys(plugins).flatMap((key) =>
+    literal.list(key).flatMap((name) => recordForKey(plugins, key, name) ?? []),
   );
+}
+
+/**
+ * Every spelling a bundle may have under `bundles:` and in `state.yaml`: the
+ * reference as given, then its portable identity when that differs.
+ */
+export function spellingsOf(ref: string, portable: string | undefined): string[] {
+  return portable === undefined || portable === ref ? [ref] : [ref, portable];
+}
+
+/** A last-known set, and the key `state.yaml` holds it under. */
+export interface LastKnownEntry {
+  readonly key: string;
+  readonly lastKnown: LastKnownSet;
+}
+
+// The last-known set under the first spelling `state.yaml` holds. Writers
+// record one only under the portable identity (ADR 0080), and a reader tries
+// the reference first.
+function findLastKnown(
+  state: State | undefined,
+  spellings: readonly string[],
+): LastKnownEntry | undefined {
+  if (state === undefined) return undefined;
+  for (const key of spellings) {
+    const lastKnown = state.bundles[key];
+    if (Object.hasOwn(state.bundles, key) && lastKnown !== undefined) return { key, lastKnown };
+  }
+  return undefined;
+}
+
+/**
+ * A bundle's last-known set by every spelling, in the order given. Undefined
+ * when `state.yaml` holds none of them, or the file is damaged.
+ */
+export function lastKnownOf(
+  set: AdoptedSet,
+  spellings: readonly string[],
+): LastKnownEntry | undefined {
+  return findLastKnown(set.stateFile, spellings);
+}
+
+/** A bundle's entry under `bundles:` by every spelling, in the order given. */
+export function adoptedEntryOf(
+  set: AdoptedSet,
+  spellings: readonly string[],
+): AdoptedBundle | undefined {
+  for (const key of spellings) {
+    const entry = set.bundles.find((b) => b.ref === key);
+    if (entry !== undefined) return entry;
+  }
+  return undefined;
 }
 
 /**
@@ -231,11 +224,39 @@ function literalRecords(plugins: readonly Plugin[], literal: TrackedStore): Pack
  */
 export function claimsOn(set: AdoptedSet, pkg: PackageRecord): string[] {
   const claims: string[] = [];
-  if (set.literal.some((r) => samePackage(r, pkg, set.identity))) claims.push('applist');
+  if (set.literal.some((r) => samePackage(r, pkg, set.identity))) claims.push(APPLIST_CLAIM);
   for (const bundle of set.bundles) {
     if (bundle.packages.some((r) => samePackage(r, pkg, set.identity))) claims.push(bundle.ref);
   }
   return claims;
+}
+
+/**
+ * Why a back-out keeps a package, or undefined when it may remove it: the
+ * applist lists it, a bundle in the set claims it, or macup did not install
+ * it (ADR 0039, ADR 0082 decision 2). A claim is named before missing
+ * provenance, because it is the reason that would still hold if provenance
+ * were there. A damaged state file proves no provenance, so it keeps.
+ */
+export function keepReasonOf(set: AdoptedSet, pkg: PackageRecord): string | undefined {
+  const claims = claimsOn(set, pkg);
+  if (claims.includes(APPLIST_CLAIM)) return 'tracked in the applist';
+  const bundle = claims[0];
+  if (bundle !== undefined) return `claimed by ${bundle}`;
+  if (set.stateFile === undefined || !hasProvenance(set.stateFile, pkg, set.identity)) {
+    return 'not installed by macup';
+  }
+  return undefined;
+}
+
+/**
+ * The state file as read, for a writer's plan (ADR 0080). The writer's read
+ * under the state lock is its own.
+ * @throws ErrInvalidConfig when the file is damaged: a writer never treats it as empty.
+ */
+export function stateForWrite(set: AdoptedSet): State {
+  if (set.stateFile === undefined) throw damagedForWrite(set.statePath, set.stateIssues);
+  return set.stateFile;
 }
 
 interface Resolution {
@@ -244,20 +265,160 @@ interface Resolution {
   readonly dangling?: string;
 }
 
-async function resolveOffline(
+/** One bundle before the set judges its surplus, which needs every other bundle. */
+type Unjudged = Omit<AdoptedBundle, 'surplus'>;
+
+/** What the set holds beside its bundles and the answers judged over them. */
+type SetBase = Omit<AdoptedSet, 'bundles' | 'stateOnly' | 'noState'>;
+
+function entryOf(
+  r: Resolution,
+  state: State | undefined,
+  plugins: readonly Plugin[],
+  identity: IdentityRule,
+): Unjudged {
+  const lastKnown = findLastKnown(state, spellingsOf(r.ref, r.resolved?.portable))?.lastKnown;
+  const fresh = r.resolved === undefined ? undefined : bundleRecords(plugins, r.resolved.flat);
+  const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
+  const moved =
+    fresh === undefined || lastKnown === undefined
+      ? undefined
+      : moveOf(fresh.packages, lastKnown.packages, identity);
+  return {
+    ref: r.ref,
+    ...(r.resolved === undefined ? {} : { resolved: r.resolved }),
+    ...(r.dangling === undefined ? {} : { dangling: r.dangling }),
+    ...(lastKnown === undefined ? {} : { lastKnown }),
+    packages: contribution.packages,
+    pins: contribution.pins,
+    warnings: r.resolved?.warnings ?? [],
+    shadows: r.resolved?.shadows ?? [],
+    ...(moved === undefined ? {} : { moved }),
+  };
+}
+
+// The answers over a list of bundles: each one's surplus, the last-known sets
+// none of them reads, and the bundles with none. Surplus needs every bundle's
+// contribution first, because a package another bundle claims is never
+// surplus (ADR 0063).
+function judge(base: SetBase, entries: readonly Unjudged[]): AdoptedSet {
+  const state = base.stateFile;
+  // Every bundle's contribution, for the claims a surplus check reads.
+  const claimants: AdoptedSet = {
+    ...base,
+    bundles: entries.map((e) => ({ ...e, surplus: [] })),
+    stateOnly: [],
+    noState: [],
+  };
+  const used = new Set(
+    entries.flatMap(
+      (e) => findLastKnown(state, spellingsOf(e.ref, e.resolved?.portable))?.key ?? [],
+    ),
+  );
+  return {
+    ...base,
+    bundles: entries.map((e) => ({
+      ...e,
+      surplus: (e.moved?.dropped ?? []).filter((pkg) => keepReasonOf(claimants, pkg) === undefined),
+    })),
+    stateOnly: state === undefined ? [] : Object.keys(state.bundles).filter((k) => !used.has(k)),
+    noState: state === undefined ? [] : entries.filter((e) => !e.lastKnown).map((e) => e.ref),
+  };
+}
+
+/**
+ * The "without" view: the set with some bundles left out, by every spelling,
+ * judged in memory. It gives the answers a fresh open of the shorter
+ * `bundles:` would: what claims a package once those bundles are gone
+ * (ADR 0039).
+ */
+export function viewWithout(set: AdoptedSet, spellings: readonly string[]): AdoptedSet {
+  return judge(
+    set,
+    set.bundles.filter((b) => !spellings.includes(b.ref)),
+  );
+}
+
+/**
+ * The "with-fresh" view: the set with one bundle's fresh resolution at its
+ * place under `bundles:`, or appended when it is not adopted, so its pins
+ * rank where the tracked view ranks them (#81). The entry takes the portable
+ * identity when there is one.
+ */
+export function viewWithFresh(
+  set: AdoptedSet,
   ref: string,
-  input: AdoptedInput,
-  remote: ReturnType<typeof createRemoteSource>,
-): Promise<Resolution> {
+  resolved: ResolvedBundle,
+  plugins: readonly Plugin[],
+): AdoptedSet {
+  const spellings = spellingsOf(ref, resolved.portable);
+  const own = entryOf(
+    { ref: resolved.portable ?? ref, resolved },
+    set.stateFile,
+    plugins,
+    set.identity,
+  );
+  const at = set.bundles.findIndex((b) => spellings.includes(b.ref));
+  const bundles: Unjudged[] = set.bundles.filter((b) => !spellings.includes(b.ref));
+  bundles.splice(at === -1 ? bundles.length : at, 0, own);
+  return judge(set, bundles);
+}
+
+/**
+ * What a fresh resolution of a bundle moved by since its last-known set, found
+ * by every spelling. Undefined when there is no last-known set or nothing
+ * moved.
+ */
+export function freshMove(
+  set: AdoptedSet,
+  spellings: readonly string[],
+  fresh: readonly PackageRecord[],
+): BundleMove | undefined {
+  const known = lastKnownOf(set, spellings);
+  return known === undefined ? undefined : moveOf(fresh, known.lastKnown.packages, set.identity);
+}
+
+/**
+ * The surplus of a fresh resolution: what it dropped since its last-known set
+ * that macup installed and nothing claims with this bundle left out
+ * (ADR 0063, ADR 0080).
+ */
+export function freshSurplus(
+  set: AdoptedSet,
+  spellings: readonly string[],
+  fresh: readonly PackageRecord[],
+): PackageRecord[] {
+  const dropped = freshMove(set, spellings, fresh)?.dropped ?? [];
+  if (dropped.length === 0) return [];
+  const others = viewWithout(set, spellings);
+  return dropped.filter((pkg) => keepReasonOf(others, pkg) === undefined);
+}
+
+/**
+ * The context a reader resolves a reference through on this machine: offline,
+ * the cache rung only, so no curl call can start (ADR 0082 decision 5).
+ */
+export function offlineContext(
+  definitions: Readonly<Record<string, BundleBody>>,
+  machine: AdoptedMachine,
+): ResolveContext {
+  return {
+    definitions,
+    applistPath: machine.applistPath,
+    bundlesDir: bundlesDir(machine.env, machine.home),
+    home: machine.home,
+    cwd: machine.cwd,
+    remote: createRemoteSource({
+      exec: machine.exec,
+      cacheDir: bundleCacheDir(machine.env, machine.home),
+      offline: true,
+    }),
+  };
+}
+
+async function resolveOffline(ref: string, ctx: ResolveContext): Promise<Resolution> {
   try {
-    const resolved = await resolveBundle(ref, {
-      definitions: input.definitions,
-      applistPath: input.applistPath,
-      bundlesDir: bundlesDir(input.env, input.home),
-      home: input.home,
-      cwd: input.cwd,
-      remote,
-    });
+    const resolved = await resolveBundle(ref, ctx);
     return { ref, resolved };
   } catch (err) {
     // Every resolve failure is a config error (ADR 0038), and each one leaves
@@ -268,84 +429,38 @@ async function resolveOffline(
 }
 
 /**
- * Resolve every adopted reference offline and compare it with `state.yaml`.
+ * Open the adopted set: resolve every reference under `bundles:` offline and
+ * compare it with `state.yaml`, read once. The set keeps that read, so the
+ * module's functions answer from it in memory.
  * @throws whatever reading the state file throws other than a missing or
  * damaged file, such as a permissions error, and any error from resolve that
  * is not a config error.
  */
-export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
-  const plugins = input.plugins ?? BUILTIN_PLUGINS;
+export async function openAdoptedSet(
+  source: AdoptedSource,
+  machine: AdoptedMachine,
+): Promise<AdoptedSet> {
+  const plugins = machine.plugins ?? BUILTIN_PLUGINS;
   const identity = identityRuleFor(plugins);
-  const read = await readState(statePath(input.env, input.home));
+  const path = statePath(machine.env, machine.home);
+  const read = await readState(path);
   const state = read.status === 'damaged' ? undefined : read.state;
-  // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
-  const remote = createRemoteSource({
-    exec: input.exec,
-    cacheDir: bundleCacheDir(input.env, input.home),
-    offline: true,
-  });
-  const resolutions: Resolution[] = [];
-  for (const ref of input.refs) resolutions.push(await resolveOffline(ref, input, remote));
-
-  // A last-known set is keyed by the portable identity `bundles:` records,
-  // which is the reference itself, or the origin a bare name reached.
-  const usedKeys = new Set<string>();
-  const lastKnownOf = (r: Resolution): LastKnownSet | undefined => {
-    if (state === undefined) return undefined;
-    for (const key of [r.ref, r.resolved?.portable]) {
-      if (key !== undefined && Object.hasOwn(state.bundles, key)) {
-        usedKeys.add(key);
-        return state.bundles[key];
-      }
-    }
-    return undefined;
-  };
-
-  const partial = resolutions.map((r) => {
-    const lastKnown = lastKnownOf(r);
-    const fresh = r.resolved === undefined ? undefined : flatRecords(plugins, r.resolved.flat);
-    const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
-    const moved =
-      fresh === undefined || lastKnown === undefined
-        ? undefined
-        : moveOf(fresh.packages, lastKnown.packages, identity);
-    return {
-      ref: r.ref,
-      ...(r.resolved === undefined ? {} : { resolved: r.resolved }),
-      ...(r.dangling === undefined ? {} : { dangling: r.dangling }),
-      ...(lastKnown === undefined ? {} : { lastKnown }),
-      packages: contribution.packages,
-      pins: contribution.pins,
-      warnings: r.resolved?.warnings ?? [],
-      shadows: r.resolved?.shadows ?? [],
-      ...(moved === undefined ? {} : { moved }),
-    };
-  });
-
-  const literal = literalRecords(plugins, input.literal);
-  const base: AdoptedSet = {
-    bundles: partial.map((b) => ({ ...b, surplus: [] })),
-    state: read.status,
-    stateIssues: read.status === 'damaged' ? read.issues : [],
-    literal,
-    stateOnly:
-      state === undefined ? [] : Object.keys(state.bundles).filter((k) => !usedKeys.has(k)),
-    noState: state === undefined ? [] : partial.filter((b) => !b.lastKnown).map((b) => b.ref),
-    residue: state?.residue ?? [],
-    identity,
-  };
-  // Surplus needs every bundle's contribution first, because a package
-  // another bundle claims is never surplus (ADR 0063).
-  return {
-    ...base,
-    bundles: base.bundles.map((b) => ({
-      ...b,
-      surplus:
-        state === undefined
-          ? []
-          : (b.moved?.dropped ?? []).filter(
-              (pkg) => hasProvenance(state, pkg, identity) && claimsOn(base, pkg).length === 0,
-            ),
-    })),
-  };
+  const ctx = offlineContext(source.bundleDefinitions(), machine);
+  const entries: Unjudged[] = [];
+  for (const ref of source.adoptedBundles()) {
+    const resolution = await resolveOffline(ref, ctx);
+    entries.push(entryOf(resolution, state, plugins, identity));
+  }
+  return judge(
+    {
+      state: read.status,
+      stateIssues: read.status === 'damaged' ? read.issues : [],
+      stateFile: state,
+      statePath: path,
+      literal: literalRecords(plugins, source),
+      residue: state?.residue ?? [],
+      identity,
+    },
+    entries,
+  );
 }

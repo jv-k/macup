@@ -1,15 +1,29 @@
 // #346 part 3: `bundle update` reconciles up, and `--prune` backs the surplus
 // out. Real plugins run over a fixture runner with a machine behind it, and
 // every file lives in a mkdtemp sandbox.
-import { describe, expect, it } from 'vitest';
-import type { State } from '../../../src/bundles/state';
+import { describe, expect, it, vi } from 'vitest';
+import { resolveBundle } from '../../../src/bundles/resolve';
+import { type State, readState } from '../../../src/bundles/state';
 import {
+  type BundleUpdateApplyOptions,
   applyBundleUpdate,
   bundleUpdateExitCode,
   planBundleUpdate,
 } from '../../../src/bundles/update';
 import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';
-import { MachineRunner, failed } from '../../fixtures/machine-runner';
+import { MachineRunner, type MachineSetup, failed } from '../../fixtures/machine-runner';
+import { lsappinfo } from '../../fixtures/open-apps';
+
+// The state read and the resolver, counted and passed through, so a test can
+// see how often one run reads state.yaml and resolves each bundle (#434).
+vi.mock('../../../src/bundles/state', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/bundles/state')>();
+  return { ...actual, readState: vi.fn(actual.readState) };
+});
+vi.mock('../../../src/bundles/resolve', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/bundles/resolve')>();
+  return { ...actual, resolveBundle: vi.fn(actual.resolveBundle) };
+});
 
 const box = bundleSandbox();
 
@@ -26,10 +40,14 @@ const installed: Partial<State> = {
   },
 };
 
-async function update(machine: MachineRunner, opts: { dryRun?: boolean; prune?: boolean } = {}) {
+async function update(
+  machine: MachineRunner,
+  opts: { dryRun?: boolean; prune?: boolean } = {},
+  apply: BundleUpdateApplyOptions = {},
+) {
   await box.state(installed);
   const deps = box.deps(await box.applist({ bundles: ['dev'] }), machine);
-  return applyBundleUpdate(await planBundleUpdate('dev', deps, opts), deps);
+  return applyBundleUpdate(await planBundleUpdate('dev', deps, opts), deps, apply);
 }
 
 describe('bundle update (#346)', () => {
@@ -82,6 +100,25 @@ describe('bundle update (#346)', () => {
     expect(bundleUpdateExitCode(result)).toBe(code);
   });
 
+  it('reads state.yaml once to plan and once under the lock, and resolves each other adopted bundle once', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq'] } });
+    await box.bundle('tools', { brew: { formulas: ['wget'] } });
+    await box.state(installed);
+    const machine = new MachineRunner({ formulas: ['jq', 'fd', 'wget'] });
+    const deps = box.deps(await box.applist({ bundles: ['dev', 'tools'] }), machine);
+    vi.mocked(readState).mockClear();
+    vi.mocked(resolveBundle).mockClear();
+
+    const result = await applyBundleUpdate(
+      await planBundleUpdate('dev', deps, { prune: true }),
+      deps,
+    );
+
+    expect(result.prune && outcomes(result.prune)).toEqual({ fd: 'removed' });
+    expect(vi.mocked(readState)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(resolveBundle).mock.calls.filter(([ref]) => ref === 'tools')).toHaveLength(1);
+  });
+
   it('holds an upgrade back for a bundle pin', async () => {
     await box.bundle('dev', { brew: { formulas: ['jq', 'fd'] }, pins: { brew: { jq: '1.0.0' } } });
     const machine = new MachineRunner({ formulas: ['jq', 'fd'], outdated: { jq: '1.7.0' } });
@@ -89,7 +126,69 @@ describe('bundle update (#346)', () => {
     const result = await update(machine);
 
     expect(result.upgrade.packages).toEqual([]);
+    expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(['jq']);
     expect(machine.ran('brew upgrade')).toBe(false);
+  });
+
+  // #429: the upgrade phase matches the bundle's packages as `update` does,
+  // by Package identity, and an App Store app by id.
+  it.each<[string, object, MachineSetup, Record<string, string>, string[]]>([
+    [
+      'upgrades a tapped formula brew lists by its bare name',
+      { brew: { formulas: ['user/tap/foo'] } },
+      { formulas: ['foo'], outdated: { foo: '2.0.0' } },
+      { foo: 'updated' },
+      [],
+    ],
+    [
+      'upgrades an App Store app the bundle labels apart from mas',
+      { appstore: { '409183694': 'Slides' } },
+      { apps: { '409183694': 'Keynote' }, outdated: { '409183694': '2.0' } },
+      { Keynote: 'updated' },
+      [],
+    ],
+    [
+      'holds a tapped formula back for its bundle pin',
+      { brew: { formulas: ['user/tap/foo'] }, pins: { brew: { 'user/tap/foo': '1.5.0' } } },
+      { formulas: ['foo'], outdated: { foo: '2.0.0' } },
+      {},
+      ['foo'],
+    ],
+  ])('%s', async (_case, body, setup, upgraded, held) => {
+    await box.bundle('dev', body);
+    const machine = new MachineRunner(setup);
+
+    const result = await update(machine);
+
+    expect(outcomes(result.upgrade)).toEqual(upgraded);
+    expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(held);
+  });
+
+  it('runs the upgrade phase as an Update run: an open app is held back, and the Run record holds what runs (ADR 0077, ADR 0078)', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq', 'fd'], casks: ['iterm2'] } });
+    const info = { casks: [{ token: 'iterm2', artifacts: [{ app: ['iTerm.app'] }] }] };
+    const machine = new MachineRunner({
+      formulas: ['jq', 'fd'],
+      casks: ['iterm2'],
+      outdated: { jq: '1.7.0', iterm2: '3.5.0' },
+      fixtures: [
+        {
+          cmd: 'brew',
+          args: ['info', '--json=v2', '--cask', 'iterm2'],
+          result: { stdout: JSON.stringify(info), stderr: '', exitCode: 0 },
+        },
+        { cmd: 'lsappinfo', args: ['list'], result: lsappinfo('/Applications/iTerm.app') },
+      ],
+    });
+    const recordRun = vi.fn(async () => {});
+
+    const result = await update(machine, {}, { recordRun });
+
+    expect(outcomes(result.upgrade)).toEqual({ jq: 'updated', iterm2: 'deferred' });
+    expect(machine.ran('brew upgrade --cask iterm2')).toBe(false);
+    expect(recordRun).toHaveBeenCalledWith([
+      { plugin: 'brew', kind: 'formula', name: 'jq', version: '1.0.0' },
+    ]);
   });
 
   it('plans a dry run and leaves state.yaml unchanged', async () => {

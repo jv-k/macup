@@ -1,20 +1,23 @@
 // #256: `macup diff` reports the drift between the applist and the machine,
-// through the same reconciliation bare `macup init` uses. Driven with the real
-// brew and appstore plugins against the FixtureExecRunner: no live subprocess.
-// The comparison rules themselves (identity, leaves, covered keys) are the
-// shared reconciliation's, and init-scaffold.test.ts pins them there.
+// through the same Drift comparison bare `macup init` reads. Driven with the
+// real brew and appstore plugins against the FixtureExecRunner: no live
+// subprocess.
+// The comparison rules themselves (identity, leaves, covered keys, claims) are
+// the Drift module's, and test/unit/plugins/drift.test.ts pins them there.
 
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import appstore from '../../../plugins/appstore';
 import brew from '../../../plugins/brew';
 import { type DriftReport, runDiff } from '../../../src/commands/diff';
 import type { ApplistKey } from '../../../src/config/schema';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
+import type { TrackedStore } from '../../../src/plugins/operations';
 import type { PluginContext } from '../../../src/plugins/types';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
+import { underJson } from '../../fixtures/json-output';
 import { runMain } from '../../fixtures/run-main';
 
 const ok = (stdout: string) => ({ stdout, stderr: '', exitCode: 0 });
@@ -51,20 +54,32 @@ function ctx(fixtures: readonly FixtureEntry[] = BREW): PluginContext {
   };
 }
 
+// The applist's own lists, as a store that names no claims.
+const literal = (tracked: Partial<Record<ApplistKey, string[]>>): TrackedStore => ({
+  list: (key) => tracked[key] ?? [],
+});
+
 async function diff(
-  tracked: Partial<Record<ApplistKey, string[]>>,
+  tracked: TrackedStore,
   json: boolean,
   fixtures: readonly FixtureEntry[] = BREW,
 ) {
   const out: string[] = [];
-  const code = await runDiff({
-    registry: [brew, appstore],
-    ctx: ctx(fixtures),
-    tracked: (key) => tracked[key] ?? [],
-    json,
-    print: (s) => out.push(s),
-  });
-  return { code, stdout: out.join('\n') };
+  // The text goes to `print`, and the document to the print seam's stdout.
+  const document = vi.spyOn(console, 'log').mockImplementation((s) => void out.push(String(s)));
+  try {
+    const run = () =>
+      runDiff({
+        registry: [brew, appstore],
+        ctx: ctx(fixtures),
+        tracked,
+        print: (s) => out.push(s),
+      });
+    const code = await (json ? underJson(run) : run());
+    return { code, stdout: out.join('\n') };
+  } finally {
+    document.mockRestore();
+  }
 }
 
 // fd is tracked and a leaf, pcre2 is tracked and only a dependency, wget is
@@ -74,7 +89,7 @@ const MATCHED = { 'brew.formulas': ['fd', 'ripgrep'], 'brew.casks': ['firefox'] 
 
 describe('macup diff', () => {
   it('lists each side of the drift with the command that resolves it, and exits 1', async () => {
-    const { code, stdout } = await diff(DRIFTED, false);
+    const { code, stdout } = await diff(literal(DRIFTED), false);
     expect(code).toBe(1);
     expect(stdout).toContain('installed, not tracked: ripgrep');
     expect(stdout).toContain('macup brew track --formula ripgrep');
@@ -88,7 +103,7 @@ describe('macup diff', () => {
   });
 
   it('puts one JSON document on stdout, an entry per backend', async () => {
-    const { code, stdout } = await diff(DRIFTED, true);
+    const { code, stdout } = await diff(literal(DRIFTED), true);
     expect(code).toBe(1);
     const report = JSON.parse(stdout) as DriftReport;
     expect(report.drift).toBe(3);
@@ -105,7 +120,7 @@ describe('macup diff', () => {
   it.each([false, true])(
     'exits 0 with no drift, and an unavailable backend is reported but is not drift (json: %s)',
     async (json) => {
-      const { code, stdout } = await diff(MATCHED, json);
+      const { code, stdout } = await diff(literal(MATCHED), json);
       expect(code).toBe(0);
       if (json) {
         const report = JSON.parse(stdout) as DriftReport;
@@ -136,11 +151,72 @@ describe('macup diff', () => {
         ? { ...f, result: { stdout: '', stderr: 'tap broke', exitCode: 1 } }
         : f,
     );
-    const { code, stdout } = await diff({ ...DRIFTED, 'brew.casks': ['firefox'] }, false, broken);
+    const { code, stdout } = await diff(
+      literal({ ...DRIFTED, 'brew.casks': ['firefox'] }),
+      false,
+      broken,
+    );
     expect(code).toBe(0);
     expect(stdout).toMatch(/brew\s+failed: brew leaves exited 1: tap broke/);
     expect(stdout).not.toContain('wget');
     expect(stdout).toContain('No drift among the backends that answered.');
+  });
+});
+
+describe('macup diff with claims (#433)', () => {
+  // wget is tracked by the applist and the dev bundle, jq and the slack cask
+  // by dev alone, and none is installed. fd and firefox are the applist's
+  // and installed.
+  const CLAIMS: Record<string, string[]> = {
+    wget: ['applist', 'dev'],
+    jq: ['dev'],
+    slack: ['dev'],
+  };
+  const claimed: TrackedStore = {
+    ...literal({ 'brew.formulas': ['fd', 'wget', 'jq'], 'brew.casks': ['firefox', 'slack'] }),
+    claims: (_key, name) => CLAIMS[name] ?? ['applist'],
+  };
+
+  it('offers the package verbs only for the applist claim, one bundle update per bundle across keys, and names the claims in JSON', async () => {
+    const text = await diff(claimed, false);
+    expect(text.code).toBe(1);
+    expect(text.stdout).toContain('tracked, not installed: wget, jq');
+    expect(text.stdout).toContain('macup brew install --formula wget\n');
+    expect(text.stdout).toContain('macup brew untrack --formula wget\n');
+    expect(text.stdout).toContain('tracked, not installed: slack');
+    expect(text.stdout).not.toMatch(/macup brew (install|untrack) .*(jq|slack)/);
+    // dev claims a formula and a cask, and one update places both.
+    expect(text.stdout.split('macup bundle update dev').length - 1).toBe(1);
+
+    const json = await diff(claimed, true);
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.backends.find((b) => b.pluginId === 'brew')?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['applist', 'dev'] },
+      { key: 'brew.formulas', name: 'jq', claims: ['dev'] },
+      { key: 'brew.casks', name: 'slack', claims: ['dev'] },
+    ]);
+    expect(report.unresolved).toEqual([]);
+  });
+
+  it('lists an unresolved bundle once, and it is neither drift nor a plain "No drift."', async () => {
+    const reason =
+      'not cached, and only the bundle verbs fetch. Run `macup bundle fetch work` first.';
+    const store: TrackedStore = {
+      ...literal(MATCHED),
+      unresolved: () => [{ ref: 'work', reason }],
+    };
+
+    const text = await diff(store, false);
+    expect(text.code).toBe(0);
+    expect(text.stdout.split('"work"').length - 1).toBe(1);
+    expect(text.stdout).toMatch(/bundle "work"\s+unresolved: not cached/);
+    expect(text.stdout).not.toMatch(/No drift\.$/m);
+
+    const json = await diff(store, true);
+    expect(json.code).toBe(0);
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.drift).toBe(0);
+    expect(report.unresolved).toEqual([{ ref: 'work', reason }]);
   });
 });
 
@@ -162,7 +238,9 @@ describe('`macup diff` through the entry point', () => {
     expect(run.code).toBe(1);
     const report = JSON.parse(run.stdout) as DriftReport;
     expect(report.backends.map((b) => b.pluginId)).toEqual(['brew']);
-    expect(report.backends[0]?.missing).toEqual([{ key: 'brew.formulas', name: 'wget' }]);
+    expect(report.backends[0]?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['applist'] },
+    ]);
     expect(await snapshotDir(dir)).toEqual(before);
   });
 });

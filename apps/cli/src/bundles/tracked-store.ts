@@ -11,43 +11,44 @@
  * Skips come from the applist alone. `marker` names a moved bundle's added
  * packages and its surplus, so `list` can mark the rows instead of printing a
  * stderr line (ADR 0063).
+ * `id` gives the App Store id an adopted bundle lists a label under, so the
+ * host matches the app `mas list` names by id (ADR 0090, #429).
+ * `claims` names who holds a name, the applist first and then each adopted
+ * bundle in `claimsOn` order, and `unresolved` names each dangling bundle with
+ * no last-known set, so the Drift module can tell the two apart (#433).
  *
- * The verbs that edit or reconcile the applist itself (`track`, `untrack`,
- * `pin`, `unpin`, `skip`, `unskip`, `init`) keep the literal store, so a
- * bundle's package is never mistaken for a literal entry.
+ * The verbs that edit the applist itself (`track`, `untrack`, `pin`,
+ * `unpin`, `skip`, `unskip`) keep the literal store, so a bundle's package is
+ * never mistaken for a literal entry. Bare `init` writes through the literal
+ * store and compares against the view, so it adds no name a bundle claims
+ * and prunes only names the applist claims (#433).
  *
  * {@link createTrackedOpener} is the host's one way in. It resolves the
  * adopted set once per run, offline, and prints its warnings once: the
  * damaged state file for every verb, and the moved, shadowed, pin-collision
  * and dangling lines only for the verbs that act (ADR 0062, ADR 0063).
+ * {@link createRoundOpener} is the Dashboard's: it opens the set again for
+ * each round, and only the first open prints (ADR 0093).
  *
  * @module
  */
 
-import type { PolicyStore } from '../plugins/operations';
+import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
 import {
+  type AdoptedBundle,
   type AdoptedSet,
-  keyForRecord,
-  manifestForKey,
+  type AdoptedSource,
+  openAdoptedSet,
   recordNames,
-  resolveAdopted,
-  subtypeForRecord,
 } from './adopted';
-import type { BundleBody } from './body';
-import { recordOf } from './machine';
-import { identityRuleFor } from './resolve';
+import { identityRuleFor, keyFor, recordFor, refFor, targetForKey } from './package';
 import { type PackageRecord, samePackage } from './state';
 
-/** The applist reads the view needs: the literal store, plus its bundle keys. */
-export interface AdoptingStore extends PolicyStore {
-  /** The references under `bundles:`, in file order. */
-  adoptedBundles(): readonly string[];
-  /** The inline bodies under `bundle-definitions:`. */
-  bundleDefinitions(): Readonly<Record<string, BundleBody>>;
-}
+/** The applist reads the view needs: the literal store, plus the adopted set's source. */
+export interface AdoptingStore extends PolicyStore, AdoptedSource {}
 
 /**
  * The literal store with the adopted bundles laid over it. Reads go through to
@@ -59,19 +60,24 @@ export function trackedView(
   plugins: readonly Plugin[] = BUILTIN_PLUGINS,
 ): PolicyStore {
   const identity = identityRuleFor(plugins);
+  // Each adopted bundle's package names under one key, in `bundles:` order.
+  const bundleNames = (key: string) =>
+    adopted.bundles.map((b) => ({
+      ref: b.ref,
+      names: b.packages.filter((pkg) => keyFor(plugins, pkg) === key).map((p) => p.name),
+    }));
   return {
     list(key) {
-      const target = manifestForKey(plugins, key)?.id;
+      const target = targetForKey(plugins, key);
       const listed = [...literal.list(key)];
       if (target === undefined) return listed;
       const seen = new Set(listed.map((n) => identity(target, n)));
-      for (const bundle of adopted.bundles) {
-        for (const pkg of bundle.packages) {
-          if (keyForRecord(plugins, pkg) !== key) continue;
-          const id = identity(target, pkg.name);
+      for (const { names } of bundleNames(key)) {
+        for (const name of names) {
+          const id = identity(target, name);
           if (seen.has(id)) continue;
           seen.add(id);
-          listed.push(pkg.name);
+          listed.push(name);
         }
       }
       return listed;
@@ -82,12 +88,41 @@ export function trackedView(
     marker(pluginId, ref) {
       const plugin = plugins.find((p) => p.manifest.id === pluginId);
       if (plugin === undefined) return undefined;
-      const listed = recordOf(plugin, ref);
+      const listed = recordFor(plugin, ref);
       const is = (r: PackageRecord) => samePackage(r, listed, identity);
       // Surplus first: a package another bundle added is claimed, so never surplus.
       if (adopted.bundles.some((b) => b.surplus.some(is))) return 'removed';
       if (adopted.bundles.some((b) => b.moved?.added.some(is))) return 'added';
       return undefined;
+    },
+    claims(key, name) {
+      // claimsOn's order, but the applist claim reads the literal store live,
+      // as list() does, where claimsOn reads the resolve-time snapshot.
+      const target = targetForKey(plugins, key);
+      const same = (n: string) =>
+        target === undefined ? n === name : identity(target, n) === identity(target, name);
+      const claims = literal.list(key).some(same) ? [APPLIST_CLAIM] : [];
+      if (target === undefined) return claims;
+      for (const { ref, names } of bundleNames(key)) if (names.some(same)) claims.push(ref);
+      return claims;
+    },
+    id(key, name) {
+      // The first adopted bundle that lists the name under this key with an
+      // id, so `list` and `update` match the app `mas list` names by it (#429).
+      for (const b of adopted.bundles) {
+        const pkg = b.packages.find(
+          (p) => p.id !== undefined && p.name === name && keyFor(plugins, p) === key,
+        );
+        if (pkg !== undefined) return pkg.id;
+      }
+      return undefined;
+    },
+    unresolved() {
+      return adopted.bundles.flatMap((b) =>
+        b.dangling !== undefined && b.lastKnown === undefined
+          ? [{ ref: b.ref, reason: b.dangling }]
+          : [],
+      );
     },
   };
 }
@@ -113,7 +148,7 @@ function withBundlePins(
   for (const bundle of adopted.bundles) {
     for (const pin of bundle.pins) {
       if (pin.target !== pluginId) continue;
-      const subtype = subtypeForRecord(plugins, pin);
+      const subtype = refFor(plugins, pin).subtype;
       const id = identity(pluginId, pin.name);
       const slot = `${subtype ?? ''}\0${id}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
@@ -146,6 +181,20 @@ export function damagedStateWarning(
 }
 
 /**
+ * The line a Dangling bundle gets: its last-known set stands in, or there is
+ * none and it tracks nothing. Undefined when the bundle resolves.
+ */
+export function danglingWarning(
+  bundle: Pick<AdoptedBundle, 'ref' | 'dangling' | 'lastKnown'>,
+): string | undefined {
+  const { ref, dangling, lastKnown } = bundle;
+  if (dangling === undefined) return undefined;
+  return lastKnown === undefined
+    ? `bundle "${ref}" does not resolve, and this machine has no last-known set for it, so none of its packages are tracked (${dangling}). Restore the definition, or run \`macup bundle uninstall ${ref}\`.`
+    : `bundle "${ref}" does not resolve, so its last-known set from ${lastKnown.resolvedAt} stands in (${dangling}). Restore the definition.`;
+}
+
+/**
  * The lines `update`, `install` and the dashboard print at resolve: each
  * shadow and pin collision once, then each dangling and moved bundle. A
  * damaged state file skips the dangling and moved lines (ADR 0080).
@@ -155,13 +204,10 @@ export function resolveWarnings(set: AdoptedSet): string[] {
   for (const bundle of set.bundles) for (const w of bundle.warnings) lines.add(w);
   if (set.state === 'damaged') return [...lines];
   for (const bundle of set.bundles) {
-    const { ref, dangling, lastKnown, moved } = bundle;
+    const { ref, moved } = bundle;
+    const dangling = danglingWarning(bundle);
     if (dangling !== undefined) {
-      lines.add(
-        lastKnown === undefined
-          ? `bundle "${ref}" does not resolve, and this machine has no last-known set for it, so none of its packages are tracked (${dangling}). Restore the definition, or run \`macup bundle uninstall ${ref}\`.`
-          : `bundle "${ref}" does not resolve, so its last-known set from ${lastKnown.resolvedAt} stands in (${dangling}). Restore the definition.`,
-      );
+      lines.add(dangling);
     } else if (moved !== undefined) {
       lines.add(
         `bundle "${ref}" has moved since it was last installed: adds ${recordNames(moved.added)}; surplus ${recordNames(bundle.surplus)}. Run \`macup bundle update ${ref}\`.`,
@@ -205,6 +251,30 @@ export interface TrackedOpenerDeps {
   readonly plugins?: readonly Plugin[];
 }
 
+// The adopted set over a literal store, opened offline on the opener's machine.
+function openOn(literal: AdoptingStore, deps: TrackedOpenerDeps): Promise<AdoptedSet> {
+  return openAdoptedSet(literal, {
+    applistPath: deps.applistPath(),
+    env: deps.env,
+    home: deps.home,
+    cwd: deps.cwd,
+    exec: deps.exec,
+    ...(deps.plugins === undefined ? {} : { plugins: deps.plugins }),
+  });
+}
+
+// The damaged-state line, and the exit code it sets, for every verb.
+function warnState(set: AdoptedSet, deps: TrackedOpenerDeps): void {
+  const line = damagedStateWarning(set);
+  if (line !== undefined) deps.warn(line);
+  if (failsRun(set)) deps.fail();
+}
+
+// The resolve lines, for a verb that acts.
+function warnResolve(set: AdoptedSet, deps: TrackedOpenerDeps): void {
+  for (const line of resolveWarnings(set)) deps.warn(line);
+}
+
 /**
  * The run's tracked-view opener. The first call resolves the adopted set,
  * and every later call reuses it, so each warning prints once per run. An
@@ -216,33 +286,52 @@ export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
   let saidState = false;
   let saidResolve = false;
   return async (literal, use) => {
-    adopted ??= (async () => {
-      const refs = literal.adoptedBundles();
-      if (refs.length === 0) return undefined;
-      return resolveAdopted({
-        refs,
-        literal,
-        definitions: literal.bundleDefinitions(),
-        applistPath: deps.applistPath(),
-        env: deps.env,
-        home: deps.home,
-        cwd: deps.cwd,
-        exec: deps.exec,
-        ...(deps.plugins === undefined ? {} : { plugins: deps.plugins }),
-      });
-    })();
+    adopted ??=
+      literal.adoptedBundles().length === 0 ? Promise.resolve(undefined) : openOn(literal, deps);
     const set = await adopted;
     if (set === undefined) return literal;
     if (!saidState) {
       saidState = true;
-      const line = damagedStateWarning(set);
-      if (line !== undefined) deps.warn(line);
-      if (failsRun(set)) deps.fail();
+      warnState(set, deps);
     }
     if (use === 'act' && !saidResolve) {
       saidResolve = true;
-      for (const line of resolveWarnings(set)) deps.warn(line);
+      warnResolve(set, deps);
     }
     return trackedView(literal, set, deps.plugins);
+  };
+}
+
+/** One Dashboard round: the adopted set it reads, and the tracked view over it (ADR 0093). */
+export interface TrackedRound {
+  /** The set the round's tabs, tracked rows and bundle plans read. */
+  readonly set: AdoptedSet;
+  /** The literal store with the set laid over it, or the literal store when the applist adopts nothing. */
+  readonly view: PolicyStore;
+}
+
+/** Opens one Dashboard round over a literal store. */
+export type RoundOpener = (literal: AdoptingStore) => Promise<TrackedRound>;
+
+/**
+ * The Dashboard's opener: every call opens the adopted set again, so a round
+ * reads what the verb before it wrote (ADR 0093). The first call warns as a
+ * verb that acts does, before the screen is taken. A later call prints
+ * nothing and leaves the exit code alone, because the screen is up. The set
+ * opens even when the applist adopts nothing, so a bundle plan reads
+ * `state.yaml` from it, but then nothing warns and the view is the literal
+ * store.
+ */
+export function createRoundOpener(deps: TrackedOpenerDeps): RoundOpener {
+  let first = true;
+  return async (literal) => {
+    const set = await openOn(literal, deps);
+    const adopts = set.bundles.length > 0;
+    if (first && adopts) {
+      warnState(set, deps);
+      warnResolve(set, deps);
+    }
+    first = false;
+    return { set, view: adopts ? trackedView(literal, set, deps.plugins) : literal };
   };
 }

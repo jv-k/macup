@@ -45,8 +45,12 @@ The classification of a package by what it is: `formula`, `cask`, `npm`, `pnpm`,
 _Avoid_: type
 
 **Subtype**:
-A plugin-declared partition of its packages; brew's `formulas` and `casks` are the only ones. A subtype is the plugin-level partition, and maps to a PackageKind (`casks` → `cask`), an applist key (`brew.casks`), and a CLI flag (`--cask`).
+A plugin-declared partition of its packages; brew's `formulas` and `casks` are the only ones. A subtype is the plugin-level partition, and maps to a PackageKind (`casks` → `cask`), an applist key (`brew.casks`), and, when the plugin declares one, a CLI flag (`--cask`).
 _Avoid_: variant
+
+**Subtype default**:
+The subtype a verb acts on when the command line names none. It is every subtype for `list`, the first declared subtype for `install`, `update`, `track` and `untrack`, and the flat entry for `pin`, `unpin`, `skip` and `unskip`. The default belongs to the verb and is the same for every plugin (ADR 0035, ADR 0049).
+_Avoid_: verb scope, default subtype (for the per-verb rule)
 
 ### The applist
 
@@ -69,7 +73,7 @@ An installed package a person chose, as against one its backend pulled in as a d
 _Avoid_: top-level, explicit install, on-request, root package
 
 **Drift**:
-The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
+The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Tracked" counts an adopted bundle's packages as well as the applist's own lists. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
 _Avoid_: mismatch, out of sync, stale (for drift as a whole)
 
 **Outdated**:
@@ -81,8 +85,12 @@ The `unknown` update status: macup could not determine whether the package is cu
 _Avoid_: unknown (bare), unverified
 
 **Pinned**:
-A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock.
+A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock. When two pins cover one package, the applist beats a bundle, a nearer bundle beats its parents (ADR 0046), and a subtype pin beats a flat pin.
 _Avoid_: locked, frozen
+
+**Package identity**:
+What two spellings must share to name one package. For an App Store app it is the app's id. For any other package it is the name as its plugin's identity rule reads it, so a tapped `user/tap/foo` and the `foo` that brew lists are one package (ADR 0074).
+_Avoid_: same name, canonical name
 
 **Skipped**:
 A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the Composite the same mechanism operates at backend granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a backend like `system` out of `all update` while it stays runnable on its own (ADR 0037).
@@ -98,6 +106,14 @@ _Avoid_: add, remove (they invite the install/uninstall mental model, which is e
 Backend verbs that act on the machine: install puts a package on the machine through its backend; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
 _Avoid_: upgrade (for update)
 
+**Install run / Update run**:
+One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface.
+_Avoid_: mutation run, job, constituent
+
+**Backend batch**:
+One backend's share of an Install run or Update run: each of its packages attempted, then the backend listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
+_Avoid_: job, constituent plan
+
 **Install outcome**:
 The per-run classification of one package by an install: `installed` (macup put it on the machine this run), `already-present` (it was there before), `failed`, `unavailable` (its plugin never ran), or `planned` (a Dry run would have attempted it). An outcome, not a state: an `already-present` package is Installed exactly as much as an `installed` one. What separates them is whether this run put it there, which is what Provenance records (ADR 0038). Classified host-side by reconciling `list()` snapshots taken before and after the batch, never by the plugin (ADR 0038, ADR 0052).
 _Avoid_: install status, result, skipped (for already-present)
@@ -111,7 +127,7 @@ The Update outcome of a package whose app is open when the run starts: a cask or
 _Avoid_: skipped (that is a user choice in the applist), postponed, blocked, held
 
 **Run record**:
-What one update run was about to change, written before the batch: each package with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
+What one Update run was about to change, written after the run's one Elevation and before its first Backend batch: each package that will run, with its plugin, kind, name and the version it had. One file per wet run in the state directory, the last 10 kept, apart from the applist and from Provenance. `undo --run` reads the newest one (ADR 0078).
 _Avoid_: history, snapshot, lockfile, journal
 
 **Rollback**:
@@ -132,7 +148,7 @@ _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run report
 
 ### Bundles
 
-Bundles are designed (ADRs 0038 to 0041, 0046, 0057, 0061 to 0063) and not yet in the code.
+Bundles are designed in ADRs 0038 to 0041, 0046, 0057, 0061 to 0063, 0080 and 0082.
 
 **Bundle**:
 A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A declarative, version-controllable artifact that replaces a setup shell script.
@@ -141,6 +157,14 @@ _Avoid_: group, profile, preset
 **Adopt**:
 To add a portable bundle reference to the applist, making the bundle and the packages it resolves part of declared tracked intent. `bundle install` adopts unless `--no-track`; whether a package is newly installed is a separate outcome.
 _Avoid_: track (for the act), activate, enable
+
+**Adopted set**:
+Every bundle under the applist's `bundles:`, resolved offline and judged against `state.yaml` once per run, or once per round on the Dashboard. Every reader and every bundle plan asks it for Moved, Surplus, claims and keep reasons.
+_Avoid_: bundle list, resolved bundles
+
+**Claim**:
+The applist or an adopted bundle that holds a package in the tracked set. A package can have several claims, and the applist comes first. A back-out keeps a package that another claim still holds.
+_Avoid_: owner, source, reference count
 
 **Bundle definition**:
 The body behind a bundle identity: its envelope, package targets, pins, and parents. An inline applist block, a local bundle file, or a cached remote can supply the definition.
@@ -154,6 +178,10 @@ _Avoid_: duplicate, overridden
 A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
 _Avoid_: bundle plugin, bundle key (the key is a target's in-file form)
 
+**Bundle package**:
+One package that a bundle contributes on this machine, with the bundle pin that applies to it and the bundle that first listed it. It comes from the bundle's current definition, or from its Last-known set when the definition is not available.
+_Avoid_: resolved package (a dangling bundle resolves nothing), member, entry
+
 **Provenance**:
 The per-machine record of what macup itself installed, kept in `state.yaml` rather than the applist. Observed fact, as against the applist's declared intent: never committed, different on every machine, and recording only packages an `installed` outcome produced, never already-present, never failed. Only bundle adoption writes it (ADR 0038, ADR 0039).
 _Avoid_: history, lockfile, receipt, install log
@@ -161,6 +189,10 @@ _Avoid_: history, lockfile, receipt, install log
 **Last-known set**:
 The package set and pins an adopted bundle resolved to the last time an acting verb accepted its definition, kept in `state.yaml` under the bundle's portable identity. It is the comparison baseline when current resolution moves or becomes unavailable. Only the packages decide whether the bundle has moved. The pins keep a dangling bundle maintained (ADR 0080).
 _Avoid_: lock, snapshot, cached bundle
+
+**Dangling**:
+An adopted bundle whose definition does not resolve offline, such as a remote bundle with no cache entry. Every verb that reads it falls back to its Last-known set. With no Last-known set it contributes no packages, and `doctor` reports it as an error (ADR 0080, ADR 0082).
+_Avoid_: broken, missing, unresolved bundle
 
 **Moved**:
 An adopted bundle is moved when the package set it currently resolves to differs from its Last-known set. Additions and removals both count as movement.
@@ -193,12 +225,28 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line. It replaced the wizard (ADR 0064, #250).
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
 _Avoid_: wizard, TUI, app
+
+**Key map**:
+The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.
+_Avoid_: keybindings, shortcuts, input model
 
 **Command line**:
 The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
 _Avoid_: non-interactive mode, plain mode
+
+**Command noun**:
+A word in the place a plugin id goes that names a thing macup does, such as `restore`, `doctor` or `bundle` (ADR 0029). Some command nouns take verbs of their own, as `bundle install` does.
+_Avoid_: action, flag action
+
+**Human line**:
+A line the command line writes for a person: a header, a preview, a notice, a status pill or a plugin's log line. Under `--json` every human line goes to stderr and none is dropped, so stdout holds only the JSON document (ADR 0056, ADR 0067).
+_Avoid_: chrome, decoration, log output
+
+**JSON document**:
+The one document a `--json` run writes on stdout. It is the agent interface (ADR 0067), and nothing else reaches stdout during that run, even at a terminal.
+_Avoid_: JSON output, payload, report (for the document as a whole)
 
 ### macup itself
 

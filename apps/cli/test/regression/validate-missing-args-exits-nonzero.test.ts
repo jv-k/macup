@@ -1,9 +1,10 @@
 // Regression guard for bin/utils.zsh:419 — validate_package_names_required()
 // returned `exit 0` on failure, silently masking "missing packages" as success.
-// In the TS design, the track sub-command's run() handler explicitly checks
-// for zero package names and sets process.exitCode = 1. Spelled here via the
-// deprecated `add` alias (ADR 0031), which routes to `track` — so this also
-// pins that the alias still enforces the required-args contract.
+// In the TS design, citty rejects the missing PACKAGES positional that
+// `track` declares as required, before the run handler is reached, and the
+// run exits 1. Spelled here via the deprecated `add` alias (ADR 0031), which
+// routes to `track`, so this also pins that the alias still enforces the
+// required-args contract.
 //
 // Driven in-process through `main` (#150); the code it resolves to is the one
 // the process adapter exits with.

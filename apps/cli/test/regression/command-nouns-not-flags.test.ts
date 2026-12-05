@@ -12,8 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLAG_COMMAND_ALIASES } from '../../src/cli/argv';
 import { COMPLETABLE_COMMANDS as TOP_LEVEL_COMMANDS } from '../../src/cli/surface';
-import { generateBashCompletions } from '../../src/completions/bash';
-import { generateZshCompletions } from '../../src/completions/zsh';
+import { completionScript } from '../../src/completions';
 import { docsMetadata } from '../../src/meta';
 import { BUILTIN_PLUGINS } from '../../src/plugins/registry';
 import { getVersion } from '../../src/version';
@@ -68,8 +67,8 @@ describe('regression: the old flag spellings are gone', () => {
   });
 });
 
-// The commands whose trigger arg carries a value rather than a boolean.
-// Converting them to subcommands shipped a silent no-op: the adapter
+// The commands whose positional carries a value: the shell. Converting them
+// to subcommands once shipped a silent no-op: the adapter, since retired (#432),
 // synthesised `true` for the trigger, so `runInstallCompletions`'s
 // `if (typeof value !== 'string') return` bailed without a word and exited
 // 0. Nothing caught it because nothing drove these end to end.
@@ -88,8 +87,8 @@ describe('regression: the shell-taking commands actually do their work', () => {
     // only passed because the author's $SHELL is zsh.)
     const { status, stdout } = await run(['completions'], { SHELL: '/bin/zsh' });
 
-    // The empty trigger value means "auto-detect from $SHELL" — the thing
-    // a synthesised `true` destroyed.
+    // An omitted shell means "auto-detect from $SHELL" — the thing a
+    // synthesised `true` once destroyed.
     expect(status).toBe(0);
     expect(stdout).toContain('#compdef macup');
   });
@@ -161,21 +160,21 @@ describe('regression: nothing still advertises a flag the CLI rejects', () => {
     }
   });
 
-  it.each([
-    ['zsh', generateZshCompletions],
-    ['bash', generateBashCompletions],
-  ])('offers the nouns as words in %s completion, not as flags', (_shell, generate) => {
-    const out = generate(BUILTIN_PLUGINS);
+  it.each(['zsh', 'bash'] as const)(
+    'offers the nouns as words in %s completion, not as flags',
+    (shell) => {
+      const out = completionScript(shell, BUILTIN_PLUGINS);
 
-    for (const noun of NOUNS) {
-      expect(out).toContain(noun);
-      expect(out).not.toContain(`--${noun}`);
-    }
-  });
+      for (const noun of NOUNS) {
+        expect(out).toContain(noun);
+        expect(out).not.toContain(`--${noun}`);
+      }
+    },
+  );
 
   it('completes every command the shells know about', () => {
     // TOP_LEVEL_COMMANDS is the one list feeding both shells and the docs.
-    const zsh = generateZshCompletions(BUILTIN_PLUGINS);
+    const zsh = completionScript('zsh', BUILTIN_PLUGINS);
 
     for (const c of TOP_LEVEL_COMMANDS) {
       expect(zsh).toContain(`'${c.name}:`);

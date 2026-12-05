@@ -24,9 +24,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { defineCommand } from 'citty';
 import { z } from 'zod';
-import { SCHEDULE_ARGS } from '../cli/surface';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { stateDir } from '../config/runs';
 import { ErrSchedule, ErrUsage } from '../errors';
 import { boundedFailureMessage, safeParseJson } from '../plugins/helpers';
@@ -346,26 +347,22 @@ export function scheduleRequest(args: ParsedArgs): ScheduleRequest {
 }
 
 /** `macup schedule [install|remove]`. */
-export class ScheduleAction implements ActionCommand {
-  readonly name = 'schedule';
-  readonly description = 'Run macup on a schedule through launchd, with a log and a notification.';
-  readonly args = {
-    schedule: { type: 'boolean' as const, description: this.description },
-    ...SCHEDULE_ARGS,
-  };
-
-  /** @throws see {@link runSchedule}. */
-  run = async (args: ParsedArgs, deps: CliDeps): Promise<void> => {
-    const result = await runSchedule(
-      {
-        exec: deps.exec,
-        signal: deps.signal,
-        home: deps.home,
-        env: deps.env,
-        uid: process.getuid?.() ?? 0,
-      },
-      scheduleRequest(args),
-    );
-    for (const l of describeSchedule(result)) logui.print(l);
-  };
+export function buildScheduleCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('schedule'),
+    /** @throws see {@link runSchedule}. */
+    async run({ args }) {
+      const result = await runSchedule(
+        {
+          exec: deps.exec,
+          signal: deps.signal,
+          home: deps.home,
+          env: deps.env,
+          uid: process.getuid?.() ?? 0,
+        },
+        scheduleRequest(args),
+      );
+      for (const l of describeSchedule(result)) logui.print(l);
+    },
+  });
 }

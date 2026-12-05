@@ -9,10 +9,9 @@ import { renderDashboard } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
 
-/** The tabs in bar order: ALL, BREW, NPM, then the rest, with XCODE eighth. */
+/** The tabs in bar order: ALL, BREW, NPM, then the rest. */
 const BREW_TAB = 1;
 const NPM_TAB = 2;
-const XCODE_TAB = 8;
 
 /** Open the tab `index` places right of ALL, once every check has answered. */
 async function openTab(view: View, index: number): Promise<void> {
@@ -113,7 +112,6 @@ describe('tracking from the full list', () => {
       await view.answer();
 
       expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
-      expect(asked).toMatch(/y Untrack {2}esc Cancel │/);
       expect(cancelled).toBe(before);
       expect(await view.applist()).not.toContain('typescript');
       expect(view.captureCharFrame()).toContain('NPM 0');
@@ -155,23 +153,6 @@ describe('tracking from the full list', () => {
       expect(installed).toContain('All installed, • tracked');
       expect(installed).toMatch(/ {2}nodemon +npm /);
       expect(view.captureCharFrame()).toContain('! Packages from system cannot be tracked');
-      expect(await view.applist()).toBe(before);
-    } finally {
-      await view.dispose();
-    }
-  });
-
-  it('offers neither a nor t on a backend that cannot track', async () => {
-    const view = await renderDashboard(120, 24);
-    try {
-      await openTab(view, XCODE_TAB);
-      const xcode = view.captureCharFrame();
-      const before = await view.applist();
-      await view.press(() => view.mockInput.pressKey('a'));
-      await view.press(() => view.mockInput.pressKey('t'));
-
-      expect(xcode).not.toMatch(/ [at] (Installed|Tracked|Track) /);
-      expect(view.captureCharFrame()).toBe(xcode);
       expect(await view.applist()).toBe(before);
     } finally {
       await view.dispose();

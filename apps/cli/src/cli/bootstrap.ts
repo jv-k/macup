@@ -14,7 +14,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { createTrackedOpener } from '../bundles/tracked-store';
+import {
+  type TrackedOpenerDeps,
+  createRoundOpener,
+  createTrackedOpener,
+} from '../bundles/tracked-store';
 import { type PathResolution, expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
 import { UiSchema, formatApplistIssueLines } from '../config/schema';
@@ -63,8 +67,9 @@ export interface BootstrapInput {
   /** `--theme <name>`, already stripped from argv (#248). Outranks the applist's `ui.theme`. */
   readonly theme?: string;
   /**
-   * `--json` is on the command line: stdout belongs to the document, so a
-   * plugin's informational lines go to stderr (ADR 0056 rule 6).
+   * `--json` is on the command line, read once from the raw argv: stdout
+   * belongs to the document, so bootstrap sets the json bit at the print seam
+   * and no spinner draws (ADR 0086).
    */
   readonly json?: boolean;
   /** Base for a relative --applist / --log; defaults to the live process cwd. */
@@ -242,11 +247,16 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   const exec = buildExecRunner({ baseExec, debug: input.debug, streamingSink, color, logSink });
 
+  // The json bit is module state at the print seam, set here once before any
+  // command prints, like the look below (ADR 0086). Every bootstrap sets it,
+  // so a run never inherits the one before it.
+  logui.setJsonOutput(input.json === true);
+
   // The Logger writes through the theme's print seams, like every other
-  // line (ADR 0033). Under --json, info joins warn and error on stderr, so
-  // stdout holds one document whatever the plugin says (ADR 0056 rule 6).
+  // line (ADR 0033). The seam puts info on stderr under --json, so stdout
+  // holds one document whatever the plugin says (ADR 0086).
   const log = {
-    info: input.json ? (m: string) => logui.printErr(m) : (m: string) => logui.print(m),
+    info: (m: string) => logui.print(m),
     warn: (m: string) => console.warn(m),
     error: (m: string) => logui.printErr(m),
     debug: () => {},
@@ -278,14 +288,15 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     const result = await store.load();
     if (result.migrated) {
       const suffix = result.migrationBackupPath ? ` (backup: ${result.migrationBackupPath})` : '';
-      console.log(logui.info(`migrated applist.yaml to new layout${suffix}`));
+      logui.print(logui.info(`migrated applist.yaml to new layout${suffix}`));
     }
     return store;
   };
 
   // One adopted-set resolve per run, offline, with its warnings on stderr
-  // whatever `--json` says (ADR 0056 rule 6).
-  const trackedView = createTrackedOpener({
+  // whatever `--json` says (ADR 0056 rule 6). The Dashboard opens one per
+  // round, and only its first prints (ADR 0093).
+  const openerDeps: TrackedOpenerDeps = {
     env,
     home,
     cwd: input.cwd ?? process.cwd(),
@@ -295,7 +306,9 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     fail: () => {
       process.exitCode = 1;
     },
-  });
+  };
+  const trackedView = createTrackedOpener(openerDeps);
+  const trackedRound = createRoundOpener(openerDeps);
 
   // The run record is a safety net for `undo --run` (ADR 0078), so a state
   // directory macup cannot write warns and lets the update go ahead.
@@ -311,7 +324,8 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   return {
     exec,
     log,
-    suppressBar: input.debug,
+    // Under --json no spinner draws, so stdout holds only the document (#436).
+    suppressBar: input.debug || input.json === true,
     verbose: input.verbose,
     debug: input.debug,
     color,
@@ -319,6 +333,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     resolvePaths,
     getStore,
     trackedView,
+    trackedRound,
     env,
     home,
     cwd: input.cwd ?? process.cwd(),

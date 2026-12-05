@@ -41,6 +41,8 @@ export interface Section {
 export interface CheckDeps {
   readonly env: NodeJS.ProcessEnv;
   readonly home: string;
+  /** For a relative bundle path reference. */
+  readonly cwd: string;
   readonly exec: ExecRunner;
   /** Logger handed to plugin probes. Doctor passes a silent one — probe
    * chatter becomes CheckResults, not loose console lines. */
@@ -129,9 +131,4 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
     `SUMMARY: ${ok} ok, ${warnings} warning${warnings === 1 ? '' : 's'}, ${errors} error${errors === 1 ? '' : 's'}`,
   );
   return lines.join('\n');
-}
-
-/** The same report for `--json`, stable enough to assert on in a script. */
-export function renderJson(report: DoctorReport): string {
-  return JSON.stringify(report, null, 2);
 }

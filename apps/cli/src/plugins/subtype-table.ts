@@ -3,19 +3,20 @@
  * that used to re-derive brew's `formulas`/`casks` mapping by hand — the
  * command factory's `casks → cask` ternaries, the wizard's four copies of
  * the configKeyFor-or-first-key fallback, the composite's key-to-kind
- * mapper, and the init scan — reads it through these instead, so a new
- * subtyped backend needs no edit here.
+ * mapper, the init scan, and the bundle package module — reads it through
+ * these instead, so a new subtyped backend needs no edit here.
  *
  * @module
  */
 
 import type { ApplistKey } from '../config/schema';
-import type { PackageKind, PackageRef, PluginManifest } from './types';
+import type { PackageKind, PackageRef, Plugin, PluginManifest, SubtypeEntry } from './types';
 
-// A subtyped plugin's manifest declares its entries in `subtypes`; the
-// caller passing `subtype: undefined` means "no subtype named" — track,
-// install, and update all resolve that to the table's first entry
-// (precedence: explicit --subtype > shortcut flag > first entry).
+// A subtyped plugin's manifest declares its entries in `subtypes`, and
+// `subtype: undefined` resolves to the table's first entry. Which subtype a
+// verb acts on when its command line names none is the verb's Subtype
+// default, declared on the verb catalogue (`cli/surface.ts`) and read by
+// `commands/verb-args.ts` (ADR 0092).
 function entryFor(manifest: PluginManifest, subtype: string | undefined) {
   const entries = manifest.subtypes;
   if (!entries || entries.length === 0) return undefined;
@@ -71,6 +72,31 @@ export function kindForConfigKey(manifest: PluginManifest, key: ApplistKey): Pac
   const entries = manifest.subtypes;
   const entry = entries?.find((e) => e.configKey === key);
   return entry?.kind ?? manifest.id;
+}
+
+/**
+ * The manifest of the plugin in `plugins` that declares an applist key, the
+ * reverse of {@link configKeyForSubtype}. Undefined when no plugin in the set
+ * declares it. The key is a string because a bundle file spells it as one.
+ */
+export function manifestForConfigKey(
+  plugins: readonly Plugin[],
+  key: string,
+): PluginManifest | undefined {
+  return plugins.find((p) => (p.manifest.configKeys as readonly string[]).includes(key))?.manifest;
+}
+
+/**
+ * The subtype entry whose kind is `kind`, the reverse of the table's
+ * subtype-to-kind mapping: brew's `cask` gives its `casks` entry. Undefined
+ * for no kind, for a kind no entry names, and for a plugin with no subtypes.
+ */
+export function subtypeForKind(
+  manifest: PluginManifest,
+  kind: PackageKind | undefined,
+): SubtypeEntry | undefined {
+  if (kind === undefined) return undefined;
+  return manifest.subtypes?.find((e) => e.kind === kind);
 }
 
 /**

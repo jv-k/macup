@@ -9,9 +9,10 @@
  * says which rows are in view.
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
- * the marked rows or the row at the cursor, U updates everything outdated on
- * the tab, i installs, and t tracks the untracked rows or, once y confirms,
- * untracks the tracked ones. While a verb runs, the activity line opens into a
+ * the marked rows or the row at the cursor, U updates the tab's outdated
+ * tracked packages, or on the ALL tab everything outdated, as `macup all
+ * update` does, i installs, and t tracks the untracked rows or, once y
+ * confirms, untracks the tracked ones. While a verb runs, the activity line opens into a
  * drawer of its output, which o shows, then scrolls, then hides
  * (`drawer.ts`), and the cursor follows the package being changed, onto the
  * ALL tab when the open tab does not hold it. s opens the search and track
@@ -36,6 +37,10 @@
  * marks them. / filters the table by a part of the name, the filter shows in
  * the table's top rule, and Escape clears it (#331).
  *
+ * What each key does in each mode, and its hint, come from the key map
+ * (`keymap.ts`, ADR 0091). The key handler sends each key through its
+ * `route`, and one dispatcher here carries out the action it returns.
+ *
  * Every colour comes from the theme tokens through {@link sgrColor}, every
  * glyph from `GLYPHS`, and every gap from `layout.ts`, so a theme restyles
  * this surface and the command line together, and the spacing keeps one
@@ -44,7 +49,7 @@
  * @module
  */
 
-import { type ColorInput, RGBA, TextAttributes } from '@opentui/core';
+import { type ColorInput, type KeyEvent, RGBA, TextAttributes } from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
@@ -59,16 +64,13 @@ import {
   doctorRunning,
   tableBlank,
 } from './blank';
-import { PREVIEW_CONFIRM } from './bundle-preview';
-import { BUNDLE_KEYS, type BundleEntry } from './bundles';
+import type { BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
   BundlePreviewBody,
   BundleStrip,
   BundleTabBody,
   bundleBodyRows,
-  bundleHints,
-  previewHints,
   useBundleAction,
   useBundleLoad,
   useBundleTab,
@@ -77,16 +79,8 @@ import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
-import {
-  CONFIRM_HINTS,
-  DOCTOR_HINTS,
-  DRAWER_HINTS,
-  FILTER_HINTS,
-  HELP_HINTS,
-  HelpOverlayView,
-  HintLine,
-  keyHints,
-} from './help';
+import { HelpOverlayView, HintLine } from './help';
+import { type Action, type Modal, type Mode, hints as keyMapHints, route } from './keymap';
 import {
   CLIP_GAP,
   CLIP_MARK,
@@ -107,7 +101,7 @@ import {
   pillCells,
   spaces,
 } from './layout';
-import { SearchOverlayView, overlayHints, overlayListRows, useSearchOverlay } from './overlay';
+import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
 import {
@@ -127,7 +121,7 @@ import {
   tableRows,
   targetText,
 } from './rows';
-import { scrollKey, useWindow } from './scroll';
+import { scrollTo, useWindow } from './scroll';
 import { searchTargets } from './search';
 import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
 import {
@@ -142,7 +136,7 @@ import {
   tabWindow,
 } from './size';
 import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
-import { isReturn, useFilterInput, useMultiSelect, useSpinner } from './widgets';
+import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -815,8 +809,9 @@ export function Dashboard({
         setTabs(result.applist.tabs);
         setTracked(result.applist.tracked);
       }
-      // A bundle verb changed the applist's bundles or state.yaml, so the tab reads them again.
-      if (request.verb.startsWith('bundle-')) readBundlesAgain();
+      // A bundle verb, even one that stopped part way, or an applist write
+      // opened the next round, so the bundles tab reads its set (ADR 0093).
+      if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
       setChanging(undefined);
       setRunning(undefined);
     });
@@ -858,135 +853,137 @@ export function Dashboard({
     setCursor(0);
   };
 
-  useKeyboard((key) => {
-    // The overlay takes every key while it is open, and Ctrl-C still quits.
-    if (search.overlay !== undefined) {
-      if (key.ctrl && key.name === 'c') return onQuit();
-      return search.key(key);
-    }
-    if (key.ctrl && key.name === 'c') return onQuit();
-    // A notice lasts until the next key.
-    setNotice(undefined);
-    // A bundle's preview takes every key while it is planned or shows: its
-    // confirm key runs it once it shows, Enter for an install and y for a
-    // back-out (ADR 0039), Escape drops it, and q still quits.
-    if (previewing !== undefined) {
-      if (key.name === 'q') return onQuit();
-      if (key.name === 'escape') return bundleAction.cancel();
-      if (previewing.step !== 'preview') return;
-      if (bundleAction.scroll(key, bundleArea)) return;
-      const confirm = PREVIEW_CONFIRM[previewing.preview.verb];
-      if (confirm === 'enter' ? isReturn(key) : key.name === confirm) {
-        bundleAction.cancel();
-        start(previewing.preview);
+  // What the Dashboard shows that decides what its keys do (`keymap.ts`).
+  const modal: Modal | undefined =
+    search.overlay !== undefined
+      ? { kind: 'overlay', overlay: search.overlay }
+      : previewing !== undefined
+        ? {
+            kind: 'preview',
+            verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+            shows: previewing.step === 'preview',
+          }
+        : confirming !== undefined
+          ? { kind: 'confirm' }
+          : filtering
+            ? { kind: 'filter' }
+            : helpOpen
+              ? { kind: 'help' }
+              : undefined;
+  const mode: Mode = {
+    ...(modal === undefined ? {} : { modal }),
+    drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
+    tab: onBundles
+      ? { kind: 'bundles', open: bundleOpen }
+      : onDoctor
+        ? { kind: 'doctor', checking: doctorState.step === 'running' }
+        : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
+    running: running !== undefined,
+  };
+
+  // Carries out what a key does in the key map. `key` is the press itself,
+  // which the filter's input and the search overlay read.
+  const dispatch = (action: Action, key: KeyEvent) => {
+    switch (action.kind) {
+      case 'quit':
+        return onQuit();
+      case 'help':
+        return setHelpOpen(true);
+      case 'close-help':
+        return setHelpOpen(false);
+      // o shows the drawer, then gives it the scroll keys, then hides it, and
+      // Escape gives the keys back and leaves it shown.
+      case 'output':
+        if (action.to === 'open') return setDrawerOpen(true);
+        setFocus(action.to === 'focus' ? 'drawer' : 'table');
+        if (action.to === 'close') setDrawerOpen(false);
+        return;
+      case 'tab':
+        setSelected((i) => (i + action.step + tabs.length) % tabs.length);
+        return clearFilter();
+      case 'move':
+        return setCursor(scrollTo(action.move, at, rows.length, split.table));
+      case 'scroll':
+        if (action.pane === 'drawer') return drawer.scroll(action.move);
+        if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
+        return setDoctorTop(scrollTo(action.move, top, lastTop + 1, doctorRows));
+      case 'filter':
+        return setFiltering(true);
+      case 'type':
+        filter.key(key);
+        return setCursor(0);
+      case 'keep-filter':
+        return setFiltering(false);
+      case 'clear-filter':
+        return clearFilter();
+      case 'view':
+        setInstalledTabs((prev) => {
+          const next = new Set(prev);
+          if (!next.delete(tabId)) next.add(tabId);
+          return next;
+        });
+        return setCursor(0);
+      case 'check':
+        return checkAgain();
+      case 'run-doctor':
+        return runDoctorAgain();
+      case 'search':
+        return search.open(tabId);
+      case 'no-search': {
+        const label = (tabs[selected]?.label ?? tabId).toUpperCase();
+        return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
       }
-      return;
-    }
-    // An untrack waiting to be confirmed takes the next key: y untracks, q
-    // still quits, and any other key cancels.
-    if (confirming !== undefined) {
-      if (key.name === 'q') return onQuit();
-      setConfirming(undefined);
-      if (key.name === 'y') start({ verb: 'untrack', rows: confirming });
-      return;
-    }
-    // The filter takes every key while it is typed: Return keeps it, Escape clears it.
-    if (filtering) {
-      const edit = filter.key(key);
-      if (edit.kind === 'cancel') clearFilter();
-      else if (edit.kind === 'submit') setFiltering(false);
-      else setCursor(0);
-      return;
-    }
-    if (key.name === 'q') return onQuit();
-    // The help takes every other key while it is open, and Escape or ? closes it.
-    if (helpOpen) {
-      if (key.name === 'escape' || key.sequence === '?') setHelpOpen(false);
-      return;
-    }
-    if (key.sequence === '?') return setHelpOpen(true);
-    // o shows the drawer, then gives it the scroll keys, then hides it.
-    // Escape gives the scroll keys back and leaves the drawer open.
-    if (scrolling) {
-      if (key.name === 'escape') return setFocus('table');
-      if (key.name === 'o') {
-        setFocus('table');
-        return setDrawerOpen(false);
-      }
-      if (drawer.key(key)) return;
-    } else if (key.name === 'o') {
-      if (!drawerOpen) return setDrawerOpen(true);
-      if (split.drawer > 0) return setFocus('drawer');
-      return setDrawerOpen(false);
-    }
-    if (key.name === 'escape' && filter.value !== '') return clearFilter();
-    if (key.name === 'tab') {
-      const step = key.shift ? -1 : 1;
-      setSelected((i) => (i + step + tabs.length) % tabs.length);
-      clearFilter();
-      return;
-    }
-    // The bundles tab: its own keys, r reads the bundles and checks every
-    // backend again, and i, u and x act on the open bundle, else the one at
-    // the cursor. One verb at a time, as on every tab.
-    if (onBundles) {
-      if (bundleTab.key(key, bundlePage)) return;
-      if (running !== undefined) return;
-      if (key.name === 'r') {
-        checkAgain();
-        readBundlesAgain();
+      case 'mark': {
+        const row = rows[at];
+        if (row !== undefined) marks.toggle(row.key);
         return;
       }
-      if (key.shift || !Object.hasOwn(BUNDLE_KEYS, key.name)) return;
-      const verb = BUNDLE_KEYS[key.name as keyof typeof BUNDLE_KEYS];
-      const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
-      if (entry === undefined) return;
-      if (verb === 'bundle-update') return start({ verb, ref: entry.ref });
-      return bundleAction.open(verb, entry);
+      case 'update-all':
+        if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
+        return start({
+          verb: 'update-all',
+          backends: plugins.map((p) => p.manifest.id),
+          composite: true,
+        });
+      case 'update':
+        return start({ verb: 'update', rows: targets() });
+      case 'install':
+        return start({ verb: 'install', rows: targets() });
+      case 'track':
+        return trackOrUntrack();
+      case 'untrack':
+        setConfirming(undefined);
+        if (confirming !== undefined) start({ verb: 'untrack', rows: confirming });
+        return;
+      case 'cancel':
+        return setConfirming(undefined);
+      case 'bundle-cursor':
+        return bundleTab.step(action.step, bundlePage);
+      case 'read-bundles':
+        checkAgain();
+        return readBundlesAgain();
+      case 'bundle-verb': {
+        const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
+        if (entry === undefined) return;
+        if (action.verb === 'bundle-update') return start({ verb: action.verb, ref: entry.ref });
+        return bundleAction.open(action.verb, entry);
+      }
+      case 'run-preview':
+        if (previewing?.step !== 'preview') return;
+        bundleAction.cancel();
+        return start(previewing.preview);
+      case 'cancel-preview':
+        return bundleAction.cancel();
+      case 'search-key':
+        return search.key(key);
     }
-    // The scroll keys move the doctor's report, and r runs its checks again.
-    if (onDoctor) {
-      const to = scrollKey(key, top, lastTop + 1, doctorRows);
-      if (to !== undefined) return setDoctorTop(to);
-      if (key.name === 'r' && doctorState.step !== 'running') runDoctorAgain();
-      return;
-    }
-    const to = scrollKey(key, at, rows.length, split.table);
-    if (to !== undefined) return setCursor(to);
-    // The filter and the view change only what the table shows, so they work while a verb runs.
-    if (key.sequence === '/') return setFiltering(true);
-    if (key.name === 'a' && trackable) {
-      setInstalledTabs((prev) => {
-        const next = new Set(prev);
-        if (!next.delete(tabId)) next.add(tabId);
-        return next;
-      });
-      return setCursor(0);
-    }
-    // One verb at a time, and a check again waits for it too.
-    if (running !== undefined) return;
-    if (key.name === 'r') return checkAgain();
-    if (key.name === 's') {
-      if (searchable) return search.open(tabId);
-      const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-      return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
-    }
-    if (key.name === 'space') {
-      const row = rows[at];
-      if (row !== undefined) marks.toggle(row.key);
-      return;
-    }
-    if (key.name === 'u' && key.shift) {
-      if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
-      return start({
-        verb: 'update-all',
-        backends: plugins.map((p) => p.manifest.id),
-        composite: true,
-      });
-    }
-    if (key.name === 'u') return start({ verb: 'update', rows: targets() });
-    if (key.name === 'i') return start({ verb: 'install', rows: targets() });
-    if (key.name === 't' && trackable) return trackOrUntrack();
+  };
+
+  useKeyboard((key) => {
+    const action = route(mode, key);
+    // A notice lasts until the next key, but for one typed into the search.
+    if (action?.kind !== 'search-key') setNotice(undefined);
+    if (action !== undefined) dispatch(action, key);
   });
 
   // The tab bar and the status lines sit in the frame.
@@ -994,24 +991,7 @@ export function Dashboard({
   const overlay = search.overlay !== undefined;
   const help = helpOpen && !overlay;
   const detail = fit.detail && !onDoctor && !overlay && !help;
-  const hints =
-    search.overlay !== undefined
-      ? overlayHints(search.overlay)
-      : previewing !== undefined
-        ? previewHints(previewing)
-        : confirming !== undefined
-          ? CONFIRM_HINTS
-          : filtering
-            ? FILTER_HINTS
-            : help
-              ? HELP_HINTS
-              : scrolling
-                ? DRAWER_HINTS
-                : onDoctor
-                  ? DOCTOR_HINTS
-                  : onBundles
-                    ? bundleHints(bundleOpen)
-                    : keyHints(view, trackable, searchable);
+  const hints = keyMapHints(mode);
   // The backend column only tells rows apart on the ALL tab.
   const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
   const marksTracked = view === 'installed';

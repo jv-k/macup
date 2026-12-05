@@ -1,10 +1,11 @@
 // #254, ADR 0077: `update` holds back a package whose app is open, and
 // `--no-defer` updates it anyway, asking first on a terminal whether to quit
-// the app. Which apps are open and how the quit loop waits are proven at the
-// operations (test/integration/plugins/open-apps.test.ts), and the deferred
-// entry at the report (test/unit/commands/mutation-report.test.ts). These
-// cases own the verb's wiring: what it holds back, what it asks, and what it
-// runs. The applist is a real one on disk and every subprocess is a fixture.
+// the app. What the run holds back, dry or wet, is proven at the Update run
+// (test/integration/plugins/run.test.ts), which apps are open and how the
+// quit loop waits at the operations (test/integration/plugins/open-apps.test.ts),
+// and the deferred entry at the report (test/unit/commands/mutation-report.test.ts).
+// These cases own the verb's wiring: what it prints, what it asks, and what
+// it runs. The applist is a real one on disk and every subprocess is a fixture.
 
 import { runCommand } from 'citty';
 import { type Mock, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,7 @@ import type { Asker } from '../../../src/commands/open-apps';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import { tempApplist } from '../../fixtures/applist';
 import { attemptedNames, captureConsole, commandFor, fakePlugin } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 const ITERM = '/Applications/iTerm.app';
@@ -29,25 +31,6 @@ describe('update defers a package whose app is open (#254)', () => {
   const applist = tempApplist();
   const io = captureConsole();
 
-  it('updates one package and defers the other in the same run, with the reason in the report', async () => {
-    const p = plugin();
-    const exec = new FixtureExecRunner({ fixtures: ITERM_OPEN });
-    await runCommand(commandFor(p, applist, { exec }), { rawArgs: ['--all', '--json'] });
-
-    expect(attemptedNames(p)).toEqual(['alpha']);
-    const r = report(io.log);
-    expect(r.packages).toEqual([
-      { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'updated' },
-      {
-        pluginId: 'fake',
-        ref: { kind: 'fake', name: 'iterm' },
-        outcome: 'deferred',
-        detail: 'app is open',
-      },
-    ]);
-    expect(r.summary).toEqual({ updated: 1, failed: 0, unavailable: 0, planned: 0, deferred: 1 });
-  });
-
   it('reports a run of deferred packages alone, and exits 0', async () => {
     const p = plugin(['iterm']);
     const exec = new FixtureExecRunner({ fixtures: ITERM_OPEN });
@@ -58,20 +41,6 @@ describe('update defers a package whose app is open (#254)', () => {
     expect(io.stdout()).toContain('app is open');
     expect(io.stdout()).not.toContain('up-to-date');
     expect(process.exitCode).toBe(io.savedExitCode);
-  });
-
-  it('--dry-run reports what it would defer', async () => {
-    const p = plugin();
-    (p.update as Mock).mockImplementation(async () => {});
-    const exec = new FixtureExecRunner({ fixtures: ITERM_OPEN });
-    await runCommand(commandFor(p, applist, { exec }), {
-      rawArgs: ['--all', '--dry-run', '--json'],
-    });
-
-    expect(attemptedNames(p)).toEqual(['alpha']);
-    const r = report(io.log);
-    expect(r.dryRun).toBe(true);
-    expect(r.packages.map((e: { outcome: string }) => e.outcome)).toEqual(['planned', 'deferred']);
   });
 
   it.each([

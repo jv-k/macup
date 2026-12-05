@@ -16,12 +16,15 @@
  * either end nobody can answer, so a prompt settles at once without drawing:
  * confirm with its default, select with a cancel, multiselect with every row.
  *
+ * A prompt draws on stdout, or on stderr under `--json`, where stdout holds
+ * the one JSON document (ADR 0086). An output the caller gives wins over both.
+ *
  * @module
  */
 
 import { emitKeypressEvents } from 'node:readline';
 import { useColor } from '../runtime';
-import { subHeader } from './log';
+import { isJsonOutput, subHeader } from './log';
 import {
   CLEAR_LINE,
   HIDE_CURSOR,
@@ -52,7 +55,10 @@ export function confirmed(answer: boolean | Cancel): boolean {
   return answer === true;
 }
 
-/** Where a prompt reads and draws: the terminal a spinner draws on, plus the keys. */
+/**
+ * Where a prompt reads and draws: the terminal a spinner draws on, plus the
+ * keys. With no `output` it draws on stdout, or on stderr under `--json`.
+ */
 export interface PromptIO extends TerminalIO {
   /** Where keys arrive; the live stdin when omitted. */
   readonly input?: TtyIn;
@@ -75,7 +81,7 @@ interface Live {
 /** The live streams, or null when either end is not a terminal and nobody can answer. */
 function live(io: PromptIO): Live | null {
   const input = io.input ?? (process.stdin as TtyIn);
-  const output = io.output ?? (process.stdout as TtyOut);
+  const output = io.output ?? ((isJsonOutput() ? process.stderr : process.stdout) as TtyOut);
   if (!input.isTTY || !output.isTTY) return null;
   const color = io.color ?? useColor();
   return { input, output, color, p: paint(color), signals: io.signals ?? process };

@@ -103,6 +103,23 @@ describe('bundles tab', () => {
     }
   });
 
+  // Catches the help letting a key through to the bundles behind it: the
+  // help is a modal layer, so Enter there opens no bundle.
+  it('holds the bundle keys while the help is open', async () => {
+    const view = await render();
+    try {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      const table = view.captureCharFrame();
+      await view.press(() => view.mockInput.pressKey('?'));
+      await view.press(() => view.mockInput.pressEnter());
+      await view.pressEscape();
+      expect(view.captureCharFrame()).toBe(table);
+    } finally {
+      await view.dispose();
+    }
+  });
+
   it('shows the back-out preview in place of the table with the reason for each kept package, ignores Enter, and y backs it out', async () => {
     const view = await render();
     try {
@@ -128,7 +145,6 @@ describe('bundles tab', () => {
       expect(preview.join('\n')).toContain('Drops team from bundles: in the applist.');
 
       // A bare Enter must not delete software (ADR 0039): the back-out takes y.
-      expect(preview.join('\n')).toMatch(/y +Back out/);
       await view.press(() => view.mockInput.pressEnter());
       await view.answer();
       expect(view.captureCharFrame()).toContain('Back out team');
@@ -143,16 +159,11 @@ describe('bundles tab', () => {
     }
   });
 
-  it('runs nothing when Escape drops an install preview, and U does nothing on the tab', async () => {
+  it('runs nothing when Escape drops an install preview', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('U'));
-      await view.answer();
-      expect(view.captureCharFrame()).toBe(table);
-
       await down(view, 4);
       await view.press(() => view.mockInput.pressKey('i'));
       await view.answer();

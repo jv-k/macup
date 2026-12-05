@@ -42,25 +42,30 @@ import {
 } from '../commands/mutation-report';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
 import { type Elevation, elevates } from '../plugins/elevation';
-import { applyRefs, failureForRef } from '../plugins/operations';
+import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
-import { flatRecords } from './adopted';
+import {
+  type AdoptedSet,
+  adoptedEntryOf,
+  keepReasonOf,
+  lastKnownOf,
+  spellingsOf,
+  stateForWrite,
+  viewWithout,
+} from './adopted';
 import {
   type BundleDeps,
   type TargetProbe,
-  adoptedWithout,
-  findListed,
   identityOf,
-  keepReason,
   listAfter,
+  openAdoptedFor,
   pluginsOf,
   probeTarget,
-  readStateForWrite,
-  refOf,
   resolveRef,
   stamp,
   withStateLock,
 } from './machine';
+import { bundleRecords, listedRow, refFor } from './package';
 import type { ResolvedBundle } from './resolve';
 import {
   type IdentityRule,
@@ -140,6 +145,8 @@ export interface BackoutPlan {
   readonly forget: BackoutForget;
   /** The report before the fact: `planned`, `kept`, `unavailable` or `failed`. */
   readonly preview: UninstallReport;
+  /** The adopted set the plan was judged against, which apply reuses (ADR 0054). */
+  readonly set: AdoptedSet;
 }
 
 /** How {@link applyBackout} runs, beyond the plan. */
@@ -157,13 +164,8 @@ function uniquePackages(
   return out;
 }
 
-function plainRef(record: PackageRecord): PackageRef {
-  return { kind: record.kind ?? record.target, name: record.name };
-}
-
 function rowFor(plugins: readonly Plugin[], record: PackageRecord): BackoutRow {
-  const plugin = plugins.find((p) => p.manifest.id === record.target);
-  return { record, ref: plugin === undefined ? plainRef(record) : refOf(plugin, record) };
+  return { record, ref: refFor(plugins, record) };
 }
 
 async function probeFor(
@@ -248,8 +250,8 @@ export interface PackageBackoutInput {
   readonly packages: readonly PackageRecord[];
   /** Every spelling of the bundle under `bundles:`, left out of the claims. */
   readonly leaveOut: readonly string[];
-  /** The state as read. */
-  readonly state: State;
+  /** The adopted set the caller opened, with the state it read. */
+  readonly set: AdoptedSet;
   /** What apply forgets: nothing for a package back-out. */
   readonly forget?: BackoutForget;
   /** Whether the bundle is only in `state.yaml`. */
@@ -268,12 +270,12 @@ export async function planPackageBackout(
 ): Promise<BackoutPlan> {
   const plugins = pluginsOf(deps);
   const identity = identityOf(deps);
-  const others = await adoptedWithout(deps, input.leaveOut);
+  const others = viewWithout(input.set, input.leaveOut);
   const kept: KeptPackage[] = [];
   const removable: BackoutRow[] = [];
   for (const record of uniquePackages(input.packages, identity)) {
     const row = rowFor(plugins, record);
-    const reason = keepReason(others, input.state, record);
+    const reason = keepReasonOf(others, record);
     if (reason === undefined) removable.push(row);
     else kept.push({ ...row, reason });
   }
@@ -288,11 +290,11 @@ export async function planPackageBackout(
       continue;
     }
     // The listed ref carries what the plugin removes by, such as an App
-    // Store id, which a state record does not hold.
+    // Store id, which a record an older macup wrote does not hold.
     const remove: BackoutRow[] = [];
     const gone: BackoutRow[] = [];
     for (const row of rows) {
-      const listed = findListed(probe.statuses, plugin, row.ref, identity);
+      const listed = listedRow(probe.statuses, plugin, row.ref);
       if (listed?.installed === true) remove.push({ record: row.record, ref: listed.ref });
       else gone.push(row);
     }
@@ -318,11 +320,14 @@ export async function planPackageBackout(
       : [],
     forget: input.forget ?? {},
     preview: previewOf(targets, kept, dryRun),
+    set: input.set,
   };
 }
 
 /**
- * Plan backing out a bundle by its reference (ADR 0039, ADR 0080).
+ * Plan backing out a bundle by its reference (ADR 0039, ADR 0080). It opens
+ * the adopted set unless the caller hands it one, as the Dashboard hands its
+ * round's (ADR 0093).
  * @throws ErrInvalidConfig when `state.yaml` is damaged, or when the
  * reference does not resolve and no last-known set answers it.
  * @throws ErrUsage when the bundle is neither under `bundles:` nor in `state.yaml`.
@@ -331,8 +336,11 @@ export async function planBackout(
   ref: string,
   deps: BundleDeps,
   opts: BackoutOptions = {},
+  adopted?: AdoptedSet,
 ): Promise<BackoutPlan> {
-  const state = await readStateForWrite(deps);
+  const set = adopted ?? (await openAdoptedFor(deps));
+  // A writer stops on a damaged state file before it resolves or probes (ADR 0080).
+  stateForWrite(set);
   let resolved: ResolvedBundle | undefined;
   let unresolved: ErrInvalidConfig | undefined;
   try {
@@ -343,11 +351,10 @@ export async function planBackout(
     if (!(err instanceof ErrInvalidConfig)) throw err;
     unresolved = err;
   }
-  const keys = [
-    ...new Set([ref, ...(resolved?.portable === undefined ? [] : [resolved.portable])]),
-  ];
-  const applistRef = keys.find((k) => deps.store.adoptedBundles().includes(k));
-  const stateKey = keys.find((k) => Object.hasOwn(state.bundles, k));
+  const keys = spellingsOf(ref, resolved?.portable);
+  const applistRef = adoptedEntryOf(set, keys)?.ref;
+  const known = lastKnownOf(set, keys);
+  const stateKey = known?.key;
   const bundle = applistRef ?? stateKey;
   if (bundle === undefined) {
     if (unresolved !== undefined) throw unresolved;
@@ -355,20 +362,20 @@ export async function planBackout(
       `bundle "${ref}" is not adopted here: it is not under bundles: in the applist, and state.yaml has no last-known set for it.`,
     );
   }
-  const lastKnown = stateKey === undefined ? [] : (state.bundles[stateKey]?.packages ?? []);
+  const lastKnown = known?.lastKnown.packages ?? [];
   // A bundle only in state.yaml uses its last-known set alone (ADR 0082
   // decision 7). An adopted one adds its fresh resolution, so a moved
   // bundle's surplus comes off with the rest.
   const fresh =
     applistRef !== undefined && resolved !== undefined
-      ? flatRecords(pluginsOf(deps), resolved.flat).packages
+      ? bundleRecords(pluginsOf(deps), resolved.flat).packages
       : [];
   return planPackageBackout(
     {
       bundle,
       packages: [...fresh, ...lastKnown],
       leaveOut: keys,
-      state,
+      set,
       forget: {
         ...(applistRef === undefined ? {} : { applistRef }),
         ...(stateKey === undefined ? {} : { stateKey }),
@@ -452,16 +459,20 @@ export async function backOutPlan(
       continue;
     }
     const refs = target.remove.map((r) => r.ref);
-    const { failures } = await applyRefs(plugin, deps.ctx, 'uninstall', refs, {
+    const { failures, run } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
+      before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,
+      listAfter,
       ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
     });
-    const after = await listAfter(plugin, deps.ctx);
+    // The back-out classifies by package identity (ADR 0074), so it reads
+    // the batch's listing rather than the report's classifier. A wet batch
+    // is never dry-ran.
     for (const row of target.remove) {
       const failure = failureForRef(failures, row.ref);
-      if ('error' in after) {
-        residue(row, 'failed', failure?.message ?? after.error);
-      } else if (findListed(after, plugin, row.ref, identity)?.installed === true) {
+      if (run.kind === 'failed') {
+        residue(row, 'failed', failure?.message ?? run.reason);
+      } else if (run.kind === 'ran' && listedRow(run.after, plugin, row.ref)?.installed === true) {
         residue(
           row,
           failure?.refused === true ? 'refused' : 'failed',
@@ -483,10 +494,11 @@ export async function backOutPlan(
 }
 
 /**
- * Apply a back-out plan. A dry run writes nothing and takes no lock. A wet
- * run takes the state lock before any `uninstall` call, removes, records the
- * outcome in `state.yaml`, gives the lock up, and drops the name from
- * `bundles:` whatever the machine outcome (ADR 0039).
+ * Apply a back-out plan. A dry run writes nothing and takes no lock, and
+ * reads the state its plan carries. A wet run takes the state lock before any
+ * `uninstall` call, removes, records the outcome in `state.yaml`, gives the
+ * lock up, and drops the name from `bundles:` whatever the machine outcome
+ * (ADR 0039).
  * @throws ErrStateLocked when a live process holds the state lock. Nothing has run.
  * @throws ErrInvalidConfig when `state.yaml` became damaged since the plan.
  */
@@ -495,8 +507,7 @@ export async function applyBackout(
   deps: BundleDeps,
   opts: BackoutApplyOptions = {},
 ): Promise<UninstallReport> {
-  if (plan.dryRun)
-    return (await backOutPlan(plan, await readStateForWrite(deps), deps, opts)).report;
+  if (plan.dryRun) return (await backOutPlan(plan, stateForWrite(plan.set), deps, opts)).report;
   const report = await withStateLock(deps, async (state) => {
     const done = await backOutPlan(plan, state, deps, opts);
     return { state: done.state, result: done.report };

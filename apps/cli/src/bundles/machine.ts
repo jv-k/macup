@@ -3,10 +3,11 @@
  * `bundle install`, `bundle uninstall` and `bundle update` (ADR 0038,
  * ADR 0039, ADR 0063).
  *
- * The verbs read the same deps, resolve through the one resolver, probe each
- * target once, match a package against a listing by its identity (ADR 0074),
- * and rewrite `state.yaml` under the state lock (ADR 0080). Those pieces live
- * here so the three verbs cannot disagree on them.
+ * The verbs read the same deps, open the adopted set once for their plan,
+ * resolve through the one resolver, probe each target once, match a package
+ * against a listing through `./package`, and rewrite `state.yaml` under the
+ * state lock (ADR 0080). Those pieces live here so the three verbs cannot
+ * disagree on them.
  *
  * Nothing here prints, reads the TTY or sets the exit code (ADR 0054).
  *
@@ -15,22 +16,19 @@
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import type { ConfigStore } from '../config/store';
-import { ErrInvalidConfig } from '../errors';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { PackageRef, PackageStatus, Plugin, PluginContext } from '../plugins/types';
-import { type AdoptedSet, claimsOn, resolveAdopted } from './adopted';
+import type { PackageStatus, Plugin, PluginContext } from '../plugins/types';
+import { type AdoptedMachine, type AdoptedSet, openAdoptedSet } from './adopted';
+import { identityRuleFor } from './package';
 import { createRemoteSource } from './remote';
-import { type ResolvedBundle, identityRuleFor, resolveBundle } from './resolve';
+import { type ResolvedBundle, resolveBundle } from './resolve';
 import {
   type IdentityRule,
-  type LastKnownSet,
-  type PackageRecord,
   type State,
   type StateLockDeps,
-  hasProvenance,
+  damagedForWrite,
   readState,
-  samePackage,
   statePath,
   takeStateLock,
   writeState,
@@ -120,19 +118,13 @@ export function resolveRef(
   });
 }
 
-/**
- * Read `state.yaml` for a bundle verb. A missing file reads as empty.
- * @throws ErrInvalidConfig when the file is damaged: a writer never treats it as empty (ADR 0080).
- */
-export async function readStateForWrite(deps: BundleDeps): Promise<State> {
+// Read `state.yaml` under the lock. A missing file reads as empty, and a
+// damaged one throws ErrInvalidConfig: a writer never treats it as empty
+// (ADR 0080).
+async function readStateForWrite(deps: BundleDeps): Promise<State> {
   const path = statePath(deps.env, deps.home);
   const read = await readState(path);
-  if (read.status === 'damaged') {
-    throw new ErrInvalidConfig(
-      path,
-      `state.yaml is damaged, so no bundle verb can write it (${read.issues.join('; ')}). Run \`macup doctor\`.`,
-    );
-  }
+  if (read.status === 'damaged') throw damagedForWrite(path, read.issues);
   return read.state;
 }
 
@@ -157,40 +149,6 @@ export async function withStateLock<T>(
   } finally {
     await lock.release();
   }
-}
-
-/** A package as `state.yaml` names it. A kind is kept only for a plugin with subtypes (ADR 0080). */
-export function recordOf(plugin: Plugin, ref: PackageRef): PackageRecord {
-  return plugin.manifest.subtypes === undefined
-    ? { target: plugin.manifest.id, name: ref.name }
-    : { target: plugin.manifest.id, kind: ref.kind, name: ref.name };
-}
-
-/** The ref a plugin acts on for a state record: its kind and subtype from the manifest. */
-export function refOf(plugin: Plugin, record: PackageRecord): PackageRef {
-  const subtype = plugin.manifest.subtypes?.find((s) => s.kind === record.kind);
-  return subtype === undefined
-    ? { kind: record.kind ?? plugin.manifest.id, name: record.name }
-    : { kind: subtype.kind, name: record.name, subtype: subtype.id };
-}
-
-/**
- * The row of a listing that is this ref: by the backend id where the ref has
- * one (an App Store app), otherwise by kind and package identity, so
- * `user/tap/foo` finds the `foo` that brew lists (ADR 0074).
- */
-export function findListed(
-  statuses: readonly PackageStatus[],
-  plugin: Plugin,
-  ref: PackageRef,
-  identity: IdentityRule,
-): PackageStatus | undefined {
-  const id = plugin.manifest.id;
-  return statuses.find((s) =>
-    ref.id !== undefined && s.ref.id !== undefined
-      ? s.ref.id === ref.id
-      : s.ref.kind === ref.kind && identity(id, s.ref.name) === identity(id, ref.name),
-  );
 }
 
 /** One target's probe: its full listing, or why it never ran. */
@@ -230,62 +188,21 @@ export async function listAfter(
   }
 }
 
-/**
- * The adopted set with some bundles left out, resolved offline: what claims a
- * package once those bundles are gone (ADR 0039). `keys` holds every spelling
- * the bundle's own entry may have under `bundles:`.
- */
-export function adoptedWithout(deps: BundleDeps, keys: readonly string[]): Promise<AdoptedSet> {
-  return resolveAdopted({
-    refs: deps.store.adoptedBundles().filter((r) => !keys.includes(r)),
-    literal: deps.store,
-    definitions: deps.store.bundleDefinitions(),
+// The machine a verb opens the adopted set on.
+function adoptedMachineOf(deps: BundleDeps): AdoptedMachine {
+  return {
     applistPath: deps.applistPath,
     env: deps.env,
     home: deps.home,
     cwd: deps.cwd,
     exec: deps.ctx.exec,
     plugins: pluginsOf(deps),
-  });
+  };
 }
 
-/**
- * Why a back-out keeps a package, or undefined when it may remove it: the
- * applist lists it, another bundle claims it, or macup did not install it
- * (ADR 0039, ADR 0082 decision 2). A claim is named before missing
- * provenance, because it is the reason that would still hold if provenance
- * were there.
- */
-export function keepReason(
-  others: AdoptedSet,
-  state: State,
-  pkg: PackageRecord,
-): string | undefined {
-  const claims = claimsOn(others, pkg);
-  if (claims.includes('applist')) return 'tracked in the applist';
-  const bundle = claims[0];
-  if (bundle !== undefined) return `claimed by ${bundle}`;
-  if (!hasProvenance(state, pkg, others.identity)) return 'not installed by macup';
-  return undefined;
-}
-
-/**
- * A bundle's surplus: what its last-known set lists and its fresh resolution
- * no longer does, that macup installed and that nothing else claims
- * (ADR 0063, ADR 0080).
- */
-export function surplusOf(
-  lastKnown: LastKnownSet | undefined,
-  fresh: readonly PackageRecord[],
-  others: AdoptedSet,
-  state: State,
-): PackageRecord[] {
-  if (lastKnown === undefined) return [];
-  return lastKnown.packages.filter(
-    (pkg) =>
-      !fresh.some((f) => samePackage(f, pkg, others.identity)) &&
-      keepReason(others, state, pkg) === undefined,
-  );
+/** Open the adopted set a verb's plan is judged against, once (ADR 0063, ADR 0080). */
+export function openAdoptedFor(deps: BundleDeps): Promise<AdoptedSet> {
+  return openAdoptedSet(deps.store, adoptedMachineOf(deps));
 }
 
 /** The identity rule of a verb's plugin set. */

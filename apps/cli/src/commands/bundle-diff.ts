@@ -4,13 +4,21 @@
  *
  * The rows are grouped by target, each with its state, and a moved bundle's
  * rows carry `added` and `removed` markers. A final "No longer listed"
- * section names what `bundle update --prune` would take. `--json` prints the
- * operation's document alone on stdout, and every warning goes to stderr.
+ * section names what `bundle update --prune` would take. A Dangling bundle
+ * shows its last-known set with no markers, and exits 1 when this machine has
+ * none, as `doctor` treats that as an error. `--json` prints the operation's
+ * document alone on stdout, and every warning goes to stderr.
  *
  * @module
  */
 
-import { type BundleDiff, type DiffRow, type DiffTarget, diffBundle } from '../bundles/diff';
+import {
+  type BundleDiff,
+  type DiffRow,
+  type DiffTarget,
+  diffBundle,
+  diffExitCode,
+} from '../bundles/diff';
 import { pluginsOf } from '../bundles/machine';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import type { Plugin } from '../plugins/types';
@@ -75,6 +83,14 @@ function summaryLine(diff: BundleDiff, color: boolean): string {
   return `  ${logui.paint(color).bold(parts.join(', '))}`;
 }
 
+// Where the rows come from: the definition's source, or for a Dangling
+// bundle, its last-known set.
+function originLine(diff: BundleDiff): string {
+  if (diff.source !== undefined) return sourceLine(diff.source);
+  const at = diff.dangling?.lastKnownAt;
+  return at === undefined ? 'does not resolve' : `last-known set from ${at}`;
+}
+
 /**
  * A bundle diff as text: the header, one block per target, the counts over
  * the resolved packages, and the "No longer listed" section when there is
@@ -84,10 +100,12 @@ export function diffText(diff: BundleDiff, plugins: readonly Plugin[], color: bo
   const p = logui.paint(color);
   const lines = [
     `  ${logui.header(diff.bundle, undefined, color)}${diff.description ? `  ${diff.description}` : ''}`,
-    `  ${p.muted(sourceLine(diff.source))}`,
+    `  ${p.muted(originLine(diff))}`,
   ];
   for (const target of diff.targets) lines.push('', ...targetBlock(target, plugins, color));
-  if (diff.targets.length === 0) lines.push('', logui.info(`${diff.bundle} lists no packages.`));
+  if (diff.targets.length === 0 && diff.dangling === undefined) {
+    lines.push('', logui.info(`${diff.bundle} lists no packages.`));
+  }
   lines.push('', summaryLine(diff, color));
   if (diff.surplus.length > 0) {
     lines.push(
@@ -101,15 +119,17 @@ export function diffText(diff: BundleDiff, plugins: readonly Plugin[], color: bo
 }
 
 /**
- * `macup bundle diff <name>`: the operation, then the render.
- * @throws ErrInvalidConfig when the bundle does not resolve offline.
+ * `macup bundle diff <name>`: the operation, then the render. Exits 1 for a
+ * Dangling bundle with no last-known set.
+ * @throws ErrInvalidConfig when the bundle does not resolve offline and is not adopted.
  */
 export async function diffVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const bdeps = await bundleDeps(deps);
   const diff = await diffBundle(String(args.name), bdeps);
   warnAll(diff.warnings);
-  if (args.json === true) {
-    console.log(JSON.stringify(diff, null, 2));
+  if (diffExitCode(diff) === 1) process.exitCode = 1;
+  if (logui.isJsonOutput()) {
+    logui.printDocument(diff);
     return;
   }
   logui.print(diffText(diff, pluginsOf(bdeps), deps.color));

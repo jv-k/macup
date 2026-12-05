@@ -11,6 +11,10 @@
  * marked `removed`. The surplus, what `bundle update --prune` would take, is
  * named apart (ADR 0063).
  *
+ * An adopted bundle that does not resolve offline is Dangling: its
+ * last-known set stands in, with no markers and no surplus, as it does for
+ * every other reader. With no last-known set it has no rows.
+ *
  * It plans no mutation and writes nothing: a damaged state file gives no
  * markers and no surplus, and a warning says so. It prints nothing, reads no
  * TTY, and sets no exit code (ADR 0054).
@@ -18,24 +22,29 @@
  * @module
  */
 
+import { ErrInvalidConfig } from '../errors';
 import type { RowMarker } from '../plugins/operations';
-import type { PackageRef, PackageStatus } from '../plugins/types';
-import { flatRecords, moveOf } from './adopted';
+import type { PackageRef, PackageStatus, Plugin } from '../plugins/types';
+import {
+  type AdoptedBundle,
+  type AdoptedSet,
+  adoptedEntryOf,
+  freshMove,
+  freshSurplus,
+  spellingsOf,
+} from './adopted';
 import {
   type BundleDeps,
-  adoptedWithout,
-  findListed,
   identityOf,
+  openAdoptedFor,
   pluginsOf,
   probeTarget,
-  recordOf,
-  refOf,
   resolveRef,
-  surplusOf,
 } from './machine';
-import { type BundleSource, resolvedPackages } from './resolve';
-import { type PackageRecord, readState, samePackage, statePath } from './state';
-import { damagedStateWarning } from './tracked-store';
+import { bundlePackages, listedRow, refFor } from './package';
+import type { BundleSource, ResolvedBundle } from './resolve';
+import { type PackageRecord, samePackage } from './state';
+import { damagedStateWarning, danglingWarning } from './tracked-store';
 
 /** Where one package stands on this machine. `unknown` when its target did not probe. */
 export type DiffState = 'installed' | 'outdated' | 'missing' | 'unknown';
@@ -49,7 +58,7 @@ export interface DiffRow {
   readonly installedVersion?: string;
   /** The version the backend offers, for an outdated package. */
   readonly latestVersion?: string;
-  /** Present when the bundle moved: `added` since its last-known set, or `removed` from it. */
+  /** Present when the bundle moved: `added` since its last-known set, or `removed` from it. Never on a Dangling bundle's rows. */
   readonly marker?: RowMarker;
 }
 
@@ -64,6 +73,14 @@ export interface DiffTarget {
   readonly packages: readonly DiffRow[];
 }
 
+/**
+ * The exit code a bundle diff earns: 1 for a Dangling bundle with no
+ * last-known set, which `doctor` reports as an error, else 0.
+ */
+export function diffExitCode(diff: BundleDiff): 0 | 1 {
+  return diff.dangling !== undefined && diff.dangling.lastKnownAt === undefined ? 1 : 0;
+}
+
 /** What {@link diffBundle} returns. */
 export interface BundleDiff {
   /** The bundle's name. */
@@ -71,8 +88,14 @@ export interface BundleDiff {
   /** The reference as given. */
   readonly ref: string;
   readonly description?: string;
-  /** Where the definition came from. */
-  readonly source: BundleSource;
+  /** Where the definition came from. Absent when the bundle is Dangling. */
+  readonly source?: BundleSource;
+  /**
+   * Present when the bundle is adopted and does not resolve offline: why, and
+   * when its last-known set, which the rows show, was resolved. No
+   * `lastKnownAt` means this machine has no last-known set for it, and no rows.
+   */
+  readonly dangling?: { readonly reason: string; readonly lastKnownAt?: string };
   /** One entry per target with a row, in registry order. */
   readonly targets: readonly DiffTarget[];
   /** The surplus, which text names "No longer listed": what `bundle update --prune` would take (ADR 0063). */
@@ -108,73 +131,130 @@ function diffRow(
   };
 }
 
-/**
- * Compare one bundle with the machine. Writes nothing and starts no mutating
- * command.
- * @throws ErrInvalidConfig when the reference does not resolve offline.
- */
-export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleDiff> {
-  const plugins = pluginsOf(deps);
-  const identity = identityOf(deps);
-  const resolved = await resolveRef(deps, ref, { offline: true });
-  const read = await readState(statePath(deps.env, deps.home));
-  const state = read.status === 'damaged' ? undefined : read.state;
-  const portable = resolved.portable;
-  const lastKnown =
-    state === undefined || portable === undefined ? undefined : state.bundles[portable];
+// One row to show before its target probes: the ref, and its marker when the
+// bundle moved.
+interface PendingRow {
+  readonly target: string;
+  readonly ref: PackageRef;
+  readonly marker?: RowMarker;
+}
 
-  const fresh = flatRecords(plugins, resolved.flat).packages;
-  const moved = lastKnown === undefined ? undefined : moveOf(fresh, lastKnown.packages, identity);
-  const byTarget = resolvedPackages(resolved.flat, plugins);
-
+// Probe each target with a row once, in registry order, and read each row
+// from its target's listing.
+async function diffTargets(
+  plugins: readonly Plugin[],
+  pending: readonly PendingRow[],
+  deps: BundleDeps,
+): Promise<DiffTarget[]> {
   const targets: DiffTarget[] = [];
   for (const plugin of plugins) {
     const id = plugin.manifest.id;
-    const rows: { ref: PackageRef; marker?: RowMarker }[] = [
-      ...(byTarget[id] ?? []).map(({ ref: pkg }) => {
-        const added = moved?.added.some((a) => samePackage(a, recordOf(plugin, pkg), identity));
-        return added === true ? { ref: pkg, marker: 'added' as const } : { ref: pkg };
-      }),
-      ...(moved?.dropped ?? [])
-        .filter((r) => r.target === id)
-        .map((r) => ({ ref: refOf(plugin, r), marker: 'removed' as const })),
-    ];
-    if (rows.length === 0) continue;
+    const targetRows = pending.filter((row) => row.target === id);
+    if (targetRows.length === 0) continue;
     const probe = await probeTarget(plugin, deps.ctx);
     if (probe.status !== 'ok') {
       targets.push({
         pluginId: id,
         status: probe.status,
         reason: probe.reason,
-        packages: rows.map((r) => diffRow(r.ref, r.marker, undefined)),
+        packages: targetRows.map((r) => diffRow(r.ref, r.marker, undefined)),
       });
       continue;
     }
     targets.push({
       pluginId: id,
       status: 'ok',
-      packages: rows.map((r) =>
-        diffRow(r.ref, r.marker, {
-          status: findListed(probe.statuses, plugin, r.ref, identity),
-        }),
+      packages: targetRows.map((r) =>
+        diffRow(r.ref, r.marker, { status: listedRow(probe.statuses, plugin, r.ref) }),
       ),
     });
   }
+  return targets;
+}
 
-  const surplus =
-    state === undefined || portable === undefined
-      ? []
-      : surplusOf(lastKnown, fresh, await adoptedWithout(deps, [ref, portable]), state);
-  const damaged = damagedStateWarning({
-    state: read.status,
-    stateIssues: read.status === 'damaged' ? read.issues : [],
-  });
+/** An adopted bundle that did not resolve, and why. */
+type DanglingBundle = AdoptedBundle & { readonly dangling: string };
+
+function isDangling(bundle: AdoptedBundle | undefined): bundle is DanglingBundle {
+  return bundle?.dangling !== undefined;
+}
+
+// A Dangling adopted bundle: its last-known packages with no markers, or no
+// rows when there is no last-known set, and the line the resolve warnings
+// give it (ADR 0082 decision 5). A damaged state file gives the damaged-state
+// line in its place, as it does there (ADR 0080).
+async function danglingDiff(
+  ref: string,
+  bundle: DanglingBundle,
+  set: AdoptedSet,
+  deps: BundleDeps,
+): Promise<BundleDiff> {
+  const plugins = pluginsOf(deps);
+  const { lastKnown } = bundle;
+  const rows =
+    lastKnown === undefined ? [] : bundlePackages(plugins, { lastKnown, from: bundle.ref });
+  const warning = damagedStateWarning(set) ?? danglingWarning(bundle);
+  return {
+    bundle: bundle.ref,
+    ref,
+    dangling: {
+      reason: bundle.dangling,
+      ...(lastKnown === undefined ? {} : { lastKnownAt: lastKnown.resolvedAt }),
+    },
+    targets: await diffTargets(plugins, rows, deps),
+    surplus: [],
+    warnings: warning === undefined ? [] : [warning],
+  };
+}
+
+/**
+ * Compare one bundle with the machine. Writes nothing and starts no mutating
+ * command. A Dangling adopted bundle reads as its last-known set.
+ * @throws ErrInvalidConfig when the reference does not resolve offline and is not adopted.
+ */
+export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleDiff> {
+  const plugins = pluginsOf(deps);
+  const identity = identityOf(deps);
+  let resolved: ResolvedBundle;
+  try {
+    resolved = await resolveRef(deps, ref, { offline: true });
+  } catch (err) {
+    if (!(err instanceof ErrInvalidConfig)) throw err;
+    // A Dangling bundle has no resolution to give a portable identity, so the
+    // set is asked by the reference as given, the spelling `bundles:` holds.
+    const set = await openAdoptedFor(deps);
+    const adopted = adoptedEntryOf(set, [ref]);
+    if (!isDangling(adopted)) throw err;
+    return danglingDiff(ref, adopted, set, deps);
+  }
+  const set = await openAdoptedFor(deps);
+  // A path reference is never tracked, so it has no last-known set to move from (ADR 0041).
+  const spellings = resolved.portable === undefined ? [] : spellingsOf(ref, resolved.portable);
+
+  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const fresh = rows.map((row) => row.record);
+  const moved = freshMove(set, spellings, fresh);
+  const pending: PendingRow[] = [
+    ...rows.map(({ target, ref: pkg, record }) =>
+      moved?.added.some((a) => samePackage(a, record, identity)) === true
+        ? { target, ref: pkg, marker: 'added' as const }
+        : { target, ref: pkg },
+    ),
+    ...(moved?.dropped ?? []).map((r) => ({
+      target: r.target,
+      ref: refFor(plugins, r),
+      marker: 'removed' as const,
+    })),
+  ];
+
+  const surplus = freshSurplus(set, spellings, fresh);
+  const damaged = damagedStateWarning(set);
   return {
     bundle: resolved.name,
     ref,
     ...(resolved.body.description === undefined ? {} : { description: resolved.body.description }),
     source: resolved.source,
-    targets,
+    targets: await diffTargets(plugins, pending, deps),
     surplus,
     warnings: [...resolved.warnings, ...(damaged === undefined ? [] : [damaged])],
   };

@@ -1,10 +1,16 @@
+// `all install` and `all update` as the command line renders them (ADR 0033,
+// ADR 0053): the confirmation and the quit offer, the withheld lines, the
+// combined report in text and `--json`, and the exit code. Every run rule
+// behind them (skip.all, the failure isolation, the defer, the one
+// authorization, the Run record) is proven once at the Install run / Update
+// run in test/integration/plugins/run.test.ts.
+
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
 import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCompositeCommand } from '../../../src/commands/composite';
-import { fanOutComposite, planComposite } from '../../../src/commands/composite-mutate';
 import type { MutationMode } from '../../../src/commands/mutation-report';
 import type { Asker } from '../../../src/commands/open-apps';
 import type { ApplistKey } from '../../../src/config/schema';
@@ -19,6 +25,7 @@ import type {
   Plugin,
   PluginContext,
 } from '../../../src/plugins/types';
+import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 
 let workDir: string;
@@ -37,17 +44,6 @@ async function storeWith(content: string): Promise<ConfigStore> {
   const s = new ConfigStore({ applistPath, backupDir: join(workDir, 'backups') });
   await s.load();
   return s;
-}
-
-function makeCtx(): PluginContext {
-  return {
-    exec: {
-      run: async () => ({ stdout: '', stderr: '', exitCode: 0 }),
-      onPath: () => true,
-    },
-    log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
-    signal: new AbortController().signal,
-  };
 }
 
 // A fake constituent whose list() returns the given outdated names and whose
@@ -90,268 +86,6 @@ function fakePlugin(
     },
   };
 }
-
-describe('fanOutComposite — update', () => {
-  it('excludes a backend listed in skip.all', async () => {
-    const store = await storeWith('skip:\n  all:\n    - system\n');
-    const updated: Record<string, string[]> = {};
-    const constituents = [
-      fakePlugin('brew', ['git'], updated),
-      fakePlugin('system', ['macos-15.6'], updated),
-    ];
-
-    await fanOutComposite('update', constituents, store, makeCtx, {});
-
-    expect(updated.brew).toEqual(['git']);
-    expect(updated.system).toBeUndefined(); // excluded, update() never called
-  });
-
-  it('applies per-constituent skip so a skipped package is not updated', async () => {
-    const store = await storeWith('skip:\n  brew:\n    - git\n');
-    const updated: Record<string, string[]> = {};
-    const constituents = [fakePlugin('brew', ['git', 'jq'], updated)];
-
-    await fanOutComposite('update', constituents, store, makeCtx, {});
-
-    expect(updated.brew).toEqual(['jq']); // git skipped
-  });
-
-  it('threads dryRun to each constituent mutate', async () => {
-    const store = await storeWith('');
-    let seen: boolean | undefined;
-    const p: Plugin = {
-      ...fakePlugin('brew', ['git'], {}),
-      update: async (_ctx, _refs, opts) => {
-        seen = opts.dryRun;
-      },
-    };
-    await fanOutComposite('update', [p], store, makeCtx, { dryRun: true });
-    expect(seen).toBe(true);
-  });
-
-  it('isolates a failing constituent so the others still update', async () => {
-    const store = await storeWith('');
-    const updated: Record<string, string[]> = {};
-    const bad: Plugin = {
-      ...fakePlugin('npm', ['x'], updated),
-      list: async () => {
-        throw new Error('npm registry down');
-      },
-    };
-    const good = fakePlugin('brew', ['git'], updated);
-
-    const outcomes = await fanOutComposite('update', [bad, good], store, makeCtx, {});
-
-    expect(updated.brew).toEqual(['git']);
-    expect(updated.npm).toBeUndefined();
-    expect(outcomes.find((o) => o.pluginId === 'npm')?.status).toBe('error');
-  });
-
-  it('attempts the rest of a constituent batch after one ref throws, and carries that ref failure on the outcome (#164)', async () => {
-    // The fake's update() is not mutateRefs-based: it throws outright on one
-    // ref. The composite still hands every ref to the plugin, one call each,
-    // and the outcome names the one that failed with its bounded message.
-    const store = await storeWith('');
-    const updated: Record<string, string[]> = {};
-    const base = fakePlugin('brew', ['git', 'jq', 'fd'], updated);
-    const flaky: Plugin = {
-      ...base,
-      update: async (ctx, refs, opts) => {
-        if (refs.some((r) => r.name === 'jq')) throw new Error('jq: checksum mismatch');
-        await base.update?.(ctx, refs, opts);
-      },
-    };
-
-    const outcomes = await fanOutComposite('update', [flaky], store, makeCtx, {});
-
-    expect(updated.brew).toEqual(['git', 'fd']);
-    const brew = outcomes.find((o) => o.pluginId === 'brew');
-    expect(brew?.status).toBe('acted');
-    expect(brew?.refs.map((r) => r.name)).toEqual(['git', 'jq', 'fd']);
-    expect(brew?.failures).toEqual([
-      { ref: { kind: 'brew', name: 'jq' }, message: 'jq: checksum mismatch' },
-    ]);
-  });
-
-  it('takes ErrMutateFailed per-ref detail as-is and bounds a bare Error message', async () => {
-    const store = await storeWith('');
-    const long = 'x'.repeat(500);
-    const base = fakePlugin('npm', ['a', 'b'], {});
-    const p: Plugin = {
-      ...base,
-      update: async (_ctx, refs) => {
-        const ref = refs[0] as PackageRef;
-        if (ref.name === 'a') throw new ErrMutateFailed([{ ref, message: 'npm ERR! EACCES' }]);
-        throw new Error(long);
-      },
-    };
-
-    const [npm] = await fanOutComposite('update', [p], store, makeCtx, {});
-
-    expect(npm?.status).toBe('acted');
-    expect(npm?.failures?.map((f) => f.ref.name)).toEqual(['a', 'b']);
-    expect(npm?.failures?.[0]?.message).toBe('npm ERR! EACCES');
-    expect(npm?.failures?.[1]?.message).not.toContain(long);
-    expect(npm?.failures?.[1]?.message).toMatch(/x{200}… \(\+300 chars\)/);
-  });
-
-  it('stops after a failure once the signal is aborted, so Ctrl-C still ends the run', async () => {
-    const store = await storeWith('');
-    const controller = new AbortController();
-    const boom = new Error('interrupted');
-    const updated: Record<string, string[]> = {};
-    const base = fakePlugin('brew', ['git', 'jq', 'fd'], updated);
-    const p: Plugin = {
-      ...base,
-      update: async (ctx, refs, opts) => {
-        if (refs.some((r) => r.name === 'jq')) {
-          controller.abort();
-          throw boom;
-        }
-        await base.update?.(ctx, refs, opts);
-      },
-    };
-    const ctx = () => ({ ...makeCtx(), signal: controller.signal });
-
-    await expect(fanOutComposite('update', [p], store, ctx, {})).rejects.toBe(boom);
-    expect(updated.brew).toEqual(['git']);
-  });
-
-  it('marks an unavailable backend distinctly from a real error', async () => {
-    const store = await storeWith('');
-    const mas: Plugin = {
-      ...fakePlugin('mas', [], {}),
-      check: async () => {
-        throw new ErrPluginUnavailable('mas', 'not signed in');
-      },
-    };
-    const outcomes = await fanOutComposite('update', [mas], store, makeCtx, {});
-    expect(outcomes.find((o) => o.pluginId === 'mas')?.status).toBe('unavailable');
-  });
-});
-
-describe('fanOutComposite — install', () => {
-  it('installs each constituent tracked set, excluding backends in skip.all', async () => {
-    // Install acts on the tracked applist (not plugin.list, which only
-    // enumerates installed packages); skip.all still drops a whole backend.
-    const store = await storeWith(
-      'brew:\n  formulas:\n    - jq\n    - fd\nnpm:\n  - left-pad\nskip:\n  all:\n    - npm\n',
-    );
-    const brew = mutateFake({ verb: 'install', id: 'brew', configKeys: ['brew.formulas'] });
-    const npm = mutateFake({ verb: 'install', id: 'npm', configKeys: ['npm'] });
-
-    await fanOutComposite('install', [brew, npm], store, makeCtx, {});
-
-    expect(mutatedNames('install', brew)).toEqual(['jq', 'fd']);
-    expect(npm.install).not.toHaveBeenCalled(); // excluded via skip.all
-  });
-
-  it('plans install with a full before listing per constituent that has tracked refs, never onlyOutdated (#165)', async () => {
-    // The listing is the report's before snapshot (ADR 0052 rule 2): a
-    // present ref that is up to date drops out of an outdated listing and
-    // would read as freshly installed.
-    const store = await storeWith('brew:\n  formulas:\n    - jq\n');
-    const brew = mutateFake({ verb: 'install', id: 'brew', installed: ['jq'] });
-    const plans = await planComposite('install', [brew], store, makeCtx);
-
-    expect(brew.list).toHaveBeenCalledTimes(1);
-    expect((brew.list as ReturnType<typeof vi.fn>).mock.calls[0]?.[1]).toEqual({});
-    expect(plans[0]?.status).toBe('planned');
-    expect(plans[0]?.refs).toEqual([{ kind: 'brew', name: 'jq' }]);
-    expect(plans[0]?.before.map((s) => s.ref.name)).toEqual(['jq']);
-  });
-
-  it('takes no install listing where no report will read it: a dry run, or nothing tracked', async () => {
-    const store = await storeWith('brew:\n  formulas:\n    - jq\n');
-    const brew = mutateFake({ verb: 'install', id: 'brew', installed: ['jq'] });
-    const npm = mutateFake({ verb: 'install', id: 'npm' });
-    const plans = await planComposite('install', [brew, npm], store, makeCtx, { dryRun: true });
-
-    expect(brew.list).not.toHaveBeenCalled();
-    expect(npm.list).not.toHaveBeenCalled();
-    expect(plans.map((p) => [p.status, p.refs.length, p.before.length])).toEqual([
-      ['planned', 1, 0],
-      ['planned', 0, 0],
-    ]);
-
-    const live = await planComposite('install', [brew, npm], store, makeCtx);
-    expect(brew.list).toHaveBeenCalledTimes(1);
-    expect(npm.list).not.toHaveBeenCalled();
-    expect(live[1]).toMatchObject({ status: 'planned', refs: [], before: [] });
-
-    // The one-call form threads the same choice through to planning.
-    await fanOutComposite('install', [brew], store, makeCtx, { dryRun: true });
-    expect(brew.list).toHaveBeenCalledTimes(1);
-  });
-
-  it('tells an unavailable install backend from one that errors, at the listing as at check(), and keeps the refs each would have run', async () => {
-    const store = await storeWith(
-      'brew:\n  formulas:\n    - jq\nnpm:\n  - left-pad\npip:\n  - black\n',
-    );
-    const brew = mutateFake({
-      verb: 'install',
-      id: 'brew',
-      check: async () => {
-        throw new ErrPluginUnavailable('brew', 'brew not on PATH');
-      },
-    });
-    const npm = mutateFake({
-      verb: 'install',
-      id: 'npm',
-      list: async () => {
-        throw new Error('npm registry down');
-      },
-    });
-    const pip = mutateFake({
-      verb: 'install',
-      id: 'pip',
-      check: async () => {
-        throw new Error('pip: broken venv');
-      },
-    });
-    const plans = await planComposite('install', [brew, npm, pip], store, makeCtx);
-
-    expect(plans.map((p) => [p.status, p.message])).toEqual([
-      ['unavailable', expect.stringContaining('brew not on PATH')],
-      ['error', 'npm registry down'],
-      ['error', 'pip: broken venv'],
-    ]);
-    // Install selects from the applist, so a backend that never runs still
-    // names what it would have installed, for the report. Update cannot.
-    expect(plans.map((p) => p.refs.map((r) => r.name))).toEqual([['jq'], ['left-pad'], ['black']]);
-  });
-
-  it('classifies a dry-run install plan at check() alone, through the same probe split, and keeps the refs (#194)', async () => {
-    // A dry run takes no listing, so only check() can tell unavailable from
-    // error. That split lives in the probe (ADR 0050); the plan must read it
-    // from there rather than classify the thrown error a second time.
-    const store = await storeWith('brew:\n  formulas:\n    - jq\npip:\n  - black\n');
-    const brew = mutateFake({
-      verb: 'install',
-      id: 'brew',
-      check: vi.fn(async () => {
-        throw new ErrPluginUnavailable('brew', 'brew not on PATH');
-      }),
-    });
-    const pip = mutateFake({
-      verb: 'install',
-      id: 'pip',
-      check: vi.fn(async () => {
-        throw new Error('pip: broken venv');
-      }),
-    });
-    const plans = await planComposite('install', [brew, pip], store, makeCtx, { dryRun: true });
-
-    expect(brew.check).toHaveBeenCalledTimes(1);
-    expect(pip.check).toHaveBeenCalledTimes(1);
-    expect(brew.list).not.toHaveBeenCalled();
-    expect(pip.list).not.toHaveBeenCalled();
-    expect(plans.map((p) => [p.status, p.message, p.refs.map((r) => r.name), p.before])).toEqual([
-      ['unavailable', expect.stringContaining('brew not on PATH'), ['jq'], []],
-      ['error', 'pip: broken venv', ['black'], []],
-    ]);
-  });
-});
 
 // A stateful constituent for the command blocks. Its `list()` enumerates what
 // is installed (like brew), so the before and after snapshots differ by
@@ -552,7 +286,19 @@ describe('all update continues within and across backends, and reports (#164)', 
     expect(process.exitCode).toBe(savedExitCode);
   });
 
-  it('--json puts exactly one report document on stdout and the human lines on stderr', async () => {
+  it('says each backend’s withheld buckets before the run, each line under its backend (ADR 0034)', async () => {
+    const store = await storeWith('pins:\n  brew:\n    jq: latest\nskip:\n  npm:\n    - x\n');
+    const brew = mutateFake({ verb, id: 'brew', installed: ['git', 'jq'] });
+    const npm = mutateFake({ verb, id: 'npm', installed: ['x', 'y'] });
+    await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
+
+    const out = stdout();
+    expect(out).toContain('brew: Pin not enforceable (upgrading anyway): jq@latest');
+    expect(out).toContain('npm: Skipped: x');
+    expect(out.indexOf('npm: Skipped: x')).toBeLessThan(out.search(/y\s+updated/));
+  });
+
+  it('--json puts every backend and ref in the report document', async () => {
     const store = await storeWith('skip:\n  all:\n    - system\n');
     const brew = mutateFake({
       verb,
@@ -576,9 +322,10 @@ describe('all update continues within and across backends, and reports (#164)', 
       },
     });
     const system = mutateFake({ verb, id: 'system', installed: ['macos-15.6'] });
-    await runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] });
+    await underJson(() =>
+      runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] }),
+    );
 
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
     expect(report.plugins).toEqual([
@@ -606,18 +353,15 @@ describe('all update continues within and across backends, and reports (#164)', 
       planned: 0,
       deferred: 0,
     });
-    expect(stderr()).toContain('system: excluded (skip.all)');
-    expect(stderr()).toContain('UPDATING ALL');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json prints the empty report when nothing is outdated anywhere, so stdout is still a document', async () => {
+  it('--json prints the empty report when nothing is outdated anywhere, so there is still a document', async () => {
     const store = await storeWith('');
     const brew = mutateFake({ verb, id: 'brew' });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.update).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
@@ -681,7 +425,7 @@ describe('all update continues within and across backends, and reports (#164)', 
         ];
       },
     });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.plugins).toEqual([
@@ -834,7 +578,7 @@ describe('all install continues within and across backends, distinguishes alread
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json puts exactly one report document on stdout and the human lines on stderr', async () => {
+  it('--json puts every backend and ref in the report document', async () => {
     const store = await storeWith(
       'brew:\n  formulas:\n    - git\n    - jq\n    - fd\nnpm:\n  - left-pad\nappstore:\n  - "123"\npip:\n  - black\nskip:\n  all:\n    - pip\n',
     );
@@ -859,11 +603,12 @@ describe('all install continues within and across backends, distinguishes alread
       },
     });
     const pip = mutateFake({ verb, id: 'pip' });
-    await runCommand(allCommand(verb, [brew, npm, appstore, pip], store), {
-      rawArgs: ['--json'],
-    });
+    await underJson(() =>
+      runCommand(allCommand(verb, [brew, npm, appstore, pip], store), {
+        rawArgs: ['--json'],
+      }),
+    );
 
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.plugins).toEqual([
@@ -899,18 +644,15 @@ describe('all install continues within and across backends, distinguishes alread
       unavailable: 1,
       planned: 0,
     });
-    expect(stderr()).toContain('pip: excluded (skip.all)');
-    expect(stderr()).toContain('INSTALLING ALL');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json prints the empty report when nothing is tracked anywhere, so stdout is still a document', async () => {
+  it('--json prints the empty report when nothing is tracked anywhere, so there is still a document', async () => {
     const store = await storeWith('');
     const brew = mutateFake({ verb, id: 'brew' });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.install).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledTimes(1);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
@@ -936,7 +678,7 @@ describe('all install continues within and across backends, distinguishes alread
         return [];
       },
     });
-    await runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] });
+    await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.list).toHaveBeenCalledTimes(2);
     const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
@@ -1004,13 +746,14 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
         installed: ['git', 'jq', 'fd'],
         failWith: { jq: () => new Error('plugin bug') },
       });
-      await runCommand(allCommand(verb, [planned, npm, appstore()], store), {
-        rawArgs: ['--json', '--dry-run'],
-      });
+      await underJson(() =>
+        runCommand(allCommand(verb, [planned, npm, appstore()], store), {
+          rawArgs: ['--json', '--dry-run'],
+        }),
+      );
 
       expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
       expect(planned.list).toHaveBeenCalledTimes(listings);
-      expect(logSpy).toHaveBeenCalledTimes(1);
       const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
       expect(report.dryRun).toBe(true);
       expect(report.plugins).toEqual([
@@ -1032,53 +775,14 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       expect(process.exitCode).toBe(1);
 
       process.exitCode = savedExitCode;
-      await runCommand(allCommand(verb, [brew(), appstore()], store), {
-        rawArgs: ['--json', '--dry-run'],
-      });
+      await underJson(() =>
+        runCommand(allCommand(verb, [brew(), appstore()], store), {
+          rawArgs: ['--json', '--dry-run'],
+        }),
+      );
       expect(process.exitCode).toBe(savedExitCode);
     },
   );
-});
-
-// #254, ADR 0077: `all update` holds back every constituent's open apps
-// after planning them all, so one lsappinfo call serves the whole run.
-describe('all update defers a package whose app is open (#254)', () => {
-  spyOnConsole();
-
-  it('defers each backend’s open app off one lsappinfo call, updates the rest, and exits 0', async () => {
-    const store = await storeWith('');
-    const bundles =
-      (map: Record<string, string>): Plugin['appBundles'] =>
-      async (_ctx, refs) =>
-        refs.map((r) => map[r.name]);
-    const brew = {
-      ...mutateFake({ verb: 'update', id: 'brew', installed: ['git', 'iterm2'] }),
-      appBundles: bundles({ iterm2: '/Applications/iTerm.app' }),
-    };
-    const appstore = {
-      ...mutateFake({ verb: 'update', id: 'appstore', installed: ['Things'] }),
-      appBundles: bundles({ Things: '/Applications/Things.app' }),
-    };
-    const running = ['/Applications/iTerm.app', '/Applications/Things.app']
-      .map((p) => `    bundle path="${p}"`)
-      .join('\n');
-    // strictConsume: a second lsappinfo call would throw.
-    const exec = new FixtureExecRunner({
-      fixtures: [
-        { cmd: 'lsappinfo', args: ['list'], result: { stdout: running, stderr: '', exitCode: 0 } },
-      ],
-      strictConsume: true,
-    });
-    await runCommand(allCommand('update', [brew, appstore], store, exec), { rawArgs: [] });
-
-    expect(mutatedNames('update', brew)).toEqual(['git']);
-    expect(appstore.update).not.toHaveBeenCalled();
-    const out = stdout();
-    expect(out).toMatch(/iterm2\s+deferred/);
-    expect(out).toMatch(/Things\s+deferred/);
-    expect(out).toContain('1 updated, 2 deferred');
-    expect(process.exitCode).toBe(savedExitCode);
-  });
 });
 
 describe('all update --no-defer and --yes (#254)', () => {

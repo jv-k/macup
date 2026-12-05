@@ -26,8 +26,8 @@ import type { CliDeps } from './types';
 export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
   { label: 'macup', desc: 'Open the dashboard' },
   { label: 'macup outdated', desc: 'Outdated summary across every plugin' },
-  { label: 'macup brew list', desc: 'Show tracked brew formulas' },
-  { label: 'macup brew list --all', desc: 'Show all installed formulas' },
+  { label: 'macup brew list', desc: 'Show tracked brew formulas and casks' },
+  { label: 'macup brew list --all', desc: 'Show all installed formulas and casks' },
   { label: 'macup brew list --only-outdated', desc: 'Show only outdated' },
   { label: 'macup all update', desc: 'Update everything (with confirmation)' },
   { label: 'macup brew track git curl jq', desc: 'Track new packages' },
@@ -119,7 +119,7 @@ export function buildHelp(deps: CliDeps): string {
   say('');
 
   // Top-level (cross-plugin) commands, projected from the one registry
-  // (src/cli/commands.ts) so this screen can't drift from completions and docs,
+  // (src/cli/surface.ts) so this screen can't drift from completions and docs,
   // and can't silently omit a real command the way the hand-written list did.
   say(`${logui.header('COMMANDS')} ${s.dim('Stand-alone commands')}`);
   const commandRows: logui.ColumnRow[] = TOP_LEVEL_COMMANDS.map((c) => ({

@@ -3,18 +3,20 @@
  * bundle a bare name reaches, and for each adopted reference the catalog
  * does not hold, then a bundle's packages when Enter opens it.
  *
- * {@link loadBundles} reads, offline and once per round: the catalog
- * (`bundles/catalog.ts`), the adopted set and its moved and surplus packages
- * from `state.yaml` (`bundles/adopted.ts`), and the resolution of every other
- * definition through the one resolver, with the cache rung only (ADR 0082
- * decision 5). It writes no file and starts no subprocess.
+ * {@link loadBundles} reads, offline: the catalog (`bundles/catalog.ts`)
+ * and the resolution of every definition the adopted set does not hold,
+ * through the one resolver, with the cache rung only (ADR 0082 decision 5).
+ * The adopted bundles, and their moved and surplus packages, come from the
+ * round's adopted set (`bundles/adopted.ts`), the one the ALL tab and the
+ * bundle plans read (ADR 0093). It writes no file and starts no subprocess.
  *
  * {@link bundleRows} then judges each bundle against the backends' checks
  * the dashboard already runs, so the n/m installed count fills in as each
- * backend answers. A package matches its backend's listing through the
- * plugin's `packageIdentity` rule (ADR 0074). {@link supplierOrder} is the
- * order `f` steps through: every package, each parent in resolve order, then
- * the bundle itself (ADR 0046).
+ * backend answers. A bundle's packages, their pins and their match against
+ * a backend's listing all come from the Bundle package module
+ * (`bundles/package.ts`, ADR 0089), so the tab gives the CLI's answers.
+ * {@link supplierOrder} is the order `f` steps through: every package, each
+ * parent in resolve order, then the bundle itself (ADR 0046).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -23,57 +25,57 @@
 
 import {
   type AdoptedBundle,
-  type PinRecord,
-  keyForRecord,
-  manifestForKey,
-  resolveAdopted,
-  subtypeForRecord,
+  type AdoptedMachine,
+  type AdoptedSet,
+  type AdoptedSource,
+  offlineContext,
 } from '../bundles/adopted';
 import { type CatalogEntry, listBundles } from '../bundles/catalog';
-import { createRemoteSource } from '../bundles/remote';
+import {
+  type BundlePackage,
+  type BundlePackageSource,
+  bundlePackages,
+  listedRow,
+} from '../bundles/package';
 import {
   type BundleSource,
-  type FlatBundle,
   type ResolveContext,
   type ResolvedBundle,
   classifyReference,
-  identityRuleFor,
   resolveBundle,
 } from '../bundles/resolve';
-import type { IdentityRule, PackageRecord } from '../bundles/state';
-import type { AdoptingStore } from '../bundles/tracked-store';
-import { bundleCacheDir, bundlesDir } from '../config/paths';
-import type { ApplistKey } from '../config/schema';
+import type { PackageRecord } from '../bundles/state';
+import { bundleCacheDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import { kindForConfigKey } from '../plugins/subtype-table';
-import type { ExecRunner, PackageKind, Plugin } from '../plugins/types';
+import type { Plugin } from '../plugins/types';
+import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, CHECKING } from './checks';
 import { type Row, judgedRow, rowKey } from './rows';
-import { type ScrollKey, scrollKey } from './scroll';
-import type { VerbRequest } from './session';
-import { isReturn } from './widgets';
+import { scrollTo } from './scroll';
 
 /** Where a definition lives, as the source column says it. */
 export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
 
-/** One package a bundle resolves to, before any backend answers. */
-export interface BundlePackage {
+/**
+ * One package of a bundle as the tab lists it, before any backend answers:
+ * its Bundle package row, with the backend and name its package table shows.
+ */
+export interface TabPackage extends BundlePackage {
   /** The plugin id of its bundle target. */
   readonly backend: string;
-  /** Its PackageKind, to match it against the backend's listing. */
-  readonly kind: PackageKind;
-  /** The subtype whose key lists it, for a target with subtypes. */
-  readonly subtype?: string;
-  /** The package name, or the label of an App Store id. */
+  /** The package name, or the label of an App Store app. */
   readonly name: string;
-  /** The App Store id. */
-  readonly id?: string;
-  /** The version ceiling the bundle's chain pins it at, nearest first. */
-  readonly pin?: string;
-  /** The first bundle in resolve order that listed it (ADR 0057). */
-  readonly from: string;
+}
+
+/** A bundle's packages as the tab lists them, one Bundle package row each. */
+export function tabPackages(plugins: readonly Plugin[], source: BundlePackageSource): TabPackage[] {
+  return bundlePackages(plugins, source).map((pkg) => ({
+    ...pkg,
+    backend: pkg.target,
+    name: pkg.ref.name,
+  }));
 }
 
 /** One bundle the tab lists, as {@link loadBundles} read it. */
@@ -104,7 +106,7 @@ export interface BundleEntry {
    */
   readonly shadowedBy?: string;
   /** What it resolves to, or, when it does not resolve, its last-known set. */
-  readonly packages: readonly BundlePackage[];
+  readonly packages: readonly TabPackage[];
   /** The package names it gained and lost since its last-known set. Present only when it moved. */
   readonly moved?: { readonly added: readonly string[]; readonly dropped: readonly string[] };
   /** Dropped packages macup installed and nothing else claims (ADR 0063). */
@@ -113,21 +115,10 @@ export interface BundleEntry {
   readonly problem?: string;
 }
 
-/** What {@link loadBundles} reads. */
-export interface BundleLoadInput {
+/** What {@link loadBundles} reads beside the round's set: the applist, and the machine the other definitions resolve on. */
+export interface BundleLoadInput extends AdoptedMachine {
   /** The literal applist: its lists, `bundles:` and `bundle-definitions:`. */
-  readonly store: Pick<AdoptingStore, 'list' | 'adoptedBundles' | 'bundleDefinitions'>;
-  /** The applist this run reads. */
-  readonly applistPath: string;
-  /** For the bundles, cache and state directories. */
-  readonly env: Readonly<Record<string, string | undefined>>;
-  readonly home: string;
-  /** For a relative path reference. */
-  readonly cwd: string;
-  /** The runner a fetch would go through. The read is offline, so nothing reaches it. */
-  readonly exec: ExecRunner;
-  /** The plugins whose keys and identity rules apply. The built-ins when absent. */
-  readonly plugins?: readonly Plugin[];
+  readonly store: AdoptedSource;
 }
 
 const homeRelative = (path: string, home: string): string =>
@@ -148,78 +139,19 @@ function whereOf(source: BundleSource, home: string): string {
   }
 }
 
-function flatPackages(
-  flat: FlatBundle,
-  plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  return flat.packages.flatMap((pkg): BundlePackage[] => {
-    const manifest = manifestForKey(plugins, pkg.key);
-    if (manifest === undefined) return [];
-    const subtype = manifest.subtypes?.find((s) => s.configKey === pkg.key)?.id;
-    const same = identity(manifest.id, pkg.name);
-    const pin = flat.pins.find(
-      (p) =>
-        p.target === manifest.id &&
-        (p.subtype === undefined || p.subtype === subtype) &&
-        identity(manifest.id, p.name) === same,
-    )?.version;
-    return [
-      {
-        backend: manifest.id,
-        kind: kindForConfigKey(manifest, pkg.key as ApplistKey),
-        ...(subtype === undefined ? {} : { subtype }),
-        name: pkg.name,
-        ...(pkg.id === undefined ? {} : { id: pkg.id }),
-        ...(pin === undefined ? {} : { pin }),
-        from: pkg.from,
-      },
-    ];
-  });
-}
-
-// A dangling bundle's last-known set, which stands in for it (ADR 0080),
-// each package supplied by `from`, the name the row goes by.
-function recordPackages(
-  bundle: AdoptedBundle,
-  from: string,
-  plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  return bundle.packages.flatMap((record): BundlePackage[] => {
-    const key = keyForRecord(plugins, record);
-    const manifest = key === undefined ? undefined : manifestForKey(plugins, key);
-    if (key === undefined || manifest === undefined) return [];
-    const subtype = subtypeForRecord(plugins, record);
-    const pin = bundle.pins.find(
-      (p: PinRecord) =>
-        p.target === record.target &&
-        p.kind === record.kind &&
-        identity(p.target, p.name) === identity(record.target, record.name),
-    )?.version;
-    return [
-      {
-        backend: manifest.id,
-        kind: kindForConfigKey(manifest, key as ApplistKey),
-        ...(subtype === undefined ? {} : { subtype }),
-        name: record.name,
-        ...(pin === undefined ? {} : { pin }),
-        from,
-      },
-    ];
-  });
-}
-
-/** What a bundle resolves to, else its last-known set, else nothing. */
+/**
+ * What a bundle resolves to, else its last-known set, else nothing. A
+ * dangling bundle's last-known set stands in for it (ADR 0080), each package
+ * supplied by `name`, the name the row goes by.
+ */
 function packagesOf(
   resolved: ResolvedBundle | undefined,
   adopted: AdoptedBundle | undefined,
   name: string,
   plugins: readonly Plugin[],
-  identity: IdentityRule,
-): BundlePackage[] {
-  if (resolved !== undefined) return flatPackages(resolved.flat, plugins, identity);
-  return adopted === undefined ? [] : recordPackages(adopted, name, plugins, identity);
+): TabPackage[] {
+  if (resolved !== undefined) return tabPackages(plugins, { flat: resolved.flat });
+  return adopted === undefined ? [] : tabPackages(plugins, { lastKnown: adopted, from: name });
 }
 
 // Where a reference the catalog does not hold was defined: its last-known
@@ -278,43 +210,23 @@ async function resolveQuietly(
 /**
  * Every bundle the tab lists: each definition a bare name reaches, in the
  * catalog's order, then each adopted reference the catalog does not hold,
- * such as a dangling one, in `bundles:` order.
- * @throws whatever reading the bundles directory, the cache or `state.yaml`
- * throws other than a missing or damaged file.
+ * such as a dangling one, in `bundles:` order. The adopted ones read `set`,
+ * the round's adopted set.
+ * @throws whatever reading the bundles directory or the cache throws other
+ * than a missing file.
  */
-export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]> {
+export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Promise<BundleEntry[]> {
   const plugins = input.plugins ?? BUILTIN_PLUGINS;
-  const identity = identityRuleFor(plugins);
   const { env, home } = input;
-  const refs = input.store.adoptedBundles();
   const definitions = input.store.bundleDefinitions();
-  const cacheDir = bundleCacheDir(env, home);
-  const ctx: ResolveContext = {
-    definitions,
-    applistPath: input.applistPath,
-    bundlesDir: bundlesDir(env, home),
-    home,
-    cwd: input.cwd,
-    // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
-    remote: createRemoteSource({ exec: input.exec, cacheDir, offline: true }),
-  };
+  // The definitions the set does not hold resolve as the set's did.
+  const ctx = offlineContext(definitions, input);
   const catalog = await listBundles({
     definitions,
     applistPath: input.applistPath,
-    adopted: refs,
+    adopted: input.store.adoptedBundles(),
     bundlesDir: ctx.bundlesDir,
-    cacheDir,
-  });
-  const set = await resolveAdopted({
-    refs,
-    literal: input.store,
-    definitions,
-    applistPath: input.applistPath,
-    env,
-    home,
-    cwd: input.cwd,
-    exec: input.exec,
-    plugins,
+    cacheDir: bundleCacheDir(env, home),
   });
 
   const shown = new Set<AdoptedBundle>();
@@ -349,7 +261,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       parents: parentsOf(resolved),
       adopted: entry.adopted,
       ...(winner === undefined ? {} : { shadowedBy: whereOf(winner.source, home) }),
-      packages: packagesOf(resolved, adopted, entry.name, plugins, identity),
+      packages: packagesOf(resolved, adopted, entry.name, plugins),
       ...drift(adopted),
       ...(problem === undefined ? {} : { problem }),
     });
@@ -371,7 +283,7 @@ export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]
       extends: resolved?.body.extends ?? [],
       parents: parentsOf(resolved),
       adopted: true,
-      packages: packagesOf(resolved, bundle, name, plugins, identity),
+      packages: packagesOf(resolved, bundle, name, plugins),
       ...drift(bundle),
       ...(bundle.dangling === undefined ? {} : { problem: bundle.dangling }),
     });
@@ -416,17 +328,17 @@ export function packageRows(
   plugins: readonly Plugin[],
   checks: ReadonlyMap<string, BackendCheck>,
 ): BundlePackageRow[] {
-  const identity = identityRuleFor(plugins);
   return entry.packages.map((pkg): BundlePackageRow => {
     const base = {
-      key: rowKey(pkg.backend, pkg.kind, pkg.name),
+      key: rowKey(pkg.backend, pkg.ref.kind, pkg.name),
       backend: pkg.backend,
       name: pkg.name,
       tracked: entry.adopted,
-      ...(pkg.subtype === undefined ? {} : { subtype: pkg.subtype }),
+      ...(pkg.ref.subtype === undefined ? {} : { subtype: pkg.ref.subtype }),
       ...(pkg.pin === undefined ? {} : { pin: pkg.pin }),
     };
-    if (!plugins.some((p) => p.manifest.id === pkg.backend)) {
+    const plugin = plugins.find((p) => p.manifest.id === pkg.backend);
+    if (plugin === undefined) {
       return {
         ...base,
         state: 'unavailable',
@@ -434,15 +346,10 @@ export function packageRows(
         from: pkg.from,
       };
     }
-    const same = identity(pkg.backend, pkg.name);
     const row = judgedRow(
       base,
       checks.get(pkg.backend) ?? CHECKING,
-      (s) =>
-        s.ref.kind === pkg.kind &&
-        (pkg.id !== undefined && s.ref.id !== undefined
-          ? s.ref.id === pkg.id
-          : identity(pkg.backend, s.ref.name) === same),
+      (s) => listedRow([s], plugin, pkg.ref) !== undefined,
     );
     return { ...row, from: pkg.from };
   });
@@ -596,40 +503,45 @@ export function tabView(
 }
 
 /**
- * The cursors after one key with `page` rows in view, or undefined when the
- * tab does not take the key. On the bundle table the scroll keys move the
- * cursor and Enter opens the bundle at it. In a bundle the scroll keys move
- * through its packages, `f` steps to the next supplier and Escape goes back.
+ * What a bundles tab key does to its cursors, as the key map routes it
+ * (`keymap.ts`): a scroll move, open the bundle at the cursor, go back to the
+ * table, or step an open bundle to its next supplier.
  */
-export function cursorKey(
+export type CursorStep =
+  | { readonly kind: 'move'; readonly move: ScrollMove }
+  | { readonly kind: 'open' }
+  | { readonly kind: 'back' }
+  | { readonly kind: 'supplier' };
+
+/**
+ * The cursors after `step` with `page` rows in view. A move moves the cursor
+ * on the bundle table, or through an open bundle's packages. Open does
+ * nothing on a table with no bundles.
+ */
+export function stepCursor(
   cursor: Cursor,
   view: BundleTabView,
-  key: ScrollKey,
+  step: CursorStep,
   page: number,
-): Cursor | undefined {
-  if (view.open === undefined) {
-    const to = scrollKey(key, view.at, view.rows.length, page);
-    if (to !== undefined) return { ...cursor, at: to };
-    const row = view.rows[view.at];
-    if (isReturn(key) && row !== undefined) {
-      return { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
+): Cursor {
+  switch (step.kind) {
+    case 'move':
+      return view.open === undefined
+        ? { ...cursor, at: scrollTo(step.move, view.at, view.rows.length, page) }
+        : { ...cursor, packageAt: scrollTo(step.move, view.packageAt, view.packages.length, page) };
+    case 'open': {
+      const row = view.rows[view.at];
+      return row === undefined
+        ? cursor
+        : { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
     }
-    return undefined;
+    case 'back':
+      return { at: view.at, packageAt: 0, supplier: 0 };
+    case 'supplier':
+      return {
+        ...cursor,
+        packageAt: 0,
+        supplier: (cursor.supplier + 1) % view.suppliers.length,
+      };
   }
-  const to = scrollKey(key, view.packageAt, view.packages.length, page);
-  if (to !== undefined) return { ...cursor, packageAt: to };
-  if (key.name === 'escape') return { at: view.at, packageAt: 0, supplier: 0 };
-  if (key.name === 'f') {
-    return { ...cursor, packageAt: 0, supplier: (cursor.supplier + 1) % view.suppliers.length };
-  }
-  return undefined;
 }
-
-/** The bundle verb each action key runs on the bundle at the cursor (#351). */
-export const BUNDLE_KEYS: Readonly<
-  Record<'i' | 'u' | 'x', Extract<VerbRequest['verb'], `bundle-${string}`>>
-> = {
-  i: 'bundle-install',
-  u: 'bundle-update',
-  x: 'bundle-uninstall',
-};

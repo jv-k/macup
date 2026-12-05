@@ -112,3 +112,12 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0082](0082-the-bundle-build-settles-thirteen-gaps-the-bundle-adrs-left-open.md) | The bundle build settles thirteen gaps that the bundle ADRs left open | accepted |
 | [0083](0083-a-changes-answer-can-be-a-title-and-outdated-lists-pending-system-updates.md) | A changes answer can be a title, and `outdated` lists pending system updates | accepted |
 | [0084](0084-a-plugin-declares-its-own-dashboard-check-time-limit-in-its-manifest.md) | A plugin declares its own dashboard check time limit in its manifest | accepted |
+| [0085](0085-init-and-diff-compare-against-one-tracked-set-by-claim.md) | `init` and `diff` compare against one tracked set, by claim | accepted |
+| [0086](0086-json-owns-stdout-at-the-print-seam.md) | JSON owns stdout at the print seam | accepted |
+| [0087](0087-an-install-or-update-is-one-run-planned-then-applied-in-the-plugin-layer.md) | An install or update is one run, planned then applied in the plugin layer | accepted |
+| [0088](0088-one-completion-model-behind-the-shell-renderers.md) | One completion model behind the shell renderers | accepted |
+| [0089](0089-a-bundle-package-is-translated-only-in-the-bundle-package-module.md) | A bundle package is translated only in the bundle package module | accepted |
+| [0090](0090-app-store-state-records-carry-the-app-id-and-the-same-package-rule-compares-ids-first.md) | App Store state records carry the app id, and the same-package rule compares ids first | accepted |
+| [0091](0091-the-dashboards-keys-are-one-key-map.md) | The Dashboard's keys are one key map | accepted |
+| [0092](0092-a-plugin-verb-declares-its-subtype-default-and-one-module-reads-its-command-line.md) | A plugin verb declares its Subtype default, and one module reads its command line | accepted |
+| [0093](0093-every-reader-and-bundle-plan-judges-standing-through-one-adopted-set.md) | Every reader and every bundle plan judges standing through one adopted set | accepted |

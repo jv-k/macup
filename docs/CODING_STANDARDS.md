@@ -163,12 +163,17 @@ src/plugins/         plugin contract + registry (backends live in plugins/)
   registry.ts        enumerates built-ins, filters by OS + PATH
   selection.ts       pin/skip resolver (pure)
   defaults.ts        defaultCheck(): the shared PATH availability probe
+  operations.ts      the verbs as operations returning data (ADR 0054), and
+                     the Backend batch, runBatch (ADR 0052)
+  run.ts             the Install run / Update run: plan, then apply, in one
+                     order for every surface (ADR 0087)
 plugins/             one file per backend (sibling of src/, not under it)
   brew.ts / npm.ts / pnpm.ts / pip.ts / go.ts / cargo.ts / appstore.ts /
   xcode.ts / system.ts (mas.ts is a shared helper, not a plugin)
-src/commands/composite.ts  the `all` host surface: fan-out with per-plugin
-                            error isolation, built over the real backends
-                            rather than a plugin of its own (ADR 0053)
+src/commands/composite.ts  the `all` host surface: the list fan-out, and
+                            install and update through the run, built over
+                            the real backends rather than a plugin of its own
+                            (ADR 0053)
 src/config/          applist.yaml schema, XDG paths, backup/restore
 src/exec/            subprocess wrapper (run.ts) — central shell-out path
 src/ui/              output helpers, pickers, pager, the stream sink

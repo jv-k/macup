@@ -33,6 +33,9 @@ const PackageRecordSchema = z.object({
   target: z.string().min(1),
   kind: z.string().min(1).optional(),
   name: z.string().min(1),
+  // An App Store app's id. A record an older macup wrote has none, and no
+  // format bump came with it (ADR 0080, ADR 0090).
+  id: z.string().min(1).optional(),
 });
 
 const ProvenanceRecordSchema = PackageRecordSchema.extend({ at: z.string().min(1) });
@@ -67,7 +70,7 @@ export const StateSchema = z.object({
 
 /** The whole state document. @see {@link StateSchema} */
 export type State = z.infer<typeof StateSchema>;
-/** One package as the state file names it: a target, brew's `formula` or `cask` kind, and the name the backend lists. */
+/** One package as the state file names it: a target, brew's `formula` or `cask` kind, the name the backend lists, and an App Store app's id. */
 export type PackageRecord = z.infer<typeof PackageRecordSchema>;
 /** A package macup itself installed, and when. It names no bundle (ADR 0080). */
 export type ProvenanceRecord = z.infer<typeof ProvenanceRecordSchema>;
@@ -143,6 +146,14 @@ export async function readState(path: string): Promise<StateRead> {
     return { status: 'damaged', issues: formatApplistIssueLines(parsed.error) };
   }
   return { status: 'valid', state: parsed.data };
+}
+
+/** Why no bundle verb writes a damaged state file: a writer never treats it as empty (ADR 0080). */
+export function damagedForWrite(path: string, issues: readonly string[]): ErrInvalidConfig {
+  return new ErrInvalidConfig(
+    path,
+    `state.yaml is damaged, so no bundle verb can write it (${issues.join('; ')}). Run \`macup doctor\`.`,
+  );
 }
 
 /**
@@ -259,16 +270,16 @@ export async function takeStateLock(
 export type IdentityRule = (target: string, name: string) => string;
 
 /**
- * Whether two records name one package, whichever spelling each side used:
- * same target, same kind (a brew formula and cask sharing a name are two
- * packages, ADR 0035), same identity.
+ * Whether two records name one package, whichever spelling each side used.
+ * When both carry an id (an App Store app), the same target and id make one
+ * package, whatever each is labelled (ADR 0090). Otherwise, as for a record an
+ * older macup wrote with no id: same target, same kind (a brew formula and
+ * cask sharing a name are two packages, ADR 0035), same identity.
  */
 export function samePackage(a: PackageRecord, b: PackageRecord, identity: IdentityRule): boolean {
-  return (
-    a.target === b.target &&
-    a.kind === b.kind &&
-    identity(a.target, a.name) === identity(b.target, b.name)
-  );
+  if (a.target !== b.target) return false;
+  if (a.id !== undefined && b.id !== undefined) return a.id === b.id;
+  return a.kind === b.kind && identity(a.target, a.name) === identity(b.target, b.name);
 }
 
 /** Whether macup installed this package, by identity. */
@@ -319,20 +330,4 @@ export function setLastKnown(state: State, bundle: string, set: LastKnownSet): S
 export function deleteLastKnown(state: State, bundle: string): State {
   const { [bundle]: _dropped, ...rest } = state.bundles;
   return { ...state, bundles: rest };
-}
-
-/**
- * The reader view of the state: residue whose package is no longer installed
- * is hidden. Readers never write, so the record leaves the disk at the next
- * bundle verb (ADR 0080).
- */
-export function residueStillInstalled(
-  state: State,
-  installed: readonly PackageRecord[],
-  identity: IdentityRule,
-): State {
-  return {
-    ...state,
-    residue: state.residue.filter((r) => installed.some((pkg) => samePackage(r, pkg, identity))),
-  };
 }

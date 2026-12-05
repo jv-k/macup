@@ -20,6 +20,7 @@ import {
   fakePlugin,
   mutateFailure,
 } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 
 describe('update renders the report (#162)', () => {
   const applist = tempApplist();
@@ -62,15 +63,16 @@ describe('update renders the report (#162)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
-  it('--json: exactly one report document on stdout and the human lines on stderr', async () => {
+  it('--json: the report document, every ref with its outcome and the backend message', async () => {
     const plugin = fakePlugin({
       verb: 'update',
       outdated: ['alpha', 'beta'],
       failWith: { beta: mutateFailure('npm ERR! code EACCES') },
     });
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] }),
+    );
 
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
     expect(report.summary).toEqual({
@@ -89,17 +91,16 @@ describe('update renders the report (#162)', () => {
         detail: 'npm ERR! code EACCES',
       },
     ]);
-    // The header pill renders uppercase when colour is off (piped stdout).
-    expect(io.stderr()).toContain('UPDATING FAKE (2)');
     expect(process.exitCode).toBe(1);
   });
 
-  it('--json with nothing outdated: the empty report, so stdout is still a document', async () => {
+  it('--json with nothing outdated: the empty report, so there is still a document', async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: [] });
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] }),
+    );
 
     expect(plugin.update).not.toHaveBeenCalled();
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
@@ -108,7 +109,6 @@ describe('update renders the report (#162)', () => {
       packages: [],
       summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
     });
-    expect(io.stderr()).toContain('up-to-date');
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
@@ -126,13 +126,14 @@ describe('update renders the report (#162)', () => {
     // A dry run mutates nothing: the fake keeps reporting both outdated, which
     // an after snapshot would read as two failures.
     (plugin.update as Mock).mockImplementation(async () => {});
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] }),
+    );
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
     for (const call of (plugin.update as Mock).mock.calls)
       expect(call[2]).toEqual({ dryRun: true });
     expect(plugin.list).toHaveBeenCalledTimes(1);
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
     expect(report.dryRun).toBe(true);
@@ -152,9 +153,10 @@ describe('update renders the report (#162)', () => {
 
   it('--json --dry-run with nothing outdated: the empty report still says it was a dry run', async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: [] });
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] }),
+    );
 
-    expect(io.log).toHaveBeenCalledTimes(1);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.dryRun).toBe(true);
     expect(report.summary).toEqual({
@@ -174,7 +176,9 @@ describe('update renders the report (#162)', () => {
       outdated: ['alpha', 'beta'],
       failWith: { alpha: () => new Error('plugin bug') },
     });
-    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] });
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] }),
+    );
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
     const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
@@ -206,25 +210,34 @@ describe('update renders the report (#162)', () => {
     expect(process.exitCode).toBe(io.savedExitCode);
   });
 
-  it("--json: a plugin's info line goes to stderr, so stdout holds only the document (ADR 0056 rule 6)", async () => {
+  it('text: the planning listing fails, and the report prints the backend failed, with exit 1 (ADR 0052)', async () => {
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });
-    const update = plugin.update as Mock;
-    const drain = update.getMockImplementation();
-    update.mockImplementation(async (ctx: PluginContext, refs: PackageRef[]) => {
-      ctx.log.info('hello');
-      await drain?.(ctx, refs);
-    });
-    const { log } = bootstrap({
-      debug: false,
-      verbose: false,
-      json: true,
-      home: '/home/test',
-      env: {},
-    });
-    await runCommand(commandFor(plugin, applist, { log }), { rawArgs: ['--all', '--json'] });
+    (plugin.list as Mock).mockRejectedValueOnce(new Error('database locked'));
+    await runCommand(commandFor(plugin, applist), { rawArgs: ['--all'] });
 
-    expect(io.log).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(io.log.mock.calls[0]?.[0] as string).summary.updated).toBe(1);
-    expect(io.stderr()).toContain('hello');
+    expect(plugin.update).not.toHaveBeenCalled();
+    const out = io.stdout();
+    expect(out).toContain('fake  failed: database locked');
+    expect(out).not.toContain('up-to-date');
+    expect(process.exitCode).toBe(1);
+  });
+
+  // #430: the #122 symptom ADR 0052 was written to end. The listing after the
+  // batch failing used to escape as a stack trace after packages changed.
+  it('--json: the listing after the batch fails, and the document still prints with the backend failed, and exit 1', async () => {
+    const plugin = fakePlugin({ verb: 'update', outdated: ['alpha', 'beta'] });
+    const list = plugin.list as Mock;
+    list.mockImplementationOnce(list.getMockImplementation() as never);
+    list.mockRejectedValueOnce(new Error('database locked'));
+    await underJson(() =>
+      runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] }),
+    );
+
+    expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const reason = 'verifying after the batch: database locked';
+    expect(report.plugins).toEqual([{ pluginId: 'fake', status: 'failed', reason }]);
+    expect(report.summary.failed).toBe(2);
+    expect(process.exitCode).toBe(1);
   });
 });

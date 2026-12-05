@@ -18,8 +18,9 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { UNDO_ARGS } from '../cli/surface';
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
@@ -132,13 +133,13 @@ export function undoTarget(args: ParsedArgs): 'applist' | 'run' {
 
 /**
  * Wires {@link runUndoRun} to the run records, the registry and macup's
- * confirm. Under `--json` the preview, the notices and the prompt go to
- * stderr, so stdout holds the report document alone (ADR 0052 rule 7).
+ * confirm. Under `--json` the print seam puts the preview and the notices on
+ * stderr, and the prompt draws there by default, so stdout holds the report
+ * document alone (ADR 0052 rule 7, ADR 0086).
  */
 export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const dryRun = args['dry-run'] === true;
   const yes = args.yes === true;
-  const json = args.json === true;
   const report = await runUndoRun(
     {
       runs: new RunStore(runsDir(deps.env, deps.home)),
@@ -150,30 +151,28 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
         const ans = await confirm({
           message: `Put ${count} package(s) back to the versions they had before the run?`,
           initialValue: false,
-          ...(json ? { output: process.stderr } : {}),
         });
         return confirmed(ans);
       },
-      print: json ? log.printErr : log.print,
+      print: log.print,
     },
     { dryRun },
   );
-  if (report) printMutationReport(report, json);
+  if (report) printMutationReport(report);
+}
+
+/**
+ * `macup undo`'s run body: the applist revert, or the update run's with `--run`.
+ * @throws ErrUsage from {@link undoTarget}.
+ */
+export function runUndoCommand(args: ParsedArgs, deps: CliDeps): Promise<void> {
+  return undoTarget(args) === 'run' ? runUndoRunAction(args, deps) : runUndoAction(args, deps);
 }
 
 /** `macup undo`, and `macup undo --run`. */
-export class UndoAction implements ActionCommand {
-  readonly name = 'undo';
-  readonly description = 'Revert the applist to the most recent backup (with a diff preview).';
-  readonly args = {
-    undo: {
-      type: 'boolean' as const,
-      description: 'Revert the applist to the most recent backup (with a diff preview).',
-    },
-    ...UNDO_ARGS,
-  };
-
-  /** @throws ErrUsage from {@link undoTarget}. */
-  run = (args: ParsedArgs, deps: CliDeps): Promise<void> =>
-    undoTarget(args) === 'run' ? runUndoRunAction(args, deps) : runUndoAction(args, deps);
+export function buildUndoCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('undo'),
+    run: ({ args }) => runUndoCommand(args, deps),
+  });
 }

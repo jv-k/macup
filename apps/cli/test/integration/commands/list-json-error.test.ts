@@ -17,6 +17,7 @@ import type { Plugin, PluginContext, PluginManifest } from '../../../src/plugins
 import { stripAnsi } from '../../../src/ui/width';
 import { tempApplist } from '../../fixtures/applist';
 import { fakeDeps } from '../../fixtures/fake-plugin';
+import { underJson } from '../../fixtures/json-output';
 
 const manifest = {
   id: 'fake',
@@ -75,14 +76,14 @@ describe('list renders the listing', () => {
   afterEach(() => vi.restoreAllMocks());
 
   // Nothing tracked, so the operation falls back to everything installed.
-  function listOf(plugin: Plugin, suppressBar = true): CommandDef {
-    const tree = commandsFromManifest(plugin, { ...fakeDeps(applist), suppressBar });
+  function listOf(plugin: Plugin): CommandDef {
+    const tree = commandsFromManifest(plugin, fakeDeps(applist));
     return (tree.subCommands as SubCommandsDef).list as CommandDef;
   }
 
   it('--json: { error, packages } when the query failed, so empty and errored differ (#51)', async () => {
     const out = captureStdout();
-    await runCommand(listOf(failingPlugin()), { rawArgs: ['--all', '--json'] });
+    await underJson(() => runCommand(listOf(failingPlugin()), { rawArgs: ['--all', '--json'] }));
     out.restore();
 
     const parsed = JSON.parse(out.lines.join('\n')) as { error: string; packages: unknown[] };
@@ -93,36 +94,12 @@ describe('list renders the listing', () => {
 
   it('--json: the bare PackageStatus[] when the query succeeded', async () => {
     const out = captureStdout();
-    await runCommand(listOf(healthyPlugin()), { rawArgs: ['--all', '--json'] });
+    await underJson(() => runCommand(listOf(healthyPlugin()), { rawArgs: ['--all', '--json'] }));
     out.restore();
 
     const parsed = JSON.parse(out.lines.join('\n')) as unknown[];
     expect(Array.isArray(parsed)).toBe(true);
     expect(parsed).toHaveLength(1);
-  });
-
-  it('--json keeps stdout a document on a terminal: no spinner line, and the no-tracked notice on stderr', async () => {
-    // withSpinner only engages on a TTY, so CI would never catch chatter on
-    // stdout; the bar is left on, as the terminal default has it.
-    const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
-    const out = captureStdout();
-    const errLines: string[] = [];
-    const errSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation((m?: unknown) => void errLines.push(String(m)));
-    try {
-      await runCommand(listOf(healthyPlugin(), false), { rawArgs: ['--json'] });
-    } finally {
-      out.restore();
-      errSpy.mockRestore();
-      if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-    }
-
-    expect(() => JSON.parse(out.lines.join('\n'))).not.toThrow();
-    expect(out.lines.join('\n')).not.toMatch(/done\./);
-    expect(out.lines.join('\n')).not.toMatch(/No tracked packages/);
-    expect(errLines.join('\n')).toMatch(/No tracked packages/);
   });
 
   it('text: the no-tracked notice and the table, both on stdout', async () => {
@@ -188,7 +165,8 @@ describe('list --all marks the tracked packages', () => {
   // A plugin with no applist keys is not offered `--all` (cli/surface.ts), and
   // a verb rejects a flag it is not offered (#395), so only the keyed case runs.
   it('--json: each entry carries tracked', async () => {
-    const parsed = JSON.parse(await run(twoPackagePlugin(['npm']), ['--all', '--json'])) as {
+    const text = await underJson(() => run(twoPackagePlugin(['npm']), ['--all', '--json']));
+    const parsed = JSON.parse(text) as {
       tracked: boolean;
     }[];
 

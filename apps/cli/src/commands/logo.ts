@@ -1,24 +1,26 @@
 /**
- * `--logo` flag action: print the Apple logo at an optional scale.
+ * `macup logo [scale]`: print the Apple logo at an optional scale.
  *
- * Scale is parsed as a number in the half-open range (0, 1]. Empty string
- * (bare `--logo`) means "use the default of 1.0". Invalid input writes an
- * error and sets exit code 1 — citty's args parser already accepts the
- * flag at the type level, but it doesn't validate the numeric range.
+ * The scale is a number in the half-open range (0, 1], and an omitted one
+ * draws at 1. Invalid input writes an error and sets exit code 1: citty
+ * parses the positional as a string, and does not check the range.
  *
  * @module
  */
 
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { renderAppleLogo } from '../ui/logo';
 
 /** `macup logo`: print the logo, optionally scaled. */
 export async function runLogo(args: ParsedArgs, deps: CliDeps): Promise<void> {
   let scale = 1;
-  if (args.logo !== '') {
-    const parsed = Number(args.logo);
+  const value = args.scale;
+  if (value !== undefined && value !== '') {
+    const parsed = Number(value);
     if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 1) {
-      console.error(`error: invalid --logo scale "${args.logo}" (expected number in (0, 1]).`);
+      console.error(`error: invalid logo scale "${value}" (expected a number in (0, 1]).`);
       process.exitCode = 1;
       return;
     }
@@ -27,17 +29,10 @@ export async function runLogo(args: ParsedArgs, deps: CliDeps): Promise<void> {
   console.log(renderAppleLogo({ color: deps.color, scale }));
 }
 
-/** `macup logo`. */
-export class LogoAction implements ActionCommand {
-  readonly name = 'logo';
-  readonly description = 'Print the Apple logo (optional scale: 0.25, 0.5, 0.75, or 1).';
-  readonly args = {
-    logo: {
-      type: 'string' as const,
-      required: false,
-      description: 'Print the Apple logo (optional scale: 0.25, 0.5, 0.75, or 1).',
-    },
-  };
-
-  run = runLogo;
+/** `macup logo [scale]`. */
+export function buildLogoCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('logo'),
+    run: ({ args }) => runLogo(args, deps),
+  });
 }

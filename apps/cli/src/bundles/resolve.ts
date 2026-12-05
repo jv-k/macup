@@ -27,7 +27,7 @@ import { expandUserPath } from '../config/paths';
 import { formatApplistIssueLines } from '../config/schema';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { PackageRef, Plugin } from '../plugins/types';
+import { identityRuleFor } from './package';
 import { type BundleBody, BundleSchema, LABELED_TARGETS } from './schema';
 import type { IdentityRule } from './state';
 
@@ -205,15 +205,6 @@ const ENVELOPE = new Set(['name', 'description', 'version', 'extends', 'pins']);
 // The warnings of one resolve, each once, with the shadows also kept apart.
 class Notes extends Set<string> {
   readonly shadows = new Set<string>();
-}
-
-/**
- * The package identity rule of a plugin set: each plugin's `packageIdentity`,
- * or the name itself (ADR 0074).
- */
-export function identityRuleFor(plugins: readonly Plugin[]): IdentityRule {
-  return (target, name) =>
-    plugins.find((p) => p.manifest.id === target)?.manifest.packageIdentity?.(name) ?? name;
 }
 
 /** The bundle name a file answers to: its base name without `.yaml` or `.yml`. */
@@ -561,41 +552,4 @@ export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<R
     warnings: [...warnings],
     shadows: [...warnings.shadows],
   };
-}
-
-/** One package a bundle resolves to, as a plugin acts on it, with the bundle that first supplied it. */
-export interface BundlePackage {
-  /** The ref the target's plugin installs. */
-  readonly ref: PackageRef;
-  /** The first bundle in traversal order that listed it (ADR 0057). */
-  readonly from: string;
-}
-
-/**
- * A flattened bundle as `PackageRef`s per target plugin id. `kind` and
- * `subtype` come from the manifest's subtype table, and an `appstore` entry
- * carries its id in `ref.id` and its label in `ref.name`.
- */
-export function resolvedPackages(
-  flat: FlatBundle,
-  plugins: readonly Plugin[] = BUILTIN_PLUGINS,
-): Record<string, BundlePackage[]> {
-  const out: Record<string, BundlePackage[]> = {};
-  for (const pkg of flat.packages) {
-    const manifest = plugins.find((p) =>
-      (p.manifest.configKeys as readonly string[]).includes(pkg.key),
-    )?.manifest;
-    // The bundle schema derives its keys from the same manifests, so a key
-    // with no plugin only arises from a caller passing a narrower set.
-    if (manifest === undefined) continue;
-    const subtype = manifest.subtypes?.find((s) => s.configKey === pkg.key);
-    const ref: PackageRef = {
-      kind: subtype?.kind ?? manifest.id,
-      name: pkg.name,
-      ...(subtype === undefined ? {} : { subtype: subtype.id }),
-      ...(pkg.id === undefined ? {} : { id: pkg.id }),
-    };
-    out[manifest.id] = [...(out[manifest.id] ?? []), { ref, from: pkg.from }];
-  }
-  return out;
 }

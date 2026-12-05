@@ -10,11 +10,12 @@
  * `confirmRemoval`, which lists the removal set, defaults to no, aborts with
  * no terminal unless `--yes`, and pre-authorizes root (ADR 0039, ADR 0040).
  * `update` renders its place and upgrade reports as one table, then the
- * surplus (ADR 0063, ADR 0082 decision 12). `add` and `remove` edit one
- * bundle file, and `fetch` fills the cache (ADR 0062, ADR 0082).
+ * upgrade's withheld buckets and the surplus (ADR 0034, ADR 0063, ADR 0082
+ * decision 12). `add` and `remove` edit one bundle file, and `fetch` fills
+ * the cache (ADR 0062, ADR 0082).
  *
- * `--json` prints the report document alone on stdout, and every warning
- * goes to stderr (ADR 0056).
+ * `--json` prints the report document alone on stdout, and every human line,
+ * the preview and the warnings included, goes to stderr (ADR 0056, ADR 0086).
  *
  * @module
  */
@@ -23,6 +24,7 @@ import { applyBackout, planBackout } from '../bundles/backout';
 import { isLabeled } from '../bundles/document';
 import { type BundleEditAction, editBundle } from '../bundles/edit';
 import {
+  type BundleInstallPlan,
   applyBundleInstall,
   bundleExitCode,
   placingPlugins,
@@ -43,6 +45,7 @@ import { type ApplistRead, ConfigStore } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
 import { type Elevation, dryRunElevationNote } from '../plugins/elevation';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
+import { configKeyForSubtype } from '../plugins/subtype-table';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
 import {
@@ -58,8 +61,8 @@ import {
   surplusSection,
   updateTable,
 } from './bundle-render';
-import { exitCodeFor, renderJson } from './mutation-report';
-import { subtypeFromArgs, validateSubtypeArg } from './subtype';
+import { exitCodeFor, withheldLines } from './mutation-report';
+import { readSubtypeArgs } from './verb-args';
 
 /** A bundle verb's handler: its parsed args, the run's deps, and how it asks. */
 export type BundleHandler = (
@@ -134,9 +137,10 @@ export async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
 
 const flag = (args: ParsedArgs, name: string): boolean => args[name] === true;
 
-// The human output, which `--json` keeps off stdout so the document is alone there.
-function printer(json: boolean): (text: string) => void {
-  return json ? () => {} : (text) => logui.print(text);
+// The plan's warnings the preview header does not carry: the untracked one,
+// which the text report prints in its effect line and `--json` on its own.
+function unheaded(plan: BundleInstallPlan): string[] {
+  return plan.warnings.filter((w) => !plan.resolved.warnings.includes(w));
 }
 
 // The line a dry run prints for each operation that would need root.
@@ -156,8 +160,7 @@ function dryRunNotes(acting: readonly [readonly Plugin[], ElevatableOperation][]
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const installVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
+  const json = logui.isJsonOutput();
   const bdeps = await bundleDeps(deps);
   const plugins = pluginsOf(bdeps);
   const plan = await planBundleInstall(String(args.name), bdeps, {
@@ -166,21 +169,22 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
     refresh: flag(args, 'refresh'),
   });
   // The header carries the resolve warnings, and the effect line the
-  // untracked one. Under --json both go to stderr.
-  if (json) warnAll(plan.warnings);
-  print(previewHeader(plan, deps.color));
+  // untracked one. Under --json the print seam puts the preview on stderr
+  // (ADR 0086), and the untracked warning goes there on its own.
+  if (json) warnAll(unheaded(plan));
+  logui.print(previewHeader(plan, deps.color));
   const acting = placingPlugins(plan);
   let elevation: Elevation | undefined;
   if (plan.dryRun) {
-    for (const note of dryRunNotes([[acting, 'install']])) print(note);
+    for (const note of dryRunNotes([[acting, 'install']])) logui.print(note);
   } else {
-    print('');
-    print(bundleReportText(plan.preview, plugins, deps.color));
+    logui.print('');
+    logui.print(bundleReportText(plan.preview, plugins, deps.color));
     elevation = await authorizeBundle(acting, 'install', prompts, deps);
   }
   const result = await applyBundleInstall(plan, bdeps, withElevation(elevation));
   if (json) {
-    console.log(renderJson(result.report));
+    logui.printDocument(result.report);
   } else {
     const bundle = plan.portable ?? plan.name;
     logui.print(
@@ -212,8 +216,6 @@ export const installVerb: BundleHandler = async (args, deps, prompts) => {
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
   const name = String(args.name);
   const bdeps = await bundleDeps(deps);
   const plugins = pluginsOf(bdeps);
@@ -221,10 +223,10 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
     dryRun: flag(args, 'dry-run'),
     zap: flag(args, 'zap'),
   });
-  print(`  ${logui.header(plan.bundle, undefined, deps.color)}`);
+  logui.print(`  ${logui.header(plan.bundle, undefined, deps.color)}`);
   let elevation: Elevation | undefined;
   if (plan.dryRun) {
-    for (const note of dryRunNotes([[plan.elevating, 'uninstall']])) print(note);
+    for (const note of dryRunNotes([[plan.elevating, 'uninstall']])) logui.print(note);
   } else {
     const consent = await confirmRemoval(plan, {
       command: `bundle uninstall ${name}`,
@@ -232,17 +234,16 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
       prompts,
       deps,
       plugins,
-      json,
     });
     if (consent === null) {
-      (json ? logui.printErr : logui.print)(logui.info('Nothing removed.'));
+      logui.print(logui.info('Nothing removed.'));
       return;
     }
     elevation = consent.elevation;
   }
   const report = await applyBackout(plan, bdeps, withElevation(elevation));
-  if (json) {
-    console.log(renderJson(report));
+  if (logui.isJsonOutput()) {
+    logui.printDocument(report);
   } else {
     const { applistRef } = plan.forget;
     const dropped =
@@ -271,8 +272,7 @@ export const uninstallVerb: BundleHandler = async (args, deps, prompts) => {
  * @throws ErrStateLocked when another macup holds the state lock.
  */
 export const updateVerb: BundleHandler = async (args, deps, prompts) => {
-  const json = flag(args, 'json');
-  const print = printer(json);
+  const json = logui.isJsonOutput();
   const name = String(args.name);
   const prune = flag(args, 'prune');
   const bdeps = await bundleDeps(deps);
@@ -283,8 +283,8 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
     prune,
   });
   const { place } = plan;
-  if (json) warnAll(place.warnings);
-  print(previewHeader(place, deps.color));
+  if (json) warnAll(unheaded(place));
+  logui.print(previewHeader(place, deps.color));
   const placing = placingPlugins(place);
   const updating = upgradingPlugins(plan);
   let elevation: Elevation | undefined;
@@ -294,7 +294,7 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       [updating, 'update'],
       [plan.prune?.elevating ?? [], 'uninstall'],
     ]);
-    for (const note of notes) print(note);
+    for (const note of notes) logui.print(note);
   } else {
     if (plan.prune !== undefined) {
       const consent = await confirmRemoval(plan.prune, {
@@ -303,10 +303,9 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
         prompts,
         deps,
         plugins,
-        json,
       });
       if (consent === null) {
-        (json ? logui.printErr : logui.print)(logui.info('Nothing changed.'));
+        logui.print(logui.info('Nothing changed.'));
         return;
       }
       elevation = consent.elevation;
@@ -315,16 +314,22 @@ export const updateVerb: BundleHandler = async (args, deps, prompts) => {
       (await authorizeBundle(placing, 'install', prompts, deps)) ??
       (await authorizeBundle(updating, 'update', prompts, deps));
   }
-  const result = await applyBundleUpdate(plan, bdeps, withElevation(elevation));
+  const result = await applyBundleUpdate(plan, bdeps, {
+    ...withElevation(elevation),
+    ...(deps.recordRun === undefined ? {} : { recordRun: deps.recordRun }),
+  });
+  const held = result.withheld.flatMap((w) => withheldLines(w, `${w.pluginId}: `));
   if (json) {
-    const { warnings: _warnings, ...document } = result;
-    console.log(JSON.stringify(document, null, 2));
+    for (const line of held) logui.print(line);
+    const { warnings: _warnings, withheld: _withheld, ...document } = result;
+    logui.printDocument(document);
   } else {
     const bundle = place.portable ?? place.name;
     logui.print(
       [
         '',
         updateTable(result, plugins, deps.color),
+        ...(held.length === 0 ? [] : ['', ...held]),
         ...surplusSection(
           bundle,
           result.surplus.map((s) => s.record),
@@ -356,14 +361,12 @@ function bundleTarget(id: string): Plugin {
 }
 
 // The key the package sits under: the subtype's key from `--formula` or
-// `--cask`, read as `track` reads them, else the plugin's one key.
+// `--cask`, read as `track` reads them, else the plugin's one key. The
+// shortcuts only: these verbs declare no `--subtype`.
+/** @throws ErrUsage on two shortcut flags at once (see `readSubtypeArgs`). */
 function targetKey(plugin: Plugin, args: ParsedArgs): string {
-  const flags = { ...args, subtype: undefined };
-  const valid = validateSubtypeArg(plugin, flags);
-  if (!valid.ok) throw new ErrUsage(valid.error);
-  const subtype = subtypeFromArgs(plugin, flags);
-  const entry = plugin.manifest.subtypes?.find((s) => s.id === subtype);
-  return entry?.configKey ?? (plugin.manifest.configKeys[0] as string);
+  const subtype = readSubtypeArgs(plugin, { ...args, subtype: undefined }, 'first');
+  return configKeyForSubtype(plugin.manifest, subtype) as string;
 }
 
 // An App Store app's label: the name `list()` gives the installed app with this id.

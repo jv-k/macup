@@ -26,8 +26,9 @@ import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrAmbiguousPackage, ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText } from './helpers';
-import { type ProbeOptions, errorMessage, probeOrThrow } from './probe';
-import { type SelectionPolicy, resolveSelection } from './selection';
+import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
+import { type ProbeOptions, errorMessage, probe, probeOrThrow, probeOutcomeReason } from './probe';
+import { type NameIdentity, type SelectionPolicy, ownName, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
   ListOptions,
@@ -53,6 +54,36 @@ export interface TrackedStore {
    * (ADR 0063). Absent on a store with no adopted bundles.
    */
   marker?(pluginId: string, ref: PackageRef): RowMarker | undefined;
+  /**
+   * Who holds a name in the tracked set: `applist` for a literal entry, then
+   * each adopted bundle that lists the package, by reference and in
+   * `bundles:` order (#433). Empty when nothing does. Absent on a store with
+   * no adopted bundles, where every listed name is the applist's.
+   */
+  claims?(key: ApplistKey, name: string): readonly string[];
+  /**
+   * The adopted bundles that contribute nothing: dangling, with no last-known
+   * set to stand in (#433). Absent means none.
+   */
+  unresolved?(): readonly UnresolvedBundle[];
+  /**
+   * The backend id a tracked name carries: an App Store app's id, from an
+   * adopted bundle that lists the app by a label (ADR 0090). Undefined for a
+   * name with none, and absent on a store with no adopted bundles, so the
+   * name is matched by Package identity alone.
+   */
+  id?(key: ApplistKey, name: string): string | undefined;
+}
+
+/** The claim a literal applist entry makes, named before any bundle's (#433). */
+export const APPLIST_CLAIM = 'applist';
+
+/** An adopted bundle that does not resolve and has no last-known set, with why. */
+export interface UnresolvedBundle {
+  /** The reference as `bundles:` holds it. */
+  readonly ref: string;
+  /** Why it did not resolve, naming the fix where there is one. */
+  readonly reason: string;
 }
 
 /**
@@ -73,15 +104,12 @@ export function trackedKeys(manifest: PluginManifest, subtype?: string): Applist
   return key === undefined ? [] : [key];
 }
 
-/** The identity a plugin with no `packageIdentity` rule gives a name: the name itself. */
-export const ownName = (name: string): string => name;
-
 /**
  * The package a name denotes under this plugin, for comparing a tracked
  * spelling with another: the manifest's `packageIdentity` rule, or
  * {@link ownName} (ADR 0074).
  */
-export function identityRule(manifest: PluginManifest): (name: string) => string {
+export function identityRule(manifest: PluginManifest): NameIdentity {
   return manifest.packageIdentity ?? ownName;
 }
 
@@ -99,6 +127,53 @@ export function trackedMatches(
   return tracked.filter((t) => identity(t) === identity(name));
 }
 
+/** One tracked package as the host matches it against a listing: its spelling, and its id where it carries one. */
+export interface TrackedEntry {
+  readonly name: string;
+  /** An App Store app's id (ADR 0090). */
+  readonly id?: string;
+}
+
+/**
+ * Whether a listed ref is this tracked package (ADR 0074, amended for #429):
+ * by id where both carry one, so a bundle's relabelled App Store app is the
+ * app `mas list` names otherwise, as `samePackage` compares state records
+ * (ADR 0090). Otherwise by Package identity, so a tracked `user/tap/foo` is
+ * the `foo` brew lists. Tracked scoping in `list` and `update` and the
+ * dashboard's tracked rows all match through it.
+ */
+export function sameTracked(entry: TrackedEntry, ref: PackageRef, identity: NameIdentity): boolean {
+  if (entry.id !== undefined && ref.id !== undefined) return entry.id === ref.id;
+  return identity(entry.name) === identity(ref.name);
+}
+
+/**
+ * What this plugin tracks for this scope, as {@link trackedNames} names it,
+ * each with the id the store gives it, for matching against a listing through
+ * {@link sameTracked}.
+ */
+export function trackedEntries(
+  plugin: Plugin,
+  store: TrackedStore,
+  subtype?: string,
+): TrackedEntry[] {
+  const entries = new Map<string, TrackedEntry>();
+  for (const key of trackedKeys(plugin.manifest, subtype)) {
+    for (const name of store.list(key)) {
+      if (entries.has(name)) continue;
+      const id = store.id?.(key, name);
+      entries.set(name, id === undefined ? { name } : { name, id });
+    }
+  }
+  return [...entries.values()];
+}
+
+// Whether any of `entries` is the listed ref, under this plugin's identity rule.
+function tracksRef(plugin: Plugin, entries: readonly TrackedEntry[]): (ref: PackageRef) => boolean {
+  const identity = identityRule(plugin.manifest);
+  return (ref) => entries.some((e) => sameTracked(e, ref, identity));
+}
+
 /**
  * What this plugin tracks for this scope: the names under one subtype's key,
  * or under every declared key when no subtype is given, so a plugin with
@@ -106,11 +181,7 @@ export function trackedMatches(
  * it. De-duplicated, in key order then file order.
  */
 export function trackedNames(plugin: Plugin, store: TrackedStore, subtype?: string): string[] {
-  const names = new Set<string>();
-  for (const key of trackedKeys(plugin.manifest, subtype)) {
-    for (const name of store.list(key)) names.add(name);
-  }
-  return [...names];
+  return trackedEntries(plugin, store, subtype).map((e) => e.name);
 }
 
 /** How one {@link listPackages} call is scoped: the plugin's own `ListOptions`, plus the host-side switch. */
@@ -136,9 +207,10 @@ export interface ListResult {
    */
   readonly warnings: string[];
   /**
-   * Under `showAll` only, the names the applist tracks for the scope, so a
-   * consumer can mark them among everything installed (#5). Empty for a
-   * plugin with no applist keys, which tracks nothing.
+   * Under `showAll` only, the listed names the tracked set covers, matched as
+   * {@link sameTracked} matches them, so a consumer marks a row by its own
+   * name among everything installed (#5, #429). Empty for a plugin with no
+   * applist keys, which tracks nothing.
    */
   readonly tracked?: ReadonlySet<string>;
   /**
@@ -190,21 +262,21 @@ export async function listPackages(
       : { statuses, fellBackToAll: false, warnings };
   }
   const store = await openStore();
-  const tracked = new Set(trackedNames(plugin, store, scope.subtype));
+  const entries = trackedEntries(plugin, store, scope.subtype);
+  const isTracked = tracksRef(plugin, entries);
   const markers = markersOf(plugin, store, statuses);
   const marked = markers.size > 0 ? { markers } : {};
   if (showAll) {
+    const tracked = new Set(statuses.filter((s) => isTracked(s.ref)).map((s) => s.ref.name));
     return { statuses, fellBackToAll: false, warnings, tracked, ...marked };
   }
-  if (tracked.size === 0) {
+  if (entries.length === 0) {
     return { statuses, fellBackToAll: true, warnings, ...marked };
   }
   // A removed row stays in the listing although nothing tracks it now: the
   // marker is where a read verb says a moved bundle left it (ADR 0063).
   return {
-    statuses: statuses.filter(
-      (s) => tracked.has(s.ref.name) || markers.get(refKey(s.ref)) === 'removed',
-    ),
+    statuses: statuses.filter((s) => isTracked(s.ref) || markers.get(refKey(s.ref)) === 'removed'),
     fellBackToAll: false,
     warnings,
     ...marked,
@@ -307,6 +379,7 @@ export function selectUpdate(
     statuses,
     store.selectionFor(manifest.id),
     manifest.compareVersions,
+    identityRule(manifest),
   );
   // Unenforceable pins still upgrade (ADR 0023 stays permissive), after the
   // upgradable set, as the verb always ordered them.
@@ -318,8 +391,8 @@ export function selectUpdate(
   } else if (!scope.showAll && manifest.configKeys.length > 0) {
     // Tracked scoping by default, consistent with `install` and `list`. A
     // plugin with no applist keys (system, xcode) stays system-wide.
-    const tracked = new Set(trackedNames(plugin, store, scope.subtype));
-    selected = selected.filter((s) => tracked.has(s.ref.name));
+    const isTracked = tracksRef(plugin, trackedEntries(plugin, store, scope.subtype));
+    selected = selected.filter((s) => isTracked(s.ref));
   }
   const refs = selected.map((s) => s.ref);
   const matched = new Set(refs.map((r) => r.name));
@@ -659,6 +732,93 @@ export async function applyRefs(
     await (opts.onHealthCheck ?? ((run) => run()))(check);
   }
   return { outcomes, failures };
+}
+
+/** A backend's listing after its batch, or the one-line reason it could not be taken. */
+export type AfterListing = readonly PackageStatus[] | { readonly error: string };
+
+/** How a {@link runBatch} caller lists the backend after the batch. */
+export type AfterLister = (plugin: Plugin, ctx: PluginContext) => Promise<AfterListing>;
+
+/**
+ * How one {@link runBatch} call runs: the apply step's options, the listing
+ * the batch started from, and how to take the one after it.
+ */
+export interface BatchOptions extends ApplyOptions {
+  /** The listing before the batch: install reads it to tell `already-present` from `installed`. */
+  readonly before: readonly PackageStatus[];
+  /** The subtype the default lister scopes to. */
+  readonly subtype?: string;
+  /**
+   * Lists the backend after the batch. By default the probe, with the verb's
+   * `MUTATE_VERBS` list options and `subtype`. The Dashboard passes its own
+   * backend check, so the listing that judges the batch is the one its table
+   * shows next, and the bundle code a full listing.
+   */
+  readonly listAfter?: AfterLister;
+  /** Wraps the listing after the batch, as {@link ApplyOptions.onHealthCheck} wraps the health check. */
+  readonly onListAfter?: (list: () => Promise<AfterListing>) => Promise<AfterListing>;
+}
+
+/** What {@link runBatch} returns: the apply step's result, the run judged, and the listing after. */
+export interface BatchResult extends ApplyResult {
+  /** The backend's run, for the report. A batch never reports its backend unavailable: planning does. */
+  readonly run: RanPlugin | DryRanPlugin | FailedPlugin;
+  /** The listing taken after the batch; absent when none was taken or it failed. */
+  readonly after?: readonly PackageStatus[];
+}
+
+// The probe with the verb's listing, the same one that planned the batch, so
+// an unavailable backend surfaces the same way at both ends.
+function probeAfter(verb: MutateVerb, subtype: string | undefined): AfterLister {
+  return async (plugin, ctx) => {
+    const outcome = await probe(plugin, ctx, { subtype, ...MUTATE_VERBS[verb].listOptions });
+    if (outcome.kind === 'ok') return outcome.statuses;
+    return { error: `verifying after the batch: ${probeOutcomeReason(outcome)}` };
+  };
+}
+
+/**
+ * One Backend batch: apply the verb to these refs ({@link applyRefs}), list
+ * the backend once more, and return its run judged from that listing (ADR
+ * 0052 rule 2). With no refs it applies and lists nothing, and `before`
+ * stands for both ends. A dry run takes no listing, since nothing changed for
+ * one to show (ADR 0056). A listing that cannot be taken fails the backend as
+ * a whole, and each ref keeps the failure its own attempt recorded (ADR 0052
+ * rule 4).
+ * @throws whatever {@link applyRefs} throws, and whatever an injected
+ * `listAfter` throws (the bundle code's `listAfter` throws once the run is
+ * cancelled).
+ */
+export async function runBatch(
+  plugin: Plugin,
+  ctx: PluginContext,
+  verb: MutateVerb,
+  refs: readonly PackageRef[],
+  opts: BatchOptions,
+): Promise<BatchResult> {
+  const pluginId = plugin.manifest.id;
+  const { before } = opts;
+  if (refs.length === 0) {
+    const run: RanPlugin | DryRanPlugin = opts.dryRun
+      ? dryRan(pluginId, [])
+      : { kind: 'ran', pluginId, refs, before, after: before };
+    return { outcomes: [], failures: [], run };
+  }
+  const applied = await applyRefs(plugin, ctx, verb, refs, opts);
+  if (opts.dryRun) return { ...applied, run: dryRan(pluginId, refs, applied.failures) };
+
+  const lister = opts.listAfter ?? probeAfter(verb, opts.subtype);
+  const list = () => lister(plugin, ctx);
+  const after = await (opts.onListAfter ?? ((run) => run()))(list);
+  const failures = applied.failures.length > 0 ? { failures: applied.failures } : {};
+  if ('error' in after) {
+    return {
+      ...applied,
+      run: { kind: 'failed', pluginId, refs, reason: after.error, ...failures },
+    };
+  }
+  return { ...applied, run: { kind: 'ran', pluginId, refs, before, after, ...failures }, after };
 }
 
 /**

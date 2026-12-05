@@ -16,6 +16,8 @@ import { type MainDeps, main } from '../../src/cli/main';
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
 import type { ExecRunner } from '../../src/plugins/types';
+import { setJsonOutput } from '../../src/ui/log';
+import { fakeTerminal } from './terminal';
 
 /** What one in-process run produced. */
 export interface MainRun {
@@ -38,6 +40,12 @@ export interface MainEnv {
   readonly onPath?: readonly string[];
   /** A runner in place of the one built from `fixtures`, so a test can watch its calls. */
   readonly exec?: ExecRunner;
+  /**
+   * Fake a terminal on both streams for the run: `process.stdout.isTTY` and
+   * `process.stderr.isTTY` read true, and are put back when it ends. Off by
+   * default, so a run sees the pipe vitest gives it.
+   */
+  readonly tty?: boolean;
 }
 
 const RECORDINGS = join(import.meta.dirname, 'recordings');
@@ -90,10 +98,14 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
       onPath: (bin) => exec.onPath(bin),
     }),
   };
+  const restoreTerminal = sandbox.tty ? fakeTerminal() : () => {};
   try {
     const code = await main(['node', 'macup', ...args], deps);
     return { code, stdout: out.join(''), stderr: err.join('') };
   } finally {
     for (const spy of spies) spy.mockRestore();
+    restoreTerminal();
+    // Bootstrap set the json bit from this run's argv; the next test starts without it.
+    setJsonOutput(false);
   }
 }

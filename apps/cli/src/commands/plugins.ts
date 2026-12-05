@@ -8,7 +8,9 @@
  * @module
  */
 
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
 import { GLYPHS, paint } from '../ui/log';
@@ -159,15 +161,9 @@ export async function runPlugins(
 }
 
 /** `macup plugins`. */
-export class PluginsAction implements ActionCommand {
-  readonly name = 'plugins';
-  readonly description = 'List built-in plugins and whether each is available on this machine.';
-  readonly args = {
-    plugins: {
-      type: 'boolean' as const,
-      description: 'List built-in plugins and whether each is available on this machine.',
-    },
-  };
-
-  run = runPlugins;
+export function buildPluginsCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('plugins'),
+    run: ({ args }) => runPlugins(args, deps),
+  });
 }

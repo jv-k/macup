@@ -15,9 +15,10 @@
  * @module
  */
 
-import { type AdoptedSet, claimsOn, recordNames, resolveAdopted } from '../../../bundles/adopted';
+import { type AdoptedSet, claimsOn, openAdoptedSet, recordNames } from '../../../bundles/adopted';
+import { recordFor } from '../../../bundles/package';
 import { type ResidueRecord, samePackage, statePath } from '../../../bundles/state';
-import { ConfigStore, literalStore } from '../../../config/store';
+import { ConfigStore, adoptedSource } from '../../../config/store';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
 import { listOnce, missingBinaries } from './probe';
@@ -101,14 +102,7 @@ async function residueStands(
   if (plugin === undefined || !listable(plugin, deps)) return true;
   const outcome = await listOnce(plugin, deps);
   if (outcome.kind !== 'ok') return true;
-  const subtyped = plugin.manifest.subtypes !== undefined;
-  return outcome.statuses.some((s) =>
-    samePackage(
-      record,
-      { target: record.target, ...(subtyped ? { kind: s.ref.kind } : {}), name: s.ref.name },
-      set.identity,
-    ),
-  );
+  return outcome.statuses.some((s) => samePackage(record, recordFor(plugin, s.ref), set.identity));
 }
 
 function listable(plugin: Plugin, deps: CheckDeps): boolean {
@@ -173,14 +167,11 @@ export async function check(deps: CheckDeps): Promise<Section> {
       ],
     };
   }
-  const set = await resolveAdopted({
-    refs: found.bundles,
-    literal: literalStore(found),
-    definitions: found.bundleDefinitions,
+  const set = await openAdoptedSet(adoptedSource(found), {
     applistPath: deps.paths.applistPath,
     env: deps.env,
     home: deps.home,
-    cwd: process.cwd(),
+    cwd: deps.cwd,
     exec: deps.exec,
     plugins: deps.plugins,
   });

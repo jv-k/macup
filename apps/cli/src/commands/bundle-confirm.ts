@@ -54,8 +54,6 @@ export interface RemovalConsent {
   readonly deps: CliDeps;
   /** The plugins in the whole plan, for the kind suffix. */
   readonly plugins: readonly Plugin[];
-  /** `--json`: the list and the `--zap` line go to stderr, so stdout holds the document alone. */
-  readonly json?: boolean;
 }
 
 /** What a removal may go ahead with. */
@@ -117,9 +115,8 @@ export async function confirmRemoval(
   const rows = removing(plan);
   if (rows.length === 0) return {};
   const zap = zapLine(plan);
-  const print = consent.json === true ? logui.printErr : logui.print;
   if (consent.yes) {
-    if (zap !== undefined) print(logui.warning(zap));
+    if (zap !== undefined) logui.print(logui.warning(zap));
   } else {
     if (!prompts.tty()) {
       throw new MacupError(
@@ -127,7 +124,7 @@ export async function confirmRemoval(
       );
     }
     const p = logui.paint(deps.color);
-    print(
+    logui.print(
       [
         `  ${logui.subHeader('remove', rows.length, deps.color)}`,
         ...rows.map((r) => `    ${p.bad(logui.GLYPHS.bullet)} ${packageLine(plugins, r.record)}`),

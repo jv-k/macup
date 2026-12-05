@@ -15,8 +15,8 @@
  * `install()` call. It runs every target and never rolls one back, then
  * classifies each new package from an after snapshot. Provenance goes only to
  * an `installed` package, under the name the backend lists after the
- * install. Whatever the install outcome, a tracked run advances the bundle's
- * last-known set, clears the residue the bundle claims again, and adopts the
+ * install and, for an App Store app, its id (ADR 0090). Whatever the install
+ * outcome, a tracked run advances the bundle's last-known set, clears the residue the bundle claims again, and adopts the
  * portable identity under `bundles:`. A path reference is never adopted, and
  * `--no-track` writes nothing to `state.yaml` or the applist. A dry run
  * writes nothing at all (ADR 0063).
@@ -35,34 +35,29 @@ import {
   buildInstallReport,
 } from '../commands/mutation-report';
 import type { Elevation } from '../plugins/elevation';
-import { applyRefs, refKey } from '../plugins/operations';
+import { refKey, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
-import { flatRecords } from './adopted';
+import { type AdoptedSet, freshSurplus, spellingsOf, stateForWrite } from './adopted';
 import {
   type BundleDeps,
   type TargetProbe,
-  adoptedWithout,
-  findListed,
   identityOf,
   listAfter,
+  openAdoptedFor,
   pluginsOf,
   probeTarget,
-  readStateForWrite,
-  recordOf,
   resolveRef,
   stamp,
-  surplusOf,
   withStateLock,
 } from './machine';
-import { type BundleSource, type FlatPin, type ResolvedBundle, resolvedPackages } from './resolve';
+import { type BundlePackage, bundlePackages, bundleRecords, listedRow, recordFor } from './package';
+import type { BundleSource, ResolvedBundle } from './resolve';
 import {
-  type IdentityRule,
   type LastKnownSet,
   type PackageRecord,
   type State,
   addProvenance,
   clearResidue,
-  emptyState,
   setLastKnown,
 } from './state';
 
@@ -76,25 +71,17 @@ export interface BundleInstallOptions {
   readonly refresh?: boolean;
 }
 
-/** One package the bundle resolves to under a target, with its two bundle columns (ADR 0057). */
-export interface BundleRef {
-  /** The ref the target's plugin installs. */
-  readonly ref: PackageRef;
-  /** The version ceiling the bundle sets for it, when it sets one. */
-  readonly pin?: string;
-  /** The parent bundle that first listed it. Absent for the bundle's own packages. */
-  readonly from?: string;
-}
-
 /** One target in a plan: its probe, and its packages split by the snapshot. */
 export interface InstallTarget {
   readonly plugin: Plugin;
+  /** The name of the bundle the plan installs, which a row's `from` names for its own packages. */
+  readonly bundle: string;
   /** The before snapshot, or why the target never ran. */
   readonly probe: TargetProbe;
   /** In the snapshot already. Never sent to `install()`. */
-  readonly present: readonly BundleRef[];
+  readonly present: readonly BundlePackage[];
   /** Not in the snapshot: the refs `install()` gets. Every ref when the target never ran. */
-  readonly absent: readonly BundleRef[];
+  readonly absent: readonly BundlePackage[];
 }
 
 /** What {@link planBundleInstall} returns: everything the preview renders and apply acts on. */
@@ -123,6 +110,8 @@ export interface BundleInstallPlan {
   readonly preview: InstallReport;
   /** Packages the last-known set lists and this resolution no longer does (ADR 0063). Never pruned here. */
   readonly surplus: readonly PackageRecord[];
+  /** The adopted set the plan was judged against, which apply reuses (ADR 0054). */
+  readonly set: AdoptedSet;
 }
 
 /** How {@link applyBundleInstall} runs, beyond the plan. */
@@ -149,61 +138,35 @@ function untrackedWarning(ref: string): string {
   return `${ref} is a local path, so this install is untracked: the applist does not adopt it and macup records no provenance for it. Name the bundle by name, URL or GitHub spec to track it.`;
 }
 
-function pinFor(
-  pins: readonly FlatPin[],
-  pluginId: string,
-  ref: PackageRef,
-  identity: IdentityRule,
-): string | undefined {
-  const matches = pins.filter(
-    (p) =>
-      p.target === pluginId &&
-      (p.subtype === undefined || p.subtype === ref.subtype) &&
-      identity(pluginId, p.name) === identity(pluginId, ref.name),
-  );
-  // A pin on the package's own subtype beats a flat one, as the applist's does (ADR 0035).
-  return (matches.find((p) => p.subtype !== undefined) ?? matches[0])?.version;
-}
-
-function bundleRefs(
+// The bundle's packages by target plugin, in registry order.
+function packagesByTarget(
   resolved: ResolvedBundle,
   plugins: readonly Plugin[],
-  identity: IdentityRule,
-): Map<Plugin, BundleRef[]> {
-  const byTarget = resolvedPackages(resolved.flat, plugins);
-  const out = new Map<Plugin, BundleRef[]>();
+): Map<Plugin, BundlePackage[]> {
+  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const out = new Map<Plugin, BundlePackage[]>();
   for (const plugin of plugins) {
-    const pkgs = byTarget[plugin.manifest.id];
-    if (pkgs === undefined) continue;
-    out.set(
-      plugin,
-      pkgs.map(({ ref, from }) => {
-        const pin = pinFor(resolved.flat.pins, plugin.manifest.id, ref, identity);
-        return {
-          ref,
-          ...(pin === undefined ? {} : { pin }),
-          ...(from === resolved.name ? {} : { from }),
-        };
-      }),
-    );
+    const own = rows.filter((row) => row.target === plugin.manifest.id);
+    if (own.length > 0) out.set(plugin, own);
   }
   return out;
 }
 
-// A report row for one bundle package, with its bundle columns.
+// A report row for one bundle package, with its bundle columns. The `from`
+// column names a parent, so a package the bundle itself lists has none.
 function bundleEntry<O extends InstallOutcome>(
-  pluginId: string,
-  row: BundleRef,
+  target: InstallTarget,
+  row: BundlePackage,
   outcome: O,
   detail?: string,
 ): PackageOutcomeEntry<O> {
   return {
-    pluginId,
+    pluginId: target.plugin.manifest.id,
     ref: row.ref,
     outcome,
     ...(detail === undefined ? {} : { detail }),
     ...(row.pin === undefined ? {} : { pin: row.pin }),
-    ...(row.from === undefined ? {} : { from: row.from }),
+    ...(row.from === target.bundle ? {} : { from: row.from }),
   };
 }
 
@@ -220,25 +183,21 @@ function summaryOf(target: InstallTarget, failed?: string): PluginSummary {
 // The rows of a target that never ran: each package `unavailable`, or
 // `failed` with the probe's reason.
 function strandedEntries(target: InstallTarget): PackageOutcomeEntry<InstallOutcome>[] {
-  const { probe, plugin } = target;
+  const { probe } = target;
   if (probe.status === 'ok') return [];
-  const id = plugin.manifest.id;
   return target.absent.map((row) =>
     probe.status === 'unavailable'
-      ? bundleEntry(id, row, 'unavailable')
-      : bundleEntry(id, row, 'failed', probe.reason),
+      ? bundleEntry(target, row, 'unavailable')
+      : bundleEntry(target, row, 'failed', probe.reason),
   );
 }
 
 function previewOf(targets: readonly InstallTarget[], dryRun: boolean): InstallReport {
-  const entries = targets.flatMap((t) => {
-    const id = t.plugin.manifest.id;
-    return [
-      ...t.present.map((row) => bundleEntry(id, row, 'already-present')),
-      ...(t.probe.status === 'ok' ? t.absent.map((row) => bundleEntry(id, row, 'planned')) : []),
-      ...strandedEntries(t),
-    ];
-  });
+  const entries = targets.flatMap((t) => [
+    ...t.present.map((row) => bundleEntry(t, row, 'already-present')),
+    ...(t.probe.status === 'ok' ? t.absent.map((row) => bundleEntry(t, row, 'planned')) : []),
+    ...strandedEntries(t),
+  ]);
   return buildInstallReport(
     targets.map((t) => summaryOf(t)),
     entries,
@@ -258,7 +217,9 @@ export function placingPlugins(plan: BundleInstallPlan): Plugin[] {
 
 /**
  * Plan a bundle install: resolve, read the state file, probe each target and
- * split its packages by the snapshot. Writes nothing.
+ * split its packages by the snapshot. Writes nothing. It opens the adopted
+ * set unless the caller hands it one, as the Dashboard hands its round's
+ * (ADR 0093).
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml`
  * is damaged (ADR 0038, ADR 0080). Nothing has run or been written.
  */
@@ -266,43 +227,49 @@ export async function planBundleInstall(
   ref: string,
   deps: BundleDeps,
   opts: BundleInstallOptions = {},
+  adopted?: AdoptedSet,
 ): Promise<BundleInstallPlan> {
   const dryRun = opts.dryRun ?? false;
   const resolved = await resolveRef(deps, ref, {
     dryRun,
     ...(opts.refresh === true ? { refresh: true } : {}),
   });
-  return planResolved(ref, resolved, deps, { ...opts, dryRun });
+  return planResolved(ref, resolved, deps, { ...opts, dryRun }, adopted);
 }
 
 /**
  * The plan for a reference already resolved: what `bundle update` shares
- * with `bundle install`, so both place packages one way (ADR 0063).
- * @throws ErrInvalidConfig when `state.yaml` is damaged.
+ * with `bundle install`, so both place packages one way (ADR 0063). It opens
+ * the adopted set unless the caller hands it one.
+ * @throws ErrInvalidConfig when `state.yaml` is damaged, before any probe.
  */
 export async function planResolved(
   ref: string,
   resolved: ResolvedBundle,
   deps: BundleDeps,
   opts: BundleInstallOptions,
+  adopted?: AdoptedSet,
 ): Promise<BundleInstallPlan> {
   const dryRun = opts.dryRun ?? false;
   const plugins = pluginsOf(deps);
-  const identity = identityOf(deps);
-  const state = await readStateForWrite(deps);
+  const set = adopted ?? (await openAdoptedFor(deps));
+  // A writer stops on a damaged state file before any probe (ADR 0080).
+  stateForWrite(set);
   const track = (opts.track ?? true) && resolved.portable !== undefined;
+  const bundle = resolved.name;
 
   const targets: InstallTarget[] = [];
-  for (const [plugin, rows] of bundleRefs(resolved, plugins, identity)) {
+  for (const [plugin, rows] of packagesByTarget(resolved, plugins)) {
     const probe = await probeTarget(plugin, deps.ctx);
     if (probe.status !== 'ok') {
-      targets.push({ plugin, probe, present: [], absent: rows });
+      targets.push({ plugin, bundle, probe, present: [], absent: rows });
       continue;
     }
-    const listed = (row: BundleRef) =>
-      findListed(probe.statuses, plugin, row.ref, identity)?.installed === true;
+    const listed = (row: BundlePackage) =>
+      listedRow(probe.statuses, plugin, row.ref)?.installed === true;
     targets.push({
       plugin,
+      bundle,
       probe,
       present: rows.filter(listed),
       absent: rows.filter((row) => !listed(row)),
@@ -310,16 +277,9 @@ export async function planResolved(
   }
 
   const portable = resolved.portable;
-  const fresh = flatRecords(plugins, resolved.flat).packages;
+  const fresh = bundleRecords(plugins, resolved.flat).packages;
   const surplus =
-    portable === undefined
-      ? []
-      : surplusOf(
-          state.bundles[portable],
-          fresh,
-          await adoptedWithout(deps, [ref, portable]),
-          state,
-        );
+    portable === undefined ? [] : freshSurplus(set, spellingsOf(ref, portable), fresh);
   const warnings = [
     ...resolved.warnings,
     ...(resolved.source.kind === 'path' ? [untrackedWarning(ref)] : []),
@@ -338,6 +298,7 @@ export async function planResolved(
     targets,
     preview: previewOf(targets, dryRun),
     surplus,
+    set,
   };
 }
 
@@ -361,51 +322,54 @@ async function placeTarget(
   state: State;
 }> {
   const { plugin } = target;
-  const id = plugin.manifest.id;
-  const present = target.present.map((row) => bundleEntry(id, row, 'already-present'));
+  const present = target.present.map((row) => bundleEntry(target, row, 'already-present'));
   if (target.probe.status !== 'ok') {
     return { entries: strandedEntries(target), summary: summaryOf(target), state };
   }
   if (target.absent.length === 0) return { entries: present, summary: summaryOf(target), state };
 
   const refs = target.absent.map((row) => row.ref);
-  const { outcomes } = await applyRefs(plugin, deps.ctx, 'install', refs, {
+  const { outcomes, run } = await runBatch(plugin, deps.ctx, 'install', refs, {
+    before: target.probe.statuses,
     dryRun: opts.dryRun,
+    listAfter,
     ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
   });
   const failure = (ref: PackageRef) => outcomes.find((o) => refKey(o.ref) === refKey(ref))?.failure;
-  if (opts.dryRun) {
+  if (run.kind === 'dry-ran') {
     const entries = target.absent.map((row) => {
       const why = failure(row.ref);
       return why === undefined
-        ? bundleEntry(id, row, 'planned')
-        : bundleEntry(id, row, 'failed', why);
+        ? bundleEntry(target, row, 'planned')
+        : bundleEntry(target, row, 'failed', why);
     });
     return { entries: [...present, ...entries], summary: summaryOf(target), state };
   }
 
-  const after = await listAfter(plugin, deps.ctx);
-  if ('error' in after) {
+  // The bundle classifies by package identity (ADR 0074), so it reads the
+  // batch's listing rather than the report's classifier, and a listing that
+  // could not be taken fails every ref it attempted.
+  if (run.kind === 'failed') {
     const entries = target.absent.map((row) =>
-      bundleEntry(id, row, 'failed', failure(row.ref) ?? after.error),
+      bundleEntry(target, row, 'failed', failure(row.ref) ?? run.reason),
     );
-    return { entries: [...present, ...entries], summary: summaryOf(target, after.error), state };
+    return { entries: [...present, ...entries], summary: summaryOf(target, run.reason), state };
   }
   const identity = identityOf(deps);
   let next = state;
   const at = stamp(deps);
   const entries = target.absent.map((row) => {
-    const listed = findListed(after, plugin, row.ref, identity);
+    const listed = listedRow(run.after, plugin, row.ref);
     const why = failure(row.ref);
     if (listed?.installed !== true && why !== undefined) {
-      return bundleEntry(id, row, 'failed', why);
+      return bundleEntry(target, row, 'failed', why);
     }
-    // Provenance under the name the backend lists, so a later back-out
-    // compares like with like (ADR 0080).
+    // Provenance under the name the backend lists and an App Store id, so a
+    // later back-out compares like with like (ADR 0080, ADR 0090).
     if (opts.track) {
-      next = addProvenance(next, { ...recordOf(plugin, listed?.ref ?? row.ref), at }, identity);
+      next = addProvenance(next, { ...recordFor(plugin, listed?.ref ?? row.ref), at }, identity);
     }
-    return bundleEntry(id, row, 'installed');
+    return bundleEntry(target, row, 'installed');
   });
   return { entries: [...present, ...entries], summary: summaryOf(target), state: next };
 }
@@ -448,7 +412,7 @@ export function lastKnownSetOf(
   plugins: readonly Plugin[],
   at: string,
 ): LastKnownSet {
-  const { packages, pins } = flatRecords(plugins, resolved.flat);
+  const { packages, pins } = bundleRecords(plugins, resolved.flat);
   const { source } = resolved;
   // A path reference is never tracked, so it never reaches here as a path.
   const recorded: LastKnownSet['source'] =
@@ -488,10 +452,10 @@ export async function adoptPlan(plan: BundleInstallPlan, deps: BundleDeps): Prom
 }
 
 /**
- * Apply a plan. A dry run writes nothing and takes no lock. A wet run takes
- * the state lock before any `install()` call, installs, records provenance
- * and the last-known set, gives the lock up, and adopts the name. It never
- * rolls back and never prunes.
+ * Apply a plan. A dry run writes nothing and takes no lock, and reads the
+ * state its plan carries. A wet run takes the state lock before any
+ * `install()` call, installs, records provenance and the last-known set, gives
+ * the lock up, and adopts the name. It never rolls back and never prunes.
  * @throws ErrStateLocked when a live process holds the state lock. Nothing has run.
  * @throws ErrInvalidConfig when `state.yaml` became damaged since the plan.
  */
@@ -502,7 +466,7 @@ export async function applyBundleInstall(
 ): Promise<BundleInstallResult> {
   const carried = { warnings: plan.warnings, surplus: plan.surplus };
   if (plan.dryRun) {
-    const { report } = await placePlan(plan, emptyState(), deps, opts);
+    const { report } = await placePlan(plan, stateForWrite(plan.set), deps, opts);
     return { report, adopted: false, ...carried };
   }
   const report = await withStateLock(deps, async (state) => {

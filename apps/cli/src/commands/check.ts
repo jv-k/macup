@@ -16,7 +16,7 @@
  */
 
 import { defineCommand } from 'citty';
-import { CHECK_ARGS } from '../cli/surface';
+import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import { type OutdatedReport, buildOutdatedReport } from './outdated';
 
@@ -49,12 +49,7 @@ export function formatCheckSummary(report: OutdatedReport): string {
 /** `macup check`: exit 0 when everything is current, 1 when anything is behind. Built for shell prompts and cron, so its output is one line. */
 export function buildCheckCommand(deps: CliDeps) {
   return defineCommand({
-    meta: {
-      name: 'check',
-      description:
-        'Exit 0 when everything is up to date, 1 when anything is outdated or uncheckable.',
-    },
-    args: CHECK_ARGS,
+    ...nounCommandDef('check'),
     async run({ args }) {
       const report = await buildOutdatedReport({
         plugins: deps.registry,

@@ -7,9 +7,13 @@
  * subprocess output included, goes to the drawer: {@link DashboardSession.sink}
  * is the `StreamSink` the exec runner feeds while the dashboard is open.
  *
- * An install or update asks the session's one authorization first (ADR
- * 0040), over the backends about to act, and runs a backend that declares
- * the verb in `elevates` under it as `sudo -n`.
+ * An install or update is an Install run / Update run (ADR 0087), planned
+ * from the table's own listing, so it lists each backend once, and from the
+ * refs of the marked rows, so a formula and a cask with one name stay apart.
+ * The drawer says each backend's withheld buckets (ADR 0034) and each package
+ * held back for an open app (ADR 0077), then the run asks its one
+ * authorization (ADR 0040), writes the Run record (ADR 0078), and runs a
+ * Backend batch per backend.
  *
  * The session keeps what each verb did. On exit {@link DashboardSession.printReport}
  * prints the mutation report (ADR 0056) for the session to scrollback through
@@ -24,6 +28,11 @@
  * plan's preview shows until Enter runs it; update runs at once. Each asks
  * its one authorization before the first command, as the CLI's bundle verbs
  * do, and each outcome goes to the drawer and the exit report.
+ *
+ * The session reads the adopted set one round at a time (ADR 0093). The
+ * table, the plans and the bundle previews read the round's set, and a verb
+ * that writes `bundles:`, `state.yaml` or the applist's lists opens the next
+ * round, so its result carries the tabs and tracked rows read from it.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -40,6 +49,7 @@ import {
 } from '../bundles/install';
 import { type BundleDeps, pluginsOf } from '../bundles/machine';
 import type { PackageRecord } from '../bundles/state';
+import type { TrackedRound } from '../bundles/tracked-store';
 import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
 import { withElevation } from '../commands/bundle-confirm';
 import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
@@ -47,26 +57,34 @@ import {
   type MutationMode,
   type PackageOutcome,
   type PackageOutcomeEntry,
-  type PluginRun,
   buildMutationReport,
   outcomeWord,
   renderText,
+  withheldLines,
 } from '../commands/mutation-report';
+import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
 import type { UiSink } from '../exec/streaming';
 import type { Elevation } from '../plugins/elevation';
+import { filterOutdated } from '../plugins/helpers';
 import {
   type ApplistStore,
   type PolicyStore,
-  type UserMutateVerb,
-  applyRefs,
   planInstall,
   resolveUntrack,
-  selectUpdate,
   trackPackages,
   untrackPackages,
 } from '../plugins/operations';
+import type { DeferredPackage, PluginRun } from '../plugins/plugin-run';
 import { errorMessage } from '../plugins/probe';
+import {
+  type PlanEnv,
+  type RunPlan,
+  type RunScope,
+  applyRun,
+  planInstallRun,
+  planUpdateRun,
+} from '../plugins/run';
 import type {
   ElevatableOperation,
   ExecRunner,
@@ -112,12 +130,13 @@ export type VerbRequest =
       readonly rows: readonly Row[];
     }
   | {
-      /** Update everything outdated on these backends that pins and skips allow. */
+      /** Update the tracked packages on these backends that are outdated and that pins and skips allow. */
       readonly verb: 'update-all';
       readonly backends: readonly string[];
       /**
-       * Sent from the ALL tab: a backend listed under `skip.all` sits it out,
-       * as it does `macup all update` (ADR 0037).
+       * Sent from the ALL tab, which updates as `macup all update` does:
+       * everything outdated, tracked or not, and a backend listed under
+       * `skip.all` sits it out (ADR 0037).
        */
       readonly composite?: boolean;
     }
@@ -154,12 +173,20 @@ export type SearchOutcome =
 export interface VerbResult {
   /** A fresh check for each backend the verb changed, from the listing that judged it. */
   readonly checks: ReadonlyMap<string, BackendCheck>;
-  /** The tabs and the tracked packages again, when the verb wrote the applist. */
+  /** The tabs and the tracked packages again, from the round the verb opened. */
   readonly applist?: { readonly tabs: Tab[]; readonly tracked: TrackedPackage[] };
 }
 
 /** The applist a session reads and writes. */
 export type SessionStore = TableStore & PolicyStore & ApplistStore;
+
+/** The rounds a session reads the adopted set in (ADR 0093). */
+export interface SessionRounds {
+  /** The round `openDashboard` opened at startup, which printed the warnings. */
+  readonly first: TrackedRound;
+  /** Open the next round over the literal applist. Prints nothing, because the screen is up. */
+  readonly next: () => Promise<TrackedRound>;
+}
 
 /** What a session runs its verbs with. */
 export interface SessionDeps {
@@ -171,10 +198,11 @@ export interface SessionDeps {
   /** The literal applist, which `track` and `untrack` write. */
   readonly store: SessionStore;
   /**
-   * What the table and the plans read: the literal applist with the adopted
-   * bundles over it (#81). The literal store when absent.
+   * Where the table and the plans read the adopted bundles over the literal
+   * applist (#81). Absent, they read the literal store, and each bundle plan
+   * opens its own set.
    */
-  readonly tracked?: TableStore & PolicyStore;
+  readonly rounds?: SessionRounds;
   /** Check one backend, as the table does. It is the listing after a verb. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
   /**
@@ -187,6 +215,8 @@ export interface SessionDeps {
     plugins: readonly Plugin[],
     verb: ElevatableOperation,
   ) => Promise<Elevation | undefined>;
+  /** Where an update's Run record goes (ADR 0078). Absent, nothing is recorded. */
+  readonly recordRun?: RecordRun;
   /** What the bundle operations read, but the plugin context, which the session gives them. */
   readonly bundles: Omit<BundleDeps, 'ctx'>;
 }
@@ -196,12 +226,6 @@ interface ApplistChange {
   readonly verb: 'track' | 'untrack';
   readonly key: ApplistKey;
   readonly names: readonly string[];
-}
-
-/** One backend's share of an install or update: the refs its operation applies. */
-interface Job {
-  readonly plugin: Plugin;
-  readonly refs: readonly PackageRef[];
 }
 
 /** The rows of one backend and subtype: one applist key, one call to the operation. */
@@ -252,13 +276,18 @@ export class DashboardSession {
   readonly sink: UiSink;
   private readonly listeners = new Set<(line: DrawerLine) => void>();
   private readonly runs: Record<MutationMode, PluginRun[]> = { install: [], update: [] };
+  /** The packages an update held back for an open app, for the exit report. */
+  private readonly deferred: DeferredPackage[] = [];
   private readonly writes: ApplistChange[] = [];
   /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
   private readonly bundleReports: ((color: boolean) => string)[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
   private readonly ctx: PluginContext;
+  /** The round open now. */
+  private round: TrackedRound | undefined;
 
   constructor(private readonly deps: SessionDeps) {
+    this.round = deps.rounds?.first;
     this.sink = new StreamSink({
       emitStream: (text) => this.say('stream', text),
       // A notice comes styled for the terminal. The drawer styles its own.
@@ -327,20 +356,22 @@ export class DashboardSession {
   /**
    * Plan a bundle install or back-out of `ref` for its preview (ADR 0057):
    * resolve, read `state.yaml` and probe each target. Runs nothing that
-   * changes the machine. An install of a remote the cache does not hold
-   * fetches it into the cache first, as `bundle install` does (ADR 0082
-   * decision 5), and the cache keeps it after Escape. Never rejects: a
-   * reference that does not resolve, or a back-out of a bundle that is not
-   * adopted, says why.
+   * changes the machine. It plans against the round's adopted set, so Enter
+   * acts on the set the preview showed (ADR 0093). An install of a remote the
+   * cache does not hold fetches it into the cache first, as `bundle install`
+   * does (ADR 0082 decision 5), and the cache keeps it after Escape. Never
+   * rejects: a reference that does not resolve, or a back-out of a bundle
+   * that is not adopted, says why.
    */
   planBundle(verb: BundlePreview['verb'], ref: string): Promise<BundlePlanOutcome> {
     const deps = this.bundleDeps();
+    const set = this.round?.set;
     const work = (async (): Promise<BundlePlanOutcome> => {
       try {
         const preview: BundlePreview =
           verb === 'bundle-install'
-            ? { verb, plan: await planBundleInstall(ref, deps) }
-            : { verb, plan: await planBackout(ref, deps) };
+            ? { verb, plan: await planBundleInstall(ref, deps, {}, set) }
+            : { verb, plan: await planBackout(ref, deps, {}, set) };
         return { kind: 'ready', preview };
       } catch (err) {
         return { kind: 'failed', reason: errorMessage(err) };
@@ -371,8 +402,9 @@ export class DashboardSession {
       );
     }
     for (const mode of ['install', 'update'] as const) {
-      if (this.runs[mode].length === 0) continue;
-      const report = buildMutationReport(mode, this.runs[mode]);
+      const deferred = mode === 'update' ? this.deferred : [];
+      if (this.runs[mode].length === 0 && deferred.length === 0) continue;
+      const report = buildMutationReport(mode, this.runs[mode], { deferred });
       blocks.push(`${log.header(mode, undefined, color)}\n${renderText(report, { color })}`);
     }
     for (const render of this.bundleReports) blocks.push(render(color));
@@ -385,6 +417,17 @@ export class DashboardSession {
 
   private plugin(id: string): Plugin | undefined {
     return this.deps.plugins.find((p) => p.manifest.id === id);
+  }
+
+  // What the table and the plans read: the applist with the round's adopted bundles over it.
+  private get tracked(): TableStore & PolicyStore {
+    return this.round?.view ?? this.deps.store;
+  }
+
+  // The backends these ids name, in registry order.
+  private backends(ids: Iterable<string>): Plugin[] {
+    const wanted = new Set(ids);
+    return this.deps.plugins.filter((p) => wanted.has(p.manifest.id));
   }
 
   // The rows of each backend and subtype, in table order.
@@ -406,45 +449,50 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const store = this.deps.tracked ?? this.deps.store;
-    const statuses = (plugin: Plugin): readonly PackageStatus[] => {
-      const check = checks.get(plugin.manifest.id);
+    const listing = (id: string): readonly PackageStatus[] => {
+      const check = checks.get(id);
       return check?.state === 'loaded' ? check.statuses : [];
     };
-    const jobs: Job[] = [];
 
     switch (request.verb) {
       case 'update': {
-        const outdated = request.rows.filter((r) => r.state === 'outdated');
-        for (const { plugin, names } of this.groups(outdated)) {
-          const plan = selectUpdate(plugin, statuses(plugin), store, { names });
-          if (plan.unmatched.length > 0) {
-            this.say('warning', `Held by a pin or the skip list: ${plan.unmatched.join(', ')}`);
-          }
-          jobs.push({ plugin, refs: plan.refs });
+        // The marked rows' own refs, from the listing that drew them.
+        const keys = new Set(request.rows.filter((r) => r.state === 'outdated').map((r) => r.key));
+        const refs = new Map<string, PackageRef[]>();
+        for (const { manifest } of this.deps.plugins) {
+          const id = manifest.id;
+          const marked = listing(id)
+            .filter((s) => keys.has(rowKey(id, s.ref.kind, s.ref.name)))
+            .map((s) => s.ref);
+          if (marked.length > 0) refs.set(id, marked);
         }
-        return this.apply('update', jobs, statuses, changing);
+        return this.update(this.backends(refs.keys()), { refs }, listing, changing);
       }
-      case 'update-all': {
-        const excluded = request.composite ? store.selectionFor('all').skipped : new Set();
-        for (const id of request.backends) {
-          const plugin = this.plugin(id);
-          if (plugin === undefined || !plugin.manifest.capabilities.update) continue;
-          if (excluded.has(id)) {
-            this.say('warning', `Excluded by skip.all: ${id}`);
-            continue;
-          }
-          jobs.push({ plugin, refs: selectUpdate(plugin, statuses(plugin), store, {}).refs });
-        }
-        return this.apply('update', jobs, statuses, changing);
-      }
+      case 'update-all':
+        // The ALL tab's U is `macup all update`. A backend tab's stays tracked.
+        return this.update(
+          this.backends(request.backends),
+          request.composite ? { composite: true, showAll: true } : {},
+          listing,
+          changing,
+        );
       case 'install': {
         const missing = request.rows.filter((r) => r.tracked && r.state === 'not-installed');
+        const refs = new Map<string, PackageRef[]>();
         for (const { plugin, subtype, names } of this.groups(missing)) {
-          const plan = await planInstall(plugin, async () => store, { names, subtype });
-          jobs.push({ plugin, refs: plan.refs });
+          const plan = await planInstall(plugin, async () => this.tracked, { names, subtype });
+          const id = plugin.manifest.id;
+          refs.set(id, [...(refs.get(id) ?? []), ...plan.refs]);
         }
-        return this.apply('install', jobs, statuses, changing);
+        const backends = this.backends(refs.keys());
+        const listings = new Map(backends.map((p) => [p.manifest.id, listing(p.manifest.id)]));
+        const plan = await planInstallRun(
+          backends,
+          { refs, listings },
+          { healthCheck: false },
+          this.planEnv(),
+        );
+        return this.apply(plan, changing);
       }
       case 'untrack': {
         const groups = this.groups(request.rows.filter((r) => r.tracked));
@@ -477,11 +525,11 @@ export class DashboardSession {
         return this.afterWrite(wrote);
       }
       case 'bundle-install':
-        return this.bundleInstall(request.plan);
+        return this.afterBundle(() => this.bundleInstall(request.plan));
       case 'bundle-uninstall':
-        return this.bundleBackout(request.plan);
+        return this.afterBundle(() => this.bundleBackout(request.plan));
       case 'bundle-update':
-        return this.bundleUpdate(request.ref);
+        return this.afterBundle(() => this.bundleUpdate(request.ref));
     }
   }
 
@@ -493,7 +541,7 @@ export class DashboardSession {
 
   // Install a previewed plan's absent packages under the one authorization
   // asked at the confirmation, before any command (ADR 0040).
-  private async bundleInstall(plan: BundleInstallPlan): Promise<VerbResult> {
+  private async bundleInstall(plan: BundleInstallPlan): Promise<readonly Plugin[]> {
     const deps = this.bundleDeps();
     const elevation = await this.deps.authorize(placingPlugins(plan), 'install');
     const bundle = plan.portable ?? plan.name;
@@ -507,12 +555,12 @@ export class DashboardSession {
         ...surplusSection(bundle, surplus, pluginsOf(deps), color),
       ].join('\n'),
     );
-    return this.checkAgain(plan.targets.map((t) => t.plugin));
+    return plan.targets.map((t) => t.plugin);
   }
 
   // Back a previewed plan out. A plugin that needs root to remove, such as
   // the App Store's, is authorized before any command (ADR 0040).
-  private async bundleBackout(plan: BackoutPlan): Promise<VerbResult> {
+  private async bundleBackout(plan: BackoutPlan): Promise<readonly Plugin[]> {
     const deps = this.bundleDeps();
     const elevation = await this.deps.authorize(plan.elevating, 'uninstall');
     this.say('step', `${RUNNING['bundle-uninstall']} ${plan.bundle}${log.GLYPHS.ellipsis}`);
@@ -521,20 +569,29 @@ export class DashboardSession {
     this.keepBundleReport(`bundle uninstall ${plan.bundle}`, (color) =>
       bundleReportText(report, pluginsOf(deps), color),
     );
-    return this.checkAgain(plan.targets.flatMap((t) => (t.plugin === undefined ? [] : [t.plugin])));
+    return plan.targets.flatMap((t) => (t.plugin === undefined ? [] : [t.plugin]));
   }
 
   // Plan and run a bundle update. Root is asked for the place phase's
-  // install, else the upgrade's, as `bundle update` asks (ADR 0040).
-  private async bundleUpdate(ref: string): Promise<VerbResult> {
+  // install, else the upgrade's, as `bundle update` asks (ADR 0040). Its
+  // upgrade phase is an Update run, so it defers open apps and writes the
+  // Run record, and its withheld buckets are said with the outcomes.
+  private async bundleUpdate(ref: string): Promise<readonly Plugin[]> {
     const deps = this.bundleDeps();
-    const plan = await planBundleUpdate(ref, deps);
+    const plan = await planBundleUpdate(ref, deps, {}, this.round?.set);
     const elevation =
       (await this.deps.authorize(placingPlugins(plan.place), 'install')) ??
       (await this.deps.authorize(upgradingPlugins(plan), 'update'));
     const bundle = plan.place.portable ?? plan.place.name;
     this.say('step', `${RUNNING['bundle-update']} ${bundle}${log.GLYPHS.ellipsis}`);
-    const result = await applyBundleUpdate(plan, deps, withElevation(elevation));
+    const result = await applyBundleUpdate(plan, deps, {
+      ...withElevation(elevation),
+      ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
+    });
+    for (const withheld of result.withheld) {
+      for (const line of withheldLines(withheld, `${withheld.pluginId}: `))
+        this.say('warning', line);
+    }
     this.sayEntries([...result.place.packages, ...result.upgrade.packages]);
     const surplus = result.surplus.map((s) => s.record);
     this.saySurplus(bundle, surplus);
@@ -544,7 +601,7 @@ export class DashboardSession {
         ...surplusSection(bundle, surplus, pluginsOf(deps), color),
       ].join('\n'),
     );
-    return this.checkAgain(plan.place.targets.map((t) => t.plugin));
+    return plan.place.targets.map((t) => t.plugin);
   }
 
   // What macup installed for the bundle that it no longer lists (ADR 0063).
@@ -558,9 +615,17 @@ export class DashboardSession {
     this.bundleReports.push((color) => `${log.header(title, undefined, color)}\n${render(color)}`);
   }
 
-  // Check again each backend a bundle verb touched that the dashboard shows,
-  // so its tab and the bundle's counts show the machine as it is now.
-  private async checkAgain(touched: readonly Plugin[]): Promise<VerbResult> {
+  // A bundle verb writes `bundles:` and `state.yaml`, so the next round
+  // opens after it, even when it stopped part way (ADR 0093). Then each
+  // backend it touched that the dashboard shows is checked again, so its tab
+  // and the bundle's counts show the machine as it is now.
+  private async afterBundle(verb: () => Promise<readonly Plugin[]>): Promise<VerbResult> {
+    let touched: readonly Plugin[];
+    try {
+      touched = await verb();
+    } finally {
+      await this.nextRound();
+    }
     const fresh = new Map<string, BackendCheck>();
     for (const { manifest } of touched) {
       const plugin = this.plugin(manifest.id);
@@ -568,84 +633,122 @@ export class DashboardSession {
         fresh.set(manifest.id, await this.deps.check(plugin));
       }
     }
-    return { checks: fresh };
+    return { checks: fresh, applist: this.applistNow() };
   }
 
-  // Install or update each backend's refs in turn, under the one
-  // authorization asked for the backends that act, before the first command
-  // (ADR 0040).
-  private async apply(
-    verb: UserMutateVerb,
-    jobs: readonly Job[],
-    statuses: (plugin: Plugin) => readonly PackageStatus[],
+  // Open the next round, when the session reads in rounds.
+  private async nextRound(): Promise<void> {
+    if (this.deps.rounds !== undefined) this.round = await this.deps.rounds.next();
+  }
+
+  // The tabs and the tracked rows, from the round open now.
+  private applistNow(): NonNullable<VerbResult['applist']> {
+    const { plugins } = this.deps;
+    const store = this.tracked;
+    return { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) };
+  }
+
+  // What an install or update plans with: the session's context and the
+  // tracked store. The table's listing stands in for each backend's probe.
+  private planEnv(): PlanEnv {
+    const store = this.tracked;
+    return {
+      ctx: () => this.ctx,
+      openStore: async () => store,
+      onFindOpenApps: (find) => {
+        this.say('step', `Checking for open apps${log.GLYPHS.ellipsis}`);
+        return find();
+      },
+    };
+  }
+
+  // Plan an Update run from the table's listing, the verb's outdated rows of
+  // it, and say what it withholds and defers before it runs. The health
+  // check stays off, as in `macup all update`.
+  private async update(
+    backends: readonly Plugin[],
+    scope: RunScope,
+    listing: (id: string) => readonly PackageStatus[],
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const acting = jobs.filter((job) => job.refs.length > 0);
+    const listings = new Map(
+      backends.map((p) => [p.manifest.id, filterOutdated(listing(p.manifest.id), true)]),
+    );
+    const plan = await planUpdateRun(
+      backends,
+      { ...scope, listings },
+      { healthCheck: false },
+      this.planEnv(),
+    );
+    for (const id of plan.excluded) this.say('warning', `Excluded by skip.all: ${id}`);
+    for (const { plugin, withheld } of plan.backends) {
+      for (const line of withheldLines(withheld, `${plugin.manifest.id}: `))
+        this.say('warning', line);
+    }
+    this.deferred.push(...plan.deferred);
+    this.sayEntries(buildMutationReport('update', [], { deferred: plan.deferred }).packages);
+    return this.apply(plan, changing);
+  }
+
+  // Apply an Install run or Update run: one authorization, the Run record,
+  // then each backend's batch, listed after through the dashboard's own
+  // check, so the backend is listed once and the check is the one the table
+  // shows next. Each backend's outcome is said and kept as its batch ends. A
+  // run cut short by the quit keeps the backends that ended, and each one
+  // that had not is failed with the reason.
+  private async apply(plan: RunPlan, changing: (key: string) => void): Promise<VerbResult> {
+    const { verb } = plan;
     const fresh = new Map<string, BackendCheck>();
-    if (acting.length > 0) {
-      const elevation = await this.deps.authorize(
-        acting.map((job) => job.plugin),
-        verb,
-      );
-      for (const { plugin, refs } of acting) {
-        const after = await this.mutate(verb, plugin, refs, statuses(plugin), changing, elevation);
-        if (after !== undefined) fresh.set(plugin.manifest.id, after);
+    const ended = new Set<string>();
+    let begun = false;
+    try {
+      await applyRun(plan, {
+        ctx: () => this.ctx,
+        authorize: this.deps.authorize,
+        ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
+        listAfter: async (plugin) => {
+          const checked = await this.deps.check(plugin);
+          fresh.set(plugin.manifest.id, checked);
+          return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
+        },
+        progress: {
+          begin: () => {
+            begun = true;
+          },
+          onAttempt: async (plugin, ref, index, total, attempt) => {
+            changing(rowKey(plugin.manifest.id, ref.kind, ref.name));
+            this.say(
+              'step',
+              `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`,
+            );
+            await attempt();
+          },
+          onRun: (run) => {
+            ended.add(run.pluginId);
+            if (run.refs.length > 0) this.record(verb, run);
+          },
+        },
+      });
+    } catch (err) {
+      if (!begun) throw err;
+      for (const { plugin, refs } of plan.backends) {
+        const pluginId = plugin.manifest.id;
+        if (ended.has(pluginId) || refs.length === 0) continue;
+        this.record(verb, { kind: 'failed', pluginId, refs, reason: errorMessage(err) });
       }
     }
-    if (fresh.size === 0) this.say('warning', 'Nothing to do');
+    if (plan.count === 0) this.say('warning', 'Nothing to do');
     return { checks: fresh };
   }
 
   // An applist verb changes nothing on the machine, so no backend is checked
-  // again. When it wrote, the tabs and the tracked rows are read again.
-  private afterWrite(wrote: boolean): VerbResult {
+  // again. When it wrote, the next round opens, because the adopted set
+  // judges a back-out's keep reasons by the applist's lists, and the tabs and
+  // the tracked rows are read from it.
+  private async afterWrite(wrote: boolean): Promise<VerbResult> {
     if (!wrote) return { checks: new Map() };
-    const { plugins } = this.deps;
-    const store = this.deps.tracked ?? this.deps.store;
-    return {
-      checks: new Map(),
-      applist: { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) },
-    };
-  }
-
-  // One backend's verb over `refs`: every ref attempted (ADR 0052), then the
-  // backend checked again for the listing that judges it. The health check
-  // does not run, as in the `all` fan-out the update-all key stands for. The
-  // check after is the one the table shows next, or undefined when the verb
-  // failed before there was one.
-  private async mutate(
-    verb: UserMutateVerb,
-    plugin: Plugin,
-    refs: readonly PackageRef[],
-    before: readonly PackageStatus[],
-    changing: (key: string) => void,
-    elevation: Elevation | undefined,
-  ): Promise<BackendCheck | undefined> {
-    const id = plugin.manifest.id;
-    let failures: Awaited<ReturnType<typeof applyRefs>>['failures'] = [];
-    try {
-      ({ failures } = await applyRefs(plugin, this.ctx, verb, refs, {
-        healthCheck: false,
-        elevation,
-        onAttempt: async (ref, index, total, attempt) => {
-          changing(rowKey(id, ref.kind, ref.name));
-          this.say('step', `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`);
-          await attempt();
-        },
-      }));
-    } catch (err) {
-      this.record(verb, { kind: 'failed', pluginId: id, refs, reason: errorMessage(err) });
-      return undefined;
-    }
-    const after = await this.deps.check(plugin);
-    const failed = failures.length > 0 ? { failures } : {};
-    this.record(
-      verb,
-      after.state === 'loaded'
-        ? { kind: 'ran', pluginId: id, refs, before, after: after.statuses, ...failed }
-        : { kind: 'failed', pluginId: id, refs, reason: reasonOf(after), ...failed },
-    );
-    return after;
+    await this.nextRound();
+    return { checks: new Map(), applist: this.applistNow() };
   }
 
   // Keep the run for the exit report, and say each package's outcome in the

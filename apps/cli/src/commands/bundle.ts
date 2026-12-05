@@ -27,7 +27,7 @@ import {
 } from '../bundles/create';
 import { bodyDocument, documentText, flatDocument } from '../bundles/document';
 import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
-import { BUNDLE_VERBS, type BundleVerbName, TOP_LEVEL_COMMANDS } from '../cli/surface';
+import { BUNDLE_VERBS, type BundleVerbName, nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { atomicWriteFile } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
@@ -158,8 +158,8 @@ async function listVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
     for (const name of catalogNames(entries)) process.stdout.write(`${name}\n`);
     return;
   }
-  if (args.json === true) {
-    console.log(JSON.stringify(entries.map(listRow), null, 2));
+  if (logui.isJsonOutput()) {
+    logui.printDocument(entries.map(listRow));
     return;
   }
   logui.print(renderCatalog(entries, deps.color));
@@ -396,18 +396,13 @@ function handlerFor(verb: BundleVerbName): BundleHandler {
 /**
  * `macup bundle`: one citty subcommand per verb the surface declares, each
  * with the surface's args as they are.
- *
- * @throws Error when `bundle` is missing from `TOP_LEVEL_COMMANDS`, a wiring
- * error that fails at build rather than rendering an empty description.
  */
 export function buildBundleCommand(
   deps: CliDeps,
   prompts: BundlePrompts = LIVE_PROMPTS,
 ): CommandDef {
-  const entry = TOP_LEVEL_COMMANDS.find((c) => c.name === 'bundle');
-  if (!entry) throw new Error('`bundle` is missing from TOP_LEVEL_COMMANDS');
   return defineCommand({
-    meta: { name: entry.name, description: entry.description },
+    ...nounCommandDef('bundle'),
     subCommands: Object.fromEntries(
       BUNDLE_VERBS.map((verb) => {
         const run = handlerFor(verb.name);

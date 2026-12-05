@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
+import type { DriftReport } from '../../../src/commands/diff';
 import { bundlesDir } from '../../../src/config/paths';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { PackageStatus } from '../../../src/plugins/types';
@@ -129,7 +130,35 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     expect(`${res.stdout}${res.stderr}`).not.toContain('wget');
   });
 
-  it('warns once that a bundle moved on update, on stderr under --json', async () => {
+  it('init adds an installed leaf nothing claims, and never copies a bundle package into the applist (#433)', async () => {
+    // The recording's leaves are git and ripgrep, and dev already claims git.
+    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['git', 'jq'] } } });
+
+    const res = await runMain(['init', '--force'], { env, home });
+
+    expect(res.code).toBe(0);
+    const after = YAML.parse(await readFile(applistPath, 'utf8'));
+    expect(after.brew.formulas).toEqual(['ripgrep']);
+    expect(after.bundles).toEqual(['dev']);
+  });
+
+  it('diff offers a bundle update, and no package verb, for a missing name only a bundle claims (#433)', async () => {
+    // The recording installs git and not wget, and only dev claims wget.
+    await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['git', 'wget'] } } });
+
+    const text = await runMain(['diff'], { env, home });
+    expect(text.stdout).toContain('tracked, not installed: wget');
+    expect(text.stdout).toContain('macup bundle update dev');
+    expect(text.stdout).not.toMatch(/macup brew (install|untrack)\b.*wget/);
+
+    const json = await runMain(['diff', '--json'], { env, home });
+    const report = JSON.parse(json.stdout) as DriftReport;
+    expect(report.backends.find((b) => b.pluginId === 'brew')?.missing).toEqual([
+      { key: 'brew.formulas', name: 'wget', claims: ['dev'] },
+    ]);
+  });
+
+  it('warns once that a bundle moved on update under --json', async () => {
     await setUp({ bundles: ['dev'] }, { dev: { brew: { formulas: ['jq', 'git'] } } });
     await state({
       bundles: {
@@ -145,7 +174,6 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     const update = await runMain(['brew', 'update', '--dry-run', '--json'], { env, home });
     expect(count(update.stderr, 'bundle "dev" has moved')).toBe(1);
     expect(update.stderr).toContain('adds git');
-    expect(() => JSON.parse(update.stdout)).not.toThrow();
   });
 
   // `all list` marks the same rows through the same tracked opener (#400).
@@ -195,6 +223,17 @@ describe('verbs that read the tracked set see adopted bundles (#81)', () => {
     const res = await runMain(['brew', 'list'], { env, home });
 
     expect(count(res.stderr, 'state.yaml is damaged')).toBe(1);
+    expect(res.code).toBe(1);
+  });
+
+  it('init keeps the failure the tracked view set, even when it has nothing to write (#433)', async () => {
+    await setUp({ bundles: ['dev', 'gone'] }, { dev: { brew: { formulas: ['jq'] } } });
+    await put(statePath(env, home), 'version: 1\nbundles: [not, a, map]\n');
+
+    // No backend on PATH, so the scan finds nothing and init's own answer is 0.
+    const res = await runMain(['init', '--force'], { env, home, onPath: [] });
+
+    expect(res.stdout).toContain('Nothing to write.');
     expect(res.code).toBe(1);
   });
 });

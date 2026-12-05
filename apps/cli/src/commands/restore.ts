@@ -7,7 +7,9 @@
  * @module
  */
 
-import type { ActionCommand, CliDeps, ParsedArgs } from '../cli/types';
+import { defineCommand } from 'citty';
+import { nounCommandDef } from '../cli/surface';
+import type { CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import * as log from '../ui/log';
 import { confirm, confirmed, isCancel, select } from '../ui/prompt';
@@ -75,15 +77,9 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
 }
 
 /** `macup restore`. */
-export class RestoreAction implements ActionCommand {
-  readonly name = 'restore';
-  readonly description = 'Interactively restore the applist from a backup.';
-  readonly args = {
-    restore: {
-      type: 'boolean' as const,
-      description: 'Interactively restore the applist from a backup.',
-    },
-  };
-
-  run = runRestoreAction;
+export function buildRestoreCommand(deps: CliDeps) {
+  return defineCommand({
+    ...nounCommandDef('restore'),
+    run: ({ args }) => runRestoreAction(args, deps),
+  });
 }

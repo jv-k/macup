@@ -91,3 +91,23 @@ most 10 of them. `undo --run` reverts only the most recent run. To reach an olde
 again, one run at a time. The undo report renders as text only for now: unlike an update's,
 it has no `--json` mode, which ADR 0052 rule 7 expects of a mutation report. Adding one means
 moving the preview to stderr, and is tracked as follow-up work.
+
+## Amendment: the record follows the run's one authorization (2026-12-04, #435)
+
+The decision above has both command-line updates write the record after planning and
+confirmation and before the first `update()` call. The Update run (ADR 0087) now owns that order
+for every surface that starts it: plan, the caller's prompts, the run's one authorization (ADR
+0040), then the record, then the first Backend batch. The record holds only the refs that will
+run: a package held back for an open app (ADR 0077) is not in it, and neither is a package whose
+backend needed root that the authorization did not grant. Before #435, `macup <plugin> update`
+wrote the record before it authorized. No package was ever recorded wrongly, because only `system`
+elevates an update and its listing carries no installed version, so `recordUpdateRun` dropped its
+refs anyway. The order is now a rule rather than an accident of that.
+
+## Amendment: the Dashboard writes a Run record too (2026-12-04, #435)
+
+The decision above names the two command-line updates as the Run record's writers. The
+Dashboard's updates now start the same Update run (ADR 0087), and `src/dashboard/open.tsx` hands
+the session the command line's Run record sink, so a Dashboard update writes its record in the
+same order: after the run's one authorization and before its first Backend batch. `undo --run`
+then reverts a Dashboard update as it reverts a command-line one.

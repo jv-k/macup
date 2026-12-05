@@ -28,7 +28,7 @@ import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from '.
 import { boundFailureText } from './helpers';
 import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
 import { type ProbeOptions, errorMessage, probe, probeOrThrow, probeOutcomeReason } from './probe';
-import { type SelectionPolicy, resolveSelection } from './selection';
+import { type NameIdentity, type SelectionPolicy, ownName, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
   ListOptions,
@@ -104,15 +104,12 @@ export function trackedKeys(manifest: PluginManifest, subtype?: string): Applist
   return key === undefined ? [] : [key];
 }
 
-/** The identity a plugin with no `packageIdentity` rule gives a name: the name itself. */
-export const ownName = (name: string): string => name;
-
 /**
  * The package a name denotes under this plugin, for comparing a tracked
  * spelling with another: the manifest's `packageIdentity` rule, or
  * {@link ownName} (ADR 0074).
  */
-export function identityRule(manifest: PluginManifest): (name: string) => string {
+export function identityRule(manifest: PluginManifest): NameIdentity {
   return manifest.packageIdentity ?? ownName;
 }
 
@@ -145,18 +142,15 @@ export interface TrackedEntry {
  * the `foo` brew lists. Tracked scoping in `list` and `update` and the
  * dashboard's tracked rows all match through it.
  */
-export function sameTracked(
-  entry: TrackedEntry,
-  ref: PackageRef,
-  identity: (name: string) => string,
-): boolean {
+export function sameTracked(entry: TrackedEntry, ref: PackageRef, identity: NameIdentity): boolean {
   if (entry.id !== undefined && ref.id !== undefined) return entry.id === ref.id;
   return identity(entry.name) === identity(ref.name);
 }
 
 /**
- * {@link trackedNames}, each with the id the store gives it, for matching
- * against a listing through {@link sameTracked}.
+ * What this plugin tracks for this scope, as {@link trackedNames} names it,
+ * each with the id the store gives it, for matching against a listing through
+ * {@link sameTracked}.
  */
 export function trackedEntries(
   plugin: Plugin,
@@ -187,11 +181,7 @@ function tracksRef(plugin: Plugin, entries: readonly TrackedEntry[]): (ref: Pack
  * it. De-duplicated, in key order then file order.
  */
 export function trackedNames(plugin: Plugin, store: TrackedStore, subtype?: string): string[] {
-  const names = new Set<string>();
-  for (const key of trackedKeys(plugin.manifest, subtype)) {
-    for (const name of store.list(key)) names.add(name);
-  }
-  return [...names];
+  return trackedEntries(plugin, store, subtype).map((e) => e.name);
 }
 
 /** How one {@link listPackages} call is scoped: the plugin's own `ListOptions`, plus the host-side switch. */

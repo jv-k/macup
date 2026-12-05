@@ -14,7 +14,8 @@
 
 import type { ApplistKey } from '../config/schema';
 import type { DetectionPlan } from './detect';
-import { APPLIST_CLAIM, type TrackedStore, type UnresolvedBundle, ownName } from './operations';
+import { APPLIST_CLAIM, type TrackedStore, type UnresolvedBundle } from './operations';
+import { ownName } from './selection';
 
 /** A tracked name the scan did not find installed, with who claims it. */
 export interface MissingName {

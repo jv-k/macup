@@ -31,44 +31,50 @@ export interface SelectionPolicy extends SelectionScope {
   readonly bySubtype?: ReadonlyMap<string, SelectionScope>;
 }
 
-/** The package a name denotes, as `identityRule` in `operations.ts` gives it (ADR 0074). */
+/** The package a name denotes: a plugin's `identityRule` in `operations.ts` (ADR 0074). */
 export type NameIdentity = (name: string) => string;
 
-const sameName: NameIdentity = (name) => name;
+/** The identity a plugin with no `packageIdentity` rule gives a name: the name itself. */
+export const ownName: NameIdentity = (name) => name;
 
-// The policy key that names this package: the same spelling, else the first
-// key with its Package identity, so a pin or skip on `user/tap/foo` binds the
-// `foo` brew lists (#429, ADR 0074).
-function keyFor(keys: Iterable<string>, name: string, identity: NameIdentity): string | undefined {
-  const all = [...keys];
-  if (all.includes(name)) return name;
-  const id = identity(name);
-  return all.find((key) => identity(key) === id);
+/**
+ * The pin and skip lookups under one identity rule. A policy key names a
+ * package when it is the same spelling, else the first key with the same
+ * Package identity, so a pin or skip on `user/tap/foo` binds the `foo` brew
+ * lists (#429, ADR 0074).
+ */
+function policyLookups(identity: NameIdentity) {
+  const policyKey = (keys: Iterable<string>, name: string): string | undefined => {
+    const all = [...keys];
+    if (all.includes(name)) return name;
+    const id = identity(name);
+    return all.find((key) => identity(key) === id);
+  };
+  return {
+    pinIn(scope: SelectionScope | undefined, name: string): string | undefined {
+      const key = scope === undefined ? undefined : policyKey(scope.pinned.keys(), name);
+      return key === undefined ? undefined : scope?.pinned.get(key);
+    },
+    skippedIn: (scope: SelectionScope | undefined, name: string): boolean =>
+      scope !== undefined && policyKey(scope.skipped, name) !== undefined,
+  };
 }
-
-function pinIn(scope: SelectionScope | undefined, name: string, identity: NameIdentity) {
-  if (scope === undefined) return undefined;
-  const key = keyFor(scope.pinned.keys(), name, identity);
-  return key === undefined ? undefined : scope.pinned.get(key);
-}
-
-const skippedIn = (scope: SelectionScope | undefined, name: string, identity: NameIdentity) =>
-  scope !== undefined && keyFor(scope.skipped, name, identity) !== undefined;
 
 /**
  * The pin in force for one package: its subtype layer's pin when it has one,
  * since a subtype pin is more specific, else the flat pin (ADR 0035). Within
  * a scope, a pin on the same spelling wins, then one on a spelling with the
- * same Package identity (ADR 0074). `identity` defaults to the name itself.
+ * same Package identity (ADR 0074). `identity` defaults to {@link ownName}.
  */
 export function pinFor(
   policy: SelectionPolicy,
   name: string,
   subtype: string | undefined,
-  identity: NameIdentity = sameName,
+  identity: NameIdentity = ownName,
 ): string | undefined {
+  const { pinIn } = policyLookups(identity);
   const layer = subtype === undefined ? undefined : policy.bySubtype?.get(subtype);
-  return pinIn(layer, name, identity) ?? pinIn(policy, name, identity);
+  return pinIn(layer, name) ?? pinIn(policy, name);
 }
 
 /**
@@ -133,8 +139,9 @@ export function resolveSelection(
   statuses: readonly PackageStatus[],
   policy: SelectionPolicy,
   compare: VersionComparator = semverCompare,
-  identity: NameIdentity = sameName,
+  identity: NameIdentity = ownName,
 ): SelectionResult {
+  const { skippedIn } = policyLookups(identity);
   const result: SelectionResult = {
     upgradable: [],
     pinnedBlocked: [],
@@ -150,7 +157,7 @@ export function resolveSelection(
     // pin for the same name (ADR 0035).
     const layer = subtype !== undefined ? policy.bySubtype?.get(subtype) : undefined;
 
-    if (skippedIn(policy, name, identity) || skippedIn(layer, name, identity)) {
+    if (skippedIn(policy, name) || skippedIn(layer, name)) {
       result.skipped.push(status);
       continue;
     }

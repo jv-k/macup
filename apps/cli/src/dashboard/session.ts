@@ -228,13 +228,6 @@ interface ApplistChange {
   readonly names: readonly string[];
 }
 
-/** The rows of one backend and subtype, which one applist key holds. */
-interface Group {
-  readonly plugin: Plugin;
-  readonly subtype: string | undefined;
-  readonly names: string[];
-}
-
 /** What each verb is doing while it runs, as the drawer and the activity line say it. */
 export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Installing',
@@ -431,8 +424,8 @@ export class DashboardSession {
   }
 
   // The rows of each backend and subtype, in table order.
-  private groups(rows: readonly Row[]): Group[] {
-    const out = new Map<string, Group>();
+  private groups(rows: readonly Row[]): ApplistGroup[] {
+    const out = new Map<string, ApplistGroup & { names: string[] }>();
     for (const row of rows) {
       const plugin = this.plugin(row.backend);
       if (plugin === undefined) continue;

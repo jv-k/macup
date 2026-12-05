@@ -70,6 +70,36 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
 }
 
 /**
+ * A session over brew whose listing is these installed, current refs, and
+ * the table's rows of it. The applist verbs run no command, so no recording.
+ */
+function brewSession(store: ConfigStore, refs: readonly PackageRef[]) {
+  const plugins = [brewPlugin];
+  const listed: BackendCheck = {
+    state: 'loaded',
+    statuses: refs.map((ref) => ({ ref, installed: true, updateStatus: 'current' as const })),
+  };
+  const checks = new Map([['brew', listed]]);
+  const session = new DashboardSession({
+    plugins,
+    exec: new FixtureExecRunner({ fixtures: [] }),
+    signal: new AbortController().signal,
+    store,
+    check: async () => listed,
+    authorize: async () => undefined,
+    bundles: noBundles(store),
+  });
+  const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed');
+  return { session, checks, rows };
+}
+
+/** A formula and a cask, two subtype groups of one backend. */
+const GIT_AND_FOO: readonly PackageRef[] = [
+  { kind: 'formula', name: 'git' },
+  { kind: 'cask', name: 'foo' },
+];
+
+/**
  * Run one update-all over npm and system from their recordings, and return
  * every command the session ran after the first checks, with each
  * authorization it asked for as `authorize <ids> <verb>` and the Run record
@@ -465,24 +495,7 @@ describe('DashboardSession', () => {
 
   it('untracks a tap-qualified entry from the row brew lists by its bare name (#268)', async () => {
     const store = await applist.store('brew:\n  formulas: [user/tap/foo]\n');
-    const plugins = [brewPlugin];
-    const listed: BackendCheck = {
-      state: 'loaded',
-      statuses: [
-        { ref: { kind: 'formula', name: 'foo' }, installed: true, updateStatus: 'current' },
-      ],
-    };
-    const checks = new Map([['brew', listed]]);
-    const session = new DashboardSession({
-      plugins,
-      exec: new FixtureExecRunner({ fixtures: [] }),
-      signal: new AbortController().signal,
-      store,
-      check: async () => listed,
-      authorize: async () => undefined,
-      bundles: noBundles(store),
-    });
-    const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed');
+    const { session, checks, rows } = brewSession(store, [{ kind: 'formula', name: 'foo' }]);
 
     const untracked = await session.run({ verb: 'untrack', rows }, checks, () => {});
 
@@ -495,25 +508,9 @@ describe('DashboardSession', () => {
   it('writes nothing when one subtype group of the selection refuses (#408)', async () => {
     const text = 'brew:\n  formulas: [git]\n  casks: [one/tap/foo, two/tap/foo]\n';
     const store = await applist.store(text);
-    const plugins = [brewPlugin];
-    const listed: BackendCheck = {
-      state: 'loaded',
-      statuses: [
-        { ref: { kind: 'formula', name: 'git' }, installed: true, updateStatus: 'current' },
-        { ref: { kind: 'cask', name: 'foo' }, installed: true, updateStatus: 'current' },
-      ],
-    };
-    const checks = new Map([['brew', listed]]);
-    const session = new DashboardSession({
-      plugins,
-      exec: new FixtureExecRunner({ fixtures: [] }),
-      signal: new AbortController().signal,
-      store,
-      check: async () => listed,
-      authorize: async () => undefined,
-      bundles: noBundles(store),
-    });
-    const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed')
+    const listing = brewSession(store, GIT_AND_FOO);
+    const { session, checks } = listing;
+    const rows = listing.rows
       .filter((r) => r.name === 'git' || r.name === 'foo')
       .map((r) => ({ ...r, tracked: true }));
 
@@ -524,7 +521,7 @@ describe('DashboardSession', () => {
 
   // #441: a selection of two groups is one save, so a failed save leaves both
   // groups as they were and says so once. A loop that saves each group says
-  // the failure twice, and saves the first group when only the second fails.
+  // the failure once for each group.
   it.each([
     ['untrack', 'brew:\n  formulas: [git]\n  casks: [foo]\n'],
     ['track', 'brew:\n  formulas: []\n  casks: []\n'],
@@ -533,27 +530,9 @@ describe('DashboardSession', () => {
     async (verb, text) => {
       const store = await applist.store(text);
       vi.spyOn(store, 'save').mockRejectedValue(new Error('disk full'));
-      const plugins = [brewPlugin];
-      const listed: BackendCheck = {
-        state: 'loaded',
-        statuses: [
-          { ref: { kind: 'formula', name: 'git' }, installed: true, updateStatus: 'current' },
-          { ref: { kind: 'cask', name: 'foo' }, installed: true, updateStatus: 'current' },
-        ],
-      };
-      const checks = new Map([['brew', listed]]);
-      const session = new DashboardSession({
-        plugins,
-        exec: new FixtureExecRunner({ fixtures: [] }),
-        signal: new AbortController().signal,
-        store,
-        check: async () => listed,
-        authorize: async () => undefined,
-        bundles: noBundles(store),
-      });
+      const { session, checks, rows } = brewSession(store, GIT_AND_FOO);
       const said: string[] = [];
       session.listen((line) => said.push(line.text));
-      const rows = tableRows(plugins, trackedPackages(plugins, store), checks, 'all', 'installed');
 
       await session.run({ verb, rows }, checks, () => {});
       const print = vi.fn();

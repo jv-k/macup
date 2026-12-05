@@ -959,12 +959,12 @@ export function trackGroups(
   store: ApplistStore,
   groups: readonly ApplistGroup[],
 ): Promise<ApplistWriteResult<TrackChange[]>> {
-  const keys = groups.map((g) => trackedKey(g.plugin.manifest, g.subtype));
+  const keyed = groups.map((g) => ({
+    key: trackedKey(g.plugin.manifest, g.subtype),
+    names: g.names,
+  }));
   return writeApplist(store, 'track', () =>
-    groups.map((g, i) => {
-      const key = keys[i] as ApplistKey;
-      return { key, ...store.add(key, g.names) };
-    }),
+    keyed.map(({ key, names }) => ({ key, ...store.add(key, names) })),
   );
 }
 

@@ -53,8 +53,8 @@ function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
   );
 }
 
-/** A run of hints, {@link HINT_GAP} cells apart: the hint line's, and a blank panel's keys. */
-export const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
+/** A run of the hint line's hints, {@link HINT_GAP} cells apart. */
+const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
   hints.map((hint, i) => (
     <span key={hint.key}>
       {i > 0 ? spaces(HINT_GAP) : ''}

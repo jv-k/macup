@@ -1,6 +1,6 @@
 // The dashboard's blank, loading and error states (#332): every panel with
-// nothing to show draws a short title, one line that says why, and the key
-// that helps. A backend's check has a time limit, past which its tab is timed
+// nothing to show draws a short title, one line that says why, and where it
+// helps what to do next, in words that name no key (#479). A backend's check has a time limit, past which its tab is timed
 // out, apart from failed, until r checks it again. The doctor tab shows the
 // system box and the doctor's sections, and r runs them again.
 
@@ -44,7 +44,7 @@ describe('the blank, loading and error states', () => {
       says: [
         'Nothing tracked',
         'The applist tracks no npm package yet.',
-        'a All installed  s Search',
+        'Switch to All installed to see every package.',
         'Nothing selected',
         'The package at the cursor shows here.',
       ],
@@ -59,7 +59,6 @@ describe('the blank, loading and error states', () => {
       says: [
         'Not available',
         'The npm command is not installed. Install it, or remove npm from the applist.',
-        'r Check again',
       ],
     },
     {
@@ -70,7 +69,7 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.pnpm);
       },
-      says: ['Check failed', 'Fixture miss: pnpm', 'r Check again'],
+      says: ['Check failed', 'The pnpm check failed. Fixture miss: pnpm'],
     },
     {
       state: 'a backend that timed out',
@@ -79,7 +78,7 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.npm);
       },
-      says: ['Timed out', 'The npm check took longer than 1 second.', 'r Check again'],
+      says: ['Timed out', 'The npm check took longer than 1 second.'],
     },
     {
       state: 'System with nothing pending',
@@ -88,13 +87,13 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.system);
       },
-      says: ['No updates available', 'The system backend has nothing pending.', 'r Check again'],
+      says: ['No updates available', 'The system backend has nothing pending.'],
     },
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
       steps: async () => {},
-      says: ['Checking', 'Waiting for 9 of 9 backends to answer.', 'tab Next tab'],
+      says: ['Checking', 'Waiting for 9 of 9 backends to answer.'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -110,14 +109,14 @@ describe('the blank, loading and error states', () => {
       state: 'search with no results',
       options: {},
       steps: (view) => searchNpm(view, 'nothing'),
-      says: ['No results', 'No npm package matches "nothing".', 'esc Close'],
+      says: ['No results', 'No npm package matches "nothing".'],
     },
     {
       state: 'a search that failed',
       // No recording answers this query, so the search fails.
       options: {},
       steps: (view) => searchNpm(view, 'zzz'),
-      says: ['Search failed', 'The npm search failed. Fixture miss', 'esc Close'],
+      says: ['Search failed', 'The npm search failed. Fixture miss'],
     },
     {
       state: 'the drawer with no output',
@@ -126,11 +125,7 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await view.press(() => view.mockInput.pressKey('o'));
       },
-      says: [
-        'No output yet',
-        'What a verb prints shows here while it runs.',
-        'u Update  i Install',
-      ],
+      says: ['No output yet', 'What a verb prints shows here while it runs.'],
     },
     {
       state: 'the doctor tab when its checks fail',
@@ -139,7 +134,11 @@ describe('the blank, loading and error states', () => {
         await view.press(() => view.mockInput.pressTab({ shift: true }));
         await view.answer();
       },
-      says: ['Doctor failed', 'The config check could not read the applist', 'r Run again'],
+      says: [
+        'Doctor failed',
+        'The config check could not read the applist',
+        'Run the checks again.',
+      ],
     },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);

@@ -7,9 +7,8 @@ exports[`the gallery draws ALL, checking at 80x24 1`] = `
 │      Name           Backend   Installed  Latest     Pin     State            │
 │      ◐ Checking                                                              │
 │        Waiting for 9 of 9 backends to answer.                                │
-│        tab Next tab                                                          │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -18,7 +17,6 @@ exports[`the gallery draws ALL, checking at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨tab⟩ Next tab                                                        │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -30,9 +28,8 @@ exports[`the gallery draws ALL, checking at 120x40 1`] = `
 │      Name                                                   Backend   Installed  Latest     Pin     State            │
 │      ◐ Checking                                                                                                      │
 │        Waiting for 9 of 9 backends to answer.                                                                        │
-│        tab Next tab                                                                                                  │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -41,7 +38,6 @@ exports[`the gallery draws ALL, checking at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨tab⟩ Next tab                                                                                                │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -53,9 +49,8 @@ exports[`the gallery draws ALL, checking at 200x60 1`] = `
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │      ◐ Checking                                                                                                                                                                                      │
 │        Waiting for 9 of 9 backends to answer.                                                                                                                                                        │
-│        tab Next tab                                                                                                                                                                                  │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -64,7 +59,6 @@ exports[`the gallery draws ALL, checking at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨tab⟩ Next tab                                                                                                                                                                                │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -448,10 +442,9 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
-│        The pip check failed. Press r to check again. Fixture miss: pip3…     │
-│        r Check again                                                         │
+│        The pip check failed. Fixture miss: pip3 list --format=json. Add a…   │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -460,7 +453,6 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -471,10 +463,9 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
-│        The pip check failed. Press r to check again. Fixture miss: pip3 list --format=json. Add a fixture or…        │
-│        r Check again                                                                                                 │
+│        The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.                │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -483,7 +474,6 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -494,10 +484,9 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
-│        The pip check failed. Press r to check again. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.                                                                        │
-│        r Check again                                                                                                                                                                                 │
+│        The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.                                                                                                │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -506,7 +495,6 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -517,10 +505,9 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
-│        The go check failed. Press r to check again. Fixture miss: go env…    │
-│        r Check again                                                         │
+│        The go check failed. Fixture miss: go env GOBIN GOPATH. Add a…        │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -529,7 +516,6 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -540,10 +526,9 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
-│        The go check failed. Press r to check again. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the…  │
-│        r Check again                                                                                                 │
+│        The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.                     │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -552,7 +537,6 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -563,10 +547,9 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
-│        The go check failed. Press r to check again. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.                                                                             │
-│        r Check again                                                                                                                                                                                 │
+│        The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.                                                                                                     │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -575,7 +558,6 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -586,10 +568,9 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      Name                     Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                          │
-│        The cargo check failed. Press r to check again. Fixture miss: cargo…  │
-│        r Check again                                                         │
+│        The cargo check failed. Fixture miss: cargo install --list. Add a…    │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -598,7 +579,6 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -609,10 +589,9 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                  │
-│        The cargo check failed. Press r to check again. Fixture miss: cargo install --list. Add a fixture or adjust…  │
-│        r Check again                                                                                                 │
+│        The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.                 │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -621,7 +600,6 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -632,10 +610,9 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✖ Check failed                                                                                                                                                                                  │
-│        The cargo check failed. Press r to check again. Fixture miss: cargo install --list. Add a fixture or adjust the call.                                                                         │
-│        r Check again                                                                                                                                                                                 │
+│        The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.                                                                                                 │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -644,7 +621,6 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -656,7 +632,7 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
 │      Name                     Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                       │
 │        The applist tracks no appstore package yet.                           │
-│        a All installed                                                       │
+│        Switch to All installed to see every package.                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
@@ -667,7 +643,6 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed                                                     │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -679,7 +654,7 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                               │
 │        The applist tracks no appstore package yet.                                                                   │
-│        a All installed                                                                                               │
+│        Switch to All installed to see every package.                                                                 │
 │                                                                                                                      │
   26 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -690,7 +665,6 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed                                                                                             │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -702,7 +676,7 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                                                                                                               │
 │        The applist tracks no appstore package yet.                                                                                                                                                   │
-│        a All installed                                                                                                                                                                               │
+│        Switch to All installed to see every package.                                                                                                                                                 │
 │                                                                                                                                                                                                      │
   46 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -713,7 +687,6 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed                                                                                                                                                                             │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -850,9 +823,8 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │      ℹ No bundles                                                            │
 │        No bundle is defined inline, in the bundles directory or in the…      │
-│        tab Next tab                                                          │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  The bundle at the cursor shows here.                                        │
 │                                                                              │
@@ -862,7 +834,6 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │        ⟨tab⟩ Next tab                                                        │
 23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update            ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -873,9 +844,8 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      ℹ No bundles                                                                                                    │
 │        No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.           │
-│        tab Next tab                                                                                                  │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  The bundle at the cursor shows here.                                                                                │
 │                                                                                                                      │
@@ -885,7 +855,6 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │        ⟨tab⟩ Next tab                                                                                                │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check             ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -896,9 +865,8 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │      ℹ No bundles                                                                                                                                                                                    │
 │        No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.                                                                                           │
-│        tab Next tab                                                                                                                                                                                  │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  The bundle at the cursor shows here.                                                                                                                                                                │
 │                                                                                                                                                                                                      │
@@ -908,7 +876,6 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │        ⟨tab⟩ Next tab                                                                                                                                                                                │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1095,7 +1062,7 @@ exports[`the gallery draws DOCTOR, failed at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                             │
 │    The config check could not read the applist                               │
-│    r Run again                                                               │
+│    Run the checks again.                                                     │
 │                                                                              │
   14 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
@@ -1103,7 +1070,6 @@ exports[`the gallery draws DOCTOR, failed at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │    ⟨r⟩ Run again                                                             │
 23 │ ⟨tab⟩ Next  ⟨↑↓⟩ Scroll  ⟨r⟩ Run again  ⟨o⟩ Output        ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1114,7 +1080,7 @@ exports[`the gallery draws DOCTOR, failed at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                                                                     │
 │    The config check could not read the applist                                                                       │
-│    r Run again                                                                                                       │
+│    Run the checks again.                                                                                             │
 │                                                                                                                      │
   30 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
@@ -1122,7 +1088,6 @@ exports[`the gallery draws DOCTOR, failed at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │    ⟨r⟩ Run again                                                                                                     │
 39 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Scroll  ⟨r⟩ Run again  ⟨o⟩ Output                              ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1133,7 +1098,7 @@ exports[`the gallery draws DOCTOR, failed at 200x60 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ✖ Doctor failed                                                                                                                                                                                     │
 │    The config check could not read the applist                                                                                                                                                       │
-│    r Run again                                                                                                                                                                                       │
+│    Run the checks again.                                                                                                                                                                             │
 │                                                                                                                                                                                                      │
   50 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
@@ -1141,7 +1106,6 @@ exports[`the gallery draws DOCTOR, failed at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 6 │    ⟨r⟩ Run again                                                                                                                                                                                     │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Scroll  ⟨r⟩ Run again  ⟨o⟩ Output                                                                                                              ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1315,7 +1279,7 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
 │      Name                     Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                       │
 │        The applist tracks no npm package yet.                                │
-│        a All installed  s Search                                             │
+│        Switch to All installed to see every package.                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
@@ -1326,7 +1290,6 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed  ⟨s⟩ Search                                         │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1338,7 +1301,7 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                               │
 │        The applist tracks no npm package yet.                                                                        │
-│        a All installed  s Search                                                                                     │
+│        Switch to All installed to see every package.                                                                 │
 │                                                                                                                      │
   26 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -1349,7 +1312,6 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed  ⟨s⟩ Search                                                                                 │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1361,7 +1323,7 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ℹ Nothing tracked                                                                                                                                                                               │
 │        The applist tracks no npm package yet.                                                                                                                                                        │
-│        a All installed  s Search                                                                                                                                                                     │
+│        Switch to All installed to see every package.                                                                                                                                                 │
 │                                                                                                                                                                                                      │
   46 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -1372,7 +1334,6 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨a⟩ All installed  ⟨s⟩ Search                                                                                                                                                                 │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1384,9 +1345,8 @@ exports[`the gallery draws not available at 80x24 1`] = `
 │      Name                     Installed  Latest     Pin     State            │
 │      ! Not available                                                         │
 │        The npm command is not installed. Install it, or remove npm from…     │
-│        r Check again                                                         │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -1395,7 +1355,6 @@ exports[`the gallery draws not available at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1407,9 +1366,8 @@ exports[`the gallery draws not available at 120x40 1`] = `
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ! Not available                                                                                                 │
 │        The npm command is not installed. Install it, or remove npm from the applist.                                 │
-│        r Check again                                                                                                 │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -1418,7 +1376,6 @@ exports[`the gallery draws not available at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1430,9 +1387,8 @@ exports[`the gallery draws not available at 200x60 1`] = `
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ! Not available                                                                                                                                                                                 │
 │        The npm command is not installed. Install it, or remove npm from the applist.                                                                                                                 │
-│        r Check again                                                                                                                                                                                 │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -1441,7 +1397,6 @@ exports[`the gallery draws not available at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1453,9 +1408,8 @@ exports[`the gallery draws timed out at 80x24 1`] = `
 │      Name                     Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                             │
 │        The npm check took longer than 1 second.                              │
-│        r Check again                                                         │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -1464,7 +1418,6 @@ exports[`the gallery draws timed out at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1476,9 +1429,8 @@ exports[`the gallery draws timed out at 120x40 1`] = `
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                                                                     │
 │        The npm check took longer than 1 second.                                                                      │
-│        r Check again                                                                                                 │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -1487,7 +1439,6 @@ exports[`the gallery draws timed out at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1499,9 +1450,8 @@ exports[`the gallery draws timed out at 200x60 1`] = `
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ◷ Timed out                                                                                                                                                                                     │
 │        The npm check took longer than 1 second.                                                                                                                                                      │
-│        r Check again                                                                                                                                                                                 │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -1510,7 +1460,6 @@ exports[`the gallery draws timed out at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1522,9 +1471,8 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
 │      Name                     Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                  │
 │        The system backend has nothing pending.                               │
-│        r Check again                                                         │
 │                                                                              │
-  10 more rows the same as the one above
+  11 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                          │
 │    The package at the cursor shows here.                                     │
@@ -1533,7 +1481,6 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                       │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1545,9 +1492,8 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
 │      Name                                                             Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                                                          │
 │        The system backend has nothing pending.                                                                       │
-│        r Check again                                                                                                 │
 │                                                                                                                      │
-  26 more rows the same as the one above
+  27 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                  │
 │    The package at the cursor shows here.                                                                             │
@@ -1556,7 +1502,6 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                               │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨r⟩ Check      ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1568,9 +1513,8 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
 │      Name                                                                                                                                             Installed  Latest     Pin     State            │
 │      ✔ No updates available                                                                                                                                                                          │
 │        The system backend has nothing pending.                                                                                                                                                       │
-│        r Check again                                                                                                                                                                                 │
 │                                                                                                                                                                                                      │
-  46 more rows the same as the one above
+  47 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ Nothing selected                                                                                                                                                                                  │
 │    The package at the cursor shows here.                                                                                                                                                             │
@@ -1579,7 +1523,6 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨r⟩ Check again                                                                                                                                                                               │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨r⟩ Check  ⟨o⟩ Output                                                        ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -1654,7 +1597,7 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
 │      Name           Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                              │
 │        No package matches "zzz".                                             │
-│        esc Clear the filter                                                  │
+│        Clear the filter to see every package.                                │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
@@ -1665,7 +1608,6 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Clear the filter                                                │
 23 │ ⟨enter⟩ Keep                                                     ⟨esc⟩ Clear │
 "
 `;
@@ -1677,7 +1619,7 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
 │      Name                                                   Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                                                                      │
 │        No package matches "zzz".                                                                                     │
-│        esc Clear the filter                                                                                          │
+│        Clear the filter to see every package.                                                                        │
 │                                                                                                                      │
   26 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -1688,7 +1630,6 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Clear the filter                                                                                        │
 39 │ ⟨enter⟩ Keep                                                                                             ⟨esc⟩ Clear │
 "
 `;
@@ -1700,7 +1641,7 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                                                                                                                                                      │
 │        No package matches "zzz".                                                                                                                                                                     │
-│        esc Clear the filter                                                                                                                                                                          │
+│        Clear the filter to see every package.                                                                                                                                                        │
 │                                                                                                                                                                                                      │
   46 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -1711,7 +1652,6 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Clear the filter                                                                                                                                                                        │
 59 │ ⟨enter⟩ Keep                                                                                                                                                                             ⟨esc⟩ Clear │
 "
 `;
@@ -1885,15 +1825,13 @@ exports[`the gallery draws search, no results at 80x24 1`] = `
 │       SEARCH NPM  nothing                                                  │
 │      ℹ No results                                                            │
 │        No npm package matches "nothing".                                     │
-│        esc Close                                                             │
 │                                                                              │
-  13 more rows the same as the one above
+  14 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │                                                                    esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                           │
 23 │                                                                  ⟨esc⟩ Close │
 "
 `;
@@ -1905,15 +1843,13 @@ exports[`the gallery draws search, no results at 120x40 1`] = `
 │       SEARCH NPM  nothing                                                                                          │
 │      ℹ No results                                                                                                    │
 │        No npm package matches "nothing".                                                                             │
-│        esc Close                                                                                                     │
 │                                                                                                                      │
-  29 more rows the same as the one above
+  30 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                                                                   │
 39 │                                                                                                          ⟨esc⟩ Close │
 "
 `;
@@ -1925,15 +1861,13 @@ exports[`the gallery draws search, no results at 200x60 1`] = `
 │       SEARCH NPM  nothing                                                                                                                                                                          │
 │      ℹ No results                                                                                                                                                                                    │
 │        No npm package matches "nothing".                                                                                                                                                             │
-│        esc Close                                                                                                                                                                                     │
 │                                                                                                                                                                                                      │
-  49 more rows the same as the one above
+  50 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │                                                                                                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                                                                                                                                                   │
 59 │                                                                                                                                                                                          ⟨esc⟩ Close │
 "
 `;
@@ -1945,15 +1879,13 @@ exports[`the gallery draws search, failed at 80x24 1`] = `
 │       SEARCH NPM  zzz                                                      │
 │      ✖ Search failed                                                         │
 │        The npm search failed. Fixture miss: npm search --json zzz. Add a…    │
-│        esc Close                                                             │
 │                                                                              │
-  13 more rows the same as the one above
+  14 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │                                                                    esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                           │
 23 │                                                                  ⟨esc⟩ Close │
 "
 `;
@@ -1965,15 +1897,13 @@ exports[`the gallery draws search, failed at 120x40 1`] = `
 │       SEARCH NPM  zzz                                                                                              │
 │      ✖ Search failed                                                                                                 │
 │        The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.                 │
-│        esc Close                                                                                                     │
 │                                                                                                                      │
-  29 more rows the same as the one above
+  30 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                                                                   │
 39 │                                                                                                          ⟨esc⟩ Close │
 "
 `;
@@ -1985,15 +1915,13 @@ exports[`the gallery draws search, failed at 200x60 1`] = `
 │       SEARCH NPM  zzz                                                                                                                                                                              │
 │      ✖ Search failed                                                                                                                                                                                 │
 │        The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.                                                                                                 │
-│        esc Close                                                                                                                                                                                     │
 │                                                                                                                                                                                                      │
-  49 more rows the same as the one above
+  50 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │                                                                                                                                                                                            esc Close │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 7 │        ⟨esc⟩ Close                                                                                                                                                                                   │
 59 │                                                                                                                                                                                          ⟨esc⟩ Close │
 "
 `;
@@ -2210,15 +2138,13 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
 │ ── Output ────────────────────────────────────────────────────────────────── │
 │  ℹ No output yet                                                             │
 │    What a verb prints shows here while it runs.                              │
-│    u Update  i Install                                                       │
 │                                                                              │
-  1 more row the same as the one above
+  2 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-19 │    ⟨u⟩ Update  ⟨i⟩ Install                                                   │
 23 │ ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2246,15 +2172,13 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
 │ ── Output ────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ No output yet                                                                                                     │
 │    What a verb prints shows here while it runs.                                                                      │
-│    u Update  i Install                                                                                               │
 │                                                                                                                      │
-  9 more rows the same as the one above
+  10 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-27 │    ⟨u⟩ Update  ⟨i⟩ Install                                                                                           │
 39 │ ⟨tab⟩ Next  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨t⟩ Untrack  ⟨a⟩ Installed           ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2282,15 +2206,13 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
 │ ── Output ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  ℹ No output yet                                                                                                                                                                                     │
 │    What a verb prints shows here while it runs.                                                                                                                                                      │
-│    u Update  i Install                                                                                                                                                                               │
 │                                                                                                                                                                                                      │
-  19 more rows the same as the one above
+  20 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
-37 │    ⟨u⟩ Update  ⟨i⟩ Install                                                                                                                                                                           │
 59 │ ⟨tab⟩ Next  ⟨shift+tab⟩ Back  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ Installed  ⟨o⟩ Output                ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;

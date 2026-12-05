@@ -225,12 +225,28 @@ export function Card(props: {
 
 // The bottom bar: a key cap in bold on a faint fill, then the action in muted
 // text. About sits at the right end as a plain button.
+// A colour f of the way from a to b, both #rrggbb.
+function mix(a: string, b: string, f: number): string {
+  const c = (h: string) => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [c(a), c(b)];
+  return `#${x
+    .map((v, i) =>
+      Math.round(v + (y[i] - v) * f)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
 export function Hints({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
-  // Drop hints from the right until the rest fit beside the About button.
-  let room = m.width - 2 - 1 - (m.alt ? 12 : 8); // the About button, wider with its key cap
+  // Subdued: the keys in the muted colour with no cap fill, and the actions
+  // dimmer still, halfway between muted and the border colour. Hints drop
+  // from the right until the rest fit.
+  const dim = mix(t.muted, t.border, 0.5);
+  let room = m.width - 2 - 1;
   const shown = m.hints.filter(([k, act], i) => {
-    const w = (i ? 2 : 0) + k.length + 2 + 1 + act.length;
+    const w = (i ? 3 : 0) + k.length + 1 + act.length;
     if (w > room) {
       room = -1;
       return false;
@@ -239,15 +255,16 @@ export function Hints({ m, a }: { m: Model; a: Actions }) {
     return true;
   });
   return (
-    <box height={1} paddingLeft={1} flexDirection="row" justifyContent="space-between">
+    <box height={1} paddingLeft={1} flexDirection="row">
       <text>
         {shown.flatMap(([k, act], i) => [
-          <span key={`g${i}`}>{i ? '  ' : ''}</span>,
-          <strong key={`k${i}`} fg={t.text} bg={t.faint}>{` ${k} `}</strong>,
-          <span key={`a${i}`} fg={t.muted}>{` ${act}`}</span>,
+          <span key={`g${i}`}>{i ? '   ' : ''}</span>,
+          <strong key={`k${i}`} fg={t.muted}>
+            {k}
+          </strong>,
+          <span key={`a${i}`} fg={dim}>{` ${act}`}</span>,
         ])}
       </text>
-      <Button m={m} label="About" k="A" on={m.float === 'about'} onClick={() => a.open('about')} />
     </box>
   );
 }

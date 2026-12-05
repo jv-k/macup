@@ -31,6 +31,7 @@ function Buttons({ m, a }: { m: Model; a: Actions }) {
       <Button m={m} label="Doctor" k="D" onClick={() => a.open('doctor')} />
       <Button m={m} label="System" k="S" onClick={() => a.open('system')} />
       <Button m={m} label="Help" k="?" onClick={() => a.open('help')} />
+      <Button m={m} label="About" k="A" on={m.float === 'about'} onClick={() => a.open('about')} />
     </box>
   );
 }
@@ -62,7 +63,7 @@ function TabBar({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
       tab.label.length + 2 + ((!compact || i === m.tab) && mark ? mark.text.length + 1 : 0) + 1
     );
   });
-  const [start, end] = tabWindow(widths, m.tab, m.width - 2 - 7 - 27);
+  const [start, end] = tabWindow(widths, m.tab, m.width - 2 - 7 - 35);
   return (
     <box flexDirection="row" height={1} gap={1}>
       <Overflow m={m} n={start} dir="‹" onClick={() => a.setTab(start - 1)} />
@@ -260,7 +261,7 @@ export function VariantC({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const cw = tabWindow(
     TABS.map((tab) => tab.label.length + 3),
     m.tab,
-    m.width - 2 - 7 - 27,
+    m.width - 2 - 7 - 35,
   );
   return (
     <box
@@ -413,9 +414,9 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
         tab.label.length + 3 + (tabMark(t, all, i)?.text.length ?? 0) + (m.alt && i < 9 ? 4 : 0),
     ),
     m.tab,
-    // The plugin count, the brand pill and four buttons (31), each button 4
+    // The plugin count, the brand pill and five buttons (39), each button 4
     // wider with its key cap while Alt is held.
-    m.width - 2 - (narrow ? 4 : 12) - (narrow ? 0 : 10) - 31 - (m.alt ? 16 : 0),
+    m.width - 2 - (narrow ? 4 : 12) - (narrow ? 0 : 10) - 39 - (m.alt ? 20 : 0),
   );
   return (
     <box

@@ -25,6 +25,13 @@ import type { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { authorizeRun, dryRunElevationNote } from '../plugins/elevation';
 import {
+  type MutationMode,
+  type MutationReport,
+  buildMutationReport,
+  printMutationReport,
+  withheldLines,
+} from '../plugins/mutation-report';
+import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
@@ -53,13 +60,6 @@ import {
 import { flagForSubtype } from '../plugins/subtype-table';
 import type { ExecRunner, Logger, Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
-import {
-  type MutationMode,
-  type MutationReport,
-  buildMutationReport,
-  printMutationReport,
-  withheldLines,
-} from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, offerQuit } from './open-apps';
 import { renderList } from './render-list';
@@ -353,13 +353,13 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     );
   }
 
+  const { tracked, markers } = result;
   if (log.isJsonOutput()) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
     // under `--all` each entry gains `tracked` (#5), and a row a moved
     // bundle marks gains `marker` (ADR 0063).
-    const { tracked, markers } = result;
     const packages = result.statuses.map((s) => ({
       ...withMarker(s, markers),
       ...(tracked ? { tracked: tracked.has(s.ref.name) } : {}),
@@ -369,13 +369,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     log.printDocument(payload);
   } else {
     log.print(
-      renderList(
-        manifest.displayName,
-        result.statuses,
-        onlyOutdated,
-        result.tracked,
-        result.markers,
-      ),
+      renderList(manifest.displayName, result.statuses, onlyOutdated, { tracked, markers }),
     );
   }
 }

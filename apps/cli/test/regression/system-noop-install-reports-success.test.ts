@@ -22,7 +22,8 @@ import { describe, expect, it } from 'vitest';
 import systemPlugin from '../../plugins/system';
 import { ErrMutateFailed } from '../../src/errors';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../src/exec/fixtures';
-import type { ExecResult, PluginContext } from '../../src/plugins/types';
+import type { PluginContext } from '../../src/plugins/types';
+import { RecordingRunner } from '../fixtures/recording-runner';
 
 const NOOP_LABEL = 'macOS Tahoe 26.6-25G70';
 const REAL_LABEL = 'Safari17.5-20H30SafariSeed1';
@@ -31,15 +32,6 @@ const silentLog = { info: () => {}, warn: () => {}, error: () => {}, debug: () =
 
 async function fixtures(): Promise<FixtureEntry[]> {
   return loadFixtures(join(__dirname, '../fixtures/recordings/system-noop-install.json'));
-}
-
-/** A runner that records every invocation, so a test can assert what did NOT run. */
-class RecordingExecRunner extends FixtureExecRunner {
-  readonly calls: string[][] = [];
-  override async run(cmd: string, args: readonly string[]): Promise<ExecResult> {
-    this.calls.push([cmd, ...args]);
-    return super.run(cmd, args);
-  }
 }
 
 async function makeCtx(): Promise<PluginContext> {
@@ -77,10 +69,9 @@ describe('#120: a system install softwareupdate no-ops is a failure', () => {
     // Proven by what was invoked, not by the rejection alone. Until #160 this
     // loop aborted at the no-op and the second ref never ran; now every ref is
     // attempted and the batch throws once, naming only the ref that no-op'd.
-    const exec = new RecordingExecRunner({
-      fixtures: await fixtures(),
-      onPath: ['softwareupdate'],
-    });
+    const exec = new RecordingRunner(
+      new FixtureExecRunner({ fixtures: await fixtures(), onPath: ['softwareupdate'] }),
+    );
     const ctx: PluginContext = { exec, log: silentLog, signal: new AbortController().signal };
     const err = await systemPlugin
       .install?.(
@@ -96,8 +87,8 @@ describe('#120: a system install softwareupdate no-ops is a failure', () => {
     expect((err as ErrMutateFailed).exitCode).toBe(1);
     expect((err as ErrMutateFailed).failures.map((f) => f.ref.name)).toEqual([NOOP_LABEL]);
     expect(exec.calls).toEqual([
-      ['softwareupdate', '--install', NOOP_LABEL, '--verbose'],
-      ['softwareupdate', '--install', REAL_LABEL, '--verbose'],
+      `softwareupdate --install ${NOOP_LABEL} --verbose`,
+      `softwareupdate --install ${REAL_LABEL} --verbose`,
     ]);
   });
 
@@ -105,10 +96,9 @@ describe('#120: a system install softwareupdate no-ops is a failure', () => {
     // The mirror of the case above: the check lives inside the loop, so a
     // genuine install followed by a no-op must still fail the run. Without
     // this, a check applied only to the first ref would look correct.
-    const exec = new RecordingExecRunner({
-      fixtures: await fixtures(),
-      onPath: ['softwareupdate'],
-    });
+    const exec = new RecordingRunner(
+      new FixtureExecRunner({ fixtures: await fixtures(), onPath: ['softwareupdate'] }),
+    );
     const ctx: PluginContext = { exec, log: silentLog, signal: new AbortController().signal };
     await expect(
       systemPlugin.install?.(

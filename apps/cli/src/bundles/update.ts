@@ -32,15 +32,15 @@
  * @module
  */
 
+import type { RecordRun } from '../config/runs';
+import type { Elevation } from '../plugins/elevation';
 import {
   type InstallReport,
   type UninstallReport,
   type UpdateReport,
   buildMutationReport,
   exitCodeFor,
-} from '../commands/mutation-report';
-import type { RecordRun } from '../config/runs';
-import type { Elevation } from '../plugins/elevation';
+} from '../plugins/mutation-report';
 import type { PolicyStore } from '../plugins/operations';
 import { type BackendWithheld, applyRun, planUpdateRun } from '../plugins/run';
 import type { Plugin } from '../plugins/types';

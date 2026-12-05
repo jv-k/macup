@@ -27,14 +27,14 @@
  * @module
  */
 
+import type { Elevation } from '../plugins/elevation';
 import {
   type InstallOutcome,
   type InstallReport,
   type PackageOutcomeEntry,
   type PluginSummary,
   buildInstallReport,
-} from '../commands/mutation-report';
-import type { Elevation } from '../plugins/elevation';
+} from '../plugins/mutation-report';
 import { refKey, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import { type AdoptedSet, freshSurplus, spellingsOf, stateForWrite } from './adopted';

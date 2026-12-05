@@ -3,7 +3,7 @@
 // version through its plugin's `rollback`, against a FixtureExecRunner. A
 // backend with no rollback is reported not reverted. Which entries a run
 // records is proven at `recordUpdateRun` (test/integration/config/runs.test.ts),
-// the exit code at `exitCodeFor` (test/unit/commands/mutation-report.test.ts).
+// the exit code at `exitCodeFor` (test/unit/plugins/mutation-report.test.ts).
 
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -23,6 +23,7 @@ import type { ExecRunner, Logger, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
+import { RecordingRunner } from '../../fixtures/recording-runner';
 import { fakeTerminal } from '../../fixtures/terminal';
 
 // A confirm that says no: when undo --run's rollback runs, its gate went
@@ -77,21 +78,19 @@ function npmFixtures(version: string): FixtureEntry[] {
 // moves typescript's version when a mutating command succeeds.
 function npmMachine(start = '5.3.3'): { exec: ExecRunner; calls: string[] } {
   let version = start;
-  const calls: string[] = [];
   const moves: Record<string, string> = {
     'update -g typescript': '5.4.0',
     'install -g typescript@5.3.3': '5.3.3',
   };
-  const exec: ExecRunner = {
+  const exec = new RecordingRunner({
     onPath: (cmd) => cmd === 'npm',
     async run(cmd, args) {
-      calls.push([cmd, ...args].join(' '));
       const result = await new FixtureExecRunner({ fixtures: npmFixtures(version) }).run(cmd, args);
       version = moves[args.join(' ')] ?? version;
       return result;
     },
-  };
-  return { exec, calls };
+  });
+  return { exec, calls: exec.calls };
 }
 
 let workDir: string;

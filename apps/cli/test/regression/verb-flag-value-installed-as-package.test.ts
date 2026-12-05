@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
-import type { ExecRunner } from '../../src/plugins/types';
+import { RecordingRunner } from '../fixtures/recording-runner';
 import { recording, runMain } from '../fixtures/run-main';
 
 const APPLIST = 'version: 1\nbrew:\n  formulae: []\n  casks: []\n';
@@ -22,18 +22,12 @@ function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'macup-verb-flag-'));
   const applist = join(dir, 'applist.yaml');
   writeFileSync(applist, APPLIST, 'utf8');
-  const calls: string[] = [];
-  const fixture = new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] });
-  const exec: ExecRunner = {
-    run: (cmd, args) => {
-      calls.push([cmd, ...args].join(' '));
-      return fixture.run(cmd, args);
-    },
-    onPath: (bin) => fixture.onPath(bin),
-  };
+  const exec = new RecordingRunner(
+    new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] }),
+  );
   return {
     applist,
-    calls,
+    calls: exec.calls,
     run: (args: string[]) => runMain(args, { env: { MACUP_CONFIG: applist }, exec }),
   };
 }

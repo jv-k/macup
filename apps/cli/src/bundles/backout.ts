@@ -33,15 +33,15 @@
  * @module
  */
 
+import { ErrInvalidConfig, ErrUsage } from '../errors';
+import { type Elevation, elevates } from '../plugins/elevation';
 import {
   type PackageOutcomeEntry,
   type PluginSummary,
   type UninstallOutcome,
   type UninstallReport,
   buildUninstallReport,
-} from '../commands/mutation-report';
-import { ErrInvalidConfig, ErrUsage } from '../errors';
-import { type Elevation, elevates } from '../plugins/elevation';
+} from '../plugins/mutation-report';
 import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import {

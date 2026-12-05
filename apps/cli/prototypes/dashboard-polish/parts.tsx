@@ -445,7 +445,8 @@ export function Table({
 // The row's facts as tags, in place of a sentence: whether the applist
 // tracks it first, then how many rows are marked, the plugin, the kind and its pin.
 // Each tag is a short capitalised word on the faint fill, one space apart.
-function Tags({ m, p }: { m: Model; p: Pkg }) {
+// Quiet tags are all muted, for the actions menu.
+export function Tags({ m, p, quiet = false }: { m: Model; p: Pkg; quiet?: boolean }) {
   const t = m.t;
   const tags: [string, string][] = [
     p.tracked ? ['TRACKED', t.good] : ['UNTRACKED', t.muted],
@@ -458,7 +459,7 @@ function Tags({ m, p }: { m: Model; p: Pkg }) {
     <text>
       {tags.flatMap(([label, fg], i) => [
         i ? <span key={`g${i}`}> </span> : null,
-        <strong key={label} fg={fg} bg={t.faint}>{` ${label} `}</strong>,
+        <strong key={label} fg={quiet ? t.muted : fg} bg={t.faint}>{` ${label} `}</strong>,
       ])}
     </text>
   );
@@ -845,11 +846,13 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
     ? `Actions for: ${plural(m.marked.size, 'marked row')}`
     : `Actions for: ${m.rows[m.cursor]?.name ?? ''}`;
   const w = Math.min(m.width - 6, Math.max(52, title.length + 8));
-  // The Selected card's facts first: the row's versions, state and tags, or
-  // for marked rows a short list of them. A rule parts them from the menu.
+  // The row's facts first, quiet: its tags and versions (the title already
+  // names it), or for marked rows a short list of them. A rule parts them
+  // from the menu.
   const list = m.picked.slice(0, 4);
   const more = m.picked.length - list.length;
   const head = m.marked.size ? list.length + (more > 0 ? 1 : 0) : 2;
+  const one = m.rows[m.cursor];
   const rule = <text fg={t.faint}>{'─'.repeat(w - 6)}</text>;
   return (
     <Floating
@@ -865,19 +868,25 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
             const s = glyph(t, p);
             return (
               <text key={pkgKey(p)}>
-                <span fg={s.fg}>{`${s.g} `}</span>
-                <span fg={t.text}>{fit(p.name, 18)}</span>
+                <span fg={t.muted}>{`${s.g} `}</span>
+                <span fg={t.muted}>{fit(p.name, 18)}</span>
                 <span fg={t.muted}>{fit(p.backend, 10)}</span>
-                <span fg={t.muted}>{p.installed || 'Not installed'}</span>
-                {p.state === 'outdated' ? <span fg={t.warn}>{` → ${p.latest}`}</span> : null}
+                <span fg={t.muted}>
+                  {`${p.installed || 'Not installed'}${p.state === 'outdated' ? ` → ${p.latest}` : ''}`}
+                </span>
               </text>
             );
           })}
           {more > 0 ? <text fg={t.muted}>{`  And ${more} more.`}</text> : null}
         </>
-      ) : (
-        <Detail m={m} width={w - 6} />
-      )}
+      ) : one ? (
+        <>
+          <Tags m={m} p={one} quiet />
+          <text fg={t.muted}>
+            {`${one.installed || 'Not installed'}${one.state === 'outdated' ? ` → ${one.latest}` : ''}${one.pin ? `   pinned to ${one.pin}` : ''}`}
+          </text>
+        </>
+      ) : null}
       {rule}
       {m.actions.length ? (
         m.actions.map((x, i) => {

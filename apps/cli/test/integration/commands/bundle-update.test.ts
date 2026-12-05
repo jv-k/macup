@@ -112,4 +112,27 @@ describe('bundle update (#348)', () => {
     ]);
     expect(doc.surplus).toEqual([{ record: formula('fd'), reason: 'no longer in dev' }]);
   });
+
+  it('says a pinned, outdated package under the table, and on stderr under --json, out of the document (#466)', async () => {
+    await cli.put(cli.applistPath, { bundles: ['dev'] });
+    await cli.put(cli.bundleFile('dev'), {
+      brew: { formulas: ['jq', 'fd'] },
+      pins: { brew: { jq: '1.6.0' } },
+    });
+    await cli.state(installed('dev'));
+    const machine = new MachineRunner({ formulas: ['jq', 'fd'], outdated: { jq: '1.7.0' } });
+
+    const text = await cli.run(['bundle', 'update', 'dev'], machine);
+
+    expect(text.code).toBe(0);
+    expect(text.stdout).toContain(
+      ['  2 already installed', '', 'brew: Pinned (skipping): jq@1.6.0'].join('\n'),
+    );
+    expect(machine.ran('brew upgrade')).toBe(false);
+
+    const json = await cli.run(['bundle', 'update', 'dev', '--json'], machine);
+
+    expect(json.stderr).toContain('brew: Pinned (skipping): jq@1.6.0');
+    expect(JSON.parse(json.stdout)).not.toHaveProperty('withheld');
+  });
 });

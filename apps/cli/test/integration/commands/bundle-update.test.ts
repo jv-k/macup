@@ -2,6 +2,8 @@
 // runner with a machine behind it and a mkdtemp sandbox. One table for the
 // place and upgrade phases, a `no longer in` section for the surplus, and
 // --prune through the back-out's confirmation (ADR 0063, ADR 0082 decision 12).
+// A pinned package's withheld line prints under the table, and on stderr under
+// --json, out of the document (#466).
 import { describe, expect, it } from 'vitest';
 import YAML from 'yaml';
 import type { State } from '../../../src/bundles/state';
@@ -132,6 +134,7 @@ describe('bundle update (#348)', () => {
 
     const json = await cli.run(['bundle', 'update', 'dev', '--json'], machine);
 
+    expect(json.code).toBe(0);
     expect(json.stderr).toContain('brew: Pinned (skipping): jq@1.6.0');
     expect(JSON.parse(json.stdout)).not.toHaveProperty('withheld');
   });

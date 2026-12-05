@@ -143,3 +143,24 @@ describe('bundle package', () => {
     );
   });
 });
+
+// #473: a kind-less record, which only an old or hand-edited `state.yaml`
+// holds, takes its target's first subtype, so a brew one is a formula and
+// matches brew's listing. A target with no subtypes keeps its id as the kind.
+describe('a kind-less record', () => {
+  it.each([
+    {
+      target: 'brew',
+      ref: { kind: 'formula', subtype: 'formulas', name: 'git' },
+      listing: [listed('cask', 'git'), listed('formula', 'git')],
+      match: 1,
+    },
+    { target: 'npm', ref: { kind: 'npm', name: 'git' }, listing: [listed('npm', 'git')], match: 0 },
+  ])('of $target', ({ target, ref, listing, match }) => {
+    const plugin = BUILT_INS.find((p) => p.manifest.id === target) as Plugin;
+
+    const actual = refFor(BUILT_INS, { target, name: 'git' });
+    expect(actual).toEqual(ref);
+    expect(listedRow(listing, plugin, actual)).toBe(listing[match]);
+  });
+});

@@ -148,7 +148,9 @@ function withBundlePins(
   for (const bundle of adopted.bundles) {
     for (const pin of bundle.pins) {
       if (pin.target !== pluginId) continue;
-      const subtype = refFor(plugins, pin).subtype;
+      // A pin with no kind is flat and covers every subtype, so it skips
+      // `refFor`, which files a kind-less record under the first one (#473).
+      const subtype = pin.kind === undefined ? undefined : refFor(plugins, pin).subtype;
       const id = identity(pluginId, pin.name);
       const slot = `${subtype ?? ''}\0${id}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);

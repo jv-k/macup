@@ -120,16 +120,22 @@ export function recordForKey(
 /**
  * The ref a plugin acts on for a record: its kind and subtype from the
  * target's subtype table. A record whose kind names no subtype keeps that
- * kind, and one with no kind takes the target's id, which is the kind every
- * bundle target but brew lists. A record's App Store id goes on the ref, so
- * the listed row matches by id (ADR 0090).
+ * kind. A record with no kind takes its target's first subtype, as
+ * {@link keyFor} files it, so a kind-less brew record is a formula (#473,
+ * ADR 0089); a target with no subtypes gives its id as the kind. A record's
+ * App Store id goes on the ref, so the listed row matches by id (ADR 0090).
  */
 export function refFor(plugins: readonly Plugin[], record: PackageRecord): PackageRef {
   const manifest = manifestFor(plugins, record.target);
-  const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, record.kind);
+  const kind =
+    record.kind ??
+    (manifest === undefined
+      ? record.target
+      : packageRefForSubtype(manifest, record.name, undefined).kind);
+  const subtype = manifest === undefined ? undefined : subtypeForKind(manifest, kind);
   const ref =
     subtype === undefined
-      ? { kind: record.kind ?? record.target, name: record.name }
+      ? { kind, name: record.name }
       : { kind: subtype.kind, name: record.name, subtype: subtype.id };
   return { ...ref, ...withId(record.id) };
 }

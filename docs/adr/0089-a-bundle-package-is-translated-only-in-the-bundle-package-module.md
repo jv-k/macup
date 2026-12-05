@@ -87,3 +87,16 @@ by spelling outside bundles are out of scope (#429).
 - Until the BUNDLES tab moves, `bundles/adopted.ts` and `bundles/resolve.ts` keep the names it
   imports (`keyForRecord`, `manifestForKey`, `subtypeForRecord`, `identityRuleFor`) as aliases
   over the module.
+
+## Amendment: a kind-less record takes its target's first subtype (2026-12-05, #473)
+
+`refFor` gave a record with no `kind` the kind `record.target`, so a kind-less brew record got the kind `brew`. Brew lists only `formula` and `cask`, so `listedRow` never matched it, and `keyFor` in the same module filed the same record under brew's first key. Only an old or hand-edited `state.yaml` holds such a record, because `bundleRecords` always writes a kind for brew.
+
+**A kind-less record of a subtyped target takes its first subtype's kind and subtype id.** The first declared subtype is a subtyped target's default (ADR 0049), so the ref and the key now agree: a kind-less brew record is kind `formula`, subtype `formulas`. A record of a target with no subtypes keeps the target id as its kind, as before. The change reaches `bundle diff`, the back-out and the BUNDLES tab together, since all three take the ref from `refFor`.
+
+A kind-less pin is a different thing: it is a flat pin, and a flat pin covers every subtype (the pin rule above). The pin slots and the tracked view's bundle pins therefore keep a kind-less pin flat and never ask `refFor` for its subtype.
+
+Alternatives considered for the amendment:
+
+- Leave `refFor` as it was. The BUNDLES tab, `bundle diff` and the back-out then never match a kind-less brew record against brew's listing, while `keyFor` files it as a formula.
+- Drop a kind-less record of a subtyped target as unknown. It would vanish from every bundle surface over a spelling `state.yaml` used to accept.

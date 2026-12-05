@@ -401,9 +401,10 @@ function InfoPane({ m, w }: { m: Model; w: number }) {
 export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const t = m.t;
   const tableH = m.height - 12 - m.bar;
-  const side = Math.min(48, Math.max(36, Math.floor(m.width * 0.34)));
-  // Under 100 columns the table needs the whole width, so Info floats instead.
-  const docked = m.info && m.width >= 100;
+  // The Info sidebar: about 40% of the width, from 43 to 58 columns.
+  const side = Math.min(58, Math.max(43, Math.floor(m.width * 0.41)));
+  // Under 110 columns the table needs the whole width, so Info floats instead.
+  const docked = m.info && m.width >= 110;
   const mainW = m.width - 2 - (docked ? side + 1 : 0);
   // Under 100 columns the tabs need the room: the count drops its word and
   // the brand pill hides.
@@ -498,7 +499,9 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   disabled={!m.allOutdated.length}
                   onClick={() => a.askUpdateAll()}
                 />
-                <text fg={t.muted}>{`  ${m.cursor + 1} / ${m.rows.length}`}</text>
+                {mainW - 4 >= 72 ? (
+                  <text fg={t.muted}>{`  ${m.cursor + 1} / ${m.rows.length}`}</text>
+                ) : null}
               </box>
             </box>
             <box height={1} />

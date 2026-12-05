@@ -37,6 +37,7 @@ import type { CapturedFrame, RGBA } from '@opentui/core';
 import { ManualClock } from '@opentui/core/testing';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
+import { openAdoptedSet } from '../src/bundles/adopted';
 import { statePath } from '../src/bundles/state';
 import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
 import { bundlesDir } from '../src/config/paths';
@@ -341,17 +342,20 @@ export async function renderDashboard(width: number, height: number, options: Re
     inFlight.push(outcome.catch(() => undefined));
     return outcome;
   };
+  // Each read opens the adopted set again: the render tests do not run the
+  // Dashboard's rounds, which test/unit/dashboard/bundle-session.test.ts proves.
   const bundles = () => {
-    const outcome = runner.wait().then(() =>
-      loadBundles({
-        store,
-        applistPath: join(dir, 'applist.yaml'),
-        env,
-        home: dir,
-        cwd: dir,
-        exec: runner,
-      }),
-    );
+    const input = {
+      store,
+      applistPath: join(dir, 'applist.yaml'),
+      env,
+      home: dir,
+      cwd: dir,
+      exec: runner,
+    };
+    const outcome = runner
+      .wait()
+      .then(async () => loadBundles(input, await openAdoptedSet(store, input)));
     inFlight.push(outcome.catch(() => undefined));
     return outcome;
   };

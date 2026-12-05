@@ -27,6 +27,8 @@
  * adopted set once per run, offline, and prints its warnings once: the
  * damaged state file for every verb, and the moved, shadowed, pin-collision
  * and dangling lines only for the verbs that act (ADR 0062, ADR 0063).
+ * {@link createRoundOpener} is the Dashboard's: it opens the set again for
+ * each round, and only the first open prints (ADR 0093).
  *
  * @module
  */
@@ -232,31 +234,24 @@ export interface TrackedOpenerDeps {
   readonly plugins?: readonly Plugin[];
 }
 
-/**
- * The run's tracked-view opener. The first call resolves the adopted set,
- * and every later call reuses it, so each warning prints once per run. An
- * applist that adopts nothing gets its literal store back, and no state file
- * is read.
- */
-export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
-  let adopted: Promise<AdoptedSet | undefined> | undefined;
+// The adopted set over a literal store, opened offline on the opener's machine.
+function openOn(literal: AdoptingStore, deps: TrackedOpenerDeps): Promise<AdoptedSet> {
+  return openAdoptedSet(literal, {
+    applistPath: deps.applistPath(),
+    env: deps.env,
+    home: deps.home,
+    cwd: deps.cwd,
+    exec: deps.exec,
+    ...(deps.plugins === undefined ? {} : { plugins: deps.plugins }),
+  });
+}
+
+// Prints a set's warnings, each kind once per opener: the damaged-state line
+// for every verb, and the resolve lines for a verb that acts.
+function warnOnce(deps: TrackedOpenerDeps): (set: AdoptedSet, use: TrackedUse) => void {
   let saidState = false;
   let saidResolve = false;
-  return async (literal, use) => {
-    adopted ??= (async () => {
-      const refs = literal.adoptedBundles();
-      if (refs.length === 0) return undefined;
-      return openAdoptedSet(literal, {
-        applistPath: deps.applistPath(),
-        env: deps.env,
-        home: deps.home,
-        cwd: deps.cwd,
-        exec: deps.exec,
-        ...(deps.plugins === undefined ? {} : { plugins: deps.plugins }),
-      });
-    })();
-    const set = await adopted;
-    if (set === undefined) return literal;
+  return (set, use) => {
     if (!saidState) {
       saidState = true;
       const line = damagedStateWarning(set);
@@ -267,6 +262,56 @@ export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
       saidResolve = true;
       for (const line of resolveWarnings(set)) deps.warn(line);
     }
+  };
+}
+
+/**
+ * The run's tracked-view opener. The first call resolves the adopted set,
+ * and every later call reuses it, so each warning prints once per run. An
+ * applist that adopts nothing gets its literal store back, and no state file
+ * is read.
+ */
+export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
+  let adopted: Promise<AdoptedSet | undefined> | undefined;
+  const warn = warnOnce(deps);
+  return async (literal, use) => {
+    adopted ??=
+      literal.adoptedBundles().length === 0 ? Promise.resolve(undefined) : openOn(literal, deps);
+    const set = await adopted;
+    if (set === undefined) return literal;
+    warn(set, use);
     return trackedView(literal, set, deps.plugins);
+  };
+}
+
+/** One Dashboard round: the adopted set it reads, and the tracked view over it (ADR 0093). */
+export interface TrackedRound {
+  /** The set the round's tabs, tracked rows and bundle plans read. */
+  readonly set: AdoptedSet;
+  /** The literal store with the set laid over it, or the literal store when the applist adopts nothing. */
+  readonly view: PolicyStore;
+}
+
+/** Opens one Dashboard round over a literal store. */
+export type RoundOpener = (literal: AdoptingStore) => Promise<TrackedRound>;
+
+/**
+ * The Dashboard's opener: every call opens the adopted set again, so a round
+ * reads what the verb before it wrote (ADR 0093). The first call warns as a
+ * verb that acts does, before the screen is taken. A later call prints
+ * nothing and leaves the exit code alone, because the screen is up. The set
+ * opens even when the applist adopts nothing, so a bundle plan reads
+ * `state.yaml` from it, but then nothing warns and the view is the literal
+ * store.
+ */
+export function createRoundOpener(deps: TrackedOpenerDeps): RoundOpener {
+  let first = true;
+  const warn = warnOnce(deps);
+  return async (literal) => {
+    const set = await openOn(literal, deps);
+    const adopts = set.bundles.length > 0;
+    if (first && adopts) warn(set, 'act');
+    first = false;
+    return { set, view: adopts ? trackedView(literal, set, deps.plugins) : literal };
   };
 }

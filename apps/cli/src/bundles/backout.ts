@@ -325,7 +325,9 @@ export async function planPackageBackout(
 }
 
 /**
- * Plan backing out a bundle by its reference (ADR 0039, ADR 0080).
+ * Plan backing out a bundle by its reference (ADR 0039, ADR 0080). It opens
+ * the adopted set unless the caller hands it one, as the Dashboard hands its
+ * round's (ADR 0093).
  * @throws ErrInvalidConfig when `state.yaml` is damaged, or when the
  * reference does not resolve and no last-known set answers it.
  * @throws ErrUsage when the bundle is neither under `bundles:` nor in `state.yaml`.
@@ -334,8 +336,9 @@ export async function planBackout(
   ref: string,
   deps: BundleDeps,
   opts: BackoutOptions = {},
+  adopted?: AdoptedSet,
 ): Promise<BackoutPlan> {
-  const set = await openAdoptedFor(deps);
+  const set = adopted ?? (await openAdoptedFor(deps));
   // A writer stops on a damaged state file before it resolves or probes (ADR 0080).
   stateForWrite(set);
   let resolved: ResolvedBundle | undefined;

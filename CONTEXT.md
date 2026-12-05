@@ -159,7 +159,7 @@ To add a portable bundle reference to the applist, making the bundle and the pac
 _Avoid_: track (for the act), activate, enable
 
 **Adopted set**:
-Every bundle under the applist's `bundles:`, resolved offline and judged against `state.yaml` once per run, or once per round on the Dashboard. Every reader and every bundle plan asks it for Moved, Surplus, claims and keep reasons (planned).
+Every bundle under the applist's `bundles:`, resolved offline and judged against `state.yaml` once per run, or once per round on the Dashboard. Every reader and every bundle plan asks it for Moved, Surplus, claims and keep reasons.
 _Avoid_: bundle list, resolved bundles
 
 **Claim**:

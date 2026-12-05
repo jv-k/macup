@@ -8,7 +8,10 @@
  * nothing. A verb that needs root suspends the renderer while sudo asks for
  * the password on the normal screen, then the dashboard comes back (ADR 0040).
  * An update writes its Run record through the same sink as the command line
- * (ADR 0078), so `undo --run` can put it back.
+ * (ADR 0078), so `undo --run` can put it back. The first round of the
+ * adopted set opens here and prints its warnings before the screen is taken.
+ * A verb that changes `bundles:`, `state.yaml` or the applist's lists opens
+ * the next round, which prints nothing (ADR 0093).
  *
  * @module
  */
@@ -32,22 +35,26 @@ import { buildTabs } from './tabs';
 export async function openDashboard(deps: CliDeps): Promise<void> {
   const store = await deps.getStore();
   // The table, the badges and the plans read the adopted bundles too (#81),
-  // and the warnings print here, before the screen is taken (ADR 0063).
-  const view = deps.trackedView ? await deps.trackedView(store, 'act') : store;
-  const tabs = buildTabs(deps.registry, view);
-  const tracked = trackedPackages(deps.registry, view);
+  // and the first round's warnings print here, before the screen is taken
+  // (ADR 0063, ADR 0093).
+  let round = await deps.trackedRound(store);
+  const tabs = buildTabs(deps.registry, round.view);
+  const tracked = trackedPackages(deps.registry, round.view);
   // Quitting stops the checks and the verb still running, so a slow backend
   // does not hold the shell after the screen is gone. Ctrl-C reaches them
   // through deps.signal.
   const stop = new AbortController();
   const signal = AbortSignal.any([deps.signal, stop.signal]);
-  const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, view);
+  // A backend's listing reads the round open now, so the check after a
+  // bundle verb marks the bundle's packages tracked.
+  const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, round.view);
   // The doctor tab runs the doctor's own checks, stopped by the same quit.
   const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
-  // The bundles tab reads the applist's bundles, offline (#350), and its
-  // verbs act on them through the bundle operations (#351). Their plugin set
-  // is the built-ins, unfiltered by PATH, as the CLI's bundle verbs use, so a
-  // target whose backend is missing probes unavailable.
+  // The bundles tab reads the round's adopted set and the other bundles,
+  // offline (#350), and its verbs act on them through the bundle operations
+  // (#351). Their plugin set is the built-ins, unfiltered by PATH, as the
+  // CLI's bundle verbs use, so a target whose backend is missing probes
+  // unavailable.
   const bundleDeps = {
     store,
     applistPath: deps.resolvePaths().applistPath,
@@ -55,7 +62,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
   };
-  const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec });
+  const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec }, round.set);
   const renderer = await createCliRenderer({ exitOnCtrlC: false });
   const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
@@ -69,7 +76,13 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     exec: deps.exec,
     signal,
     store,
-    tracked: view,
+    rounds: {
+      first: round,
+      next: async () => {
+        round = await deps.trackedRound(store);
+        return round;
+      },
+    },
     check,
     authorize,
     // A Dashboard update writes its Run record, as the command line's does (ADR 0078).

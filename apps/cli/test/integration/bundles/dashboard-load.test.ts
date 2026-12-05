@@ -7,6 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { openAdoptedSet } from '../../../src/bundles/adopted';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
 import { bundleRows, loadBundles, suppliedBy, supplierOrder } from '../../../src/dashboard/bundles';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
@@ -48,14 +49,15 @@ describe('loadBundles', () => {
     });
     const store = await writeApplistStore(home, 'bundles: [kept, lost]\n');
 
-    const entries = await loadBundles({
+    const input = {
       store,
       applistPath: join(home, 'applist.yaml'),
       env,
       home,
       cwd: home,
       exec: new FixtureExecRunner({ fixtures: [], onPath: ['curl'] }),
-    });
+    };
+    const entries = await loadBundles(input, await openAdoptedSet(store, input));
 
     const [kept, lost] = entries;
     expect(kept).toMatchObject({
@@ -109,14 +111,15 @@ bundle-definitions:
     await writeState(statePath(env, home), { version: 1, provenance: [], residue: [], bundles });
     const store = await writeApplistStore(home, applist);
 
-    const entries = await loadBundles({
+    const input = {
       store,
       applistPath: join(home, 'applist.yaml'),
       env,
       home,
       cwd: home,
       exec: new FixtureExecRunner({ fixtures: [], onPath: ['curl'] }),
-    });
+    };
+    const entries = await loadBundles(input, await openAdoptedSet(store, input));
 
     const web = bundleRows(entries, BUILTIN_PLUGINS, new Map()).find((r) => r.entry.name === 'web');
     expect(web?.packages).toMatchObject([

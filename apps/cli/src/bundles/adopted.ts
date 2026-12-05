@@ -34,7 +34,7 @@ import type { ExecRunner, Plugin } from '../plugins/types';
 import type { BundleBody } from './body';
 import { type PinRecord, bundleRecords, identityRuleFor, recordForKey } from './package';
 import { createRemoteSource } from './remote';
-import { type ResolvedBundle, resolveBundle } from './resolve';
+import { type ResolveContext, type ResolvedBundle, resolveBundle } from './resolve';
 import { bundleTargetKeys } from './schema';
 import {
   type IdentityRule,
@@ -394,21 +394,31 @@ export function freshSurplus(
   return dropped.filter((pkg) => keepReasonOf(others, pkg) === undefined);
 }
 
-async function resolveOffline(
-  ref: string,
+/**
+ * The context a reader resolves a reference through on this machine: offline,
+ * the cache rung only, so no curl call can start (ADR 0082 decision 5).
+ */
+export function offlineContext(
   definitions: Readonly<Record<string, BundleBody>>,
   machine: AdoptedMachine,
-  remote: ReturnType<typeof createRemoteSource>,
-): Promise<Resolution> {
+): ResolveContext {
+  return {
+    definitions,
+    applistPath: machine.applistPath,
+    bundlesDir: bundlesDir(machine.env, machine.home),
+    home: machine.home,
+    cwd: machine.cwd,
+    remote: createRemoteSource({
+      exec: machine.exec,
+      cacheDir: bundleCacheDir(machine.env, machine.home),
+      offline: true,
+    }),
+  };
+}
+
+async function resolveOffline(ref: string, ctx: ResolveContext): Promise<Resolution> {
   try {
-    const resolved = await resolveBundle(ref, {
-      definitions,
-      applistPath: machine.applistPath,
-      bundlesDir: bundlesDir(machine.env, machine.home),
-      home: machine.home,
-      cwd: machine.cwd,
-      remote,
-    });
+    const resolved = await resolveBundle(ref, ctx);
     return { ref, resolved };
   } catch (err) {
     // Every resolve failure is a config error (ADR 0038), and each one leaves
@@ -432,19 +442,13 @@ export async function openAdoptedSet(
 ): Promise<AdoptedSet> {
   const plugins = machine.plugins ?? BUILTIN_PLUGINS;
   const identity = identityRuleFor(plugins);
-  const definitions = source.bundleDefinitions();
   const path = statePath(machine.env, machine.home);
   const read = await readState(path);
   const state = read.status === 'damaged' ? undefined : read.state;
-  // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
-  const remote = createRemoteSource({
-    exec: machine.exec,
-    cacheDir: bundleCacheDir(machine.env, machine.home),
-    offline: true,
-  });
+  const ctx = offlineContext(source.bundleDefinitions(), machine);
   const entries: Unjudged[] = [];
   for (const ref of source.adoptedBundles()) {
-    const resolution = await resolveOffline(ref, definitions, machine, remote);
+    const resolution = await resolveOffline(ref, ctx);
     entries.push(entryOf(resolution, state, plugins, identity));
   }
   return judge(

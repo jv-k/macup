@@ -4,6 +4,7 @@
 // sandbox, a fixture runner with a machine behind it, and no live subprocess.
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { openAdoptedSet } from '../../../src/bundles/adopted';
 import { ConfigStore } from '../../../src/config/store';
 import { loadBundles } from '../../../src/dashboard/bundles';
 import { bundleCli } from '../../fixtures/bundle-cli';
@@ -48,14 +49,15 @@ describe('the Surplus of a moved bundle (#434)', () => {
       backupDir: join(cli.home, 'backups'),
     });
     await store.load();
-    const entries = await loadBundles({
+    const input = {
       store,
       applistPath: cli.applistPath,
       env: cli.env,
       home: cli.home,
       cwd: cli.home,
       exec: machine,
-    });
+    };
+    const entries = await loadBundles(input, await openAdoptedSet(store, input));
     const fromTab = entries.find((e) => e.name === 'dev')?.surplus;
 
     const doctor = await cli.run(['doctor', '--json'], machine);

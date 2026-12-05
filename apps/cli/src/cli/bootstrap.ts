@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { createTrackedOpener } from '../bundles/tracked-store';
+import { createRoundOpener, createTrackedOpener } from '../bundles/tracked-store';
 import { type PathResolution, expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
 import { UiSchema, formatApplistIssueLines } from '../config/schema';
@@ -290,18 +290,21 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   };
 
   // One adopted-set resolve per run, offline, with its warnings on stderr
-  // whatever `--json` says (ADR 0056 rule 6).
-  const trackedView = createTrackedOpener({
+  // whatever `--json` says (ADR 0056 rule 6). The Dashboard opens one per
+  // round, and only its first prints (ADR 0093).
+  const openerDeps = {
     env,
     home,
     cwd: input.cwd ?? process.cwd(),
     exec,
     applistPath: () => resolvePaths().applistPath,
-    warn: (line) => console.warn(logui.warning(line)),
+    warn: (line: string) => console.warn(logui.warning(line)),
     fail: () => {
       process.exitCode = 1;
     },
-  });
+  };
+  const trackedView = createTrackedOpener(openerDeps);
+  const trackedRound = createRoundOpener(openerDeps);
 
   // The run record is a safety net for `undo --run` (ADR 0078), so a state
   // directory macup cannot write warns and lets the update go ahead.
@@ -326,6 +329,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     resolvePaths,
     getStore,
     trackedView,
+    trackedRound,
     env,
     home,
     cwd: input.cwd ?? process.cwd(),

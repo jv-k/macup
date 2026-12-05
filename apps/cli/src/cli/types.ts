@@ -11,7 +11,7 @@
  * @module
  */
 
-import type { TrackedOpener } from '../bundles/tracked-store';
+import type { RoundOpener, TrackedOpener } from '../bundles/tracked-store';
 import type { PathResolution } from '../config/paths';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
@@ -56,6 +56,11 @@ export interface CliDeps {
    * paths (#81). Resolves once per run and prints its warnings once.
    */
   readonly trackedView?: TrackedOpener;
+  /**
+   * Open one Dashboard round of the adopted set over a literal store. Opens
+   * the set again on every call, and only the first call warns (ADR 0093).
+   */
+  readonly trackedRound: RoundOpener;
   /** The environment, passed rather than read so tests can vary it. */
   readonly env: NodeJS.ProcessEnv;
   /** Home directory, passed rather than read for the same reason as {@link CliDeps.env}. */

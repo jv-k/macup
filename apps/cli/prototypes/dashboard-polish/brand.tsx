@@ -119,20 +119,41 @@ export function Apple({ rows }: { rows: string[] }) {
   );
 }
 
-// The name in the top bar, with the same gradient across its letters.
-// The name in the top bar, in a pill: dark letters on the theme's good colour
-// (green in Monokai Pro), the colour of the loader's version pill. Square on
-// the left edge, rounded on the right with the Powerline half circle (U+E0B4,
-// a Nerd Font glyph).
-export function BrandName({ t }: { t: Theme }) {
-  const bg = t.good;
-  const fg = t.onAccent;
+// Pills: square on the left edge and pointed on the right, with the
+// Powerline arrow (U+E0B0, a Nerd Font glyph). A pill that stands alone can
+// point on the left too (U+E0B2).
+export const POINT = { right: '\ue0b0', left: '\ue0b2' };
+
+export function Pill({
+  label,
+  fg,
+  bg,
+  both = false,
+}: {
+  label: string;
+  fg: string;
+  bg: string;
+  both?: boolean;
+}) {
   return (
     <text flexShrink={0}>
-      <strong fg={fg} bg={bg}>{` ${ABOUT.name} `}</strong>
-      <span fg={bg}>{'\ue0b4'}</span>
+      {both ? <span fg={bg}>{POINT.left}</span> : null}
+      <strong fg={fg} bg={bg}>{` ${label} `}</strong>
+      <span fg={bg}>{POINT.right}</span>
     </text>
   );
+}
+
+// The label pills that name a bar, PLUGINS at the top and SHORTCUTS at the
+// bottom: dark letters on the muted grey, quieter than the brand pill.
+export function LabelPill({ t, label }: { t: Theme; label: string }) {
+  return <Pill label={label} fg={t.bg ?? t.onAccent} bg={t.muted} />;
+}
+
+// The name in the top bar, in a pill: dark letters on the theme's good colour
+// (green in Monokai Pro), the colour of the loader's version pill.
+export function BrandName({ t }: { t: Theme }) {
+  return <Pill label={ABOUT.name} fg={t.onAccent} bg={t.good} />;
 }
 
 // The About window's body: the wordmark, the name and version, the

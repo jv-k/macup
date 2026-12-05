@@ -3,26 +3,26 @@
 //   B  Sidebar: the backends move to a list card on the left, like k9s and lazygit.
 //   C  Overview and split: summary tiles on top, the table and a full detail card side by side.
 
+import { BUTTON, BrandName, LabelPill } from './brand';
 import type { Pkg } from './data';
-import type { Actions, Model } from './parts';
-import { BUTTON, BrandName } from './brand';
 import { infoFor } from './info';
+import type { Actions, Model } from './parts';
 import {
   Button,
   Card,
-  Floating,
-  keyed,
-  wrapText,
   Detail,
+  Floating,
   Hints,
   Segmented,
   TABS,
   Table,
   countFor,
   fit,
+  keyed,
   outdatedFor,
   tabMark,
   tabWindow,
+  wrapText,
 } from './parts';
 
 function Buttons({ m, a }: { m: Model; a: Actions }) {
@@ -417,7 +417,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     m.tab,
     // The plugin count, the brand pill and five buttons (39), each button 4
     // wider with its key cap while Alt is held.
-    m.width - 2 - (narrow ? 4 : 12) - (narrow ? 0 : 10) - 39 - (m.alt ? 20 : 0),
+    m.width - 2 - (narrow ? 4 : 13) - (narrow ? 0 : 10) - 39 - (m.alt ? 20 : 0),
   );
   return (
     <box
@@ -429,11 +429,10 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     >
       <box flexDirection="row" height={1} justifyContent="space-between">
         <box flexDirection="row">
-          <text flexShrink={0}>
-            <strong fg={t.text}>{String(TABS.length - 1)}</strong>
-            <span fg={t.muted}>{narrow ? '' : ' PLUGINS '}</span>
-            <span fg={t.border}>{' │'}</span>
-          </text>
+          <LabelPill
+            t={t}
+            label={narrow ? String(TABS.length - 1) : `${TABS.length - 1} PLUGINS`}
+          />
           <Overflow m={m} n={cw[0]} dir="‹" onClick={() => a.setTab(cw[0] - 1)} />
           {TABS.map((tab, i) => {
             if (i < cw[0] || i >= cw[1]) return null;

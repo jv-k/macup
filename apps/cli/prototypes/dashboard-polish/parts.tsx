@@ -7,9 +7,9 @@
 // else on the screen names a key.
 
 import type { ReactNode } from 'react';
+import { ABOUT, APPLES, AboutBody, Apple, LabelPill, WORDMARK_WIDTH, Wordmark } from './brand';
 import type { Pkg } from './data';
 import { BACKENDS, SYSTEM } from './data';
-import { ABOUT, AboutBody, APPLES, Apple, Wordmark, WORDMARK_WIDTH } from './brand';
 import type { Line, Tone } from './script';
 import { doctorLines, helpLines, updateLines } from './script';
 import type { Theme } from './theme';
@@ -270,7 +270,7 @@ export function Hints({ m, a }: { m: Model; a: Actions }) {
   // dimmer still, halfway between muted and the border colour. Hints drop
   // from the right until the rest fit.
   const dim = mix(t.muted, t.border, 0.5);
-  let room = m.width - 2 - 1;
+  let room = m.width - 2 - 1 - 14; // the SHORTCUTS pill and its gap
   const shown = m.hints.filter(([k, act], i) => {
     const w = (i ? 3 : 0) + k.length + 1 + act.length;
     if (w > room) {
@@ -281,7 +281,8 @@ export function Hints({ m, a }: { m: Model; a: Actions }) {
     return true;
   });
   return (
-    <box height={1} paddingLeft={1} flexDirection="row">
+    <box height={1} paddingLeft={1} flexDirection="row" gap={2}>
+      <LabelPill t={t} label="SHORTCUTS" />
       <text>
         {shown.flatMap(([k, act], i) => [
           <span key={`g${i}`}>{i ? '   ' : ''}</span>,
@@ -1017,9 +1018,9 @@ export function LoadingCard({ m, a }: { m: Model; a: Actions }) {
               <Wordmark />
               <box flexDirection="column" justifyContent="center">
                 <text>
-                  <span fg={t.good}>{'\ue0b6'}</span>
+                  <span fg={t.good}>{'\ue0b2'}</span>
                   <strong fg={t.onAccent} bg={t.good}>{`v${ABOUT.version}`}</strong>
-                  <span fg={t.good}>{'\ue0b4'}</span>
+                  <span fg={t.good}>{'\ue0b0'}</span>
                 </text>
               </box>
             </box>

@@ -1031,9 +1031,7 @@ export function LoadingCard({ m, a }: { m: Model; a: Actions }) {
               <Wordmark />
               <box flexDirection="column" justifyContent="center">
                 <text>
-                  <span fg={t.good}>{'\ue0b2'}</span>
-                  <strong fg={t.onAccent} bg={t.good}>{`v${ABOUT.version}`}</strong>
-                  <span fg={t.good}>{'\ue0b0'}</span>
+                  <strong fg={t.onAccent} bg={t.good}>{` v${ABOUT.version} `}</strong>
                 </text>
               </box>
             </box>

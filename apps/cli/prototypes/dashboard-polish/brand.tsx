@@ -181,7 +181,6 @@ export function AboutBody({ t, width }: { t: Theme; width: number }) {
       <Wordmark />
       <text> </text>
       <text>
-        <strong fg={t.onAccent} bg={t.accent}>{` ${ABOUT.name} `}</strong>
         <strong fg={t.onAccent} bg={t.good}>{` v${ABOUT.version} `}</strong>
       </text>
       <text> </text>

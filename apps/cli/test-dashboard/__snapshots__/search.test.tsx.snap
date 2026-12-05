@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -23,13 +23,13 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  enter Search                                                                                                 esc Close 
 "
 `;
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -51,16 +51,16 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  ↑↓ Move  space Mark  enter Track                                                                             esc Close 
 "
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │      SEARCH  Which backend?                                                                                      │ 
+ │      SEARCH  Which plugin?                                                                                       │ 
  │ ❯   brew formulas                                                                                                  │ 
  │     brew casks                                                                                                     │ 
  │     npm                                                                                                            │ 
@@ -79,7 +79,7 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  ↑↓ Move  enter Choose                                                                                        esc Close 
 "
 `;

@@ -292,7 +292,7 @@ describe('activity', () => {
       case: 'checking',
       entries: { npm: { state: 'loaded', statuses: [] } },
       tone: 'checking',
-      text: 'Checking 2 of 3 backends…',
+      text: 'Checking 2 of 3 plugins…',
     },
     {
       case: 'all answered',
@@ -305,7 +305,7 @@ describe('activity', () => {
         xcode: { state: 'unavailable', reason: 'x' },
       },
       tone: 'good',
-      text: 'Checked 2 backends, 1 outdated, 1 unavailable.',
+      text: 'Checked 2 plugins, 1 outdated, 1 unavailable.',
     },
     {
       case: 'one failed and one timed out',
@@ -315,7 +315,7 @@ describe('activity', () => {
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 1 backend, 0 outdated. 1 failed: brew. 1 timed out: npm.',
+      text: 'Checked 1 plugin, 0 outdated. 1 failed: brew. 1 timed out: npm.',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);

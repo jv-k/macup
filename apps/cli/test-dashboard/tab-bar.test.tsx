@@ -79,7 +79,8 @@ describe('tab bar', () => {
       await act(async () => view.mockInput.pressKey('9'));
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
-      expect(bar()).toMatch(/^ ‹3 PNPM /);
+      // The count of plugins opens the bar, only its number under 100 columns.
+      expect(bar()).toMatch(/^ {2}9 {2}‹3 PNPM /);
     } finally {
       await view.dispose();
     }

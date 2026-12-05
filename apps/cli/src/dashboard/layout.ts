@@ -76,6 +76,9 @@ export const DIALOG_BUTTON_PADDING = 1;
 /** The packages a confirm dialog lists before it says how many more there are. */
 export const DIALOG_LIST_ROWS = 8;
 
+/** Terminal columns below which the top bar's plugin count shows only its number (#445). */
+export const PLUGIN_COUNT_MIN_WIDTH = 100;
+
 /** Rows the wheel moves a card's list for each notch. */
 export const WHEEL_ROWS = 3;
 

@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the doctor tab shows the system box and the doctor sections, and r runs them again 1`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ Doctor ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ ╭─ SYSTEM ─────────────────────────╮                                                                               │ 
@@ -39,7 +39,7 @@ exports[`the doctor tab shows the system box and the doctor sections, and r runs
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  tab Next  shift+tab Back  1-9 Tab  ↑↓ Scroll  r Run again  o Output                                     ? Help  q Quit 
 "
 `;

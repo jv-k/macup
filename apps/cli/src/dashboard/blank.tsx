@@ -108,7 +108,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       role: 'muted',
       title: 'Checking',
       why: all
-        ? `Waiting for ${checking} of ${checks.size} backends to answer.`
+        ? `Waiting for ${checking} of ${checks.size} plugins to answer.`
         : `Asking ${tab} what it has installed.`,
     };
   }
@@ -119,7 +119,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       glyph: GLYPHS.success,
       role: 'good',
       title: 'No updates available',
-      why: `The ${tab} backend has nothing pending.`,
+      why: `The ${tab} plugin has nothing pending.`,
     };
   }
   if (view === 'installed') {
@@ -128,8 +128,8 @@ export function tableBlank(input: TableBlankInput): BlankState {
       role: 'muted',
       title: 'Nothing installed',
       why: all
-        ? 'No backend lists an installed package.'
-        : `The ${tab} backend lists no installed package.`,
+        ? 'No plugin lists an installed package.'
+        : `The ${tab} plugin lists no installed package.`,
       ...(input.trackable ? { next: 'Switch to Tracked to see what the applist tracks.' } : {}),
     };
   }
@@ -179,7 +179,7 @@ export const doctorRunning = (spinner: string): BlankState => ({
   glyph: spinner,
   role: 'muted',
   title: 'Running checks',
-  why: 'Checking the environment, the config, every backend and the shell.',
+  why: 'Checking the environment, the config, every plugin and the shell.',
 });
 
 /** The doctor tab's state when its checks did not finish. */

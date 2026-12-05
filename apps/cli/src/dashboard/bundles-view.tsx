@@ -360,7 +360,7 @@ export const planning = (
   glyph: spinner,
   role: 'muted',
   title: `Planning ${PREVIEW_ACTION[verb].toLowerCase()} ${name}`,
-  why: 'Resolving the bundle and checking each backend. Nothing runs until you confirm it.',
+  why: 'Resolving the bundle and checking each plugin. Nothing runs until you confirm it.',
   next: 'Cancel to drop the plan.',
 });
 

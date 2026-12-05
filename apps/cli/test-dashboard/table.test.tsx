@@ -60,11 +60,11 @@ describe('package table', () => {
       await view.answer();
       view.hold();
       await view.press(() => view.mockInput.pressKey('r'));
-      expect(view.captureCharFrame()).toContain('Checking 9 of 9 backends');
+      expect(view.captureCharFrame()).toContain('Checking 9 of 9 plugins');
       expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
-      expect(view.captureCharFrame()).toContain('Checked 5 backends, 5 outdated');
+      expect(view.captureCharFrame()).toContain('Checked 5 plugins, 5 outdated');
     } finally {
       await view.dispose();
     }

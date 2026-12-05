@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tracking from the full list switches a tab to everything installed on a, with a bullet on the tracked rows, and back 1`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 6 │ 
@@ -23,13 +23,13 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked       ? Help  q Quit 
 "
 `;
 
 exports[`tracking from the full list filters the table by a part of the name, shows the filter in the rule, and Escape clears it 1`] = `
-" ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                                
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /RIP  Update   Update all 5  1 / 2 │ 
@@ -51,7 +51,7 @@ exports[`tracking from the full list filters the table by a part of the name, sh
  │ ripgrep  14.0.0   ✔ Current                                                                                        │ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                      
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
 "
 `;

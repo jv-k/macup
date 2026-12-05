@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
-" ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR                                         
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR                             
                                                                                                                                             
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                                                                               Update   Update all 0  1 / 5 │ 
@@ -29,13 +29,13 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
  │ git   ◐ Checking                                                                                                                       │ 
  │  TRACKED   BREW   FORMULA                                                                                                              │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 backends…                                                                                                                
+ ◐ Checking 9 of 9 plugins…                                                                                                                 
  tab Next  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed     ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
-" ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR                     
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR         
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
@@ -73,13 +73,13 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
  │ git   ◐ Checking                                                                                                   │ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 backends…                                                                                            
+ ◐ Checking 9 of 9 plugins…                                                                                             
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-" ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐   4›            
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐   4›        
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 
@@ -101,13 +101,13 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
  │ git   ◐ Checking                                                           │ 
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 backends…                                                    
+ ◐ Checking 9 of 9 plugins…                                                     
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
-" ALL ◐   11›          
+"  9  ALL ◐   11›      
                       
  ╭──────────────────╮ 
  │  Tracked 5  All i│s
@@ -123,7 +123,7 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
-" ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR                     
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APPSTORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
@@ -135,7 +135,7 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
  │ git   ◐ Checking                                                                                                   │ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 backends…                                                                                            
+ ◐ Checking 9 of 9 plugins…                                                                                             
  tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
 "
 `;

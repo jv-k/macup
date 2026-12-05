@@ -20,7 +20,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { BUTTON_PADDING, CLIP_GAP, TAB_GAP, TAB_PADDING, spaces } from './layout';
+import { BUTTON_PADDING, CLIP_GAP, PILL_PADDING, TAB_GAP, TAB_PADDING, spaces } from './layout';
 import type { Palette } from './pill';
 import type { TabMark } from './rows';
 import { tabWindow } from './size';
@@ -58,8 +58,14 @@ const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number 
 /** The cells an overflow arrow and its gap take, for `hidden` tabs. */
 const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_GAP;
 
+/** The plugin count that opens the top bar: `9 PLUGINS`, or only the number when `short`. */
+const countText = (plugins: number, short: boolean): string =>
+  `${spaces(PILL_PADDING)}${plugins}${short ? '' : ' PLUGINS'}${spaces(PILL_PADDING)}`;
+
 export function TabBar({
   tabs,
+  plugins,
+  short,
   marks,
   selected,
   width,
@@ -68,6 +74,10 @@ export function TabBar({
   onOpen,
 }: {
   tabs: readonly Tab[];
+  /** How many plugins the bar's count shows. */
+  plugins: number;
+  /** Whether the count shows only its number, as it does in a narrow terminal. */
+  short: boolean;
   marks: readonly (TabMark | undefined)[];
   selected: number;
   width: number;
@@ -75,13 +85,25 @@ export function TabBar({
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
+  const count = countText(plugins, short);
+  const room = width - visualWidth(count) - CLIP_GAP;
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
-  let [start, end] = tabWindow(cells, selected, width);
+  let [start, end] = tabWindow(cells, selected, room);
   // A clipped bar keeps room for an arrow at each end, wide enough for any count.
   if (start > 0 || end < tabs.length)
-    [start, end] = tabWindow(cells, selected, width - 2 * clipCells(tabs.length));
+    [start, end] = tabWindow(cells, selected, room - 2 * clipCells(tabs.length));
   const pad = spaces(TAB_PADDING);
-  const parts: ReactNode[] = [];
+  // The count is a muted pill, filled where the theme gives it a fill and inverted where not.
+  const fill =
+    colors.pillMuted === undefined
+      ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
+      : { fg: colors.pillMutedText, bg: colors.pillMuted, attributes: TextAttributes.BOLD };
+  const parts: ReactNode[] = [
+    <text key="count" wrapMode="none">
+      <span {...fill}>{count}</span>
+      <span>{spaces(CLIP_GAP)}</span>
+    </text>,
+  ];
   if (start > 0)
     parts.push(
       <text key="before" fg={colors.muted} onMouseDown={() => onOpen(start - 1)}>

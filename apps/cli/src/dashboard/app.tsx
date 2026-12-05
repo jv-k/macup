@@ -102,6 +102,7 @@ import {
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
+  PLUGIN_COUNT_MIN_WIDTH,
   SCREEN_PADDING,
   TABLE_HEAD_ROWS,
   TAG_GAP,
@@ -1087,6 +1088,8 @@ export function Dashboard({
     >
       <TabBar
         tabs={tabs}
+        plugins={plugins.length}
+        short={width < PLUGIN_COUNT_MIN_WIDTH}
         marks={tabs.map((t) =>
           t.id === DOCTOR_TAB
             ? loadMark(doctorState.step === 'running')

@@ -45,8 +45,12 @@ The classification of a package by what it is: `formula`, `cask`, `npm`, `pnpm`,
 _Avoid_: type
 
 **Subtype**:
-A plugin-declared partition of its packages; brew's `formulas` and `casks` are the only ones. A subtype is the plugin-level partition, and maps to a PackageKind (`casks` → `cask`), an applist key (`brew.casks`), and a CLI flag (`--cask`).
+A plugin-declared partition of its packages; brew's `formulas` and `casks` are the only ones. A subtype is the plugin-level partition, and maps to a PackageKind (`casks` → `cask`), an applist key (`brew.casks`), and, when the plugin declares one, a CLI flag (`--cask`).
 _Avoid_: variant
+
+**Subtype default**:
+The subtype a verb acts on when the command line names none. It is every subtype for `list`, the first declared subtype for `install`, `update`, `track` and `untrack`, and the flat entry for `pin`, `unpin`, `skip` and `unskip`. The default belongs to the verb and is the same for every plugin (ADR 0035, ADR 0049).
+_Avoid_: verb scope, default subtype (for the per-verb rule)
 
 ### The applist
 

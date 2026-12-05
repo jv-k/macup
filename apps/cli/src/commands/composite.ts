@@ -45,7 +45,7 @@ import type {
   PluginManifest,
 } from '../plugins/types';
 import * as log from '../ui/log';
-import { confirm, confirmed } from '../ui/prompt';
+import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import {
   type CommandDeps,
   makeCtx,
@@ -210,7 +210,7 @@ async function runCompositeMutation(
   }
 
   if (plan.count > 0) {
-    if (process.stdout.isTTY && !flags.yes) {
+    if (canPrompt() && !flags.yes) {
       const ans = await confirm({
         message: `This ${mode}s ${plan.count} package(s) across all backends. Continue?`,
         initialValue: true,

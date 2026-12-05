@@ -5,7 +5,7 @@
 // turns it off, and `--yes` lets `all install` run on a terminal unasked.
 
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CliDeps } from '../../../src/cli/types';
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import { buildOutdatedCommand } from '../../../src/commands/outdated';
@@ -20,6 +20,7 @@ import {
   fakePlugin,
 } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 // A spy that says no proves `all install --yes` never asked: had it asked,
 // nothing installs.
@@ -52,13 +53,8 @@ function allCommand(
   return (tree.subCommands as SubCommandsDef)[verb] as CommandDef;
 }
 
-let isTty: PropertyDescriptor | undefined;
-beforeEach(() => {
-  isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-});
-afterEach(() => {
-  if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-});
+let restoreTerminal = () => {};
+afterEach(() => restoreTerminal());
 
 describe('a run notifies when it is asked to (#88)', () => {
   const applist = tempApplist();
@@ -134,7 +130,7 @@ describe('all install --yes asks nothing (#88)', () => {
   captureConsole();
 
   it('installs every tracked package on a terminal without the confirmation', async () => {
-    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+    restoreTerminal = fakeTerminal({ stdin: true, stdout: true });
     const plugin = fakePlugin({ verb: 'install' });
     const deps = fakeDeps(applist, { applist: 'npm:\n  - alpha\n  - beta\n' });
     await runCommand(allCommand('install', [plugin], deps), { rawArgs: ['--yes'] });

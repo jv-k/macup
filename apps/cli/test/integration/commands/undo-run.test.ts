@@ -23,6 +23,14 @@ import type { ExecRunner, Logger, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
+import { fakeTerminal } from '../../fixtures/terminal';
+
+// A confirm that says no: when undo --run's rollback runs, its gate went
+// ahead unasked, and when it does not, the gate asked.
+vi.mock('../../../src/ui/prompt', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../src/ui/prompt')>()),
+  confirm: vi.fn(async () => false),
+}));
 
 const silent: Logger = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
 
@@ -238,6 +246,34 @@ describe('`macup undo --run --json` (#401, was #305)', () => {
 
     const report = JSON.parse(output.stdout());
     expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual(['planned']);
+  });
+});
+
+// #460: under --json the prompt draws on stderr, so the gate asks stderr too.
+// Stdin and stdout are terminals in both rows; only stderr decides.
+describe('`macup undo --run --json` asks only where its prompt can draw (#460)', () => {
+  captureConsole();
+  let restoreTerminal = () => {};
+  afterEach(() => restoreTerminal());
+
+  it.each([
+    { stderr: false, asks: false },
+    { stderr: true, asks: true },
+  ])('stderr TTY $stderr: asks $asks', async ({ stderr, asks }) => {
+    restoreTerminal = fakeTerminal({ stdin: true, stdout: true, stderr });
+    await new RunStore(join(workDir, 'macup', 'runs')).write(typescriptRun);
+    const machine = npmMachine('5.4.0');
+    const deps = {
+      env: { XDG_STATE_HOME: workDir },
+      home: workDir,
+      registry: [npmPlugin],
+      pluginContext: { exec: machine.exec, log: silent, signal: new AbortController().signal },
+    } as unknown as CliDeps;
+
+    await underJson(() => runUndoCommand(parseArgs(['--run', '--json'], UNDO_ARGS), deps));
+
+    // Asked, the confirm says no; unasked, the rollback runs.
+    expect(machine.calls.includes('npm install -g typescript@5.3.3')).toBe(!asks);
   });
 });
 

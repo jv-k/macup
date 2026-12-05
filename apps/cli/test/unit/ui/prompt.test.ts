@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   CANCEL,
   type PromptIO,
+  canPrompt,
   confirm,
   confirmed,
   multiselect,
@@ -211,6 +212,36 @@ describe('a prompt with no terminal', () => {
     expect(input.raw).toEqual([]);
     expect(output.chunks).toEqual([]);
   });
+});
+
+// #460: a gate asks canPrompt() whether to ask, and the prompt asks it too,
+// so the two read the same streams: stdin, and stderr under --json or stdout
+// otherwise. Every combination of the three streams, with the bit on and off.
+describe('canPrompt', () => {
+  const rows = [false, true].flatMap((json) =>
+    [false, true].flatMap((stdin) =>
+      [false, true].flatMap((stdout) =>
+        [false, true].map((stderr) => ({
+          json,
+          stdin,
+          stdout,
+          stderr,
+          can: stdin && (json ? stderr : stdout),
+        })),
+      ),
+    ),
+  );
+  it.each(rows)(
+    'json $json, stdin $stdin, stdout $stdout, stderr $stderr: $can',
+    async ({ json, can, ...tty }) => {
+      const restore = fakeTerminal(tty);
+      try {
+        expect(await (json ? underJson(async () => canPrompt()) : canPrompt())).toBe(can);
+      } finally {
+        restore();
+      }
+    },
+  );
 });
 
 it('a SIGINT while a prompt is open restores the terminal and cancels', async () => {

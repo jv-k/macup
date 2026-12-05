@@ -33,7 +33,7 @@ import { ConfigStore, literalStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { detectInstalled } from '../plugins/detect';
 import { printErr } from '../ui/log';
-import { confirm, confirmed } from '../ui/prompt';
+import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
 
@@ -161,7 +161,7 @@ async function runInitScaffoldAction(
     print: (s: string) => console.log(s),
     printErr,
     dryRun: opts.dryRun,
-    interactive: process.stdin.isTTY === true,
+    interactive: canPrompt(),
     force: opts.force,
     prune: opts.prune,
   };

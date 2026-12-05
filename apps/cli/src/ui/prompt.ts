@@ -78,11 +78,30 @@ interface Live {
   readonly signals: Pick<NodeJS.EventEmitter, 'on' | 'off'>;
 }
 
-/** The live streams, or null when either end is not a terminal and nobody can answer. */
+/** The streams a prompt reads and draws on: the given ones, or stdin and stdout (stderr under `--json`). */
+function streams(io: PromptIO): { input: TtyIn; output: TtyOut } {
+  return {
+    input: io.input ?? (process.stdin as TtyIn),
+    output: io.output ?? ((isJsonOutput() ? process.stderr : process.stdout) as TtyOut),
+  };
+}
+
+/**
+ * Whether a person can answer a prompt: stdin is a terminal, and so is the
+ * stream the prompt draws on, which is stderr under `--json` and stdout
+ * otherwise. A verb that asks before it acts gates on this, and every prompt
+ * here checks it too, so the gate and its prompt never read different streams
+ * (#460, ADR 0086 amendment).
+ */
+export function canPrompt(io: PromptIO = {}): boolean {
+  const { input, output } = streams(io);
+  return input.isTTY === true && output.isTTY === true;
+}
+
+/** The live streams, or null when nobody can answer ({@link canPrompt}). */
 function live(io: PromptIO): Live | null {
-  const input = io.input ?? (process.stdin as TtyIn);
-  const output = io.output ?? ((isJsonOutput() ? process.stderr : process.stdout) as TtyOut);
-  if (!input.isTTY || !output.isTTY) return null;
+  const { input, output } = streams(io);
+  if (!canPrompt({ input, output })) return null;
   const color = io.color ?? useColor();
   return { input, output, color, p: paint(color), signals: io.signals ?? process };
 }

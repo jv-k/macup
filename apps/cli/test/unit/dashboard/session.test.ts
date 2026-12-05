@@ -28,6 +28,8 @@ import { lsappinfo } from '../../fixtures/open-apps';
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
 const SYSTEM_RECORDING = join(__dirname, '../../fixtures/recordings/system.json');
 const PLUGINS = [npmPlugin];
+/** An applist tracking `typescript` whose `skip.all` keeps system out of the ALL tab's U. */
+const SKIP_ALL_SYSTEM = 'npm: [typescript]\nskip:\n  all: [system]\n';
 
 /** The bundle deps of a session whose tests run no bundle verb. */
 const noBundles = (store: ConfigStore) => ({
@@ -71,7 +73,8 @@ async function npmSession(applist: ReturnType<typeof tempApplist>) {
  * Run one update-all over npm and system from their recordings, and return
  * every command the session ran after the first checks, with each
  * authorization it asked for as `authorize <ids> <verb>` and the Run record
- * as `record <plugin>/<name>@<version>,...`. `listen` hears the drawer.
+ * as `record <plugin>/<name>@<version>,...`. Only the cases that check the
+ * drawer pass `listen`, so the rest ignore what the session says.
  */
 async function updateAll(
   applist: ReturnType<typeof tempApplist>,
@@ -237,11 +240,7 @@ describe('DashboardSession', () => {
       ['npm/typescript@5.3.3', 'typescript'],
     ],
   ] as const)('%s', async (_case, request, [record, ...updated]) => {
-    const commands = await updateAll(
-      applist,
-      'npm: [typescript]\nskip:\n  all: [system]\n',
-      request as VerbRequest,
-    );
+    const commands = await updateAll(applist, SKIP_ALL_SYSTEM, request as VerbRequest);
 
     expect(commands).toEqual([
       `record ${record}`,
@@ -255,7 +254,7 @@ describe('DashboardSession', () => {
     const warned: string[] = [];
     await updateAll(
       applist,
-      'npm: [typescript]\nskip:\n  all: [system]\n',
+      SKIP_ALL_SYSTEM,
       { verb: 'update-all', backends: ['npm', 'system'], composite: true },
       (line) => {
         if (line.tone === 'warning') warned.push(line.text);

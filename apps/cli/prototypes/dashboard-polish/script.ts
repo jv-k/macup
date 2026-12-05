@@ -321,9 +321,9 @@ const HELP: [string, [string, string][]][] = [
   [
     'Move around',
     [
-      ['tab', 'Next backend tab'],
-      ['shift+tab', 'Previous backend tab'],
-      ['1 to 9', 'Open a backend tab directly'],
+      ['tab', 'Next plugin tab'],
+      ['shift+tab', 'Previous plugin tab'],
+      ['1 to 9', 'Open a plugin tab directly'],
       ['↑ ↓  j k', 'Move the cursor one row'],
       ['PgUp PgDn', 'Move the cursor one page'],
       ['a', 'Switch between Tracked and All installed'],
@@ -340,15 +340,15 @@ const HELP: [string, [string, string][]][] = [
       ['y n', 'Answer a confirm dialog: yes or no'],
       ['i', 'Install the row at the cursor'],
       ['t', 'Track or untrack the row'],
-      ['s', 'Search the backend for a new package'],
-      ['r', 'Check every backend again'],
+      ['s', "Search the plugin's source for a new package"],
+      ['r', 'Check every plugin again'],
     ],
   ],
   [
     'Windows',
     [
       ['D', 'Check the setup and show how to fix it'],
-      ['I', "Show or hide the backend's info for the row"],
+      ['I', "Show or hide the plugin's info for the row"],
       ['S', 'Show the facts about this Mac'],
       ['A', 'Show the version, the author and the homepage'],
       ['o', 'Show the output of the last run'],
@@ -379,8 +379,8 @@ const HELP: [string, [string, string][]][] = [
 
 // What macup is and does, at the top of the help.
 const ABOUT_TEXT = [
-  'macup installs bundles of apps and tools for your workflows, and keeps every package and app on your Mac up to date from one place. A plugin drives each backend: Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode and macOS updates.',
-  'You list the packages that you care about in one file, the applist. macup calls them tracked. It asks each backend for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version that macup can install for a package. A skip list leaves a package alone. A bundle is a named set of packages that you can install on a new Mac in one step.',
+  'macup installs bundles of apps and tools for your workflows, and keeps every package and app on your Mac up to date from one place. Each source has a plugin: Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode and macOS updates.',
+  'You list the packages that you care about in one file, the applist. macup calls them tracked. It asks each plugin for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version that macup can install for a package. A skip list leaves a package alone. A bundle is a named set of packages that you can install on a new Mac in one step.',
   'This Dashboard shows the same packages as the command line and runs the same installs and updates. Every action here also works as a command, for example macup brew update or macup doctor.',
 ];
 

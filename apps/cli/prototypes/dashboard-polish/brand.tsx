@@ -128,7 +128,6 @@ export function BrandName({ t }: { t: Theme }) {
     <text flexShrink={0}>
       <strong fg={fg} bg={bg}>{` ${ABOUT.name} `}</strong>
       <span fg={bg}>{'\ue0b4'}</span>
-      <span>{'  '}</span>
     </text>
   );
 }

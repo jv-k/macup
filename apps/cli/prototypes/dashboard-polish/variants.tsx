@@ -113,7 +113,7 @@ export function VariantA({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
       <Card
         m={m}
         title={
-          TABS[m.tab].id === 'all' ? 'Packages in every backend' : `${TABS[m.tab].label} packages`
+          TABS[m.tab].id === 'all' ? 'Packages in every plugin' : `${TABS[m.tab].label} packages`
         }
         focus
         flexGrow={1}
@@ -165,7 +165,7 @@ export function VariantB({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
       </box>
       <box height={1} />
       <box flexDirection="row" flexGrow={1} gap={1}>
-        <Card m={m} title="Backends" width={side}>
+        <Card m={m} title="Plugins" width={side}>
           {TABS.map((tab, i) => {
             const on = i === m.tab;
             const n = countFor(all, i, 'tracked');
@@ -404,13 +404,18 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   // Under 100 columns the table needs the whole width, so Info floats instead.
   const docked = m.info && m.width >= 100;
   const mainW = m.width - 2 - (docked ? side + 1 : 0);
+  // Under 100 columns the tabs need the room: the count drops its word and
+  // the brand pill hides.
+  const narrow = m.width < 100;
   const cw = tabWindow(
     TABS.map(
       (tab, i) =>
         tab.label.length + 3 + (tabMark(t, all, i)?.text.length ?? 0) + (m.alt && i < 9 ? 4 : 0),
     ),
     m.tab,
-    m.width - 2 - 10 - 31 - (m.alt ? 16 : 0), // four buttons, each 4 wider with its key cap
+    // The plugin count, the brand pill and four buttons (31), each button 4
+    // wider with its key cap while Alt is held.
+    m.width - 2 - (narrow ? 4 : 12) - (narrow ? 0 : 10) - 31 - (m.alt ? 16 : 0),
   );
   return (
     <box
@@ -422,7 +427,11 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     >
       <box flexDirection="row" height={1} justifyContent="space-between">
         <box flexDirection="row">
-          <BrandName t={m.t} />
+          <text flexShrink={0}>
+            <strong fg={t.text}>{String(TABS.length - 1)}</strong>
+            <span fg={t.muted}>{narrow ? '' : ' PLUGINS '}</span>
+            <span fg={t.border}>{' │'}</span>
+          </text>
           <Overflow m={m} n={cw[0]} dir="‹" onClick={() => a.setTab(cw[0] - 1)} />
           {TABS.map((tab, i) => {
             if (i < cw[0] || i >= cw[1]) return null;
@@ -449,6 +458,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
           <Overflow m={m} n={TABS.length - cw[1]} dir="›" onClick={() => a.setTab(cw[1])} />
         </box>
         <box flexDirection="row" gap={1} height={1} flexShrink={0}>
+          {narrow ? null : <BrandName t={m.t} />}
           <Button m={m} label="Info" k="I" on={m.info} onClick={() => a.toggleInfo()} />
           <Buttons m={m} a={a} />
         </box>
@@ -460,7 +470,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
             m={m}
             title={
               TABS[m.tab].id === 'all'
-                ? 'Packages in every backend'
+                ? 'Packages in every plugin'
                 : `${TABS[m.tab].label} packages`
             }
             focus

@@ -34,7 +34,7 @@ function mainHints(o: { section: Section; marks: number; sidebar: boolean }): [s
     ['↑↓', 'Move'],
     ['space', 'Mark'],
     ['enter', 'Actions'],
-    ['tab', 'Backend'],
+    ['tab', 'Plugin'],
     ['a', 'View'],
     ['t', o.section === 'tracked' ? 'Untrack' : 'Track'],
     ...(o.sidebar ? ([['I', 'Info']] as [string, string][]) : []),

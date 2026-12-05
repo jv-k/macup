@@ -337,7 +337,7 @@ export function Table({
   if (need() > room) c.state = 3;
   if (need() > room) c.latest = 0;
   const nameW = Math.max(10, room - (need() - 16));
-  const header = `${fit('', lead)}${fit('Name', nameW)}${c.backend ? fit('Backend', c.backend) : ''}${fit('Installed', c.inst)}${c.latest ? fit('Latest', c.latest) : ''}${c.pin ? fit('Pin', c.pin) : ''}${c.state > 3 ? fit('State', c.state) : ''}`;
+  const header = `${fit('', lead)}${fit('Name', nameW)}${c.backend ? fit('Plugin', c.backend) : ''}${fit('Installed', c.inst)}${c.latest ? fit('Latest', c.latest) : ''}${c.pin ? fit('Pin', c.pin) : ''}${c.state > 3 ? fit('State', c.state) : ''}`;
   return (
     <box
       flexDirection="row"
@@ -781,7 +781,7 @@ export function ConfirmWindow({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
   const list = m.allOutdated;
   const shown = list.slice(0, 8);
-  const scope = TABS[m.tab].id === 'all' ? 'every backend' : TABS[m.tab].label;
+  const scope = TABS[m.tab].id === 'all' ? 'every plugin' : TABS[m.tab].label;
   const w = Math.min(64, m.width - 6);
   const btn = (label: string, i: number, k: string, onClick: () => void) => {
     const at = m.confirmAt === i;
@@ -867,7 +867,7 @@ export function LoadingCard({ m, a }: { m: Model; a: Actions }) {
     <Floating m={m} a={a} title="Checking for updates" w={size.w} h={size.h}>
       <box flexDirection="row" justifyContent="space-between">
         <box flexDirection="column" marginTop={brand ? 1 : 0} paddingLeft={brand ? 2 : 0}>
-          <text fg={t.muted}>{`${done} of ${BACKENDS.length} backends have answered`}</text>
+          <text fg={t.muted}>{`${done} of ${BACKENDS.length} plugins have answered`}</text>
           <text> </text>
           {BACKENDS.map((b) => {
             const r = m.loaded[b.id];

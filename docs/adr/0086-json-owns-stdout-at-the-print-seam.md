@@ -29,3 +29,11 @@ The `ui/log` print seam is the one module that places output (#436).
 - One surface-driven test (`json-owns-stdout.test.ts`) runs every `--json` verb at a faked terminal, and one unit test (`json-seam.test.ts`) covers the bit against each write call. The per-verb tests keep their content assertions and lose their routing halves.
 - A test that builds its deps by hand and passes `--json` must set the bit (`test/fixtures/json-output.ts`), or run through `runMain`. Without it the verb takes its text path.
 - A stray `--json` on a verb that does not declare it sets the bit too, so that verb's human lines go to stderr, as the plugin Logger's did before. Plugin verbs and plain `undo` already reject the flag.
+
+## Amendment: a prompt gate asks the stream the prompt draws on (2026-12-05, #460)
+
+Point 4 moved the prompts to stderr under `--json`, but the gates that decide whether to ask still read stdout: `all update`'s confirm, `undo --run`, the `--no-defer` quit offer and the bundle removal confirm. So a gate and its prompt could read different streams. `macup all update --json 2>log` at a terminal asked, and the prompt, finding no terminal on stderr, settled at once at its default: yes for `all update`, no for `undo --run`.
+
+The choice is that a gate asks the stream the prompt draws on. `ui/prompt.ts` exports `canPrompt()`: stdin is a terminal, and so is stderr under the bit or stdout without it. Every prompt checks it before it draws, and every gate in `commands/` calls it in place of its own stream checks, `init`'s guard included, so the two cannot disagree. A run that cannot ask then does what it does today under a piped stdout: `all update`, `undo --run` and the quit offer go ahead unasked, the bundle confirm refuses without `--yes`, and `init` refuses without `--force`. `undo --run` with stdin piped and stdout a terminal also goes ahead now, where before its prompt settled at no. The bundle verbs' root pre-authorization reads the same check, so it uses `sudo -n -v` wherever the confirm could not ask.
+
+Alternatives considered: keep the gates on stdout and say so here. Rejected because the outcome of a `--json` run would then hang on which way stderr was redirected, with a default answer standing in for a person who was never asked.

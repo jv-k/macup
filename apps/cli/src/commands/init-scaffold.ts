@@ -76,7 +76,7 @@ export interface ScaffoldInput {
   /** Diagnostics and refusals: errors to stderr, normal output to stdout. */
   readonly printErr: (line: string) => void;
   readonly dryRun: boolean;
-  /** stdin is a TTY, so a prompt can actually be answered. */
+  /** A person can answer a prompt (`canPrompt`), so asking is not a guess. */
   readonly interactive: boolean;
   readonly force: boolean;
   /** `--prune`: also untrack what the scan did not find, under the keys it covered (#127). */

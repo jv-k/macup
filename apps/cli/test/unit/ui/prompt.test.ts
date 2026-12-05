@@ -4,10 +4,11 @@
 
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CANCEL,
   type PromptIO,
+  canPrompt,
   confirm,
   confirmed,
   multiselect,
@@ -211,6 +212,47 @@ describe('a prompt with no terminal', () => {
     expect(input.raw).toEqual([]);
     expect(output.chunks).toEqual([]);
   });
+});
+
+// #460: a gate asks canPrompt() whether to ask, and the prompt asks it too,
+// so the two read the same streams: stdin, and stderr under --json or stdout
+// otherwise. Every combination of the three streams, with the bit on and off.
+describe('canPrompt', () => {
+  const rows = [false, true].flatMap((json) =>
+    [false, true].flatMap((stdin) =>
+      [false, true].flatMap((stdout) =>
+        [false, true].map((stderr) => ({
+          json,
+          stdin,
+          stdout,
+          stderr,
+          can: stdin && (json ? stderr : stdout),
+        })),
+      ),
+    ),
+  );
+  const names = ['stdin', 'stdout', 'stderr'] as const;
+  let saved: (PropertyDescriptor | undefined)[] = [];
+  beforeEach(() => {
+    saved = names.map((n) => Object.getOwnPropertyDescriptor(process[n], 'isTTY'));
+  });
+  afterEach(() => {
+    names.forEach((n, i) => {
+      const was = saved[i];
+      if (was) Object.defineProperty(process[n], 'isTTY', was);
+      else Reflect.deleteProperty(process[n], 'isTTY');
+    });
+  });
+
+  it.each(rows)(
+    'json $json, stdin $stdin, stdout $stdout, stderr $stderr: $can',
+    async ({ json, can, ...tty }) => {
+      for (const n of names) {
+        Object.defineProperty(process[n], 'isTTY', { value: tty[n], configurable: true });
+      }
+      expect(await (json ? underJson(async () => canPrompt()) : canPrompt())).toBe(can);
+    },
+  );
 });
 
 it('a SIGINT while a prompt is open restores the terminal and cancels', async () => {

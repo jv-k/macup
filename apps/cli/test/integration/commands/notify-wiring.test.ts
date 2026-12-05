@@ -52,12 +52,17 @@ function allCommand(
   return (tree.subCommands as SubCommandsDef)[verb] as CommandDef;
 }
 
-let isTty: PropertyDescriptor | undefined;
+const TTY_STREAMS = ['stdin', 'stdout'] as const;
+let isTty: (PropertyDescriptor | undefined)[] = [];
 beforeEach(() => {
-  isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+  isTty = TTY_STREAMS.map((n) => Object.getOwnPropertyDescriptor(process[n], 'isTTY'));
 });
 afterEach(() => {
-  if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
+  TTY_STREAMS.forEach((n, i) => {
+    const was = isTty[i];
+    if (was) Object.defineProperty(process[n], 'isTTY', was);
+    else Reflect.deleteProperty(process[n], 'isTTY');
+  });
 });
 
 describe('a run notifies when it is asked to (#88)', () => {
@@ -134,7 +139,9 @@ describe('all install --yes asks nothing (#88)', () => {
   captureConsole();
 
   it('installs every tracked package on a terminal without the confirmation', async () => {
-    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+    for (const n of TTY_STREAMS) {
+      Object.defineProperty(process[n], 'isTTY', { value: true, configurable: true });
+    }
     const plugin = fakePlugin({ verb: 'install' });
     const deps = fakeDeps(applist, { applist: 'npm:\n  - alpha\n  - beta\n' });
     await runCommand(allCommand('install', [plugin], deps), { rawArgs: ['--yes'] });

@@ -22,7 +22,7 @@ import { MacupError } from '../errors';
 import { type Elevation, authorizeRun } from '../plugins/elevation';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
-import { confirm, multiselect } from '../ui/prompt';
+import { canPrompt, confirm, multiselect } from '../ui/prompt';
 import { packageLine } from './bundle-render';
 
 /**
@@ -31,7 +31,7 @@ import { packageLine } from './bundle-render';
  * terminal path without one (TESTING_STRATEGY section 4).
  */
 export interface BundlePrompts {
-  /** True when stdin and stdout are both a terminal. */
+  /** True when a person can answer a prompt ({@link canPrompt}). */
   readonly tty: () => boolean;
   readonly multiselect: typeof multiselect;
   readonly confirm: typeof confirm;
@@ -39,7 +39,7 @@ export interface BundlePrompts {
 
 /** The live terminal and prompts. */
 export const LIVE_PROMPTS: BundlePrompts = {
-  tty: () => Boolean(process.stdin.isTTY && process.stdout.isTTY),
+  tty: () => canPrompt(),
   multiselect,
   confirm,
 };

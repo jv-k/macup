@@ -26,7 +26,7 @@ import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
 import { computeLineDiff, formatDiff, hasDiff } from '../ui/diff';
 import * as log from '../ui/log';
-import { confirm, confirmed } from '../ui/prompt';
+import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import { printMutationReport } from './mutation-report';
 import { runUndoRun } from './undo-run';
 
@@ -145,9 +145,10 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
       runs: new RunStore(runsDir(deps.env, deps.home)),
       registry: deps.registry,
       ctx: deps.pluginContext,
-      // Never prompt under a pipe; `all update` proceeds the same way.
+      // With nobody to answer where the prompt draws, it proceeds unasked, as
+      // `all update` does.
       confirm: async (count) => {
-        if (yes || !process.stdout.isTTY) return true;
+        if (yes || !canPrompt()) return true;
         const ans = await confirm({
           message: `Put ${count} package(s) back to the versions they had before the run?`,
           initialValue: false,

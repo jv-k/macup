@@ -13,11 +13,11 @@
 import { type OpenApp, type QuitOptions, appName, quitApps, quitArgs } from '../plugins/open-apps';
 import type { PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
-import { confirm, confirmed } from '../ui/prompt';
+import { canPrompt, confirm, confirmed } from '../ui/prompt';
 
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
 export interface Asker {
-  /** Whether a person is there to answer: stdin and stdout are both a terminal. */
+  /** Whether a person is there to answer: {@link canPrompt}. */
   isTerminal(): boolean;
   /** Ask a yes/no question. A cancel is a no. */
   confirm(message: string): Promise<boolean>;
@@ -25,7 +25,7 @@ export interface Asker {
 
 /** The real terminal, through macup's confirm. The default answer is no: macup quits nothing unasked. */
 export const TERMINAL_ASKER: Asker = {
-  isTerminal: () => process.stdin.isTTY === true && process.stdout.isTTY === true,
+  isTerminal: () => canPrompt(),
   confirm: async (message) => {
     const answer = await confirm({ message, initialValue: false });
     return confirmed(answer);

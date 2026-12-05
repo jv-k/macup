@@ -20,9 +20,17 @@ import { RunStore } from '../../../src/config/runs';
 import { ErrUsage } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { ExecRunner, Logger, Plugin } from '../../../src/plugins/types';
+import { confirm } from '../../../src/ui/prompt';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
+
+// A confirm that says no: undo --run's gate asked when it is called, and
+// went ahead unasked when it is not and the rollback ran.
+vi.mock('../../../src/ui/prompt', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../src/ui/prompt')>()),
+  confirm: vi.fn(async () => false),
+}));
 
 const silent: Logger = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
 
@@ -238,6 +246,51 @@ describe('`macup undo --run --json` (#401, was #305)', () => {
 
     const report = JSON.parse(output.stdout());
     expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual(['planned']);
+  });
+});
+
+// #460: under --json the prompt draws on stderr, so the gate asks stderr too.
+// Stdin and stdout are terminals in both rows; only stderr decides.
+describe('`macup undo --run --json` asks only where its prompt can draw (#460)', () => {
+  captureConsole();
+  const names = ['stdin', 'stdout', 'stderr'] as const;
+  let saved: (PropertyDescriptor | undefined)[] = [];
+  beforeEach(() => {
+    saved = names.map((n) => Object.getOwnPropertyDescriptor(process[n], 'isTTY'));
+    vi.mocked(confirm).mockClear();
+  });
+  afterEach(() => {
+    names.forEach((n, i) => {
+      const was = saved[i];
+      if (was) Object.defineProperty(process[n], 'isTTY', was);
+      else Reflect.deleteProperty(process[n], 'isTTY');
+    });
+  });
+
+  it.each([
+    { stderr: false, asks: false },
+    { stderr: true, asks: true },
+  ])('stderr TTY $stderr: asks $asks', async ({ stderr, asks }) => {
+    for (const n of names) {
+      Object.defineProperty(process[n], 'isTTY', {
+        value: n === 'stderr' ? stderr : true,
+        configurable: true,
+      });
+    }
+    await new RunStore(join(workDir, 'macup', 'runs')).write(typescriptRun);
+    const machine = npmMachine('5.4.0');
+    const deps = {
+      env: { XDG_STATE_HOME: workDir },
+      home: workDir,
+      registry: [npmPlugin],
+      pluginContext: { exec: machine.exec, log: silent, signal: new AbortController().signal },
+    } as unknown as CliDeps;
+
+    await underJson(() => runUndoCommand(parseArgs(['--run', '--json'], UNDO_ARGS), deps));
+
+    expect(confirm).toHaveBeenCalledTimes(asks ? 1 : 0);
+    // Asked, the confirm says no; unasked, the rollback runs.
+    expect(machine.calls.includes('npm install -g typescript@5.3.3')).toBe(!asks);
   });
 });
 

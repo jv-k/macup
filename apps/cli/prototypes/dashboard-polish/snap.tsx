@@ -7,7 +7,18 @@ import type { Float } from './parts';
 const width = Number(process.argv[2] ?? 120);
 const height = Number(process.argv[3] ?? 36);
 const MARKS = ['brew/git', 'brew/fd', 'npm/eslint'];
-const scenes: [number, Float, number, string, boolean?, boolean?, string[]?, boolean?][] = [
+const scenes: [
+  number,
+  Float,
+  number,
+  string,
+  boolean?,
+  boolean?,
+  string[]?,
+  boolean?,
+  'uninstall'?,
+][] = [
+  [3, 'confirm', 0, 'D + uninstall', false, false, MARKS, false, 'uninstall'],
   [3, null, 0, 'D + theme flash', false, false, undefined, true],
   [3, null, 0, 'D + marks', false, false, MARKS],
   [3, 'actions', 0, 'D + actions', false, false, MARKS],
@@ -25,7 +36,7 @@ const scenes: [number, Float, number, string, boolean?, boolean?, string[]?, boo
   [3, 'about', 0, 'D + about'],
   [3, 'loading', 0, 'D + loading'],
 ];
-for (const [v, f, ticks, label, info, alt, marks, flash] of scenes) {
+for (const [v, f, ticks, label, info, alt, marks, flash, confirm] of scenes) {
   const { renderer, renderOnce, captureCharFrame } = await testRender(
     <App
       variant0={v}
@@ -36,6 +47,7 @@ for (const [v, f, ticks, label, info, alt, marks, flash] of scenes) {
       alt0={alt}
       marks0={marks}
       flash0={flash}
+      confirm0={confirm}
     />,
     { width, height },
   );

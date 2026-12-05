@@ -16,7 +16,8 @@ import { createCliRenderer } from '@opentui/core';
 import { createRoot, useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKENDS, PACKAGES } from './data';
-import type { Actions, Float, Model, Section } from './parts';
+import type { Pkg } from './data';
+import type { Actions, ConfirmKind, Float, Model, Section } from './parts';
 import {
   Floats,
   Switcher,
@@ -72,6 +73,7 @@ export function App({
   alt0,
   marks0,
   flash0,
+  confirm0,
 }: {
   variant0?: number;
   theme0?: number;
@@ -81,6 +83,7 @@ export function App({
   alt0?: boolean;
   marks0?: string[];
   flash0?: boolean;
+  confirm0?: ConfirmKind;
 }) {
   const renderer = useRenderer();
   const { width, height } = useTerminalDimensions();
@@ -115,7 +118,9 @@ export function App({
   const [alt, setAlt] = useState(alt0 ?? false);
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set(marks0 ?? []));
   const [menuAt, setMenuAt] = useState(0);
-  const [confirmAt, setConfirmAt] = useState(0);
+  const [confirmAt, setConfirmAt] = useState(confirm0 === 'uninstall' ? 1 : 0);
+  const [confirmKind, setConfirmKind] = useState<ConfirmKind>(confirm0 ?? 'updateAll');
+  const [confirmList, setConfirmList] = useState<Pkg[]>([]);
   const [infoAt, setInfoAt] = useState(info0 ? -10 : 0);
 
   const rows = useMemo(() => {
@@ -184,12 +189,24 @@ export function App({
     : rows[cursor]
       ? [rows[cursor]]
       : [];
-  const actions = actionsFor(target, VARIANTS[variant].key === 'D');
   const updatable = target.filter((p) => p.state === 'outdated').length;
   const allOutdated = pkgs.filter(
     (p) =>
       (TABS[tab].id === 'all' || p.backend === TABS[tab].id) && p.tracked && p.state === 'outdated',
   );
+  const actions = actionsFor(
+    target,
+    VARIANTS[variant].key === 'D',
+    allOutdated.length,
+    TABS[tab].id === 'all' ? 'every plugin' : TABS[tab].label,
+  );
+  // A confirm dialog: Update all starts on its yes button, Uninstall on Cancel.
+  const ask = (kind: ConfirmKind, list: Pkg[]) => {
+    setConfirmKind(kind);
+    setConfirmList(list);
+    setConfirmAt(kind === 'uninstall' ? 1 : 0);
+    setFloat('confirm');
+  };
 
   const wScroll = (d: number) => {
     const from = follow ? wMax : Math.min(wOffset, wMax);
@@ -247,17 +264,31 @@ export function App({
       setMarked(new Set());
     },
     askUpdateAll: () => {
-      if (!allOutdated.length) return;
-      setConfirmAt(0);
-      setFloat('confirm');
+      if (allOutdated.length) ask('updateAll', allOutdated);
     },
     answer: (yes) => {
-      if (yes) a.open('update');
-      else setFloat(null);
+      if (yes && confirmKind === 'updateAll') return a.open('update');
+      if (yes) {
+        const keys = confirmList.map(pkgKey);
+        setPkgs((all) =>
+          all.map((x) =>
+            keys.includes(pkgKey(x)) ? { ...x, state: 'missing', installed: '' } : x,
+          ),
+        );
+        setMarked(new Set());
+      }
+      setFloat(null);
     },
     runAction: (id) => {
       const keys = target.map(pkgKey);
-      if (id === 'update' || id === 'install') a.open('update');
+      // Uninstall asks first and keeps the marks until the answer.
+      if (id === 'uninstall')
+        return ask(
+          'uninstall',
+          target.filter((p) => p.state !== 'missing'),
+        );
+      if (id === 'updateAll') return a.askUpdateAll();
+      if (id === 'update' || id === 'install' || id === 'reinstall') a.open('update');
       else {
         if (id === 'track' || id === 'untrack')
           setPkgs((all) =>
@@ -362,7 +393,10 @@ export function App({
         : float === 'confirm'
           ? [
               ['esc', 'Cancel'],
-              ['enter', confirmAt === 0 ? 'Update' : 'Cancel'],
+              [
+                'enter',
+                confirmAt === 0 ? (confirmKind === 'uninstall' ? 'Uninstall' : 'Update') : 'Cancel',
+              ],
               ['←→', 'Choose'],
             ]
           : float === 'actions'
@@ -402,6 +436,14 @@ export function App({
     updatable,
     allOutdated,
     confirmAt,
+    confirmKind,
+    // Update all always lists what is outdated now; Uninstall keeps the rows it was given.
+    confirmList:
+      confirmKind === 'updateAll'
+        ? allOutdated
+        : confirmList.length
+          ? confirmList
+          : target.filter((p) => p.state !== 'missing'),
     bar: BAR,
     flash,
   };

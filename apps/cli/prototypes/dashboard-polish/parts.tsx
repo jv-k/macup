@@ -53,16 +53,28 @@ export interface Model {
   updatable: number; // outdated rows among the target: what Update changes
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
   confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
+  confirmKind: ConfirmKind; // what the confirm dialog asks about
+  confirmList: Pkg[]; // the packages it would change
   bar: 0 | 1; // the prototype's own bar takes the last row: off unless --bar
   flash: boolean; // the theme's name shows in the middle of the screen
 }
 
 export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;
 
-export type ActionId = 'update' | 'install' | 'track' | 'untrack' | 'info';
+export type ActionId =
+  | 'update'
+  | 'updateAll'
+  | 'install'
+  | 'reinstall'
+  | 'track'
+  | 'untrack'
+  | 'info'
+  | 'uninstall';
+export type ConfirmKind = 'updateAll' | 'uninstall';
 export interface Action {
   id: ActionId;
   key: string;
+  danger?: boolean; // drawn in the bad colour, and asks before it runs
   label: string;
 }
 
@@ -70,21 +82,43 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 // The actions that apply to the target rows: the marked rows, or the row at
 // the cursor when none is marked. Each one names how many rows it touches.
-export function actionsFor(target: Pkg[], sidebar: boolean): Action[] {
+// The menu for the marked rows, or the row at the cursor. Each entry counts
+// the rows it changes, and an entry that changes none is left out. Update all
+// reaches past the rows, to every tracked outdated package in the tab. The
+// one destructive entry, Uninstall, comes last, in the bad colour, and asks
+// before it runs.
+export function actionsFor(
+  target: Pkg[],
+  sidebar: boolean,
+  allOutdated: number,
+  scope: string,
+): Action[] {
   const out: Action[] = [];
   const outdated = target.filter((p) => p.state === 'outdated').length;
   const missing = target.filter((p) => p.state === 'missing').length;
+  const installed = target.length - missing;
   const untracked = target.filter((p) => !p.tracked).length;
   const tracked = target.length - untracked;
   if (outdated)
     out.push({ id: 'update', key: 'u', label: `Update ${plural(outdated, 'package')}` });
+  if (allOutdated)
+    out.push({ id: 'updateAll', key: 'U', label: `Update all ${allOutdated} in ${scope}` });
   if (missing)
     out.push({ id: 'install', key: 'i', label: `Install ${plural(missing, 'package')}` });
+  if (installed)
+    out.push({ id: 'reinstall', key: 'r', label: `Reinstall ${plural(installed, 'package')}` });
   if (untracked)
     out.push({ id: 'track', key: 't', label: `Track ${plural(untracked, 'package')}` });
   if (tracked)
     out.push({ id: 'untrack', key: 'x', label: `Untrack ${plural(tracked, 'package')}` });
   if (sidebar && target.length === 1) out.push({ id: 'info', key: 'I', label: 'Show the info' });
+  if (installed)
+    out.push({
+      id: 'uninstall',
+      key: 'd',
+      label: `Uninstall ${plural(installed, 'package')}`,
+      danger: true,
+    });
   return out;
 }
 
@@ -771,16 +805,24 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
     : `Actions for ${m.rows[m.cursor]?.name ?? ''}`;
   const w = Math.max(40, title.length + 8);
   return (
-    <Floating m={m} a={a} title={title} w={w} h={Math.max(1, m.actions.length) + 4}>
+    <Floating
+      m={m}
+      a={a}
+      title={title}
+      w={w}
+      h={Math.max(1, m.actions.length) + 4 + (m.actions.some((x) => x.danger) ? 1 : 0)}
+    >
       {m.actions.length ? (
         m.actions.map((x, i) => {
           const at = i === m.menuAt;
           const bg = at ? t.cursor : undefined;
+          const fg = x.danger ? t.bad : at ? t.text : t.muted;
           return (
-            <box key={x.id} height={1} backgroundColor={bg} onMouseDown={() => a.runAction(x.id)}>
+            <box key={x.id} flexDirection="column" onMouseDown={() => a.runAction(x.id)}>
+              {x.danger && i > 0 ? <text fg={t.faint}>{'─'.repeat(w - 6)}</text> : null}
               <text bg={bg}>
-                <span fg={t.accent}>{at ? '▌ ' : '  '}</span>
-                {keyed(m, x.label, x.key, at ? t.text : t.muted, bg)}
+                <span fg={x.danger ? t.bad : t.accent}>{at ? '▌ ' : '  '}</span>
+                {keyed(m, `${x.label}${x.danger ? '…' : ''}`, x.key, fg, bg)}
               </text>
             </box>
           );
@@ -828,14 +870,16 @@ export function ThemeFlash({ m }: { m: Model }) {
 // click on either button answers.
 export function ConfirmWindow({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
-  const list = m.allOutdated;
+  const list = m.confirmList;
   const shown = list.slice(0, 8);
   const scope = TABS[m.tab].id === 'all' ? 'every plugin' : TABS[m.tab].label;
+  const gone = m.confirmKind === 'uninstall';
+  const tracked = list.filter((p) => p.tracked).length;
   const w = Math.min(64, m.width - 6);
   const btn = (label: string, i: number, k: string, onClick: () => void) => {
     const at = m.confirmAt === i;
     const fg = at ? t.onAccent : t.text;
-    const bg = at ? t.accent : t.faint;
+    const bg = at ? (gone && i === 0 ? t.bad : t.accent) : t.faint;
     return (
       <box height={1} onMouseDown={onClick} flexShrink={0}>
         <text>
@@ -854,27 +898,54 @@ export function ConfirmWindow({ m, a }: { m: Model; a: Actions }) {
     <Floating
       m={m}
       a={a}
-      title="Update all"
+      title={gone ? 'Uninstall' : 'Update all'}
       w={w}
-      h={shown.length + (list.length > shown.length ? 1 : 0) + 8}
+      h={shown.length + (list.length > shown.length ? 1 : 0) + 8 + (gone && tracked ? 2 : 0)}
     >
-      <text fg={t.text}>{`Update ${plural(list.length, 'outdated package')} in ${scope}?`}</text>
+      <text fg={t.text}>
+        {gone
+          ? `Uninstall ${plural(list.length, 'package')} from this Mac?`
+          : `Update ${plural(list.length, 'outdated package')} in ${scope}?`}
+      </text>
       <text> </text>
       {shown.map((p) => (
         <text key={pkgKey(p)}>
-          <span fg={t.warn}>{'↓ '}</span>
+          <span fg={gone ? t.bad : t.warn}>{gone ? '✖ ' : '↓ '}</span>
           <span fg={t.text}>{fit(p.name, 22)}</span>
           <span fg={t.muted}>{fit(p.backend, 10)}</span>
-          <span fg={t.muted}>{`${p.installed}  →  `}</span>
-          <span fg={t.text}>{p.latest}</span>
+          {gone ? (
+            <span fg={t.muted}>{p.installed}</span>
+          ) : (
+            <>
+              <span fg={t.muted}>{`${p.installed}  →  `}</span>
+              <span fg={t.text}>{p.latest}</span>
+            </>
+          )}
         </text>
       ))}
       {list.length > shown.length ? (
         <text fg={t.muted}>{`  And ${list.length - shown.length} more.`}</text>
       ) : null}
+      {gone && tracked ? (
+        <>
+          <text> </text>
+          <text fg={t.muted}>
+            {fit(
+              tracked < list.length
+                ? `${tracked} of them stay tracked in the applist.`
+                : list.length === 1
+                  ? 'It stays tracked in the applist.'
+                  : 'They stay tracked in the applist.',
+              w - 6,
+            )}
+          </text>
+        </>
+      ) : null}
       <text> </text>
       <box flexDirection="row" gap={2} justifyContent="flex-end">
-        {btn(`Update ${plural(list.length, 'package')}`, 0, 'y', () => a.answer(true))}
+        {btn(`${gone ? 'Uninstall' : 'Update'} ${plural(list.length, 'package')}`, 0, 'y', () =>
+          a.answer(true),
+        )}
         {btn('Cancel', 1, 'n', () => a.answer(false))}
       </box>
     </Floating>

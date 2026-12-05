@@ -338,6 +338,11 @@ const HELP: [string, [string, string][]][] = [
       ['u', 'Update the marked rows, or the row at the cursor'],
       ['U', 'Update everything that is outdated in this tab, after you confirm'],
       ['y n', 'Answer a confirm dialog: yes or no'],
+      ['enter r', 'Reinstall: remove and install the same version again'],
+      [
+        'enter d',
+        'Uninstall from this Mac, after you confirm. A tracked package stays in the applist',
+      ],
       ['i', 'Install the row at the cursor'],
       ['t', 'Track or untrack the row'],
       ['s', "Search the plugin's source for a new package"],

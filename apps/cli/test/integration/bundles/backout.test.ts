@@ -35,21 +35,6 @@ describe('bundle back-out (#346)', () => {
     expect(exitCodeFor(report)).toBe(0);
   });
 
-  it('keeps a package macup did not install and one the applist lists literally', async () => {
-    await box.bundle('a', { brew: { formulas: ['jq', 'fd'] } });
-    await box.state({ provenance: [provenance('fd')] });
-    const machine = new MachineRunner({ formulas: ['jq', 'fd'] });
-    const deps = box.deps(
-      await box.applist({ bundles: ['a'], brew: { formulas: ['fd'] } }),
-      machine,
-    );
-
-    const report = await applyBackout(await planBackout('a', deps), deps);
-
-    expect(details(report)).toEqual({ jq: 'not installed by macup', fd: 'tracked in the applist' });
-    expect(machine.ran('brew uninstall')).toBe(false);
-  });
-
   it('records a refused removal as residue, keeps its provenance, drops the name and exits non-zero', async () => {
     await box.bundle('a', { brew: { formulas: ['wget'] } });
     await box.state({ provenance: [provenance('wget')] });

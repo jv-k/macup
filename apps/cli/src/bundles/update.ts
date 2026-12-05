@@ -44,7 +44,7 @@ import type { Elevation } from '../plugins/elevation';
 import type { PolicyStore } from '../plugins/operations';
 import { type BackendWithheld, applyRun, planUpdateRun } from '../plugins/run';
 import type { Plugin } from '../plugins/types';
-import type { AdoptedBundle, AdoptedSet } from './adopted';
+import { type AdoptedSet, stateForWrite, viewWithFresh } from './adopted';
 import { type BackoutPlan, backOutPlan, planPackageBackout } from './backout';
 import {
   type BundleInstallPlan,
@@ -56,14 +56,12 @@ import {
 } from './install';
 import {
   type BundleDeps,
-  adoptedWithout,
   listAfter,
+  openAdoptedFor,
   pluginsOf,
-  readStateForWrite,
   resolveRef,
   withStateLock,
 } from './machine';
-import { bundleRecords } from './package';
 import type { ResolvedBundle } from './resolve';
 import type { PackageRecord, State } from './state';
 import { trackedView } from './tracked-store';
@@ -133,8 +131,9 @@ export function upgradingPlugins(plan: BundleUpdatePlan): Plugin[] {
 }
 
 /**
- * Plan a bundle update: resolve, plan the place phase, name the surplus, and
- * plan its prune when asked. Writes nothing.
+ * Plan a bundle update: resolve, open the adopted set once, plan the place
+ * phase, name the surplus, and plan its prune when asked, both against that
+ * one set. Writes nothing.
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml` is damaged.
  */
 export async function planBundleUpdate(
@@ -145,7 +144,8 @@ export async function planBundleUpdate(
   const dryRun = opts.dryRun ?? false;
   const refresh = opts.refresh ?? false;
   const resolved = await resolveRef(deps, ref, { dryRun, refresh, offline: !refresh });
-  const place = await planResolved(ref, resolved, deps, { dryRun });
+  const set = await openAdoptedFor(deps);
+  const place = await planResolved(ref, resolved, deps, { dryRun }, set);
   const bundle = place.portable ?? place.name;
   const surplus = place.surplus.map((record) => ({ record, reason: `no longer in ${bundle}` }));
   if (opts.prune !== true || surplus.length === 0) return { place, surplus };
@@ -154,34 +154,12 @@ export async function planBundleUpdate(
       bundle,
       packages: place.surplus,
       leaveOut: [ref, bundle],
-      state: await readStateForWrite(deps),
+      set,
     },
     deps,
     { dryRun, ...(opts.zap === true ? { zap: true } : {}) },
   );
   return { place, surplus, prune };
-}
-
-// The adopted set as this run sees it: the other adopted bundles, with this
-// one's fresh resolution at its place under `bundles:`, so its pins rank
-// where the tracked view ranks them (#81).
-async function adoptedWithFresh(plan: BundleInstallPlan, deps: BundleDeps): Promise<AdoptedSet> {
-  const keys = [plan.ref, ...(plan.portable === undefined ? [] : [plan.portable])];
-  const others = await adoptedWithout(deps, keys);
-  const { packages, pins } = bundleRecords(pluginsOf(deps), plan.resolved.flat);
-  const own: AdoptedBundle = {
-    ref: plan.portable ?? plan.ref,
-    resolved: plan.resolved,
-    packages,
-    pins,
-    warnings: [],
-    shadows: [],
-    surplus: [],
-  };
-  const at = deps.store.adoptedBundles().findIndex((r) => keys.includes(r));
-  const bundles = [...others.bundles];
-  bundles.splice(at === -1 ? bundles.length : at, 0, own);
-  return { ...others, bundles };
 }
 
 // The policy the upgrade selects under: the resolved set as the tracked
@@ -207,7 +185,12 @@ async function upgrade(
   deps: BundleDeps,
   opts: BundleUpdateApplyOptions,
 ): Promise<{ report: UpdateReport; withheld: readonly BackendWithheld[] }> {
-  const store = upgradeStore(plan.place.resolved, await adoptedWithFresh(plan.place, deps), deps);
+  // The set the plan was judged against, with this bundle's fresh resolution
+  // at its place under `bundles:`, so its pins rank where the tracked view
+  // ranks them (#81). Nothing resolves again under the lock.
+  const { place } = plan;
+  const fresh = viewWithFresh(place.set, place.ref, place.resolved, pluginsOf(deps));
+  const store = upgradeStore(place.resolved, fresh, deps);
   const { dryRun } = plan.place;
   const run = await planUpdateRun(
     upgradingPlugins(plan),
@@ -257,9 +240,9 @@ async function runPhases(
 }
 
 /**
- * Apply a bundle update plan. A dry run writes nothing and takes no lock. A
- * wet run holds the state lock across all three phases, then adopts the name
- * as `bundle install` does.
+ * Apply a bundle update plan. A dry run writes nothing and takes no lock, and
+ * reads the state its plan carries. A wet run holds the state lock across all
+ * three phases, then adopts the name as `bundle install` does.
  * @throws ErrStateLocked when a live process holds the state lock. Nothing has run.
  * @throws ErrInvalidConfig when `state.yaml` became damaged since the plan.
  */
@@ -269,7 +252,7 @@ export async function applyBundleUpdate(
   opts: BundleUpdateApplyOptions = {},
 ): Promise<BundleUpdateResult> {
   if (plan.place.dryRun) {
-    return (await runPhases(plan, await readStateForWrite(deps), deps, opts)).result;
+    return (await runPhases(plan, stateForWrite(plan.place.set), deps, opts)).result;
   }
   const result = await withStateLock(deps, (state) => runPhases(plan, state, deps, opts));
   await adoptPlan(plan.place, deps);

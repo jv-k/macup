@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { type AdoptedBundle, type AdoptedSet, claimsOn } from '../../../src/bundles/adopted';
 import { identityRuleFor } from '../../../src/bundles/package';
+import { emptyState } from '../../../src/bundles/state';
 import { trackedView } from '../../../src/bundles/tracked-store';
 import type { ApplistKey } from '../../../src/config/schema';
 import type { PolicyStore } from '../../../src/plugins/operations';
@@ -31,6 +32,8 @@ function adopted(bundles: AdoptedBundle[], literal: string[] = []): AdoptedSet {
     bundles,
     state: 'valid',
     stateIssues: [],
+    stateFile: emptyState(),
+    statePath: '/nowhere/state.yaml',
     literal: literal.map(formula),
     stateOnly: [],
     noState: [],

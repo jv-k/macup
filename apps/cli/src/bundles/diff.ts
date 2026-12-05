@@ -20,19 +20,18 @@
 
 import type { RowMarker } from '../plugins/operations';
 import type { PackageRef, PackageStatus } from '../plugins/types';
-import { moveOf } from './adopted';
+import { freshMove, freshSurplus, spellingsOf } from './adopted';
 import {
   type BundleDeps,
-  adoptedWithout,
   identityOf,
+  openAdoptedFor,
   pluginsOf,
   probeTarget,
   resolveRef,
-  surplusOf,
 } from './machine';
 import { bundlePackages, listedRow, refFor } from './package';
 import type { BundleSource } from './resolve';
-import { type PackageRecord, readState, samePackage, statePath } from './state';
+import { type PackageRecord, samePackage } from './state';
 import { damagedStateWarning } from './tracked-store';
 
 /** Where one package stands on this machine. `unknown` when its target did not probe. */
@@ -115,15 +114,12 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
   const plugins = pluginsOf(deps);
   const identity = identityOf(deps);
   const resolved = await resolveRef(deps, ref, { offline: true });
-  const read = await readState(statePath(deps.env, deps.home));
-  const state = read.status === 'damaged' ? undefined : read.state;
-  const portable = resolved.portable;
-  const lastKnown =
-    state === undefined || portable === undefined ? undefined : state.bundles[portable];
+  const set = await openAdoptedFor(deps);
+  const spellings = spellingsOf(ref, resolved.portable);
 
   const rows = bundlePackages(plugins, { flat: resolved.flat });
   const fresh = rows.map((row) => row.record);
-  const moved = lastKnown === undefined ? undefined : moveOf(fresh, lastKnown.packages, identity);
+  const moved = freshMove(set, spellings, fresh);
 
   const targets: DiffTarget[] = [];
   for (const plugin of plugins) {
@@ -159,14 +155,8 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
     });
   }
 
-  const surplus =
-    state === undefined || portable === undefined
-      ? []
-      : surplusOf(lastKnown, fresh, await adoptedWithout(deps, [ref, portable]), state);
-  const damaged = damagedStateWarning({
-    state: read.status,
-    stateIssues: read.status === 'damaged' ? read.issues : [],
-  });
+  const surplus = freshSurplus(set, spellings, fresh);
+  const damaged = damagedStateWarning(set);
   return {
     bundle: resolved.name,
     ref,

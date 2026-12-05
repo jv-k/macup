@@ -217,7 +217,9 @@ export function placingPlugins(plan: BundleInstallPlan): Plugin[] {
 
 /**
  * Plan a bundle install: resolve, read the state file, probe each target and
- * split its packages by the snapshot. Writes nothing.
+ * split its packages by the snapshot. Writes nothing. It opens the adopted
+ * set unless the caller hands it one, as the Dashboard hands its round's
+ * (ADR 0093).
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml`
  * is damaged (ADR 0038, ADR 0080). Nothing has run or been written.
  */
@@ -225,13 +227,14 @@ export async function planBundleInstall(
   ref: string,
   deps: BundleDeps,
   opts: BundleInstallOptions = {},
+  adopted?: AdoptedSet,
 ): Promise<BundleInstallPlan> {
   const dryRun = opts.dryRun ?? false;
   const resolved = await resolveRef(deps, ref, {
     dryRun,
     ...(opts.refresh === true ? { refresh: true } : {}),
   });
-  return planResolved(ref, resolved, deps, { ...opts, dryRun });
+  return planResolved(ref, resolved, deps, { ...opts, dryRun }, adopted);
 }
 
 /**

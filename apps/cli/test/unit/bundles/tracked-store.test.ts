@@ -1,16 +1,19 @@
 // #433: the bundle view names who claims each tracked name, and which adopted
 // bundles contribute nothing, so the Drift module can tell an applist entry
 // from a bundle's. Driven over a hand-built AdoptedSet: no resolve, no state
-// file.
+// file. The Dashboard's round opener (#434) opens a real set in a mkdtemp
+// sandbox, over a runner that records nothing.
 
 import { describe, expect, it } from 'vitest';
 import { type AdoptedBundle, type AdoptedSet, claimsOn } from '../../../src/bundles/adopted';
 import { identityRuleFor } from '../../../src/bundles/package';
 import { emptyState } from '../../../src/bundles/state';
-import { trackedView } from '../../../src/bundles/tracked-store';
+import { createRoundOpener, trackedView } from '../../../src/bundles/tracked-store';
 import type { ApplistKey } from '../../../src/config/schema';
+import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { PolicyStore } from '../../../src/plugins/operations';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
+import { bundleSandbox } from '../../fixtures/bundle-sandbox';
 
 const FORMULAS = 'brew.formulas' as ApplistKey;
 const formula = (name: string) => ({ target: 'brew', kind: 'formula', name });
@@ -111,4 +114,43 @@ describe('trackedView id', () => {
     expect(view.id?.('appstore', 'Pages')).toBeUndefined();
     expect(view.id?.(FORMULAS, 'git')).toBeUndefined();
   });
+});
+
+// #434: the Dashboard opens the adopted set again for each round, and only
+// the first open prints, before the screen is taken (ADR 0093).
+describe('createRoundOpener', () => {
+  const box = bundleSandbox();
+
+  it.each([
+    {
+      case: 'a first round that adopts',
+      first: ['gone'],
+      said: ['bundle "gone" does not resolve'],
+    },
+    // A bundle installed from the tab is adopted only in a later round, with the screen up.
+    { case: 'a first round that adopts nothing', first: [], said: [] },
+  ])(
+    'opens the set again on every call, and warns only on the first, after $case',
+    async ({ first, said }) => {
+      await box.bundle('dev', { brew: { formulas: ['jq'] } });
+      const warned: string[] = [];
+      const open = createRoundOpener({
+        env: box.env,
+        home: box.home,
+        cwd: box.home,
+        exec: new FixtureExecRunner({ fixtures: [] }),
+        applistPath: () => `${box.home}/applist.yaml`,
+        warn: (line) => warned.push(line),
+        fail: () => warned.push('fail'),
+      });
+
+      const opened = await open(await box.applist({ bundles: first }));
+      const next = await open(await box.applist({ bundles: ['gone', 'dev'] }));
+
+      expect(warned).toEqual(said.map((line) => expect.stringContaining(line)));
+      expect(opened.set.bundles.map((b) => b.ref)).toEqual(first);
+      expect(next.set.bundles.map((b) => b.ref)).toEqual(['gone', 'dev']);
+      expect(next.view.list(FORMULAS)).toEqual(['jq']);
+    },
+  );
 });

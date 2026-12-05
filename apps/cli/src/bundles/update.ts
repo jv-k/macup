@@ -133,18 +133,20 @@ export function upgradingPlugins(plan: BundleUpdatePlan): Plugin[] {
 /**
  * Plan a bundle update: resolve, open the adopted set once, plan the place
  * phase, name the surplus, and plan its prune when asked, both against that
- * one set. Writes nothing.
+ * one set. Writes nothing. The caller can hand it the set, as the Dashboard
+ * hands its round's (ADR 0093).
  * @throws ErrInvalidConfig when the reference does not resolve or `state.yaml` is damaged.
  */
 export async function planBundleUpdate(
   ref: string,
   deps: BundleDeps,
   opts: BundleUpdateOptions = {},
+  adopted?: AdoptedSet,
 ): Promise<BundleUpdatePlan> {
   const dryRun = opts.dryRun ?? false;
   const refresh = opts.refresh ?? false;
   const resolved = await resolveRef(deps, ref, { dryRun, refresh, offline: !refresh });
-  const set = await openAdoptedFor(deps);
+  const set = adopted ?? (await openAdoptedFor(deps));
   const place = await planResolved(ref, resolved, deps, { dryRun }, set);
   const bundle = place.portable ?? place.name;
   const surplus = place.surplus.map((record) => ({ record, reason: `no longer in ${bundle}` }));

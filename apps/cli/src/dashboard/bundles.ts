@@ -3,11 +3,12 @@
  * bundle a bare name reaches, and for each adopted reference the catalog
  * does not hold, then a bundle's packages when Enter opens it.
  *
- * {@link loadBundles} reads, offline and once per round: the catalog
- * (`bundles/catalog.ts`), the adopted set and its moved and surplus packages
- * from `state.yaml` (`bundles/adopted.ts`), and the resolution of every other
- * definition through the one resolver, with the cache rung only (ADR 0082
- * decision 5). It writes no file and starts no subprocess.
+ * {@link loadBundles} reads, offline: the catalog (`bundles/catalog.ts`)
+ * and the resolution of every definition the adopted set does not hold,
+ * through the one resolver, with the cache rung only (ADR 0082 decision 5).
+ * The adopted bundles, and their moved and surplus packages, come from the
+ * round's adopted set (`bundles/adopted.ts`), the one the ALL tab and the
+ * bundle plans read (ADR 0093). It writes no file and starts no subprocess.
  *
  * {@link bundleRows} then judges each bundle against the backends' checks
  * the dashboard already runs, so the n/m installed count fills in as each
@@ -25,8 +26,9 @@
 import {
   type AdoptedBundle,
   type AdoptedMachine,
+  type AdoptedSet,
   type AdoptedSource,
-  openAdoptedSet,
+  offlineContext,
 } from '../bundles/adopted';
 import { type CatalogEntry, listBundles } from '../bundles/catalog';
 import {
@@ -35,7 +37,6 @@ import {
   bundlePackages,
   listedRow,
 } from '../bundles/package';
-import { createRemoteSource } from '../bundles/remote';
 import {
   type BundleSource,
   type ResolveContext,
@@ -44,7 +45,7 @@ import {
   resolveBundle,
 } from '../bundles/resolve';
 import type { PackageRecord } from '../bundles/state';
-import { bundleCacheDir, bundlesDir } from '../config/paths';
+import { bundleCacheDir } from '../config/paths';
 import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin } from '../plugins/types';
@@ -114,7 +115,7 @@ export interface BundleEntry {
   readonly problem?: string;
 }
 
-/** What {@link loadBundles} reads: the adopted set's source, and the machine it resolves on. */
+/** What {@link loadBundles} reads beside the round's set: the applist, and the machine the other definitions resolve on. */
 export interface BundleLoadInput extends AdoptedMachine {
   /** The literal applist: its lists, `bundles:` and `bundle-definitions:`. */
   readonly store: AdoptedSource;
@@ -209,33 +210,24 @@ async function resolveQuietly(
 /**
  * Every bundle the tab lists: each definition a bare name reaches, in the
  * catalog's order, then each adopted reference the catalog does not hold,
- * such as a dangling one, in `bundles:` order.
- * @throws whatever reading the bundles directory, the cache or `state.yaml`
- * throws other than a missing or damaged file.
+ * such as a dangling one, in `bundles:` order. The adopted ones read `set`,
+ * the round's adopted set.
+ * @throws whatever reading the bundles directory or the cache throws other
+ * than a missing file.
  */
-export async function loadBundles(input: BundleLoadInput): Promise<BundleEntry[]> {
+export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Promise<BundleEntry[]> {
   const plugins = input.plugins ?? BUILTIN_PLUGINS;
   const { env, home } = input;
-  const refs = input.store.adoptedBundles();
   const definitions = input.store.bundleDefinitions();
-  const cacheDir = bundleCacheDir(env, home);
-  const ctx: ResolveContext = {
-    definitions,
-    applistPath: input.applistPath,
-    bundlesDir: bundlesDir(env, home),
-    home,
-    cwd: input.cwd,
-    // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
-    remote: createRemoteSource({ exec: input.exec, cacheDir, offline: true }),
-  };
+  // The definitions the set does not hold resolve as the set's did.
+  const ctx = offlineContext(definitions, input);
   const catalog = await listBundles({
     definitions,
     applistPath: input.applistPath,
-    adopted: refs,
+    adopted: input.store.adoptedBundles(),
     bundlesDir: ctx.bundlesDir,
-    cacheDir,
+    cacheDir: bundleCacheDir(env, home),
   });
-  const set = await openAdoptedSet(input.store, input);
 
   const shown = new Set<AdoptedBundle>();
   const entries: BundleEntry[] = [];

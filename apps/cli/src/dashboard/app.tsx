@@ -809,8 +809,9 @@ export function Dashboard({
         setTabs(result.applist.tabs);
         setTracked(result.applist.tracked);
       }
-      // A bundle verb changed the applist's bundles or state.yaml, so the tab reads them again.
-      if (request.verb.startsWith('bundle-')) readBundlesAgain();
+      // A bundle verb, even one that stopped part way, or an applist write
+      // opened the next round, so the bundles tab reads its set (ADR 0093).
+      if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
       setChanging(undefined);
       setRunning(undefined);
     });

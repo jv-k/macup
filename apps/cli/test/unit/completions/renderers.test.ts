@@ -69,7 +69,9 @@ const bashMissing: Missing = (bash, m) => {
   const names = block(bash, '-eq 3 &&');
   const flags = block(bash, '-ge 3 &&');
   const offered = (text: string, words: readonly string[]) =>
-    words.every((w) => new RegExp(`[" ]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[" ]`).test(text));
+    words.every((w) =>
+      new RegExp(`[" ]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[" ]`).test(text),
+    );
   for (const f of m.globalFlags) {
     if (!offered(first, f.alias ? [f.word, f.alias] : [f.word])) gaps.push(f.word);
   }

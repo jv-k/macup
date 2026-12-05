@@ -1,26 +1,46 @@
-// PROTOTYPE, throw away. Three Dashboard looks for polish loops #445 and #446,
-// on fixture data, so the owner can pick before the loops run.
+// PROTOTYPE, throw away. Dashboard looks for polish loops #445 and #446, on
+// fixture data, so the owner can pick before the loops run.
 // Question it answers: what should the polished Dashboard look like?
 //
-// Run: pnpm proto:polish   (or: bun index.tsx --variant=B --theme=Graphite)
+// Run: pnpm proto:polish   (or: bun index.tsx --variant=B --theme=Dracula)
 //
-// [ and ] switch the layout. c switches the colours. D opens doctor, I opens
-// system info, L replays the loading card. The mouse works: click tabs, rows,
-// the section halves, the buttons and the tiles, and scroll with the wheel.
-// q quits. Nothing runs a backend.
+// [ and ] switch the layout. c and C switch the colours. L replays the loading
+// card. Every other key is in the bottom bar or in the help window (?).
+// The mouse works on tabs, rows, the section halves, the buttons and tiles,
+// and the wheel scrolls the card or window under the pointer. q quits.
+// Nothing runs a backend.
 
 import { createCliRenderer } from '@opentui/core';
 import { createRoot, useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BACKENDS, PACKAGES } from './data';
 import type { Actions, Float, Model, Section } from './parts';
-import { Floats, Switcher, TABS } from './parts';
+import { Floats, Switcher, TABS, bigWindow, windowLength } from './parts';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 
-export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: number; float0?: Float }) {
+const MAIN_HINTS: [string, string][] = [
+  ['tab', 'Backend'],
+  ['↑↓', 'Move'],
+  ['a', 'Tracked or all'],
+  ['t', 'Track'],
+  ['u', 'Update'],
+  ['/', 'Filter'],
+  ['D', 'Doctor'],
+  ['I', 'System'],
+  ['?', 'Help'],
+  ['q', 'Quit'],
+];
+
+const PAGER_HINTS: [string, string][] = [
+  ['↑↓', 'Scroll'],
+  ['PgUp PgDn', 'Page'],
+  ['g G', 'Top, end'],
+];
+
+export function App({ variant0, theme0, float0, ticks0 }: { variant0?: number; theme0?: number; float0?: Float; ticks0?: number }) {
   const renderer = useRenderer();
   const { width, height } = useTerminalDimensions();
   const [variant, setVariant] = useState(variant0 ?? Math.max(0, VARIANTS.findIndex((v) => v.key === arg('variant'))));
@@ -32,7 +52,10 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
   const [float, setFloat] = useState<Float>(float0 === undefined ? 'loading' : float0);
   const [loaded, setLoaded] = useState<Model['loaded']>({});
   const [tick, setTick] = useState(0);
-  const [doctorRun, setDoctorRun] = useState(0);
+  const [doctorTicks, setDoctorTicks] = useState(ticks0 ?? 0);
+  const [updateTicks, setUpdateTicks] = useState(ticks0 ?? 0);
+  const [wOffset, setWOffset] = useState(0);
+  const [follow, setFollow] = useState(float0 === 'update');
   const [pkgs, setPkgs] = useState(PACKAGES);
 
   const rows = useMemo(() => {
@@ -41,9 +64,17 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
   }, [pkgs, tab, section]);
 
   const visible = Math.max(3, height - VARIANTS[variant].chrome);
+  const pageRows = bigWindow(width, height).rows;
+  const wLen = windowLength({ float, doctorTicks, updateTicks, width, height });
+  const wMax = Math.max(0, wLen - pageRows);
 
+  // One clock drives the spinners and the canned runs.
   useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), 90);
+    const id = setInterval(() => {
+      setTick((n) => n + 1);
+      setDoctorTicks((n) => n + 1);
+      setUpdateTicks((n) => n + 1);
+    }, 110);
     return () => clearInterval(id);
   }, []);
 
@@ -67,13 +98,6 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
     }
   }, [float, loaded]);
 
-  useEffect(() => {
-    if (doctorRun > 0) {
-      const id = setTimeout(() => setDoctorRun(0), 1400);
-      return () => clearTimeout(id);
-    }
-  }, [doctorRun]);
-
   const setCursor = useCallback(
     (i: number) => {
       const c = Math.max(0, Math.min(rows.length - 1, i));
@@ -82,6 +106,13 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
     },
     [rows.length, visible],
   );
+
+  const wScroll = (d: number) => {
+    const from = follow ? wMax : Math.min(wOffset, wMax);
+    const to = Math.max(0, Math.min(wMax, from + d));
+    setWOffset(to);
+    setFollow(to >= wMax && float === 'update');
+  };
 
   const a: Actions = {
     setTab: (i) => {
@@ -97,9 +128,13 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
     setCursor,
     scroll: (d) => setOffset((o) => Math.max(0, Math.min(Math.max(0, rows.length - visible), o + d))),
     open: (f) => {
-      if (f === 'doctor') setDoctorRun(1);
+      if (f === 'doctor') setDoctorTicks(0);
+      if (f === 'update') setUpdateTicks(0);
+      setWOffset(0);
+      setFollow(f === 'update');
       setFloat(f);
     },
+    wScroll,
     track: () => {
       const p = rows[cursor];
       if (p && !p.tracked) setPkgs((all) => all.map((x) => (x === p ? { ...x, tracked: true } : x)));
@@ -112,16 +147,30 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
       renderer.destroy();
       process.exit(0);
     }
+    if (s === 'c') return setThemeIdx((i) => (i + 1) % THEMES.length);
+    if (s === 'C') return setThemeIdx((i) => (i + THEMES.length - 1) % THEMES.length);
     if (float) {
       if (key.name === 'escape') setFloat(null);
-      if (s === 'r' && float === 'doctor') setDoctorRun(1);
+      else if (s === 'r' && float === 'doctor') a.open('doctor');
+      else if (key.name === 'down' || s === 'j') wScroll(1);
+      else if (key.name === 'up' || s === 'k') wScroll(-1);
+      else if (key.name === 'pagedown' || s === ' ') wScroll(pageRows - 1);
+      else if (key.name === 'pageup') wScroll(-(pageRows - 1));
+      else if (s === 'g') {
+        setWOffset(0);
+        setFollow(false);
+      } else if (s === 'G') {
+        setWOffset(wMax);
+        setFollow(float === 'update');
+      }
       return;
     }
     if (s === ']') setVariant((v) => (v + 1) % VARIANTS.length);
     else if (s === '[') setVariant((v) => (v + VARIANTS.length - 1) % VARIANTS.length);
-    else if (s === 'c') setThemeIdx((i) => (i + 1) % THEMES.length);
     else if (s === 'D') a.open('doctor');
     else if (s === 'I') a.open('system');
+    else if (s === '?') a.open('help');
+    else if (s === 'u' || s === 'U') a.open('update');
     else if (s === 'L') load();
     else if (s === 'a') a.setSection(section === 'tracked' ? 'all' : 'tracked');
     else if (s === 't') a.track();
@@ -132,6 +181,15 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
     else if (key.name === 'pagedown') setCursor(cursor + visible);
     else if (key.name === 'pageup') setCursor(cursor - visible);
   });
+
+  const hints: [string, string][] =
+    float === 'update' || float === 'help'
+      ? [...PAGER_HINTS, ['esc', 'Close']]
+      : float === 'doctor'
+        ? [...PAGER_HINTS, ['r', 'Run again'], ['esc', 'Close']]
+        : float
+          ? [['esc', 'Close']]
+          : MAIN_HINTS;
 
   const m: Model = {
     t: THEMES[themeIdx],
@@ -145,11 +203,15 @@ export function App({ variant0, theme0, float0 }: { variant0?: number; theme0?: 
     float,
     loaded,
     tick,
-    doctorRun,
+    doctorTicks,
+    updateTicks,
+    wOffset,
+    follow,
+    hints,
   };
   const V = VARIANTS[variant];
   return (
-    <box flexDirection="column" width={width} height={height}>
+    <box flexDirection="column" width={width} height={height} backgroundColor={m.t.bg}>
       <V.C m={m} a={a} all={pkgs} />
       <Switcher variant={V.key} name={V.name} theme={m.t.name} note={m.t.note} />
       <Floats m={m} a={a} />

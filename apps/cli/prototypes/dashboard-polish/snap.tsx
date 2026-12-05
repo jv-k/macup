@@ -1,22 +1,24 @@
-// PROTOTYPE, throw away. Renders each layout and each floating window to text
-// with OpenTUI's test renderer. Run: bun snap.tsx [width] [height]
+// PROTOTYPE, throw away. Renders each layout and each window to text with
+// OpenTUI's test renderer. Run: bun snap.tsx [width] [height]
 import { testRender } from '@opentui/react/test-utils';
 import { App } from './index';
 import type { Float } from './parts';
 
 const width = Number(process.argv[2] ?? 120);
 const height = Number(process.argv[3] ?? 36);
-const scenes: [number, Float, string][] = [
-  [0, null, 'A'],
-  [1, null, 'B'],
-  [2, null, 'C'],
-  [0, 'doctor', 'A + doctor'],
-  [0, 'system', 'A + system'],
+const scenes: [number, Float, number, string][] = [
+  [0, null, 0, 'A'],
+  [1, null, 0, 'B'],
+  [2, null, 0, 'C'],
+  [0, 'update', 60, 'A + update, mid-run'],
+  [0, 'update', 400, 'A + update, finished'],
+  [0, 'doctor', 400, 'A + doctor'],
+  [0, 'help', 0, 'A + help'],
 ];
-for (const [v, f, label] of scenes) {
-  const { renderer, renderOnce, captureCharFrame } = await testRender(<App variant0={v} theme0={0} float0={f} />, { width, height });
+for (const [v, f, ticks, label] of scenes) {
+  const { renderer, renderOnce, captureCharFrame } = await testRender(<App variant0={v} theme0={0} float0={f} ticks0={ticks} />, { width, height });
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
-  await new Promise((r) => setTimeout(r, f === 'doctor' ? 1800 : 300));
+  await new Promise((r) => setTimeout(r, 250));
   await renderOnce();
   console.log(`===== ${label} (${width}x${height}) =====`);
   console.log(captureCharFrame());

@@ -955,8 +955,7 @@ function shortcutCopy(id: string, index: number, subtypeDefault: SubtypeDefault)
 // The subtype args a plugin with more than one subtype spreads into every
 // verb: the explicit `--subtype`, then one boolean per table entry that
 // declares a shortcut (`flag`), so a new subtyped plugin's shortcuts appear
-// with no edit here, only in its own manifest table (#138, ADR 0049). The
-// shortcuts' copy follows the verb's Subtype default.
+// with no edit here, only in its own manifest table (#138, ADR 0049).
 function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault): ArgsDef {
   const subtypes = manifest.subtypes ?? [];
   if (subtypes.length <= 1) return {};

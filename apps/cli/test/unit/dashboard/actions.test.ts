@@ -1,0 +1,38 @@
+// The Actions menu's entries (#445): what enter offers for the marked rows or
+// the row at the cursor, each with how many rows it changes.
+
+import { describe, expect, it } from 'vitest';
+import { actionsFor } from '../../../src/dashboard/actions';
+import type { Row } from '../../../src/dashboard/rows';
+
+const row = (name: string, extra: Partial<Row>): Row =>
+  ({ key: name, backend: 'brew', name, state: 'current', tracked: true, ...extra }) as Row;
+
+describe('actionsFor', () => {
+  it.each([
+    {
+      case: 'counts each entry over the marked rows, in the menu order',
+      rows: [
+        row('git', { state: 'outdated' }),
+        row('jq', { state: 'outdated', tracked: false }),
+        row('iterm2', { state: 'not-installed' }),
+      ],
+      tracks: true,
+      labels: ['Update 2 packages', 'Install 1 package', 'Track 1 package', 'Untrack 2 packages'],
+    },
+    {
+      case: 'leaves out tracking where the plugin cannot track',
+      rows: [row('Xcode', { backend: 'xcode', state: 'outdated', tracked: false })],
+      tracks: false,
+      labels: ['Update 1 package'],
+    },
+    {
+      case: 'offers nothing that changes no row',
+      rows: [row('ripgrep', { tracked: false })],
+      tracks: false,
+      labels: [],
+    },
+  ])('$case', ({ rows, tracks, labels }) => {
+    expect(actionsFor(rows, () => tracks).map((entry) => entry.label)).toEqual(labels);
+  });
+});

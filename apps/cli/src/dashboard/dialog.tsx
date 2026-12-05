@@ -1,5 +1,8 @@
 /**
- * Update all's confirm dialog (#445): a floating window over the cards that
+ * The Dashboard's small windows (#445): Update all's confirm dialog and the
+ * Actions menu.
+ *
+ * Update all's confirm dialog: a floating window over the cards that
  * asks before Update all runs. It lists the first packages it will update,
  * each with its plugin and its installed and latest versions, then how many
  * more, then two buttons. The yes button has the focus when it opens. A
@@ -13,7 +16,9 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
+import type { ActionEntry } from './actions';
 import {
+  BUTTON_PADDING,
   DIALOG_BUTTON_GAP,
   DIALOG_BUTTON_PADDING,
   DIALOG_LIST_ROWS,
@@ -136,6 +141,76 @@ export function UpdateAllDialog({
         <text>{spaces(DIALOG_BUTTON_GAP)}</text>
         <Button label="Cancel" focused={focus === 1} colors={colors} onPress={onNo} />
       </box>
+    </box>
+  );
+}
+
+/**
+ * The Actions menu (#445), centred in the package card's body in place of
+ * the table, as Update all's dialog is. Its title names the row, or how many
+ * rows are marked, and it lists only its entries, the one at its cursor
+ * filled. A click on an entry runs it.
+ */
+export function ActionsMenu({
+  title,
+  entries,
+  cursor,
+  width,
+  height,
+  colors,
+  onRun,
+}: {
+  title: string;
+  entries: readonly ActionEntry[];
+  cursor: number;
+  width: number;
+  height: number;
+  colors: Palette;
+  onRun: (index: number) => void;
+}): ReactNode {
+  const inner = Math.min(
+    width - 2 * WINDOW_MARGIN - 2 * WINDOW_PADDING - WINDOW_BORDER,
+    Math.max(
+      visualWidth(title) + 2 * TITLE_GAP,
+      ...entries.map((e) => visualWidth(e.label) + 2 * BUTTON_PADDING),
+    ),
+  );
+  const boxWidth = inner + 2 * WINDOW_PADDING + WINDOW_BORDER;
+  const boxHeight = Math.min(height, entries.length + WINDOW_BORDER);
+  const pad = spaces(BUTTON_PADDING);
+  return (
+    <box
+      marginLeft={Math.max(0, Math.floor((width - boxWidth) / 2))}
+      marginTop={Math.max(0, Math.floor((height - boxHeight) / 2))}
+      flexShrink={0}
+      width={boxWidth}
+      height={boxHeight}
+      flexDirection="column"
+      border
+      borderStyle="rounded"
+      borderColor={colors.accent}
+      title={`${spaces(TITLE_GAP)}${title}${spaces(TITLE_GAP)}`}
+      titleAlignment="left"
+      paddingLeft={WINDOW_PADDING}
+      paddingRight={WINDOW_PADDING}
+    >
+      {entries.map((entry, i) => {
+        const at = i === cursor;
+        const style = at
+          ? colors.pillSelected === undefined
+            ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
+            : {
+                fg: colors.pillSelectedText,
+                bg: colors.pillSelected,
+                attributes: TextAttributes.BOLD,
+              }
+          : { fg: colors.text };
+        return (
+          <text key={entry.id} wrapMode="none" onMouseDown={() => onRun(i)}>
+            <span {...style}>{`${pad}${entry.label}${pad}`.padEnd(inner)}</span>
+          </text>
+        );
+      })}
     </box>
   );
 }

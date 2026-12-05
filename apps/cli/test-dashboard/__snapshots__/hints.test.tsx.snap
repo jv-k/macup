@@ -4,9 +4,9 @@ exports[`the key hints fits the hint line to 22 columns, ending with ? help and 
 
 exports[`the key hints fits the hint line to 80 columns, ending with ? help and q quit 1`] = `"tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack    ? Help  q Quit"`;
 
-exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `"tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `"tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a Installed      ? Help  q Quit"`;
 
-exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `"tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                       ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `"tab Next  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  t Untrack  s Search  r Check  a Installed  o Output                        ? Help  q Quit"`;
 
 exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE   3›        
@@ -21,7 +21,7 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
  │     pgup pgdn  Move a page                t    Track or untrack            │ 
  │     home g     Jump to the top            s    Search and track            │ 
  │     end G      Jump to the bottom         r    Check again                 │ 
- │     enter      Open a bundle              y    Confirm a question          │ 
+ │     enter      Open actions or bundles    y    Confirm a question          │ 
  │                                                                            │ 
  │     Select                                View                             │ 
  │     space      Mark the row               a    Tracked or all installed    │ 

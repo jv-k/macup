@@ -73,7 +73,7 @@ export type Modal =
   /** A bundle's preview of `verb`, planned or shown. */
   | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
   /** Update all's confirm dialog (#445): its buttons answer it. */
-  | { readonly kind: 'confirm' | 'confirm-all' | 'filter' | 'help' };
+  | { readonly kind: 'confirm' | 'confirm-all' | 'actions' | 'filter' | 'help' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -115,6 +115,13 @@ export type Action =
   | { readonly kind: 'type' }
   | { readonly kind: 'keep-filter' }
   | { readonly kind: 'clear-filter' }
+  /** enter on the table: the Actions menu for the marked rows or the row at the cursor (#445). */
+  | { readonly kind: 'open-actions' }
+  /** In the Actions menu: move its cursor, run the entry at it or the one a key names, or close it. */
+  | { readonly kind: 'actions-move'; readonly step: 1 | -1 }
+  | { readonly kind: 'actions-run' }
+  | { readonly kind: 'actions-key'; readonly key: string }
+  | { readonly kind: 'actions-close' }
   /** In Update all's dialog: y confirms, enter presses the focused button, an arrow moves the focus. */
   | { readonly kind: 'confirm-all' }
   | { readonly kind: 'press-dialog' }
@@ -245,7 +252,7 @@ const HELP = {
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
   start: { group: 'Navigate', keys: 'home g', says: 'Jump to the top' },
   end: { group: 'Navigate', keys: 'end G', says: 'Jump to the bottom' },
-  open: { group: 'Navigate', keys: 'enter', says: 'Open a bundle' },
+  open: { group: 'Navigate', keys: 'enter', says: 'Open actions or bundles' },
   mark: { group: 'Select', keys: 'space', says: 'Mark the row' },
   unmark: { group: 'Select', keys: 'esc', says: 'Clear the marks' },
   filter: { group: 'Select', keys: '/', says: 'Filter by name' },
@@ -265,6 +272,9 @@ const HELP = {
   escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
   quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
 } as const satisfies Record<string, HelpRow>;
+
+/** The keys that run an entry of the Actions menu inside it (`actions.ts`). */
+const ACTION_KEYS: readonly string[] = ['u', 'i', 't', 'x'];
 
 /** The keys that open a tab by its place in the bar, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -410,6 +420,14 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.install,
   },
   // In the tracked view every row is tracked, so t there untracks.
+  {
+    layer: 'table',
+    takes: isReturn,
+    live: idle,
+    action: () => ({ kind: 'open-actions' }),
+    hint: { cap: 'enter', word: 'Actions', drop: 7 },
+    help: HELP.open,
+  },
   {
     layer: 'table',
     takes: named('t'),
@@ -604,6 +622,45 @@ const BINDINGS: readonly Binding[] = [
   },
   quits('confirm'),
   { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
+  // The Actions menu (#445): it holds every key but these.
+  {
+    layer: 'actions',
+    takes: moves('row-down'),
+    live: always,
+    action: () => ({ kind: 'actions-move', step: 1 }),
+    hint: { cap: ARROW_KEYS, word: 'Move' },
+    help: HELP.row,
+  },
+  {
+    layer: 'actions',
+    takes: moves('row-up'),
+    live: always,
+    action: () => ({ kind: 'actions-move', step: -1 }),
+    help: HELP.row,
+  },
+  {
+    layer: 'actions',
+    takes: isReturn,
+    live: always,
+    action: () => ({ kind: 'actions-run' }),
+    hint: { cap: 'enter', word: 'Run' },
+    help: HELP.open,
+  },
+  {
+    layer: 'actions',
+    takes: (key) => ACTION_KEYS.includes(key.sequence),
+    live: always,
+    action: (_mode, key) => ({ kind: 'actions-key', key: key.sequence }),
+  },
+  {
+    layer: 'actions',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'actions-close' }),
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.escape,
+  },
+  quits('actions'),
   // Update all's dialog (#445): it holds every key but these.
   {
     layer: 'confirm-all',

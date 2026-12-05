@@ -86,6 +86,24 @@ describe('route', () => {
       { kind: 'clear-filter' },
     ],
     ['esc clears the marks', on({}, { marked: true }), press('escape'), { kind: 'clear-marks' }],
+    ['enter opens the actions', TABLE, press('return'), { kind: 'open-actions' }],
+    ...(
+      [
+        ['down', { kind: 'actions-move', step: 1 }],
+        ['k', { kind: 'actions-move', step: -1 }],
+        ['return', { kind: 'actions-run' }],
+        ['x', { kind: 'actions-key', key: 'x' }],
+        ['escape', { kind: 'actions-close' }],
+      ] as const
+    ).map(
+      ([key, action]) =>
+        [
+          `the Actions menu takes ${key}`,
+          on({ modal: { kind: 'actions' } }),
+          press(key),
+          action,
+        ] as const,
+    ),
     ...(
       [
         ['y', { kind: 'confirm-all' }],
@@ -336,6 +354,7 @@ describe('hints', () => {
         'u Update 11',
         'U All 4',
         'i Install 5',
+        'enter Actions 7',
         't Untrack 9',
         's Search 6',
         'r Check 3',
@@ -526,7 +545,7 @@ describe('helpGroups', () => {
           ['pgup pgdn', 'Move a page'],
           ['home g', 'Jump to the top'],
           ['end G', 'Jump to the bottom'],
-          ['enter', 'Open a bundle'],
+          ['enter', 'Open actions or bundles'],
         ],
       },
       {
@@ -614,6 +633,7 @@ const ANY = press('c');
 const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],
   ["Update all's dialog", on({ modal: { kind: 'confirm-all' } })],
+  ['the Actions menu', on({ modal: { kind: 'actions' } })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
   ['a kept filter', on({}, { filtered: true })],

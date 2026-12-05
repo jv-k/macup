@@ -69,6 +69,7 @@ import type { DoctorReport } from '../commands/doctor/report';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
+import { actionsFor } from './actions';
 import {
   Blank,
   NOTHING_SELECTED,
@@ -91,7 +92,7 @@ import {
 import { Card } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import { sgrColor } from './colors';
-import { UpdateAllDialog } from './dialog';
+import { ActionsMenu, UpdateAllDialog } from './dialog';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HelpOverlayView, HintLine } from './help';
@@ -586,6 +587,8 @@ export function Dashboard({
   // A line the activity line says until the next key, and the rows an untrack waits to untrack.
   const [notice, setNotice] = useState<string | undefined>();
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
+  // The Actions menu while it is open, and the entry at its cursor.
+  const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
   // Update all's dialog while it is open, and the button with the focus: 0 for yes.
   const [updatingAll, setUpdatingAll] = useState<{ readonly focus: 0 | 1 } | undefined>();
   // The verb running now, and the row key of the package it is changing.
@@ -755,6 +758,17 @@ export function Dashboard({
     setConfirming(picked);
   };
 
+  // The Actions menu's entries for the marked rows or the row at the cursor,
+  // and running one: the verbs run at once, and an untrack asks first.
+  const entries = actionsFor(targets(), tracks);
+  const runEntry = (index: number) => {
+    const entry = entries[index];
+    if (entry === undefined) return;
+    setMenu(undefined);
+    if (entry.id === 'untrack') return setConfirming(entry.rows);
+    start({ verb: entry.id, rows: entry.rows });
+  };
+
   // The tracked packages on the tab with an update, which Update all updates.
   const outdated = tableRows(plugins, tracked, checks, tabId, 'tracked').filter(
     (r) => r.state === 'outdated',
@@ -787,15 +801,17 @@ export function Dashboard({
             verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
             shows: previewing.step === 'preview',
           }
-        : updatingAll !== undefined
-          ? { kind: 'confirm-all' }
-          : confirming !== undefined
-            ? { kind: 'confirm' }
-            : filtering
-              ? { kind: 'filter' }
-              : helpOpen
-                ? { kind: 'help' }
-                : undefined;
+        : menu !== undefined
+          ? { kind: 'actions' }
+          : updatingAll !== undefined
+            ? { kind: 'confirm-all' }
+            : confirming !== undefined
+              ? { kind: 'confirm' }
+              : filtering
+                ? { kind: 'filter' }
+                : helpOpen
+                  ? { kind: 'help' }
+                  : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -890,6 +906,21 @@ export function Dashboard({
         );
       case 'cancel-all':
         return setUpdatingAll(undefined);
+      case 'open-actions':
+        if (entries.length === 0) return setNotice('Nothing to do for this row');
+        return setMenu({ cursor: 0 });
+      case 'actions-move':
+        return setMenu((now) =>
+          now === undefined
+            ? now
+            : { cursor: (now.cursor + action.step + entries.length) % entries.length },
+        );
+      case 'actions-run':
+        return runEntry(menu?.cursor ?? 0);
+      case 'actions-key':
+        return runEntry(entries.findIndex((e) => e.key === action.key));
+      case 'actions-close':
+        return setMenu(undefined);
       case 'update':
         return start({ verb: 'update', rows: targets() });
       case 'install':
@@ -1009,7 +1040,8 @@ export function Dashboard({
     short,
   );
   // The package table: a header row, the column heads, then the rows.
-  const table = !help && !overlay && !onBundles && !onDoctor && updatingAll === undefined;
+  const table =
+    !help && !overlay && !onBundles && !onDoctor && updatingAll === undefined && menu === undefined;
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
@@ -1126,7 +1158,21 @@ export function Dashboard({
             }
           : {})}
       >
-        {updatingAll !== undefined ? (
+        {menu !== undefined ? (
+          <ActionsMenu
+            title={
+              marks.marked.size > 0
+                ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
+                : `Actions for: ${rows[at]?.name ?? ''}`
+            }
+            entries={entries}
+            cursor={menu.cursor}
+            width={content}
+            height={cardRows}
+            colors={theme}
+            onRun={runEntry}
+          />
+        ) : updatingAll !== undefined ? (
           <UpdateAllDialog
             rows={outdated}
             where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}

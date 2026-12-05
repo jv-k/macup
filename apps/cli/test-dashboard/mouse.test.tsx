@@ -119,4 +119,29 @@ describe('the mouse', () => {
       await view.dispose();
     }
   });
+
+  it('opens the Actions menu on enter, and runs an entry on a click or its key', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+      const menu = view.captureCharFrame();
+      expect(menu).toContain('Actions for: git');
+      expect(menu).toContain('Update 1 package');
+
+      // A click on Untrack asks first, as t does.
+      const untrack = locate(view, 'Untrack 1 package');
+      await gesture(view, (m) => m.click(untrack.x, untrack.y));
+      expect(view.captureCharFrame()).toContain('Untrack git? Nothing is uninstalled.');
+      await view.pressEscape();
+
+      // u inside the menu updates the row.
+      await view.press(() => view.mockInput.pressEnter());
+      await view.press(() => view.mockInput.pressKey('u'));
+      expect(view.captureCharFrame()).toContain('Output');
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
 });

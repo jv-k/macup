@@ -24,7 +24,7 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Track  s Search  a Tracked       ? Help  q Quit 
+ tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Track  s Search  a Tracked          ? Help  q Quit 
 "
 `;
 
@@ -52,6 +52,6 @@ exports[`tracking from the full list filters the table by a part of the name, sh
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  a Installed   ? Help  q Quit 
+ tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a Installed      ? Help  q Quit 
 "
 `;

@@ -64,3 +64,26 @@ direction.
   this version writes the file again.
 - ADR 0080's rule "Names are stored as the backend reports them, and compared by identity" is
   amended for App Store records.
+
+## Amendment: a ref from the receipt fallback has no id (2026-12-05, #475)
+
+When `mas list` returns nothing, the appstore plugin lists each app from its `_MASReceipt` and
+`Info.plist`. That source gives the bundle identifier (`com.okatbest.boop`), not the App Store id,
+and the plugin used to put it in `PackageRef.id`. Every reader that takes the id as an App Store id
+then read the wrong value: `listedRow` and `samePackage` compared it with a real id and never
+matched, `recordFor` copied it into `state.yaml`, `bundle create` wrote it into a bundle file, and
+`mas uninstall` was given it and failed.
+
+A row from the receipt fallback now carries no `id`. The bundle identifier stays on the plugin's
+`MasEntry`, where the Xcode filter reads it, and never reaches a `PackageRef`. `PackageRef.id` holds
+only an id the backend assigned. With no id on one side, the rule of ADR 0080 applies to a fallback
+row: target, kind and Package identity. So a bundle package or a residue record that carries the App
+Store id matches a fallback row of the same name, as it did before this ADR.
+
+Alternatives considered: find the App Store id from the receipt, which needs the receipt's signed
+payload, or from Spotlight, which is the source that failed. Or mark on `PackageRef` which kind of
+id it carries, which changes the plugin contract for one fallback. Both rejected.
+
+A fallback-listed app that the user relabelled in a bundle matches by name, so it is missed, as it
+was before this ADR. `bundle create` leaves such an app out, as it does any app with no App Store
+id on the machine, and `mas uninstall` is not run for a ref with no id.

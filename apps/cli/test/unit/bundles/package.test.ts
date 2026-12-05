@@ -95,6 +95,17 @@ const CASES: Record<string, Case> = {
       listing: [listed('appstore', 'Xcode-beta', '1'), listed('appstore', 'Xcode 16', '497799835')],
       match: 1,
     },
+  // #475: the receipt fallback lists an app with no id, so it matches by name.
+  'an App Store app with an id matches a fallback row of the same name, which has no id': {
+    plugins: BUILT_INS,
+    pkg: { key: 'appstore', id: '1', name: 'Boop', from: 'base' },
+    pins: [],
+    target: 'appstore',
+    ref: { kind: 'appstore', name: 'Boop', id: '1' },
+    record: { target: 'appstore', name: 'Boop', id: '1' },
+    listing: [listed('appstore', 'Velja'), listed('appstore', 'Boop')],
+    match: 1,
+  },
   'an npm package has no kind in its record, and another name is not it': {
     plugins: BUILT_INS,
     pkg: { key: 'npm', name: 'tsx', from: 'dev' },

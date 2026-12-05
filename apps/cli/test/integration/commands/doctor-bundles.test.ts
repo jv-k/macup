@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import YAML from 'yaml';
+import appstore, { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore';
 import brew from '../../../plugins/brew';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
 import { runDoctorChecks } from '../../../src/commands/doctor';
 import type { CheckDeps, CheckResult, DoctorReport } from '../../../src/commands/doctor/report';
 import { bundlesDir } from '../../../src/config/paths';
-import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
+import type { Plugin } from '../../../src/plugins/types';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
 import { recording, runMain } from '../../fixtures/run-main';
 
@@ -69,16 +71,25 @@ async function setScene(scene: Scene): Promise<void> {
   }
 }
 
-function checks(): Promise<DoctorReport> {
+// The machine's one plugin, and what its backend answers. By default brew,
+// whose recording lists git, curl, jq and ripgrep as installed formulas.
+interface Machine {
+  readonly plugin: Plugin;
+  readonly fixtures: readonly FixtureEntry[];
+  readonly onPath: readonly string[];
+}
+
+const brewMachine: Machine = { plugin: brew, fixtures: recording('brew'), onPath: ['brew'] };
+
+function checks(machine: Machine = brewMachine): Promise<DoctorReport> {
   const deps: CheckDeps = {
     env,
     home,
     cwd: home,
-    // The recording lists git, curl, jq and ripgrep as installed formulas.
-    exec: new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] }),
+    exec: new FixtureExecRunner({ fixtures: machine.fixtures, onPath: machine.onPath }),
     log: { info() {}, warn() {}, error() {}, debug() {} },
     signal: new AbortController().signal,
-    plugins: [brew],
+    plugins: [machine.plugin],
     paths: {
       applistPath: join(home, 'applist.yaml'),
       configDir: home,
@@ -95,9 +106,9 @@ function checks(): Promise<DoctorReport> {
   return runDoctorChecks(deps);
 }
 
-async function doctor(scene: Scene): Promise<DoctorReport> {
+async function doctor(scene: Scene, machine?: Machine): Promise<DoctorReport> {
   await setScene(scene);
-  return checks();
+  return checks(machine);
 }
 
 const bundlesSection = (report: DoctorReport): readonly CheckResult[] =>
@@ -193,6 +204,53 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
     const results = bundlesSection(await doctor(scene));
     expect(results.filter((r) => r.label === expected.label)).toEqual([
       expect.objectContaining(expected),
+    ]);
+  });
+
+  // #475: `mas list` is empty, so the receipt fallback lists Boop by name with
+  // no id, and residue that carries Boop's App Store id still stands.
+  it('keeps App Store residue with an id against a fallback listing of the same name', async () => {
+    const fallback: Machine = {
+      plugin: appstore,
+      onPath: ['mas', 'find', 'plutil'],
+      fixtures: [
+        { cmd: 'mas', args: ['list'], result: { stdout: '', stderr: '', exitCode: 0 } },
+        ...APP_STORE_SEARCH_DIRS.map((dir) => ({
+          cmd: 'find',
+          args: [dir, '-maxdepth', '3', '-type', 'd', '-name', '_MASReceipt'],
+          result: {
+            stdout: dir === '/Applications' ? '/Applications/Boop.app/Contents/_MASReceipt\n' : '',
+            stderr: '',
+            exitCode: 0,
+          },
+        })),
+        {
+          cmd: 'plutil',
+          args: ['-convert', 'json', '-o', '-', '/Applications/Boop.app/Contents/Info.plist'],
+          result: {
+            stdout: JSON.stringify({
+              CFBundleIdentifier: 'com.okatbest.boop',
+              CFBundleName: 'Boop',
+              CFBundleShortVersionString: '1.4.0',
+            }),
+            stderr: '',
+            exitCode: 0,
+          },
+        },
+      ],
+    };
+    const residue = {
+      target: 'appstore',
+      name: 'Boop',
+      id: '1',
+      at,
+      bundle: 'old',
+      reason: 'failed' as const,
+    };
+
+    const results = bundlesSection(await doctor({ state: { residue: [residue] } }, fallback));
+    expect(results.filter((r) => r.label === 'Residue')).toEqual([
+      expect.objectContaining({ detail: 'appstore:Boop was left by backing out old (failed)' }),
     ]);
   });
 

@@ -124,13 +124,15 @@ describe('appstore plugin — list filesystem fallback', () => {
       signal: new AbortController().signal,
     };
     const result = await appstorePlugin.list(ctx, {});
-    // Boop is reported via the bundle ID; Xcode is filtered out (handled by xcode plugin)
+    // Boop is reported by name with no id: its bundle identifier is not an App
+    // Store id, so it stays off the ref (#475). Xcode is filtered out (handled
+    // by the xcode plugin).
     expect(result).toEqual([
       {
-        ref: { kind: 'appstore', name: 'Boop', id: 'com.okatbest.boop' },
+        ref: { kind: 'appstore', name: 'Boop' },
         installed: true,
         installedVersion: '1.4.0',
-        // Discovered by bundle id off the filesystem: `mas outdated` is keyed by
+        // Discovered off the filesystem: `mas outdated` is keyed by
         // Adam id, so currency is undeterminable — report 'unknown', never a
         // false 'current' (ADR 0036).
         updateStatus: 'unknown',

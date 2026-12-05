@@ -134,8 +134,8 @@ export function Segmented({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     return (
       <box onMouseDown={() => a.setSection(s)} height={1}>
         <text>
-          <strong fg={on ? t.onAccent : t.muted} bg={on ? t.accent : t.faint}>{` ${label} `}</strong>
-          <span fg={on ? t.onAccent : t.muted} bg={on ? t.accent : t.faint}>{`${n} `}</span>
+          <strong fg={on ? (t.onFill ?? t.onAccent) : t.muted} bg={on ? (t.fill ?? t.accent) : t.faint}>{` ${label} `}</strong>
+          <span fg={on ? (t.onFill ?? t.onAccent) : t.muted} bg={on ? (t.fill ?? t.accent) : t.faint}>{`${n} `}</span>
         </text>
       </box>
     );

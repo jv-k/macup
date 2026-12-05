@@ -70,14 +70,14 @@ function TabBar({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
         return (
           <box key={tab.id} height={1} onMouseDown={() => a.setTab(i)}>
             <text>
-              <span fg={on ? t.onAccent : t.faint} bg={on ? t.accent : undefined}>{` ${i + 1}`}</span>
-              <strong fg={on ? t.onAccent : t.muted} bg={on ? t.accent : undefined}>{` ${tab.label} `}</strong>
+              <span fg={on ? (t.onFill ?? t.onAccent) : t.faint} bg={on ? (t.fill ?? t.accent) : undefined}>{` ${i + 1}`}</span>
+              <strong fg={on ? (t.onFill ?? t.onAccent) : t.muted} bg={on ? (t.fill ?? t.accent) : undefined}>{` ${tab.label} `}</strong>
               {!compact || on ? (
                 out ? (
-                  <span fg={on ? t.onAccent : t.warn} bg={on ? t.accent : undefined}>{`↑${out} `}</span>
+                  <span fg={on ? (t.onFill ?? t.onAccent) : t.warn} bg={on ? (t.fill ?? t.accent) : undefined}>{`↑${out} `}</span>
                 ) : null
               ) : null}
-              {bad ? <span fg={on ? t.onAccent : t.bad} bg={on ? t.accent : undefined}>{'✖ '}</span> : null}
+              {bad ? <span fg={on ? (t.onFill ?? t.onAccent) : t.bad} bg={on ? (t.fill ?? t.accent) : undefined}>{'✖ '}</span> : null}
             </text>
           </box>
         );

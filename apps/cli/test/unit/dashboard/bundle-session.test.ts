@@ -39,7 +39,9 @@ async function bundleSession(sandbox: BundleSandbox, machine: MachineRunner, app
     exec: machine,
     signal,
     store,
-    check: (plugin) => checkBackend(plugin, { exec: machine, signal }, store),
+    // The listing reads the round open now, as `openDashboard`'s check does.
+    check: (plugin) =>
+      checkBackend(plugin, { exec: machine, signal }, rounds.at(-1)?.view ?? store),
     authorize: async (acting, verb) => {
       machine.calls.push(`authorize ${acting.map((p) => p.manifest.id).join(',')} ${verb}`);
       return { granted: true };

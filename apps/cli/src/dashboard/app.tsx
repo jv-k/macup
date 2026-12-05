@@ -809,9 +809,9 @@ export function Dashboard({
         setTabs(result.applist.tabs);
         setTracked(result.applist.tracked);
       }
-      // The verb opened the next round, so the bundles tab reads its set,
-      // once it has read at all (ADR 0093).
-      if (result.applist !== undefined && bundleState.step !== 'idle') readBundlesAgain();
+      // A bundle verb, even one that stopped part way, or an applist write
+      // opened the next round, so the bundles tab reads its set (ADR 0093).
+      if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
       setChanging(undefined);
       setRunning(undefined);
     });

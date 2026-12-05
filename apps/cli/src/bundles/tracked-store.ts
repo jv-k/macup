@@ -246,23 +246,16 @@ function openOn(literal: AdoptingStore, deps: TrackedOpenerDeps): Promise<Adopte
   });
 }
 
-// Prints a set's warnings, each kind once per opener: the damaged-state line
-// for every verb, and the resolve lines for a verb that acts.
-function warnOnce(deps: TrackedOpenerDeps): (set: AdoptedSet, use: TrackedUse) => void {
-  let saidState = false;
-  let saidResolve = false;
-  return (set, use) => {
-    if (!saidState) {
-      saidState = true;
-      const line = damagedStateWarning(set);
-      if (line !== undefined) deps.warn(line);
-      if (failsRun(set)) deps.fail();
-    }
-    if (use === 'act' && !saidResolve) {
-      saidResolve = true;
-      for (const line of resolveWarnings(set)) deps.warn(line);
-    }
-  };
+// The damaged-state line, and the exit code it sets, for every verb.
+function warnState(set: AdoptedSet, deps: TrackedOpenerDeps): void {
+  const line = damagedStateWarning(set);
+  if (line !== undefined) deps.warn(line);
+  if (failsRun(set)) deps.fail();
+}
+
+// The resolve lines, for a verb that acts.
+function warnResolve(set: AdoptedSet, deps: TrackedOpenerDeps): void {
+  for (const line of resolveWarnings(set)) deps.warn(line);
 }
 
 /**
@@ -273,13 +266,21 @@ function warnOnce(deps: TrackedOpenerDeps): (set: AdoptedSet, use: TrackedUse) =
  */
 export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
   let adopted: Promise<AdoptedSet | undefined> | undefined;
-  const warn = warnOnce(deps);
+  let saidState = false;
+  let saidResolve = false;
   return async (literal, use) => {
     adopted ??=
       literal.adoptedBundles().length === 0 ? Promise.resolve(undefined) : openOn(literal, deps);
     const set = await adopted;
     if (set === undefined) return literal;
-    warn(set, use);
+    if (!saidState) {
+      saidState = true;
+      warnState(set, deps);
+    }
+    if (use === 'act' && !saidResolve) {
+      saidResolve = true;
+      warnResolve(set, deps);
+    }
     return trackedView(literal, set, deps.plugins);
   };
 }
@@ -306,11 +307,13 @@ export type RoundOpener = (literal: AdoptingStore) => Promise<TrackedRound>;
  */
 export function createRoundOpener(deps: TrackedOpenerDeps): RoundOpener {
   let first = true;
-  const warn = warnOnce(deps);
   return async (literal) => {
     const set = await openOn(literal, deps);
     const adopts = set.bundles.length > 0;
-    if (first && adopts) warn(set, 'act');
+    if (first && adopts) {
+      warnState(set, deps);
+      warnResolve(set, deps);
+    }
     first = false;
     return { set, view: adopts ? trackedView(literal, set, deps.plugins) : literal };
   };

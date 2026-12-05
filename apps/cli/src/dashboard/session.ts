@@ -321,12 +321,9 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const work = this.dispatch(request, checks, changing).catch((err: unknown): VerbResult => {
+    const work = this.dispatch(request, checks, changing).catch((err: unknown) => {
       this.say('bad', `${RUNNING[request.verb]} stopped. ${errorMessage(err)}`);
-      // A bundle verb that stopped part way still opened the next round.
-      return request.verb.startsWith('bundle-')
-        ? { checks: new Map(), applist: this.applistNow() }
-        : { checks: new Map() };
+      return { checks: new Map() };
     });
     this.inFlight = work;
     return work;

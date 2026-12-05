@@ -50,6 +50,7 @@ export interface Model {
   actions: Action[]; // what enter offers for the target rows
   menuAt: number; // the Actions menu's cursor
   target: number; // how many rows an action applies to
+  picked: Pkg[]; // those rows: the marked rows, or the row at the cursor
   updatable: number; // outdated rows among the target: what Update changes
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
   confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
@@ -809,15 +810,41 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
   const title = m.marked.size
     ? `Actions for: ${plural(m.marked.size, 'marked row')}`
     : `Actions for: ${m.rows[m.cursor]?.name ?? ''}`;
-  const w = Math.max(40, title.length + 8);
+  const w = Math.min(m.width - 6, Math.max(52, title.length + 8));
+  // The Selected card's facts first: the row's versions, state and tags, or
+  // for marked rows a short list of them. A rule parts them from the menu.
+  const list = m.picked.slice(0, 4);
+  const more = m.picked.length - list.length;
+  const head = m.marked.size ? list.length + (more > 0 ? 1 : 0) : 2;
+  const rule = <text fg={t.faint}>{'─'.repeat(w - 6)}</text>;
   return (
     <Floating
       m={m}
       a={a}
       title={title}
       w={w}
-      h={Math.max(1, m.actions.length) + 4 + (m.actions.some((x) => x.danger) ? 1 : 0)}
+      h={Math.max(1, m.actions.length) + 4 + (m.actions.some((x) => x.danger) ? 1 : 0) + head + 1}
     >
+      {m.marked.size ? (
+        <>
+          {list.map((p) => {
+            const s = glyph(t, p);
+            return (
+              <text key={pkgKey(p)}>
+                <span fg={s.fg}>{`${s.g} `}</span>
+                <span fg={t.text}>{fit(p.name, 18)}</span>
+                <span fg={t.muted}>{fit(p.backend, 10)}</span>
+                <span fg={t.muted}>{p.installed || 'Not installed'}</span>
+                {p.state === 'outdated' ? <span fg={t.warn}>{` → ${p.latest}`}</span> : null}
+              </text>
+            );
+          })}
+          {more > 0 ? <text fg={t.muted}>{`  And ${more} more.`}</text> : null}
+        </>
+      ) : (
+        <Detail m={m} width={w - 6} />
+      )}
+      {rule}
       {m.actions.length ? (
         m.actions.map((x, i) => {
           const at = i === m.menuAt;

@@ -427,6 +427,7 @@ export function App({
     actions,
     menuAt,
     target: target.length,
+    picked: target,
     updatable,
     allOutdated,
     confirmAt,

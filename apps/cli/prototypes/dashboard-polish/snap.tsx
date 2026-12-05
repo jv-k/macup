@@ -22,6 +22,7 @@ const scenes: [
   [3, null, 0, 'D + theme flash', false, false, undefined, true],
   [3, null, 0, 'D + marks', false, false, MARKS],
   [3, 'actions', 0, 'D + actions', false, false, MARKS],
+  [3, 'actions', 0, 'D + actions, one row'],
   [3, 'confirm', 0, 'D + confirm'],
   [3, null, 0, 'D + Alt held', false, true],
   [3, null, 0, 'D'],

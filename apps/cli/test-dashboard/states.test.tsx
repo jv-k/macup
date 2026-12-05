@@ -1,8 +1,9 @@
 // The dashboard's blank, loading and error states (#332): every panel with
 // nothing to show draws a short title, one line that says why, and where it
-// helps what to do next, in words that name no key (#479). A backend's check has a time limit, past which its tab is timed
-// out, apart from failed, until r checks it again. The doctor tab shows the
-// system box and the doctor's sections, and r runs them again.
+// helps what to do next, in words that name no key (#479). A backend's check
+// has a time limit, past which its tab is timed out, apart from failed, until
+// r checks it again. The doctor tab shows the system box and the doctor's
+// sections, and r runs them again.
 
 import { describe, expect, it } from 'bun:test';
 import { SPINNER_FRAMES } from '../src/ui/theme';

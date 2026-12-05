@@ -337,22 +337,19 @@ export const NO_BUNDLES: BlankState = {
 };
 
 /** An open bundle's state when the supplier filter keeps no package. */
-export const noPackages = (supplier: string | undefined): BlankState =>
-  supplier === undefined
-    ? {
-        glyph: GLYPHS.info,
-        role: 'muted',
-        title: 'No packages',
-        why: 'This bundle resolves to no package.',
-        next: 'Go back to the bundle list.',
-      }
-    : {
-        glyph: GLYPHS.info,
-        role: 'muted',
-        title: 'No packages',
-        why: `${supplier} supplies no package that a bundle before it did not.`,
-        next: 'Choose another supplier, or go back to the bundle list.',
-      };
+export const noPackages = (supplier: string | undefined): BlankState => ({
+  glyph: GLYPHS.info,
+  role: 'muted',
+  title: 'No packages',
+  why:
+    supplier === undefined
+      ? 'This bundle resolves to no package.'
+      : `${supplier} supplies no package that a bundle before it did not.`,
+  next:
+    supplier === undefined
+      ? 'Go back to the bundle list.'
+      : 'Choose another supplier, or go back to the bundle list.',
+});
 
 /** The tab's state while the plan for `verb` on bundle `name` runs. */
 export const planning = (

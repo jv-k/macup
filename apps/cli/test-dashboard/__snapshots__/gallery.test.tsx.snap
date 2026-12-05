@@ -1597,7 +1597,7 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
 │      Name           Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                              │
 │        No package matches "zzz".                                             │
-│        Clear the filter to see every package.                                │
+│        Clear the filter to see this view's packages.                         │
 │                                                                              │
   10 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────── │
@@ -1619,7 +1619,7 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
 │      Name                                                   Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                                                                      │
 │        No package matches "zzz".                                                                                     │
-│        Clear the filter to see every package.                                                                        │
+│        Clear the filter to see this view's packages.                                                                 │
 │                                                                                                                      │
   26 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
@@ -1641,7 +1641,7 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
 │      Name                                                                                                                                   Backend   Installed  Latest     Pin     State            │
 │      ℹ No match                                                                                                                                                                                      │
 │        No package matches "zzz".                                                                                                                                                                     │
-│        Clear the filter to see every package.                                                                                                                                                        │
+│        Clear the filter to see this view's packages.                                                                                                                                                 │
 │                                                                                                                                                                                                      │
   46 more rows the same as the one above
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │

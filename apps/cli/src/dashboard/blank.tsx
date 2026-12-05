@@ -96,7 +96,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       role: 'muted',
       title: 'No match',
       why: `No package matches "${filter}".`,
-      next: 'Clear the filter to see every package.',
+      next: "Clear the filter to see this view's packages.",
     };
   }
   const all = tab === ALL_TAB;

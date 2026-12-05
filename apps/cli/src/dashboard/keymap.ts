@@ -191,8 +191,11 @@ interface Binding {
     readonly word: string | ((mode: Mode) => string);
     readonly drop?: number;
   };
-  /** The help row, from {@link HELP}. Bindings that do one thing in several places share one row. */
-  readonly help?: HelpRow;
+  /**
+   * The help row, from {@link HELP}, which every binding names, so every key
+   * that acts has one. Bindings that do one thing in several places share one row.
+   */
+  readonly help: HelpRow;
 }
 
 /** The table, when the open tab is one. */
@@ -242,6 +245,7 @@ const HELP = {
   track: { group: 'Act', keys: 't', says: 'Track or untrack' },
   search: { group: 'Act', keys: 's', says: 'Search and track' },
   check: { group: 'Act', keys: 'r', says: 'Check again' },
+  preview: { group: 'Act', keys: 'enter', says: 'Run the install preview' },
   confirm: { group: 'Act', keys: 'y', says: 'Confirm untrack or back out' },
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
@@ -570,7 +574,14 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.escape,
   },
   quits('confirm'),
-  { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
+  // Any other key cancels, as Escape does, so it shares Escape's row.
+  {
+    layer: 'confirm',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'cancel' }),
+    help: HELP.escape,
+  },
   // The filter takes every key while it is typed: Return keeps it, Escape clears it.
   {
     layer: 'filter',
@@ -624,7 +635,7 @@ const BINDINGS: readonly Binding[] = [
       live: (mode) => previewing(mode)?.verb === verb && previewing(mode)?.shows === true,
       action: () => ({ kind: 'run-preview' }),
       hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb] },
-      ...(PREVIEW_CONFIRM[verb] === 'y' ? { help: HELP.confirm } : {}),
+      help: PREVIEW_CONFIRM[verb] === 'enter' ? HELP.preview : HELP.confirm,
     }),
   ),
   ...scrollBindings(
@@ -715,7 +726,7 @@ export function hints(mode: Mode): readonly KeyHint[] {
 
 /** Every key the Dashboard answers to, by group, each row once, in {@link HELP}'s order. */
 export function helpGroups(): readonly HelpGroup[] {
-  const used = new Set<HelpRow>(BINDINGS.flatMap((b) => (b.help === undefined ? [] : [b.help])));
+  const used = new Set<HelpRow>(BINDINGS.map((b) => b.help));
   const rows: readonly HelpRow[] = Object.values(HELP).filter((row) => used.has(row));
   return HEADS.map((head) => ({
     head,

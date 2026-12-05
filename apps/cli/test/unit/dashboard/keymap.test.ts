@@ -474,7 +474,8 @@ describe('hints', () => {
 
 describe('helpGroups', () => {
   // Catches a help row lost, misgrouped, or listed twice where several
-  // layers share it, and the y row the hand-kept help lacked.
+  // layers share it, the y row the hand-kept help lacked, and the install
+  // preview's Enter row (#480).
   it('lists each key once, by group', () => {
     expect(helpGroups()).toEqual([
       {
@@ -507,6 +508,7 @@ describe('helpGroups', () => {
           ['t', 'Track or untrack'],
           ['s', 'Search and track'],
           ['r', 'Check again'],
+          ['enter', 'Run the install preview'],
           ['y', 'Confirm untrack or back out'],
         ],
       },

@@ -47,7 +47,7 @@ import {
 } from './argv';
 import { type BootstrapInput, bootstrap, writeRunRecord } from './bootstrap';
 import { dispatch } from './dispatch';
-import { withErrorBoundary } from './error-boundary';
+import { reportMacupError, withErrorBoundary } from './error-boundary';
 import { printVersionSplash, showCustomHelp } from './help';
 import { GLOBAL_FLAGS } from './surface';
 import type { CliDeps } from './types';
@@ -117,8 +117,7 @@ async function start(
     // its record, as a usage error after bootstrap does (#395).
     if (err instanceof MacupError) {
       writeRunRecord({ ...input, ...salvageRunFlags(argvAsTyped), argv: argvAsTyped });
-      console.error(`error: ${err.message}`);
-      return err.exitCode;
+      return reportMacupError(err);
     }
     throw err;
   }
@@ -136,10 +135,7 @@ async function start(
       json: hasJsonFlag(args),
     });
   } catch (err) {
-    if (err instanceof MacupError) {
-      console.error(`error: ${err.message}`);
-      return err.exitCode;
-    }
+    if (err instanceof MacupError) return reportMacupError(err);
     throw err;
   }
   // The notice goes to stderr so the aliases dispatch but stay out of
@@ -283,7 +279,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
         const didYouMean = (topLevelSubCommands as Record<string, unknown>)[asCommand]
           ? `\n${logui.trace(`\`${flag}\` is now a command: try \`macup ${asCommand}\`.`)}`
           : '';
-        console.error(`error: unknown option ${flag}${didYouMean}`);
+        logui.printErr(`error: unknown option ${flag}${didYouMean}`);
         process.exitCode = 1;
         return;
       }

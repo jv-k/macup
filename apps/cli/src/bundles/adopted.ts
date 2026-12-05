@@ -98,8 +98,8 @@ export interface AdoptedSet {
 /**
  * Where the adopted set's applist facts come from: the literal package lists,
  * the references under `bundles:` and the inline bodies under
- * `bundle-definitions:`. The loaded `ConfigStore` is one; `adoptedSource` in
- * `config/store` is the other, over a read that never writes.
+ * `bundle-definitions:`. The loaded `ConfigStore` satisfies it, and
+ * `adoptedSource` in `config/store` adapts a read that never writes to it.
  */
 export interface AdoptedSource extends TrackedStore {
   /** The references under `bundles:`, in file order. */

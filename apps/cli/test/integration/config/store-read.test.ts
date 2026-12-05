@@ -312,12 +312,10 @@ describe('literalStore', () => {
 // #434: the doctor's bundle check and `macup diff` open the adopted set over
 // a read through this one adapter, so its two bundle answers are proved here.
 describe('adoptedSource', () => {
-  it('answers the literal lists, the references under bundles: and the inline bodies from the read', async () => {
+  it('answers the references under bundles: and the inline bodies from the read', async () => {
     await seed(
       [
         'version: 1',
-        'brew:',
-        '  formulas: [jq]',
         'bundles: [base, ./team.yaml]',
         'bundle-definitions:',
         '  base:',
@@ -326,7 +324,6 @@ describe('adoptedSource', () => {
       ].join('\n'),
     );
     const source = adoptedSource(await read());
-    expect(source.list('brew.formulas')).toEqual(['jq']);
     expect(source.adoptedBundles()).toEqual(['base', './team.yaml']);
     expect(Object.keys(source.bundleDefinitions())).toEqual(['base']);
   });

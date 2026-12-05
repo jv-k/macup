@@ -949,6 +949,7 @@ export function Button({
   on,
   disabled,
   fill,
+  fillText,
   onClick,
 }: {
   m: Model;
@@ -956,12 +957,13 @@ export function Button({
   k?: string;
   on?: boolean;
   disabled?: boolean;
-  fill?: string; // a filled button in its own colour, with dark text
+  fill?: string; // a filled button in its own colour
+  fillText?: string; // the text colour on that fill
   onClick: () => void;
 }) {
   const t = m.t;
   // A disabled button keeps its place but reads faint and takes no click.
-  const fg = disabled ? t.border : on || fill ? t.onAccent : t.text;
+  const fg = disabled ? t.border : on ? t.onAccent : fill ? (fillText ?? t.onAccent) : t.text;
   const bg = disabled ? t.faint : on ? t.accent : (fill ?? t.faint);
   return (
     <box height={1} onMouseDown={disabled ? undefined : onClick} flexShrink={0}>
@@ -969,7 +971,7 @@ export function Button({
         <span fg={fg} bg={bg}>
           {' '}
         </span>
-        {keyed(m, label, k, fg, bg)}
+        {keyed(m, label, k, fg, bg, Boolean(fill) && !disabled)}
         <span fg={fg} bg={bg}>
           {' '}
         </span>

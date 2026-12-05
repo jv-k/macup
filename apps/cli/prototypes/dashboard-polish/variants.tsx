@@ -5,7 +5,7 @@
 
 import type { Pkg } from './data';
 import type { Actions, Model } from './parts';
-import { BrandName } from './brand';
+import { BUTTON, BrandName } from './brand';
 import { infoFor } from './info';
 import {
   Button,
@@ -473,7 +473,8 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={m.marked.size ? `Update ${m.updatable} marked` : 'Update'}
                   k="u"
-                  fill={t.info}
+                  fill={BUTTON.update}
+                  fillText={BUTTON.text}
                   disabled={!m.updatable}
                   onClick={() => a.update()}
                 />
@@ -481,7 +482,8 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   m={m}
                   label={`Update all ${m.allOutdated.length}`}
                   k="U"
-                  fill={t.warn}
+                  fill={BUTTON.updateAll}
+                  fillText={BUTTON.text}
                   disabled={!m.allOutdated.length}
                   onClick={() => a.askUpdateAll()}
                 />

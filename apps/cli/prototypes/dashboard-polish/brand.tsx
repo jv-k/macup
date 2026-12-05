@@ -6,6 +6,11 @@
 import { renderAppleLogo } from '../../src/ui/logo';
 import type { Theme } from './theme';
 
+// The two update buttons' fills, from claude-gauge's wordmark gradient
+// (src/wordmark.ts): its violet for Update and its pink for Update all. Bold
+// near-white text reads on both.
+export const BUTTON = { update: '#8b5cf6', updateAll: '#e04592', text: '#fcfcfa' };
+
 export const ABOUT = {
   name: 'macup',
   version: '1.0.0',

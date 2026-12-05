@@ -1,6 +1,6 @@
 // PROTOTYPE, throw away. The macup wordmark in the style of VerBump's: figlet's
 // "future" font, three rows of box-drawing cells, with a diagonal gradient
-// through Monokai Pro's yellow, green, cyan and purple. VerBump draws its
+// through Monokai Modern's yellow, green, cyan and purple. VerBump draws its
 // wordmark the same way in lib/usage.sh and lib/styles.sh.
 
 import { renderAppleLogo } from '../../src/ui/logo';
@@ -143,7 +143,7 @@ export function LabelPill({ t, label }: { t: Theme; label: string }) {
 }
 
 // The name in the top bar, in a pill: dark letters on the theme's good colour
-// (green in Monokai Pro), the colour of the loader's version pill.
+// (green in Monokai Modern), the colour of the loader's version pill.
 export function BrandName({ t }: { t: Theme }) {
   return <Pill label={ABOUT.name} fg={t.onAccent} bg={t.good} />;
 }

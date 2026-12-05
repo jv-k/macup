@@ -87,7 +87,7 @@ export const THEMES: Theme[] = [
     info: '#ae81ff',
   },
   {
-    name: 'Monokai Pro',
+    name: 'Monokai Modern',
     note: 'yellow on warm charcoal',
     bg: '#2d2a2e',
     text: '#fcfcfa',

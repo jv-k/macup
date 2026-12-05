@@ -4,7 +4,7 @@
 //
 // Run: pnpm proto:polish   (or: bun index.tsx --variant=B --theme=Dracula)
 //
-// D is the owner's pick and opens first, in Monokai Pro.
+// D is the owner's pick and opens first, in Monokai Modern.
 // [ and ] switch the layout (--bar shows the prototype's switcher bar). c and C switch the colours. L replays the loading
 // card. Every other key is in the bottom bar or in the help window (?).
 // Hold Alt to see each button's key.
@@ -92,7 +92,7 @@ export function App({
     variant0 ?? VARIANTS.findIndex((v) => v.key === (arg('variant') ?? 'D')),
   );
   const [themeIdx, setThemeIdx] = useState(
-    theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Pro')),
+    theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Modern')),
   );
   // c and C change the theme, save it, and flash its name for a moment.
   const [flash, setFlash] = useState(Boolean(flash0));

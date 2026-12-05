@@ -439,16 +439,16 @@ export function Table({
   );
 }
 
-// The row's facts as tags, in place of a sentence: the plugin, the kind,
-// whether the applist tracks it, its pin, and how many rows are marked.
+// The row's facts as tags, in place of a sentence: whether the applist
+// tracks it first, then how many rows are marked, the plugin, the kind and its pin.
 // Each tag is a short capitalised word on the faint fill, one space apart.
 function Tags({ m, p }: { m: Model; p: Pkg }) {
   const t = m.t;
   const tags: [string, string][] = [
+    p.tracked ? ['TRACKED', t.good] : ['UNTRACKED', t.muted],
     ...(m.marked.size ? ([[`${m.marked.size} MARKED`, t.accent]] as [string, string][]) : []),
     [p.backend.toUpperCase(), t.text],
     [p.kind.toUpperCase(), t.text],
-    p.tracked ? ['TRACKED', t.good] : ['NOT TRACKED', t.muted],
     ...(p.pin ? ([[`PIN ≤ ${p.pin}`, t.warn]] as [string, string][]) : []),
   ];
   return (

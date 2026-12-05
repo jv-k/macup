@@ -1995,43 +1995,43 @@ exports[`the gallery draws help at 80x24 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │       HELP  Every key the dashboard answers to                             │
 │      Navigate                          Act                                   │
-│      tab        Next tab               u    Update                           │
-│      shift+tab  Previous tab           U    Update all outdated              │
-│      ↑↓ j k     Move the cursor        i    Install                          │
-│      pgup pgdn  Move a page            x    Back out a bundle                │
-│      home g     Jump to the top        t    Track or untrack                 │
-│      end G      Jump to the bottom     s    Search and track                 │
-│      enter      Open a bundle          r    Check again                      │
-│                                        y    Confirm untrack or back out      │
-│      Select                                                                  │
-│      space      Mark the row           View                                  │
-│      /          Filter by name         a    Tracked or all installed         │
-│      enter      Track in the search    f    Bundle packages by supplier      │
-│                                        o    Show, scroll or hide output      │
-│                                        ?    Show this help                   │
-│                                        esc  Go back or clear the filter      │
-│                                        q    Quit, as ctrl+c does             │
+│      tab        Next tab               u      Update                         │
+│      shift+tab  Previous tab           U      Update all outdated            │
+│      ↑↓ j k     Move the cursor        i      Install                        │
+│      pgup pgdn  Move a page            x      Back out a bundle              │
+│      home g     Jump to the top        t      Track or untrack               │
+│      end G      Jump to the bottom     s      Search and track               │
+│      enter      Open a bundle          r      Check again                    │
+│                                        enter  Run the install preview        │
+│      Select                            y      Confirm untrack or back out    │
+│      space      Mark the row                                                 │
+│      /          Filter by name         View                                  │
+│      enter      Track in the search    a      Tracked or all installed       │
+│                                        f      Bundle packages by supplier    │
+│                                        o      Show, scroll or hide output    │
+│                                        ?      Show this help                 │
+│      … More keys show in a taller terminal                                   │
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 5 │      Navigate                            Act                                 │
- 6 │      ⟨tab⟩        Next tab               ⟨u⟩    Update                       │
- 7 │      ⟨shift+tab⟩  Previous tab           ⟨U⟩    Update all outdated          │
- 8 │      ⟨↑↓ j k⟩     Move the cursor        ⟨i⟩    Install                      │
- 9 │      ⟨pgup pgdn⟩  Move a page            ⟨x⟩    Back out a bundle            │
-10 │      ⟨home g⟩     Jump to the top        ⟨t⟩    Track or untrack             │
-11 │      ⟨end G⟩      Jump to the bottom     ⟨s⟩    Search and track             │
-12 │      ⟨enter⟩      Open a bundle          ⟨r⟩    Check again                  │
-13 │                                          ⟨y⟩    Confirm untrack or back out  │
-15 │      ⟨space⟩      Mark the row           View                                │
-16 │      ⟨/⟩          Filter by name         ⟨a⟩    Tracked or all installed     │
-17 │      ⟨enter⟩      Track in the search    ⟨f⟩    Bundle packages by supplier  │
-18 │                                          ⟨o⟩    Show, scroll or hide output  │
-19 │                                          ⟨?⟩    Show this help               │
-20 │                                          ⟨esc⟩  Go back or clear the filter  │
-21 │                                          ⟨q⟩    Quit, as ctrl+c does         │
+ 5 │      Navigate                                                                │
+ 6 │      ⟨tab⟩        Next tab                                                   │
+ 7 │      ⟨shift+tab⟩  Previous tab                                               │
+ 8 │      ⟨↑↓ j k⟩     Move the cursor                                            │
+ 9 │      ⟨pgup pgdn⟩  Move a page                                                │
+10 │      ⟨home g⟩     Jump to the top                                            │
+11 │      ⟨end G⟩      Jump to the bottom                                         │
+12 │      ⟨enter⟩      Open a bundle                                              │
+13 │                                                                              │
+14 │      Select                                                                  │
+15 │      ⟨space⟩      Mark the row                                               │
+16 │      ⟨/⟩          Filter by name                                             │
+17 │      ⟨enter⟩      Track in the search                                        │
+18 │                                                                              │
+19 │      Act                                                                     │
+20 │      ⟨u⟩          Update                                                     │
 23 │ ⟨esc⟩ Close                                               ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2042,45 +2042,48 @@ exports[`the gallery draws help at 120x40 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       HELP  Every key the dashboard answers to                                                                     │
 │      Navigate                          Act                                                                           │
-│      tab        Next tab               u    Update                                                                   │
-│      shift+tab  Previous tab           U    Update all outdated                                                      │
-│      ↑↓ j k     Move the cursor        i    Install                                                                  │
-│      pgup pgdn  Move a page            x    Back out a bundle                                                        │
-│      home g     Jump to the top        t    Track or untrack                                                         │
-│      end G      Jump to the bottom     s    Search and track                                                         │
-│      enter      Open a bundle          r    Check again                                                              │
-│                                        y    Confirm untrack or back out                                              │
-│      Select                                                                                                          │
-│      space      Mark the row           View                                                                          │
-│      /          Filter by name         a    Tracked or all installed                                                 │
-│      enter      Track in the search    f    Bundle packages by supplier                                              │
-│                                        o    Show, scroll or hide output                                              │
-│                                        ?    Show this help                                                           │
-│                                        esc  Go back or clear the filter                                              │
-│                                        q    Quit, as ctrl+c does                                                     │
+│      tab        Next tab               u      Update                                                                 │
+│      shift+tab  Previous tab           U      Update all outdated                                                    │
+│      ↑↓ j k     Move the cursor        i      Install                                                                │
+│      pgup pgdn  Move a page            x      Back out a bundle                                                      │
+│      home g     Jump to the top        t      Track or untrack                                                       │
+│      end G      Jump to the bottom     s      Search and track                                                       │
+│      enter      Open a bundle          r      Check again                                                            │
+│                                        enter  Run the install preview                                                │
+│      Select                            y      Confirm untrack or back out                                            │
+│      space      Mark the row                                                                                         │
+│      /          Filter by name         View                                                                          │
+│      enter      Track in the search    a      Tracked or all installed                                               │
+│                                        f      Bundle packages by supplier                                            │
+│                                        o      Show, scroll or hide output                                            │
+│                                        ?      Show this help                                                         │
+│                                        esc    Go back or clear the filter                                            │
+│                                        q      Quit, as ctrl+c does                                                   │
 │                                                                                                                      │
-  15 more rows the same as the one above
+  14 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
 │ esc Close                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
  5 │      Navigate                            Act                                                                         │
- 6 │      ⟨tab⟩        Next tab               ⟨u⟩    Update                                                               │
- 7 │      ⟨shift+tab⟩  Previous tab           ⟨U⟩    Update all outdated                                                  │
- 8 │      ⟨↑↓ j k⟩     Move the cursor        ⟨i⟩    Install                                                              │
- 9 │      ⟨pgup pgdn⟩  Move a page            ⟨x⟩    Back out a bundle                                                    │
-10 │      ⟨home g⟩     Jump to the top        ⟨t⟩    Track or untrack                                                     │
-11 │      ⟨end G⟩      Jump to the bottom     ⟨s⟩    Search and track                                                     │
-12 │      ⟨enter⟩      Open a bundle          ⟨r⟩    Check again                                                          │
-13 │                                          ⟨y⟩    Confirm untrack or back out                                          │
-15 │      ⟨space⟩      Mark the row           View                                                                        │
-16 │      ⟨/⟩          Filter by name         ⟨a⟩    Tracked or all installed                                             │
-17 │      ⟨enter⟩      Track in the search    ⟨f⟩    Bundle packages by supplier                                          │
-18 │                                          ⟨o⟩    Show, scroll or hide output                                          │
-19 │                                          ⟨?⟩    Show this help                                                       │
-20 │                                          ⟨esc⟩  Go back or clear the filter                                          │
-21 │                                          ⟨q⟩    Quit, as ctrl+c does                                                 │
+ 6 │      ⟨tab⟩        Next tab               ⟨u⟩      Update                                                             │
+ 7 │      ⟨shift+tab⟩  Previous tab           ⟨U⟩      Update all outdated                                                │
+ 8 │      ⟨↑↓ j k⟩     Move the cursor        ⟨i⟩      Install                                                            │
+ 9 │      ⟨pgup pgdn⟩  Move a page            ⟨x⟩      Back out a bundle                                                  │
+10 │      ⟨home g⟩     Jump to the top        ⟨t⟩      Track or untrack                                                   │
+11 │      ⟨end G⟩      Jump to the bottom     ⟨s⟩      Search and track                                                   │
+12 │      ⟨enter⟩      Open a bundle          ⟨r⟩      Check again                                                        │
+13 │                                          ⟨enter⟩  Run the install preview                                            │
+14 │      Select                              ⟨y⟩      Confirm untrack or back out                                        │
+15 │      ⟨space⟩      Mark the row                                                                                       │
+16 │      ⟨/⟩          Filter by name         View                                                                        │
+17 │      ⟨enter⟩      Track in the search    ⟨a⟩      Tracked or all installed                                           │
+18 │                                          ⟨f⟩      Bundle packages by supplier                                        │
+19 │                                          ⟨o⟩      Show, scroll or hide output                                        │
+20 │                                          ⟨?⟩      Show this help                                                     │
+21 │                                          ⟨esc⟩    Go back or clear the filter                                        │
+22 │                                          ⟨q⟩      Quit, as ctrl+c does                                               │
 39 │ ⟨esc⟩ Close                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;
@@ -2090,31 +2093,33 @@ exports[`the gallery draws help at 200x60 1`] = `
 │  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR                                                                     │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │       HELP  Every key the dashboard answers to                                                                                                                                                     │
-│      Navigate                         Select                        Act                               View                                                                                           │
-│      tab        Next tab              space  Mark the row           u  Update                         a    Tracked or all installed                                                                  │
-│      shift+tab  Previous tab          /      Filter by name         U  Update all outdated            f    Bundle packages by supplier                                                               │
-│      ↑↓ j k     Move the cursor       enter  Track in the search    i  Install                        o    Show, scroll or hide output                                                               │
-│      pgup pgdn  Move a page                                         x  Back out a bundle              ?    Show this help                                                                            │
-│      home g     Jump to the top                                     t  Track or untrack               esc  Go back or clear the filter                                                               │
-│      end G      Jump to the bottom                                  s  Search and track               q    Quit, as ctrl+c does                                                                      │
-│      enter      Open a bundle                                       r  Check again                                                                                                                   │
-│                                                                     y  Confirm untrack or back out                                                                                                   │
+│      Navigate                         Select                        Act                                   View                                                                                       │
+│      tab        Next tab              space  Mark the row           u      Update                         a    Tracked or all installed                                                              │
+│      shift+tab  Previous tab          /      Filter by name         U      Update all outdated            f    Bundle packages by supplier                                                           │
+│      ↑↓ j k     Move the cursor       enter  Track in the search    i      Install                        o    Show, scroll or hide output                                                           │
+│      pgup pgdn  Move a page                                         x      Back out a bundle              ?    Show this help                                                                        │
+│      home g     Jump to the top                                     t      Track or untrack               esc  Go back or clear the filter                                                           │
+│      end G      Jump to the bottom                                  s      Search and track               q    Quit, as ctrl+c does                                                                  │
+│      enter      Open a bundle                                       r      Check again                                                                                                               │
+│                                                                     enter  Run the install preview                                                                                                   │
+│                                                                     y      Confirm untrack or back out                                                                                               │
 │                                                                                                                                                                                                      │
-  43 more rows the same as the one above
+  42 more rows the same as the one above
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                    │
 │ esc Close                                                                                                                                                                             ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 mono:
- 5 │      Navigate                           Select                          Act                                 View                                                                                     │
- 6 │      ⟨tab⟩        Next tab              ⟨space⟩  Mark the row           ⟨u⟩  Update                         ⟨a⟩    Tracked or all installed                                                          │
- 7 │      ⟨shift+tab⟩  Previous tab          ⟨/⟩      Filter by name         ⟨U⟩  Update all outdated            ⟨f⟩    Bundle packages by supplier                                                       │
- 8 │      ⟨↑↓ j k⟩     Move the cursor       ⟨enter⟩  Track in the search    ⟨i⟩  Install                        ⟨o⟩    Show, scroll or hide output                                                       │
- 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨x⟩  Back out a bundle              ⟨?⟩    Show this help                                                                    │
-10 │      ⟨home g⟩     Jump to the top                                       ⟨t⟩  Track or untrack               ⟨esc⟩  Go back or clear the filter                                                       │
-11 │      ⟨end G⟩      Jump to the bottom                                    ⟨s⟩  Search and track               ⟨q⟩    Quit, as ctrl+c does                                                              │
-12 │      ⟨enter⟩      Open a bundle                                         ⟨r⟩  Check again                                                                                                             │
-13 │                                                                         ⟨y⟩  Confirm untrack or back out                                                                                             │
+ 5 │      Navigate                           Select                          Act                                     View                                                                                 │
+ 6 │      ⟨tab⟩        Next tab              ⟨space⟩  Mark the row           ⟨u⟩      Update                         ⟨a⟩    Tracked or all installed                                                      │
+ 7 │      ⟨shift+tab⟩  Previous tab          ⟨/⟩      Filter by name         ⟨U⟩      Update all outdated            ⟨f⟩    Bundle packages by supplier                                                   │
+ 8 │      ⟨↑↓ j k⟩     Move the cursor       ⟨enter⟩  Track in the search    ⟨i⟩      Install                        ⟨o⟩    Show, scroll or hide output                                                   │
+ 9 │      ⟨pgup pgdn⟩  Move a page                                           ⟨x⟩      Back out a bundle              ⟨?⟩    Show this help                                                                │
+10 │      ⟨home g⟩     Jump to the top                                       ⟨t⟩      Track or untrack               ⟨esc⟩  Go back or clear the filter                                                   │
+11 │      ⟨end G⟩      Jump to the bottom                                    ⟨s⟩      Search and track               ⟨q⟩    Quit, as ctrl+c does                                                          │
+12 │      ⟨enter⟩      Open a bundle                                         ⟨r⟩      Check again                                                                                                         │
+13 │                                                                         ⟨enter⟩  Run the install preview                                                                                             │
+14 │                                                                         ⟨y⟩      Confirm untrack or back out                                                                                         │
 59 │ ⟨esc⟩ Close                                                                                                                                                                       ⟨?⟩ Help  ⟨q⟩ Quit │
 "
 `;

@@ -14,22 +14,22 @@ exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────── │
 │       HELP  Every key the dashboard answers to                             │
 │      Navigate                          Act                                   │
-│      tab        Next tab               u    Update                           │
-│      shift+tab  Previous tab           U    Update all outdated              │
-│      ↑↓ j k     Move the cursor        i    Install                          │
-│      pgup pgdn  Move a page            x    Back out a bundle                │
-│      home g     Jump to the top        t    Track or untrack                 │
-│      end G      Jump to the bottom     s    Search and track                 │
-│      enter      Open a bundle          r    Check again                      │
-│                                        y    Confirm untrack or back out      │
-│      Select                                                                  │
-│      space      Mark the row           View                                  │
-│      /          Filter by name         a    Tracked or all installed         │
-│      enter      Track in the search    f    Bundle packages by supplier      │
-│                                        o    Show, scroll or hide output      │
-│                                        ?    Show this help                   │
-│                                        esc  Go back or clear the filter      │
-│                                        q    Quit, as ctrl+c does             │
+│      tab        Next tab               u      Update                         │
+│      shift+tab  Previous tab           U      Update all outdated            │
+│      ↑↓ j k     Move the cursor        i      Install                        │
+│      pgup pgdn  Move a page            x      Back out a bundle              │
+│      home g     Jump to the top        t      Track or untrack               │
+│      end G      Jump to the bottom     s      Search and track               │
+│      enter      Open a bundle          r      Check again                    │
+│                                        enter  Run the install preview        │
+│      Select                            y      Confirm untrack or back out    │
+│      space      Mark the row                                                 │
+│      /          Filter by name         View                                  │
+│      enter      Track in the search    a      Tracked or all installed       │
+│                                        f      Bundle packages by supplier    │
+│                                        o      Show, scroll or hide output    │
+│                                        ?      Show this help                 │
+│      … More keys show in a taller terminal                                   │
 │ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
 │ esc Close                                                     ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────╯

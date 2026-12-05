@@ -165,6 +165,22 @@ describe('DashboardSession bundle verbs (#351)', () => {
     expect(machine.ran('brew upgrade')).toBe(false);
   });
 
+  it('says a pinned, outdated package as a warning in the drawer after a bundle update (#466)', async () => {
+    await box.bundle('a', { brew: { formulas: ['jq'] }, pins: { brew: { jq: '1.6.0' } } });
+    await box.state({});
+    const machine = new MachineRunner({ formulas: ['jq'], outdated: { jq: '1.7.0' } });
+    const { session } = await bundleSession(box, machine, { bundles: ['a'] });
+    const warnings: string[] = [];
+    session.listen((line) => {
+      if (line.tone === 'warning') warnings.push(line.text);
+    });
+
+    await session.run({ verb: 'bundle-update', ref: 'a' }, new Map(), () => {});
+
+    expect(warnings).toContain('brew: Pinned (skipping): jq@1.6.0');
+    expect(machine.ran('brew upgrade')).toBe(false);
+  });
+
   it('opens the next round after a track, so a later back-out keeps the package the applist now lists', async () => {
     await box.bundle('a', { brew: { formulas: ['jq', 'wget'] } });
     await box.state({ provenance: [provenance('jq'), provenance('wget')] });

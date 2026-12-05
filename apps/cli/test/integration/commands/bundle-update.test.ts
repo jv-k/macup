@@ -2,6 +2,8 @@
 // runner with a machine behind it and a mkdtemp sandbox. One table for the
 // place and upgrade phases, a `no longer in` section for the surplus, and
 // --prune through the back-out's confirmation (ADR 0063, ADR 0082 decision 12).
+// A pinned package's withheld line prints under the table, and on stderr under
+// --json, out of the document (#466).
 import { describe, expect, it } from 'vitest';
 import YAML from 'yaml';
 import type { State } from '../../../src/bundles/state';
@@ -111,5 +113,29 @@ describe('bundle update (#348)', () => {
       expect.objectContaining({ ref: expect.objectContaining({ name: 'jq' }), outcome: 'updated' }),
     ]);
     expect(doc.surplus).toEqual([{ record: formula('fd'), reason: 'no longer in dev' }]);
+  });
+
+  it('says a pinned, outdated package under the table, and on stderr under --json, out of the document (#466)', async () => {
+    await cli.put(cli.applistPath, { bundles: ['dev'] });
+    await cli.put(cli.bundleFile('dev'), {
+      brew: { formulas: ['jq', 'fd'] },
+      pins: { brew: { jq: '1.6.0' } },
+    });
+    await cli.state(installed('dev'));
+    const machine = new MachineRunner({ formulas: ['jq', 'fd'], outdated: { jq: '1.7.0' } });
+
+    const text = await cli.run(['bundle', 'update', 'dev'], machine);
+
+    expect(text.code).toBe(0);
+    expect(text.stdout).toContain(
+      ['  2 already installed', '', 'brew: Pinned (skipping): jq@1.6.0'].join('\n'),
+    );
+    expect(machine.ran('brew upgrade')).toBe(false);
+
+    const json = await cli.run(['bundle', 'update', 'dev', '--json'], machine);
+
+    expect(json.code).toBe(0);
+    expect(json.stderr).toContain('brew: Pinned (skipping): jq@1.6.0');
+    expect(JSON.parse(json.stdout)).not.toHaveProperty('withheld');
   });
 });

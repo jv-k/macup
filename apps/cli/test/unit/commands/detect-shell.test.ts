@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detectShellFromEnv, resolveShellArg } from '../../../src/commands/shell';
+import { ErrUsage } from '../../../src/errors';
 
 describe('detectShellFromEnv', () => {
   it('detects zsh from a typical $SHELL path', () => {
@@ -34,48 +35,42 @@ describe('detectShellFromEnv', () => {
 
 describe('resolveShellArg', () => {
   afterEach(() => {
-    process.exitCode = undefined;
     vi.restoreAllMocks();
   });
 
   it.each([
-    {
-      name: 'an explicit shell',
-      value: 'fish',
-      env: {},
-      shell: 'fish',
-      stderr: [],
-      exitCode: undefined,
-    },
+    { name: 'an explicit shell', value: 'fish', env: {}, shell: 'fish', stderr: [] },
     {
       name: 'an empty value with a detectable $SHELL',
       value: '',
       env: { SHELL: '/bin/zsh' },
       shell: 'zsh',
       stderr: ['[detected zsh from $SHELL]'],
-      exitCode: undefined,
     },
     {
       name: 'an empty value with no detectable $SHELL',
       value: '',
       env: { SHELL: '/bin/sh' },
-      shell: undefined,
-      stderr: ['error: could not detect shell from $SHELL. Pass one of: zsh, bash, fish.'],
-      exitCode: 1,
+      error: 'could not detect shell from $SHELL. Pass one of: zsh, bash, fish.',
+      stderr: [],
     },
     {
       name: 'an unknown shell',
       value: 'tcsh',
       env: { SHELL: '/bin/zsh' },
-      shell: undefined,
-      stderr: ['error: unknown shell "tcsh". Supported: zsh, bash, fish.'],
-      exitCode: 1,
+      error: 'unknown shell "tcsh". Supported: zsh, bash, fish.',
+      stderr: [],
     },
-  ])('resolves $name', ({ value, env, shell, stderr, exitCode }) => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  ])('resolves $name', ({ value, env, shell, error, stderr }) => {
+    const printed = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(resolveShellArg(value, env)).toBe(shell);
-    expect(error.mock.calls.map((call) => call.join(' '))).toEqual(stderr);
-    expect(process.exitCode).toBe(exitCode);
+    if (error) {
+      // An argument error is the boundary's to print, as `error: <message>`.
+      expect(() => resolveShellArg(value, env)).toThrow(new ErrUsage(error));
+      expect(() => resolveShellArg(value, env)).toThrow(ErrUsage);
+    } else {
+      expect(resolveShellArg(value, env)).toBe(shell);
+    }
+    expect(printed.mock.calls.map((call) => call.join(' '))).toEqual(stderr);
   });
 });

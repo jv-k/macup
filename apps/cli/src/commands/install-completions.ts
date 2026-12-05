@@ -152,7 +152,6 @@ export function formatInstallReport(report: InstallReport): string {
 /** `macup install-completions`: write the script to the shell's standard location, detecting the shell when not told. */
 export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const shell = resolveShellArg(args.shell, deps.env);
-  if (!shell) return;
 
   const report = await installCompletions(shell, deps.registry, {
     home: deps.home,

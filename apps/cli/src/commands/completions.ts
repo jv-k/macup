@@ -19,7 +19,6 @@ import { resolveShellArg } from './shell';
 /** `macup completions <shell>`: emit the script to stdout, for redirecting into a dotfile. */
 export async function runCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const shell = resolveShellArg(args.shell, deps.env);
-  if (!shell) return;
 
   console.log(completionScript(shell, deps.registry));
 }

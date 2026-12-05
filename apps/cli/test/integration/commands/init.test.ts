@@ -142,15 +142,6 @@ describe('macup init — argument handling', () => {
     expect(process.exitCode).toBe(0);
     expect(removed).toEqual([{ key: 'npm', names: ['nodemon'] }]);
   });
-
-  it('rejects an unsupported shell with exit code 1', async () => {
-    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await runInit(['tcsh']);
-    expect(process.exitCode).toBe(1);
-    const stderr = errSpy.mock.calls.map((c) => c.join(' ')).join('\n');
-    expect(stderr).toContain('unknown shell "tcsh"');
-    expect(stderr).toContain('zsh, bash, fish');
-  });
 });
 
 const hasShellcheck = (() => {

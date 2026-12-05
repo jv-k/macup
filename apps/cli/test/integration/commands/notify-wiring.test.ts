@@ -20,6 +20,7 @@ import {
   fakePlugin,
 } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
+import { captureStreams } from '../../fixtures/streams';
 import { fakeTerminal } from '../../fixtures/terminal';
 
 // A spy that says no proves `all install --yes` never asked: had it asked,
@@ -98,7 +99,6 @@ describe('a run notifies when it is asked to (#88)', () => {
 
   it('outdated --notify sends what it found', async () => {
     const { exec, notifications } = notifierRunner();
-    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     const plugin = fakePlugin({ verb: 'update', outdated: ['alpha'] });
     const log = { info() {}, warn() {}, error() {}, debug() {} };
     const signal = new AbortController().signal;
@@ -111,8 +111,11 @@ describe('a run notifies when it is asked to (#88)', () => {
       // No applist, so it names no backend the PATH filter dropped.
       resolvePaths: () => ({ applistPath: '/nonexistent/applist.yaml', explicit: false }),
     } as unknown as CliDeps;
-    await underJson(() =>
-      runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] }),
+    // Captured only to keep the --json document out of the test output.
+    await captureStreams(() =>
+      underJson(() =>
+        runCommand(buildOutdatedCommand(deps) as CommandDef, { rawArgs: ['--json', '--notify'] }),
+      ),
     );
 
     expect(notifications()).toEqual([

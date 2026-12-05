@@ -11,12 +11,12 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { vi } from 'vitest';
 import { type MainDeps, main } from '../../src/cli/main';
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
 import type { ExecRunner } from '../../src/plugins/types';
 import { setJsonOutput } from '../../src/ui/log';
+import { captureStreams } from './streams';
 import { fakeTerminal } from './terminal';
 
 /** What one in-process run produced. */
@@ -60,28 +60,6 @@ export function recording(name: string): FixtureEntry[] {
  * @param args the user's arguments, without the node binary and script path.
  */
 export async function runMain(args: readonly string[], sandbox: MainEnv): Promise<MainRun> {
-  const out: string[] = [];
-  const err: string[] = [];
-  const line =
-    (into: string[]) =>
-    (...parts: unknown[]) =>
-      void into.push(`${parts.map(String).join(' ')}\n`);
-  const raw =
-    (into: string[]) =>
-    (chunk: unknown, encoding?: unknown, cb?: unknown): boolean => {
-      into.push(String(chunk));
-      const done = typeof encoding === 'function' ? encoding : cb;
-      if (typeof done === 'function') done();
-      return true;
-    };
-  const spies = [
-    vi.spyOn(console, 'log').mockImplementation(line(out)),
-    vi.spyOn(console, 'info').mockImplementation(line(out)),
-    vi.spyOn(console, 'error').mockImplementation(line(err)),
-    vi.spyOn(console, 'warn').mockImplementation(line(err)),
-    vi.spyOn(process.stdout, 'write').mockImplementation(raw(out) as typeof process.stdout.write),
-    vi.spyOn(process.stderr, 'write').mockImplementation(raw(err) as typeof process.stderr.write),
-  ];
   const exec =
     sandbox.exec ??
     new FixtureExecRunner({
@@ -100,10 +78,12 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
   };
   const restoreTerminal = sandbox.tty ? fakeTerminal() : () => {};
   try {
-    const code = await main(['node', 'macup', ...args], deps);
-    return { code, stdout: out.join(''), stderr: err.join('') };
+    const { result: code, ...streams } = await captureStreams(
+      () => main(['node', 'macup', ...args], deps),
+      { console: true },
+    );
+    return { code, ...streams };
   } finally {
-    for (const spy of spies) spy.mockRestore();
     restoreTerminal();
     // Bootstrap set the json bit from this run's argv; the next test starts without it.
     setJsonOutput(false);

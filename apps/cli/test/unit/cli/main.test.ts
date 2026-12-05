@@ -10,6 +10,7 @@ import { LogLevels, consola } from 'consola';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getVersion } from '../../../src/version';
 import { runMain } from '../../fixtures/run-main';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 // The dashboard itself needs Bun and a terminal; here it only has to be opened.
 const openDashboard = vi.hoisted(() => vi.fn(async () => {}));
@@ -57,16 +58,9 @@ describe('main', () => {
   // #250: bare `macup` opens the dashboard where someone can use it, and
   // prints the one-line hint to a pipe or CI, as the wizard did.
   describe('bare macup', () => {
-    const saved = {
-      stdin: Object.getOwnPropertyDescriptor(process.stdin, 'isTTY'),
-      stdout: Object.getOwnPropertyDescriptor(process.stdout, 'isTTY'),
-    };
+    let restoreTerminal = () => {};
     afterEach(() => {
-      for (const [name, desc] of Object.entries(saved)) {
-        const stream = process[name as 'stdin' | 'stdout'];
-        if (desc) Object.defineProperty(stream, 'isTTY', desc);
-        else Reflect.deleteProperty(stream, 'isTTY');
-      }
+      restoreTerminal();
       Reflect.deleteProperty(process.versions, 'bun');
       openDashboard.mockClear();
     });
@@ -80,8 +74,7 @@ describe('main', () => {
       // Node at a terminal: OpenTUI needs Bun, the compiled binary's runtime.
       { stdin: true, stdout: true, bun: false, code: 1, opens: false, says: NO_BUN },
     ])('stdin TTY $stdin, stdout TTY $stdout, Bun $bun: dashboard $opens', async (row) => {
-      Object.defineProperty(process.stdin, 'isTTY', { value: row.stdin, configurable: true });
-      Object.defineProperty(process.stdout, 'isTTY', { value: row.stdout, configurable: true });
+      restoreTerminal = fakeTerminal({ stdin: row.stdin, stdout: row.stdout });
       if (row.bun)
         Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
 

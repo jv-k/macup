@@ -18,6 +18,7 @@ import {
   setPillStyle,
   setTheme,
 } from '../../../src/ui/theme';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 // xterm's default sixteen colours: the reference a theme that names the
 // terminal's palette is measured against, since its real colours are the
@@ -135,15 +136,13 @@ describe('the theme set', () => {
   });
 
   it('prints no colour on a terminal when NO_COLOR is set, whatever the theme', () => {
-    const isTTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+    const restoreTerminal = fakeTerminal({ stdout: true });
     vi.stubEnv('NO_COLOR', '1');
     try {
       setTheme('high-contrast');
       expect(success('done')).toBe('  ✔ done');
     } finally {
-      if (isTTY) Object.defineProperty(process.stdout, 'isTTY', isTTY);
-      else Reflect.deleteProperty(process.stdout, 'isTTY');
+      restoreTerminal();
     }
   });
 });

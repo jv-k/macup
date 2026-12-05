@@ -27,6 +27,7 @@ import type {
 } from '../../../src/plugins/types';
 import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 let workDir: string;
 let applistPath: string;
@@ -177,20 +178,19 @@ const stdout = () => logSpy.mock.calls.map((c) => c.join(' ')).join('\n');
 const stderr = () => errSpy.mock.calls.map((c) => c.join(' ')).join('\n');
 
 function spyOnConsole(): void {
-  let isTty: PropertyDescriptor | undefined;
+  let restoreTerminal: () => void;
 
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     // The composite confirms on a TTY; a piped run never prompts.
-    isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', { value: false, configurable: true });
+    restoreTerminal = fakeTerminal({ stdout: false });
   });
 
   afterEach(() => {
     logSpy.mockRestore();
     errSpy.mockRestore();
-    if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
+    restoreTerminal();
     // A failed ref sets exitCode=1; restore so it cannot fail the vitest process.
     process.exitCode = savedExitCode;
   });
@@ -803,8 +803,12 @@ describe('all update --no-defer and --yes (#254)', () => {
     };
     const { exec, run } = queuedRunner([lsappinfo('/Applications/iTerm.app'), lsappinfo()]);
     const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
-    Object.defineProperty(process.stdout, 'isTTY', { value: row.tty, configurable: true });
-    await runCommand(allCommand('update', [brew], store, exec, ask), { rawArgs: row.args });
+    const restoreTerminal = fakeTerminal({ stdout: row.tty });
+    try {
+      await runCommand(allCommand('update', [brew], store, exec, ask), { rawArgs: row.args });
+    } finally {
+      restoreTerminal();
+    }
 
     expect(mutatedNames('update', brew)).toEqual(['git', 'iterm2']);
     expect(ask.confirm).toHaveBeenCalledTimes(row.quit ? 1 : 0);

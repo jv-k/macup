@@ -18,6 +18,17 @@ import { PILL_CAP, PILL_PADDING, spaces } from './layout';
 /** The theme's colour for each role, as the renderer takes it. */
 export type Palette = Readonly<Record<Role, ColorInput | undefined>>;
 
+/**
+ * The style of what is selected and filled, as a selected pill is: the
+ * selected pill's colours, or the terminal's own pair inverted where the
+ * theme gives no fill. The section control, the dialog's focused button and
+ * the menu's cursor share it.
+ */
+export const selectedFill = (colors: Palette) =>
+  colors.pillSelected === undefined
+    ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
+    : { fg: colors.pillSelectedText, bg: colors.pillSelected, attributes: TextAttributes.BOLD };
+
 /** `text` as a selected pill. */
 export function Pill({
   text,

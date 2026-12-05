@@ -36,19 +36,40 @@ const names = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);
 
 describe('the mouse', () => {
-  it('opens a tab, moves the cursor to a row, switches the section, runs a hint and closes the help on a click', async () => {
+  /** The dashboard at 120 by 40 with every check answered, on the BREW tab. */
+  async function onBrew(): Promise<View> {
+    const view = await renderDashboard(120, 40);
+    await view.answer();
+    await view.press(() => view.mockInput.pressTab());
+    return view;
+  }
+
+  it('opens a tab on a click', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
       const brew = locate(view, 'BREW');
       await gesture(view, (m) => m.click(brew.x, brew.y));
       expect(view.captureCharFrame()).toContain('BREW packages');
+    } finally {
+      await view.dispose();
+    }
+  });
 
+  it('moves the cursor to a row on a click', async () => {
+    const view = await onBrew();
+    try {
       const ripgrep = locate(view, 'ripgrep');
       await gesture(view, (m) => m.click(ripgrep.x, ripgrep.y));
       expect(cursorLine(view)).toContain('ripgrep');
+    } finally {
+      await view.dispose();
+    }
+  });
 
-      // Each half of the section control shows its view and its count.
+  it('switches the section on a click on either half, each with its count', async () => {
+    const view = await onBrew();
+    try {
       const installed = locate(view, 'All installed');
       await gesture(view, (m) => m.click(installed.x, installed.y));
       // The counter counts every installed package, as the half says.
@@ -56,7 +77,14 @@ describe('the mouse', () => {
       const tracked = locate(view, 'Tracked');
       await gesture(view, (m) => m.click(tracked.x, tracked.y));
       expect(view.captureCharFrame()).toMatch(/Tracked 3 [^\n]* 1 \/ 3 /);
+    } finally {
+      await view.dispose();
+    }
+  });
 
+  it("runs a hint's key on a click, and closes the help on a click outside it", async () => {
+    const view = await onBrew();
+    try {
       const help = locate(view, '? Help');
       await gesture(view, (m) => m.click(help.x, help.y));
       // The help takes the package card, and its title says so.
@@ -128,6 +156,11 @@ describe('the mouse', () => {
       const menu = view.captureCharFrame();
       expect(menu).toContain('Actions for: git');
       expect(menu).toContain('Update 1 package');
+
+      // A click on the menu's own border keeps it open.
+      const title = locate(view, 'Actions for: git');
+      await gesture(view, (m) => m.click(title.x, title.y));
+      expect(view.captureCharFrame()).toContain('Actions for: git');
 
       // A click on Untrack asks first, as t does.
       const untrack = locate(view, 'Untrack 1 package');

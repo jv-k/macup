@@ -20,8 +20,17 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { BUTTON_PADDING, CLIP_GAP, PILL_PADDING, TAB_GAP, TAB_PADDING, spaces } from './layout';
-import type { Palette } from './pill';
+import {
+  BUTTON_PADDING,
+  CARD_HEADER_ROWS,
+  CLIP_GAP,
+  PILL_PADDING,
+  TAB_BAR_ROWS,
+  TAB_GAP,
+  TAB_PADDING,
+  spaces,
+} from './layout';
+import { type Palette, selectedFill } from './pill';
 import type { TabMark } from './rows';
 import { tabWindow } from './size';
 import type { Tab } from './tabs';
@@ -62,6 +71,11 @@ const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_G
 const countText = (plugins: number, short: boolean): string =>
   `${spaces(PILL_PADDING)}${plugins}${short ? '' : ' PLUGINS'}${spaces(PILL_PADDING)}`;
 
+/**
+ * The top bar: the plugin count, then the tabs that fit around the open one,
+ * `width` cells in all, with the hidden tabs counted at each end. A click on
+ * a tab, or on a count of hidden tabs, calls `onOpen` with the tab's place.
+ */
 export function TabBar({
   tabs,
   plugins,
@@ -135,7 +149,7 @@ export function TabBar({
       </text>,
     );
   return (
-    <box flexDirection="row" height={1} flexShrink={0}>
+    <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
       {parts}
     </box>
   );
@@ -197,19 +211,11 @@ export function Segments({
 }): ReactNode {
   const pad = spaces(TAB_PADDING);
   return (
-    <box flexDirection="row" height={1} flexShrink={0}>
+    <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {segments.map((segment, i) => {
         const on = i === active;
         // Filled as a selected pill is, or inverted where the theme gives no fill.
-        const style = on
-          ? colors.pillSelected === undefined
-            ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
-            : {
-                fg: colors.pillSelectedText,
-                bg: colors.pillSelected,
-                attributes: TextAttributes.BOLD,
-              }
-          : { fg: colors.muted };
+        const style = on ? selectedFill(colors) : { fg: colors.muted };
         return (
           <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
             <span {...style}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>

@@ -92,7 +92,7 @@ describe('route', () => {
         ['down', { kind: 'actions-move', step: 1 }],
         ['k', { kind: 'actions-move', step: -1 }],
         ['return', { kind: 'actions-run' }],
-        ['x', { kind: 'actions-key', key: 'x' }],
+        ['x', { kind: 'actions-key', id: 'untrack' }],
         ['escape', { kind: 'actions-close' }],
       ] as const
     ).map(
@@ -345,7 +345,7 @@ describe('hints', () => {
       'the tracked view',
       TABLE,
       [
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         `${ARROW_KEYS} Move 13`,
@@ -358,7 +358,7 @@ describe('hints', () => {
         't Untrack 9',
         's Search 6',
         'r Check 3',
-        'a Installed 7',
+        'a View 7',
         'o Output 2',
         '? Help -',
         'q Quit -',
@@ -375,7 +375,7 @@ describe('hints', () => {
       'the doctor at rest',
       DOCTOR,
       [
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         `${ARROW_KEYS} Scroll 4`,
@@ -389,7 +389,7 @@ describe('hints', () => {
       'the doctor checking',
       CHECKING,
       [
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         `${ARROW_KEYS} Scroll 4`,
@@ -407,11 +407,11 @@ describe('hints', () => {
         'end Follow 23',
         'esc Back 21',
         'o Hide 24',
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         '/ Filter 10',
-        'a Installed 7',
+        'a View 7',
         '? Help -',
         'q Quit -',
       ],
@@ -420,7 +420,7 @@ describe('hints', () => {
       'the bundle table',
       BUNDLES,
       [
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         `${ARROW_KEYS} Move 9`,
@@ -438,7 +438,7 @@ describe('hints', () => {
       'an open bundle',
       BUNDLE,
       [
-        'tab Next 8',
+        'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
         'esc Back 9',
@@ -489,11 +489,12 @@ describe('hints', () => {
   });
 
   // Catches a hint word that ignores the mode: t and a name what they do in the view on show.
+  // The owner's bar (#445): t follows the view, and a always reads View.
   it('words t and a for everything installed', () => {
     const words = hints(on({}, { view: 'installed' })).filter(
       (h) => h.key === 't' || h.key === 'a',
     );
-    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['t Track', 'a Tracked']);
+    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['t Track', 'a View']);
   });
 
   // Catches the dead hints of the gallery's "drawer, a verb running": the

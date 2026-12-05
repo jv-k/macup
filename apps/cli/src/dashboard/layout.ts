@@ -70,6 +70,9 @@ export const WINDOW_MARGIN = 2;
 /** Cells between the two buttons of a confirm dialog. */
 export const DIALOG_BUTTON_GAP = 2;
 
+/** Rows a dialog's row of buttons takes. */
+export const DIALOG_BUTTON_ROWS = 1;
+
 /** Cells of padding either side of a dialog button's words, inside its fill. */
 export const DIALOG_BUTTON_PADDING = 1;
 

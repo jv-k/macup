@@ -2,7 +2,7 @@
 // the row at the cursor, each with how many rows it changes.
 
 import { describe, expect, it } from 'vitest';
-import { actionsFor } from '../../../src/dashboard/actions';
+import { actionsFor, primaryAction } from '../../../src/dashboard/actions';
 import type { Row } from '../../../src/dashboard/rows';
 
 const row = (name: string, extra: Partial<Row>): Row =>
@@ -34,5 +34,21 @@ describe('actionsFor', () => {
     },
   ])('$case', ({ rows, tracks, labels }) => {
     expect(actionsFor(rows, () => tracks).map((entry) => entry.label)).toEqual(labels);
+  });
+});
+
+// What a double click on a row runs: the first entry, but never an untrack.
+describe('primaryAction', () => {
+  it.each([
+    { case: 'updates an outdated row', row: row('git', { state: 'outdated' }), id: 'update' },
+    {
+      case: 'installs a row not installed',
+      row: row('iterm2', { state: 'not-installed' }),
+      id: 'install',
+    },
+    { case: 'tracks an untracked row', row: row('jq', { tracked: false }), id: 'track' },
+    { case: 'leaves a tracked current row', row: row('ripgrep', {}), id: undefined },
+  ])('$case', ({ row, id }) => {
+    expect(primaryAction(row, () => true)?.id).toBe(id);
   });
 });

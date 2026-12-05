@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tracking from the full list switches a tab to everything installed on a, with a bullet on the tracked rows, and back 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                   
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 6 │ 
@@ -24,12 +24,12 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Track  s Search  a Tracked          ? Help  q Quit 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Track  s Search  a View           ? Help  q Quit 
 "
 `;
 
 exports[`tracking from the full list filters the table by a part of the name, shows the filter in the rule, and Escape clears it 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                   
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /RIP  Update   Update all 5  1 / 2 │ 
@@ -52,6 +52,6 @@ exports[`tracking from the full list filters the table by a part of the name, sh
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a Installed      ? Help  q Quit 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
 "
 `;

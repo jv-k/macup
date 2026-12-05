@@ -15,21 +15,19 @@ import type { Row } from './rows';
 /** What an entry does. */
 export type ActionId = 'update' | 'install' | 'track' | 'untrack';
 
-/** One entry of the menu: what it does, its label, and the rows it changes. */
+/** One entry of the menu: what it does, its label, and the rows it changes. Its key is the key map's. */
 export interface ActionEntry {
   readonly id: ActionId;
-  /** The key that runs it inside the menu. */
-  readonly key: string;
   readonly label: string;
   readonly rows: readonly Row[];
 }
 
-/** Each entry's key and verb, in the menu's order. */
-const ENTRIES: readonly (readonly [ActionId, key: string, verb: string])[] = [
-  ['update', 'u', 'Update'],
-  ['install', 'i', 'Install'],
-  ['track', 't', 'Track'],
-  ['untrack', 'x', 'Untrack'],
+/** Each entry's verb, in the menu's order. */
+const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
+  ['update', 'Update'],
+  ['install', 'Install'],
+  ['track', 'Track'],
+  ['untrack', 'Untrack'],
 ];
 
 /**
@@ -47,10 +45,22 @@ export function actionsFor(
     track: (row) => !row.tracked && tracks(row.backend),
     untrack: (row) => row.tracked && tracks(row.backend),
   };
-  return ENTRIES.flatMap(([id, key, verb]) => {
+  return ENTRIES.flatMap(([id, verb]) => {
     const changed = rows.filter(changes[id]);
     if (changed.length === 0) return [];
     const noun = changed.length === 1 ? 'package' : 'packages';
-    return [{ id, key, label: `${verb} ${changed.length} ${noun}`, rows: changed }];
+    return [{ id, label: `${verb} ${changed.length} ${noun}`, rows: changed }];
   });
+}
+
+/**
+ * What a double click on `row` runs: the menu's first entry for it, an update,
+ * an install or a track, but never an untrack, which asks first. A row with
+ * none of these does nothing.
+ */
+export function primaryAction(
+  row: Row,
+  tracks: (backend: string) => boolean,
+): ActionEntry | undefined {
+  return actionsFor([row], tracks).find((entry) => entry.id !== 'untrack');
 }

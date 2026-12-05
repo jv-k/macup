@@ -11,7 +11,7 @@
  *
  * The mouse does what the keys do (#445): a click opens a tab, moves the
  * cursor to a row, picks a half of the section control or runs a hint's key,
- * a double click on a row runs its verb (`primaryVerb`), and the wheel or a
+ * a double click on a row runs its verb (`primaryAction`), and the wheel or a
  * drag on the scroll thumb moves the package card's view.
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
@@ -69,7 +69,7 @@ import type { DoctorReport } from '../commands/doctor/report';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { actionsFor } from './actions';
+import { actionsFor, primaryAction } from './actions';
 import {
   Blank,
   NOTHING_SELECTED,
@@ -96,7 +96,15 @@ import { ActionsMenu, UpdateAllDialog } from './dialog';
 import { DoctorView, doctorLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HelpOverlayView, HintLine } from './help';
-import { type Action, type Modal, type Mode, hintKey, hints as keyMapHints, route } from './keymap';
+import {
+  type Action,
+  BUTTON_KEYS,
+  type Modal,
+  type Mode,
+  hintKey,
+  hints as keyMapHints,
+  route,
+} from './keymap';
 import {
   CARD_HEADER_ROWS,
   CONTROL_GAP,
@@ -129,7 +137,6 @@ import {
   columnText,
   fitCell,
   fitWords,
-  primaryVerb,
   rowTags,
   stateText,
   tabMark,
@@ -770,9 +777,8 @@ export function Dashboard({
   };
 
   // The tracked packages on the tab with an update, which Update all updates.
-  const outdated = tableRows(plugins, tracked, checks, tabId, 'tracked').filter(
-    (r) => r.state === 'outdated',
-  );
+  const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
+  const outdated = trackedRows.filter((r) => r.state === 'outdated');
   const updateAll = () => {
     setUpdatingAll(undefined);
     if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
@@ -918,7 +924,7 @@ export function Dashboard({
       case 'actions-run':
         return runEntry(menu?.cursor ?? 0);
       case 'actions-key':
-        return runEntry(entries.findIndex((e) => e.key === action.key));
+        return runEntry(entries.findIndex((e) => e.id === action.id));
       case 'actions-close':
         return setMenu(undefined);
       case 'update':
@@ -973,7 +979,12 @@ export function Dashboard({
     if (layered && esc !== undefined) press(esc as KeyEvent);
   };
   const keepLayer = (event: MouseEvent) => {
-    const inCard = helpOpen || search.overlay !== undefined || previewing !== undefined;
+    const inCard =
+      helpOpen ||
+      search.overlay !== undefined ||
+      previewing !== undefined ||
+      menu !== undefined ||
+      updatingAll !== undefined;
     if (layered && inCard) event.stopPropagation();
   };
 
@@ -993,7 +1004,7 @@ export function Dashboard({
   };
 
   // A click on a row moves the cursor to it, and a second click on it soon
-  // after runs its verb (`primaryVerb`).
+  // after runs its verb (`primaryAction`).
   const lastClick = useRef<{ key: string; at: number } | undefined>(undefined);
   const pressRow = (index: number) => {
     const row = rows[index];
@@ -1004,9 +1015,8 @@ export function Dashboard({
     setCursor(index);
     if (before === undefined || before.key !== row.key || now - before.at > DOUBLE_CLICK_MS) return;
     lastClick.current = undefined;
-    const verb = running === undefined ? primaryVerb(row, tracks(row.backend)) : undefined;
-    if (verb === 'track') start({ verb: 'track', rows: [row] });
-    else if (verb !== undefined) start({ verb, rows: [row] });
+    const entry = running === undefined ? primaryAction(row, tracks) : undefined;
+    if (entry !== undefined) start({ verb: entry.id, rows: entry.rows });
   };
 
   // A click on a half of the section control shows that view.
@@ -1057,9 +1067,7 @@ export function Dashboard({
     : overlay
       ? 'Search'
       : onDoctor
-        ? report !== undefined && report.length > doctorRows
-          ? `Doctor ${counter(top + 1, top + doctorRows, report.length)}`
-          : 'Doctor'
+        ? 'Doctor'
         : onBundles
           ? bundleLength > bundlePage
             ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
@@ -1072,9 +1080,7 @@ export function Dashboard({
   const filterText = filtering || filter.value !== '' ? `/${filter.value}` : '';
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
   const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
-  const trackedCount = trackable
-    ? tableRows(plugins, tracked, checks, tabId, 'tracked').length
-    : viewRows.length;
+  const trackedCount = trackable ? trackedRows.length : viewRows.length;
   const installedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'installed').length
     : 0;
@@ -1156,7 +1162,18 @@ export function Dashboard({
                   viewTo(topForDrag(rows.length, split.table, from, cells)),
               },
             }
-          : {})}
+          : onDoctor && report !== undefined && !help && !overlay
+            ? {
+                // The doctor's report scrolls in the card too, with its own track.
+                track: { length: report.length, size: doctorRows, first: top, offset: 0 },
+                mouse: {
+                  wheel: (notches: number) =>
+                    setDoctorTop(Math.max(0, Math.min(lastTop, top + notches * WHEEL_ROWS))),
+                  drag: (from: number, cells: number) =>
+                    setDoctorTop(topForDrag(report.length, doctorRows, from, cells)),
+                },
+              }
+            : {})}
       >
         {menu !== undefined ? (
           <ActionsMenu
@@ -1257,14 +1274,14 @@ export function Dashboard({
                 label={updateLabel}
                 live={canUpdate}
                 colors={theme}
-                onPress={() => pressHint('u')}
+                onPress={() => pressHint(BUTTON_KEYS.update)}
               />
               <text>{spaces(CONTROL_GAP)}</text>
               <HeaderButton
                 label={updateAllLabel}
                 live={outdated.length > 0 && running === undefined}
                 colors={theme}
-                onPress={() => pressHint('U')}
+                onPress={() => pressHint(BUTTON_KEYS.updateAll)}
               />
               {showCounter ? (
                 <text wrapMode="none" fg={theme.muted}>

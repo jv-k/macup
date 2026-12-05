@@ -256,20 +256,6 @@ export function tableRows(
     .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING, view));
 }
 
-/** What a double click on a row does (#445). */
-export type PrimaryVerb = 'update' | 'install' | 'track';
-
-/**
- * The verb a double click on `row` runs: an update when it is outdated, an
- * install when it is not installed, and a track when it is untracked on a
- * tab that tracks. A row with none of these does nothing.
- */
-export function primaryVerb(row: Row, trackable: boolean): PrimaryVerb | undefined {
-  if (row.state === 'outdated') return 'update';
-  if (row.state === 'not-installed') return 'install';
-  return trackable && !row.tracked ? 'track' : undefined;
-}
-
 /**
  * The marker after a tab's label (#445): checking while its check runs, the
  * count of tracked packages with an update, or a check when every tracked

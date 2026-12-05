@@ -25,6 +25,7 @@ import {
   HELP_COLUMN_GAP,
   HELP_KEY_GAP,
   HINT_GAP,
+  HINT_ROWS,
   OVERLAY_HEAD_ROWS,
   spaces,
 } from './layout';
@@ -98,7 +99,7 @@ export function HintLine({
 }): ReactNode {
   const { start, fill, end } = fitHints(hints, width, capBackground(colors));
   return (
-    <box flexDirection="row" height={1} flexShrink={0}>
+    <box flexDirection="row" height={HINT_ROWS} flexShrink={0}>
       {hintRun(start, colors, onPress)}
       <text>{spaces(fill)}</text>
       {hintRun(end, colors, onPress)}

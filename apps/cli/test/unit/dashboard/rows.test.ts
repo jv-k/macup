@@ -17,7 +17,6 @@ import {
   activity,
   fitCell,
   fitWords,
-  primaryVerb,
   rowTags,
   tabMark,
   tableRows,
@@ -206,26 +205,6 @@ describe('tableRows', () => {
       ['Command Line Tools', 'current'],
       ['Xcode', 'outdated'],
     ]);
-  });
-});
-
-// #445: what a double click on a row runs.
-describe('primaryVerb', () => {
-  const row = (state: Row['state'], tracked: boolean): Row =>
-    ({ key: 'k', backend: 'brew', name: 'git', state, tracked }) as Row;
-
-  it.each([
-    { case: 'updates an outdated row', state: 'outdated', tracked: true, verb: 'update' },
-    {
-      case: 'installs a row not installed',
-      state: 'not-installed',
-      tracked: true,
-      verb: 'install',
-    },
-    { case: 'tracks an untracked row', state: 'current', tracked: false, verb: 'track' },
-    { case: 'leaves a tracked current row', state: 'current', tracked: true, verb: undefined },
-  ] as const)('$case', ({ state, tracked, verb }) => {
-    expect(primaryVerb(row(state, tracked), true)).toBe(verb);
   });
 });
 

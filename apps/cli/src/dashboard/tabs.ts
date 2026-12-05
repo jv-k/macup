@@ -34,15 +34,19 @@ export interface Tab {
   readonly badge?: string;
 }
 
+/** A tab's label where its plugin's id is not the word for it (#445). */
+const LABELS: Readonly<Record<string, string>> = { appstore: 'app store' };
+
 /** The tabs for these backends, with badges from `store`. */
 export function buildTabs(plugins: readonly Plugin[], store: TrackedStore): Tab[] {
   let total = 0;
   const backends = plugins.map((plugin): Tab => {
     const { id, configKeys } = plugin.manifest;
-    if (configKeys.length === 0) return { id, label: id };
+    const label = LABELS[id] ?? id;
+    if (configKeys.length === 0) return { id, label };
     const tracked = trackedNames(plugin, store).length;
     total += tracked;
-    return { id, label: id, badge: String(tracked) };
+    return { id, label, badge: String(tracked) };
   });
   return [
     { id: ALL_TAB, label: ALL_TAB, badge: String(total) },

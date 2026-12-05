@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APPSTORE  XCODE  SYSTEM  BUNDLES  DOCTOR                     
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                           Update   Update all 0  1 / 1 │ 
@@ -24,6 +24,6 @@ exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Next  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a Installed      ? Help  q Quit 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
 "
 `;

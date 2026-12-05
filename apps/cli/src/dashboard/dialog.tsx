@@ -19,8 +19,10 @@ import { visualWidth } from '../ui/width';
 import type { ActionEntry } from './actions';
 import {
   BUTTON_PADDING,
+  COLUMN_GAP,
   DIALOG_BUTTON_GAP,
   DIALOG_BUTTON_PADDING,
+  DIALOG_BUTTON_ROWS,
   DIALOG_LIST_ROWS,
   TITLE_GAP,
   WINDOW_BORDER,
@@ -28,7 +30,7 @@ import {
   WINDOW_PADDING,
   spaces,
 } from './layout';
-import type { Palette } from './pill';
+import { type Palette, selectedFill } from './pill';
 import { type Row, fitWords } from './rows';
 
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
@@ -40,7 +42,7 @@ const packageLine = (row: Row): string => {
     row.installed !== undefined && row.latest !== undefined
       ? `${row.installed} ${GLYPHS.arrow} ${row.latest}`
       : (row.latest ?? row.installed ?? '');
-  return `${row.name}  ${row.backend}  ${versions}`.trimEnd();
+  return [row.name, row.backend, versions].join(spaces(COLUMN_GAP)).trimEnd();
 };
 
 /** One of the dialog's buttons, filled when it has the focus. */
@@ -56,11 +58,7 @@ function Button({
   onPress: () => void;
 }): ReactNode {
   const pad = spaces(DIALOG_BUTTON_PADDING);
-  const style = focused
-    ? colors.pillSelected === undefined
-      ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
-      : { fg: colors.pillSelectedText, bg: colors.pillSelected, attributes: TextAttributes.BOLD }
-    : { fg: colors.text, bg: colors.cap };
+  const style = focused ? selectedFill(colors) : { fg: colors.text, bg: colors.cap };
   return (
     <text wrapMode="none" onMouseDown={onPress}>
       <span {...style}>{`${pad}${label}${pad}`}</span>
@@ -103,7 +101,10 @@ export function UpdateAllDialog({
   const lines = [...listed.map(packageLine), ...(more > 0 ? [`And ${more} more.`] : [])];
   const yes = `Update ${rows.length} ${noun}`;
   const buttons =
-    visualWidth(yes) + visualWidth('Cancel') + 4 * DIALOG_BUTTON_PADDING + DIALOG_BUTTON_GAP;
+    [yes, 'Cancel'].reduce(
+      (sum, label) => sum + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
+      0,
+    ) + DIALOG_BUTTON_GAP;
   const inner = Math.min(
     width - 2 * WINDOW_MARGIN - 2 * WINDOW_PADDING - WINDOW_BORDER,
     Math.max(visualWidth(question), buttons, ...lines.map(visualWidth)),
@@ -136,7 +137,7 @@ export function UpdateAllDialog({
         </text>
       ))}
       <text>{spaces(inner)}</text>
-      <box flexDirection="row" height={1}>
+      <box flexDirection="row" height={DIALOG_BUTTON_ROWS}>
         <Button label={yes} focused={focus === 0} colors={colors} onPress={onYes} />
         <text>{spaces(DIALOG_BUTTON_GAP)}</text>
         <Button label="Cancel" focused={focus === 1} colors={colors} onPress={onNo} />
@@ -196,15 +197,7 @@ export function ActionsMenu({
     >
       {entries.map((entry, i) => {
         const at = i === cursor;
-        const style = at
-          ? colors.pillSelected === undefined
-            ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
-            : {
-                fg: colors.pillSelectedText,
-                bg: colors.pillSelected,
-                attributes: TextAttributes.BOLD,
-              }
-          : { fg: colors.text };
+        const style = at ? selectedFill(colors) : { fg: colors.text };
         return (
           <text key={entry.id} wrapMode="none" onMouseDown={() => onRun(i)}>
             <span {...style}>{`${pad}${entry.label}${pad}`.padEnd(inner)}</span>

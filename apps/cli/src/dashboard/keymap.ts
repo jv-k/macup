@@ -29,6 +29,7 @@
 
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { type ScrollMove, scrollMove } from '../ui/scroll-keys';
+import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
 import type { TableView } from './rows';
@@ -120,7 +121,7 @@ export type Action =
   /** In the Actions menu: move its cursor, run the entry at it or the one a key names, or close it. */
   | { readonly kind: 'actions-move'; readonly step: 1 | -1 }
   | { readonly kind: 'actions-run' }
-  | { readonly kind: 'actions-key'; readonly key: string }
+  | { readonly kind: 'actions-key'; readonly id: ActionId }
   | { readonly kind: 'actions-close' }
   /** In Update all's dialog: y confirms, enter presses the focused button, an arrow moves the focus. */
   | { readonly kind: 'confirm-all' }
@@ -273,8 +274,16 @@ const HELP = {
   quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
 } as const satisfies Record<string, HelpRow>;
 
-/** The keys that run an entry of the Actions menu inside it (`actions.ts`). */
-const ACTION_KEYS: readonly string[] = ['u', 'i', 't', 'x'];
+/** The key that runs each entry of the Actions menu inside it (`actions.ts`). */
+const ACTION_KEYS: Readonly<Record<ActionId, string>> = {
+  update: 'u',
+  install: 'i',
+  track: 't',
+  untrack: 'x',
+};
+
+/** The keys the package card's Update and Update all buttons send when clicked. */
+export const BUTTON_KEYS = { update: 'u', updateAll: 'U' } as const;
 
 /** The keys that open a tab by its place in the bar, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -355,7 +364,7 @@ const BINDINGS: readonly Binding[] = [
     takes: (key) => key.name === 'tab' && !key.shift,
     live: always,
     action: () => ({ kind: 'tab', step: 1 }),
-    hint: { cap: 'tab', word: 'Next', drop: 8 },
+    hint: { cap: 'tab', word: 'Plugin', drop: 8 },
     help: HELP.tab,
   },
   {
@@ -400,7 +409,7 @@ const BINDINGS: readonly Binding[] = [
     takes: (key) => key.name === 'u' && !key.shift,
     live: idle,
     action: () => ({ kind: 'update' }),
-    hint: { cap: 'u', word: 'Update', drop: 11 },
+    hint: { cap: BUTTON_KEYS.update, word: 'Update', drop: 11 },
     help: HELP.update,
   },
   {
@@ -408,7 +417,7 @@ const BINDINGS: readonly Binding[] = [
     takes: (key) => key.name === 'u' && key.shift,
     live: idle,
     action: () => ({ kind: 'update-all' }),
-    hint: { cap: 'U', word: 'All', drop: 4 },
+    hint: { cap: BUTTON_KEYS.updateAll, word: 'All', drop: 4 },
     help: HELP.updateAll,
   },
   {
@@ -479,7 +488,7 @@ const BINDINGS: readonly Binding[] = [
     takes: named('a'),
     live: canTrack,
     action: () => ({ kind: 'view' }),
-    hint: { cap: 'a', word: (mode) => (trackedView(mode) ? 'Installed' : 'Tracked'), drop: 7 },
+    hint: { cap: 'a', word: 'View', drop: 7 },
     help: HELP.view,
   },
   // An open bundle: Escape goes back to the bundle table, the scroll keys
@@ -622,7 +631,16 @@ const BINDINGS: readonly Binding[] = [
   },
   quits('confirm'),
   { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
-  // The Actions menu (#445): it holds every key but these.
+  // The Actions menu (#445): it holds every key but these. Its esc comes
+  // first, so a narrow hint line keeps it.
+  {
+    layer: 'actions',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'actions-close' }),
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.escape,
+  },
   {
     layer: 'actions',
     takes: moves('row-down'),
@@ -648,20 +666,25 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'actions',
-    takes: (key) => ACTION_KEYS.includes(key.sequence),
+    takes: (key) => Object.values(ACTION_KEYS).includes(key.sequence),
     live: always,
-    action: (_mode, key) => ({ kind: 'actions-key', key: key.sequence }),
-  },
-  {
-    layer: 'actions',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'actions-close' }),
-    hint: { cap: 'esc', word: 'Close' },
-    help: HELP.escape,
+    action: (_mode, key) => ({
+      kind: 'actions-key',
+      id:
+        (Object.keys(ACTION_KEYS) as ActionId[]).find((id) => ACTION_KEYS[id] === key.sequence) ??
+        'update',
+    }),
   },
   quits('actions'),
-  // Update all's dialog (#445): it holds every key but these.
+  // Update all's dialog (#445): it holds every key but these, esc first.
+  {
+    layer: 'confirm-all',
+    takes: (key) => key.name === 'escape' || key.name === 'n',
+    live: always,
+    action: () => ({ kind: 'cancel-all' }),
+    hint: { cap: 'esc', word: 'Cancel' },
+    help: HELP.escape,
+  },
   {
     layer: 'confirm-all',
     takes: isReturn,
@@ -677,14 +700,6 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'confirm-all' }),
     hint: { cap: 'y', word: 'Update' },
     help: HELP.confirm,
-  },
-  {
-    layer: 'confirm-all',
-    takes: (key) => key.name === 'escape' || key.name === 'n',
-    live: always,
-    action: () => ({ kind: 'cancel-all' }),
-    hint: { cap: 'esc', word: 'Cancel' },
-    help: HELP.escape,
   },
   {
     layer: 'confirm-all',

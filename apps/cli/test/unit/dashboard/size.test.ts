@@ -15,36 +15,124 @@ import {
 } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
-  // Each row: the columns kept, whether State shows only its glyph, the
-  // Selected card, the gap between the cards, the gap under the top bar, the
-  // tab markers and the package rows.
   it.each([
-    { size: '120x40', width: 120, height: 40, fit: [6, false, true, 1, 1, true, 27] },
-    { size: '80x24', width: 80, height: 24, fit: [6, false, true, 1, 1, true, 11] },
+    {
+      size: '120x40',
+      width: 120,
+      height: 40,
+      columns: 6,
+      shortState: false,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 27,
+    },
+    {
+      size: '80x24',
+      width: 80,
+      height: 24,
+      columns: 6,
+      shortState: false,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 11,
+    },
     // Pin goes first, then the Plugin column.
-    { size: '72x40', width: 72, height: 40, fit: [5, false, true, 1, 1, true, 27] },
+    {
+      size: '72x40',
+      width: 72,
+      height: 40,
+      columns: 5,
+      shortState: false,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 27,
+    },
     // Then State keeps only its glyph, before Latest goes.
-    { size: '52x40', width: 52, height: 40, fit: [4, true, true, 1, 1, true, 27] },
-    { size: '42x40', width: 42, height: 40, fit: [3, true, true, 1, 1, true, 27] },
+    {
+      size: '52x40',
+      width: 52,
+      height: 40,
+      columns: 4,
+      shortState: true,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 27,
+    },
+    {
+      size: '42x40',
+      width: 42,
+      height: 40,
+      columns: 3,
+      shortState: true,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 27,
+    },
     // Without the Selected card the table takes its rows.
-    { size: '30x40', width: 30, height: 40, fit: [3, true, false, 0, 1, true, 32] },
-    { size: '20x40', width: 20, height: 40, fit: [3, true, false, 0, 1, false, 32] },
-    { size: '120x12', width: 120, height: 12, fit: [6, false, false, 0, 1, true, 4] },
+    {
+      size: '30x40',
+      width: 30,
+      height: 40,
+      columns: 3,
+      shortState: true,
+      detail: false,
+      gap: 0,
+      barGap: 1,
+      badges: true,
+      rows: 32,
+    },
+    {
+      size: '20x40',
+      width: 20,
+      height: 40,
+      columns: 3,
+      shortState: true,
+      detail: false,
+      gap: 0,
+      barGap: 1,
+      badges: false,
+      rows: 32,
+    },
+    {
+      size: '120x12',
+      width: 120,
+      height: 12,
+      columns: 6,
+      shortState: false,
+      detail: false,
+      gap: 0,
+      barGap: 1,
+      badges: true,
+      rows: 4,
+    },
     // Short of height, the gaps go before the table drops under its floor.
-    { size: '120x14', width: 120, height: 14, fit: [6, false, true, 0, 0, true, 3] },
-  ])('fits the view at $size', ({ width, height, fit: want }) => {
-    const fit = fitView(width, height);
-    expect([
-      fit.columns.length,
-      fit.shortState,
-      fit.detail,
-      fit.gap,
-      fit.barGap,
-      fit.badges,
-      fit.rows,
-    ]).toEqual(want);
+    {
+      size: '120x14',
+      width: 120,
+      height: 14,
+      columns: 6,
+      shortState: false,
+      detail: true,
+      gap: 0,
+      barGap: 0,
+      badges: true,
+      rows: 3,
+    },
+  ])('fits the view at $size', ({ size: _size, width, height, columns, ...want }) => {
+    const { columns: kept, ...fit } = fitView(width, height);
+    expect({ columns: kept.length, ...fit }).toEqual({ columns, ...want });
     // The name, installed and state columns are never dropped.
-    expect(fit.columns).toEqual(expect.arrayContaining(['name', 'installed', 'state']));
+    expect(kept).toEqual(expect.arrayContaining(['name', 'installed', 'state']));
   });
 });
 

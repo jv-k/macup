@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import YAML from 'yaml';
-import appstore, { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore';
+import appstore from '../../../plugins/appstore';
 import brew from '../../../plugins/brew';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
 import { runDoctorChecks } from '../../../src/commands/doctor';
@@ -15,6 +15,7 @@ import { bundlesDir } from '../../../src/config/paths';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { Plugin } from '../../../src/plugins/types';
 import { snapshotDir } from '../../fixtures/dir-snapshot';
+import { BOOP, receiptFallback } from '../../fixtures/receipt-fallback';
 import { recording, runMain } from '../../fixtures/run-main';
 
 let home: string;
@@ -212,32 +213,8 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
   it('keeps App Store residue with an id against a fallback listing of the same name', async () => {
     const fallback: Machine = {
       plugin: appstore,
+      fixtures: receiptFallback([BOOP]),
       onPath: ['mas', 'find', 'plutil'],
-      fixtures: [
-        { cmd: 'mas', args: ['list'], result: { stdout: '', stderr: '', exitCode: 0 } },
-        ...APP_STORE_SEARCH_DIRS.map((dir) => ({
-          cmd: 'find',
-          args: [dir, '-maxdepth', '3', '-type', 'd', '-name', '_MASReceipt'],
-          result: {
-            stdout: dir === '/Applications' ? '/Applications/Boop.app/Contents/_MASReceipt\n' : '',
-            stderr: '',
-            exitCode: 0,
-          },
-        })),
-        {
-          cmd: 'plutil',
-          args: ['-convert', 'json', '-o', '-', '/Applications/Boop.app/Contents/Info.plist'],
-          result: {
-            stdout: JSON.stringify({
-              CFBundleIdentifier: 'com.okatbest.boop',
-              CFBundleName: 'Boop',
-              CFBundleShortVersionString: '1.4.0',
-            }),
-            stderr: '',
-            exitCode: 0,
-          },
-        },
-      ],
     };
     const residue = {
       target: 'appstore',

@@ -28,7 +28,8 @@ ids match.**
 
 - `PackageRecordSchema` takes an optional `id`. Provenance, residue, Last-known packages and pins
   all extend it. `bundles/package.ts` (ADR 0089) writes the id on every App Store record it builds,
-  and puts a record's id on the ref it gives, so the listed row matches by id.
+  and puts a record's id on the ref it gives, so the listed row matches by id. (Amended below: a row
+  from the receipt fallback has no id, so it matches by name.)
 - `samePackage` in `bundles/state.ts`: when both records have an id, the same target and id make
   one package, whatever each is named. When either has none, the rule of ADR 0080 applies: target,
   kind and Package identity.
@@ -80,10 +81,13 @@ only an id the backend assigned. With no id on one side, the rule of ADR 0080 ap
 row: target, kind and Package identity. So a bundle package or a residue record that carries the App
 Store id matches a fallback row of the same name, as it did before this ADR.
 
-Alternatives considered: find the App Store id from the receipt, which needs the receipt's signed
-payload, or from Spotlight, which is the source that failed. Or mark on `PackageRef` which kind of
-id it carries, which changes the plugin contract for one fallback. Both rejected.
+Alternatives considered, and rejected:
+
+- Read the App Store id from the receipt's signed payload, or from Spotlight. Spotlight is the
+  source that failed.
+- Mark on `PackageRef` which kind of id it carries. That changes the plugin contract for one
+  fallback.
 
 A fallback-listed app that the user relabelled in a bundle matches by name, so it is missed, as it
 was before this ADR. `bundle create` leaves such an app out, as it does any app with no App Store
-id on the machine, and `mas uninstall` is not run for a ref with no id.
+id on the machine. Uninstalling a ref with no id fails without running `mas`.

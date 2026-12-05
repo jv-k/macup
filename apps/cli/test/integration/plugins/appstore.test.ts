@@ -5,6 +5,7 @@ import appstorePlugin, { APP_STORE_SEARCH_DIRS } from '../../../plugins/appstore
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { FixtureEntry } from '../../../src/exec/fixtures';
 import type { PluginContext } from '../../../src/plugins/types';
+import { BOOP, receiptFallback } from '../../fixtures/receipt-fallback';
 
 /** Every call a spied `ctx.exec.run` received, as `[cmd, ...args]`. */
 const argv = (run: { mock: { calls: unknown[][] } }): string[][] =>
@@ -73,51 +74,16 @@ describe('appstore plugin — list filesystem fallback', () => {
   });
 
   it('falls back to filesystem discovery when `mas list` is empty', async () => {
-    const findFixtures: FixtureEntry[] = APP_STORE_SEARCH_DIRS.map((dir) => ({
-      cmd: 'find',
-      args: [dir, '-maxdepth', '3', '-type', 'd', '-name', '_MASReceipt'],
-      result:
-        dir === '/Applications'
-          ? {
-              stdout:
-                '/Applications/Boop.app/Contents/_MASReceipt\n/Applications/Xcode.app/Contents/_MASReceipt\n',
-              stderr: '',
-              exitCode: 0,
-            }
-          : { stdout: '', stderr: '', exitCode: 0 },
-    }));
-    const fixtures: FixtureEntry[] = [
-      // mas returns nothing on stdout (the v6 broken-Spotlight case)
-      { cmd: 'mas', args: ['list'], result: { stdout: '', stderr: '', exitCode: 0 } },
-      { cmd: 'mas', args: ['outdated'], result: { stdout: '', stderr: '', exitCode: 0 } },
-      ...findFixtures,
+    // mas returns nothing on stdout (the v6 broken-Spotlight case)
+    const fixtures = receiptFallback([
+      BOOP,
       {
-        cmd: 'plutil',
-        args: ['-convert', 'json', '-o', '-', '/Applications/Boop.app/Contents/Info.plist'],
-        result: {
-          stdout: JSON.stringify({
-            CFBundleIdentifier: 'com.okatbest.boop',
-            CFBundleName: 'Boop',
-            CFBundleShortVersionString: '1.4.0',
-          }),
-          stderr: '',
-          exitCode: 0,
-        },
+        bundle: 'Xcode',
+        CFBundleIdentifier: 'com.apple.dt.Xcode',
+        CFBundleName: 'Xcode',
+        CFBundleShortVersionString: '15.4',
       },
-      {
-        cmd: 'plutil',
-        args: ['-convert', 'json', '-o', '-', '/Applications/Xcode.app/Contents/Info.plist'],
-        result: {
-          stdout: JSON.stringify({
-            CFBundleIdentifier: 'com.apple.dt.Xcode',
-            CFBundleName: 'Xcode',
-            CFBundleShortVersionString: '15.4',
-          }),
-          stderr: '',
-          exitCode: 0,
-        },
-      },
-    ];
+    ]);
     const ctx: PluginContext = {
       exec: new FixtureExecRunner({ fixtures, onPath: ['mas', 'find', 'plutil'] }),
       log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },

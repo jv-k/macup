@@ -439,6 +439,28 @@ export function Table({
   );
 }
 
+// The row's facts as tags, in place of a sentence: the plugin, the kind,
+// whether the applist tracks it, its pin, and how many rows are marked.
+// Each tag is a short capitalised word on the faint fill, one space apart.
+function Tags({ m, p }: { m: Model; p: Pkg }) {
+  const t = m.t;
+  const tags: [string, string][] = [
+    ...(m.marked.size ? ([[`${m.marked.size} MARKED`, t.accent]] as [string, string][]) : []),
+    [p.backend.toUpperCase(), t.text],
+    [p.kind.toUpperCase(), t.text],
+    p.tracked ? ['TRACKED', t.good] : ['NOT TRACKED', t.muted],
+    ...(p.pin ? ([[`PIN ≤ ${p.pin}`, t.warn]] as [string, string][]) : []),
+  ];
+  return (
+    <text>
+      {tags.flatMap(([label, fg], i) => [
+        i ? <span key={`g${i}`}> </span> : null,
+        <strong key={label} fg={fg} bg={t.faint}>{` ${label} `}</strong>,
+      ])}
+    </text>
+  );
+}
+
 export function Detail({ m, width }: { m: Model; width?: number }) {
   const t = m.t;
   const w = width ?? m.width - 6;
@@ -453,16 +475,7 @@ export function Detail({ m, width }: { m: Model; width?: number }) {
         {p.state === 'outdated' ? <span fg={t.warn}>{`  →  ${p.latest}`}</span> : null}
         <span fg={s.fg}>{`    ${s.g} ${s.label}`}</span>
       </text>
-      <text fg={t.muted}>
-        {fit(
-          m.marked.size
-            ? `${plural(m.marked.size, 'row')} marked.`
-            : p.tracked
-              ? `Tracked in the applist under ${p.backend} ${p.kind}s.${p.pin ? ` Pinned: it updates no further than ${p.pin}.` : ''}`
-              : `Installed by ${p.backend}. The applist does not track it.`,
-          w,
-        )}
-      </text>
+      <Tags m={m} p={p} />
     </box>
   );
 }

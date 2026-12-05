@@ -4,7 +4,7 @@
 
 import { EventEmitter } from 'node:events';
 import { Readable, Writable } from 'node:stream';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   CANCEL,
   type PromptIO,
@@ -16,6 +16,7 @@ import {
 } from '../../../src/ui/prompt';
 import { stripAnsi } from '../../../src/ui/width';
 import { underJson } from '../../fixtures/json-output';
+import { captureStreams } from '../../fixtures/streams';
 import { fakeTerminal } from '../../fixtures/terminal';
 
 class MockIn extends Readable {
@@ -158,13 +159,6 @@ describe('where a prompt draws', () => {
     { json: true, given: true, on: 'given' },
   ] as const)('json $json, output given $given: draws on $on', async ({ json, given, on }) => {
     const { input, output, signals, press } = harness();
-    const drawn = { stdout: '', stderr: '', given: '' };
-    const spies = (['stdout', 'stderr'] as const).map((name) =>
-      vi.spyOn(process[name], 'write').mockImplementation((chunk) => {
-        drawn[name] += String(chunk);
-        return true;
-      }),
-    );
     const restoreTerminal = fakeTerminal();
     const ask = async () => {
       const asked = confirm({
@@ -178,13 +172,11 @@ describe('where a prompt draws', () => {
       await press('y');
       return asked;
     };
-    try {
-      expect(await (json ? underJson(ask) : ask())).toBe(true);
-    } finally {
-      for (const spy of spies) spy.mockRestore();
-      restoreTerminal();
-    }
-    drawn.given = output.text;
+    const { result, stdout, stderr } = await captureStreams(() =>
+      json ? underJson(ask) : ask(),
+    ).finally(restoreTerminal);
+    expect(result).toBe(true);
+    const drawn = { stdout, stderr, given: output.text };
 
     expect(stripAnsi(drawn[on])).toContain('? Go?');
     for (const other of ['stdout', 'stderr', 'given'] as const) {

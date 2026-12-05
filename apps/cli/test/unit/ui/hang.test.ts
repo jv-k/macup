@@ -14,6 +14,7 @@ import {
 } from '../../../src/ui/log';
 import { paint } from '../../../src/ui/theme';
 import { stripAnsi, visualWidth } from '../../../src/ui/width';
+import { fakeTerminal } from '../../fixtures/terminal';
 
 // The width dial is module state (ADR 0060), so every test restores it: a
 // leaked width would wrap unrelated tests' rows.
@@ -166,14 +167,10 @@ describe('hanging formatters at a set width', () => {
  * paints; restores both after, once a returned promise settles.
  */
 function withTty<T>(fn: () => T): T {
-  const isTty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-  Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+  const restoreTerminal = fakeTerminal({ stdout: true });
   vi.stubEnv('NO_COLOR', undefined);
   const restore = () => {
-    // Under vitest stdout is a pipe with no own `isTTY`, so the restore is a
-    // removal, not a reassignment.
-    if (isTty) Object.defineProperty(process.stdout, 'isTTY', isTty);
-    else Reflect.deleteProperty(process.stdout, 'isTTY');
+    restoreTerminal();
     vi.unstubAllEnvs();
   };
   let out: T;

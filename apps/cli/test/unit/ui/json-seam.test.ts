@@ -2,33 +2,15 @@
 // to stderr and the document alone to stdout (ADR 0086); the dashboard's
 // direct write keeps stdout, because the dashboard never runs under --json.
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { print, printDirect, printDocument, printErr, setJsonOutput } from '../../../src/ui/log';
+import { captureStreams } from '../../fixtures/streams';
 
 // The bit is module state, like the wrap width, so a leaked one would move
 // unrelated tests' lines to stderr.
 afterEach(() => {
   setJsonOutput(false);
-  vi.restoreAllMocks();
 });
-
-/** What each stream received during `write`, console and raw writes alike. */
-function capture(write: () => void): { stdout: string; stderr: string } {
-  const out: string[] = [];
-  const err: string[] = [];
-  const line = (into: string[]) => (text: unknown) => void into.push(`${String(text)}\n`);
-  const raw = (into: string[]) => (chunk: unknown) => {
-    into.push(String(chunk));
-    return true;
-  };
-  vi.spyOn(console, 'log').mockImplementation(line(out));
-  vi.spyOn(console, 'error').mockImplementation(line(err));
-  vi.spyOn(process.stdout, 'write').mockImplementation(raw(out) as typeof process.stdout.write);
-  vi.spyOn(process.stderr, 'write').mockImplementation(raw(err) as typeof process.stderr.write);
-  write();
-  vi.restoreAllMocks();
-  return { stdout: out.join(''), stderr: err.join('') };
-}
 
 const DOCUMENT = { packages: [{ name: 'jq' }] };
 const DOCUMENT_TEXT = `${JSON.stringify(DOCUMENT, null, 2)}\n`;
@@ -62,6 +44,7 @@ describe('the json bit at the print seam (#436)', () => {
     },
   ])('$call with the json bit $json', (row) => {
     setJsonOutput(row.json);
-    expect(capture(row.write)).toEqual({ stdout: row.stdout, stderr: row.stderr });
+    const { stdout, stderr } = captureStreams(row.write, { console: true });
+    expect({ stdout, stderr }).toEqual({ stdout: row.stdout, stderr: row.stderr });
   });
 });

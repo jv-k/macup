@@ -18,18 +18,19 @@ import { TracingExecRunner } from '../../../src/exec/tracing';
 import type { ExecRunner, PackageStatus } from '../../../src/plugins/types';
 import { computeLineDiff, formatDiff } from '../../../src/ui/diff';
 import * as log from '../../../src/ui/log';
+import { fakeTerminal } from '../../fixtures/terminal';
 
-const isTTY = process.stdout.isTTY;
+let restoreTerminal: () => void;
 
 beforeEach(() => {
   vi.stubEnv('NO_COLOR', '');
-  process.stdout.isTTY = false as never;
+  restoreTerminal = fakeTerminal({ stdout: false });
   log.setWrapColumns(0);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  process.stdout.isTTY = isTTY;
+  restoreTerminal();
   log.setWrapColumns(undefined);
 });
 

@@ -9,6 +9,16 @@ export interface Info {
   lines: string[];
 }
 
+// Per-package details, so each row shows its own output.
+const APPS: Record<string, { id: number; by: string; price: string }> = {
+  '1Password 7': { id: 1333542190, by: 'AgileBits Inc.', price: 'Free' },
+  'Things 3': { id: 904280696, by: 'Cultured Code GmbH & Co. KG', price: '9.99 GBP' },
+};
+const PIP: Record<string, string> = {
+  httpie: 'HTTPie: a modern, user-friendly command-line HTTP client for the API era.',
+  black: 'The uncompromising code formatter.',
+};
+
 export function infoFor(p: Pkg): Info {
   const v = p.installed || 'not installed';
   switch (p.backend) {
@@ -52,7 +62,7 @@ export function infoFor(p: Pkg): Info {
     case 'npm':
     case 'pnpm':
       return {
-        command: `npm view ${p.name}`,
+        command: `${p.backend} view ${p.name}`,
         lines: [
           `${p.name}@${p.latest || v} | MIT | deps: 4 | versions: 286`,
           `https://www.npmjs.com/package/${p.name}`,
@@ -68,7 +78,26 @@ export function infoFor(p: Pkg): Info {
     case 'pip':
       return {
         command: `pip show ${p.name}`,
-        lines: [`Name: ${p.name}`, `Version: ${v}`, `Summary: A command line HTTP client`, `License: BSD`, `Location: ~/.local/lib/python3.12`, `Requires: requests, rich`, `Required-by:`],
+        lines: [
+          `Name: ${p.name}`,
+          `Version: ${v}`,
+          `Summary: ${PIP[p.name] ?? 'A Python package'}`,
+          `License: BSD`,
+          `Location: ~/.local/lib/python3.12`,
+          `Requires: requests, rich`,
+          `Required-by:`,
+        ],
+      };
+    case 'go':
+      return {
+        command: `go version -m ~/go/bin/${p.name}`,
+        lines: [
+          `~/go/bin/${p.name}: go1.23.4`,
+          `	path	golang.org/x/tools/${p.name}`,
+          `	mod	golang.org/x/tools/${p.name}	v${v}`,
+          `	build	GOOS=darwin`,
+          `	build	GOARCH=arm64`,
+        ],
       };
     case 'cargo':
       return {
@@ -77,13 +106,24 @@ export function infoFor(p: Pkg): Info {
       };
     case 'appstore':
       return {
-        command: `mas info ${p.name}`,
-        lines: [`${p.name} ${p.latest || v} [9.99 GBP]`, `By: Cultured Code GmbH & Co. KG`, `Released: 2026-11-18`, `Minimum OS: 13.0`, `Size: 32.4 MB`, `From: https://apps.apple.com/app/id904280696`],
+        command: `mas info ${APPS[p.name]?.id ?? 0}`,
+        lines: [
+          `${p.name} ${p.latest || v} [${APPS[p.name]?.price ?? 'Free'}]`,
+          `By: ${APPS[p.name]?.by ?? 'Unknown developer'}`,
+          `Released: 2026-11-18`,
+          `Minimum OS: 13.0`,
+          `Size: 32.4 MB`,
+          `From: https://apps.apple.com/app/id${APPS[p.name]?.id ?? 0}`,
+        ],
       };
     default:
       return {
         command: `softwareupdate --list`,
-        lines: [`Finding available software`, `* Label: ${p.name}`, `  Title: ${p.name}, Version: ${p.latest || v}, Recommended: YES`],
+        lines: [
+          `Finding available software`,
+          `* Label: ${p.name}`,
+          `  Title: ${p.name}, Version: ${p.latest || v}, Recommended: YES`,
+        ],
       };
   }
 }

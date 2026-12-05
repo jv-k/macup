@@ -71,8 +71,8 @@ const STEPS: Step[] = [
       '==> Downloading https://release.files.ghostty.org/1.1.0/Ghostty.dmg',
       '######################################################################## 100.0%',
       '==> Upgrading ghostty',
-      '==> Backing App \'Ghostty.app\' up to \'/opt/homebrew/Caskroom/ghostty/1.0.1/Ghostty.app\'',
-      '==> Moving App \'Ghostty.app\' to \'/Applications/Ghostty.app\'',
+      "==> Backing App 'Ghostty.app' up to '/opt/homebrew/Caskroom/ghostty/1.0.1/Ghostty.app'",
+      "==> Moving App 'Ghostty.app' to '/Applications/Ghostty.app'",
       '==> Purging files for version 1.0.1 of Cask ghostty',
     ],
     res: { state: 'ok', text: 'Upgraded to 1.1.0' },
@@ -80,7 +80,14 @@ const STEPS: Step[] = [
   {
     title: 'Upgrade eslint  9.39.2 → 10.2.0',
     where: 'npm global',
-    out: ['npm install --global eslint@10.2.0', '', 'changed 92 packages in 6s', '', '31 packages are looking for funding', '  run `npm fund` for details'],
+    out: [
+      'npm install --global eslint@10.2.0',
+      '',
+      'changed 92 packages in 6s',
+      '',
+      '31 packages are looking for funding',
+      '  run `npm fund` for details',
+    ],
     res: { state: 'ok', text: 'Upgraded to 10.2.0' },
   },
   {
@@ -123,7 +130,12 @@ const STEPS: Step[] = [
 
 export const UPDATE_TOTAL = STEPS.length;
 
-export function updateLines(ticks: number): { lines: Line[]; done: boolean; current: number; label: string } {
+export function updateLines(ticks: number): {
+  lines: Line[];
+  done: boolean;
+  current: number;
+  label: string;
+} {
   const lines: Line[] = [];
   let t = 0;
   let current = 0;
@@ -185,8 +197,18 @@ const CHECKS: Check[] = [
     details: ['/usr/bin comes before /opt/homebrew/bin, so the system git and curl win.'],
     fix: 'Put /opt/homebrew/bin before /usr/bin in ~/.zprofile',
   },
-  { group: 'Environment', state: 'ok', name: 'Xcode CLT', text: '15.3, at /Library/Developer/CommandLineTools' },
-  { group: 'Environment', state: 'ok', name: 'Network', text: 'formulae.brew.sh and registry.npmjs.org answer' },
+  {
+    group: 'Environment',
+    state: 'ok',
+    name: 'Xcode CLT',
+    text: '15.3, at /Library/Developer/CommandLineTools',
+  },
+  {
+    group: 'Environment',
+    state: 'ok',
+    name: 'Network',
+    text: 'formulae.brew.sh and registry.npmjs.org answer',
+  },
   { group: 'Environment', state: 'ok', name: 'Disk', text: '412 GB free of 994 GB' },
   { group: 'Applist', state: 'ok', name: 'File', text: '~/.config/macup/applist.yaml parses' },
   {
@@ -212,21 +234,40 @@ const CHECKS: Check[] = [
     state: 'bad',
     name: 'pnpm',
     text: 'The list probe failed with exit 1',
-    details: ['pnpm list --global --json', 'ERR_PNPM_NO_GLOBAL_BIN_DIR  Unable to find the global bin directory'],
+    details: [
+      'pnpm list --global --json',
+      'ERR_PNPM_NO_GLOBAL_BIN_DIR  Unable to find the global bin directory',
+    ],
     fix: 'Run pnpm setup, then open a new shell',
   },
   { group: 'Plugins', state: 'ok', name: 'pip', text: '24.3, 2 installed, 1 tracked' },
   { group: 'Plugins', state: 'ok', name: 'cargo', text: '1.83.0, 2 installed, 2 tracked' },
-  { group: 'Plugins', state: 'ok', name: 'mas', text: '1.8.6, signed in to the App Store' },
-  { group: 'Plugins', state: 'ok', name: 'xcode', text: 'Xcode 15.2 and the Command Line Tools found' },
-  { group: 'Plugins', state: 'ok', name: 'system', text: 'softwareupdate answers, 1 update pending' },
+  {
+    group: 'Plugins',
+    state: 'ok',
+    name: 'appstore',
+    text: 'mas 1.8.6, signed in to the App Store',
+  },
+  { group: 'Plugins', state: 'ok', name: 'go', text: 'go 1.23.4, GOBIN is on PATH' },
+  {
+    group: 'Plugins',
+    state: 'ok',
+    name: 'xcode',
+    text: 'Xcode 15.2 and the Command Line Tools found',
+  },
+  {
+    group: 'Plugins',
+    state: 'ok',
+    name: 'system',
+    text: 'softwareupdate answers, 1 update pending',
+  },
   { group: 'Bundles', state: 'ok', name: 'base', text: 'Adopted, 12 packages, in step' },
   { group: 'Bundles', state: 'ok', name: 'cli', text: 'Adopted, 6 packages, in step' },
   {
     group: 'Bundles',
     state: 'warn',
     name: 'web',
-    text: 'Dangling: the source is gone, the last-known set is in use',
+    text: 'Dangling. The source is gone. macup uses the last-known set.',
     details: ['https://example.com/bundles/web.yaml answered 404 on 2026-12-03.'],
     fix: 'Run macup bundle update web, or back it out with macup bundle uninstall web',
   },
@@ -234,7 +275,7 @@ const CHECKS: Check[] = [
   { group: 'Cache', state: 'ok', name: 'Log', text: '~/Library/Logs/macup/macup.jsonl, 2.1 MB' },
 ];
 
-export function doctorLines(ticks: number): { lines: Line[]; done: boolean } {
+export function doctorLines(ticks: number): { lines: Line[]; done: boolean; total: number } {
   const shown = Math.min(CHECKS.length, Math.floor(ticks / 2));
   const done = shown === CHECKS.length;
   const seen = CHECKS.slice(0, shown);
@@ -242,7 +283,11 @@ export function doctorLines(ticks: number): { lines: Line[]; done: boolean } {
   const lines: Line[] = [];
   lines.push(
     done
-      ? { k: 'text', text: `${n('ok')} passed, ${n('warn')} warnings, ${n('bad')} error`, tone: n('bad') ? 'bad' : 'warn' }
+      ? {
+          k: 'text',
+          text: `${n('ok')} passed, ${n('warn')} warnings, ${n('bad')} error`,
+          tone: n('bad') ? 'bad' : 'warn',
+        }
       : { k: 'res', state: 'run', text: `Running check ${shown + 1} of ${CHECKS.length}` },
   );
   const groups = [...new Set(CHECKS.map((c) => c.group))];
@@ -267,7 +312,7 @@ export function doctorLines(ticks: number): { lines: Line[]; done: boolean } {
     }
     if (lines[lines.length - 1].k === 'blank') lines.pop();
   }
-  return { lines, done };
+  return { lines, done, total: CHECKS.length };
 }
 
 // ---------- help ----------
@@ -288,25 +333,26 @@ const HELP: [string, [string, string][]][] = [
   [
     'Act on packages',
     [
-      ['space', 'Mark the row for a batch'],
+      ['space', 'Mark the row, then move to the next row'],
+      ['enter', 'Show the actions for the marked rows, or for the row at the cursor'],
       ['u', 'Update the marked rows, or the row at the cursor'],
       ['U', 'Update everything that is outdated in this tab'],
       ['i', 'Install the row at the cursor'],
-      ['t', 'Track the row in the applist'],
-      ['x', 'Untrack the row'],
-      ['p', 'Pin the row to its installed version'],
+      ['t', 'Track or untrack the row'],
       ['s', 'Search the backend for a new package'],
+      ['r', 'Check every backend again'],
     ],
   ],
   [
     'Windows',
     [
-      ['D', 'Doctor: check the setup and say how to fix it'],
-      ['I', 'Info: show or hide the sidebar with the backend\'s info for the row'],
-      ['S', 'System: the facts about this Mac'],
-      ['o', 'Output of the last run'],
-      ['?', 'This help'],
-      ['esc', 'Close the window on top'],
+      ['D', 'Check the setup and show how to fix it'],
+      ['I', "Show or hide the backend's info for the row"],
+      ['S', 'Show the facts about this Mac'],
+      ['A', 'Show the version, the author and the homepage'],
+      ['o', 'Show the output of the last run'],
+      ['?', 'Show this help'],
+      ['esc', 'Close the window on top, clear the filter or clear the marks'],
     ],
   ],
   [
@@ -330,10 +376,21 @@ const HELP: [string, [string, string][]][] = [
   ['Leave', [['q', 'Quit and print what changed to the scrollback']]],
 ];
 
+// What macup is and does, at the top of the help.
+const ABOUT_TEXT = [
+  'macup installs bundles of apps and tools for your workflows, and keeps every package and app on your Mac up to date from one place. A plugin drives each backend: Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode and macOS updates.',
+  'You list the packages that you care about in one file, the applist. macup calls them tracked. It asks each backend for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version that macup can install for a package. A skip list leaves a package alone. A bundle is a named set of packages that you can install on a new Mac in one step.',
+  'This Dashboard shows the same packages as the command line and runs the same installs and updates. Every action here also works as a command, for example macup brew update or macup doctor.',
+];
+
 export function helpLines(): Line[] {
-  const lines: Line[] = [];
-  for (const [i, [title, keys]] of HELP.entries()) {
+  const lines: Line[] = [{ k: 'head', title: 'About macup' }, { k: 'blank' }];
+  ABOUT_TEXT.forEach((p, i) => {
     if (i) lines.push({ k: 'blank' });
+    lines.push({ k: 'text', text: p, tone: 'text' });
+  });
+  for (const [title, keys] of HELP) {
+    lines.push({ k: 'blank' });
     lines.push({ k: 'head', title });
     lines.push({ k: 'blank' });
     for (const [key, text] of keys) lines.push({ k: 'key', key, text });

@@ -6,7 +6,11 @@ import type { Float } from './parts';
 
 const width = Number(process.argv[2] ?? 120);
 const height = Number(process.argv[3] ?? 36);
-const scenes: [number, Float, number, string, boolean?][] = [
+const MARKS = ['brew/git', 'brew/fd', 'npm/eslint'];
+const scenes: [number, Float, number, string, boolean?, boolean?, string[]?][] = [
+  [3, null, 0, 'D + marks', false, false, MARKS],
+  [3, 'actions', 0, 'D + actions', false, false, MARKS],
+  [3, null, 0, 'D + Alt held', false, true],
   [3, null, 0, 'D'],
   [3, null, 0, 'D + Info', true],
   [0, null, 0, 'A'],
@@ -15,10 +19,23 @@ const scenes: [number, Float, number, string, boolean?][] = [
   [0, 'update', 60, 'A + update, mid-run'],
   [0, 'update', 400, 'A + update, finished'],
   [0, 'doctor', 400, 'A + doctor'],
-  [0, 'help', 0, 'A + help'],
+  [3, 'help', 0, 'D + help'],
+  [3, 'about', 0, 'D + about'],
+  [3, 'loading', 0, 'D + loading'],
 ];
-for (const [v, f, ticks, label, info] of scenes) {
-  const { renderer, renderOnce, captureCharFrame } = await testRender(<App variant0={v} theme0={3} float0={f} ticks0={ticks} info0={info} />, { width, height });
+for (const [v, f, ticks, label, info, alt, marks] of scenes) {
+  const { renderer, renderOnce, captureCharFrame } = await testRender(
+    <App
+      variant0={v}
+      theme0={3}
+      float0={f}
+      ticks0={ticks}
+      info0={info}
+      alt0={alt}
+      marks0={marks}
+    />,
+    { width, height },
+  );
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
   await new Promise((r) => setTimeout(r, 250));
   await renderOnce();

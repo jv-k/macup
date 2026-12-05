@@ -9,12 +9,21 @@
 import type { ReactNode } from 'react';
 import type { Pkg } from './data';
 import { BACKENDS, SYSTEM } from './data';
+import { ABOUT, AboutBody, APPLES, Apple, Wordmark, WORDMARK_WIDTH } from './brand';
 import type { Line, Tone } from './script';
 import { doctorLines, helpLines, updateLines } from './script';
 import type { Theme } from './theme';
 
 export type Section = 'tracked' | 'all';
-export type Float = null | 'doctor' | 'system' | 'loading' | 'update' | 'help';
+export type Float =
+  | null
+  | 'doctor'
+  | 'system'
+  | 'loading'
+  | 'update'
+  | 'help'
+  | 'about'
+  | 'actions';
 
 export interface Model {
   t: Theme;
@@ -34,7 +43,43 @@ export interface Model {
   follow: boolean; // the open window keeps its last line in view
   hints: [string, string][];
   info: boolean; // the Info sidebar is open
+  alt: boolean; // Alt is held: every button shows its key
   infoTicks: number; // ticks since the selected row changed
+  marked: ReadonlySet<string>; // the marked rows, by pkgKey
+  actions: Action[]; // what enter offers for the target rows
+  menuAt: number; // the Actions menu's cursor
+  target: number; // how many rows an action applies to
+}
+
+export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;
+
+export type ActionId = 'update' | 'install' | 'track' | 'untrack' | 'info';
+export interface Action {
+  id: ActionId;
+  key: string;
+  label: string;
+}
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+// The actions that apply to the target rows: the marked rows, or the row at
+// the cursor when none is marked. Each one names how many rows it touches.
+export function actionsFor(target: Pkg[], sidebar: boolean): Action[] {
+  const out: Action[] = [];
+  const outdated = target.filter((p) => p.state === 'outdated').length;
+  const missing = target.filter((p) => p.state === 'missing').length;
+  const untracked = target.filter((p) => !p.tracked).length;
+  const tracked = target.length - untracked;
+  if (outdated)
+    out.push({ id: 'update', key: 'u', label: `Update ${plural(outdated, 'package')}` });
+  if (missing)
+    out.push({ id: 'install', key: 'i', label: `Install ${plural(missing, 'package')}` });
+  if (untracked)
+    out.push({ id: 'track', key: 't', label: `Track ${plural(untracked, 'package')}` });
+  if (tracked)
+    out.push({ id: 'untrack', key: 'x', label: `Untrack ${plural(tracked, 'package')}` });
+  if (sidebar && target.length === 1) out.push({ id: 'info', key: 'I', label: 'Show the info' });
+  return out;
 }
 
 export interface Actions {
@@ -46,9 +91,14 @@ export interface Actions {
   wScroll(delta: number): void;
   track(): void;
   toggleInfo(): void;
+  mark(): void;
+  runAction(id: ActionId): void;
 }
 
-export const TABS = [{ id: 'all', label: 'ALL' }, ...BACKENDS.map((b) => ({ id: b.id, label: b.label.toUpperCase() }))];
+export const TABS = [
+  { id: 'all', label: 'ALL' },
+  ...BACKENDS.map((b) => ({ id: b.id, label: b.label.toUpperCase() })),
+];
 
 const FRAMES = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
 export const spin = (m: Model) => FRAMES[m.tick % FRAMES.length];
@@ -79,18 +129,67 @@ export function tabWindow(widths: number[], active: number, avail: number): [num
 
 export const countFor = (all: Pkg[], tab: number, section: Section) => {
   const id = TABS[tab]?.id;
-  return all.filter((p) => (id === 'all' || p.backend === id) && (section === 'all' || p.tracked)).length;
+  return all.filter((p) => (id === 'all' || p.backend === id) && (section === 'all' || p.tracked))
+    .length;
 };
 
 export const outdatedFor = (all: Pkg[], tab: number) => {
   const id = TABS[tab]?.id;
-  return all.filter((p) => (id === 'all' || p.backend === id) && p.tracked && p.state === 'outdated').length;
+  return all.filter(
+    (p) => (id === 'all' || p.backend === id) && p.tracked && p.state === 'outdated',
+  ).length;
 };
 
 export const failedFor = (all: Pkg[], tab: number) => {
   const id = TABS[tab]?.id;
   return all.filter((p) => (id === 'all' || p.backend === id) && p.state === 'failed').length;
 };
+
+// The marker after a tab's label: ↓N when N tracked packages have an update,
+// ✔ when every tracked package is current. A backend whose check failed, or
+// that tracks nothing, shows no marker: neither claim would be true.
+export function tabMark(t: Theme, all: Pkg[], tab: number): { text: string; fg: string } | null {
+  const out = outdatedFor(all, tab);
+  if (out) return { text: `↓${out}`, fg: t.warn };
+  const id = TABS[tab]?.id;
+  const tracked = all.filter((p) => (id === 'all' || p.backend === id) && p.tracked);
+  if (tracked.length && tracked.every((p) => p.state === 'current'))
+    return { text: '✔', fg: t.good };
+  return null;
+}
+
+// A label that shows its key while Alt is held: the key's letter in the label
+// turns into a bright cap. A key that is not a letter of the label, such as ?
+// or a tab's number, shows as a cap in front of it. Without Alt the label is plain.
+export function keyed(
+  m: Model,
+  label: string,
+  key: string | undefined,
+  fg: string,
+  bg?: string,
+  bold = false,
+): ReactNode[] {
+  const piece = (text: string, f: string, b: string | undefined, i: number, strong = bold) =>
+    strong ? (
+      <strong key={i} fg={f} bg={b}>
+        {text}
+      </strong>
+    ) : (
+      <span key={i} fg={f} bg={b}>
+        {text}
+      </span>
+    );
+  if (!m.alt || !key) return [piece(label, fg, bg, 0)];
+  const hi = (text: string, i: number) => piece(text, m.t.onAccent, m.t.info, i, true);
+  let at = label.indexOf(key);
+  if (at < 0 && key.length === 1) at = label.toLowerCase().indexOf(key.toLowerCase());
+  if (at < 0) return [hi(key, 0), piece(` ${label}`, fg, bg, 1)];
+  return [
+    piece(label.slice(0, at), fg, bg, 0),
+    hi(label[at], 1),
+    piece(label.slice(at + 1), fg, bg, 2),
+  ];
+}
 
 // A card: rounded border, a title in the top edge, the accent border when it has focus.
 export function Card(props: {
@@ -124,18 +223,31 @@ export function Card(props: {
   );
 }
 
-// The bottom bar: a key cap in bold on a faint fill, then the action in muted text.
-export function Hints({ m }: { m: Model }) {
+// The bottom bar: a key cap in bold on a faint fill, then the action in muted
+// text. About sits at the right end as a plain button.
+export function Hints({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
+  // Drop hints from the right until the rest fit beside the About button.
+  let room = m.width - 2 - 1 - 8;
+  const shown = m.hints.filter(([k, act], i) => {
+    const w = (i ? 2 : 0) + k.length + 2 + 1 + act.length;
+    if (w > room) {
+      room = -1;
+      return false;
+    }
+    room -= w;
+    return true;
+  });
   return (
-    <box height={1} paddingLeft={1}>
+    <box height={1} paddingLeft={1} flexDirection="row" justifyContent="space-between">
       <text>
-        {m.hints.flatMap(([k, a], i) => [
+        {shown.flatMap(([k, act], i) => [
           <span key={`g${i}`}>{i ? '  ' : ''}</span>,
           <strong key={`k${i}`} fg={t.text} bg={t.faint}>{` ${k} `}</strong>,
-          <span key={`a${i}`} fg={t.muted}>{` ${a}`}</span>,
+          <span key={`a${i}`} fg={t.muted}>{` ${act}`}</span>,
         ])}
       </text>
+      <Button m={m} label="About" k="A" on={m.float === 'about'} onClick={() => a.open('about')} />
     </box>
   );
 }
@@ -151,8 +263,11 @@ export function Segmented({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
     return (
       <box onMouseDown={() => a.setSection(s)} height={1}>
         <text>
-          <strong fg={fg} bg={bg}>{` ${label} `}</strong>
-          <span fg={fg} bg={bg}>{`${n} `}</span>
+          <strong fg={fg} bg={bg}>
+            {' '}
+          </strong>
+          {keyed(m, label, s === 'all' ? 'a' : undefined, fg, bg, true)}
+          <span fg={fg} bg={bg}>{` ${n} `}</span>
         </text>
       </box>
     );
@@ -167,7 +282,7 @@ export function Segmented({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
 
 const glyph = (t: Theme, p: Pkg) =>
   p.state === 'outdated'
-    ? { g: '↑', label: 'Outdated', fg: t.warn }
+    ? { g: '↓', label: 'Outdated', fg: t.warn }
     : p.state === 'failed'
       ? { g: '✖', label: 'Failed', fg: t.bad }
       : p.state === 'missing'
@@ -175,7 +290,12 @@ const glyph = (t: Theme, p: Pkg) =>
         : { g: '✔', label: 'Current', fg: t.good };
 
 // A scroll track on the right: a thin rule with an accent thumb for the part in view.
-function Track({ m, total, visible, offset }: { m: Model; total: number; visible: number; offset: number }) {
+function Track({
+  m,
+  total,
+  visible,
+  offset,
+}: { m: Model; total: number; visible: number; offset: number }) {
   const t = m.t;
   if (total <= visible) return <box width={1} />;
   const len = Math.max(1, Math.round((visible / total) * visible));
@@ -196,35 +316,73 @@ function Track({ m, total, visible, offset }: { m: Model; total: number; visible
 
 // The package table. It windows its rows itself so the scroll track can show
 // the visible part. The wheel scrolls it, and a click moves the cursor.
-export function Table({ m, a, height, width, showBackend }: { m: Model; a: Actions; height: number; width: number; showBackend: boolean }) {
+export function Table({
+  m,
+  a,
+  height,
+  width,
+  showBackend,
+}: { m: Model; a: Actions; height: number; width: number; showBackend: boolean }) {
   const t = m.t;
   const visible = Math.max(1, height - 1);
   const rows = m.rows.slice(m.offset, m.offset + visible);
-  const w = { mark: 2, backend: showBackend ? 11 : 0, inst: 12, latest: 12, pin: 7, state: 13 };
-  const nameW = Math.max(12, Math.max(30, width) - (w.mark + w.backend + w.inst + w.latest + w.pin + w.state) - 3);
-  const header = `${fit('', w.mark)}${fit('Name', nameW)}${showBackend ? fit('Backend', w.backend) : ''}${fit('Installed', w.inst)}${fit('Latest', w.latest)}${fit('Pin', w.pin)}${fit('State', w.state)}`;
+  // The columns fit the width: Pin goes first, then Backend, then State
+  // shrinks to its glyph, then Latest goes. Name takes what is left.
+  const room = width - 2; // the scroll track and its gap
+  const dot = m.section === 'all' ? 2 : 0;
+  const lead = 3 + dot; // cursor bar, mark, space, tracked dot
+  const c = { backend: showBackend ? 11 : 0, inst: 12, latest: 12, pin: 7, state: 13 };
+  const need = () => lead + 16 + c.backend + c.inst + c.latest + c.pin + c.state;
+  if (need() > room) c.pin = 0;
+  if (need() > room) c.backend = 0;
+  if (need() > room) c.state = 3;
+  if (need() > room) c.latest = 0;
+  const nameW = Math.max(10, room - (need() - 16));
+  const header = `${fit('', lead)}${fit('Name', nameW)}${c.backend ? fit('Backend', c.backend) : ''}${fit('Installed', c.inst)}${c.latest ? fit('Latest', c.latest) : ''}${c.pin ? fit('Pin', c.pin) : ''}${c.state > 3 ? fit('State', c.state) : ''}`;
   return (
-    <box flexDirection="row" flexGrow={1} onMouseScroll={(e) => a.scroll(e.scroll?.direction === 'up' ? -3 : 3)}>
+    <box
+      flexDirection="row"
+      flexGrow={1}
+      onMouseScroll={(e) => a.scroll(e.scroll?.direction === 'up' ? -3 : 3)}
+    >
       <box flexDirection="column" flexGrow={1}>
-        <text fg={t.muted}>{header}</text>
+        <text fg={t.muted}>{fit(header, room)}</text>
         {rows.map((p, i) => {
           const idx = m.offset + i;
           const at = idx === m.cursor;
+          const on = m.marked.has(pkgKey(p));
           const s = glyph(t, p);
           const bg = at ? t.cursor : undefined;
           return (
-            <box key={`${p.backend}/${p.name}`} height={1} backgroundColor={bg} onMouseDown={() => a.setCursor(idx)}>
+            <box
+              key={pkgKey(p)}
+              height={1}
+              backgroundColor={bg}
+              onMouseDown={() => a.setCursor(idx)}
+            >
               <text bg={bg}>
-                <span fg={at ? t.accent : t.faint}>{at ? '▌ ' : '  '}</span>
-                <span fg={p.tracked ? t.accent : t.faint}>{m.section === 'all' ? (p.tracked ? '● ' : '○ ') : ''}</span>
-                <span fg={at || p.tracked || m.section === 'tracked' ? t.text : t.muted}>
-                  {`${fit(p.name, nameW - (m.section === 'all' ? 3 : 1))} `}
-                </span>
-                {showBackend ? <span fg={t.muted}>{fit(p.backend, w.backend)}</span> : null}
-                <span fg={t.muted}>{fit(p.installed || '-', w.inst)}</span>
-                <span fg={p.state === 'outdated' ? t.text : t.muted}>{fit(p.state === 'outdated' ? p.latest : '', w.latest)}</span>
-                <span fg={t.info}>{fit(p.pin, w.pin)}</span>
-                <span fg={s.fg}>{fit(`${s.g} ${s.label}`, w.state)}</span>
+                <span fg={t.accent}>{at ? '▌' : ' '}</span>
+                <span fg={t.accent}>{on ? '◆ ' : '  '}</span>
+                {dot ? (
+                  <span fg={p.tracked ? t.accent : t.faint}>{p.tracked ? '● ' : '○ '}</span>
+                ) : null}
+                {on ? (
+                  <strong fg={t.text}>{fit(p.name, nameW - 1)}</strong>
+                ) : (
+                  <span fg={at || p.tracked || m.section === 'tracked' ? t.text : t.muted}>
+                    {fit(p.name, nameW - 1)}
+                  </span>
+                )}
+                <span> </span>
+                {c.backend ? <span fg={t.muted}>{fit(p.backend, c.backend)}</span> : null}
+                <span fg={t.muted}>{fit(p.installed || '-', c.inst)}</span>
+                {c.latest ? (
+                  <span fg={p.state === 'outdated' ? t.text : t.muted}>
+                    {fit(p.state === 'outdated' ? p.latest : '', c.latest)}
+                  </span>
+                ) : null}
+                {c.pin ? <span fg={t.info}>{fit(p.pin, c.pin)}</span> : null}
+                <span fg={s.fg}>{fit(c.state > 3 ? `${s.g} ${s.label}` : s.g, c.state)}</span>
               </text>
             </box>
           );
@@ -237,8 +395,9 @@ export function Table({ m, a, height, width, showBackend }: { m: Model; a: Actio
   );
 }
 
-export function Detail({ m }: { m: Model }) {
+export function Detail({ m, width }: { m: Model; width?: number }) {
   const t = m.t;
+  const w = width ?? m.width - 6;
   const p = m.rows[m.cursor];
   if (!p) return <text fg={t.muted}>Nothing is selected.</text>;
   const s = glyph(t, p);
@@ -251,9 +410,14 @@ export function Detail({ m }: { m: Model }) {
         <span fg={s.fg}>{`    ${s.g} ${s.label}`}</span>
       </text>
       <text fg={t.muted}>
-        {p.tracked
-          ? `Tracked in the applist under ${p.backend} ${p.kind}s${p.pin ? `, pinned to ${p.pin}` : ''}.`
-          : `Installed by ${p.backend}, not tracked in the applist.`}
+        {fit(
+          m.marked.size
+            ? `${plural(m.marked.size, 'row')} marked.`
+            : p.tracked
+              ? `Tracked in the applist under ${p.backend} ${p.kind}s.${p.pin ? ` Pinned: it updates no further than ${p.pin}.` : ''}`
+              : `Installed by ${p.backend}. The applist does not track it.`,
+          w,
+        )}
       </text>
     </box>
   );
@@ -265,13 +429,21 @@ export function Detail({ m }: { m: Model }) {
 // their pager shows. The App uses the same numbers to clamp scrolling.
 export const bigWindow = (width: number, height: number) => {
   const w = Math.min(108, width - 6);
-  const h = Math.max(12, height - 5);
+  const h = Math.max(12, height - 6); // one free row under the top bar, as a margin
   return { w, h, rows: h - 5, inner: w - 2 - 4 - 2 };
 };
 
 // A floating window: a filled card in the centre with a drop shadow. The
 // backdrop takes a click outside the window and closes it.
-export function Floating(props: { m: Model; a: Actions; title: string; w: number; h: number; children: ReactNode }) {
+export function Floating(props: {
+  onClose?: () => void;
+  m: Model;
+  a: Actions;
+  title: string;
+  w: number;
+  h: number;
+  children: ReactNode;
+}) {
   const { m, a } = props;
   const t = m.t;
   const w = Math.min(props.w, m.width - 4);
@@ -280,8 +452,25 @@ export function Floating(props: { m: Model; a: Actions; title: string; w: number
   const top = Math.max(0, Math.floor((m.height - h) / 2) - 1);
   return (
     <>
-      <box position="absolute" left={0} top={0} width={m.width} height={m.height} zIndex={20} onMouseDown={() => a.open(null)} />
-      <box position="absolute" left={left + 2} top={top + 1} width={w} height={h} zIndex={21} backgroundColor={t.shadow} />
+      <box
+        position="absolute"
+        backgroundColor="#00000099"
+        left={0}
+        top={0}
+        width={m.width}
+        height={m.height}
+        zIndex={20}
+        onMouseDown={() => (props.onClose ? props.onClose() : a.open(null))}
+      />
+      <box
+        position="absolute"
+        left={left + 2}
+        top={top + 1}
+        width={w}
+        height={h}
+        zIndex={21}
+        backgroundColor={t.shadow}
+      />
       <box
         position="absolute"
         left={left}
@@ -310,8 +499,8 @@ export function Floating(props: { m: Model; a: Actions; title: string; w: number
 
 // Long output, detail and fix lines wrap to the window width at their own
 // indent, so every window line is one row and the pager can count rows.
-const INDENT = { out: 5, detail: 20, fix: 22 } as const;
-function wrapText(text: string, width: number): string[] {
+const INDENT = { out: 5, detail: 20, fix: 22, text: 3 } as const;
+export function wrapText(text: string, width: number): string[] {
   if (text.length <= width) return [text];
   const out: string[] = [];
   let rest = text;
@@ -326,17 +515,37 @@ function wrapText(text: string, width: number): string[] {
 }
 export function wrapLines(lines: Line[], inner: number): Line[] {
   return lines.flatMap((l): Line[] => {
-    if (l.k === 'out' || l.k === 'detail') return wrapText(l.text, inner - INDENT[l.k]).map((text) => ({ ...l, text }));
+    if (l.k === 'out' || l.k === 'detail' || l.k === 'text')
+      return wrapText(l.text, inner - INDENT[l.k]).map((text) => ({ ...l, text }));
+    if (l.k === 'check') {
+      const [first, ...more] = wrapText(l.text, inner - 19);
+      return [{ ...l, text: first }, ...more.map((text): Line => ({ k: 'detail', text }))];
+    }
+    if (l.k === 'key') {
+      const at = 3 + l.key.length + 2 + Math.max(1, 16 - l.key.length);
+      const [first, ...more] = wrapText(l.text, inner - at);
+      return [
+        { ...l, text: first },
+        ...more.map(
+          (text): Line => ({ k: 'detail', text: `${' '.repeat(Math.max(0, at - 20))}${text}` }),
+        ),
+      ];
+    }
     if (l.k === 'fix') {
       const [first, ...more] = wrapText(l.text, inner - INDENT.fix);
-      return [{ ...l, text: first }, ...more.map((text): Line => ({ k: 'detail', text: `  ${text}` }))];
+      return [
+        { ...l, text: first },
+        ...more.map((text): Line => ({ k: 'detail', text: `  ${text}` })),
+      ];
     }
     return [l];
   });
 }
 
-const toneFg = (t: Theme, s: Tone) => (s === 'ok' ? t.good : s === 'warn' ? t.warn : s === 'bad' ? t.bad : t.accent);
-const toneGlyph = (m: Model, s: Tone) => (s === 'ok' ? '✔' : s === 'warn' ? '!' : s === 'bad' ? '✖' : spin(m));
+const toneFg = (t: Theme, s: Tone) =>
+  s === 'ok' ? t.good : s === 'warn' ? t.warn : s === 'bad' ? t.bad : t.accent;
+const toneGlyph = (m: Model, s: Tone) =>
+  s === 'ok' ? '✔' : s === 'warn' ? '!' : s === 'bad' ? '✖' : spin(m);
 
 // One window line. A heading is a rule across the window with the action's
 // number on the left and where it runs on the right.
@@ -379,7 +588,9 @@ function WLine({ m, l, width }: { m: Model; l: Line; width: number }) {
         <text>
           <span fg={toneFg(t, l.state)}>{`   ${toneGlyph(m, l.state)} `}</span>
           <span fg={t.text}>{fit(l.name, 14)}</span>
-          <span fg={l.state === 'run' ? t.muted : l.state === 'ok' ? t.muted : t.text}>{l.text}</span>
+          <span fg={l.state === 'run' ? t.muted : l.state === 'ok' ? t.muted : t.text}>
+            {l.text}
+          </span>
         </text>
       );
     case 'detail':
@@ -392,7 +603,16 @@ function WLine({ m, l, width }: { m: Model; l: Line; width: number }) {
         </text>
       );
     case 'text': {
-      const fg = l.tone === 'good' ? t.good : l.tone === 'warn' ? t.warn : l.tone === 'bad' ? t.bad : l.tone === 'text' ? t.text : t.muted;
+      const fg =
+        l.tone === 'good'
+          ? t.good
+          : l.tone === 'warn'
+            ? t.warn
+            : l.tone === 'bad'
+              ? t.bad
+              : l.tone === 'text'
+                ? t.text
+                : t.muted;
       return <text fg={fg}>{`   ${l.text}`}</text>;
     }
     case 'key':
@@ -409,17 +629,37 @@ function WLine({ m, l, width }: { m: Model; l: Line; width: number }) {
 
 // A window that pages long output: the lines in view, a scroll track, and a
 // status row with the place in the output.
-function Pager({ m, a, title, lines: raw, status }: { m: Model; a: Actions; title: string; lines: Line[]; status: ReactNode }) {
+function Pager({
+  m,
+  a,
+  title,
+  lines: raw,
+  status,
+}: { m: Model; a: Actions; title: string; lines: Line[]; status: (room: number) => ReactNode }) {
   const t = m.t;
   const { w, h, rows, inner } = bigWindow(m.width, m.height);
   const lines = wrapLines(raw, inner);
+  const counterOffset = Math.min(m.wOffset, Math.max(0, lines.length - rows));
+  const at0 = (m.follow ? Math.max(0, lines.length - rows) : counterOffset) + 1;
+  const at1 = Math.min(lines.length, at0 + rows - 1);
+  // The place in the output, short on a narrow window so the status keeps room.
+  const counter =
+    lines.length <= rows
+      ? ''
+      : inner >= 90
+        ? `Lines ${at0} to ${at1} of ${lines.length}${m.follow ? ', following' : ''}`
+        : `${at0}-${at1} of ${lines.length}${m.follow ? ' ↓' : ''}`;
   const max = Math.max(0, lines.length - rows);
   const offset = m.follow ? max : Math.min(m.wOffset, max);
   const inView = lines.slice(offset, offset + rows);
   const last = Math.min(lines.length, offset + rows);
   return (
     <Floating m={m} a={a} title={title} w={w} h={h}>
-      <box flexDirection="row" height={rows} onMouseScroll={(e) => a.wScroll(e.scroll?.direction === 'up' ? -3 : 3)}>
+      <box
+        flexDirection="row"
+        height={rows}
+        onMouseScroll={(e) => a.wScroll(e.scroll?.direction === 'up' ? -3 : 3)}
+      >
         <box flexDirection="column" flexGrow={1}>
           {inView.map((l, i) => (
             <WLine key={offset + i} m={m} l={l} width={inner} />
@@ -429,10 +669,10 @@ function Pager({ m, a, title, lines: raw, status }: { m: Model; a: Actions; titl
       </box>
       <box height={1} />
       <box height={1} flexDirection="row" justifyContent="space-between">
-        <box height={1}>{status}</box>
-        <text fg={t.muted}>
-          {lines.length > rows ? `Lines ${offset + 1} to ${last} of ${lines.length}${m.follow ? ', following' : ''}` : ''}
-        </text>
+        <box height={1} width={Math.max(0, inner - counter.length - 2)} overflow="hidden">
+          {status(Math.max(0, inner - counter.length - 2))}
+        </box>
+        <text fg={t.muted}>{counter}</text>
       </box>
     </Floating>
   );
@@ -445,21 +685,21 @@ export function UpdateWindow({ m, a }: { m: Model; a: Actions }) {
     <Pager
       m={m}
       a={a}
-      title={u.done ? 'Update finished' : 'Updating 11 packages'}
+      title={u.done ? 'Update finished' : 'Updating 10 packages'}
       lines={u.lines}
-      status={
+      status={(room) => (
         <text>
           {u.done ? (
-            <span fg={t.text}>{'8 finished, 2 held back, 1 failed'}</span>
+            <span fg={t.text}>{fit('8 finished, 1 deferred, 1 withheld, 1 failed', room)}</span>
           ) : (
             <>
               <span fg={t.accent}>{`${spin(m)} `}</span>
               <span fg={t.text}>{`${u.current + 1} of 11`}</span>
-              <span fg={t.muted}>{`   ${u.label}`}</span>
+              <span fg={t.muted}>{fit(`   ${u.label}`, Math.max(0, room - 10))}</span>
             </>
           )}
         </text>
-      }
+      )}
     />
   );
 }
@@ -473,13 +713,66 @@ export function DoctorWindow({ m, a }: { m: Model; a: Actions }) {
       a={a}
       title="Doctor"
       lines={d.lines}
-      status={<text fg={d.done ? t.muted : t.accent}>{d.done ? 'Checked 22 things in 1.9 s' : `${spin(m)} Checking`}</text>}
+      status={() => (
+        <text fg={d.done ? t.muted : t.accent}>
+          {d.done ? `Checked ${d.total} things in 1.9 s` : `${spin(m)} Checking`}
+        </text>
+      )}
     />
   );
 }
 
 export function HelpWindow({ m, a }: { m: Model; a: Actions }) {
-  return <Pager m={m} a={a} title="Help" lines={helpLines()} status={<text fg={m.t.muted}>macup 1.0.0</text>} />;
+  return (
+    <Pager
+      m={m}
+      a={a}
+      title="Help"
+      lines={helpLines()}
+      status={() => <text fg={m.t.muted}>macup 1.0.0</text>}
+    />
+  );
+}
+
+export function AboutWindow({ m, a }: { m: Model; a: Actions }) {
+  const w = Math.min(72, m.width - 6);
+  const inner = w - 2 - 4;
+  const descRows = Math.ceil(ABOUT.description.length / inner) + 1;
+  return (
+    <Floating m={m} a={a} title="About" w={w} h={3 + 1 + 1 + 1 + descRows + 3 + 3}>
+      <AboutBody t={m.t} width={inner} />
+    </Floating>
+  );
+}
+
+// The Actions menu that enter opens: what applies to the marked rows, or to
+// the row at the cursor. Each line names how many rows it touches.
+export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
+  const t = m.t;
+  const title = m.marked.size
+    ? `Actions for ${plural(m.marked.size, 'marked row')}`
+    : `Actions for ${m.rows[m.cursor]?.name ?? ''}`;
+  const w = Math.max(40, title.length + 8);
+  return (
+    <Floating m={m} a={a} title={title} w={w} h={Math.max(1, m.actions.length) + 4}>
+      {m.actions.length ? (
+        m.actions.map((x, i) => {
+          const at = i === m.menuAt;
+          const bg = at ? t.cursor : undefined;
+          return (
+            <box key={x.id} height={1} backgroundColor={bg} onMouseDown={() => a.runAction(x.id)}>
+              <text bg={bg}>
+                <span fg={t.accent}>{at ? '▌ ' : '  '}</span>
+                {keyed(m, x.label, x.key, at ? t.text : t.muted, bg)}
+              </text>
+            </box>
+          );
+        })
+      ) : (
+        <text fg={t.muted}>Nothing applies to these rows.</text>
+      )}
+    </Floating>
+  );
 }
 
 export function SystemWindow({ m, a }: { m: Model; a: Actions }) {
@@ -496,31 +789,74 @@ export function SystemWindow({ m, a }: { m: Model; a: Actions }) {
   );
 }
 
+// The loading card: one line per backend on the left, and the brand on the
+// right, a small apple with the wordmark under it.
 export function LoadingCard({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
   const done = BACKENDS.filter((b) => m.loaded[b.id] !== undefined).length;
+  // The largest apple whose card fits on the screen, with room for the
+  // shadow and the bottom bar. No apple when even the smallest does not fit.
+  const sizeOf = (ap: (typeof APPLES)[number]) => ({
+    w: 4 + 2 + 39 + 4 + Math.max(WORDMARK_WIDTH + 1 + ABOUT.version.length + 3, ap.width) + 4,
+    h: Math.max(BACKENDS.length + 8, ap.height + 1 + 3 + 5),
+  });
+  const apple = APPLES.find((ap) => {
+    const z = sizeOf(ap);
+    return z.w <= m.width - 4 && z.h <= m.height - 4;
+  });
+  const brand = apple !== undefined;
+  const size = apple ? sizeOf(apple) : { w: 52, h: BACKENDS.length + 6 };
   return (
-    <Floating m={m} a={a} title="Checking for updates" w={52} h={BACKENDS.length + 6}>
-      <text fg={t.muted}>{`${done} of ${BACKENDS.length} backends have answered`}</text>
-      <text> </text>
-      {BACKENDS.map((b) => {
-        const r = m.loaded[b.id];
-        return (
-          <text key={b.id}>
-            {r === undefined ? (
-              <span fg={t.accent}>{`${spin(m)} `}</span>
-            ) : r === 'failed' ? (
-              <span fg={t.bad}>{'✖ '}</span>
-            ) : (
-              <span fg={t.good}>{'✔ '}</span>
-            )}
-            <span fg={t.text}>{fit(b.label, 14)}</span>
-            <span fg={r === 'failed' ? t.bad : t.muted}>
-              {r === undefined ? 'Checking' : r === 'failed' ? 'The list probe failed' : `${(r / 1000).toFixed(1)} s`}
-            </span>
-          </text>
-        );
-      })}
+    <Floating m={m} a={a} title="Checking for updates" w={size.w} h={size.h}>
+      <box flexDirection="row" justifyContent="space-between">
+        <box flexDirection="column" marginTop={brand ? 1 : 0} paddingLeft={brand ? 2 : 0}>
+          <text fg={t.muted}>{`${done} of ${BACKENDS.length} backends have answered`}</text>
+          <text> </text>
+          {BACKENDS.map((b) => {
+            const r = m.loaded[b.id];
+            return (
+              <text key={b.id}>
+                {r === undefined ? (
+                  <span fg={t.accent}>{`${spin(m)} `}</span>
+                ) : r === 'failed' ? (
+                  <span fg={t.bad}>{'✖ '}</span>
+                ) : (
+                  <span fg={t.good}>{'✔ '}</span>
+                )}
+                <span fg={t.text}>{fit(b.label, 14)}</span>
+                <span fg={r === 'failed' ? t.bad : t.muted}>
+                  {r === undefined
+                    ? 'Checking'
+                    : r === 'failed'
+                      ? 'The list probe failed'
+                      : `${(r / 1000).toFixed(1)} s`}
+                </span>
+              </text>
+            );
+          })}
+        </box>
+        {brand ? (
+          <box
+            flexDirection="column"
+            alignItems="center"
+            width={Math.max(WORDMARK_WIDTH + 1 + ABOUT.version.length + 3, apple.width) + 4}
+            marginTop={1}
+          >
+            <Apple rows={apple.rows} />
+            <text> </text>
+            <box flexDirection="row" gap={1}>
+              <Wordmark />
+              <box flexDirection="column" justifyContent="center">
+                <text>
+                  <span fg={t.good}>{'\ue0b6'}</span>
+                  <strong fg={t.onAccent} bg={t.good}>{`v${ABOUT.version}`}</strong>
+                  <span fg={t.good}>{'\ue0b4'}</span>
+                </text>
+              </box>
+            </box>
+          </box>
+        ) : null}
+      </box>
     </Floating>
   );
 }
@@ -531,11 +867,15 @@ export function Floats({ m, a }: { m: Model; a: Actions }) {
   if (m.float === 'loading') return <LoadingCard m={m} a={a} />;
   if (m.float === 'update') return <UpdateWindow m={m} a={a} />;
   if (m.float === 'help') return <HelpWindow m={m} a={a} />;
+  if (m.float === 'about') return <AboutWindow m={m} a={a} />;
+  if (m.float === 'actions') return <ActionsWindow m={m} a={a} />;
   return null;
 }
 
 // The lines of the open window, so the App can clamp its scrolling.
-export function windowLength(m: Pick<Model, 'float' | 'doctorTicks' | 'updateTicks' | 'width' | 'height'>): number {
+export function windowLength(
+  m: Pick<Model, 'float' | 'doctorTicks' | 'updateTicks' | 'width' | 'height'>,
+): number {
   const inner = bigWindow(m.width, m.height).inner;
   if (m.float === 'update') return wrapLines(updateLines(m.updateTicks).lines, inner).length;
   if (m.float === 'doctor') return wrapLines(doctorLines(m.doctorTicks).lines, inner).length;
@@ -544,26 +884,49 @@ export function windowLength(m: Pick<Model, 'float' | 'doctorTicks' | 'updateTic
 }
 
 // A top-bar button that opens a floating window. A click opens it.
-export function Button({ m, label, onClick }: { m: Model; label: string; onClick: () => void }) {
+export function Button({
+  m,
+  label,
+  k,
+  on,
+  onClick,
+}: { m: Model; label: string; k?: string; on?: boolean; onClick: () => void }) {
   const t = m.t;
+  const fg = on ? t.onAccent : t.text;
+  const bg = on ? t.accent : t.faint;
   return (
-    <box height={1} onMouseDown={onClick}>
+    <box height={1} onMouseDown={onClick} flexShrink={0}>
       <text>
-        <span fg={t.text} bg={t.faint}>{` ${label} `}</span>
+        <span fg={fg} bg={bg}>
+          {' '}
+        </span>
+        {keyed(m, label, k, fg, bg)}
+        <span fg={fg} bg={bg}>
+          {' '}
+        </span>
       </text>
     </box>
   );
 }
 
 // The prototype's own bar, not part of the design: magenta so it reads apart.
-export function Switcher({ variant, name, theme, note }: { variant: string; name: string; theme: string; note: string }) {
+export function Switcher({
+  variant,
+  name,
+  theme,
+  note,
+}: { variant: string; name: string; theme: string; note: string }) {
   return (
     <box height={1} flexDirection="row" justifyContent="center">
       <text>
-        <strong fg="#ffffff" bg="#8a2be2">{' PROTOTYPE '}</strong>
+        <strong fg="#ffffff" bg="#8a2be2">
+          {' PROTOTYPE '}
+        </strong>
         <span fg="#ffffff" bg="#5b1d99">{`  [ ]  ${variant} ${name}  `}</span>
         <span fg="#ffffff" bg="#4a1880">{`  c C  ${theme}, ${note}  `}</span>
-        <span fg="#ffffff" bg="#3a1366">{'  L  Loading card  '}</span>
+        <span fg="#ffffff" bg="#3a1366">
+          {'  L  Loading card  '}
+        </span>
       </text>
     </box>
   );

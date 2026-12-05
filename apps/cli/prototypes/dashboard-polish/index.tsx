@@ -7,6 +7,7 @@
 // D is the owner's pick and opens first, in Monokai Pro.
 // [ and ] switch the layout. c and C switch the colours. L replays the loading
 // card. Every other key is in the bottom bar or in the help window (?).
+// Hold Alt to see each button's key.
 // The mouse works on tabs, rows, the section halves, the buttons and tiles,
 // and the wheel scrolls the card or window under the pointer. q quits.
 // Nothing runs a backend.
@@ -16,24 +17,31 @@ import { createRoot, useKeyboard, useRenderer, useTerminalDimensions } from '@op
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BACKENDS, PACKAGES } from './data';
 import type { Actions, Float, Model, Section } from './parts';
-import { Floats, Switcher, TABS, bigWindow, windowLength } from './parts';
+import { Floats, Switcher, TABS, actionsFor, bigWindow, pkgKey, windowLength } from './parts';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 
-const MAIN_HINTS: [string, string][] = [
-  ['tab', 'Backend'],
-  ['↑↓', 'Move'],
-  ['a', 'View'],
-  ['t', 'Track'],
-  ['I', 'Info'],
-  ['u', 'Update'],
-  ['D', 'Doctor'],
-  ['S', 'System'],
-  ['?', 'Help'],
-  ['q', 'Quit'],
-];
+// The main view's hints. The bar drops them from the right when it is short,
+// so the most used come first.
+function mainHints(o: { section: Section; marks: number; sidebar: boolean }): [string, string][] {
+  return [
+    ...(o.marks ? ([['esc', 'Clear marks']] as [string, string][]) : []),
+    ['↑↓', 'Move'],
+    ['space', 'Mark'],
+    ['enter', 'Actions'],
+    ['tab', 'Backend'],
+    ['a', 'View'],
+    ['t', o.section === 'tracked' ? 'Untrack' : 'Track'],
+    ...(o.sidebar ? ([['I', 'Info']] as [string, string][]) : []),
+    ['u', 'Update'],
+    ['D', 'Doctor'],
+    ['S', 'System'],
+    ['?', 'Help'],
+    ['q', 'Quit'],
+  ];
+}
 
 const PAGER_HINTS: [string, string][] = [
   ['↑↓', 'Scroll'],
@@ -41,11 +49,31 @@ const PAGER_HINTS: [string, string][] = [
   ['g G', 'Top, end'],
 ];
 
-export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: number; theme0?: number; float0?: Float; ticks0?: number; info0?: boolean }) {
+export function App({
+  variant0,
+  theme0,
+  float0,
+  ticks0,
+  info0,
+  alt0,
+  marks0,
+}: {
+  variant0?: number;
+  theme0?: number;
+  float0?: Float;
+  ticks0?: number;
+  info0?: boolean;
+  alt0?: boolean;
+  marks0?: string[];
+}) {
   const renderer = useRenderer();
   const { width, height } = useTerminalDimensions();
-  const [variant, setVariant] = useState(variant0 ?? VARIANTS.findIndex((v) => v.key === (arg('variant') ?? 'D')));
-  const [themeIdx, setThemeIdx] = useState(theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Pro')));
+  const [variant, setVariant] = useState(
+    variant0 ?? VARIANTS.findIndex((v) => v.key === (arg('variant') ?? 'D')),
+  );
+  const [themeIdx, setThemeIdx] = useState(
+    theme0 ?? THEMES.findIndex((t) => t.name === (arg('theme') ?? 'Monokai Pro')),
+  );
   const [tab, setTabState] = useState(0);
   const [section, setSectionState] = useState<Section>('tracked');
   const [cursor, setCursorState] = useState(0);
@@ -59,11 +87,16 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
   const [follow, setFollow] = useState(float0 === 'update');
   const [pkgs, setPkgs] = useState(PACKAGES);
   const [info, setInfo] = useState(info0 ?? false);
+  const [alt, setAlt] = useState(alt0 ?? false);
+  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set(marks0 ?? []));
+  const [menuAt, setMenuAt] = useState(0);
   const [infoAt, setInfoAt] = useState(info0 ? -10 : 0);
 
   const rows = useMemo(() => {
     const id = TABS[tab].id;
-    return pkgs.filter((p) => (id === 'all' || p.backend === id) && (section === 'all' || p.tracked));
+    return pkgs.filter(
+      (p) => (id === 'all' || p.backend === id) && (section === 'all' || p.tracked),
+    );
   }, [pkgs, tab, section]);
 
   const visible = Math.max(3, height - VARIANTS[variant].chrome);
@@ -85,7 +118,10 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
     setLoaded({});
     setFloat('loading');
     for (const b of BACKENDS) {
-      setTimeout(() => setLoaded((l) => ({ ...l, [b.id]: b.fails ? 'failed' : b.loadMs })), b.loadMs);
+      setTimeout(
+        () => setLoaded((l) => ({ ...l, [b.id]: b.fails ? 'failed' : b.loadMs })),
+        b.loadMs,
+      );
     }
   }, []);
 
@@ -107,12 +143,22 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
   const setCursor = useCallback(
     (i: number) => {
       const c = Math.max(0, Math.min(rows.length - 1, i));
-      setCursorState(c);
-      setInfoAt(tickRef.current);
+      setCursorState((old) => {
+        if (old !== c) setInfoAt(tickRef.current);
+        return c;
+      });
       setOffset((o) => (c < o ? c : c >= o + visible ? c - visible + 1 : o));
     },
     [rows.length, visible],
   );
+
+  // An action applies to the marked rows, or to the row at the cursor when none is marked.
+  const target = marked.size
+    ? pkgs.filter((p) => marked.has(pkgKey(p)))
+    : rows[cursor]
+      ? [rows[cursor]]
+      : [];
+  const actions = actionsFor(target, VARIANTS[variant].key === 'D');
 
   const wScroll = (d: number) => {
     const from = follow ? wMax : Math.min(wOffset, wMax);
@@ -130,11 +176,13 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
     },
     setSection: (s) => {
       setSectionState(s);
+      setInfoAt(tick);
       setCursorState(0);
       setOffset(0);
     },
     setCursor,
-    scroll: (d) => setOffset((o) => Math.max(0, Math.min(Math.max(0, rows.length - visible), o + d))),
+    scroll: (d) =>
+      setOffset((o) => Math.max(0, Math.min(Math.max(0, rows.length - visible), o + d))),
     open: (f) => {
       if (f === 'doctor') setDoctorTicks(0);
       if (f === 'update') setUpdateTicks(0);
@@ -149,60 +197,126 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
     },
     track: () => {
       const p = rows[cursor];
-      if (p && !p.tracked) setPkgs((all) => all.map((x) => (x === p ? { ...x, tracked: true } : x)));
+      if (p) setPkgs((all) => all.map((x) => (x === p ? { ...x, tracked: !x.tracked } : x)));
+    },
+    mark: () => {
+      const p = rows[cursor];
+      if (!p) return;
+      setMarked((m0) => {
+        const next = new Set(m0);
+        if (next.has(pkgKey(p))) next.delete(pkgKey(p));
+        else next.add(pkgKey(p));
+        return next;
+      });
+      setCursor(cursor + 1);
+    },
+    runAction: (id) => {
+      const keys = target.map(pkgKey);
+      if (id === 'update' || id === 'install') a.open('update');
+      else {
+        if (id === 'track' || id === 'untrack')
+          setPkgs((all) =>
+            all.map((x) => (keys.includes(pkgKey(x)) ? { ...x, tracked: id === 'track' } : x)),
+          );
+        if (id === 'info') {
+          setInfo(true);
+          setInfoAt(tick);
+        }
+        setFloat(null);
+      }
+      setMarked(new Set());
     },
   };
 
-  useKeyboard((key) => {
-    const s = key.sequence;
-    if (s === 'q' || (key.ctrl && key.name === 'c')) {
-      renderer.destroy();
-      process.exit(0);
-    }
-    if (s === 'c') return setThemeIdx((i) => (i + 1) % THEMES.length);
-    if (s === 'C') return setThemeIdx((i) => (i + THEMES.length - 1) % THEMES.length);
-    if (float) {
-      if (key.name === 'escape') setFloat(null);
-      else if (s === 'r' && float === 'doctor') a.open('doctor');
-      else if (key.name === 'down' || s === 'j') wScroll(1);
-      else if (key.name === 'up' || s === 'k') wScroll(-1);
-      else if (key.name === 'pagedown' || s === ' ') wScroll(pageRows - 1);
-      else if (key.name === 'pageup') wScroll(-(pageRows - 1));
-      else if (s === 'g') {
-        setWOffset(0);
-        setFollow(false);
-      } else if (s === 'G') {
-        setWOffset(wMax);
-        setFollow(float === 'update');
+  useKeyboard(
+    (key) => {
+      // Alt alone: the kitty keyboard protocol reports its press and release, so
+      // the buttons show their keys while it is held. Alt with a key acts as that key.
+      if (key.name === 'leftalt' || key.name === 'rightalt')
+        return setAlt(key.eventType !== 'release');
+      if (key.eventType === 'release') return;
+      // A lost Alt release (focus moved away) must not leave the caps on: every
+      // kitty key event carries the real modifier state.
+      if (alt && !key.option && !key.meta) setAlt(false);
+      // Ctrl and Super chords are the terminal's or the shell's, not ours.
+      if (key.super || (key.ctrl && key.name !== 'c')) return;
+      const s = key.sequence;
+      if (s === 'q' || (key.ctrl && key.name === 'c')) {
+        renderer.destroy();
+        process.exit(0);
       }
-      return;
-    }
-    if (s === ']') setVariant((v) => (v + 1) % VARIANTS.length);
-    else if (s === '[') setVariant((v) => (v + VARIANTS.length - 1) % VARIANTS.length);
-    else if (s === 'D') a.open('doctor');
-    else if (s === 'S') a.open('system');
-    else if (s === '?') a.open('help');
-    else if (s === 'u' || s === 'U') a.open('update');
-    else if (s === 'L') load();
-    else if (s === 'a') a.setSection(section === 'tracked' ? 'all' : 'tracked');
-    else if (s === 't') a.track();
-    else if (s === 'I') a.toggleInfo();
-    else if (s && /^[1-9]$/.test(s)) a.setTab(Number(s) - 1);
-    else if (key.name === 'tab') a.setTab((tab + (key.shift ? TABS.length - 1 : 1)) % TABS.length);
-    else if (key.name === 'down' || s === 'j') setCursor(cursor + 1);
-    else if (key.name === 'up' || s === 'k') setCursor(cursor - 1);
-    else if (key.name === 'pagedown') setCursor(cursor + visible);
-    else if (key.name === 'pageup') setCursor(cursor - visible);
-  });
+      if (s === 'c') return setThemeIdx((i) => (i + 1) % THEMES.length);
+      if (s === 'C') return setThemeIdx((i) => (i + THEMES.length - 1) % THEMES.length);
+      if (float === 'actions') {
+        const pick = actions.findIndex((x) => x.key === s);
+        if (key.name === 'escape') setFloat(null);
+        else if (key.name === 'down' || s === 'j')
+          setMenuAt((i) => Math.min(actions.length - 1, i + 1));
+        else if (key.name === 'up' || s === 'k') setMenuAt((i) => Math.max(0, i - 1));
+        else if (key.name === 'return' && actions[menuAt]) a.runAction(actions[menuAt].id);
+        else if (pick >= 0) a.runAction(actions[pick].id);
+        return;
+      }
+      if (float) {
+        if (key.name === 'escape') setFloat(null);
+        else if (s === 'r' && float === 'doctor') a.open('doctor');
+        else if (key.name === 'down' || s === 'j') wScroll(1);
+        else if (key.name === 'up' || s === 'k') wScroll(-1);
+        else if (key.name === 'pagedown' || s === ' ') wScroll(pageRows - 1);
+        else if (key.name === 'pageup') wScroll(-(pageRows - 1));
+        else if (s === 'g') {
+          setWOffset(0);
+          setFollow(false);
+        } else if (s === 'G') {
+          setWOffset(wMax);
+          setFollow(float === 'update');
+        }
+        return;
+      }
+      if (s === ']') setVariant((v) => (v + 1) % VARIANTS.length);
+      else if (s === '[') setVariant((v) => (v + VARIANTS.length - 1) % VARIANTS.length);
+      else if (s === 'D') a.open('doctor');
+      else if (s === 'S') a.open('system');
+      else if (s === 'A') a.open('about');
+      else if (s === '?') a.open('help');
+      else if (s === 'u' || s === 'U') {
+        a.open('update');
+        setMarked(new Set());
+      } else if (key.name === 'space') a.mark();
+      else if (key.name === 'return' && target.length) {
+        setMenuAt(0);
+        setFloat('actions');
+      } else if (key.name === 'escape') setMarked(new Set());
+      else if (s === 'L') load();
+      else if (s === 'a') a.setSection(section === 'tracked' ? 'all' : 'tracked');
+      else if (s === 't') a.track();
+      else if (s === 'I') a.toggleInfo();
+      else if (s && /^[1-9]$/.test(s)) a.setTab(Number(s) - 1);
+      else if (key.name === 'tab')
+        a.setTab((tab + (key.shift ? TABS.length - 1 : 1)) % TABS.length);
+      else if (key.name === 'down' || s === 'j') setCursor(cursor + 1);
+      else if (key.name === 'up' || s === 'k') setCursor(cursor - 1);
+      else if (key.name === 'pagedown') setCursor(cursor + visible);
+      else if (key.name === 'pageup') setCursor(cursor - visible);
+    },
+    { release: true },
+  );
 
+  // esc Close comes first, so a short bar never hides the way out.
   const hints: [string, string][] =
     float === 'update' || float === 'help'
-      ? [...PAGER_HINTS, ['esc', 'Close']]
+      ? [['esc', 'Close'], ...PAGER_HINTS]
       : float === 'doctor'
-        ? [...PAGER_HINTS, ['r', 'Run again'], ['esc', 'Close']]
-        : float
-          ? [['esc', 'Close']]
-          : MAIN_HINTS;
+        ? [['esc', 'Close'], ['r', 'Run again'], ...PAGER_HINTS]
+        : float === 'actions'
+          ? [
+              ['esc', 'Close'],
+              ['↑↓', 'Move'],
+              ['enter', 'Run'],
+            ]
+          : float
+            ? [['esc', 'Close']]
+            : mainHints({ section, marks: marked.size, sidebar: VARIANTS[variant].key === 'D' });
 
   const m: Model = {
     t: THEMES[themeIdx],
@@ -222,7 +336,12 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
     follow,
     hints,
     info,
+    alt,
     infoTicks: tick - infoAt,
+    marked,
+    actions,
+    menuAt,
+    target: target.length,
   };
   const V = VARIANTS[variant];
   return (
@@ -235,6 +354,12 @@ export function App({ variant0, theme0, float0, ticks0, info0 }: { variant0?: nu
 }
 
 if (import.meta.main) {
-  const renderer = await createCliRenderer({ exitOnCtrlC: false, useMouse: true });
+  // Kitty keyboard mode reports Alt on its own, with press and release. A terminal
+  // without the protocol (Apple Terminal) ignores the request, and Alt shows nothing.
+  const renderer = await createCliRenderer({
+    exitOnCtrlC: false,
+    useMouse: true,
+    useKittyKeyboard: { events: true, allKeysAsEscapes: true },
+  });
   createRoot(renderer).render(<App />);
 }

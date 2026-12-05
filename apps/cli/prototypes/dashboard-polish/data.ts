@@ -26,6 +26,7 @@ export const BACKENDS: Backend[] = [
   { id: 'npm', label: 'npm', loadMs: 1100 },
   { id: 'pnpm', label: 'pnpm', loadMs: 900, fails: true },
   { id: 'pip', label: 'pip', loadMs: 1500 },
+  { id: 'go', label: 'Go', loadMs: 1300 },
   { id: 'cargo', label: 'Cargo', loadMs: 1800 },
   { id: 'appstore', label: 'App Store', loadMs: 2100 },
   { id: 'xcode', label: 'Xcode', loadMs: 700 },
@@ -75,6 +76,8 @@ export const PACKAGES: Pkg[] = [
   row('Things 3', 'appstore', 'app', '3.20.1', '3.21', 'outdated', true),
   row('Xcode', 'xcode', 'app', '15.2', '15.4', 'outdated', true),
   row('Command Line Tools', 'xcode', 'clt', '15.3', '15.3', 'current', true),
+  row('gopls', 'go', 'binary', '0.16.2', '0.17.1', 'outdated', true),
+  row('golangci-lint', 'go', 'binary', '1.62.2', '1.62.2', 'current', true),
   row('macOS Sequoia 15.4', 'system', 'update', '', '15.4', 'outdated', true),
 ];
 
@@ -88,14 +91,37 @@ export interface Check {
 
 export const DOCTOR: Check[] = [
   { group: 'Environment', state: 'ok', name: 'node', message: 'v22.11.0' },
-  { group: 'Environment', state: 'warn', name: 'PATH', message: 'Homebrew is not first on PATH', fix: 'Put /opt/homebrew/bin before /usr/bin' },
-  { group: 'Environment', state: 'ok', name: 'Applist', message: '~/.config/macup/applist.yaml is valid' },
+  {
+    group: 'Environment',
+    state: 'warn',
+    name: 'PATH',
+    message: 'Homebrew is not first on PATH',
+    fix: 'Put /opt/homebrew/bin before /usr/bin',
+  },
+  {
+    group: 'Environment',
+    state: 'ok',
+    name: 'Applist',
+    message: '~/.config/macup/applist.yaml is valid',
+  },
   { group: 'Plugins', state: 'ok', name: 'brew', message: '4.4.6, 48 installed' },
   { group: 'Plugins', state: 'ok', name: 'npm', message: '10.9.0, 6 installed' },
-  { group: 'Plugins', state: 'error', name: 'pnpm', message: 'The list probe failed with exit 1', fix: 'Run pnpm setup, then open a new shell' },
+  {
+    group: 'Plugins',
+    state: 'error',
+    name: 'pnpm',
+    message: 'The list probe failed with exit 1',
+    fix: 'Run pnpm setup, then open a new shell',
+  },
   { group: 'Plugins', state: 'ok', name: 'mas', message: '1.8.6, signed in' },
   { group: 'Bundles', state: 'ok', name: 'base', message: 'Adopted, 12 packages, in step' },
-  { group: 'Bundles', state: 'warn', name: 'web', message: 'Dangling: the source is gone, the last-known set is in use', fix: 'Run macup bundle update web' },
+  {
+    group: 'Bundles',
+    state: 'warn',
+    name: 'web',
+    message: 'Dangling: the source is gone, the last-known set is in use',
+    fix: 'Run macup bundle update web',
+  },
 ];
 
 export const SYSTEM: [string, string][] = [

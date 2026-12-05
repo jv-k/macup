@@ -71,6 +71,7 @@ export function buildCheckDeps(deps: CliDeps): CheckDeps {
   return {
     env: deps.env,
     home: deps.home,
+    cwd: deps.cwd ?? process.cwd(),
     ...deps.pluginContext,
     log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
     // Every built-in gets deep-probed, not just the registry-filtered

@@ -20,7 +20,7 @@ import { APPLIST_CLAIM } from '../plugins/operations';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { PackageStatus, Plugin, PluginContext } from '../plugins/types';
-import { type AdoptedSet, claimsOn, resolveAdopted } from './adopted';
+import { type AdoptedSet, claimsOn, openAdoptedSet } from './adopted';
 import { identityRuleFor } from './package';
 import { createRemoteSource } from './remote';
 import { type ResolvedBundle, resolveBundle } from './resolve';
@@ -204,17 +204,22 @@ export async function listAfter(
  * the bundle's own entry may have under `bundles:`.
  */
 export function adoptedWithout(deps: BundleDeps, keys: readonly string[]): Promise<AdoptedSet> {
-  return resolveAdopted({
-    refs: deps.store.adoptedBundles().filter((r) => !keys.includes(r)),
-    literal: deps.store,
-    definitions: deps.store.bundleDefinitions(),
-    applistPath: deps.applistPath,
-    env: deps.env,
-    home: deps.home,
-    cwd: deps.cwd,
-    exec: deps.ctx.exec,
-    plugins: pluginsOf(deps),
-  });
+  const { store } = deps;
+  return openAdoptedSet(
+    {
+      list: (key) => store.list(key),
+      adoptedBundles: () => store.adoptedBundles().filter((r) => !keys.includes(r)),
+      bundleDefinitions: () => store.bundleDefinitions(),
+    },
+    {
+      applistPath: deps.applistPath,
+      env: deps.env,
+      home: deps.home,
+      cwd: deps.cwd,
+      exec: deps.ctx.exec,
+      plugins: pluginsOf(deps),
+    },
+  );
 }
 
 /**

@@ -75,7 +75,7 @@ export interface AdoptedBundle {
   readonly surplus: readonly PackageRecord[];
 }
 
-/** Everything {@link resolveAdopted} found, all of it data. */
+/** Everything {@link openAdoptedSet} found, all of it data. */
 export interface AdoptedSet {
   /** One entry per reference, in `bundles:` order. */
   readonly bundles: readonly AdoptedBundle[];
@@ -95,14 +95,21 @@ export interface AdoptedSet {
   readonly identity: IdentityRule;
 }
 
-/** What {@link resolveAdopted} reads. */
-export interface AdoptedInput {
+/**
+ * Where the adopted set's applist facts come from: the literal package lists,
+ * the references under `bundles:` and the inline bodies under
+ * `bundle-definitions:`. The loaded `ConfigStore` is one; `adoptedSource` in
+ * `config/store` is the other, over a read that never writes.
+ */
+export interface AdoptedSource extends TrackedStore {
   /** The references under `bundles:`, in file order. */
-  readonly refs: readonly string[];
-  /** The applist's literal package lists. */
-  readonly literal: TrackedStore;
+  adoptedBundles(): readonly string[];
   /** The inline bodies under `bundle-definitions:`. */
-  readonly definitions: Readonly<Record<string, BundleBody>>;
+  bundleDefinitions(): Readonly<Record<string, BundleBody>>;
+}
+
+/** The machine the adopted set resolves on, and the applist it names in messages. */
+export interface AdoptedMachine {
   /** The applist this run reads, to name in messages. */
   readonly applistPath: string;
   /** For the bundles, cache and state directories. */
@@ -171,16 +178,17 @@ interface Resolution {
 
 async function resolveOffline(
   ref: string,
-  input: AdoptedInput,
+  definitions: Readonly<Record<string, BundleBody>>,
+  machine: AdoptedMachine,
   remote: ReturnType<typeof createRemoteSource>,
 ): Promise<Resolution> {
   try {
     const resolved = await resolveBundle(ref, {
-      definitions: input.definitions,
-      applistPath: input.applistPath,
-      bundlesDir: bundlesDir(input.env, input.home),
-      home: input.home,
-      cwd: input.cwd,
+      definitions,
+      applistPath: machine.applistPath,
+      bundlesDir: bundlesDir(machine.env, machine.home),
+      home: machine.home,
+      cwd: machine.cwd,
       remote,
     });
     return { ref, resolved };
@@ -193,24 +201,31 @@ async function resolveOffline(
 }
 
 /**
- * Resolve every adopted reference offline and compare it with `state.yaml`.
+ * Open the adopted set: resolve every reference under `bundles:` offline and
+ * compare it with `state.yaml`, read once.
  * @throws whatever reading the state file throws other than a missing or
  * damaged file, such as a permissions error, and any error from resolve that
  * is not a config error.
  */
-export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
-  const plugins = input.plugins ?? BUILTIN_PLUGINS;
+export async function openAdoptedSet(
+  source: AdoptedSource,
+  machine: AdoptedMachine,
+): Promise<AdoptedSet> {
+  const plugins = machine.plugins ?? BUILTIN_PLUGINS;
   const identity = identityRuleFor(plugins);
-  const read = await readState(statePath(input.env, input.home));
+  const definitions = source.bundleDefinitions();
+  const read = await readState(statePath(machine.env, machine.home));
   const state = read.status === 'damaged' ? undefined : read.state;
   // Offline: the cache rung only, so no curl call can start (ADR 0082 decision 5).
   const remote = createRemoteSource({
-    exec: input.exec,
-    cacheDir: bundleCacheDir(input.env, input.home),
+    exec: machine.exec,
+    cacheDir: bundleCacheDir(machine.env, machine.home),
     offline: true,
   });
   const resolutions: Resolution[] = [];
-  for (const ref of input.refs) resolutions.push(await resolveOffline(ref, input, remote));
+  for (const ref of source.adoptedBundles()) {
+    resolutions.push(await resolveOffline(ref, definitions, machine, remote));
+  }
 
   // A last-known set is keyed by the portable identity `bundles:` records,
   // which is the reference itself, or the origin a bare name reached.
@@ -247,7 +262,7 @@ export async function resolveAdopted(input: AdoptedInput): Promise<AdoptedSet> {
     };
   });
 
-  const literal = literalRecords(plugins, input.literal);
+  const literal = literalRecords(plugins, source);
   const base: AdoptedSet = {
     bundles: partial.map((b) => ({ ...b, surplus: [] })),
     state: read.status,

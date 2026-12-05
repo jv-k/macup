@@ -12,6 +12,7 @@
 import { copyFile, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Document, Scalar, YAMLMap, YAMLSeq, parseDocument } from 'yaml';
+import type { AdoptedSource } from '../bundles/adopted';
 import type { BundleBody } from '../bundles/body';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
 import type { TrackedStore } from '../plugins/operations';
@@ -135,12 +136,28 @@ export interface ApplistRead {
 
 /**
  * The literal store view of one read: `list(key)` answers from the read's
- * `tracked` names, in file order, without reading the file again. `diff`,
- * the read-only `init` scaffold and the doctor's bundle check each resolve
- * bundles or plans against a strict read through it.
+ * `tracked` names, in file order, without reading the file again. The
+ * read-only `init` scaffold plans against a read through it, and
+ * {@link adoptedSource} builds on it.
  */
 export function literalStore(read: Pick<ApplistRead, 'tracked'>): TrackedStore {
   return { list: (key) => read.tracked.filter((t) => t.key === key).map((t) => t.name) };
+}
+
+/**
+ * The adopted set's source over one read: the literal store, plus the
+ * references under `bundles:` and the inline bodies under
+ * `bundle-definitions:`. `diff` and the doctor's bundle check open the set
+ * through it, so neither reads the file again or writes it (#434).
+ */
+export function adoptedSource(
+  read: Pick<ApplistRead, 'tracked' | 'bundles' | 'bundleDefinitions'>,
+): AdoptedSource {
+  return {
+    ...literalStore(read),
+    adoptedBundles: () => read.bundles,
+    bundleDefinitions: () => read.bundleDefinitions,
+  };
 }
 
 interface ConfigStoreDeps {

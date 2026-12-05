@@ -41,6 +41,8 @@ export interface Section {
 export interface CheckDeps {
   readonly env: NodeJS.ProcessEnv;
   readonly home: string;
+  /** For a relative bundle path reference. */
+  readonly cwd: string;
   readonly exec: ExecRunner;
   /** Logger handed to plugin probes. Doctor passes a silent one — probe
    * chatter becomes CheckResults, not loose console lines. */

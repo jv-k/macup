@@ -158,6 +158,10 @@ _Avoid_: group, profile, preset
 To add a portable bundle reference to the applist, making the bundle and the packages it resolves part of declared tracked intent. `bundle install` adopts unless `--no-track`; whether a package is newly installed is a separate outcome.
 _Avoid_: track (for the act), activate, enable
 
+**Adopted set**:
+Every bundle under the applist's `bundles:`, resolved offline and judged against `state.yaml` once per run, or once per round on the Dashboard. Every reader and every bundle plan asks it for Moved, Surplus, claims and keep reasons (planned).
+_Avoid_: bundle list, resolved bundles
+
 **Claim**:
 The applist or an adopted bundle that holds a package in the tracked set. A package can have several claims, and the applist comes first. A back-out keeps a package that another claim still holds.
 _Avoid_: owner, source, reference count

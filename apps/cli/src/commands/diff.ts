@@ -26,7 +26,7 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
 import type { ApplistKey } from '../config/schema';
-import { ConfigStore, literalStore } from '../config/store';
+import { ConfigStore, adoptedSource } from '../config/store';
 import { type DetectionPlan, detectInstalled, tracksPackages } from '../plugins/detect';
 import { type Remedies, driftOf, remediesOf } from '../plugins/drift';
 import type { TrackedStore, UnresolvedBundle } from '../plugins/operations';
@@ -287,11 +287,9 @@ export function buildDiffCommand(deps: CliDeps) {
       // load() would, and never migrates or writes (ADR 0058).
       const applist = await new ConfigStore(deps.resolvePaths()).readStrict();
       const literal = {
-        ...literalStore(applist),
+        ...adoptedSource(applist),
         // diff compares names only, so the pin and skip policy plays no part.
         selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
-        adoptedBundles: () => applist.bundles,
-        bundleDefinitions: () => applist.bundleDefinitions,
       };
       // The adopted bundles count as tracked (#81). A read verb prints no
       // bundle warning but the damaged state file's (ADR 0063).

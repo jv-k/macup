@@ -35,18 +35,12 @@ import { APPLIST_CLAIM, type PolicyStore } from '../plugins/operations';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { SelectionPolicy, SelectionScope } from '../plugins/selection';
 import type { ExecRunner, Plugin } from '../plugins/types';
-import { type AdoptedSet, recordNames, resolveAdopted } from './adopted';
-import type { BundleBody } from './body';
+import { type AdoptedSet, type AdoptedSource, openAdoptedSet, recordNames } from './adopted';
 import { identityRuleFor, keyFor, recordFor, refFor, targetForKey } from './package';
 import { type PackageRecord, samePackage } from './state';
 
-/** The applist reads the view needs: the literal store, plus its bundle keys. */
-export interface AdoptingStore extends PolicyStore {
-  /** The references under `bundles:`, in file order. */
-  adoptedBundles(): readonly string[];
-  /** The inline bodies under `bundle-definitions:`. */
-  bundleDefinitions(): Readonly<Record<string, BundleBody>>;
-}
+/** The applist reads the view needs: the literal store, plus the adopted set's source. */
+export interface AdoptingStore extends PolicyStore, AdoptedSource {}
 
 /**
  * The literal store with the adopted bundles laid over it. Reads go through to
@@ -252,10 +246,7 @@ export function createTrackedOpener(deps: TrackedOpenerDeps): TrackedOpener {
     adopted ??= (async () => {
       const refs = literal.adoptedBundles();
       if (refs.length === 0) return undefined;
-      return resolveAdopted({
-        refs,
-        literal,
-        definitions: literal.bundleDefinitions(),
+      return openAdoptedSet(literal, {
         applistPath: deps.applistPath(),
         env: deps.env,
         home: deps.home,

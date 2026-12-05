@@ -15,6 +15,32 @@ export type Line =
   | { k: 'text'; text: string; tone?: 'muted' | 'text' | 'good' | 'warn' | 'bad' }
   | { k: 'key'; key: string; text: string };
 
+// A window's lines as plain text, for the clipboard: no colour, the same
+// glyphs, and the rules as plain headings.
+const TONE_GLYPH: Record<Tone, string> = { ok: '✔', warn: '!', bad: '✖', run: '…' };
+export function lineText(l: Line): string {
+  switch (l.k) {
+    case 'blank':
+      return '';
+    case 'head':
+      return `${l.n ? `${l.n}  ` : ''}${l.title}${l.right ? `  (${l.right})` : ''}`;
+    case 'out':
+      return `    ${l.text}`;
+    case 'res':
+      return `  ${TONE_GLYPH[l.state]} ${l.text}`;
+    case 'check':
+      return `  ${TONE_GLYPH[l.state]} ${l.name.padEnd(14)}${l.text}`;
+    case 'detail':
+      return `      ${l.text}`;
+    case 'fix':
+      return `      ↳ ${l.text}`;
+    case 'text':
+      return l.text;
+    case 'key':
+      return `  ${l.key.padEnd(12)}${l.text}`;
+  }
+}
+
 // ---------- update ----------
 
 interface Step {
@@ -376,6 +402,7 @@ const HELP: [string, [string, string][]][] = [
       ['g', 'Go to the top'],
       ['G', 'Go to the end and follow new output'],
       ['r', 'Run doctor again'],
+      ['y', 'Copy the finished update to the clipboard'],
     ],
   ],
   [

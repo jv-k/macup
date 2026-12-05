@@ -28,6 +28,7 @@ import {
   pkgKey,
   windowLength,
 } from './parts';
+import { lineText, updateLines } from './script';
 import { THEMES } from './theme';
 import { VARIANTS } from './variants';
 
@@ -118,6 +119,9 @@ export function App({
   const [alt, setAlt] = useState(alt0 ?? false);
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set(marks0 ?? []));
   const [menuAt, setMenuAt] = useState(0);
+  // Copy reads Copied for two seconds.
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [confirmAt, setConfirmAt] = useState(confirm0 === 'uninstall' ? 1 : 0);
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(confirm0 ?? 'updateAll');
   const [confirmList, setConfirmList] = useState<Pkg[]>([]);
@@ -274,6 +278,15 @@ export function App({
       }
       setFloat(null);
     },
+    copy: () => {
+      const u = updateLines(updateTicks);
+      if (!u.done) return;
+      // OSC 52 asks the terminal to set the clipboard, so it works over SSH too.
+      renderer.copyToClipboardOSC52(u.lines.map(lineText).join('\n'));
+      setCopied(true);
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => setCopied(false), 2000);
+    },
     runAction: (id) => {
       const keys = target.map(pkgKey);
       // Uninstall asks first and keeps the marks until the answer.
@@ -337,6 +350,7 @@ export function App({
       if (float) {
         if (key.name === 'escape') setFloat(null);
         else if (s === 'r' && float === 'doctor') a.open('doctor');
+        else if (s === 'y' && float === 'update') a.copy();
         else if (key.name === 'down' || s === 'j') wScroll(1);
         else if (key.name === 'up' || s === 'k') wScroll(-1);
         else if (key.name === 'pagedown' || s === ' ') wScroll(pageRows - 1);
@@ -380,28 +394,38 @@ export function App({
 
   // esc Close comes first, so a short bar never hides the way out.
   const hints: [string, string][] =
-    float === 'update' || float === 'help'
-      ? [['esc', 'Close'], ...PAGER_HINTS]
-      : float === 'doctor'
-        ? [['esc', 'Close'], ['r', 'Run again'], ...PAGER_HINTS]
-        : float === 'confirm'
-          ? [
-              ['esc', 'Cancel'],
-              [
-                'enter',
-                confirmAt === 0 ? (confirmKind === 'uninstall' ? 'Uninstall' : 'Update') : 'Cancel',
-              ],
-              ['←→', 'Choose'],
-            ]
-          : float === 'actions'
+    float === 'update' && updateLines(updateTicks).done
+      ? [['esc', 'Close'], ['y', 'Copy'], ...PAGER_HINTS]
+      : float === 'update' || float === 'help'
+        ? [['esc', 'Close'], ...PAGER_HINTS]
+        : float === 'doctor'
+          ? [['esc', 'Close'], ['r', 'Run again'], ...PAGER_HINTS]
+          : float === 'confirm'
             ? [
-                ['esc', 'Close'],
-                ['↑↓', 'Move'],
-                ['enter', 'Run'],
+                ['esc', 'Cancel'],
+                [
+                  'enter',
+                  confirmAt === 0
+                    ? confirmKind === 'uninstall'
+                      ? 'Uninstall'
+                      : 'Update'
+                    : 'Cancel',
+                ],
+                ['←→', 'Choose'],
               ]
-            : float
-              ? [['esc', 'Close']]
-              : mainHints({ section, marks: marked.size, sidebar: VARIANTS[variant].key === 'D' });
+            : float === 'actions'
+              ? [
+                  ['esc', 'Close'],
+                  ['↑↓', 'Move'],
+                  ['enter', 'Run'],
+                ]
+              : float
+                ? [['esc', 'Close']]
+                : mainHints({
+                    section,
+                    marks: marked.size,
+                    sidebar: VARIANTS[variant].key === 'D',
+                  });
 
   const m: Model = {
     t: THEMES[themeIdx],
@@ -428,6 +452,7 @@ export function App({
     menuAt,
     target: target.length,
     picked: target,
+    copied,
     updatable,
     allOutdated,
     confirmAt,

@@ -51,6 +51,7 @@ export interface Model {
   menuAt: number; // the Actions menu's cursor
   target: number; // how many rows an action applies to
   picked: Pkg[]; // those rows: the marked rows, or the row at the cursor
+  copied: boolean; // the Copy button reads Copied for a moment
   updatable: number; // outdated rows among the target: what Update changes
   allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
   confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
@@ -126,6 +127,7 @@ export interface Actions {
   toggleInfo(): void;
   mark(): void;
   runAction(id: ActionId): void;
+  copy(): void; // the finished update's output, to the clipboard
   update(): void; // the marked rows, or the row at the cursor
   askUpdateAll(): void; // opens the confirm dialog
   answer(yes: boolean): void; // the confirm dialog's answer
@@ -693,7 +695,15 @@ function Pager({
   title,
   lines: raw,
   status,
-}: { m: Model; a: Actions; title: string; lines: Line[]; status: (room: number) => ReactNode }) {
+  action,
+}: {
+  m: Model;
+  a: Actions;
+  title: string;
+  lines: Line[];
+  status: (room: number) => ReactNode;
+  action?: { node: ReactNode; width: number }; // a button in the status row, before the counter
+}) {
   const t = m.t;
   const { w, h, rows, inner } = bigWindow(m.width, m.height);
   const lines = wrapLines(raw, inner);
@@ -727,10 +737,17 @@ function Pager({
       </box>
       <box height={1} />
       <box height={1} flexDirection="row" justifyContent="space-between">
-        <box height={1} width={Math.max(0, inner - counter.length - 2)} overflow="hidden">
-          {status(Math.max(0, inner - counter.length - 2))}
+        <box
+          height={1}
+          width={Math.max(0, inner - counter.length - 2 - (action ? action.width + 2 : 0))}
+          overflow="hidden"
+        >
+          {status(Math.max(0, inner - counter.length - 2 - (action ? action.width + 2 : 0)))}
         </box>
-        <text fg={t.muted}>{counter}</text>
+        <box flexDirection="row" height={1} gap={2}>
+          {action?.node}
+          <text fg={t.muted}>{counter}</text>
+        </box>
       </box>
     </Floating>
   );
@@ -745,6 +762,23 @@ export function UpdateWindow({ m, a }: { m: Model; a: Actions }) {
       a={a}
       title={u.done ? 'Update finished' : 'Updating 10 packages'}
       lines={u.lines}
+      // Once the run ends, Copy puts its whole output on the clipboard.
+      action={
+        u.done
+          ? {
+              width: (m.copied ? 9 : 19) + (m.alt ? 4 : 0),
+              node: (
+                <Button
+                  m={m}
+                  label={m.copied ? '✔ Copied' : 'Copy to clipboard'}
+                  k="y"
+                  on={m.copied}
+                  onClick={() => a.copy()}
+                />
+              ),
+            }
+          : undefined
+      }
       status={(room) => (
         <text>
           {u.done ? (

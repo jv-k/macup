@@ -694,7 +694,7 @@ export function UpdateWindow({ m, a }: { m: Model; a: Actions }) {
           ) : (
             <>
               <span fg={t.accent}>{`${spin(m)} `}</span>
-              <span fg={t.text}>{`${u.current + 1} of 11`}</span>
+              <span fg={t.text}>{`${u.current + 1} / 11`}</span>
               <span fg={t.muted}>{fit(`   ${u.label}`, Math.max(0, room - 10))}</span>
             </>
           )}

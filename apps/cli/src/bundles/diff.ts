@@ -73,6 +73,14 @@ export interface DiffTarget {
   readonly packages: readonly DiffRow[];
 }
 
+/**
+ * The exit code a bundle diff earns: 1 for a Dangling bundle with no
+ * last-known set, which `doctor` reports as an error, else 0.
+ */
+export function diffExitCode(diff: BundleDiff): 0 | 1 {
+  return diff.dangling !== undefined && diff.dangling.lastKnownAt === undefined ? 1 : 0;
+}
+
 /** What {@link diffBundle} returns. */
 export interface BundleDiff {
   /** The bundle's name. */
@@ -164,14 +172,20 @@ async function diffTargets(
   return targets;
 }
 
+/** An adopted bundle that did not resolve, and why. */
+type DanglingBundle = AdoptedBundle & { readonly dangling: string };
+
+function isDangling(bundle: AdoptedBundle | undefined): bundle is DanglingBundle {
+  return bundle?.dangling !== undefined;
+}
+
 // A Dangling adopted bundle: its last-known packages with no markers, or no
 // rows when there is no last-known set, and the line the resolve warnings
 // give it (ADR 0082 decision 5). A damaged state file gives the damaged-state
 // line in its place, as it does there (ADR 0080).
 async function danglingDiff(
   ref: string,
-  bundle: AdoptedBundle,
-  reason: string,
+  bundle: DanglingBundle,
   set: AdoptedSet,
   deps: BundleDeps,
 ): Promise<BundleDiff> {
@@ -184,7 +198,7 @@ async function danglingDiff(
     bundle: bundle.ref,
     ref,
     dangling: {
-      reason,
+      reason: bundle.dangling,
       ...(lastKnown === undefined ? {} : { lastKnownAt: lastKnown.resolvedAt }),
     },
     targets: await diffTargets(plugins, rows, deps),
@@ -201,15 +215,19 @@ async function danglingDiff(
 export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleDiff> {
   const plugins = pluginsOf(deps);
   const identity = identityOf(deps);
-  const set = await openAdoptedFor(deps);
   let resolved: ResolvedBundle;
   try {
     resolved = await resolveRef(deps, ref, { offline: true });
   } catch (err) {
+    if (!(err instanceof ErrInvalidConfig)) throw err;
+    // A Dangling bundle has no resolution to give a portable identity, so the
+    // set is asked by the reference as given, the spelling `bundles:` holds.
+    const set = await openAdoptedFor(deps);
     const adopted = adoptedEntryOf(set, [ref]);
-    if (!(err instanceof ErrInvalidConfig) || adopted?.dangling === undefined) throw err;
-    return danglingDiff(ref, adopted, adopted.dangling, set, deps);
+    if (!isDangling(adopted)) throw err;
+    return danglingDiff(ref, adopted, set, deps);
   }
+  const set = await openAdoptedFor(deps);
   // A path reference is never tracked, so it has no last-known set to move from (ADR 0041).
   const spellings = resolved.portable === undefined ? [] : spellingsOf(ref, resolved.portable);
 

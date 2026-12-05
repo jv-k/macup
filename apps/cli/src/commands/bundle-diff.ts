@@ -12,7 +12,13 @@
  * @module
  */
 
-import { type BundleDiff, type DiffRow, type DiffTarget, diffBundle } from '../bundles/diff';
+import {
+  type BundleDiff,
+  type DiffRow,
+  type DiffTarget,
+  diffBundle,
+  diffExitCode,
+} from '../bundles/diff';
 import { pluginsOf } from '../bundles/machine';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import type { Plugin } from '../plugins/types';
@@ -121,7 +127,7 @@ export async function diffVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const bdeps = await bundleDeps(deps);
   const diff = await diffBundle(String(args.name), bdeps);
   warnAll(diff.warnings);
-  if (diff.dangling !== undefined && diff.dangling.lastKnownAt === undefined) process.exitCode = 1;
+  if (diffExitCode(diff) === 1) process.exitCode = 1;
   if (logui.isJsonOutput()) {
     logui.printDocument(diff);
     return;

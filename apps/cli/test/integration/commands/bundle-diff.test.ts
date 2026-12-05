@@ -151,8 +151,11 @@ describe('bundle diff on a Dangling bundle (#434)', () => {
       '    ✖ iterm2 (cask)  missing',
     ]);
     expect(r.stdout).not.toMatch(/added|removed|NO LONGER LISTED/);
-    expect(r.stderr).toContain(
-      `bundle "gone" does not resolve, so its last-known set from ${at} stands in (`,
+    // The whole line resolveWarnings gives this bundle, cause and hint included.
+    expect(r.stderr).toMatch(
+      new RegExp(
+        `bundle "gone" does not resolve, so its last-known set from ${at} stands in \\(Invalid configuration .*: no bundle named "gone" .*\\)\\. Restore the definition\\.\n`,
+      ),
     );
   });
 

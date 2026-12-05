@@ -782,9 +782,9 @@ export function UpdateWindow({ m, a }: { m: Model; a: Actions }) {
       }
       status={(room) => (
         <text>
-          {u.done ? (
-            <span fg={t.text}>{fit('8 finished, 1 deferred, 1 withheld, 1 failed', room)}</span>
-          ) : (
+          {/* The summary is the output's last section, so the finished
+              status row holds only Copy and the counter. */}
+          {u.done ? null : (
             <>
               <span fg={t.accent}>{`${spin(m)} `}</span>
               <span fg={t.text}>{`${u.current + 1} / 11`}</span>

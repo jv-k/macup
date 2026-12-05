@@ -165,9 +165,8 @@ export function tabMark(t: Theme, all: Pkg[], tab: number): { text: string; fg: 
   return null;
 }
 
-// A label that shows its key while Alt is held: the key's letter in the label
-// turns into a bright cap. A key that is not a letter of the label, such as ?
-// or a tab's number, shows as a cap in front of it. Without Alt the label is plain.
+// A label that shows its key while Alt is held: a bright key cap to the left
+// of the label, as ` u  Update`. Without Alt the label is plain.
 export function keyed(
   m: Model,
   label: string,
@@ -187,15 +186,7 @@ export function keyed(
       </span>
     );
   if (!m.alt || !key) return [piece(label, fg, bg, 0)];
-  const hi = (text: string, i: number) => piece(text, m.t.onAccent, m.t.info, i, true);
-  let at = label.indexOf(key);
-  if (at < 0 && key.length === 1) at = label.toLowerCase().indexOf(key.toLowerCase());
-  if (at < 0) return [hi(key, 0), piece(` ${label}`, fg, bg, 1)];
-  return [
-    piece(label.slice(0, at), fg, bg, 0),
-    hi(label[at], 1),
-    piece(label.slice(at + 1), fg, bg, 2),
-  ];
+  return [piece(` ${key} `, m.t.onAccent, m.t.info, 0, true), piece(` ${label}`, fg, bg, 1)];
 }
 
 // A card: rounded border, a title in the top edge, the accent border when it has focus.
@@ -235,7 +226,7 @@ export function Card(props: {
 export function Hints({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
   // Drop hints from the right until the rest fit beside the About button.
-  let room = m.width - 2 - 1 - 8;
+  let room = m.width - 2 - 1 - (m.alt ? 12 : 8); // the About button, wider with its key cap
   const shown = m.hints.filter(([k, act], i) => {
     const w = (i ? 2 : 0) + k.length + 2 + 1 + act.length;
     if (w > room) {

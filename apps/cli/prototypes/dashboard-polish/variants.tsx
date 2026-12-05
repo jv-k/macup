@@ -407,10 +407,10 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
   const cw = tabWindow(
     TABS.map(
       (tab, i) =>
-        tab.label.length + 3 + (tabMark(t, all, i)?.text.length ?? 0) + (m.alt && i < 9 ? 2 : 0),
+        tab.label.length + 3 + (tabMark(t, all, i)?.text.length ?? 0) + (m.alt && i < 9 ? 4 : 0),
     ),
     m.tab,
-    m.width - 2 - 10 - 31 - (m.alt ? 2 : 0),
+    m.width - 2 - 10 - 31 - (m.alt ? 16 : 0), // four buttons, each 4 wider with its key cap
   );
   return (
     <box

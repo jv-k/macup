@@ -192,8 +192,8 @@ interface Binding {
     readonly drop?: number;
   };
   /**
-   * The help row, from {@link HELP}, which every binding names, so every key
-   * that acts has one. Bindings that do one thing in several places share one row.
+   * The help row, from {@link HELP}. Required, so every key that acts has one
+   * (ADR 0091). Bindings that do one thing in several places share one row.
    */
   readonly help: HelpRow;
 }
@@ -300,8 +300,8 @@ const quits = (layer: LayerId): Binding => ({
 });
 
 /**
- * Each key that runs a preview: what it takes, and its help row. Enter runs
- * an install, and y confirms a back-out, which shares the untrack's row.
+ * The matcher and help row for each key that runs a preview, in one place so
+ * neither can be missed. A back-out's y shares the untrack's row.
  */
 const PREVIEW_KEYS = {
   enter: { takes: isReturn, help: HELP.preview },
@@ -586,7 +586,7 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.escape,
   },
   quits('confirm'),
-  // Any other key cancels, as Escape does, so it shares Escape's row.
+  // The catch-all cancels as Escape does, so it shares Escape's row.
   {
     layer: 'confirm',
     takes: always,

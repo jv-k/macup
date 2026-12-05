@@ -987,7 +987,7 @@ export function LoadingCard({ m, a }: { m: Model; a: Actions }) {
     <Floating m={m} a={a} title="Checking for updates" w={size.w} h={size.h}>
       <box flexDirection="row" justifyContent="space-between">
         <box flexDirection="column" marginTop={brand ? 1 : 0} paddingLeft={brand ? 2 : 0}>
-          <text fg={t.muted}>{`${done} of ${BACKENDS.length} plugins have answered`}</text>
+          <text fg={t.muted}>{`Checked ${done} / ${BACKENDS.length} plugins`}</text>
           <text> </text>
           {BACKENDS.map((b) => {
             const r = m.loaded[b.id];

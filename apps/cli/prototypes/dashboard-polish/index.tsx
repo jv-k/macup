@@ -36,6 +36,7 @@ function mainHints(o: { section: Section; marks: number; sidebar: boolean }): [s
     ['t', o.section === 'tracked' ? 'Untrack' : 'Track'],
     ...(o.sidebar ? ([['I', 'Info']] as [string, string][]) : []),
     ['u', 'Update'],
+    ['U', 'Update all'],
     ['D', 'Doctor'],
     ['S', 'System'],
     ['?', 'Help'],
@@ -90,6 +91,7 @@ export function App({
   const [alt, setAlt] = useState(alt0 ?? false);
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set(marks0 ?? []));
   const [menuAt, setMenuAt] = useState(0);
+  const [confirmAt, setConfirmAt] = useState(0);
   const [infoAt, setInfoAt] = useState(info0 ? -10 : 0);
 
   const rows = useMemo(() => {
@@ -159,6 +161,11 @@ export function App({
       ? [rows[cursor]]
       : [];
   const actions = actionsFor(target, VARIANTS[variant].key === 'D');
+  const updatable = target.filter((p) => p.state === 'outdated').length;
+  const allOutdated = pkgs.filter(
+    (p) =>
+      (TABS[tab].id === 'all' || p.backend === TABS[tab].id) && p.tracked && p.state === 'outdated',
+  );
 
   const wScroll = (d: number) => {
     const from = follow ? wMax : Math.min(wOffset, wMax);
@@ -210,6 +217,20 @@ export function App({
       });
       setCursor(cursor + 1);
     },
+    update: () => {
+      if (!updatable) return;
+      a.open('update');
+      setMarked(new Set());
+    },
+    askUpdateAll: () => {
+      if (!allOutdated.length) return;
+      setConfirmAt(0);
+      setFloat('confirm');
+    },
+    answer: (yes) => {
+      if (yes) a.open('update');
+      else setFloat(null);
+    },
     runAction: (id) => {
       const keys = target.map(pkgKey);
       if (id === 'update' || id === 'install') a.open('update');
@@ -247,6 +268,14 @@ export function App({
       }
       if (s === 'c') return setThemeIdx((i) => (i + 1) % THEMES.length);
       if (s === 'C') return setThemeIdx((i) => (i + THEMES.length - 1) % THEMES.length);
+      if (float === 'confirm') {
+        if (key.name === 'escape' || s === 'n') a.answer(false);
+        else if (s === 'y') a.answer(true);
+        else if (key.name === 'return') a.answer(confirmAt === 0);
+        else if (['left', 'right', 'tab'].includes(key.name) || s === 'h' || s === 'l')
+          setConfirmAt((i) => 1 - i);
+        return;
+      }
       if (float === 'actions') {
         const pick = actions.findIndex((x) => x.key === s);
         if (key.name === 'escape') setFloat(null);
@@ -279,10 +308,9 @@ export function App({
       else if (s === 'S') a.open('system');
       else if (s === 'A') a.open('about');
       else if (s === '?') a.open('help');
-      else if (s === 'u' || s === 'U') {
-        a.open('update');
-        setMarked(new Set());
-      } else if (key.name === 'space') a.mark();
+      else if (s === 'u') a.update();
+      else if (s === 'U') a.askUpdateAll();
+      else if (key.name === 'space') a.mark();
       else if (key.name === 'return' && target.length) {
         setMenuAt(0);
         setFloat('actions');
@@ -308,15 +336,21 @@ export function App({
       ? [['esc', 'Close'], ...PAGER_HINTS]
       : float === 'doctor'
         ? [['esc', 'Close'], ['r', 'Run again'], ...PAGER_HINTS]
-        : float === 'actions'
+        : float === 'confirm'
           ? [
-              ['esc', 'Close'],
-              ['↑↓', 'Move'],
-              ['enter', 'Run'],
+              ['esc', 'Cancel'],
+              ['enter', confirmAt === 0 ? 'Update' : 'Cancel'],
+              ['←→', 'Choose'],
             ]
-          : float
-            ? [['esc', 'Close']]
-            : mainHints({ section, marks: marked.size, sidebar: VARIANTS[variant].key === 'D' });
+          : float === 'actions'
+            ? [
+                ['esc', 'Close'],
+                ['↑↓', 'Move'],
+                ['enter', 'Run'],
+              ]
+            : float
+              ? [['esc', 'Close']]
+              : mainHints({ section, marks: marked.size, sidebar: VARIANTS[variant].key === 'D' });
 
   const m: Model = {
     t: THEMES[themeIdx],
@@ -342,6 +376,9 @@ export function App({
     actions,
     menuAt,
     target: target.length,
+    updatable,
+    allOutdated,
+    confirmAt,
   };
   const V = VARIANTS[variant];
   return (

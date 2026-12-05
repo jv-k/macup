@@ -23,7 +23,8 @@ export type Float =
   | 'update'
   | 'help'
   | 'about'
-  | 'actions';
+  | 'actions'
+  | 'confirm';
 
 export interface Model {
   t: Theme;
@@ -49,6 +50,9 @@ export interface Model {
   actions: Action[]; // what enter offers for the target rows
   menuAt: number; // the Actions menu's cursor
   target: number; // how many rows an action applies to
+  updatable: number; // outdated rows among the target: what Update changes
+  allOutdated: Pkg[]; // every tracked outdated package in this tab: what Update all changes
+  confirmAt: number; // the confirm dialog's focused button: 0 confirms, 1 cancels
 }
 
 export const pkgKey = (p: Pkg) => `${p.backend}/${p.name}`;
@@ -93,6 +97,9 @@ export interface Actions {
   toggleInfo(): void;
   mark(): void;
   runAction(id: ActionId): void;
+  update(): void; // the marked rows, or the row at the cursor
+  askUpdateAll(): void; // opens the confirm dialog
+  answer(yes: boolean): void; // the confirm dialog's answer
 }
 
 export const TABS = [
@@ -775,6 +782,64 @@ export function ActionsWindow({ m, a }: { m: Model; a: Actions }) {
   );
 }
 
+// The confirm dialog for Update all: what it will change, then two buttons.
+// enter or y confirms, esc or n cancels, ←→ move between the buttons, and a
+// click on either button answers.
+export function ConfirmWindow({ m, a }: { m: Model; a: Actions }) {
+  const t = m.t;
+  const list = m.allOutdated;
+  const shown = list.slice(0, 8);
+  const scope = TABS[m.tab].id === 'all' ? 'every backend' : TABS[m.tab].label;
+  const w = Math.min(64, m.width - 6);
+  const btn = (label: string, i: number, k: string, onClick: () => void) => {
+    const at = m.confirmAt === i;
+    const fg = at ? t.onAccent : t.text;
+    const bg = at ? t.accent : t.faint;
+    return (
+      <box height={1} onMouseDown={onClick} flexShrink={0}>
+        <text>
+          <strong fg={fg} bg={bg}>
+            {'  '}
+          </strong>
+          {keyed(m, label, k, fg, bg, true)}
+          <strong fg={fg} bg={bg}>
+            {'  '}
+          </strong>
+        </text>
+      </box>
+    );
+  };
+  return (
+    <Floating
+      m={m}
+      a={a}
+      title="Update all"
+      w={w}
+      h={shown.length + (list.length > shown.length ? 1 : 0) + 8}
+    >
+      <text fg={t.text}>{`Update ${plural(list.length, 'outdated package')} in ${scope}?`}</text>
+      <text> </text>
+      {shown.map((p) => (
+        <text key={pkgKey(p)}>
+          <span fg={t.warn}>{'↓ '}</span>
+          <span fg={t.text}>{fit(p.name, 22)}</span>
+          <span fg={t.muted}>{fit(p.backend, 10)}</span>
+          <span fg={t.muted}>{`${p.installed}  →  `}</span>
+          <span fg={t.text}>{p.latest}</span>
+        </text>
+      ))}
+      {list.length > shown.length ? (
+        <text fg={t.muted}>{`  And ${list.length - shown.length} more.`}</text>
+      ) : null}
+      <text> </text>
+      <box flexDirection="row" gap={2} justifyContent="flex-end">
+        {btn(`Update ${plural(list.length, 'package')}`, 0, 'y', () => a.answer(true))}
+        {btn('Cancel', 1, 'n', () => a.answer(false))}
+      </box>
+    </Floating>
+  );
+}
+
 export function SystemWindow({ m, a }: { m: Model; a: Actions }) {
   const t = m.t;
   return (
@@ -869,6 +934,7 @@ export function Floats({ m, a }: { m: Model; a: Actions }) {
   if (m.float === 'help') return <HelpWindow m={m} a={a} />;
   if (m.float === 'about') return <AboutWindow m={m} a={a} />;
   if (m.float === 'actions') return <ActionsWindow m={m} a={a} />;
+  if (m.float === 'confirm') return <ConfirmWindow m={m} a={a} />;
   return null;
 }
 
@@ -889,13 +955,22 @@ export function Button({
   label,
   k,
   on,
+  disabled,
   onClick,
-}: { m: Model; label: string; k?: string; on?: boolean; onClick: () => void }) {
+}: {
+  m: Model;
+  label: string;
+  k?: string;
+  on?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   const t = m.t;
-  const fg = on ? t.onAccent : t.text;
-  const bg = on ? t.accent : t.faint;
+  // A disabled button keeps its place but reads faint and takes no click.
+  const fg = disabled ? t.border : on ? t.onAccent : t.text;
+  const bg = on && !disabled ? t.accent : t.faint;
   return (
-    <box height={1} onMouseDown={onClick} flexShrink={0}>
+    <box height={1} onMouseDown={disabled ? undefined : onClick} flexShrink={0}>
       <text>
         <span fg={fg} bg={bg}>
           {' '}

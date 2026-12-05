@@ -468,7 +468,23 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
           >
             <box flexDirection="row" height={1} justifyContent="space-between">
               <Segmented m={m} a={a} all={all} />
-              <text fg={t.muted}>{`${m.cursor + 1} of ${m.rows.length}`}</text>
+              <box flexDirection="row" height={1} gap={1}>
+                <Button
+                  m={m}
+                  label={m.marked.size ? `Update ${m.updatable} marked` : 'Update'}
+                  k="u"
+                  disabled={!m.updatable}
+                  onClick={() => a.update()}
+                />
+                <Button
+                  m={m}
+                  label={`Update all ${m.allOutdated.length}`}
+                  k="U"
+                  disabled={!m.allOutdated.length}
+                  onClick={() => a.askUpdateAll()}
+                />
+                <text fg={t.muted}>{`  ${m.cursor + 1} of ${m.rows.length}`}</text>
+              </box>
             </box>
             <box height={1} />
             <Table

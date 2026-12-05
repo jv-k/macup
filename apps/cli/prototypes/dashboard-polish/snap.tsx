@@ -10,6 +10,7 @@ const MARKS = ['brew/git', 'brew/fd', 'npm/eslint'];
 const scenes: [number, Float, number, string, boolean?, boolean?, string[]?][] = [
   [3, null, 0, 'D + marks', false, false, MARKS],
   [3, 'actions', 0, 'D + actions', false, false, MARKS],
+  [3, 'confirm', 0, 'D + confirm'],
   [3, null, 0, 'D + Alt held', false, true],
   [3, null, 0, 'D'],
   [3, null, 0, 'D + Info', true],

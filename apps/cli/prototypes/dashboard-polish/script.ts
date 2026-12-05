@@ -143,7 +143,7 @@ export function updateLines(ticks: number): {
     if (ticks < t) break;
     current = i;
     if (i) lines.push({ k: 'blank' });
-    lines.push({ k: 'head', n: `${i + 1} of ${STEPS.length}`, title: s.title, right: s.where });
+    lines.push({ k: 'head', n: `${i + 1} / ${STEPS.length}`, title: s.title, right: s.where });
     lines.push({ k: 'blank' });
     t += 2;
     let shown = 0;

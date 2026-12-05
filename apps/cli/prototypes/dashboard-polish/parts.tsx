@@ -647,8 +647,8 @@ function Pager({
     lines.length <= rows
       ? ''
       : inner >= 90
-        ? `Lines ${at0} to ${at1} of ${lines.length}${m.follow ? ', following' : ''}`
-        : `${at0}-${at1} of ${lines.length}${m.follow ? ' ↓' : ''}`;
+        ? `Lines ${at0} → ${at1} / ${lines.length}${m.follow ? ', following' : ''}`
+        : `${at0}→${at1} / ${lines.length}${m.follow ? ' ↓' : ''}`;
   const max = Math.max(0, lines.length - rows);
   const offset = m.follow ? max : Math.min(m.wOffset, max);
   const inView = lines.slice(offset, offset + rows);

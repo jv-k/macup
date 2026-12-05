@@ -120,7 +120,7 @@ export function VariantA({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
       >
         <box flexDirection="row" height={1} justifyContent="space-between">
           <Segmented m={m} a={a} all={all} />
-          <text fg={m.t.muted}>{`${m.cursor + 1} of ${m.rows.length}`}</text>
+          <text fg={m.t.muted}>{`${m.cursor + 1} / ${m.rows.length}`}</text>
         </box>
         <box height={1} />
         <Table
@@ -497,7 +497,7 @@ export function VariantD({ m, a, all }: { m: Model; a: Actions; all: Pkg[] }) {
                   disabled={!m.allOutdated.length}
                   onClick={() => a.askUpdateAll()}
                 />
-                <text fg={t.muted}>{`  ${m.cursor + 1} of ${m.rows.length}`}</text>
+                <text fg={t.muted}>{`  ${m.cursor + 1} / ${m.rows.length}`}</text>
               </box>
             </box>
             <box height={1} />

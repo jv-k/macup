@@ -113,6 +113,7 @@ export function renderInitSnippet(shell: Shell): string {
 export function buildInitCommand(deps: CliDeps) {
   return defineCommand({
     ...nounCommandDef('init'),
+    /** @throws ErrUsage when the shell argument names an unsupported shell. */
     async run({ args }) {
       const shellArg = args.shell as string | undefined;
 

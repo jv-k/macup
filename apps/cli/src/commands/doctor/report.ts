@@ -14,7 +14,7 @@
 
 import type { AdoptedMachine } from '../../bundles/adopted';
 import type { PathResolution } from '../../config/paths';
-import type { Logger, Plugin } from '../../plugins/types';
+import type { ExecRunner, Logger, Plugin } from '../../plugins/types';
 import type { SystemInfo } from '../../system-info';
 import * as logui from '../../ui/log';
 import { renderSystemBox } from '../../ui/system-box';
@@ -41,6 +41,8 @@ export interface Section {
  * against a FixtureExecRunner + tmp dirs without touching the machine. */
 export interface CheckDeps extends Omit<AdoptedMachine, 'applistPath'> {
   readonly env: NodeJS.ProcessEnv;
+  /** The runner every plugin probe goes through. The bundles check's resolve is offline. */
+  readonly exec: ExecRunner;
   /** Logger handed to plugin probes. Doctor passes a silent one — probe
    * chatter becomes CheckResults, not loose console lines. */
   readonly log: Logger;

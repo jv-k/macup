@@ -6,25 +6,25 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installe╭─ Checking for updates ───────────────────────────────────────────────────────────╮date   Update all 0  1 / 5 │ 
  │     Name                │                                                                                  │   Pin     State           │ 
- │ ❯   git                 │  Checked 0 / 9 plugins                                               _           │           ◐ Checking      │ 
- │     ripgrep             │                                                                   _/=:           │           ◐ Checking      │ 
- │     iterm2              │  ◐ brew       Checking                                          *~e:>            │           ◐ Checking      │ 
- │     typescript          │  ◐ npm        Checking                                         /={|              │           ◐ Checking      │ 
- │     turbo               │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │           ◐ Checking      │ 
- │                         │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                           │ 
- │                         │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                           │ 
- │                         │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │                           │ 
- │                         │  ◐ app store  Checking                            /# @r*@\\a=>@.#va>=>+do=@#(     │                           │ 
- │                         │  ◐ xcode      Checking                            ty#_(</do.3#3\\~*(<)_ 0#)+>     │                           │ 
- │                         │  ◐ system     Checking                            [fr(=#i=*a=>_->#ol:([+a)=#     │                           │ 
+ │ ❯   git                 │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │           ◐ Checking      │ 
+ │     ripgrep             │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │           ◐ Checking      │ 
+ │     iterm2              │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │           ◐ Checking      │ 
+ │     typescript          │  ◐ npm        Checking                                                           │           ◐ Checking      │ 
+ │     turbo               │  ◐ pnpm       Checking                                               _           │           ◐ Checking      │ 
+ │                         │  ◐ pip        Checking                                            _/=:           │                           │ 
+ │                         │  ◐ go         Checking                                          *~e:>            │                           │ 
+ │                         │  ◐ cargo      Checking                                         /={|              │                           │ 
+ │                         │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                           │ 
+ │                         │  ◐ xcode      Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                           │ 
+ │                         │  ◐ system     Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                           │ 
+ │                         │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                           │ 
+ │                         │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                           │ 
+ │                         │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                           │ 
+ │                         │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                           │ 
  │                         │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                           │ 
  │                         │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                           │ 
- │                         │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                           │ 
- │                         │                                                          "{<s "      ")}o"       │                           │ 
- │                         │                                                                                  │                           │ 
- │                         │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                           │ 
- ╰─────────────────────────│                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │───────────────────────────╯ 
-                           │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                             
+ ╰─────────────────────────│                                                       +@>doa)+[}/(#<)f.+e:{.#    │───────────────────────────╯ 
+                           │                                                          "{<s "      ")}o"       │                             
  ╭─ Selected ──────────────│                                                                                  │───────────────────────────╮ 
  │ git   ◐ Checking        ╰──────────────────────────────────────────────────────────────────────────────────╯                           │ 
  │  TRACKED   BREW   FORMULA                                                                                                              │ 
@@ -45,25 +45,25 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
  │     iterm2                                                 brew      …          …                  ◐ Checking      │ 
  │     typescript╭─ Checking for updates ───────────────────────────────────────────────────────────╮ ◐ Checking      │ 
  │     turbo     │                                                                                  │ ◐ Checking      │ 
- │               │  Checked 0 / 9 plugins                                               _           │                 │ 
- │               │                                                                   _/=:           │                 │ 
- │               │  ◐ brew       Checking                                          *~e:>            │                 │ 
- │               │  ◐ npm        Checking                                         /={|              │                 │ 
- │               │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │                 │ 
- │               │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
- │               │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
- │               │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
- │               │  ◐ app store  Checking                            /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
- │               │  ◐ xcode      Checking                            ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
- │               │  ◐ system     Checking                            [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
+ │               │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
+ │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
+ │               │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
+ │               │  ◐ npm        Checking                                                           │                 │ 
+ │               │  ◐ pnpm       Checking                                               _           │                 │ 
+ │               │  ◐ pip        Checking                                            _/=:           │                 │ 
+ │               │  ◐ go         Checking                                          *~e:>            │                 │ 
+ │               │  ◐ cargo      Checking                                         /={|              │                 │ 
+ │               │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                 │ 
+ │               │  ◐ xcode      Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
+ │               │  ◐ system     Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
+ │               │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
+ │               │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
+ │               │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
+ │               │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
  │               │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                 │ 
  │               │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                 │ 
  │               │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                 │ 
  │               │                                                          "{<s "      ")}o"       │                 │ 
- │               │                                                                                  │                 │ 
- │               │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
- │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
- │               │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
  │               │                                                                                  │                 │ 
  │               ╰──────────────────────────────────────────────────────────────────────────────────╯                 │ 
  │                                                                                                                    │ 

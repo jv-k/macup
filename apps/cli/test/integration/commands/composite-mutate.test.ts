@@ -9,7 +9,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
-import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCompositeCommand } from '../../../src/commands/composite';
 import type { Asker } from '../../../src/commands/open-apps';
 import type { ApplistKey } from '../../../src/config/schema';
@@ -25,6 +25,7 @@ import type {
   Plugin,
   PluginContext,
 } from '../../../src/plugins/types';
+import { captureConsole } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
 import { fakeTerminal } from '../../fixtures/terminal';
@@ -169,36 +170,22 @@ function mutatedNames(verb: MutationMode, plugin: Plugin): string[] {
   return (plugin[verb] as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[1][0].name);
 }
 
-// The command blocks read the report off console and the exit code off
-// process, so each block calls this once to spy on both for its tests.
-let logSpy: MockInstance<typeof console.log>;
-let errSpy: MockInstance<typeof console.error>;
-const savedExitCode = process.exitCode;
-const stdout = () => logSpy.mock.calls.map((c) => c.join(' ')).join('\n');
-const stderr = () => errSpy.mock.calls.map((c) => c.join(' ')).join('\n');
-
-function spyOnConsole(): void {
-  let restoreTerminal: () => void;
+// The composite confirms on a TTY; a piped run never prompts. Each command
+// block calls this once, beside captureConsole, so its runs are piped.
+function pipeStdout(): void {
+  let restoreTerminal = () => {};
 
   beforeEach(() => {
-    logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    // The composite confirms on a TTY; a piped run never prompts.
     restoreTerminal = fakeTerminal({ stdout: false });
   });
 
-  afterEach(() => {
-    logSpy.mockRestore();
-    errSpy.mockRestore();
-    restoreTerminal();
-    // A failed ref sets exitCode=1; restore so it cannot fail the vitest process.
-    process.exitCode = savedExitCode;
-  });
+  afterEach(() => restoreTerminal());
 }
 
 describe('all update continues within and across backends, and reports (#164)', () => {
   const verb = 'update';
-  spyOnConsole();
+  const io = captureConsole();
+  pipeStdout();
 
   it('attempts the rest of a constituent batch after one ref fails, classifies each from the after listing, and exits 1', async () => {
     const store = await storeWith('');
@@ -211,7 +198,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     await runCommand(allCommand(verb, [brew], store), { rawArgs: [] });
 
     expect(mutatedNames(verb, brew)).toEqual(['git', 'jq', 'fd']);
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/git\s+updated/);
     expect(out).toMatch(/jq\s+failed/);
     expect(out).toContain('jq: checksum mismatch');
@@ -242,7 +229,7 @@ describe('all update continues within and across backends, and reports (#164)', 
 
     expect(mutatedNames(verb, brew)).toEqual(['git']);
     expect(npm.update).not.toHaveBeenCalled();
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/git\s+updated/);
     expect(out).toMatch(/npm\s+failed: npm registry down/);
     expect(out).toMatch(/mas\s+unavailable: .*mas not on PATH/);
@@ -262,11 +249,11 @@ describe('all update continues within and across backends, and reports (#164)', 
     const brew = mutateFake({ verb, id: 'brew', installed: ['git'] });
     await runCommand(allCommand(verb, [mas, brew], store), { rawArgs: [] });
 
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/git\s+updated/);
     expect(out).toMatch(/mas\s+unavailable/);
     expect(out).not.toContain('failed');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it('prints the report on a fully successful run, keeps the skip.all line, and leaves the exit code alone', async () => {
@@ -277,13 +264,13 @@ describe('all update continues within and across backends, and reports (#164)', 
 
     expect(mutatedNames(verb, brew)).toEqual(['git', 'jq']);
     expect(system.update).not.toHaveBeenCalled();
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toContain('system: excluded (skip.all)');
     expect(out).toMatch(/git\s+updated/);
     expect(out).toMatch(/jq\s+updated/);
     expect(out).toContain('2 updated');
     expect(out).not.toContain('failed');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it('says each backend’s withheld buckets before the run, each line under its backend (ADR 0034)', async () => {
@@ -292,7 +279,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     const npm = mutateFake({ verb, id: 'npm', installed: ['x', 'y'] });
     await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
 
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toContain('brew: Pin not enforceable (upgrading anyway): jq@latest');
     expect(out).toContain('npm: Skipped: x');
     expect(out.indexOf('npm: Skipped: x')).toBeLessThan(out.search(/y\s+updated/));
@@ -326,7 +313,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] }),
     );
 
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('update');
     expect(report.plugins).toEqual([
       { pluginId: 'brew', status: 'ran' },
@@ -362,7 +349,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.update).not.toHaveBeenCalled();
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'update',
       dryRun: false,
@@ -370,17 +357,17 @@ describe('all update continues within and across backends, and reports (#164)', 
       packages: [],
       summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
     });
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it('says there was nothing to update in text mode, and still exits 1 when a backend errored out at planning', async () => {
     const store = await storeWith('');
     const brew = mutateFake({ verb, id: 'brew' });
     await runCommand(allCommand(verb, [brew], store), { rawArgs: [] });
-    expect(stdout()).toContain('Nothing to update.');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(io.stdout()).toContain('Nothing to update.');
+    expect(process.exitCode).toBe(io.savedExitCode);
 
-    logSpy.mockClear();
+    io.log.mockClear();
     const npm = mutateFake({
       verb,
       id: 'npm',
@@ -390,8 +377,8 @@ describe('all update continues within and across backends, and reports (#164)', 
       },
     });
     await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
-    expect(stdout()).toMatch(/npm\s+failed: npm registry down/);
-    expect(stdout()).toContain('1 plugin failed');
+    expect(io.stdout()).toMatch(/npm\s+failed: npm registry down/);
+    expect(io.stdout()).toContain('1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -427,7 +414,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     });
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.plugins).toEqual([
       {
         pluginId: 'brew',
@@ -447,7 +434,8 @@ describe('all update continues within and across backends, and reports (#164)', 
 
 describe('all install continues within and across backends, distinguishes already-present, and reports (#165)', () => {
   const verb = 'install';
-  spyOnConsole();
+  const io = captureConsole();
+  pipeStdout();
 
   it('attempts the rest of a constituent batch after one ref fails, tells already-present from installed by the listings, and exits 1', async () => {
     const store = await storeWith('brew:\n  formulas:\n    - git\n    - jq\n    - fd\n');
@@ -460,7 +448,7 @@ describe('all install continues within and across backends, distinguishes alread
     await runCommand(allCommand(verb, [brew], store), { rawArgs: [] });
 
     expect(mutatedNames(verb, brew)).toEqual(['git', 'jq', 'fd']);
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/git\s+already installed/);
     expect(out).toMatch(/jq\s+failed/);
     expect(out).toContain('jq: no bottle available');
@@ -496,7 +484,7 @@ describe('all install continues within and across backends, distinguishes alread
     expect(mutatedNames(verb, brew)).toEqual(['git']);
     expect(npm.install).not.toHaveBeenCalled();
     expect(appstore.install).not.toHaveBeenCalled();
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/git\s+installed/);
     expect(out).toMatch(/left-pad\s+failed/);
     expect(out).toMatch(/chalk\s+failed/);
@@ -524,7 +512,7 @@ describe('all install continues within and across backends, distinguishes alread
 
     expect(mutatedNames(verb, brew)).toEqual(['git']);
     expect(mutatedNames(verb, npm)).toEqual(['left-pad', 'chalk']);
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toMatch(/brew\s+git\s+already installed/);
     expect(out).toMatch(/npm\s+left-pad\s+already installed/);
     expect(out).toMatch(/npm\s+chalk\s+installed/);
@@ -532,7 +520,7 @@ describe('all install continues within and across backends, distinguishes alread
     expect(out).toMatch(/appstore\s+unavailable/);
     expect(out).toContain('1 installed, 2 already installed, 1 unavailable');
     expect(out).not.toContain('failed');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it('prints the report on a fully successful run, keeps the skip.all line, and leaves the exit code alone', async () => {
@@ -546,13 +534,13 @@ describe('all install continues within and across backends, distinguishes alread
     expect(mutatedNames(verb, brew)).toEqual(['git', 'jq']);
     expect(npm.install).not.toHaveBeenCalled();
     expect(npm.list).not.toHaveBeenCalled();
-    const out = stdout();
+    const out = io.stdout();
     expect(out).toContain('npm: excluded (skip.all)');
     expect(out).toMatch(/git\s+installed/);
     expect(out).toMatch(/jq\s+installed/);
     expect(out).toContain('2 installed');
     expect(out).not.toContain('failed');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it('says there was nothing to install in text mode, and still exits 1 when a backend errored out at planning', async () => {
@@ -560,10 +548,10 @@ describe('all install continues within and across backends, distinguishes alread
     const brew = mutateFake({ verb, id: 'brew' });
     await runCommand(allCommand(verb, [brew], store), { rawArgs: [] });
     expect(brew.list).not.toHaveBeenCalled();
-    expect(stdout()).toContain('Nothing to install.');
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(io.stdout()).toContain('Nothing to install.');
+    expect(process.exitCode).toBe(io.savedExitCode);
 
-    logSpy.mockClear();
+    io.log.mockClear();
     const npm = mutateFake({
       verb,
       id: 'npm',
@@ -572,9 +560,9 @@ describe('all install continues within and across backends, distinguishes alread
       },
     });
     await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
-    expect(stdout()).toMatch(/left-pad\s+failed/);
-    expect(stdout()).toMatch(/npm\s+failed: npm registry down/);
-    expect(stdout()).toContain('1 failed, 1 plugin failed');
+    expect(io.stdout()).toMatch(/left-pad\s+failed/);
+    expect(io.stdout()).toMatch(/npm\s+failed: npm registry down/);
+    expect(io.stdout()).toContain('1 failed, 1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -609,7 +597,7 @@ describe('all install continues within and across backends, distinguishes alread
       }),
     );
 
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.mode).toBe('install');
     expect(report.plugins).toEqual([
       { pluginId: 'brew', status: 'ran' },
@@ -653,7 +641,7 @@ describe('all install continues within and across backends, distinguishes alread
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.install).not.toHaveBeenCalled();
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report).toEqual({
       mode: 'install',
       dryRun: false,
@@ -661,7 +649,7 @@ describe('all install continues within and across backends, distinguishes alread
       packages: [],
       summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
     });
-    expect(process.exitCode).toBe(savedExitCode);
+    expect(process.exitCode).toBe(io.savedExitCode);
   });
 
   it("keeps the backend's own message for a ref when its listing after the batch cannot be taken", async () => {
@@ -681,7 +669,7 @@ describe('all install continues within and across backends, distinguishes alread
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.list).toHaveBeenCalledTimes(2);
-    const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
     expect(report.plugins).toEqual([
       {
         pluginId: 'brew',
@@ -704,7 +692,8 @@ describe('all install continues within and across backends, distinguishes alread
 // the backend's own listing, so a backend that never listed names no refs
 // (ADR 0052). Install selects them from the applist and names them all.
 describe('all install and update under --dry-run emit the report (ADR 0056)', () => {
-  spyOnConsole();
+  const io = captureConsole();
+  pipeStdout();
   const npmDown = { pluginId: 'npm', ref: { kind: 'npm', name: 'left-pad' }, outcome: 'failed' };
 
   it.each([
@@ -754,7 +743,7 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
 
       expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
       expect(planned.list).toHaveBeenCalledTimes(listings);
-      const report = JSON.parse(logSpy.mock.calls[0]?.[0] as string);
+      const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
       expect(report.dryRun).toBe(true);
       expect(report.plugins).toEqual([
         { pluginId: 'brew', status: 'ran' },
@@ -774,19 +763,20 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
       ]);
       expect(process.exitCode).toBe(1);
 
-      process.exitCode = savedExitCode;
+      process.exitCode = io.savedExitCode;
       await underJson(() =>
         runCommand(allCommand(verb, [brew(), appstore()], store), {
           rawArgs: ['--json', '--dry-run'],
         }),
       );
-      expect(process.exitCode).toBe(savedExitCode);
+      expect(process.exitCode).toBe(io.savedExitCode);
     },
   );
 });
 
 describe('all update --no-defer and --yes (#254)', () => {
-  spyOnConsole();
+  captureConsole();
+  pipeStdout();
 
   // --no-defer asks once after the plan, then quits before the batch. --yes
   // asks nothing, which also skips the confirmation a terminal would show:

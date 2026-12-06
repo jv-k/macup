@@ -91,7 +91,7 @@ import {
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
-import { Card } from './card';
+import { Card, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
@@ -603,12 +603,10 @@ function Drawer({
       focused={focused}
       rows={height}
       gap={gap}
-      track={{ length: view.length, size: view.size, first: view.first, offset: 0 }}
-      mouse={{
-        wheel: (notches: number) => onView(view.first + notches * WHEEL_ROWS),
-        drag: (from: number, cells: number) =>
-          onView(topForDrag(view.length, view.size, from, cells)),
-      }}
+      {...scrollable(
+        { length: view.length, size: view.size, first: view.first, offset: 0 },
+        onView,
+      )}
       colors={colors}
     >
       {empty ? (
@@ -1228,20 +1226,13 @@ export function Dashboard({
 
   // The wheel over the package card, or a drag on its thumb, moves its view,
   // and the cursor stays in the view it lands on.
-  const viewTo = (top: number) => {
-    const last = Math.max(0, rows.length - split.table);
-    const to = Math.max(0, Math.min(last, top));
-    moveView(to);
-    setCursor(cursorInView(at, to, split.table, rows.length));
-  };
+  const viewTo = (top: number) =>
+    setCursor(cursorInView(at, moveView(top), split.table, rows.length));
 
   // The wheel over the bundles card moves its view, and the cursor stays in
   // the view it lands on, as on the package card (#543).
-  const bundleViewTo = (top: number) => {
-    const to = Math.max(0, Math.min(Math.max(0, bundleLength - bundlePage), top));
-    moveBundleView(to);
-    bundleTab.place(cursorInView(bundleAt, to, bundlePage, bundleLength));
-  };
+  const bundleViewTo = (top: number) =>
+    bundleTab.place(cursorInView(bundleAt, moveBundleView(top), bundlePage, bundleLength));
 
   // A click on a row moves the cursor to it, and a second click on it soon
   // after runs its verb (`primaryAction`).
@@ -1504,34 +1495,26 @@ export function Dashboard({
           onMouseDown={keepLayer}
           colors={theme}
           {...(table
-            ? {
-                track: {
+            ? scrollable(
+                {
                   length: rows.length,
                   size: split.table,
                   first,
                   offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
                 },
-                mouse: {
-                  wheel: (notches: number) => viewTo(first + notches * WHEEL_ROWS),
-                  drag: (from: number, cells: number) =>
-                    viewTo(topForDrag(rows.length, split.table, from, cells)),
-                },
-              }
+                viewTo,
+              )
             : bundleList
-              ? {
-                  // Above the list: its head, and an open bundle's supplier line.
-                  track: {
+              ? scrollable(
+                  {
                     length: bundleLength,
                     size: bundlePage,
                     first: bundleFirst,
+                    // Above the list: its head, and an open bundle's supplier line.
                     offset: bundleArea - bundlePage,
                   },
-                  mouse: {
-                    wheel: (notches: number) => bundleViewTo(bundleFirst + notches * WHEEL_ROWS),
-                    drag: (from: number, cells: number) =>
-                      bundleViewTo(topForDrag(bundleLength, bundlePage, from, cells)),
-                  },
-                }
+                  bundleViewTo,
+                )
               : {})}
         >
           {overlay ? (

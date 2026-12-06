@@ -15,9 +15,9 @@
 import type { ColorInput, MouseEvent } from '@opentui/core';
 import { type ReactNode, useRef } from 'react';
 import { GLYPHS } from '../ui/theme';
-import { CARD_BORDER_ROWS, CARD_PADDING, TITLE_GAP, spaces } from './layout';
+import { CARD_BORDER_ROWS, CARD_PADDING, TITLE_GAP, WHEEL_ROWS, spaces } from './layout';
 import type { Palette } from './pill';
-import { type Thumb, thumb } from './scrollbar';
+import { type Thumb, thumb, topForDrag } from './scrollbar';
 
 /** What a card's list holds and shows, for its scroll track. */
 export interface Track {
@@ -38,6 +38,23 @@ export interface CardMouse {
   /** The thumb pressed with the view at `from` was dragged `cells` cells, down when positive. */
   readonly drag?: (from: number, cells: number) => void;
 }
+
+/**
+ * The track and the mouse of a card whose list moves through `viewTo`, which
+ * takes the first row to show: the wheel moves it {@link WHEEL_ROWS} rows a
+ * notch, and a drag on the thumb moves it as far as the thumb went. The
+ * package card, the bundles card and the output drawer share it (#543).
+ */
+export const scrollable = (
+  track: Track,
+  viewTo: (top: number) => void,
+): { track: Track; mouse: CardMouse } => ({
+  track,
+  mouse: {
+    wheel: (notches) => viewTo(track.first + notches * WHEEL_ROWS),
+    drag: (from, cells) => viewTo(topForDrag(track.length, track.size, from, cells)),
+  },
+});
 
 /** One cell of the right side: a corner, the plain side, the track, or the thumb. */
 function sideCell(row: number, rows: number, track: Track | undefined, at: Thumb | undefined) {

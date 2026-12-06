@@ -56,7 +56,8 @@ describe('theme cycling', () => {
       expect(mono).toContain('Mono');
       expect(mono).toContain(note);
       const monoInk = keyInk(view);
-      expect(monoInk).not.toBe('#939293');
+      // Mono leaves the key to the terminal's own colour, which the test renderer reads as white.
+      expect(monoInk).toBe('#ffffff');
       expect(await saved(view)).toBe(saves ? 'mono' : 'unchanged');
 
       await view.wait(THEME_FLASH_MS);

@@ -18,7 +18,7 @@
 
 import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
-import { type KeyHint, fitHints, runCells } from '../ui/hints';
+import { type KeyHint, fitHints, fixedCells } from '../ui/hints';
 import { visualWidth } from '../ui/width';
 import { CAP_GAP, HINT_GAP, HINT_ROWS, PILL_PADDING, spaces } from './layout';
 import { type Palette, mutedFill } from './pill';
@@ -86,8 +86,7 @@ export function HintLine({
   onPress?: (cap: string) => void;
 }): ReactNode {
   const lead = visualWidth(SHORTCUTS) + HINT_GAP;
-  const kept = hints.filter((h) => h.drop === undefined);
-  const pill = runCells(kept, true) <= width - lead;
+  const pill = fixedCells(hints, true) <= width - lead;
   const { start, fill, end } = fitHints(hints, pill ? width - lead : width, true);
   return (
     <box flexDirection="row" height={HINT_ROWS} flexShrink={0}>

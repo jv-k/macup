@@ -132,7 +132,7 @@ export function TabBar({
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges, capOf(i)));
   const { start, end, labels } = topBarFit(cells, selected, room, buttons, alt);
   const pad = spaces(TAB_PADDING);
-  // The count is a muted pill.
+  // The count is present but not the point, so it takes the muted pill, as SHORTCUTS does below.
   const fill = mutedFill(colors);
   const parts: ReactNode[] = [
     <text key="count" wrapMode="none">

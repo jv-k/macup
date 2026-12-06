@@ -54,7 +54,6 @@ import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import {
   type CommandDeps,
   makeCtx,
-  openTracked,
   planEnv,
   printElevationNote,
   printWithheld,
@@ -65,6 +64,7 @@ import { mutationNotificationText, notifyIfAsked } from './notify';
 import { offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { withSpinner } from './spinner';
+import { openTracked } from './tracked';
 import { readVerbArgs } from './verb-args';
 
 /**

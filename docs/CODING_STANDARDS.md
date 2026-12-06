@@ -164,7 +164,7 @@ Tests are organised by concern under `test/`:
 src/cli.ts           process adapter: exits with what main() resolves to
 src/cli/main.ts      entrypoint: arg parsing + dispatch; does not implement
 src/commands/        one file per subcommand; thin glue to plugins/config
-src/plugins/         plugin contract + registry (the plugins live in plugins/),
+src/plugins/         plugin contract + registry (plugin files live in plugins/),
                      and host modules that sit below commands/
   types.ts           Plugin interface, manifest schema, shared types
   registry.ts        enumerates built-ins, filters by OS + PATH

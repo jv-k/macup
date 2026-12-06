@@ -8,11 +8,10 @@ macup is a unified CLI that installs bundles of packages for your workflows, and
 
 **Plugin**:
 The macup-side module that drives one external program, such as `brew`, `npm`, `mas` or `softwareupdate`, behind macup's single plugin contract. What that program reports, refuses or lacks, the plugin reports, refuses or lacks. Not every plugin drives a package manager: `xcode` and `system` do not. macup is a host, not a package manager; plugins own the per-source semantics.
-_Avoid_: backend, adapter, driver, provider
+_Avoid_: backend (outside code identifiers), adapter, driver, provider
 
 **Backend (in code)**:
 A code-only word for a plugin. A field named `backend`, as in `pkg.backend` and `Row.backend`, holds a plugin's id, and `report.backends` holds one entry per plugin. Identifiers and the term Backend batch keep the word. Prose, docs and user-facing copy say plugin.
-_Avoid_: backend in prose or user-facing copy (say plugin)
 
 **Manifest**:
 A plugin's self-declaration: id, display name, category, subtypes, supported OS, required binaries, applist config keys, and capabilities. The rest of macup reads the manifest rather than hard-coding per-plugin behaviour.

@@ -4,7 +4,7 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
 "  9 PLUGINS  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
+ │  Tr│  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │/ 1 │ 
  │    │   │ updated typescript                                                                                   │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │   ✔ Updated: typescript                                                                                  │    │ 
@@ -20,7 +20,7 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ typ│                                                                                                          │    │ 
- ├────│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │────┤ 
+ ├────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       

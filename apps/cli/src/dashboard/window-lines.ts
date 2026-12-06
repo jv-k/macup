@@ -52,11 +52,11 @@ export type Tone = 'good' | 'warning' | 'bad' | 'running';
 /** One line a window holds, before it is laid out at a width. */
 export type WindowLine =
   | { readonly kind: 'blank' }
-  /** A heading rule: `── 3 of 11   Upgrade fd ───────── brew formula ──`. */
+  /** A heading rule: `── 3 / 11   Upgrade fd ───────── brew formula ──`. */
   | {
       readonly kind: 'head';
       readonly title: string;
-      /** The step's place in the run: `3 of 11` on screen, `3 / 11` on the clipboard. */
+      /** The step's place in the run: `3 / 11`, on screen and on the clipboard. */
       readonly place?: { readonly index: number; readonly total: number };
       readonly right?: string;
     }
@@ -128,7 +128,7 @@ function headLine(line: Extract<WindowLine, { kind: 'head' }>, width: number): V
   const lead =
     line.place === undefined
       ? ''
-      : `${line.place.index} of ${line.place.total}${spaces(HEAD_LEAD_GAP)}`;
+      : `${line.place.index} / ${line.place.total}${spaces(HEAD_LEAD_GAP)}`;
   const gap = spaces(HEAD_TITLE_GAP);
   const right = line.right === undefined ? '' : `${gap}${line.right}${gap}`;
   const used =
@@ -263,10 +263,10 @@ export function layoutLines(
 }
 
 /**
- * Where a pager is in its lines, in at most `room` cells: `Lines 35 to 47 of
- * 47`, or `35-47 of 47` where that does not fit, with `, following` or `↓`
- * while it follows new output. Shown when every line is in view too, and
- * empty only when there are no lines.
+ * Where a pager is in its lines, in at most `room` cells (#445 Round 7):
+ * `Lines 90 → 131 / 200`, or `90→131 / 200` where that does not fit, with
+ * `, following` or `↓` while it follows new output. Shown when every line
+ * is in view too, and empty only when there are no lines.
  */
 export function placeText(
   first: number,
@@ -278,9 +278,9 @@ export function placeText(
   if (total === 0) return '';
   const from = first + 1;
   const to = Math.min(total, first + rows);
-  const wide = `Lines ${from} to ${to} of ${total}${following ? ', following' : ''}`;
+  const wide = `Lines ${from} ${GLYPHS.arrow} ${to} / ${total}${following ? ', following' : ''}`;
   if (visualWidth(wide) <= room) return wide;
-  return `${from}-${to} of ${total}${following ? ` ${GLYPHS.down}` : ''}`;
+  return `${from}${GLYPHS.arrow}${to} / ${total}${following ? ` ${GLYPHS.down}` : ''}`;
 }
 
 /**
@@ -330,7 +330,7 @@ const RESULT_TONES: Readonly<Partial<Record<DrawerTone, Tone>>> = {
 
 /**
  * The Update window's lines (#446) from the lines a run said: a heading rule
- * for each package's step, `── 3 of 11   Update fd  9.0.0 → 10.1.0 ──── brew
+ * for each package's step, `── 3 / 11   Update fd  9.0.0 → 10.1.0 ──── brew
  * formula ──`, the tool's output under it behind a gutter, then a blank line
  * and each result with its glyph. `versions` gives a step's versions, from
  * its row. Once the run is `done`, a Summary heading ends it, with how many

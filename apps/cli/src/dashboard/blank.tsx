@@ -19,6 +19,7 @@
 import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS, type Role } from '../ui/theme';
+import type { SelectedRows } from './card';
 import { type BackendCheck, type CheckProblem, isProblem } from './checks';
 import { GLYPH_CELLS, GLYPH_GAP, spaces } from './layout';
 import type { Palette } from './pill';
@@ -154,46 +155,57 @@ export const searchFailed = (reason: string): BlankState => ({
   why: reason,
 });
 
-/**
- * A blank state in `rows` lines and `width` cells, after `indent` cells: its
- * title, why under it, and what to do next under that. Each line shows only
- * where there is a row for it, so one row shows the title alone. A `divider`
- * sits between the title and why, as the Selected card's does (#560), in a
- * row of its own that `rows` does not count, and only when why shows.
- */
-export function Blank({
-  state,
-  rows,
-  width,
-  indent,
-  divider,
-  colors,
-}: {
+/** What a {@link Blank} takes: `rows` lines `width` cells wide, after `indent` cells. */
+interface BlankProps {
   state: BlankState;
   rows: number;
   width: number;
   indent: number;
-  divider?: ReactNode;
   colors: Palette;
-}): ReactNode {
-  if (rows < 1) return null;
+}
+
+/**
+ * A blank state's rows apart: its title as the head, then why and what to do
+ * next as the rest, so the Selected card can put its rule between them (#586).
+ * The head takes one of `rows`, and the rest the others.
+ */
+export function blankRows({ state, rows, width, indent, colors }: BlankProps): SelectedRows {
+  if (rows < 1) return { head: null, rest: null };
   const under = spaces(indent + GLYPH_CELLS);
   const line = (text: string) => (
     <text wrapMode="none" fg={colors.muted}>
       {`${under}${fitWords(text, width - indent - GLYPH_CELLS).trimEnd()}`}
     </text>
   );
-  return (
-    <>
+  return {
+    head: (
       <text wrapMode="none">
         <span fg={colors[state.role]}>{`${spaces(indent)}${state.glyph}${spaces(GLYPH_GAP)}`}</span>
         <span fg={colors[state.role]} attributes={TextAttributes.BOLD}>
           {state.title}
         </span>
       </text>
-      {rows >= 2 ? divider : null}
-      {rows >= 2 ? line(state.why) : null}
-      {rows >= 3 && state.next !== undefined ? line(state.next) : null}
+    ),
+    rest: (
+      <>
+        {rows >= 2 ? line(state.why) : null}
+        {rows >= 3 && state.next !== undefined ? line(state.next) : null}
+      </>
+    ),
+  };
+}
+
+/**
+ * A blank state in `rows` lines and `width` cells, after `indent` cells: its
+ * title, why under it, and what to do next under that. Each line shows only
+ * where there is a row for it, so one row shows the title alone.
+ */
+export function Blank(props: BlankProps): ReactNode {
+  const { head, rest } = blankRows(props);
+  return (
+    <>
+      {head}
+      {rest}
     </>
   );
 }

@@ -29,7 +29,7 @@ import type { Plugin } from '../plugins/types';
 import { capital } from '../ui/log';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
-import { Blank, type BlankState, NOTHING_SELECTED } from './blank';
+import { Blank, type BlankState, NOTHING_SELECTED, blankRows } from './blank';
 import { PREVIEW_ACTION, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
@@ -44,7 +44,7 @@ import {
   stepCursor,
   tabView,
 } from './bundles';
-import { Divider } from './card';
+import type { SelectedRows } from './card';
 import type { BackendCheck } from './checks';
 import { LinesView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
@@ -477,10 +477,10 @@ export const bundleBodyRows = (rows: number, open: boolean): number =>
 export const BUNDLE_DETAIL_LINES = 3;
 
 /**
- * The strip under the bundle table: the bundle at the cursor, or the package
- * in an open bundle, with the Selected card's divider under its top line (#560).
+ * The rows of the Selected card under the bundle table: the bundle at the
+ * cursor, or the package in an open bundle, its top line as the head (#560).
  */
-export function BundleStrip({
+export function bundleStrip({
   view,
   width,
   colors,
@@ -488,58 +488,51 @@ export function BundleStrip({
   view: BundleTabView;
   width: number;
   colors: Palette;
-}): ReactNode {
+}): SelectedRows {
   const line = (text: string, role: Role = 'muted') => (
     <text wrapMode="none" fg={colors[role]}>
       {fitWords(text, width).trimEnd()}
     </text>
   );
-  const divider = <Divider width={width} focused={false} colors={colors} />;
-  const alone = (text: string) => (
-    <>
-      {line(text)}
-      {divider}
-    </>
-  );
   const { open } = view;
   if (open !== undefined) {
     const row = view.packages[view.packageAt];
-    if (row === undefined) return alone(`${open.entry.name} has no package to show here.`);
+    if (row === undefined) {
+      return { head: line(`${open.entry.name} has no package to show here.`), rest: null };
+    }
     const where = [
       `${capital(targetText(row))}, supplied by ${row.from}`,
       ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
     ].join(', ');
-    return (
-      <>
-        <PackageLine row={row} colors={colors} />
-        {divider}
-        {line(row.reason ?? where)}
-        {line(
-          `${view.packages.length} of ${open.packages.length} packages, ${
-            view.supplier === undefined ? 'from every supplier' : `supplied by ${view.supplier}`
-          }`,
-        )}
-      </>
-    );
+    return {
+      head: <PackageLine row={row} colors={colors} />,
+      rest: (
+        <>
+          {line(row.reason ?? where)}
+          {line(
+            `${view.packages.length} of ${open.packages.length} packages, ${
+              view.supplier === undefined ? 'from every supplier' : `supplied by ${view.supplier}`
+            }`,
+          )}
+        </>
+      ),
+    };
   }
   const row = view.rows[view.at];
   if (row === undefined) {
-    return (
-      <Blank
-        state={NO_BUNDLE_SELECTED}
-        rows={BUNDLE_DETAIL_LINES}
-        width={width}
-        indent={0}
-        divider={divider}
-        colors={colors}
-      />
-    );
+    return blankRows({
+      state: NO_BUNDLE_SELECTED,
+      rows: BUNDLE_DETAIL_LINES,
+      width,
+      indent: 0,
+      colors,
+    });
   }
   const { entry } = row;
   const [, role] = BUNDLE_STATES[row.state];
   const where = capital(bundleWhere(entry));
-  return (
-    <>
+  return {
+    head: (
       <text wrapMode="none">
         <span fg={colors.text} attributes={TextAttributes.BOLD}>
           {entry.name}
@@ -549,11 +542,14 @@ export function BundleStrip({
         )}
         <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${bundleStateText(row)}`}</span>
       </text>
-      {divider}
-      {line(where)}
-      {line(...stripNote(row))}
-    </>
-  );
+    ),
+    rest: (
+      <>
+        {line(where)}
+        {line(...stripNote(row))}
+      </>
+    ),
+  };
 }
 
 const listed = (names: readonly string[]): string =>

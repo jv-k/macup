@@ -478,7 +478,7 @@ const last = (length: number): number => Math.max(0, length - 1);
 
 /**
  * The view `cursor` gives over `entries`, each package judged by `checks`.
- * The bundle table keeps the bundles whose name holds `filter`, in any case
+ * The bundle table keeps the bundles whose name holds `filter`, ignoring case
  * (#558).
  */
 export function tabView(

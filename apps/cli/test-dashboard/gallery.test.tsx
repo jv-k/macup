@@ -37,14 +37,11 @@ import {
   type View,
   openDoctor,
   openTab,
+  pressAlt,
   renderDashboard,
   searchNpm,
   typeText,
 } from './harness';
-
-/** Alt with a key, as a table's shortcuts take it (#558). */
-const key = (view: View, name: string) =>
-  view.press(() => view.mockInput.pressKey(name, { meta: true }));
 
 /** One view: how to reach it, and the applist and backends it starts from. */
 interface Scene {
@@ -79,7 +76,7 @@ const SCENES: readonly Scene[] = [
     name: 'ALL, all installed',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'a');
+      await pressAlt(view, 'a');
     },
   },
   // A tab can start a read of its own as it opens (BUNDLES reads its
@@ -97,7 +94,7 @@ const SCENES: readonly Scene[] = [
     name: 'BREW, all installed',
     steps: async (view) => {
       await openTab(view, TAB.brew);
-      await key(view, 'a');
+      await pressAlt(view, 'a');
     },
   },
   { name: 'doctor window', steps: openDoctor },
@@ -106,7 +103,7 @@ const SCENES: readonly Scene[] = [
     name: 'system window',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'S');
+      await pressAlt(view, 'S');
       await view.answer();
     },
   },
@@ -114,7 +111,7 @@ const SCENES: readonly Scene[] = [
     name: 'about window',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'A');
+      await pressAlt(view, 'A');
     },
   },
   // The Info sidebar for the row at the cursor (#497), which floats at 80x24.
@@ -122,7 +119,7 @@ const SCENES: readonly Scene[] = [
     name: 'info sidebar',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
     },
   },
@@ -133,7 +130,7 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await view.answer();
       view.hold();
-      await key(view, 'I');
+      await pressAlt(view, 'I');
     },
   },
   {
@@ -194,14 +191,14 @@ const SCENES: readonly Scene[] = [
     name: 'search, pick a backend',
     steps: async (view) => {
       await view.answer();
-      await key(view, 's');
+      await pressAlt(view, 's');
     },
   },
   {
     name: 'search, query',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 's');
+      await pressAlt(view, 's');
       await typeText(view, 'prettier');
     },
   },
@@ -212,21 +209,21 @@ const SCENES: readonly Scene[] = [
     name: 'search, no target',
     steps: async (view) => {
       await openTab(view, TAB.xcode);
-      await key(view, 's');
+      await pressAlt(view, 's');
     },
   },
   {
     name: 'help window',
     steps: async (view) => {
       await view.answer();
-      await key(view, '?');
+      await pressAlt(view, '?');
     },
   },
   {
     name: 'help window, paged to the end',
     steps: async (view) => {
       await view.answer();
-      await key(view, '?');
+      await pressAlt(view, '?');
       await view.press(() => view.mockInput.pressKey('G'));
     },
   },
@@ -234,7 +231,7 @@ const SCENES: readonly Scene[] = [
     name: 'drawer, no output',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'o');
+      await pressAlt(view, 'o');
     },
   },
   {
@@ -242,14 +239,14 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await openTab(view, TAB.npm);
       view.hold();
-      await key(view, 'u');
+      await pressAlt(view, 'u');
     },
   },
   {
     name: 'update window, finished',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 'u');
+      await pressAlt(view, 'u');
       await view.answer();
     },
   },
@@ -257,7 +254,7 @@ const SCENES: readonly Scene[] = [
     name: 'untrack, confirm',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 't');
+      await pressAlt(view, 't');
     },
   },
 ];

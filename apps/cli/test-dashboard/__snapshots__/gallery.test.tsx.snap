@@ -3084,7 +3084,8 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is    │    │ 
  │    │   Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt.  │    │ 
- │    │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               │    │ 
+ │    │   esc steps back: it closes the window or menu on top, then clears the filter, then the marks, then      │    │ 
+ │    │   quits.                                                                                                 │    │ 
  │    │                                                                                                          │    │ 
  │    │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │    │ 
  │    │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │    │ 
@@ -3094,11 +3095,10 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   tab              Next tab                                                                              │    │ 
  │    │   shift+tab        Previous tab                                                                          │    │ 
- │    │   alt+1-9          Open a tab by its place                                                               │    │ 
- ╰────│   ↑↓               Move the cursor                                                                       │────╯ 
-      │   pgup pgdn        Move a page                                                                           │      
+ ╰────│   alt+1-9          Open a tab by its place                                                               │────╯ 
+      │   ↑↓               Move the cursor                                                                       │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 69  │    │ 
+ │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 70  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3132,7 +3132,8 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │   Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is    ┃                                            │ 
  │                                            │   Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt.  ┃                                            │ 
- │                                            │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               ┃                                            │ 
+ │                                            │   esc steps back: it closes the window or menu on top, then clears the filter, then the marks, then      ┃                                            │ 
+ │                                            │   quits.                                                                                                 ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  ┃                                            │ 
  │                                            │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    ┃                                            │ 
@@ -3150,8 +3151,8 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        ┃                                            │ 
  │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
+ │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
  │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
  │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
  │                                            │                                                                                                          │                                            │ 
@@ -3162,11 +3163,10 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   alt+i            Install                                                                               │                                            │ 
  │                                            │   alt+x            Back out a bundle                                                                     │                                            │ 
  │                                            │   alt+t            Track or untrack                                                                      │                                            │ 
- │                                            │   alt+s            Search and track                                                                      │                                            │ 
- ╰────────────────────────────────────────────│   alt+r            Check again, run the doctor again, or reinstall in the actions                        │────────────────────────────────────────────╯ 
-                                              │   y                Confirm a question, or copy a finished update                                         │                                              
+ ╰────────────────────────────────────────────│   alt+s            Search and track                                                                      │────────────────────────────────────────────╯ 
+                                              │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 69  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 70  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3246,7 +3246,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  ╰────│   alt+A            Show the version, the author and the homepage                                         ┃────╯ 
       │   alt+?            Show this help                                                                        ┃      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                       Lines 39 to 69 of 69  │    │ 
+ │ git│  macup 1.0.0                                                                       Lines 40 to 70 of 70  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3262,7 +3262,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               │               Update   Update all 5  1 / 9 │ 
+ │  Tracked 9  All installed 17               │   quits.                                                                                                 │               Update   Update all 5  1 / 9 │ 
  │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
  │ ❯   git                                    │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │         2.43.0             ↓ Outdated      │ 
  │     ripgrep                                │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │                            ✔ Current       │ 
@@ -3275,7 +3275,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1            │   alt+1-9          Open a tab by its place                                                               │                            ↓ Outdated      │ 
  │                                            │   ↑↓               Move the cursor                                                                       │                                            │ 
  │                                            │   pgup pgdn        Move a page                                                                           │                                            │ 
- │                                            │   home             Jump to the top                                                                       ┃                                            │ 
+ │                                            │   home             Jump to the top                                                                       │                                            │ 
  │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
  │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        ┃                                            │ 
  │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      ┃                                            │ 
@@ -3314,7 +3314,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  ╰────────────────────────────────────────────│   alt+A            Show the version, the author and the homepage                                         ┃────────────────────────────────────────────╯ 
                                               │   alt+?            Show this help                                                                        ┃                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                       Lines 19 to 69 of 69  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                       Lines 20 to 70 of 70  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       

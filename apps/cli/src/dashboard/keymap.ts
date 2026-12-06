@@ -457,7 +457,7 @@ const HELP = {
  * The key that runs each entry of the Actions menu inside it (`actions.ts`),
  * and its help row. The menu is modal, so its keys stay bare, and Alt with
  * one acts as it does (#558). An entry that does what its key does on the
- * table shares that key's row. On the table r checks again and d does
+ * table shares that key's row. On the table alt+r checks again and d does
  * nothing, so their rows name the menu too (#534).
  */
 const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help: HelpRow }>> = {
@@ -510,8 +510,9 @@ const SCROLL_KINDS = {
 
 type Hint = NonNullable<Binding['hint']>;
 
-/** A key with no modifier, which a binding fills in. */
-const KEY: Key = { name: '', shift: false, ctrl: false, sequence: '' };
+/** Whether a hint's cap is one character a table would type into its filter, as `g` is. */
+const typesCap = (cap: string): boolean =>
+  printable({ name: '', shift: false, ctrl: false, sequence: cap });
 
 /**
  * A layer's scroll keys, found through `scrollMove`, with the hints `hinted`
@@ -530,7 +531,7 @@ const scrollBindings = (
     const these: readonly ScrollMove[] = SCROLL_KINDS[kind];
     const hint = hinted[kind];
     // A letter's hint goes on the letters' binding, which takes its key.
-    const lettered = hint !== undefined && printable({ ...KEY, sequence: hint.cap });
+    const lettered = hint !== undefined && typesCap(hint.cap);
     const binding = (typing: boolean, help: HelpRow, shown: Hint | undefined): Binding => ({
       layer,
       takes: (key) => moves(...these)(key) && printable(key) === typing,
@@ -730,7 +731,7 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap('i'), word: 'Install', drop: 5 },
     help: HELP.install,
   },
-  // In the tracked view every row is tracked, so t there untracks.
+  // In the tracked view every row is tracked, so alt+t there untracks.
   {
     layer: 'table',
     takes: isReturn,
@@ -739,8 +740,8 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'enter', word: 'Actions', drop: 7 },
     help: HELP.open,
   },
-  // c follows enter in the hint line, and its rank ties with t's and comes
-  // first, so `c Theme` shows at 80 columns (#535).
+  // alt+c follows enter in the hint line, and its rank ties with alt+t's and
+  // comes first, so `alt+c Theme` shows before it (#535).
   {
     layer: 'global',
     takes: alt('c'),
@@ -772,7 +773,7 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap('s'), word: 'Search', drop: 6 },
     help: HELP.search,
   },
-  // A tab with no backend to search offers no s, and says so when s is pressed (#332).
+  // A tab with no backend to search offers no alt+s, and says so when it is pressed (#332).
   {
     layer: 'table',
     takes: alt('s'),
@@ -788,7 +789,7 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap('r'), word: 'Check', drop: 3 },
     help: HELP.check,
   },
-  // a names the view it switches to.
+  // alt+a names the view it switches to.
   {
     layer: 'table',
     takes: alt('a'),

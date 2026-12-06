@@ -936,9 +936,6 @@ export function Dashboard({
     setFollowing(shownWindow === 'update' && top >= lastWindowTop);
   };
 
-  // Clear the filter, wherever the cursor is.
-  const dropFilter = filter.clear;
-
   // Follow the package being changed: the cursor moves to its row, on the ALL
   // tab when the open tab does not hold it.
   const followAt = changing === undefined ? -1 : rows.findIndex((r) => r.key === changing);
@@ -947,7 +944,7 @@ export function Dashboard({
     if (followAt >= 0) setCursor(followAt);
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
-      dropFilter();
+      filter.clear();
       setSelected(
         Math.max(
           0,
@@ -955,7 +952,7 @@ export function Dashboard({
         ),
       );
     }
-  }, [changing, followAt, tabId, tabs, dropFilter]);
+  }, [changing, followAt, tabId, tabs, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -1055,12 +1052,16 @@ export function Dashboard({
     start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
   };
 
+  // Clear the filter, and put the table's cursor on its first row.
   const clearFilter = () => {
-    dropFilter();
+    filter.clear();
     setCursor(0);
   };
 
-  // Open the tab at `index`, as 1 to 9 and a click on a tab do.
+  // The cursor on the first row of the open list: the bundle table or the package table.
+  const toFirstRow = () => (onBundles ? bundleTab.place(0) : setCursor(0));
+
+  // Open the tab at `index`, as alt+1 to alt+9 and a click on a tab do.
   const openTab = (index: number) => {
     if (index < 0 || index >= tabs.length || index === selected) return;
     setSelected(index);
@@ -1166,13 +1167,14 @@ export function Dashboard({
         if (action.pane === 'drawer') return drawer.scroll(action.move);
         if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
         return windowTo(scrollTo(action.move, windowFirst, lastWindowTop + 1, pageRows));
-      // A typed key or Backspace edits the filter, and the cursor goes back to the first row.
+      // A typed key or Backspace edits the filter, and Escape clears it. The
+      // cursor goes back to the first row of the list the filter narrows.
       case 'type':
         filter.key(key);
-        return onBundles ? bundleTab.place(0) : setCursor(0);
+        return toFirstRow();
       case 'clear-filter':
-        clearFilter();
-        return onBundles ? bundleTab.place(0) : undefined;
+        filter.clear();
+        return toFirstRow();
       case 'clear-marks':
         return marks.clear();
       case 'view':

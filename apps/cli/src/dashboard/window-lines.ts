@@ -408,15 +408,18 @@ export function helpWindowLines(
   ];
   // How the keys work (#558), and the setting a Mac terminal needs for Alt.
   const keys = [
-    'Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt. esc steps back: it closes the window or menu on top, then clears the filter, then quits.',
+    'Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt. esc steps back: it closes the window or menu on top, then clears the filter, then the marks, then quits.',
     'Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta. In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.',
   ];
+  // Each paragraph after a blank line.
+  const paragraphs = (texts: readonly string[]): WindowLine[] =>
+    texts.flatMap((text): WindowLine[] => [{ kind: 'blank' }, { kind: 'text', text }]);
   return [
     { kind: 'head', title: 'About macup' },
-    ...about.flatMap((text): WindowLine[] => [{ kind: 'blank' }, { kind: 'text', text }]),
+    ...paragraphs(about),
     { kind: 'blank' },
     { kind: 'head', title: 'Keys' },
-    ...keys.flatMap((text): WindowLine[] => [{ kind: 'blank' }, { kind: 'text', text }]),
+    ...paragraphs(keys),
     ...groups.flatMap((group): WindowLine[] => [
       { kind: 'blank' },
       { kind: 'head', title: group.head },

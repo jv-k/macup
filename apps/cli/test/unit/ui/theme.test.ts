@@ -19,6 +19,7 @@ import {
   paint,
   setPillStyle,
   setTheme,
+  stepTheme,
 } from '../../../src/ui/theme';
 import { fakeTerminal } from '../../fixtures/terminal';
 
@@ -78,6 +79,16 @@ afterEach(() => {
 });
 
 describe('the theme set', () => {
+  // Catches a step that stops at either end of the set rather than going
+  // round, which c and C rely on (#535).
+  it.each([
+    ['c steps on', DEFAULT_THEME, 1, THEME_NAMES[1]],
+    ['C wraps from the first theme to the last', THEME_NAMES[0], -1, THEME_NAMES.at(-1)],
+    ['c wraps from the last theme to the first', THEME_NAMES.at(-1), 1, THEME_NAMES[0]],
+  ] as const)('%s', (_case, from, step, to) => {
+    expect(stepTheme(from ?? DEFAULT_THEME, step)).toBe(to);
+  });
+
   it('paints every role in every theme as one colour, or leaves it plain', () => {
     const foreground =
       // biome-ignore lint/suspicious/noControlCharactersInRegex: reading ANSI on purpose

@@ -17,6 +17,8 @@
 import { visualWidth } from '../ui/width';
 import {
   ACTIVITY_ROWS,
+  ALT_CAP_GAP,
+  ALT_CAP_PADDING,
   BAR_GAP,
   BIG_WINDOW_FOOT_GAP,
   BIG_WINDOW_MAX_WIDTH,
@@ -276,8 +278,17 @@ export function tabWindow(
 /** The cells an overflow arrow and its gap take, for `hidden` tabs: `‹2 ` or ` 2›`. */
 export const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_GAP;
 
-/** Cells a header button takes around its `label`: its padding. */
-export const headerButtonCells = (label: string): number => visualWidth(label) + 2 * BUTTON_PADDING;
+/**
+ * Cells an Alt key cap takes, or none where there is no cap (#535). A cap
+ * meets a button's fill, whose own padding parts the two, and takes `gap`
+ * after it before a bare label, as a tab's is.
+ */
+export const altCapCells = (cap: string | undefined, gap = false): number =>
+  cap === undefined ? 0 : visualWidth(cap) + 2 * ALT_CAP_PADDING + (gap ? ALT_CAP_GAP : 0);
+
+/** Cells a header button takes around its `label`: its padding, and its Alt key cap when it shows one. */
+export const headerButtonCells = (label: string, cap?: string): number =>
+  altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING;
 
 /** A window button in the top bar: its word, and its key cap, the short form a narrow bar shows. */
 export interface BarForm {
@@ -285,22 +296,28 @@ export interface BarForm {
   readonly cap: string;
 }
 
-/** Cells `labels` take as top bar buttons, each after a gap. */
-const buttonsCells = (labels: readonly string[]): number =>
-  labels.reduce((sum, label) => sum + CONTROL_GAP + headerButtonCells(label), 0);
+/** Cells `labels` take as top bar buttons, each after a gap and with its Alt key cap in `caps`. */
+const buttonsCells = (
+  labels: readonly string[],
+  caps: readonly (string | undefined)[] = [],
+): number =>
+  labels.reduce((sum, label, i) => sum + CONTROL_GAP + headerButtonCells(label, caps[i]), 0);
 
 /**
  * The top bar's fit in `room` cells (#446): the tabs that show, as
  * {@link tabWindow} gives them with the overflow arrows a clipped bar
  * needs, then the window buttons in the cells the tabs leave. Tabs come
  * first, so a button never hides a tab. The buttons show their words where
- * all fit, else their key caps, else the first caps that fit.
+ * all fit, else their key caps, else the first caps that fit. While Alt is
+ * held (`alt`), each word takes its Alt key cap's cells too (#535), and a
+ * key cap alone needs none, since it already shows the key.
  */
 export function topBarFit(
   widths: readonly number[],
   selected: number,
   room: number,
   buttons: readonly BarForm[],
+  alt = false,
 ): { start: number; end: number; labels: string[] } {
   let [start, end] = tabWindow(widths, selected, room);
   // A clipped bar keeps room for an arrow at each end, wide enough for any count.
@@ -312,7 +329,8 @@ export function topBarFit(
     (start > 0 ? clipCells(start) : 0) + (end < widths.length ? clipCells(widths.length - end) : 0);
   const left = room - tabs - arrows;
   const words = buttons.map((b) => b.label);
-  if (buttonsCells(words) <= left) return { start, end, labels: words };
+  const altCaps = alt ? buttons.map((b) => b.cap) : [];
+  if (buttonsCells(words, altCaps) <= left) return { start, end, labels: words };
   const caps = buttons.map((b) => b.cap);
   while (caps.length > 0 && buttonsCells(caps) > left) caps.pop();
   return { start, end, labels: caps };

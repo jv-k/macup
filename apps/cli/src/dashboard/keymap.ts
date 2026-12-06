@@ -23,6 +23,14 @@
  * System, Help, About or Update. The search overlay passes every key it takes
  * to its hook, and its hint line follows its step (`search.ts`).
  *
+ * The key map also says what a key event does to the Alt key caps (#535):
+ * {@link altHeld}. While Alt is held, each button, tab and menu item shows
+ * the key that presses it, from the key tables here ({@link BUTTON_KEYS},
+ * {@link WINDOW_KEYS}, {@link tabKey}, {@link actionKey}, {@link DIALOG_KEYS}).
+ * The caps need the kitty keyboard protocol ({@link KITTY_KEYBOARD}), which
+ * reports Alt on its own. Alt with a key acts as that key, and a Ctrl or Super
+ * chord does nothing but Ctrl-C.
+ *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
@@ -44,7 +52,50 @@ export interface Key {
   readonly shift: boolean;
   readonly ctrl: boolean;
   readonly sequence: string;
+  /** Super, Command on a Mac, which the kitty keyboard protocol reports. */
+  readonly super?: boolean;
 }
+
+/**
+ * The kitty keyboard protocol the Dashboard asks for (#535): press, repeat
+ * and release events, with every key sent as an escape, so Alt arrives as a
+ * key of its own. OpenTUI's renderer takes it as `useKittyKeyboard`. A
+ * terminal without the protocol ignores the request and sends keys as before.
+ */
+export const KITTY_KEYBOARD = { events: true, allKeysAsEscapes: true } as const;
+
+/** The parts of a key event the Alt key caps read. OpenTUI's key events have them. */
+export interface AltKey extends Key {
+  /** Alt, which the kitty protocol reports as `option`. */
+  readonly option: boolean;
+  readonly eventType: 'press' | 'repeat' | 'release';
+  /** `kitty` for a key the kitty protocol sent, `raw` for one a terminal without it sent. */
+  readonly source: 'raw' | 'kitty';
+}
+
+/** The kitty protocol's names for the Alt keys. */
+const ALT_KEYS: readonly string[] = ['leftalt', 'rightalt'];
+
+/**
+ * Whether the Alt key caps show after `key` (#535). An Alt press shows them,
+ * and its release hides them. Any other key shows them while it carries Alt
+ * and hides them when it does not, so a release the terminal lost cannot
+ * leave them on. A key from a terminal without the kitty protocol hides them,
+ * since such a terminal never says when Alt goes up.
+ */
+export function altHeld(key: AltKey): boolean {
+  if (key.source !== 'kitty') return false;
+  if (ALT_KEYS.includes(key.name)) return key.eventType !== 'release';
+  return key.option;
+}
+
+/**
+ * Whether `key` is a modifier on its own, Shift, Ctrl, Alt, Super, Hyper or
+ * Meta, or a lock key, which the kitty protocol sends as keys. None of them
+ * acts.
+ */
+export const isModifier = (key: Pick<Key, 'name'>): boolean =>
+  /^(left|right)(shift|ctrl|alt|super|hyper|meta)$|^(caps|num|scroll)lock$/.test(key.name);
 
 /** A backend's package table, or the ALL tab's. */
 export interface TableTab {
@@ -122,6 +173,8 @@ export type Action =
    */
   | { readonly kind: 'output'; readonly to: 'open' | 'focus' | 'release' | 'close' }
   | { readonly kind: 'tab'; readonly step: 1 | -1 }
+  /** c or C: the next or the previous theme, saved as `ui.theme` (#535). */
+  | { readonly kind: 'theme'; readonly step: 1 | -1 }
   /** 1 to 9: open the tab at that place in the bar, counted from 0 here (#445). */
   | { readonly kind: 'open-tab'; readonly index: number }
   | { readonly kind: 'move'; readonly move: ScrollMove }
@@ -299,6 +352,7 @@ const HELP = {
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
+  theme: { group: 'View', keys: 'c C', says: 'Next or previous theme' },
   escape: {
     group: 'View',
     keys: 'esc',
@@ -319,6 +373,12 @@ const ACTION_KEYS: Readonly<Record<ActionId, string>> = {
   untrack: 'x',
 };
 
+/** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
+export const actionKey = (id: ActionId): string => ACTION_KEYS[id];
+
+/** The keys of Update all's dialog: yes runs it, no closes it. */
+export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
+
 /** The keys the package card's Update and Update all buttons send when clicked. */
 export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y' } as const;
 
@@ -330,6 +390,9 @@ export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } a
 
 /** The keys that open a tab by its place in the bar, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+/** The key that opens the tab at `index` in the bar, counted from 0, or none past the ninth. */
+export const tabKey = (index: number): string | undefined => TAB_DIGITS[index];
 
 /** The scroll keys by kind, and the moves each kind makes. */
 const SCROLL_KINDS = {
@@ -420,7 +483,7 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'global',
-    takes: (key) => !key.ctrl && TAB_DIGITS.includes(key.sequence),
+    takes: (key) => TAB_DIGITS.includes(key.sequence),
     live: always,
     action: (_mode, key) => ({ kind: 'open-tab', index: TAB_DIGITS.indexOf(key.sequence) }),
     hint: { cap: '1-9', word: 'Tab', drop: 2 },
@@ -479,6 +542,23 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'open-actions' }),
     hint: { cap: 'enter', word: 'Actions', drop: 7 },
     help: HELP.open,
+  },
+  // c follows enter in the hint line, and its rank ties with t's and comes
+  // first, so `c Theme` shows at 80 columns (#535).
+  {
+    layer: 'global',
+    takes: (key) => key.name === 'c' && !key.shift,
+    live: always,
+    action: () => ({ kind: 'theme', step: 1 }),
+    hint: { cap: 'c', word: 'Theme', drop: 9 },
+    help: HELP.theme,
+  },
+  {
+    layer: 'global',
+    takes: (key) => key.name === 'c' && key.shift,
+    live: always,
+    action: () => ({ kind: 'theme', step: -1 }),
+    help: HELP.theme,
   },
   {
     layer: 'table',
@@ -725,7 +805,7 @@ const BINDINGS: readonly Binding[] = [
   // Update all's dialog (#445): it holds every key but these, esc first.
   {
     layer: 'confirm-all',
-    takes: (key) => key.name === 'escape' || key.name === 'n',
+    takes: (key) => key.name === 'escape' || key.name === DIALOG_KEYS.no,
     live: always,
     action: () => ({ kind: 'cancel-all' }),
     hint: { cap: 'esc', word: 'Cancel' },
@@ -741,10 +821,10 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'confirm-all',
-    takes: named('y'),
+    takes: named(DIALOG_KEYS.yes),
     live: always,
     action: () => ({ kind: 'confirm-all' }),
-    hint: { cap: 'y', word: 'Update' },
+    hint: { cap: DIALOG_KEYS.yes, word: 'Update' },
     help: HELP.confirm,
   },
   {
@@ -895,9 +975,15 @@ function stack(mode: Mode): readonly Layer[] {
   ];
 }
 
-/** What `key` does in `mode`, or undefined when it does nothing there. */
+/**
+ * What `key` does in `mode`, or undefined when it does nothing there. Alt
+ * with a key does what the key does. A Ctrl or Super chord reaches only the
+ * system layer, so Ctrl-C quits and no other chord acts as its key (#535).
+ */
 export function route(mode: Mode, key: Key): Action | undefined {
-  for (const layer of stack(mode)) {
+  const layers = stack(mode);
+  const chord = key.ctrl || key.super === true;
+  for (const layer of chord ? layers.filter((l) => l.id === 'system') : layers) {
     const binding = BINDINGS.find((b) => b.layer === layer.id && b.takes(key) && b.live(mode));
     if (binding !== undefined) return binding.action(mode, key);
     if (layer.modal) return undefined;

@@ -69,6 +69,7 @@ export interface FilterKey {
   readonly name: string;
   readonly sequence: string;
   readonly ctrl: boolean;
+  /** Alt, with which a key types itself as it does alone (#535). */
   readonly meta: boolean;
 }
 
@@ -84,14 +85,15 @@ export const isReturn = (key: Pick<FilterKey, 'name'>): boolean =>
 
 /**
  * What `key` does to the filter text `value`. Return submits, Escape cancels,
- * Backspace takes the last character, and a printable character adds itself.
- * Any other key leaves the text as it is.
+ * Backspace takes the last character, and a printable character adds itself,
+ * with Alt held or not, as Alt with a key is that key (#535). Any other key,
+ * a Ctrl chord among them, leaves the text as it is.
  */
 export function editFilter(value: string, key: FilterKey): FilterEdit {
   if (isReturn(key)) return { kind: 'submit', value };
   if (key.name === 'escape') return { kind: 'cancel' };
   if (key.name === 'backspace') return { kind: 'edit', value: value.slice(0, -1) };
-  const printable = !key.ctrl && !key.meta && key.sequence.length === 1 && key.sequence >= ' ';
+  const printable = !key.ctrl && key.sequence.length === 1 && key.sequence >= ' ';
   return { kind: 'edit', value: printable ? value + key.sequence : value };
 }
 

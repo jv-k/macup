@@ -530,6 +530,29 @@ export const THEME_NAMES = Object.keys(THEMES) as [ThemeName, ...ThemeName[]];
 /** The theme a run uses when neither `--theme` nor the applist names one. */
 export const DEFAULT_THEME: ThemeName = 'monokai-modern';
 
+/** Each theme's name as a person reads it, which the Dashboard shows as c or C picks it (#535). */
+export const THEME_LABELS: Readonly<Record<ThemeName, string>> = {
+  'monokai-modern': 'Monokai Modern',
+  monokai: 'Monokai Classic',
+  'monokai-machine': 'Monokai Machine',
+  'monokai-octagon': 'Monokai Octagon',
+  'monokai-ristretto': 'Monokai Ristretto',
+  nord: 'Nord',
+  dracula: 'Dracula',
+  'tokyo-night': 'Tokyo Night',
+  'one-dark': 'One Dark',
+  'solarized-dark': 'Solarized Dark',
+  basic: 'Basic',
+  'high-contrast': 'High Contrast',
+  mono: 'Mono',
+};
+
+/** The theme `step` places from `name` in {@link THEME_NAMES}, wrapping round at either end. */
+export function stepTheme(name: ThemeName, step: 1 | -1): ThemeName {
+  const at = THEME_NAMES.indexOf(name);
+  return THEME_NAMES[(at + step + THEME_NAMES.length) % THEME_NAMES.length] as ThemeName;
+}
+
 /**
  * Whether the terminal draws 24-bit colour, as `COLORTERM` says. Apple's
  * Terminal sets no `COLORTERM` and draws 256 colours, so the Dashboard gives

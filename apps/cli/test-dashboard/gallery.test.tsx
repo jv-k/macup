@@ -5,7 +5,8 @@
 // differs only where a key cap trades its background for brackets. The
 // snapshot keeps the Monokai Modern frame whole and, for mono, only the rows
 // that differ. The floating windows (#446) are scenes of their own: the
-// loading card, Doctor, System, Help, About and Update.
+// loading card, Doctor, System, Help, About and Update. So is the Dashboard
+// with Alt held, its keys shown on its tabs and buttons (#535).
 //
 // A frame's run of identical rows, the empty part of a tall table, is kept
 // as its first row and a count, so the tall frames stay short enough to read.
@@ -48,6 +49,15 @@ const SCENES: readonly Scene[] = [
     },
   },
   { name: 'ALL, tracked', steps: (view) => view.answer() },
+  // Alt held over the kitty keyboard protocol: each tab and button shows its key (#535).
+  {
+    name: 'ALL, Alt held',
+    options: { kitty: true },
+    steps: async (view) => {
+      await view.answer();
+      await view.alt(true);
+    },
+  },
   {
     name: 'ALL, all installed',
     steps: async (view) => {

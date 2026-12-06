@@ -12,6 +12,10 @@
  * a click as its key opens it. They take only the room the tabs leave, and
  * show their key caps where their words do not fit.
  *
+ * While Alt is held (#535), each tab shows its number key, and each button
+ * its key, as a bright cap to the left of its label (`AltCap`), and the bar
+ * counts the caps' cells as it fits the tabs and buttons.
+ *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
  * pill is, and each half shows its count. A click on a half picks it.
@@ -23,6 +27,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
+import { tabKey } from './keymap';
 import {
   BUTTON_PADDING,
   CARD_HEADER_ROWS,
@@ -34,9 +39,9 @@ import {
   TAB_PADDING,
   spaces,
 } from './layout';
-import { type Palette, selectedFill } from './pill';
+import { AltCap, type Palette, selectedFill } from './pill';
 import type { TabMark } from './rows';
-import { type BarForm, topBarFit } from './size';
+import { type BarForm, altCapCells, topBarFit } from './size';
 import type { Tab } from './tabs';
 
 /** A marker's text and its colour's role. */
@@ -61,12 +66,20 @@ const markerText = (mark: TabMark | undefined, badges: boolean): string => {
 };
 
 /**
- * Cells one tab takes: its label and marker, then its padding. The padding
- * of both sides goes after the label, so the first tab starts on the left
- * edge the cards and the hint line share.
+ * Cells one tab takes: its Alt key cap when it shows one, its label and
+ * marker, then its padding. The padding of both sides goes after the label,
+ * so the first tab starts on the left edge the cards and the hint line share.
  */
-const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number =>
-  visualWidth(tab.label) + visualWidth(markerText(mark, badges)) + 2 * TAB_PADDING;
+const tabCells = (
+  tab: Tab,
+  mark: TabMark | undefined,
+  badges: boolean,
+  cap: string | undefined,
+): number =>
+  altCapCells(cap, true) +
+  visualWidth(tab.label) +
+  visualWidth(markerText(mark, badges)) +
+  2 * TAB_PADDING;
 
 /** The plugin count that opens the top bar: `9 PLUGINS`, or only the number when `short`. */
 const countText = (plugins: number, short: boolean): string =>
@@ -93,6 +106,7 @@ export function TabBar({
   width,
   badges,
   buttons = [],
+  alt = false,
   colors,
   onOpen,
 }: {
@@ -107,13 +121,16 @@ export function TabBar({
   badges: boolean;
   /** The window buttons at the right end, which show only in the room the tabs leave. */
   buttons?: readonly BarButton[];
+  /** Whether Alt is held, so each tab and button shows its key (#535). */
+  alt?: boolean;
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
   const count = countText(plugins, short);
   const room = width - visualWidth(count) - CLIP_GAP;
-  const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
-  const { start, end, labels } = topBarFit(cells, selected, room, buttons);
+  const capOf = (i: number) => (alt ? tabKey(i) : undefined);
+  const cells = tabs.map((t, i) => tabCells(t, marks[i], badges, capOf(i)));
+  const { start, end, labels } = topBarFit(cells, selected, room, buttons, alt);
   const pad = spaces(TAB_PADDING);
   // The count is a muted pill, filled where the theme gives it a fill and inverted where not.
   const fill =
@@ -139,6 +156,7 @@ export function TabBar({
     if (i > start && TAB_GAP > 0) parts.push(<text key={`gap-${tab.id}`}>{spaces(TAB_GAP)}</text>);
     parts.push(
       <text key={tab.id} wrapMode="none" onMouseDown={() => onOpen(i)}>
+        <AltCap cap={capOf(i)} gap colors={colors} />
         <span
           fg={open ? colors.accent : colors.muted}
           {...(open ? { attributes: TextAttributes.BOLD | TextAttributes.UNDERLINE } : {})}
@@ -160,12 +178,22 @@ export function TabBar({
     <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
       {parts}
       <box flexGrow={1} />
-      {labels.map((label, i) => (
-        <box key={label} flexDirection="row" flexShrink={0}>
-          <text>{spaces(CONTROL_GAP)}</text>
-          <HeaderButton label={label} live colors={colors} onPress={() => buttons[i]?.onPress()} />
-        </box>
-      ))}
+      {labels.map((label, i) => {
+        // A button that shows only its key needs no cap to show it again.
+        const cap = buttons[i]?.cap;
+        return (
+          <box key={label} flexDirection="row" flexShrink={0}>
+            <text>{spaces(CONTROL_GAP)}</text>
+            <HeaderButton
+              label={label}
+              cap={alt && cap !== label ? cap : undefined}
+              live
+              colors={colors}
+              onPress={() => buttons[i]?.onPress()}
+            />
+          </box>
+        );
+      })}
     </box>
   );
 }
@@ -174,16 +202,19 @@ export { headerButtonCells } from './size';
 
 /**
  * A button in the package card's header: its word on the theme's faint
- * fill, in the text colour. A button with nothing to do is drawn faint and
- * takes no click.
+ * fill, in the text colour, after its Alt key cap while Alt is held. A
+ * button with nothing to do is drawn faint and takes no click.
  */
 export function HeaderButton({
   label,
+  cap,
   live,
   colors,
   onPress,
 }: {
   label: string;
+  /** The key that presses it, shown while Alt is held (#535). */
+  cap?: string | undefined;
   live: boolean;
   colors: Palette;
   onPress: () => void;
@@ -191,6 +222,7 @@ export function HeaderButton({
   const pad = spaces(BUTTON_PADDING);
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
+      <AltCap cap={cap} colors={colors} />
       <span {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted })}>
         {`${pad}${label}${pad}`}
       </span>

@@ -9,6 +9,9 @@
  * click on either button answers it, and the keys are the key map's
  * `confirm-all` layer.
  *
+ * While Alt is held (#535), each button and menu entry shows its key as a
+ * bright cap to the left of its label, and the window widens to hold it.
+ *
  * @module
  */
 
@@ -17,6 +20,7 @@ import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import type { ActionEntry } from './actions';
+import { DIALOG_KEYS, actionKey } from './keymap';
 import {
   BUTTON_PADDING,
   COLUMN_GAP,
@@ -30,8 +34,9 @@ import {
   WINDOW_PADDING,
   spaces,
 } from './layout';
-import { type Palette, selectedFill } from './pill';
+import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitWords } from './rows';
+import { altCapCells } from './size';
 
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
 const DIALOG_FRAME_ROWS = 4;
@@ -45,14 +50,16 @@ const packageLine = (row: Row): string => {
   return [row.name, row.backend, versions].join(spaces(COLUMN_GAP)).trimEnd();
 };
 
-/** One of the dialog's buttons, filled when it has the focus. */
+/** One of the dialog's buttons, filled when it has the focus, after its Alt key cap while Alt is held. */
 function Button({
   label,
+  cap,
   focused,
   colors,
   onPress,
 }: {
   label: string;
+  cap: string | undefined;
   focused: boolean;
   colors: Palette;
   onPress: () => void;
@@ -61,6 +68,7 @@ function Button({
   const style = focused ? selectedFill(colors) : { fg: colors.text, bg: colors.cap };
   return (
     <text wrapMode="none" onMouseDown={onPress}>
+      <AltCap cap={cap} colors={colors} />
       <span {...style}>{`${pad}${label}${pad}`}</span>
     </text>
   );
@@ -76,6 +84,7 @@ export function UpdateAllDialog({
   rows,
   where,
   focus,
+  alt = false,
   width,
   height,
   colors,
@@ -88,6 +97,8 @@ export function UpdateAllDialog({
   where: string;
   /** The button with the focus: 0 for yes, 1 for Cancel. */
   focus: 0 | 1;
+  /** Whether Alt is held, so each button shows its key (#535). */
+  alt?: boolean;
   width: number;
   height: number;
   colors: Palette;
@@ -100,9 +111,16 @@ export function UpdateAllDialog({
   const more = rows.length - listed.length;
   const lines = [...listed.map(packageLine), ...(more > 0 ? [`And ${more} more.`] : [])];
   const yes = `Update ${rows.length} ${noun}`;
+  const caps = alt ? DIALOG_KEYS : { yes: undefined, no: undefined };
   const buttons =
-    [yes, 'Cancel'].reduce(
-      (sum, label) => sum + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
+    (
+      [
+        [yes, caps.yes],
+        ['Cancel', caps.no],
+      ] as const
+    ).reduce(
+      (sum, [label, cap]) =>
+        sum + altCapCells(cap) + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
       0,
     ) + DIALOG_BUTTON_GAP;
   const inner = Math.min(
@@ -138,9 +156,9 @@ export function UpdateAllDialog({
       ))}
       <text>{spaces(inner)}</text>
       <box flexDirection="row" height={DIALOG_BUTTON_ROWS}>
-        <Button label={yes} focused={focus === 0} colors={colors} onPress={onYes} />
+        <Button label={yes} cap={caps.yes} focused={focus === 0} colors={colors} onPress={onYes} />
         <text>{spaces(DIALOG_BUTTON_GAP)}</text>
-        <Button label="Cancel" focused={focus === 1} colors={colors} onPress={onNo} />
+        <Button label="Cancel" cap={caps.no} focused={focus === 1} colors={colors} onPress={onNo} />
       </box>
     </box>
   );
@@ -156,6 +174,7 @@ export function ActionsMenu({
   title,
   entries,
   cursor,
+  alt = false,
   width,
   height,
   colors,
@@ -164,16 +183,19 @@ export function ActionsMenu({
   title: string;
   entries: readonly ActionEntry[];
   cursor: number;
+  /** Whether Alt is held, so each entry shows its key (#535). */
+  alt?: boolean;
   width: number;
   height: number;
   colors: Palette;
   onRun: (index: number) => void;
 }): ReactNode {
+  const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
   const inner = Math.min(
     width - 2 * WINDOW_MARGIN - 2 * WINDOW_PADDING - WINDOW_BORDER,
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,
-      ...entries.map((e) => visualWidth(e.label) + 2 * BUTTON_PADDING),
+      ...entries.map((e) => altCapCells(capOf(e)) + visualWidth(e.label) + 2 * BUTTON_PADDING),
     ),
   );
   const boxWidth = inner + 2 * WINDOW_PADDING + WINDOW_BORDER;
@@ -200,7 +222,10 @@ export function ActionsMenu({
         const style = at ? selectedFill(colors) : { fg: colors.text };
         return (
           <text key={entry.id} wrapMode="none" onMouseDown={() => onRun(i)}>
-            <span {...style}>{`${pad}${entry.label}${pad}`.padEnd(inner)}</span>
+            <AltCap cap={capOf(entry)} colors={colors} />
+            <span {...style}>
+              {`${pad}${entry.label}${pad}`.padEnd(inner - altCapCells(capOf(entry)))}
+            </span>
           </text>
         );
       })}

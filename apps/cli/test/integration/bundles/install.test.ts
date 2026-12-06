@@ -119,6 +119,23 @@ describe('bundle install (#346)', () => {
     expect(machine.ran('brew install')).toBe(false);
   });
 
+  // The install phase is an Install run over the plan's own snapshot (#471),
+  // so nothing probes a target again between the preview and the install.
+  it('installs over the snapshot the plan took, listing the target once before and once after its batch', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq', 'wget'] } });
+    const machine = new MachineRunner({ formulas: ['jq'] });
+
+    await install('dev', machine);
+
+    const listing = [
+      'brew list --versions',
+      'brew list --cask --versions',
+      'brew outdated --json=v2 --formula',
+      'brew outdated --json=v2 --cask',
+    ];
+    expect(machine.calls).toEqual([...listing, 'brew install wget', 'brew doctor', ...listing]);
+  });
+
   it('carries the pin and the parent bundle on an inherited, pinned package', async () => {
     await box.bundle('base', { brew: { formulas: ['node'] }, pins: { brew: { node: '22' } } });
     await box.bundle('dev', { extends: ['base'], brew: { formulas: ['jq'] } });

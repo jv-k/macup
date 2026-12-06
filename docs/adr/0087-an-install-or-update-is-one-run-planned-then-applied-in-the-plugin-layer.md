@@ -106,3 +106,21 @@ holds (ADR 0040, ADR 0063 amendment). With it, the four surfaces this ADR names,
 `all`, the Dashboard and the upgrade phase of `bundle update`, all start this run. The place phase
 of `bundle install` and `bundle update` still runs its own install batch, because it installs with
 provenance (ADR 0038). The bundle back-out runs its own uninstall batch (ADR 0039).
+
+## Amendment: the install phase of a bundle starts the run, and the back-out keeps its batch (2026-12-06, #471)
+
+The install phase of `bundle install`, which `bundle update` shares as its place phase, now
+plans and applies through this run. It plans with each target's absent refs and the listing its
+preview already took, so no target is probed twice, and its authorize adapter returns the
+elevation the caller already holds (ADR 0040). It reads each backend's `PluginRun` and classifies
+by package identity (ADR 0074), adding provenance for each package it installed (ADR 0038). A ref
+is failed by the failure the run records under its own key, as the install report reads it. An
+install has no Run record and holds nothing back for an open app, so the phase installs what it
+did before.
+
+The bundle back-out keeps its own `runBatch`. A back-out removes packages, and neither the
+Install run nor the Update run plans a removal: a back-out through either one would need a third
+kind of run, a removal run, for one caller. The back-out's order is its own (ADR 0039, ADR 0080):
+the state lock, the residue for a declined authorization, and a batch per target. With this,
+`runBatch` has two callers, this run and the back-out, and no surface outside
+`src/plugins/run.ts` writes the install or update order itself.

@@ -88,7 +88,7 @@ describe('brew plugin', () => {
 
 ### 3.2 Integration tests: `test/integration/`
 
-Compose real modules together but keep the process boundary hermetic: pass a `FixtureExecRunner`, keep files under `mkdtemp()`, and stub TTY detection.
+Compose real modules together but keep the process boundary hermetic: pass a `FixtureExecRunner`, keep files under `mkdtemp()`, and stub TTY detection. A test whose subject is not a plugin may start a real process, never a package manager. The completion tests in 3.5 run the generated scripts in real shells.
 
 **Cover:**
 - `parse → plan → execute` pipeline with a real fixture applist
@@ -140,7 +140,7 @@ Render tests for the dashboard run under `bun test` with OpenTUI's test renderer
 ### 3.5 Config and completions
 
 - **Config:** validate that malformed applists (wrong types, an unknown `version`, a non-list under a plugin key) produce clear errors and non-zero exit. Idempotent `init` (mtime unchanged on second run).
-- **Completions:** `test/unit/completions/model.test.ts` checks each slot rule once on the completion model (ADR 0088): the root's words, each verb's flags, the bundle name lookup, the shell names and the noun flags, for every built-in, the composite and a synthetic subtyped plugin. `test/unit/completions/renderers.test.ts` checks that each shell's script dispatches every model node, covers the shell-specific parts (headers, file completion after `--applist` and `--log`, the retired spellings), and asserts the escaped form of a fixture model whose descriptions hold `' " \ $ [ ] :`. `test/integration/completions/bash-live.test.ts` sources the bash script and calls its real `_macup`, `zsh-live.test.ts` runs the zsh `_macup` inside a completion widget in a `zpty` where zsh is installed, and `shellcheck.test.ts` runs the shipped and fixture scripts through shellcheck, `zsh -n` and, where fish is installed, `fish -n`. There are no committed golden snapshots.
+- **Completions:** `test/unit/completions/model.test.ts` checks each slot rule once on the completion model (ADR 0088): the root's words, each verb's flags, the bundle name lookup, the shell names and the noun flags, for every built-in, the composite and a synthetic subtyped plugin. `test/unit/completions/renderers.test.ts` checks that each shell's script dispatches every model node, covers the shell-specific parts (headers, file completion after `--applist` and `--log`, the retired spellings), and asserts the escaped form of a fixture model whose descriptions hold `' " \ $ [ ] :`. `test/integration/completions/bash-live.test.ts` sources the bash script and calls its real `_macup`, `zsh-live.test.ts` runs the zsh `_macup` inside a completion widget in a `zpty` where zsh is installed, `lookup.test.ts` runs the bounded bundle name lookup under `/bin/sh` and each shell's lookup helper in that shell, and `shellcheck.test.ts` runs the shipped and fixture scripts through shellcheck, `zsh -n` and, where fish is installed, `fish -n`. There are no committed golden snapshots.
 
 ---
 

@@ -467,6 +467,46 @@ describe('the Actions menu and the Update all dialog', () => {
     }
   });
 
+  // Catches an arrow that leaves a dialog's focus where it was, and enter
+  // pressing the button that had the focus before the arrow (#573): Update
+  // all opens on its yes button, Uninstall on Cancel.
+  it.each([
+    {
+      dialog: 'Update all',
+      open: (view: View) => pressAlt(view, 'U'),
+      pressed: 'Cancel',
+      // Cancel closes it with nothing run.
+      after: (frame: string, dashboard: string) => expect(frame).toBe(dashboard),
+    },
+    {
+      dialog: 'Uninstall',
+      open: async (view: View) => {
+        await view.press(() => view.mockInput.pressEnter());
+        await pressKey(view, 'd');
+      },
+      pressed: 'Uninstall',
+      after: (frame: string) => expect(frame).toContain(`Uninstalling${GLYPHS.ellipsis}`),
+    },
+  ])(
+    'moves the $dialog dialog focus on an arrow, so enter presses $pressed',
+    async ({ dialog, open, after }) => {
+      const view = await renderDashboard(120, 40);
+      try {
+        await view.answer();
+        const dashboard = view.captureCharFrame();
+        await open(view);
+        expect(view.captureCharFrame()).toContain(titled(dialog));
+        await view.press(() => view.mockInput.pressArrow('right'));
+        view.hold();
+        await view.press(() => view.mockInput.pressEnter());
+        after(view.captureCharFrame(), dashboard);
+        await view.answer();
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+
   // Catches a faint entry that still answers to its key or a click, and a
   // cursor that lands on one (#534): Xcode has no uninstall.
   it('draws Uninstall faint for a plugin with no uninstall, and it takes no key or click', async () => {

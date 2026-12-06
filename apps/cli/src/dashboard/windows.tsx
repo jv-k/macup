@@ -42,6 +42,7 @@ import {
   CONTROL_GAP,
   GLYPH_CELLS,
   GLYPH_GAP,
+  HINT_ROWS,
   LABEL_GAP,
   LINE_ROWS,
   LOADING_LIST_CELLS,
@@ -98,7 +99,9 @@ export interface Screen {
 
 /**
  * A floating window in `box`: the backdrop over the whole screen, which
- * closes the window on a click, the shadow, then the window's card.
+ * closes the window on a click, the shadow, then the window's card. With
+ * `hintsLive`, the backdrop stops above the bottom bar, so a click on a hint
+ * runs its key as it does on the Dashboard.
  */
 export function FloatingWindow({
   box,
@@ -106,6 +109,7 @@ export function FloatingWindow({
   title,
   track,
   mouse,
+  hintsLive = false,
   colors,
   onClose,
   children,
@@ -115,6 +119,8 @@ export function FloatingWindow({
   title: string;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
+  /** Whether the bottom bar stays out from under the backdrop, its hints live to a click. */
+  hintsLive?: boolean;
   colors: Palette;
   onClose: () => void;
   children: ReactNode;
@@ -129,7 +135,7 @@ export function FloatingWindow({
         left={0}
         top={0}
         width={screen.width}
-        height={screen.height}
+        height={Math.max(0, screen.height - (hintsLive ? HINT_ROWS : 0))}
         zIndex={WINDOW_Z}
         {...(dim === undefined ? {} : { backgroundColor: dim })}
         onMouseDown={(event: MouseEvent) => {

@@ -2,12 +2,20 @@
  * The Dashboard's small windows (#445): Update all's confirm dialog and the
  * Actions menu.
  *
- * Update all's confirm dialog: a floating window over the cards that
- * asks before Update all runs. It lists the first packages it will update,
- * each with its plugin and its installed and latest versions, then how many
- * more, then two buttons. The yes button has the focus when it opens. A
- * click on either button answers it, and the keys are the key map's
- * `confirm-all` layer.
+ * Both are floating windows (#536, ADR 0064): each draws on the layer
+ * Doctor, Help and the other windows use (`windows.tsx`), centred over the
+ * cards, which stay drawn under its dimmed backdrop. The window fills with
+ * the theme's panel colour, or the terminal's own background where the
+ * theme paints none, so no row text shows through its blank cells. A click
+ * outside it closes it as esc does, but the bottom bar stays clear of the
+ * backdrop, so a click on a hint such as `y Update` or `enter Run` runs its
+ * key as it did before the two floated.
+ *
+ * Update all's confirm dialog asks before Update all runs. It lists the
+ * first packages it will update, each with its plugin and its installed and
+ * latest versions, then how many more, then two buttons. The yes button has
+ * the focus when it opens. A click on either button answers it, and the
+ * keys are the key map's `confirm-all` layer.
  *
  * While Alt is held (#535), each button and menu entry shows its key as a
  * bright cap to the left of its label, and the window widens to hold it.
@@ -30,13 +38,12 @@ import {
   DIALOG_LIST_ROWS,
   TITLE_GAP,
   WINDOW_BORDER,
-  WINDOW_MARGIN,
-  WINDOW_PADDING,
   spaces,
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitWords } from './rows';
-import { altCapCells } from './size';
+import { WINDOW_FRAME_CELLS, altCapCells, centredBox, windowInner } from './size';
+import { FloatingWindow, type Screen } from './windows';
 
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
 const DIALOG_FRAME_ROWS = 4;
@@ -74,19 +81,13 @@ function Button({
   );
 }
 
-/**
- * Update all's dialog, centred in the package card's body, `width` cells by
- * `height` rows, which it takes in place of the table. Drawn over the table,
- * it would let the rows show through its blank cells, since no theme names
- * the terminal's background for it to fill with.
- */
+/** Update all's dialog, a floating window centred on `screen`, over the cards. */
 export function UpdateAllDialog({
   rows,
   where,
   focus,
   alt = false,
-  width,
-  height,
+  screen,
   colors,
   onYes,
   onNo,
@@ -99,10 +100,10 @@ export function UpdateAllDialog({
   focus: 0 | 1;
   /** Whether Alt is held, so each button shows its key (#535). */
   alt?: boolean;
-  width: number;
-  height: number;
+  screen: Screen;
   colors: Palette;
   onYes: () => void;
+  /** Cancel, esc, n and a click outside the dialog. */
   onNo: () => void;
 }): ReactNode {
   const noun = rows.length === 1 ? 'package' : 'packages';
@@ -123,27 +124,21 @@ export function UpdateAllDialog({
         sum + altCapCells(cap) + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
       0,
     ) + DIALOG_BUTTON_GAP;
-  const inner = Math.min(
-    width - 2 * WINDOW_MARGIN - 2 * WINDOW_PADDING - WINDOW_BORDER,
-    Math.max(visualWidth(question), buttons, ...lines.map(visualWidth)),
+  const box = centredBox(
+    Math.max(visualWidth(question), buttons, ...lines.map(visualWidth)) + WINDOW_FRAME_CELLS,
+    lines.length + DIALOG_FRAME_ROWS + WINDOW_BORDER,
+    screen.width,
+    screen.height,
   );
-  const boxWidth = inner + 2 * WINDOW_PADDING + WINDOW_BORDER;
-  const boxHeight = Math.min(height, lines.length + DIALOG_FRAME_ROWS + WINDOW_BORDER);
+  const inner = windowInner(box);
   return (
-    <box
-      marginLeft={Math.max(0, Math.floor((width - boxWidth) / 2))}
-      marginTop={Math.max(0, Math.floor((height - boxHeight) / 2))}
-      flexShrink={0}
-      width={boxWidth}
-      height={boxHeight}
-      flexDirection="column"
-      border
-      borderStyle="rounded"
-      borderColor={colors.accent}
-      title={`${spaces(TITLE_GAP)}Update all${spaces(TITLE_GAP)}`}
-      titleAlignment="left"
-      paddingLeft={WINDOW_PADDING}
-      paddingRight={WINDOW_PADDING}
+    <FloatingWindow
+      box={box}
+      screen={screen}
+      title="Update all"
+      hintsLive
+      colors={colors}
+      onClose={onNo}
     >
       <text wrapMode="none" fg={colors.text} attributes={TextAttributes.BOLD}>
         {fitWords(question, inner).trimEnd()}
@@ -160,62 +155,56 @@ export function UpdateAllDialog({
         <text>{spaces(DIALOG_BUTTON_GAP)}</text>
         <Button label="Cancel" cap={caps.no} focused={focus === 1} colors={colors} onPress={onNo} />
       </box>
-    </box>
+    </FloatingWindow>
   );
 }
 
 /**
- * The Actions menu (#445), centred in the package card's body in place of
- * the table, as Update all's dialog is. Its title names the row, or how many
+ * The Actions menu (#445), a floating window centred on `screen`, over the
+ * cards, as Update all's dialog is. Its title names the row, or how many
  * rows are marked, and it lists only its entries, the one at its cursor
- * filled. A click on an entry runs it.
+ * filled. A click on an entry runs it, and a click outside closes it.
  */
 export function ActionsMenu({
   title,
   entries,
   cursor,
   alt = false,
-  width,
-  height,
+  screen,
   colors,
   onRun,
+  onClose,
 }: {
   title: string;
   entries: readonly ActionEntry[];
   cursor: number;
   /** Whether Alt is held, so each entry shows its key (#535). */
   alt?: boolean;
-  width: number;
-  height: number;
+  screen: Screen;
   colors: Palette;
   onRun: (index: number) => void;
+  onClose: () => void;
 }): ReactNode {
   const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
-  const inner = Math.min(
-    width - 2 * WINDOW_MARGIN - 2 * WINDOW_PADDING - WINDOW_BORDER,
+  const box = centredBox(
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,
       ...entries.map((e) => altCapCells(capOf(e)) + visualWidth(e.label) + 2 * BUTTON_PADDING),
-    ),
+    ) + WINDOW_FRAME_CELLS,
+    entries.length + WINDOW_BORDER,
+    screen.width,
+    screen.height,
   );
-  const boxWidth = inner + 2 * WINDOW_PADDING + WINDOW_BORDER;
-  const boxHeight = Math.min(height, entries.length + WINDOW_BORDER);
+  const inner = windowInner(box);
   const pad = spaces(BUTTON_PADDING);
   return (
-    <box
-      marginLeft={Math.max(0, Math.floor((width - boxWidth) / 2))}
-      marginTop={Math.max(0, Math.floor((height - boxHeight) / 2))}
-      flexShrink={0}
-      width={boxWidth}
-      height={boxHeight}
-      flexDirection="column"
-      border
-      borderStyle="rounded"
-      borderColor={colors.accent}
-      title={`${spaces(TITLE_GAP)}${title}${spaces(TITLE_GAP)}`}
-      titleAlignment="left"
-      paddingLeft={WINDOW_PADDING}
-      paddingRight={WINDOW_PADDING}
+    <FloatingWindow
+      box={box}
+      screen={screen}
+      title={title}
+      hintsLive
+      colors={colors}
+      onClose={onClose}
     >
       {entries.map((entry, i) => {
         const at = i === cursor;
@@ -229,6 +218,6 @@ export function ActionsMenu({
           </text>
         );
       })}
-    </box>
+    </FloatingWindow>
   );
 }

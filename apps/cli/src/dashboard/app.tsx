@@ -35,9 +35,10 @@
  * answered, Doctor on D, System on S, About on A, Help on ?, and Update,
  * which u and U open with the run's output. The top bar's buttons open
  * Doctor, System and About too. Only the window on top takes keys, and esc,
- * q or a click outside it closes it. The Actions menu on enter and Update
- * all's confirm dialog float on the same layer (#536, `dialog.tsx`), and esc
- * or a click outside closes them too.
+ * q or a click outside it closes it. The Actions menu on enter, and Update
+ * all's and Uninstall's confirm dialogs, float on the same layer (#536,
+ * `dialog.tsx`), and esc or a click outside closes them too. Inside the menu
+ * r reinstalls and d asks before it uninstalls (#534).
  *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
@@ -95,7 +96,7 @@ import { Card, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
-import { ActionsMenu, UpdateAllDialog } from './dialog';
+import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
@@ -175,6 +176,7 @@ import {
   type DrawerTone,
   RUNNING,
   type VerbRequest,
+  canRemove,
 } from './session';
 import {
   type ColumnId,
@@ -481,6 +483,9 @@ function TableRow({
     </box>
   );
 }
+
+/** The other button of a dialog's two. */
+const other = (focus: 0 | 1): 0 | 1 => (focus === 0 ? 1 : 0);
 
 /** What the activity line asks before t untracks `rows`. */
 function confirmText(rows: readonly Row[]): string {
@@ -792,6 +797,10 @@ export function Dashboard({
   const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
   // Update all's dialog while it is open, and the button with the focus: 0 for yes.
   const [updatingAll, setUpdatingAll] = useState<{ readonly focus: 0 | 1 } | undefined>();
+  // Uninstall's dialog while it is open (#534): the rows it removes, and the focus, Cancel first.
+  const [uninstalling, setUninstalling] = useState<
+    { readonly rows: readonly Row[]; readonly focus: 0 | 1 } | undefined
+  >();
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
@@ -1026,15 +1035,24 @@ export function Dashboard({
   };
 
   // The Actions menu's entries for the marked rows or the row at the cursor,
-  // and running one: the verbs run at once, and an untrack asks first.
-  const entries = actionsFor(targets(), tracks);
+  // and running one: the verbs run at once, and an untrack and an uninstall
+  // ask first. A faint entry takes no key or click, and the cursor passes it.
+  const removes = (backend: string): boolean =>
+    plugins.some((p) => p.manifest.id === backend && canRemove(p));
+  const entries = actionsFor(targets(), tracks, removes);
+  const runnable = entries.flatMap((entry, i) => (entry.faint ? [] : [i]));
   const runEntry = (index: number) => {
     const entry = entries[index];
-    if (entry === undefined) return;
+    if (entry === undefined || entry.faint) return;
     setMenu(undefined);
     if (entry.id === 'info') return setInfoShown(true);
     if (entry.id === 'untrack') return setConfirming(entry.rows);
+    if (entry.id === 'uninstall') return setUninstalling({ rows: entry.rows, focus: 1 });
     start({ verb: entry.id, rows: entry.rows });
+  };
+  const uninstall = () => {
+    setUninstalling(undefined);
+    if (uninstalling !== undefined) start({ verb: 'uninstall', rows: uninstalling.rows });
   };
 
   // The tracked packages on the tab with an update, which Update all updates.
@@ -1102,11 +1120,13 @@ export function Dashboard({
             ? { kind: 'actions' }
             : updatingAll !== undefined
               ? { kind: 'confirm-all' }
-              : confirming !== undefined
-                ? { kind: 'confirm' }
-                : filtering
-                  ? { kind: 'filter' }
-                  : undefined;
+              : uninstalling !== undefined
+                ? { kind: 'confirm-uninstall' }
+                : confirming !== undefined
+                  ? { kind: 'confirm' }
+                  : filtering
+                    ? { kind: 'filter' }
+                    : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -1198,22 +1218,28 @@ export function Dashboard({
       case 'confirm-all':
         return updateAll();
       case 'press-dialog':
+        if (uninstalling !== undefined)
+          return uninstalling.focus === 1 ? setUninstalling(undefined) : uninstall();
         return updatingAll?.focus === 1 ? setUpdatingAll(undefined) : updateAll();
       case 'dialog-focus':
-        return setUpdatingAll((now) =>
-          now === undefined ? now : { focus: now.focus === 0 ? 1 : 0 },
-        );
+        setUninstalling((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
+        return setUpdatingAll((now) => (now === undefined ? now : { focus: other(now.focus) }));
       case 'cancel-all':
         return setUpdatingAll(undefined);
+      case 'uninstall':
+        return uninstall();
+      case 'cancel-uninstall':
+        return setUninstalling(undefined);
       case 'open-actions':
         if (entries.length === 0) return setNotice('Nothing to do for this row');
-        return setMenu({ cursor: 0 });
+        return setMenu({ cursor: runnable[0] ?? -1 });
       case 'actions-move':
-        return setMenu((now) =>
-          now === undefined
-            ? now
-            : { cursor: (now.cursor + action.step + entries.length) % entries.length },
-        );
+        return setMenu((now) => {
+          if (now === undefined || runnable.length === 0) return now;
+          const at = runnable.indexOf(now.cursor);
+          const next = (at + action.step + runnable.length) % runnable.length;
+          return { cursor: runnable[next] ?? now.cursor };
+        });
       case 'actions-run':
         return runEntry(menu?.cursor ?? 0);
       case 'actions-key':
@@ -1841,6 +1867,16 @@ export function Dashboard({
           colors={theme}
           onRun={runEntry}
           onClose={() => setMenu(undefined)}
+        />
+      ) : uninstalling !== undefined ? (
+        <UninstallDialog
+          rows={uninstalling.rows}
+          focus={uninstalling.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={uninstall}
+          onNo={() => setUninstalling(undefined)}
         />
       ) : updatingAll !== undefined ? (
         <UpdateAllDialog

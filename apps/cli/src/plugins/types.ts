@@ -395,8 +395,9 @@ export interface Plugin {
   /** Upgrade the named packages. Present only when the manifest advertises it. */
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /**
-   * Optional: remove the named packages, for the bundle back-out and nothing
-   * else (ADR 0039). There is no `macup <plugin> uninstall`, so presence of
+   * Optional: remove the named packages, for the bundle back-out and the
+   * dashboard's Uninstall and Reinstall (ADR 0039 and its #534 amendment).
+   * There is no `macup <plugin> uninstall`, so presence of
    * this method is the capability signal and `PluginCapabilities` has no flag
    * for it. Passes no flag that widens what the backend removes (no
    * `--force`), and respects a backend's refusal: the plugin marks that

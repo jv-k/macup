@@ -57,7 +57,10 @@ import {
   type MutationMode,
   type PackageOutcome,
   type PackageOutcomeEntry,
+  type PluginSummary,
+  type UninstallOutcome,
   buildMutationReport,
+  buildUninstallReport,
   outcomeWord,
   renderText,
   withheldLines,
@@ -65,15 +68,20 @@ import {
 import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
 import type { UiSink } from '../exec/streaming';
-import type { Elevation } from '../plugins/elevation';
+import { type Elevation, elevating } from '../plugins/elevation';
 import { filterOutdated } from '../plugins/helpers';
 import {
+  type AfterLister,
   type ApplistStore,
+  type BatchResult,
   type PolicyStore,
   explicitRef,
+  failureForRef,
   packageInfo,
   planInstall,
+  refKey,
   resolveUntrack,
+  runBatch,
   trackPackages,
   untrackPackages,
 } from '../plugins/operations';
@@ -142,11 +150,13 @@ export interface DrawerLine {
 export type VerbRequest =
   | {
       /**
-       * Install, update, track or untrack these rows. A row the verb does not
-       * apply to is passed over: track takes the untracked rows of a backend
-       * that can track, and untrack the tracked rows.
+       * Install, update, reinstall, track, untrack or uninstall these rows. A
+       * row the verb does not apply to is passed over: track takes the
+       * untracked rows of a backend that can track, untrack the tracked rows,
+       * and reinstall and uninstall the installed rows of a backend that can
+       * uninstall (#534).
        */
-      readonly verb: 'install' | 'update' | 'track' | 'untrack';
+      readonly verb: 'install' | 'update' | 'reinstall' | 'track' | 'untrack' | 'uninstall';
       readonly rows: readonly Row[];
     }
   | {
@@ -269,8 +279,10 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Installing',
   update: 'Updating',
   'update-all': 'Updating',
+  reinstall: 'Reinstalling',
   track: 'Tracking',
   untrack: 'Untracking',
+  uninstall: 'Uninstalling',
   'bundle-install': 'Installing',
   'bundle-update': 'Updating',
   'bundle-uninstall': 'Backing out',
@@ -308,6 +320,9 @@ export class DashboardSession {
   /** The packages an update held back for an open app, for the exit report. */
   private readonly deferred: DeferredPackage[] = [];
   private readonly writes: ApplistChange[] = [];
+  /** What each uninstall and reinstall removed, or failed to, for the exit report (#534). */
+  private readonly removals: PackageOutcomeEntry<UninstallOutcome>[] = [];
+  private readonly removalPlugins: PluginSummary[] = [];
   /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
   private readonly bundleReports: ((color: boolean) => string)[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
@@ -444,8 +459,8 @@ export class DashboardSession {
 
   /**
    * Print the session's report to scrollback: the applist writes, then the
-   * install and the update report. Prints nothing when no verb acted on a
-   * package and the applist was not written.
+   * uninstall, install and update reports. Prints nothing when no verb acted
+   * on a package and the applist was not written.
    */
   printReport(color: boolean, print: (text: string) => void = log.print): void {
     const p = log.paint(color);
@@ -456,6 +471,10 @@ export class DashboardSession {
           .map((change) => `  ${p.good(log.GLYPHS.success)} ${writeText(change)}`)
           .join('\n'),
       );
+    }
+    if (this.removals.length > 0) {
+      const report = buildUninstallReport(this.removalPlugins, this.removals);
+      blocks.push(`${log.header('uninstall', undefined, color)}\n${renderText(report, { color })}`);
     }
     for (const mode of ['install', 'update'] as const) {
       const deferred = mode === 'update' ? this.deferred : [];
@@ -578,6 +597,9 @@ export class DashboardSession {
           (await this.write('track', plugin, request.names, request.subtype));
         return this.afterWrite(wrote);
       }
+      case 'uninstall':
+      case 'reinstall':
+        return this.remove(request.verb, request.rows, listing, changing);
       case 'bundle-install':
         return this.afterBundle(() => this.bundleInstall(request.plan));
       case 'bundle-uninstall':
@@ -805,6 +827,124 @@ export class DashboardSession {
     return { checks: fresh };
   }
 
+  // Uninstall the rows' packages through each backend's `uninstall` (ADR
+  // 0039, #534), and for a reinstall install the ones it removed again, from
+  // the same refs. The applist is left as it was, so a later Install puts a
+  // tracked package back. Root is asked for once, before the first command,
+  // and only where a backend needs it. Each batch is listed after through
+  // the dashboard's own check, the one the table shows next.
+  private async remove(
+    verb: 'uninstall' | 'reinstall',
+    rows: readonly Row[],
+    listing: (id: string) => readonly PackageStatus[],
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const keys = new Set(rows.map((r) => r.key));
+    const targets = this.deps.plugins.flatMap((plugin) => {
+      const id = plugin.manifest.id;
+      if (!canRemove(plugin)) return [];
+      const refs = listing(id)
+        .filter((s) => s.installed && keys.has(rowKey(id, s.ref.kind, s.ref.name)))
+        .map((s) => s.ref);
+      return refs.length === 0 ? [] : [{ plugin, refs }];
+    });
+    if (targets.length === 0) {
+      this.say('warning', 'Nothing to do');
+      return { checks: new Map() };
+    }
+    const plugins = targets.map((t) => t.plugin);
+    const removing = await this.elevation(plugins, 'uninstall');
+    const placing = verb === 'reinstall' ? await this.elevation(plugins, 'install') : undefined;
+    const fresh = new Map<string, BackendCheck>();
+    const listAfter: AfterLister = async (plugin) => {
+      const checked = await this.deps.check(plugin);
+      fresh.set(plugin.manifest.id, checked);
+      return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
+    };
+    for (const { plugin, refs } of targets) {
+      const id = plugin.manifest.id;
+      const removed = await runBatch(plugin, this.ctx, 'uninstall', refs, {
+        before: listing(id),
+        listAfter,
+        onAttempt: this.attempt(plugin, 'Uninstall', changing),
+        ...(removing === undefined ? {} : { elevation: removing }),
+      });
+      const gone = this.recordRemoval(id, refs, removed);
+      if (verb === 'uninstall' || gone.length === 0) continue;
+      const placed = await runBatch(plugin, this.ctx, 'install', gone, {
+        before: removed.after ?? [],
+        listAfter,
+        healthCheck: false,
+        onAttempt: this.attempt(plugin, 'Install', changing),
+        ...(placing === undefined ? {} : { elevation: placing }),
+      });
+      this.record('install', placed.run);
+    }
+    return { checks: fresh };
+  }
+
+  // The verb's one authorization over the backends that need root for it, or
+  // undefined when none does.
+  private async elevation(
+    plugins: readonly Plugin[],
+    verb: ElevatableOperation,
+  ): Promise<Elevation | undefined> {
+    const needRoot = elevating(plugins, verb);
+    return needRoot.length > 0 ? this.deps.authorize(needRoot, verb) : undefined;
+  }
+
+  // Each package's step of a removal or reinstall, said in the drawer as it starts.
+  private attempt(
+    plugin: Plugin,
+    action: 'Uninstall' | 'Install',
+    changing: (key: string) => void,
+  ): NonNullable<Parameters<typeof runBatch>[4]['onAttempt']> {
+    const label = action === 'Uninstall' ? 'Uninstalling' : 'Installing';
+    return async (ref, index, total, run) => {
+      const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
+      changing(key);
+      this.say('step', `${index}/${total} ${label} ${ref.name}${log.GLYPHS.ellipsis}`, {
+        index,
+        total,
+        action,
+        name: ref.name,
+        backend: plugin.manifest.id,
+        kind: ref.kind,
+        key,
+      });
+      await run();
+    };
+  }
+
+  // Judge a removal by the listing after it: a ref still installed failed,
+  // with the backend's message where it gave one. Says each outcome, keeps
+  // it for the exit report, and returns the refs that are gone.
+  private recordRemoval(
+    pluginId: string,
+    refs: readonly PackageRef[],
+    { run, failures, after }: BatchResult,
+  ): PackageRef[] {
+    const gone: PackageRef[] = [];
+    const entries = refs.map((ref): PackageOutcomeEntry<UninstallOutcome> => {
+      const failure = failureForRef(failures, ref)?.message;
+      const stays = after?.find((s) => refKey(s.ref) === refKey(ref))?.installed === true;
+      if (run.kind === 'failed' || failure !== undefined || stays) {
+        const detail = failure ?? (run.kind === 'failed' ? run.reason : 'Still installed');
+        return { pluginId, ref, outcome: 'failed', detail };
+      }
+      gone.push(ref);
+      return { pluginId, ref, outcome: 'removed' };
+    });
+    this.removalPlugins.push(
+      run.kind === 'failed'
+        ? { pluginId, status: 'failed', reason: run.reason }
+        : { pluginId, status: 'ran' },
+    );
+    this.removals.push(...entries);
+    this.sayEntries(entries);
+    return gone;
+  }
+
   // An applist verb changes nothing on the machine, so no backend is checked
   // again. When it wrote, the next round opens, because the adopted set
   // judges a back-out's keep reasons by the applist's lists, and the tabs and
@@ -859,6 +999,11 @@ export class DashboardSession {
     this.say('good', writeText(change));
     return true;
   }
+}
+
+/** Whether the Dashboard can uninstall and reinstall `plugin`'s packages: it has both verbs (#534). */
+export function canRemove(plugin: Plugin): boolean {
+  return plugin.uninstall !== undefined && plugin.install !== undefined;
 }
 
 /** What backend `id`'s check listed, or nothing while it loads or once it failed. */

@@ -18,7 +18,8 @@
  *
  * The map holds the global keys, the table's and the bundles tab's, the
  * drawer while it has the scroll keys, and the modal layers: the search
- * overlay, a bundle's preview, an untrack's confirmation, the filter being
+ * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
+ * Update all's and Uninstall's confirm dialogs (#445, #534), the filter being
  * typed and the floating window on top (#446): the loading card, Doctor,
  * System, Help, About, Update, or Info where the screen is too narrow for its
  * sidebar (#497). The search overlay passes every key it takes
@@ -144,8 +145,8 @@ export type Modal =
   | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
   /** The floating window on top (#446): only it takes keys. */
   | { readonly kind: 'window'; readonly window: OpenWindow }
-  /** Update all's confirm dialog (#445): its buttons answer it. */
-  | { readonly kind: 'confirm' | 'confirm-all' | 'actions' | 'filter' };
+  /** Update all's confirm dialog (#445) and Uninstall's (#534): their buttons answer them. */
+  | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' | 'filter' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -208,6 +209,10 @@ export type Action =
   | { readonly kind: 'dialog-focus' }
   /** n or Escape in Update all's dialog: close it with nothing run. */
   | { readonly kind: 'cancel-all' }
+  /** y in Uninstall's dialog (#534), which removes the packages it lists. */
+  | { readonly kind: 'uninstall' }
+  /** n or Escape in Uninstall's dialog: close it with nothing removed. */
+  | { readonly kind: 'cancel-uninstall' }
   /** Escape on the table with rows marked and no filter kept: drop every mark (#445). */
   | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
@@ -353,8 +358,13 @@ const HELP = {
   backOut: { group: 'Act', keys: 'x', says: 'Back out a bundle' },
   track: { group: 'Act', keys: 't', says: 'Track or untrack' },
   search: { group: 'Act', keys: 's', says: 'Search and track' },
-  check: { group: 'Act', keys: 'r', says: 'Check again, or run the doctor again' },
+  check: {
+    group: 'Act',
+    keys: 'r',
+    says: 'Check again, run the doctor again, or reinstall in the actions',
+  },
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
+  uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
@@ -372,19 +382,25 @@ const HELP = {
   help: { group: 'Windows', keys: '?', says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
 
-/** The key that runs each entry of the Actions menu inside it (`actions.ts`). */
-const ACTION_KEYS: Readonly<Record<ActionId, string>> = {
-  update: 'u',
-  install: 'i',
-  track: 't',
-  untrack: 'x',
-  info: 'I',
+/**
+ * The key that runs each entry of the Actions menu inside it (`actions.ts`),
+ * and the help row of the keys that act only there: on the table r checks
+ * again, and d does nothing (#534).
+ */
+const ACTION_KEYS: Readonly<Record<ActionId, readonly [key: string, help?: HelpRow]>> = {
+  update: ['u'],
+  install: ['i'],
+  reinstall: ['r', HELP.check],
+  track: ['t'],
+  untrack: ['x'],
+  info: ['I'],
+  uninstall: ['d', HELP.uninstall],
 };
 
 /** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
-export const actionKey = (id: ActionId): string => ACTION_KEYS[id];
+export const actionKey = (id: ActionId): string => ACTION_KEYS[id][0];
 
-/** The keys of Update all's dialog: yes runs it, no closes it. */
+/** The keys of Update all's and Uninstall's dialogs: yes runs it, no closes it. */
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /** The keys the package card's Update and Update all buttons send when clicked. */
@@ -470,6 +486,49 @@ const bundleVerb = (
   hint: { cap: name, word, drop },
   help,
 });
+
+/**
+ * A confirm dialog's keys: esc and n answer no, enter presses the focused
+ * button, y answers yes, and an arrow or tab moves the focus.
+ */
+const dialog = (
+  layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall'>,
+  word: string,
+  yes: Action,
+  no: Action,
+): Binding[] => [
+  {
+    layer,
+    takes: (key) => key.name === 'escape' || key.name === DIALOG_KEYS.no,
+    live: always,
+    action: () => no,
+    hint: { cap: 'esc', word: 'Cancel' },
+    help: HELP.escape,
+  },
+  {
+    layer,
+    takes: isReturn,
+    live: always,
+    action: () => ({ kind: 'press-dialog' }),
+    hint: { cap: 'enter', word: 'Choose' },
+    help: HELP.confirm,
+  },
+  {
+    layer,
+    takes: named(DIALOG_KEYS.yes),
+    live: always,
+    action: () => yes,
+    hint: { cap: DIALOG_KEYS.yes, word },
+    help: HELP.confirm,
+  },
+  {
+    layer,
+    takes: (key) => ['left', 'right', 'up', 'down', 'tab'].includes(key.name),
+    live: always,
+    action: () => ({ kind: 'dialog-focus' }),
+  },
+  quits(layer),
+];
 
 /**
  * Every binding, in the order the hint line shows them. The help lists its
@@ -816,50 +875,19 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'enter', word: 'Run' },
     help: HELP.open,
   },
-  {
-    layer: 'actions',
-    takes: (key) => Object.values(ACTION_KEYS).includes(key.sequence),
-    live: always,
-    action: (_mode, key) => ({
-      kind: 'actions-key',
-      id:
-        (Object.keys(ACTION_KEYS) as ActionId[]).find((id) => ACTION_KEYS[id] === key.sequence) ??
-        'update',
+  ...(Object.entries(ACTION_KEYS) as [ActionId, (typeof ACTION_KEYS)[ActionId]][]).map(
+    ([id, [cap, help]]): Binding => ({
+      layer: 'actions',
+      takes: typed(cap),
+      live: always,
+      action: () => ({ kind: 'actions-key', id }),
+      ...(help === undefined ? {} : { help }),
     }),
-  },
+  ),
   quits('actions'),
-  // Update all's dialog (#445): it holds every key but these, esc first.
-  {
-    layer: 'confirm-all',
-    takes: (key) => key.name === 'escape' || key.name === DIALOG_KEYS.no,
-    live: always,
-    action: () => ({ kind: 'cancel-all' }),
-    hint: { cap: 'esc', word: 'Cancel' },
-    help: HELP.escape,
-  },
-  {
-    layer: 'confirm-all',
-    takes: isReturn,
-    live: always,
-    action: () => ({ kind: 'press-dialog' }),
-    hint: { cap: 'enter', word: 'Choose' },
-    help: HELP.confirm,
-  },
-  {
-    layer: 'confirm-all',
-    takes: named(DIALOG_KEYS.yes),
-    live: always,
-    action: () => ({ kind: 'confirm-all' }),
-    hint: { cap: DIALOG_KEYS.yes, word: 'Update' },
-    help: HELP.confirm,
-  },
-  {
-    layer: 'confirm-all',
-    takes: (key) => ['left', 'right', 'up', 'down', 'tab'].includes(key.name),
-    live: always,
-    action: () => ({ kind: 'dialog-focus' }),
-  },
-  quits('confirm-all'),
+  // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
+  ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }, { kind: 'cancel-all' }),
+  ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }),
   // The filter takes every key while it is typed: Return keeps it, Escape clears it.
   {
     layer: 'filter',

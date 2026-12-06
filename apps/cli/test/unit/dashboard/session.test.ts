@@ -22,7 +22,7 @@ import {
 import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
-import { fakePlugin, fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
+import { fakeManifest, fakePlugin, fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
 import { lsappinfo } from '../../fixtures/open-apps';
 
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
@@ -520,5 +520,90 @@ describe('DashboardSession', () => {
     await session.run({ verb: 'untrack', rows }, checks, () => {});
 
     expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
+  });
+  // Uninstall and Reinstall (#534) act through the plugin's `uninstall`, and
+  // leave the applist as it was, so a later Install puts a tracked package back.
+  describe('uninstall and reinstall', () => {
+    /** A backend with jq and fd installed at 1.0.0, which logs each call it gets. */
+    async function removable(calls: string[]) {
+      const store = await applist.store('npm: [jq]\n');
+      const installed = new Set(['jq', 'fd']);
+      const names = (refs: readonly PackageRef[]) => refs.map((r) => `${r.kind}/${r.name}`);
+      const plugin: Plugin = {
+        manifest: { ...fakeManifest('install'), elevates: ['uninstall'] },
+        check: async () => {},
+        list: async () =>
+          [...installed].map((name) => ({
+            ref: { kind: 'fake', name },
+            installed: true,
+            installedVersion: '1.0.0',
+            latestVersion: '1.0.0',
+            updateStatus: 'current' as const,
+          })),
+        install: async (_ctx, refs) => {
+          calls.push(`install ${names(refs)}`);
+          for (const r of refs) installed.add(r.name);
+        },
+        uninstall: async (_ctx, refs) => {
+          calls.push(`uninstall ${names(refs)}`);
+          for (const r of refs) installed.delete(r.name);
+        },
+      };
+      const exec = new FixtureExecRunner({ fixtures: [] });
+      const signal = new AbortController().signal;
+      const check = (p: Plugin) => checkBackend(p, { exec, signal }, store);
+      const checks = new Map([['fake', await check(plugin)]]);
+      const session = new DashboardSession({
+        plugins: [plugin],
+        exec,
+        signal,
+        store,
+        check,
+        authorize: async (acting, verb) => {
+          calls.push(`authorize ${acting.map((p) => p.manifest.id)} ${verb}`);
+          return { granted: true };
+        },
+        bundles: noBundles(store),
+      });
+      const rows = tableRows([plugin], trackedPackages([plugin], store), checks, 'all');
+      return { store, session, checks, rows };
+    }
+
+    it('uninstalls the rows, leaves the applist as it was, and checks the backend again', async () => {
+      const calls: string[] = [];
+      const { store, session, checks, rows } = await removable(calls);
+
+      const result = await session.run({ verb: 'uninstall', rows }, checks, () => {});
+      const print = vi.fn();
+      session.printReport(false, print);
+
+      expect(calls).toEqual(['authorize fake uninstall', 'uninstall fake/jq']);
+      expect(await readFile(store.paths.applistPath, 'utf8')).toBe('npm: [jq]\n');
+      const after = result.checks.get('fake');
+      expect(after?.state === 'loaded' && after.statuses.map((s) => s.ref.name)).toEqual(['fd']);
+      expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+        "UNINSTALL
+          ✔ fake  jq  removed
+
+          1 removed"
+      `);
+    });
+
+    // Catches a reinstall that installs before it removes, installs a ref of
+    // its own making rather than the listed one, or skips the removal.
+    it('reinstalls by removing the package, then installing the same ref again', async () => {
+      const calls: string[] = [];
+      const { session, checks, rows } = await removable(calls);
+
+      const result = await session.run({ verb: 'reinstall', rows }, checks, () => {});
+
+      // The fake needs root to uninstall but not to install, so one authorization.
+      expect(calls).toEqual(['authorize fake uninstall', 'uninstall fake/jq', 'install fake/jq']);
+      const after = result.checks.get('fake');
+      expect(
+        after?.state === 'loaded' &&
+          after.statuses.map((s) => `${s.ref.name}@${s.installedVersion}`),
+      ).toEqual(['fd@1.0.0', 'jq@1.0.0']);
+    });
   });
 });

@@ -1,6 +1,6 @@
 /**
- * The Dashboard's small windows (#445): Update all's confirm dialog and the
- * Actions menu.
+ * The Dashboard's small windows (#445): Update all's and Uninstall's confirm
+ * dialogs and the Actions menu.
  *
  * Both are floating windows (#536, ADR 0064): each draws on the layer
  * Doctor, Help and the other windows use (`windows.tsx`), centred over the
@@ -16,6 +16,15 @@
  * latest versions, then how many more, then two buttons. The yes button has
  * the focus when it opens. A click on either button answers it, and the
  * keys are the key map's `confirm-all` layer.
+ *
+ * Uninstall's confirm dialog (#534) asks before Uninstall removes anything.
+ * It lists the packages with their installed versions, says that a tracked
+ * package stays in the applist, so a later Install puts it back, and opens
+ * with Cancel focused. Its yes button is drawn in the theme's bad colour.
+ * Its keys are the key map's `confirm-uninstall` layer, the same keys.
+ *
+ * The Actions menu draws Uninstall below a rule, in the bad colour, and an
+ * entry its rows' plugin cannot run faint, taking no click.
  *
  * While Alt is held (#535), each button and menu entry shows its key as a
  * bright cap to the left of its label, and the window widens to hold it.
@@ -48,7 +57,7 @@ import { FloatingWindow, type Screen } from './windows';
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
 const DIALOG_FRAME_ROWS = 4;
 
-/** What the dialog lists for each package: its name, plugin and versions. */
+/** What Update all's dialog lists for each package: its name, plugin and versions. */
 const packageLine = (row: Row): string => {
   const versions =
     row.installed !== undefined && row.latest !== undefined
@@ -57,22 +66,34 @@ const packageLine = (row: Row): string => {
   return [row.name, row.backend, versions].join(spaces(COLUMN_GAP)).trimEnd();
 };
 
+/** What Uninstall's dialog lists for each package: its name, plugin and installed version. */
+const installedLine = (row: Row): string =>
+  [row.name, row.backend, row.installed ?? ''].join(spaces(COLUMN_GAP)).trimEnd();
+
+/** What Uninstall's dialog says when a package it removes is tracked. */
+export const KEPT_NOTE = 'A tracked package stays in the applist, so a later Install puts it back.';
+
 /** One of the dialog's buttons, filled when it has the focus, after its Alt key cap while Alt is held. */
 function Button({
   label,
   cap,
   focused,
+  bad = false,
   colors,
   onPress,
 }: {
   label: string;
   cap: string | undefined;
   focused: boolean;
+  /** Whether its words are in the bad colour, as a button that removes software is. */
+  bad?: boolean;
   colors: Palette;
   onPress: () => void;
 }): ReactNode {
   const pad = spaces(DIALOG_BUTTON_PADDING);
-  const style = focused ? selectedFill(colors) : { fg: colors.text, bg: colors.cap };
+  const style = focused
+    ? selectedFill(colors)
+    : { fg: bad ? colors.bad : colors.text, bg: colors.cap };
   return (
     <text wrapMode="none" onMouseDown={onPress}>
       <AltCap cap={cap} colors={colors} />
@@ -81,21 +102,8 @@ function Button({
   );
 }
 
-/** Update all's dialog, a floating window centred on `screen`, over the cards. */
-export function UpdateAllDialog({
-  rows,
-  where,
-  focus,
-  alt = false,
-  screen,
-  colors,
-  onYes,
-  onNo,
-}: {
-  /** The outdated packages Update all will update. */
-  rows: readonly Row[];
-  /** Where it updates them: `in every plugin`, or `in BREW`. */
-  where: string;
+/** What the two dialogs share: a floating window centred on `screen`, over the cards. */
+interface DialogProps {
   /** The button with the focus: 0 for yes, 1 for Cancel. */
   focus: 0 | 1;
   /** Whether Alt is held, so each button shows its key (#535). */
@@ -105,13 +113,33 @@ export function UpdateAllDialog({
   onYes: () => void;
   /** Cancel, esc, n and a click outside the dialog. */
   onNo: () => void;
+}
+
+/** A confirm dialog: its question, its list and any note under it, then yes and Cancel. */
+function ConfirmDialog({
+  title,
+  question,
+  lines,
+  note,
+  yes,
+  bad = false,
+  focus,
+  alt = false,
+  screen,
+  colors,
+  onYes,
+  onNo,
+}: DialogProps & {
+  title: string;
+  question: string;
+  lines: readonly string[];
+  note?: string | undefined;
+  /** The yes button's label. */
+  yes: string;
+  /** Whether the yes button is drawn in the bad colour. */
+  bad?: boolean;
 }): ReactNode {
-  const noun = rows.length === 1 ? 'package' : 'packages';
-  const question = `Update ${rows.length} outdated ${noun} ${where}?`;
-  const listed = rows.slice(0, DIALOG_LIST_ROWS);
-  const more = rows.length - listed.length;
-  const lines = [...listed.map(packageLine), ...(more > 0 ? [`And ${more} more.`] : [])];
-  const yes = `Update ${rows.length} ${noun}`;
+  const notes = note === undefined ? [] : [note];
   const caps = alt ? DIALOG_KEYS : { yes: undefined, no: undefined };
   const buttons =
     (
@@ -125,8 +153,9 @@ export function UpdateAllDialog({
       0,
     ) + DIALOG_BUTTON_GAP;
   const box = centredBox(
-    Math.max(visualWidth(question), buttons, ...lines.map(visualWidth)) + WINDOW_FRAME_CELLS,
-    lines.length + DIALOG_FRAME_ROWS + WINDOW_BORDER,
+    Math.max(visualWidth(question), buttons, ...[...lines, ...notes].map(visualWidth)) +
+      WINDOW_FRAME_CELLS,
+    lines.length + notes.length * 2 + DIALOG_FRAME_ROWS + WINDOW_BORDER,
     screen.width,
     screen.height,
   );
@@ -135,7 +164,7 @@ export function UpdateAllDialog({
     <FloatingWindow
       box={box}
       screen={screen}
-      title="Update all"
+      title={title}
       hintsLive
       colors={colors}
       onClose={onNo}
@@ -149,13 +178,81 @@ export function UpdateAllDialog({
           {fitWords(line, inner).padEnd(inner)}
         </text>
       ))}
+      {notes.flatMap((line) => [
+        <text key={`${line} gap`}>{spaces(inner)}</text>,
+        <text key={line} wrapMode="none" fg={colors.text}>
+          {fitWords(line, inner).padEnd(inner)}
+        </text>,
+      ])}
       <text>{spaces(inner)}</text>
       <box flexDirection="row" height={DIALOG_BUTTON_ROWS}>
-        <Button label={yes} cap={caps.yes} focused={focus === 0} colors={colors} onPress={onYes} />
+        <Button
+          label={yes}
+          cap={caps.yes}
+          focused={focus === 0}
+          bad={bad}
+          colors={colors}
+          onPress={onYes}
+        />
         <text>{spaces(DIALOG_BUTTON_GAP)}</text>
         <Button label="Cancel" cap={caps.no} focused={focus === 1} colors={colors} onPress={onNo} />
       </box>
     </FloatingWindow>
+  );
+}
+
+/** The first packages a dialog lists, then how many more. */
+const listed = (rows: readonly Row[], line: (row: Row) => string): string[] => {
+  const shown = rows.slice(0, DIALOG_LIST_ROWS);
+  const more = rows.length - shown.length;
+  return [...shown.map(line), ...(more > 0 ? [`And ${more} more.`] : [])];
+};
+
+/** Update all's dialog, a floating window centred on `screen`, over the cards. */
+export function UpdateAllDialog({
+  rows,
+  where,
+  ...dialog
+}: DialogProps & {
+  /** The outdated packages Update all will update. */
+  rows: readonly Row[];
+  /** Where it updates them: `in every plugin`, or `in BREW`. */
+  where: string;
+}): ReactNode {
+  const noun = rows.length === 1 ? 'package' : 'packages';
+  return (
+    <ConfirmDialog
+      title="Update all"
+      question={`Update ${rows.length} outdated ${noun} ${where}?`}
+      lines={listed(rows, packageLine)}
+      yes={`Update ${rows.length} ${noun}`}
+      {...dialog}
+    />
+  );
+}
+
+/**
+ * Uninstall's dialog (#534), a floating window centred on `screen`, over the
+ * cards. It says the applist keeps a tracked package only when one is.
+ */
+export function UninstallDialog({
+  rows,
+  ...dialog
+}: DialogProps & {
+  /** The installed packages Uninstall will remove. */
+  rows: readonly Row[];
+}): ReactNode {
+  const noun = rows.length === 1 ? 'package' : 'packages';
+  return (
+    <ConfirmDialog
+      title="Uninstall"
+      question={`Uninstall ${rows.length} ${noun}?`}
+      lines={listed(rows, installedLine)}
+      note={rows.some((r) => r.tracked) ? KEPT_NOTE : undefined}
+      yes={`Uninstall ${rows.length} ${noun}`}
+      bad
+      {...dialog}
+    />
   );
 }
 
@@ -164,6 +261,8 @@ export function UpdateAllDialog({
  * cards, as Update all's dialog is. Its title names the row, or how many
  * rows are marked, and it lists only its entries, the one at its cursor
  * filled. A click on an entry runs it, and a click outside closes it.
+ * Uninstall sits below a rule, in the bad colour, and a faint entry takes no
+ * click (#534).
  */
 export function ActionsMenu({
   title,
@@ -186,12 +285,13 @@ export function ActionsMenu({
   onClose: () => void;
 }): ReactNode {
   const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
+  const ruled = (entry: ActionEntry) => entry.id === 'uninstall';
   const box = centredBox(
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,
       ...entries.map((e) => altCapCells(capOf(e)) + visualWidth(e.label) + 2 * BUTTON_PADDING),
     ) + WINDOW_FRAME_CELLS,
-    entries.length + WINDOW_BORDER,
+    entries.length + entries.filter(ruled).length + WINDOW_BORDER,
     screen.width,
     screen.height,
   );
@@ -206,17 +306,29 @@ export function ActionsMenu({
       colors={colors}
       onClose={onClose}
     >
-      {entries.map((entry, i) => {
+      {entries.flatMap((entry, i) => {
         const at = i === cursor;
-        const style = at ? selectedFill(colors) : { fg: colors.text };
-        return (
-          <text key={entry.id} wrapMode="none" onMouseDown={() => onRun(i)}>
+        const fg = entry.faint ? colors.muted : ruled(entry) ? colors.bad : colors.text;
+        const style = at ? selectedFill(colors) : { fg };
+        const line = (
+          <text
+            key={entry.id}
+            wrapMode="none"
+            {...(entry.faint ? {} : { onMouseDown: () => onRun(i) })}
+          >
             <AltCap cap={capOf(entry)} colors={colors} />
             <span {...style}>
               {`${pad}${entry.label}${pad}`.padEnd(inner - altCapCells(capOf(entry)))}
             </span>
           </text>
         );
+        if (!ruled(entry)) return [line];
+        const rule = (
+          <text key={`${entry.id} rule`} wrapMode="none" fg={colors.muted}>
+            {GLYPHS.rule.repeat(inner)}
+          </text>
+        );
+        return [rule, line];
       })}
     </FloatingWindow>
   );

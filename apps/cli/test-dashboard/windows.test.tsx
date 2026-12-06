@@ -8,6 +8,7 @@ import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
+import { KEPT_NOTE } from '../src/dashboard/dialog';
 import { DEFAULT_THEME, GLYPHS } from '../src/ui/theme';
 import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
 
@@ -313,9 +314,17 @@ describe('the Actions menu and the Update all dialog', () => {
         // The table stays drawn under the window.
         expect(frame).toContain('Showing from all plugins');
         expect(frame).toContain('Current');
+        // The menu's rule, which spans the window, reads as one cell of it.
         const said =
           what === 'menu'
-            ? ['', 'Update 1 package', 'Untrack 1 package', 'Show the info']
+            ? [
+                '',
+                'Update 1 package',
+                'Untrack 1 package',
+                'Show the info',
+                GLYPHS.rule,
+                `Uninstall 1 package${GLYPHS.ellipsis}`,
+              ]
             : [
                 '',
                 'Update 5 outdated packages in every plugin?',
@@ -330,7 +339,8 @@ describe('the Actions menu and the Update all dialog', () => {
         // window's own words or blank: no row text shows through.
         const edges = boxEdges(frame, title);
         expect(within(dashboard, edges).some((row) => row.trim() !== '')).toBe(true);
-        for (const row of within(frame, edges)) expect(said).toContain(row.trim());
+        for (const row of within(frame, edges))
+          expect(said).toContain(row.trim().replace(/^─+$/, GLYPHS.rule));
         await gesture(view, (m) => m.click(0, height - 1));
         expect(view.captureCharFrame()).toBe(dashboard);
       } finally {
@@ -338,4 +348,49 @@ describe('the Actions menu and the Update all dialog', () => {
       }
     },
   );
+
+  // Catches an Uninstall that runs without asking, a dialog that opens on its
+  // yes button, one that hides the versions or the applist note, a yes button
+  // not in the bad colour, and an Uninstall not set apart below a rule (#534).
+  it('asks before Uninstall, with Cancel focused, and removes nothing on n', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      const dashboard = view.captureCharFrame();
+      await view.press(() => view.mockInput.pressEnter());
+      const menu = view.captureCharFrame().split('\n');
+      const at = menu.findIndex((line) => line.includes(`Uninstall 1 package${GLYPHS.ellipsis}`));
+      expect(menu[at - 1]).toMatch(/│ *─+ *│/);
+      // The theme's bad colour: Monokai Modern's red.
+      const bad = '#ff6188';
+      expect(view.styleOf('Uninstall 1 package')[0]?.fg).toBe(bad);
+
+      await pressKey(view, 'd');
+      const asked = view.captureCharFrame();
+      expect(asked).toContain(titled('Uninstall'));
+      expect(asked).toContain('Uninstall 1 package?');
+      expect(asked).toContain('git  brew  2.40.0');
+      expect(asked).toContain(KEPT_NOTE);
+      expect(view.styleOf(' Uninstall 1 package ')[0]?.fg).toBe(bad);
+      // Cancel has the focus, so enter closes the dialog with nothing run.
+      await view.press(() => view.mockInput.pressEnter());
+      expect(view.captureCharFrame()).toBe(dashboard);
+
+      await view.press(() => view.mockInput.pressEnter());
+      await pressKey(view, 'd');
+      await pressKey(view, 'n');
+      expect(view.captureCharFrame()).toBe(dashboard);
+
+      // y removes it: the dialog closes and the drawer says it uninstalls.
+      await view.press(() => view.mockInput.pressEnter());
+      await pressKey(view, 'd');
+      view.hold();
+      await pressKey(view, 'y');
+      expect(view.captureCharFrame()).not.toContain(titled('Uninstall'));
+      expect(view.captureCharFrame()).toContain(`Uninstalling${GLYPHS.ellipsis}`);
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
 });

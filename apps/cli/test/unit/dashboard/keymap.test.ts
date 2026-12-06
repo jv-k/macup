@@ -133,6 +133,9 @@ describe('route', () => {
         ['k', { kind: 'actions-move', step: -1 }],
         ['return', { kind: 'actions-run' }],
         ['x', { kind: 'actions-key', id: 'untrack' }],
+        // r and d act only inside the menu: on the table r checks again (#534).
+        ['r', { kind: 'actions-key', id: 'reinstall' }],
+        ['d', { kind: 'actions-key', id: 'uninstall' }],
         ['escape', { kind: 'actions-close' }],
       ] as const
     ).map(
@@ -144,23 +147,26 @@ describe('route', () => {
           action,
         ] as const,
     ),
+    // Update all's dialog and Uninstall's (#534) take the same keys, each for its own verb.
     ...(
       [
-        ['y', { kind: 'confirm-all' }],
-        ['return', { kind: 'press-dialog' }],
-        ['n', { kind: 'cancel-all' }],
-        ['escape', { kind: 'cancel-all' }],
-        ['right', { kind: 'dialog-focus' }],
-        ['q', { kind: 'quit' }],
+        ['confirm-all', { kind: 'confirm-all' }, { kind: 'cancel-all' }],
+        ['confirm-uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }],
       ] as const
-    ).map(
-      ([key, action]) =>
+    ).flatMap(([kind, yes, no]) =>
+      (
         [
-          `Update all's dialog takes ${key}`,
-          on({ modal: { kind: 'confirm-all' } }),
-          press(key),
-          action,
-        ] as const,
+          ['y', yes],
+          ['return', { kind: 'press-dialog' }],
+          ['n', no],
+          ['escape', no],
+          ['right', { kind: 'dialog-focus' }],
+          ['q', { kind: 'quit' }],
+        ] as const
+      ).map(
+        ([key, action]) =>
+          [`the ${kind} dialog takes ${key}`, on({ modal: { kind } }), press(key), action] as const,
+      ),
     ),
     [
       'esc clears a kept filter before the marks',
@@ -641,8 +647,9 @@ describe('helpGroups', () => {
           ['x', 'Back out a bundle'],
           ['t', 'Track or untrack'],
           ['s', 'Search and track'],
-          ['r', 'Check again, or run the doctor again'],
+          ['r', 'Check again, run the doctor again, or reinstall in the actions'],
           ['y', 'Confirm a question, or copy a finished update'],
+          ['d', 'Uninstall, in the actions'],
         ],
       },
       {
@@ -697,6 +704,7 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('/'), cap: '/', help: '/' },
   { key: press('a'), cap: 'a', help: 'a' },
   { key: press('r'), cap: 'r', help: 'r' },
+  { key: press('d'), help: 'd' },
   { key: press('s'), cap: 's', help: 's' },
   { key: press('u', { shift: true }), cap: 'U', help: 'U' },
   { key: press('u'), cap: 'u', help: 'u' },
@@ -726,6 +734,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],
   ["Update all's dialog", on({ modal: { kind: 'confirm-all' } })],
   ['the Actions menu', on({ modal: { kind: 'actions' } })],
+  ["Uninstall's dialog", on({ modal: { kind: 'confirm-uninstall' } })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
   ['a kept filter', on({}, { filtered: true })],

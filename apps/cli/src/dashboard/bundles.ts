@@ -342,7 +342,7 @@ export function packageRows(
       return {
         ...base,
         state: 'unavailable',
-        reason: `The ${pkg.backend} backend is not available on this machine.`,
+        reason: `The ${pkg.backend} plugin is not available on this machine.`,
         from: pkg.from,
       };
     }

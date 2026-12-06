@@ -16,11 +16,29 @@
  * them reach the layer below. A binding holds its keys, a liveness test, its
  * action, a hint word with a drop rank, and a help row in a help group.
  *
- * The map holds the global keys, the table's, the bundles tab's and the
- * doctor's, the drawer while it has the scroll keys, and the modal layers: the
- * search overlay, a bundle's preview, an untrack's confirmation, the filter
- * being typed and the help. The search overlay passes every key it takes to
- * its hook, and its hint line follows its step (`search.ts`).
+ * The map holds the global keys, the table's and the bundles tab's, the
+ * drawer while it has the scroll keys, and the modal layers: the search
+ * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
+ * Update all's and Uninstall's confirm dialogs (#445, #534), and the floating
+ * window on top (#446): the loading card, Doctor, System, Help, About, Update,
+ * or Info where the screen is too narrow for its sidebar (#497). The search
+ * overlay passes every key it takes to its hook, and its hint line follows
+ * its step (`search.ts`). Under every layer, Escape steps back: it clears the
+ * filter, then the marks, then quits.
+ *
+ * Typing filters (#558). On a package table or the bundle table, a key that
+ * types a character adds it to the filter, and Backspace takes one off, so
+ * every shortcut there is Alt with a key: `alt+u` updates. Only the keys that
+ * type nothing stay bare there: the arrows, Enter, Escape, Tab, Space, PgUp,
+ * PgDn, Home, End and Backspace. A modal layer takes no filter text, so its
+ * own keys stay bare, and Alt with a key acts there as the key does.
+ *
+ * The key map also says what a key event does to the Alt key caps (#535):
+ * {@link altHeld}. While Alt is held, each button, tab and menu item shows
+ * the key that presses it, from the key tables here ({@link BUTTON_KEYS},
+ * {@link WINDOW_KEYS}, {@link tabKey}, {@link actionKey}, {@link DIALOG_KEYS}).
+ * The caps need the kitty keyboard protocol ({@link KITTY_KEYBOARD}), which
+ * reports Alt on its own. A Ctrl or Super chord does nothing but Ctrl-C.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -29,10 +47,11 @@
 
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { type ScrollMove, scrollMove } from '../ui/scroll-keys';
+import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
 import type { TableView } from './rows';
-import { type Overlay, overlayHints } from './search';
+import { type Overlay, found, overlayHints } from './search';
 import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
 
@@ -42,7 +61,81 @@ export interface Key {
   readonly shift: boolean;
   readonly ctrl: boolean;
   readonly sequence: string;
+  /** Super, Command on a Mac, which the kitty keyboard protocol reports. */
+  readonly super?: boolean;
+  /**
+   * Alt. OpenTUI reports it as `meta`, from the Escape a terminal sends before
+   * the key or from the kitty keyboard protocol.
+   */
+  readonly meta?: boolean;
 }
+
+/**
+ * The character `key` types. A terminal without the kitty protocol sends Alt
+ * with a key as an Escape before it, which this leaves out.
+ */
+const char = (key: Key): string =>
+  key.meta === true && key.sequence.startsWith('\x1b') ? key.sequence.slice(1) : key.sequence;
+
+/**
+ * Whether `key` types a character into a table's filter (#558): one
+ * character, with no Alt, Ctrl or Super. Space marks the row instead.
+ */
+const printable = (key: Key): boolean => {
+  const typed = char(key);
+  return (
+    key.meta !== true &&
+    !key.ctrl &&
+    key.super !== true &&
+    [...typed].length === 1 &&
+    typed > ' ' &&
+    typed !== '\x7f'
+  );
+};
+
+/** The cap that names Alt with `key`, as the hint line and the help write it (#558). */
+export const altCap = (key: string): string => `alt+${key}`;
+
+/**
+ * The kitty keyboard protocol the Dashboard asks for (#535): press, repeat
+ * and release events, with every key sent as an escape, so Alt arrives as a
+ * key of its own. OpenTUI's renderer takes it as `useKittyKeyboard`. A
+ * terminal without the protocol ignores the request and sends keys as before.
+ */
+export const KITTY_KEYBOARD = { events: true, allKeysAsEscapes: true } as const;
+
+/** The parts of a key event the Alt key caps read. OpenTUI's key events have them. */
+export interface AltKey extends Key {
+  /** Alt, which the kitty protocol reports as `option`. */
+  readonly option: boolean;
+  readonly eventType: 'press' | 'repeat' | 'release';
+  /** `kitty` for a key the kitty protocol sent, `raw` for one a terminal without it sent. */
+  readonly source: 'raw' | 'kitty';
+}
+
+/** The kitty protocol's names for the Alt keys. */
+const ALT_KEYS: readonly string[] = ['leftalt', 'rightalt'];
+
+/**
+ * Whether the Alt key caps show after `key` (#535). An Alt press shows them,
+ * and its release hides them. Any other key shows them while it carries Alt
+ * and hides them when it does not, so a release the terminal lost cannot
+ * leave them on. A key from a terminal without the kitty protocol hides them,
+ * since such a terminal never says when Alt goes up.
+ */
+export function altHeld(key: AltKey): boolean {
+  if (key.source !== 'kitty') return false;
+  if (ALT_KEYS.includes(key.name)) return key.eventType !== 'release';
+  return key.option;
+}
+
+/**
+ * Whether `key` is a modifier on its own, Shift, Ctrl, Alt, Super, Hyper or
+ * Meta, or a lock key, which the kitty protocol sends as keys. None of them
+ * acts.
+ */
+export const isModifier = (key: Pick<Key, 'name'>): boolean =>
+  /^(left|right)(shift|ctrl|alt|super|hyper|meta)$|^(caps|num|scroll)lock$/.test(key.name);
 
 /** A backend's package table, or the ALL tab's. */
 export interface TableTab {
@@ -52,17 +145,43 @@ export interface TableTab {
   /** Whether a backend on the tab can search and track what it finds. */
   readonly searchable: boolean;
   readonly view: TableView;
-  /** Whether a filter was typed and kept. */
+  /** Whether the filter holds any text. */
   readonly filtered: boolean;
+  /** Whether any row is marked. */
+  readonly marked?: boolean;
 }
 
-/** The open tab: a package table, the bundles tab or the doctor tab. */
+/** The open tab: a package table or the bundles tab. */
 export type Tab =
   | TableTab
-  /** The bundles tab, on its bundle table or in the bundle Enter opened. */
-  | { readonly kind: 'bundles'; readonly open: boolean }
-  /** The doctor tab, and whether its checks run. */
-  | { readonly kind: 'doctor'; readonly checking: boolean };
+  /**
+   * The bundles tab, on its bundle table or in the bundle Enter opened,
+   * whether its filter holds text, and whether its table shows no bundle.
+   */
+  | {
+      readonly kind: 'bundles';
+      readonly open: boolean;
+      readonly filtered?: boolean;
+      readonly empty?: boolean;
+    };
+
+/**
+ * A floating window (#446). The loading card opens by itself, Update with a
+ * verb, and Info on I below the width its sidebar needs (#497).
+ */
+export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'update' | 'info';
+
+/** The windows a key or a top bar button opens. */
+export type OpenableWindow = Exclude<WindowId, 'loading' | 'update' | 'info'>;
+
+/** The window on top, and what its keys depend on. */
+export interface OpenWindow {
+  readonly id: WindowId;
+  /** Whether the doctor's checks run, which r waits for. */
+  readonly checking?: boolean;
+  /** Whether the update has finished, which y needs to copy it. */
+  readonly done?: boolean;
+}
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
 export type Modal =
@@ -70,7 +189,10 @@ export type Modal =
   | { readonly kind: 'overlay'; readonly overlay: Overlay }
   /** A bundle's preview of `verb`, planned or shown. */
   | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
-  | { readonly kind: 'confirm' | 'filter' | 'help' };
+  /** The floating window on top (#446): only it takes keys. */
+  | { readonly kind: 'window'; readonly window: OpenWindow }
+  /** Update all's confirm dialog (#445) and Uninstall's (#534): their buttons answer them. */
+  | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -90,31 +212,60 @@ export interface Mode {
 /** What a key does, for the dispatcher in `app.tsx` to carry out. */
 export type Action =
   | { readonly kind: 'quit' }
-  | { readonly kind: 'help' }
-  | { readonly kind: 'close-help' }
+  /** Alt with D, S, A or ?, or a top bar button: open that window over the Dashboard (#446). */
+  | { readonly kind: 'open-window'; readonly window: OpenableWindow }
+  /** esc or q, Alt with q, or a click outside it: close the window on top. */
+  | { readonly kind: 'close-window' }
+  /** Alt with I, or the Info button: show or hide the Info sidebar for the selected package (#497, #561). */
+  | { readonly kind: 'info' }
+  /** y in a finished Update window: copy its output to the clipboard. */
+  | { readonly kind: 'copy' }
+  /** s in About, or its Star on GitHub button: open macup's GitHub page (#564). */
+  | { readonly kind: 'star' }
   /**
-   * o shows the drawer, then gives it the scroll keys, or hides it when it
+   * Alt with o shows the drawer, then gives it the scroll keys, or hides it when it
    * has no room or has them. Escape gives them back and leaves it shown.
    */
   | { readonly kind: 'output'; readonly to: 'open' | 'focus' | 'release' | 'close' }
   | { readonly kind: 'tab'; readonly step: 1 | -1 }
+  /** Alt with c or C: the next or the previous theme, saved as `ui.theme` (#535). */
+  | { readonly kind: 'theme'; readonly step: 1 | -1 }
+  /** Alt with 1 to 9: open the tab at that place in the bar, counted from 0 here (#445). */
+  | { readonly kind: 'open-tab'; readonly index: number }
   | { readonly kind: 'move'; readonly move: ScrollMove }
-  /** A scroll key for the drawer's output, the doctor's report or a bundle's preview. */
+  /** A scroll key for the drawer's output, a window's pager or a bundle's preview. */
   | {
       readonly kind: 'scroll';
-      readonly pane: 'drawer' | 'report' | 'preview';
+      readonly pane: 'drawer' | 'window' | 'preview';
       readonly move: ScrollMove;
     }
-  | { readonly kind: 'filter' }
-  /** A key typed into the filter, which its input reads. */
+  /** A key typed into the filter, or Backspace, which its input reads. */
   | { readonly kind: 'type' }
-  | { readonly kind: 'keep-filter' }
   | { readonly kind: 'clear-filter' }
+  /** enter on the table: the Actions menu for the marked rows or the row at the cursor (#445). */
+  | { readonly kind: 'open-actions' }
+  /** In the Actions menu: move its cursor, run the entry at it or the one a key names, or close it. */
+  | { readonly kind: 'actions-move'; readonly step: 1 | -1 }
+  | { readonly kind: 'actions-run' }
+  | { readonly kind: 'actions-key'; readonly id: ActionId }
+  | { readonly kind: 'actions-close' }
+  /** In Update all's dialog: y confirms, enter presses the focused button, an arrow moves the focus. */
+  | { readonly kind: 'confirm-all' }
+  | { readonly kind: 'press-dialog' }
+  | { readonly kind: 'dialog-focus' }
+  /** n or Escape in Update all's dialog: close it with nothing run. */
+  | { readonly kind: 'cancel-all' }
+  /** y in Uninstall's dialog (#534), which removes the packages it lists. */
+  | { readonly kind: 'uninstall' }
+  /** n or Escape in Uninstall's dialog: close it with nothing removed. */
+  | { readonly kind: 'cancel-uninstall' }
+  /** Escape on the table with rows marked and an empty filter: drop every mark (#445). */
+  | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
   | { readonly kind: 'check' }
   | { readonly kind: 'run-doctor' }
   | { readonly kind: 'search' }
-  /** s on a tab with nothing to search, which says so. */
+  /** Alt with s on a tab with nothing to search, which says so. */
   | { readonly kind: 'no-search' }
   | { readonly kind: 'mark' }
   | { readonly kind: 'update' }
@@ -129,7 +280,7 @@ export type Action =
   | { readonly kind: 'bundle-cursor'; readonly step: CursorStep }
   /** A bundle verb, on the open bundle or else the one at the cursor. */
   | { readonly kind: 'bundle-verb'; readonly verb: BundleVerb }
-  /** r on the bundles tab: read the bundles and check every backend again. */
+  /** Alt with r on the bundles tab: read the bundles and check every backend again. */
   | { readonly kind: 'read-bundles' }
   /** The confirm key on a shown preview, which runs it. */
   | { readonly kind: 'run-preview' }
@@ -142,7 +293,7 @@ export type Action =
 type BundleVerb = Extract<VerbRequest['verb'], `bundle-${string}`>;
 
 /** The help's groups, in the order it shows them. */
-const HEADS = ['Navigate', 'Select', 'Act', 'View'] as const;
+const HEADS = ['Navigate', 'Select', 'Act', 'View', 'Windows'] as const;
 
 /** One group of keys in the help: its head, then each key and what it does. */
 export interface HelpGroup {
@@ -160,10 +311,11 @@ type LayerId =
   | 'drawer'
   | 'global'
   | 'table'
-  | 'doctor'
   | 'bundle-table'
   | 'bundle-open'
-  | 'bundle-verbs';
+  | 'bundle-verbs'
+  /** Under every tab: Escape steps back, to the marks and then to quitting. */
+  | 'back';
 
 interface Layer {
   readonly id: LayerId;
@@ -206,10 +358,16 @@ const named =
   (name: string) =>
   (key: Key): boolean =>
     key.name === name;
+/** The key that types `character`, with Alt or without. */
 const typed =
-  (sequence: string) =>
+  (character: string) =>
   (key: Key): boolean =>
-    key.sequence === sequence;
+    char(key) === character;
+/** Alt with the key that types `character` (#558). */
+const alt =
+  (character: string) =>
+  (key: Key): boolean =>
+    key.meta === true && char(key) === character;
 const moves =
   (...these: readonly ScrollMove[]) =>
   (key: Key): boolean => {
@@ -222,6 +380,20 @@ const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
+/** Whether the bundle table shows a bundle for Enter to open. */
+const hasBundles = (mode: Mode): boolean => mode.tab.kind === 'bundles' && mode.tab.empty !== true;
+/** Whether the bundle table's filter holds text. An open bundle shows no filter. */
+const bundleFiltered = (mode: Mode): boolean =>
+  mode.tab.kind === 'bundles' && !mode.tab.open && mode.tab.filtered === true;
+/** The window on top, when one is. */
+const openWindow = (mode: Mode): OpenWindow | undefined =>
+  mode.modal?.kind === 'window' ? mode.modal.window : undefined;
+/** Whether the window on top is an update that still runs. */
+const updating = (mode: Mode): boolean =>
+  openWindow(mode)?.id === 'update' && openWindow(mode)?.done !== true;
+/** Whether the window on top pages its lines: Doctor, Help and Update. */
+const pages = (mode: Mode): boolean =>
+  ['doctor', 'help', 'update'].includes(openWindow(mode)?.id ?? '');
 
 /**
  * The help's rows, in the order it lists them in each group. A binding names
@@ -230,30 +402,123 @@ const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 const HELP = {
   tab: { group: 'Navigate', keys: 'tab', says: 'Next tab' },
   back: { group: 'Navigate', keys: 'shift+tab', says: 'Previous tab' },
-  row: { group: 'Navigate', keys: `${ARROW_KEYS} j k`, says: 'Move the cursor' },
+  jump: { group: 'Navigate', keys: altCap('1-9'), says: 'Open a tab by its place' },
+  row: { group: 'Navigate', keys: ARROW_KEYS, says: 'Move the cursor' },
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
-  start: { group: 'Navigate', keys: 'home g', says: 'Jump to the top' },
-  end: { group: 'Navigate', keys: 'end G', says: 'Jump to the bottom' },
-  open: { group: 'Navigate', keys: 'enter', says: 'Open a bundle' },
-  mark: { group: 'Select', keys: 'space', says: 'Mark the row' },
-  filter: { group: 'Select', keys: '/', says: 'Filter by name' },
-  pick: { group: 'Select', keys: 'enter', says: 'Track in the search' },
-  update: { group: 'Act', keys: 'u', says: 'Update' },
-  updateAll: { group: 'Act', keys: 'U', says: 'Update all outdated' },
-  install: { group: 'Act', keys: 'i', says: 'Install' },
-  backOut: { group: 'Act', keys: 'x', says: 'Back out a bundle' },
-  track: { group: 'Act', keys: 't', says: 'Track or untrack' },
-  search: { group: 'Act', keys: 's', says: 'Search and track' },
-  check: { group: 'Act', keys: 'r', says: 'Check again' },
-  preview: { group: 'Act', keys: 'enter', says: 'Run the install preview' },
-  confirm: { group: 'Act', keys: 'y', says: 'Confirm untrack or back out' },
-  view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
-  supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
-  output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
-  help: { group: 'View', keys: '?', says: 'Show this help' },
-  escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
-  quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
+  start: { group: 'Navigate', keys: 'home', says: 'Jump to the top' },
+  end: { group: 'Navigate', keys: 'end', says: 'Jump to the bottom' },
+  pager: {
+    group: 'Navigate',
+    keys: 'j k g G',
+    says: 'Move a row, or jump to the top or the bottom, in a window, a menu or a preview',
+  },
+  open: {
+    group: 'Navigate',
+    keys: 'enter',
+    says: 'Open actions or bundles, track a search result, or run a preview',
+  },
+  mark: { group: 'Select', keys: 'space', says: 'Mark the row, or page down in a window' },
+  filter: {
+    group: 'Select',
+    keys: 'type backspace',
+    says: 'Filter the table by name as you type, and take a character off it',
+  },
+  update: { group: 'Act', keys: altCap('u'), says: 'Update' },
+  updateAll: { group: 'Act', keys: altCap('U'), says: 'Update all outdated' },
+  install: { group: 'Act', keys: altCap('i'), says: 'Install' },
+  backOut: { group: 'Act', keys: altCap('x'), says: 'Back out a bundle' },
+  track: { group: 'Act', keys: altCap('t'), says: 'Track or untrack' },
+  search: { group: 'Act', keys: altCap('s'), says: 'Search and track' },
+  check: {
+    group: 'Act',
+    keys: altCap('r'),
+    says: 'Check again, run the doctor again, or reinstall in the actions',
+  },
+  confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
+  uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
+  view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
+  supplier: { group: 'View', keys: altCap('f'), says: 'Bundle packages by supplier' },
+  output: { group: 'View', keys: altCap('o'), says: 'Show, scroll or hide output' },
+  theme: { group: 'View', keys: `${altCap('c')} ${altCap('C')}`, says: 'Next or previous theme' },
+  info: {
+    group: 'View',
+    keys: altCap('I'),
+    says: 'Show or hide what the plugin says about the package',
+  },
+  escape: {
+    group: 'View',
+    keys: 'esc',
+    says: 'Close the window or menu, go back, clear the filter or the marks, or quit',
+  },
+  quit: {
+    group: 'View',
+    keys: altCap('q'),
+    says: 'Close the window, or quit as esc and ctrl+c do',
+  },
+  doctor: { group: 'Windows', keys: altCap('D'), says: 'Check the setup and show how to fix it' },
+  system: { group: 'Windows', keys: altCap('S'), says: 'Show the facts about this Mac' },
+  about: {
+    group: 'Windows',
+    keys: altCap('A'),
+    says: 'Show the version, the author and the homepage',
+  },
+  star: { group: 'Windows', keys: 's', says: 'Star macup on GitHub, in About' },
+  help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
+
+/**
+ * The key that runs each entry of the Actions menu inside it (`actions.ts`),
+ * and its help row. The menu is modal, so its keys stay bare, and Alt with
+ * one acts as it does (#558). An entry that does what its key does on the
+ * table shares that key's row. On the table alt+r checks again and d does
+ * nothing, so their rows name the menu too (#534).
+ */
+const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help: HelpRow }>> = {
+  update: { key: 'u', help: HELP.update },
+  install: { key: 'i', help: HELP.install },
+  reinstall: { key: 'r', help: HELP.check },
+  track: { key: 't', help: HELP.track },
+  untrack: { key: 'x', help: HELP.track },
+  info: { key: 'I', help: HELP.info },
+  uninstall: { key: 'd', help: HELP.uninstall },
+};
+
+/** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
+export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
+
+/** The keys of Update all's and Uninstall's dialogs: yes runs it, no closes it. */
+export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
+
+/**
+ * The keys of the package card's Update and Update all buttons and its
+ * section control (#447), the Update window's Copy button and About's Star on
+ * GitHub button (#564). A click sends Alt with the key ({@link altCap}).
+ */
+export const BUTTON_KEYS = {
+  update: 'u',
+  updateAll: 'U',
+  view: 'a',
+  copy: 'y',
+  star: 's',
+} as const;
+
+/**
+ * The keys that open each window with Alt, which its top bar button sends
+ * when clicked (#446). Capitals, so a, s and d keep their own keys.
+ */
+export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } as const;
+
+/**
+ * The key that shows or hides the Info sidebar with Alt, which the top bar's
+ * Info button sends when clicked (#497). A capital, so i keeps Install.
+ */
+export const INFO_KEY = 'I';
+
+/** The keys that open a tab by its place in the bar with Alt, the first tab first. */
+const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+/** The key that opens the tab at `index` in the bar, counted from 0, or none past the ninth. */
+export const tabKey = (index: number): string | undefined => TAB_DIGITS[index];
 
 /** The scroll keys by kind, and the moves each kind makes. */
 const SCROLL_KINDS = {
@@ -265,31 +530,42 @@ const SCROLL_KINDS = {
 
 type Hint = NonNullable<Binding['hint']>;
 
+/** Whether a hint's cap is one character a table would type into its filter, as `g` is. */
+const typesCap = (cap: string): boolean =>
+  printable({ name: '', shift: false, ctrl: false, sequence: cap });
+
 /**
  * A layer's scroll keys, found through `scrollMove`, with the hints `hinted`
- * gives each kind of them, the action a move makes, and when they act.
+ * gives each kind of them, the action a move makes, and when they act. The
+ * letters among them, j, k, g and G, move only on a layer that takes `letters`:
+ * on a table they type into the filter (#558).
  */
 const scrollBindings = (
   layer: LayerId,
   act: (move: ScrollMove) => Action,
   hinted: Partial<Record<keyof typeof SCROLL_KINDS, Hint>>,
   live: (mode: Mode) => boolean = always,
+  letters = false,
 ): Binding[] =>
-  (Object.keys(SCROLL_KINDS) as (keyof typeof SCROLL_KINDS)[]).map((kind) => {
+  (Object.keys(SCROLL_KINDS) as (keyof typeof SCROLL_KINDS)[]).flatMap((kind) => {
     const these: readonly ScrollMove[] = SCROLL_KINDS[kind];
     const hint = hinted[kind];
-    return {
+    // A letter's hint goes on the letters' binding, which takes its key.
+    const lettered = hint !== undefined && typesCap(hint.cap);
+    const binding = (typing: boolean, help: HelpRow, shown: Hint | undefined): Binding => ({
       layer,
-      takes: moves(...these),
+      takes: (key) => moves(...these)(key) && printable(key) === typing,
       live,
       // takes() has matched, so the key moves, and the fallback never applies.
       action: (_mode, key) => act(scrollMove(key) ?? (these[0] as ScrollMove)),
-      ...(hint === undefined ? {} : { hint }),
-      help: HELP[kind],
-    };
+      ...(shown === undefined ? {} : { hint: shown }),
+      help,
+    });
+    const keys = binding(false, HELP[kind], lettered ? undefined : hint);
+    return letters ? [keys, binding(true, HELP.pager, lettered ? hint : undefined)] : [keys];
   });
 
-/** q, which quits from the layers that do not take it for typing. */
+/** q, which quits from a modal layer, as Alt with q does at a table. */
 const quits = (layer: LayerId): Binding => ({
   layer,
   takes: named('q'),
@@ -300,11 +576,42 @@ const quits = (layer: LayerId): Binding => ({
 });
 
 /**
+ * A table's filter (#558): a key that types a character adds it, Escape
+ * clears it, and Backspace takes a character off it.
+ */
+const filters = (layer: LayerId, filtered: (mode: Mode) => boolean): Binding[] => [
+  {
+    layer,
+    takes: printable,
+    live: always,
+    action: () => ({ kind: 'type' }),
+    hint: { cap: 'type', word: 'Filter', drop: 10 },
+    help: HELP.filter,
+  },
+  {
+    layer,
+    takes: named('escape'),
+    live: filtered,
+    action: () => ({ kind: 'clear-filter' }),
+    hint: { cap: 'esc', word: 'Clear', drop: 10 },
+    help: HELP.escape,
+  },
+  {
+    layer,
+    takes: named('backspace'),
+    live: filtered,
+    action: () => ({ kind: 'type' }),
+    help: HELP.filter,
+  },
+];
+
+/**
  * The matcher and help row for each key that runs a preview, in one place so
- * neither can be missed. A back-out's y shares the untrack's row.
+ * neither can be missed. Enter shares the row of what it does elsewhere, so
+ * the help lists it once (#446), and a back-out's y shares the untrack's row.
  */
 const PREVIEW_KEYS = {
-  enter: { takes: isReturn, help: HELP.preview },
+  enter: { takes: isReturn, help: HELP.open },
   y: { takes: named('y'), help: HELP.confirm },
 } as const satisfies Record<
   (typeof PREVIEW_CONFIRM)[BundlePreview['verb']],
@@ -314,7 +621,7 @@ const PREVIEW_KEYS = {
 /** The preview open, when one is. */
 const previewing = (mode: Mode) => (mode.modal?.kind === 'preview' ? mode.modal : undefined);
 
-/** i, u or x on the bundles tab, which runs `verb` while no other verb runs. U is not a key there. */
+/** Alt with i, u or x on the bundles tab, which runs `verb` while no other verb runs. U is not a key there. */
 const bundleVerb = (
   name: string,
   verb: BundleVerb,
@@ -323,17 +630,61 @@ const bundleVerb = (
   help: HelpRow,
 ): Binding => ({
   layer: 'bundle-verbs',
-  takes: (key) => key.name === name && !key.shift,
+  takes: alt(name),
   live: idle,
   action: () => ({ kind: 'bundle-verb', verb }),
-  hint: { cap: name, word, drop },
+  hint: { cap: altCap(name), word, drop },
   help,
 });
 
 /**
+ * A confirm dialog's keys: esc and n answer no, enter presses the focused
+ * button, y answers yes, and an arrow or tab moves the focus.
+ */
+const dialog = (
+  layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall'>,
+  word: string,
+  yes: Action,
+  no: Action,
+): Binding[] => [
+  {
+    layer,
+    takes: (key) => key.name === 'escape' || key.name === DIALOG_KEYS.no,
+    live: always,
+    action: () => no,
+    hint: { cap: 'esc', word: 'Cancel' },
+    help: HELP.escape,
+  },
+  {
+    layer,
+    takes: isReturn,
+    live: always,
+    action: () => ({ kind: 'press-dialog' }),
+    hint: { cap: 'enter', word: 'Choose' },
+    help: HELP.confirm,
+  },
+  {
+    layer,
+    takes: named(DIALOG_KEYS.yes),
+    live: always,
+    action: () => yes,
+    hint: { cap: DIALOG_KEYS.yes, word },
+    help: HELP.confirm,
+  },
+  {
+    layer,
+    takes: (key) => ['left', 'right', 'up', 'down', 'tab'].includes(key.name),
+    live: always,
+    action: () => ({ kind: 'dialog-focus' }),
+    help: HELP.row,
+  },
+  quits(layer),
+];
+
+/**
  * Every binding, in the order the hint line shows them. The help lists its
- * rows in {@link HELP}'s order instead. The drop ranks keep `? Help`
- * and `q Quit` at every width, drop shift+tab first and the arrows last. The
+ * rows in {@link HELP}'s order instead. The drop ranks keep `alt+? Help`
+ * and `alt+q Quit` at every width, drop shift+tab first and the arrows last. The
  * drawer's ranks sit above every other layer's, so while it has the scroll
  * keys the keys it passes down drop first.
  */
@@ -343,7 +694,7 @@ const BINDINGS: readonly Binding[] = [
     takes: (key) => key.name === 'tab' && !key.shift,
     live: always,
     action: () => ({ kind: 'tab', step: 1 }),
-    hint: { cap: 'tab', word: 'Next', drop: 8 },
+    hint: { cap: 'tab', word: 'Plugin', drop: 8 },
     help: HELP.tab,
   },
   {
@@ -353,6 +704,14 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'tab', step: -1 }),
     hint: { cap: 'shift+tab', word: 'Back', drop: 1 },
     help: HELP.back,
+  },
+  {
+    layer: 'global',
+    takes: (key) => key.meta === true && TAB_DIGITS.includes(char(key)),
+    live: always,
+    action: (_mode, key) => ({ kind: 'open-tab', index: TAB_DIGITS.indexOf(char(key)) }),
+    hint: { cap: altCap('1-9'), word: 'Tab', drop: 2 },
+    help: HELP.jump,
   },
   // Only the row keys have a hint, under the arrows' cap.
   ...scrollBindings('table', (move) => ({ kind: 'move', move }), {
@@ -367,95 +726,100 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.mark,
   },
   // The filter and the view change only what the table shows, so they act while a verb runs.
+  ...filters('table', (mode) => table(mode)?.filtered === true),
   {
     layer: 'table',
-    takes: typed('/'),
-    live: always,
-    action: () => ({ kind: 'filter' }),
-    hint: { cap: '/', word: 'Filter', drop: 10 },
-    help: HELP.filter,
-  },
-  {
-    layer: 'table',
-    takes: (key) => key.name === 'u' && !key.shift,
+    takes: alt(BUTTON_KEYS.update),
     live: idle,
     action: () => ({ kind: 'update' }),
-    hint: { cap: 'u', word: 'Update', drop: 11 },
+    hint: { cap: altCap(BUTTON_KEYS.update), word: 'Update', drop: 11 },
     help: HELP.update,
   },
   {
     layer: 'table',
-    takes: (key) => key.name === 'u' && key.shift,
+    takes: alt(BUTTON_KEYS.updateAll),
     live: idle,
     action: () => ({ kind: 'update-all' }),
-    hint: { cap: 'U', word: 'All', drop: 4 },
+    hint: { cap: altCap(BUTTON_KEYS.updateAll), word: 'All', drop: 4 },
     help: HELP.updateAll,
   },
   {
     layer: 'table',
-    takes: named('i'),
+    takes: alt('i'),
     live: idle,
     action: () => ({ kind: 'install' }),
-    hint: { cap: 'i', word: 'Install', drop: 5 },
+    hint: { cap: altCap('i'), word: 'Install', drop: 5 },
     help: HELP.install,
   },
-  // In the tracked view every row is tracked, so t there untracks.
+  // In the tracked view every row is tracked, so alt+t there untracks.
   {
     layer: 'table',
-    takes: named('t'),
+    takes: isReturn,
+    live: idle,
+    action: () => ({ kind: 'open-actions' }),
+    hint: { cap: 'enter', word: 'Actions', drop: 7 },
+    help: HELP.open,
+  },
+  // alt+c follows enter in the hint line, and its rank ties with alt+t's and
+  // comes first, so `alt+c Theme` shows before it (#535).
+  {
+    layer: 'global',
+    takes: alt('c'),
+    live: always,
+    action: () => ({ kind: 'theme', step: 1 }),
+    hint: { cap: altCap('c'), word: 'Theme', drop: 9 },
+    help: HELP.theme,
+  },
+  {
+    layer: 'global',
+    takes: alt('C'),
+    live: always,
+    action: () => ({ kind: 'theme', step: -1 }),
+    help: HELP.theme,
+  },
+  {
+    layer: 'table',
+    takes: alt('t'),
     live: (mode) => canTrack(mode) && idle(mode),
     action: () => ({ kind: 'track' }),
-    hint: { cap: 't', word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'), drop: 9 },
+    hint: { cap: altCap('t'), word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'), drop: 9 },
     help: HELP.track,
   },
   {
     layer: 'table',
-    takes: named('s'),
+    takes: alt('s'),
     live: (mode) => table(mode)?.searchable === true && idle(mode),
     action: () => ({ kind: 'search' }),
-    hint: { cap: 's', word: 'Search', drop: 6 },
+    hint: { cap: altCap('s'), word: 'Search', drop: 6 },
     help: HELP.search,
   },
-  // A tab with no backend to search offers no s, and says so when s is pressed (#332).
+  // A tab with no backend to search offers no alt+s, and says so when it is pressed (#332).
   {
     layer: 'table',
-    takes: named('s'),
+    takes: alt('s'),
     live: (mode) => table(mode)?.searchable === false && idle(mode),
     action: () => ({ kind: 'no-search' }),
     help: HELP.search,
   },
   {
     layer: 'table',
-    takes: named('r'),
+    takes: alt('r'),
     live: idle,
     action: () => ({ kind: 'check' }),
-    hint: { cap: 'r', word: 'Check', drop: 3 },
+    hint: { cap: altCap('r'), word: 'Check', drop: 3 },
     help: HELP.check,
   },
-  // The doctor tab: the scroll keys move its report, and r runs its checks
-  // again once they are not running. A verb running does not stop it.
-  ...scrollBindings('doctor', (move) => ({ kind: 'scroll', pane: 'report', move }), {
-    row: { cap: ARROW_KEYS, word: 'Scroll', drop: 4 },
-  }),
-  {
-    layer: 'doctor',
-    takes: named('r'),
-    live: (mode) => mode.tab.kind === 'doctor' && !mode.tab.checking,
-    action: () => ({ kind: 'run-doctor' }),
-    hint: { cap: 'r', word: 'Run again', drop: 3 },
-    help: HELP.check,
-  },
-  // a names the view it switches to.
+  // alt+a names the view it switches to.
   {
     layer: 'table',
-    takes: named('a'),
+    takes: alt(BUTTON_KEYS.view),
     live: canTrack,
     action: () => ({ kind: 'view' }),
-    hint: { cap: 'a', word: (mode) => (trackedView(mode) ? 'Installed' : 'Tracked'), drop: 7 },
+    hint: { cap: altCap(BUTTON_KEYS.view), word: 'View', drop: 7 },
     help: HELP.view,
   },
   // An open bundle: Escape goes back to the bundle table, the scroll keys
-  // move through its packages, and f steps through its suppliers.
+  // move through its packages, and Alt with f steps through its suppliers.
   {
     layer: 'bundle-open',
     takes: named('escape'),
@@ -473,13 +837,16 @@ const BINDINGS: readonly Binding[] = [
   ),
   {
     layer: 'bundle-open',
-    takes: named('f'),
+    takes: alt('f'),
     live: always,
     action: () => ({ kind: 'bundle-cursor', step: { kind: 'supplier' } }),
-    hint: { cap: 'f', word: 'Supplied by', drop: 4 },
+    hint: { cap: altCap('f'), word: 'Supplied by', drop: 4 },
     help: HELP.supplier,
   },
-  // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
+  // The bundle table: the scroll keys move its cursor, Enter opens the bundle
+  // at it, and a typed key filters it by name (#558). Enter ranks with the
+  // filter, so the one key into a bundle shows at 80 columns, and shows only
+  // while there is a bundle to open (#447).
   ...scrollBindings(
     'bundle-table',
     (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
@@ -490,52 +857,104 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'bundle-table',
     takes: isReturn,
-    live: always,
+    live: hasBundles,
     action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
-    hint: { cap: 'enter', word: 'Open', drop: 4 },
+    hint: { cap: 'enter', word: 'Open', drop: 10 },
     help: HELP.open,
   },
-  // Under either: i, u and x act on the open bundle, else the one at the
-  // cursor, and r reads the bundles and checks every backend again. One verb
+  ...filters('bundle-table', bundleFiltered),
+  // Under either: Alt with i, u and x acts on the open bundle, else the one at
+  // the cursor, and Alt with r reads the bundles and checks every backend again. One verb
   // runs at a time, as on every tab, but the cursor keys above still act.
+  // Back out ranks with Install, its opposite, so an open bundle's hint line
+  // at 120 columns offers each step of backing a bundle out (#447).
   bundleVerb('i', 'bundle-install', 'Install', 7, HELP.install),
   bundleVerb('u', 'bundle-update', 'Update', 6, HELP.update),
-  bundleVerb('x', 'bundle-uninstall', 'Back out', 5, HELP.backOut),
+  bundleVerb('x', 'bundle-uninstall', 'Back out', 7, HELP.backOut),
   {
     layer: 'bundle-verbs',
-    takes: named('r'),
+    takes: alt('r'),
     live: idle,
     action: () => ({ kind: 'read-bundles' }),
-    hint: { cap: 'r', word: 'Check', drop: 3 },
+    hint: { cap: altCap('r'), word: 'Check', drop: 3 },
     help: HELP.check,
   },
   {
     layer: 'global',
-    takes: named('o'),
+    takes: alt('o'),
     live: always,
     action: ({ drawer }) => ({
       kind: 'output',
       to: !drawer.open ? 'open' : drawer.room ? 'focus' : 'close',
     }),
-    hint: { cap: 'o', word: 'Output', drop: 2 },
+    hint: { cap: altCap('o'), word: 'Output', drop: 2 },
     help: HELP.output,
   },
+  // Alt with I shows the Info sidebar on a package table or in an open
+  // bundle, or its window where the screen is too narrow, and hides it again
+  // (#497, #561). The bundle table selects no package, so it has no Info. Its
+  // hint shares Doctor's rank and outranks System's, and a tie keeps the order
+  // of this list, so a narrowing line drops Doctor and System, to its right,
+  // first, and keeps alt+U All, to its left, as long as before (#555).
   {
     layer: 'global',
-    takes: typed('?'),
+    takes: alt(INFO_KEY),
+    live: (mode) => table(mode) !== undefined || (mode.tab.kind === 'bundles' && mode.tab.open),
+    action: () => ({ kind: 'info' }),
+    hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 4 },
+    help: HELP.info,
+  },
+  // The windows the top bar's buttons open too (#446). The bottom bar names
+  // Doctor and System before Help (#543), and leaves About to its button.
+  ...(
+    [
+      [WINDOW_KEYS.doctor, 'doctor', HELP.doctor, { word: 'Doctor', drop: 4 }],
+      [WINDOW_KEYS.system, 'system', HELP.system, { word: 'System', drop: 3 }],
+      [WINDOW_KEYS.about, 'about', HELP.about, undefined],
+    ] as const
+  ).map(
+    ([key, window, help, hint]): Binding => ({
+      layer: 'global',
+      takes: alt(key),
+      live: always,
+      action: () => ({ kind: 'open-window', window }),
+      ...(hint === undefined ? {} : { hint: { cap: altCap(key), ...hint } }),
+      help,
+    }),
+  ),
+  {
+    layer: 'global',
+    takes: alt(WINDOW_KEYS.help),
     live: always,
-    action: () => ({ kind: 'help' }),
-    hint: { cap: '?', word: 'Help' },
+    action: () => ({ kind: 'open-window', window: 'help' }),
+    hint: { cap: altCap(WINDOW_KEYS.help), word: 'Help' },
     help: HELP.help,
   },
   {
     layer: 'global',
+    takes: alt('q'),
+    live: always,
+    action: () => ({ kind: 'quit' }),
+    hint: { cap: altCap('q'), word: 'Quit' },
+    help: HELP.quit,
+  },
+  // Under every tab, Escape steps back (#558): once the layers above have
+  // taken it, the drawer, an open bundle or a table's filter, it clears the
+  // marks, then quits.
+  {
+    layer: 'back',
     takes: named('escape'),
-    live: (mode) => table(mode)?.filtered === true,
-    action: () => ({ kind: 'clear-filter' }),
+    live: (mode) => table(mode)?.marked === true,
+    action: () => ({ kind: 'clear-marks' }),
     help: HELP.escape,
   },
-  quits('global'),
+  {
+    layer: 'back',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'quit' }),
+    help: HELP.escape,
+  },
   // Ctrl-C quits from every mode, a modal one included.
   {
     layer: 'system',
@@ -544,9 +963,10 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'quit' }),
     help: HELP.quit,
   },
-  // The drawer, while it has the scroll keys, takes them, Escape and o
-  // (ADR 0064), and passes every other key to the tab's layer below. End
-  // scrolls to the tail, where the drawer follows the output again.
+  // The drawer, while it has the scroll keys, takes them, Escape and Alt with
+  // o (ADR 0064), and passes every other key to the tab's layer below, a
+  // typed one to the filter. End scrolls to the tail, where the drawer
+  // follows the output again.
   ...scrollBindings('drawer', (move) => ({ kind: 'scroll', pane: 'drawer', move }), {
     row: { cap: ARROW_KEYS, word: 'Scroll', drop: 25 },
     page: { cap: 'pgup pgdn', word: 'Page', drop: 22 },
@@ -562,10 +982,10 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'drawer',
-    takes: named('o'),
+    takes: alt('o'),
     live: always,
     action: () => ({ kind: 'output', to: 'close' }),
-    hint: { cap: 'o', word: 'Hide', drop: 24 },
+    hint: { cap: altCap('o'), word: 'Hide', drop: 24 },
     help: HELP.output,
   },
   // An untrack waiting to be confirmed: y untracks, q quits, and any other key cancels.
@@ -594,48 +1014,126 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'cancel' }),
     help: HELP.escape,
   },
-  // The filter takes every key while it is typed: Return keeps it, Escape clears it.
+  // The Actions menu (#445): it holds every key but these. Its esc comes
+  // first, so a narrow hint line keeps it.
   {
-    layer: 'filter',
+    layer: 'actions',
+    takes: named('escape'),
+    live: always,
+    action: () => ({ kind: 'actions-close' }),
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.escape,
+  },
+  {
+    layer: 'actions',
+    takes: moves('row-down'),
+    live: always,
+    action: () => ({ kind: 'actions-move', step: 1 }),
+    hint: { cap: ARROW_KEYS, word: 'Move' },
+    help: HELP.row,
+  },
+  {
+    layer: 'actions',
+    takes: moves('row-up'),
+    live: always,
+    action: () => ({ kind: 'actions-move', step: -1 }),
+    help: HELP.row,
+  },
+  {
+    layer: 'actions',
     takes: isReturn,
     live: always,
-    action: () => ({ kind: 'keep-filter' }),
-    hint: { cap: 'enter', word: 'Keep', drop: 1 },
-    help: HELP.filter,
+    action: () => ({ kind: 'actions-run' }),
+    hint: { cap: 'enter', word: 'Run' },
+    help: HELP.open,
   },
+  ...(Object.entries(ACTION_KEYS) as [ActionId, (typeof ACTION_KEYS)[ActionId]][]).map(
+    ([id, { key, help }]): Binding => ({
+      layer: 'actions',
+      takes: typed(key),
+      live: always,
+      action: () => ({ kind: 'actions-key', id }),
+      help,
+    }),
+  ),
+  quits('actions'),
+  // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
+  ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }, { kind: 'cancel-all' }),
+  ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }),
+  // The window on top holds every other key (#446). esc and q close it, ?
+  // closes the help too, a pager's scroll keys and space move through its
+  // lines, r runs the doctor again, y copies a finished update, and s in
+  // About opens macup's GitHub page (#564). Each stays bare, and Alt with
+  // it acts the same (#558). The bottom bar shows these keys, since no
+  // window shows hints of its own.
   {
-    layer: 'filter',
-    takes: named('escape'),
+    layer: 'window',
+    takes: (key) => key.name === 'escape' || key.name === 'q',
     live: always,
-    action: () => ({ kind: 'clear-filter' }),
-    hint: { cap: 'esc', word: 'Clear' },
+    action: () => ({ kind: 'close-window' }),
+    hint: { cap: 'esc', word: 'Close' },
     help: HELP.escape,
   },
   {
-    layer: 'filter',
-    takes: always,
-    live: always,
-    action: () => ({ kind: 'type' }),
-    help: HELP.filter,
-  },
-  // The help holds every other key while it is open: Escape or ? closes it, and q quits.
-  {
-    layer: 'help',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'close-help' }),
-    hint: { cap: 'esc', word: 'Close', drop: 1 },
-    help: HELP.escape,
-  },
-  {
-    layer: 'help',
-    takes: typed('?'),
-    live: always,
-    action: () => ({ kind: 'close-help' }),
-    hint: { cap: '?', word: 'Help' },
+    layer: 'window',
+    takes: typed(WINDOW_KEYS.help),
+    live: (mode) => openWindow(mode)?.id === 'help',
+    action: () => ({ kind: 'close-window' }),
     help: HELP.help,
   },
-  quits('help'),
+  {
+    layer: 'window',
+    takes: typed(INFO_KEY),
+    live: (mode) => openWindow(mode)?.id === 'info',
+    action: () => ({ kind: 'close-window' }),
+    help: HELP.info,
+  },
+  {
+    layer: 'window',
+    takes: named('r'),
+    live: (mode) => openWindow(mode)?.id === 'doctor' && openWindow(mode)?.checking !== true,
+    action: () => ({ kind: 'run-doctor' }),
+    hint: { cap: 'r', word: 'Run again', drop: 6 },
+    help: HELP.check,
+  },
+  {
+    layer: 'window',
+    takes: named(BUTTON_KEYS.copy),
+    live: (mode) => openWindow(mode)?.id === 'update' && openWindow(mode)?.done === true,
+    action: () => ({ kind: 'copy' }),
+    hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 7 },
+    help: HELP.confirm,
+  },
+  {
+    layer: 'window',
+    // Typed, so S, which opens System with Alt elsewhere, does not star.
+    takes: typed(BUTTON_KEYS.star),
+    live: (mode) => openWindow(mode)?.id === 'about',
+    action: () => ({ kind: 'star' }),
+    hint: { cap: BUTTON_KEYS.star, word: 'Star on GitHub' },
+    help: HELP.star,
+  },
+  ...scrollBindings(
+    'window',
+    (move) => ({ kind: 'scroll', pane: 'window', move }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Scroll', drop: 5 },
+      page: { cap: 'pgup pgdn', word: 'Page', drop: 4 },
+      start: { cap: 'g', word: 'Top', drop: 2 },
+      // A running update's window follows its output again on G.
+      end: { cap: 'G', word: (mode) => (updating(mode) ? 'Follow' : 'End'), drop: 3 },
+    },
+    pages,
+    true,
+  ),
+  {
+    layer: 'window',
+    takes: named('space'),
+    live: pages,
+    action: () => ({ kind: 'scroll', pane: 'window', move: 'page-down' }),
+    hint: { cap: 'space', word: 'Page down', drop: 1 },
+    help: HELP.mark,
+  },
   // A bundle's preview, while it is planned or shows. Once it shows, the key
   // PREVIEW_CONFIRM names runs it, Enter for an install and y for a back-out,
   // so a bare Enter backs nothing out (ADR 0039), and the scroll keys scroll
@@ -654,6 +1152,7 @@ const BINDINGS: readonly Binding[] = [
     (move) => ({ kind: 'scroll', pane: 'preview', move }),
     { row: { cap: ARROW_KEYS, word: 'Scroll', drop: 1 } },
     (mode) => previewing(mode)?.shows === true,
+    true,
   ),
   {
     layer: 'preview',
@@ -664,14 +1163,23 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.escape,
   },
   quits('preview'),
-  // The search overlay takes every key but Ctrl-C, and its hook reads it.
-  // Its hint line follows its step ({@link overlayHints}).
+  // Alt with I shows or hides the Info sidebar for the highlighted search
+  // result, once there are results to highlight (#561).
+  {
+    layer: 'overlay',
+    takes: alt(INFO_KEY),
+    live: (mode) => mode.modal?.kind === 'overlay' && found(mode.modal.overlay) !== undefined,
+    action: () => ({ kind: 'info' }),
+    help: HELP.info,
+  },
+  // The search overlay takes every other key but Ctrl-C, and its hook reads
+  // it. Its hint line follows its step ({@link overlayHints}).
   {
     layer: 'overlay',
     takes: always,
     live: always,
     action: () => ({ kind: 'search-key' }),
-    help: HELP.pick,
+    help: HELP.open,
   },
 ];
 
@@ -680,8 +1188,6 @@ function tabLayers(tab: Tab): readonly LayerId[] {
   switch (tab.kind) {
     case 'table':
       return ['table'];
-    case 'doctor':
-      return ['doctor'];
     case 'bundles':
       return [tab.open ? 'bundle-open' : 'bundle-table', 'bundle-verbs'];
   }
@@ -696,12 +1202,20 @@ function stack(mode: Mode): readonly Layer[] {
     ...(mode.drawer.focused ? [{ id: 'drawer', modal: false } as const] : []),
     { id: 'global', modal: false },
     ...tabLayers(mode.tab).map((id) => ({ id, modal: false })),
+    { id: 'back', modal: false },
   ];
 }
 
-/** What `key` does in `mode`, or undefined when it does nothing there. */
+/**
+ * What `key` does in `mode`, or undefined when it does nothing there. On a
+ * table a shortcut is Alt with its key, and a bare key that types a
+ * character filters (#558). A Ctrl or Super chord reaches only the system
+ * layer, so Ctrl-C quits and no other chord acts as its key (#535).
+ */
 export function route(mode: Mode, key: Key): Action | undefined {
-  for (const layer of stack(mode)) {
+  const layers = stack(mode);
+  const chord = key.ctrl || key.super === true;
+  for (const layer of chord ? layers.filter((l) => l.id === 'system') : layers) {
     const binding = BINDINGS.find((b) => b.layer === layer.id && b.takes(key) && b.live(mode));
     if (binding !== undefined) return binding.action(mode, key);
     if (layer.modal) return undefined;
@@ -743,4 +1257,33 @@ export function helpGroups(): readonly HelpGroup[] {
     head,
     keys: rows.filter((row) => row.group === head).map((row) => [row.keys, row.says] as const),
   }));
+}
+
+/** The caps whose key a click on the hint cannot send by its name alone. */
+const CAP_KEYS: Readonly<Record<string, Key>> = {
+  'shift+tab': { name: 'tab', shift: true, ctrl: false, sequence: '\x1b[Z' },
+  space: { name: 'space', shift: false, ctrl: false, sequence: ' ' },
+  enter: { name: 'return', shift: false, ctrl: false, sequence: '\r' },
+  esc: { name: 'escape', shift: false, ctrl: false, sequence: '\x1b' },
+  tab: { name: 'tab', shift: false, ctrl: false, sequence: '\t' },
+  end: { name: 'end', shift: false, ctrl: false, sequence: '' },
+};
+
+/**
+ * The key a click on the hint with cap `cap` sends (#445), so a clicked hint
+ * goes through {@link route} as its key does. An `alt+` cap sends Alt with
+ * its key (#558). A cap that names more than one key, as the arrows' and
+ * `1-9` do, sends none.
+ */
+export function hintKey(cap: string): Key | undefined {
+  const bare = cap.replace(/^alt\+/, '');
+  if (bare !== cap) {
+    const key = hintKey(bare);
+    return key === undefined ? undefined : { ...key, meta: true };
+  }
+  const special = CAP_KEYS[cap];
+  if (special !== undefined) return special;
+  if ([...cap].length !== 1) return undefined;
+  const lower = cap.toLowerCase();
+  return { name: lower, shift: cap !== lower, ctrl: false, sequence: cap };
 }

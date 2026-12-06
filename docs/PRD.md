@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-**macup** is a unified CLI for tracking and updating packages + apps on macOS. It aggregates Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
+**macup** is a unified CLI that installs bundles of packages for your workflows, and keeps every package on your Mac up to date from one place. It aggregates Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
 
 ### 1.1 Elevator pitch
 
@@ -138,10 +138,10 @@ skip:
 
 Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a full-screen dashboard on OpenTUI. It replaced the interactive wizard, which was deleted in the same release with its picker and the clack dependencies (ADR 0081).
 
-1. **Tabs**: an `ALL` tab, one tab for each available backend, and a `DOCTOR` tab.
+1. **Tabs**: an `ALL` tab and one tab for each available backend. Doctor, System, Help and About open in floating windows over the tabs (#446).
 2. **Table**: one full-width package table with name, installed, latest, pin and state, a detail strip for the row at the cursor, and an activity line. The dashboard drops columns, then the detail strip, then the tab badges as the terminal shrinks.
 3. **Checks**: tracked packages show at once from the applist, every backend is checked in parallel, and each shows a checking state until it answers.
-4. **Verbs**: mark rows, then update, install or untrack them, or update a whole tab. The verbs are the operations the command line runs (ADR 0054). Their output streams into an activity drawer, and the cursor follows the package being changed.
+4. **Verbs**: mark rows, then update, install or untrack them, or update a whole tab. The verbs are the operations the command line runs (ADR 0054). An update's output streams into the Update window, and the cursor follows the package being changed.
 5. **Search and track**: an overlay on a backend tab searches the registry and tracks the results.
 6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
 7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.

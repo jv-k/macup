@@ -41,6 +41,12 @@ export interface CliDeps {
   readonly debug: boolean;
   /** Whether ANSI is wanted, resolved once from `NO_COLOR` and TTY state. */
   readonly color: boolean;
+  /**
+   * Whether `--theme` chose the run's theme, so the Dashboard's theme keys
+   * change it for this run only and save nothing (#535). Absent in deps a
+   * test builds by hand, where it reads as false.
+   */
+  readonly themeFromFlag?: boolean;
   /** Plugins usable on this machine, already filtered by OS and PATH. */
   readonly registry: readonly Plugin[];
   /** Where config lives for this run. Cheap and side-effect free, unlike {@link CliDeps.getStore}. */

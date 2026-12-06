@@ -223,3 +223,15 @@ export class ErrMutateFailed extends MacupError {
     );
   }
 }
+
+/**
+ * A backend's info command could not answer for one package (#497): it exited
+ * non-zero, or the plugin could not name the package to it, as go cannot for
+ * an import path with no binary in its install directory, or the App Store for
+ * a name `mas list` does not know. `macup <plugin> info` prints the message
+ * alone, and the Dashboard's Info sidebar shows it in place of the output.
+ */
+export class ErrInfoFailed extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'info-failed';
+}

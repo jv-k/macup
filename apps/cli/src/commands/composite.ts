@@ -75,7 +75,7 @@ import { readVerbArgs } from './verb-args';
  */
 export const COMPOSITE_MANIFEST: PluginManifest = {
   id: 'all',
-  displayName: 'All backends',
+  displayName: 'All plugins',
   supportedOS: ['darwin'],
   requires: [],
   configKeys: [],
@@ -216,7 +216,7 @@ async function runCompositeMutation(
   if (plan.count > 0) {
     if (canPrompt() && !flags.yes) {
       const ans = await confirm({
-        message: `This ${mode}s ${plan.count} package(s) across all backends. Continue?`,
+        message: `This ${mode}s ${plan.count} package(s) across all plugins. Continue?`,
         initialValue: true,
       });
       if (!confirmed(ans)) {

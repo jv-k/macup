@@ -56,22 +56,37 @@ import { bundleReportText, surplusSection, updateTable } from '../commands/bundl
 import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
 import type { UiSink } from '../exec/streaming';
-import type { Elevation } from '../plugins/elevation';
+import { type Elevation, elevating } from '../plugins/elevation';
 import { filterOutdated } from '../plugins/helpers';
 import {
   type MutationMode,
   type PackageOutcome,
   type PackageOutcomeEntry,
+  type PluginSummary,
+  type UninstallOutcome,
   buildMutationReport,
+  buildUninstallReport,
   outcomeWord,
   renderText,
   withheldLines,
 } from '../plugins/mutation-report';
 import {
+  type AfterLister,
   type ApplistGroup,
   type ApplistStore,
+  type ApplyOptions,
+  type BatchResult,
+  MUTATE_VERBS,
+  type MutateVerb,
   type PolicyStore,
+  explicitRef,
+  failureForRef,
+  infoCommandLine,
   planInstall,
+  refKey,
+  resolveInfoCommand,
+  runBatch,
+  runInfoCommand,
   trackGroups,
   untrackGroups,
 } from '../plugins/operations';
@@ -89,6 +104,7 @@ import type {
   ElevatableOperation,
   ExecRunner,
   Logger,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -111,22 +127,41 @@ import { type Tab, buildTabs } from './tabs';
 /** How a drawer line reads. */
 export type DrawerTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
 
+/** One package's step of a run, which the Update window heads with a rule (#446). */
+export interface RunStep {
+  /** Its place in the run, from 1, and the run's steps. */
+  readonly index: number;
+  readonly total: number;
+  /** What the verb does to it, as `Update` or `Install`. */
+  readonly action: string;
+  readonly name: string;
+  /** The plugin that runs it, and the kind of package. */
+  readonly backend: string;
+  readonly kind: string;
+  /** The row the step changes, so the window can show its versions. */
+  readonly key: string;
+}
+
 /** One line of the drawer the activity line opens into while a verb runs. */
 export interface DrawerLine {
   readonly tone: DrawerTone;
   /** Plain text: no ANSI, because the renderer styles it from {@link tone}. */
   readonly text: string;
+  /** The step a `step` line starts, when it is one package's. */
+  readonly step?: RunStep;
 }
 
 /** What a key asked the session to do. */
 export type VerbRequest =
   | {
       /**
-       * Install, update, track or untrack these rows. A row the verb does not
-       * apply to is passed over: track takes the untracked rows of a backend
-       * that can track, and untrack the tracked rows.
+       * Install, update, reinstall, track, untrack or uninstall these rows. A
+       * row the verb does not apply to is passed over: track takes the
+       * untracked rows of a backend that can track, untrack the tracked rows,
+       * and reinstall and uninstall the installed rows of a backend that can
+       * uninstall (#534).
        */
-      readonly verb: 'install' | 'update' | 'track' | 'untrack';
+      readonly verb: 'install' | 'update' | 'reinstall' | 'track' | 'untrack' | 'uninstall';
       readonly rows: readonly Row[];
     }
   | {
@@ -168,6 +203,36 @@ export type BundlePlanOutcome =
 export type SearchOutcome =
   | { readonly kind: 'found'; readonly results: readonly SearchResult[] }
   | { readonly kind: 'failed'; readonly reason: string };
+
+/**
+ * What the Info sidebar shows for a row (#497): what its backend's info
+ * command printed, that the backend has no such command, or why it failed.
+ */
+export type InfoOutcome =
+  | { readonly kind: 'shown'; readonly info: PackageInfo }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'failed'; readonly reason: string };
+
+/**
+ * The package the Info sidebar shows (#497, #561): a table's row, an open
+ * bundle's, or a search result, by what its info command needs.
+ */
+export type InfoSubject = Pick<Row, 'key' | 'backend' | 'name' | 'subtype'>;
+
+/**
+ * A row's info command worked out (#497, ADR 0094): the command line to show
+ * while it runs, and the call that runs it. Or, as an outcome, that the
+ * backend has no info command, or why the command could not be worked out.
+ */
+export type InfoResolution =
+  | {
+      readonly kind: 'resolved';
+      /** The command as a person would type it: `brew info --cask iterm2`. */
+      readonly command: string;
+      /** Runs the command, once. Never rejects: a command that fails says why. */
+      readonly run: () => Promise<InfoOutcome>;
+    }
+  | Exclude<InfoOutcome, { readonly kind: 'shown' }>;
 
 /** What a verb left for the dashboard to draw. */
 export interface VerbResult {
@@ -233,8 +298,10 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Installing',
   update: 'Updating',
   'update-all': 'Updating',
+  reinstall: 'Reinstalling',
   track: 'Tracking',
   untrack: 'Untracking',
+  uninstall: 'Uninstalling',
   'bundle-install': 'Installing',
   'bundle-update': 'Updating',
   'bundle-uninstall': 'Backing out',
@@ -255,6 +322,13 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   kept: 'stream',
 };
 
+/** What each batch verb does to a package, as a step's heading says it. */
+const STEP_ACTION: Readonly<Record<MutateVerb, string>> = {
+  install: 'Install',
+  update: 'Update',
+  uninstall: 'Uninstall',
+};
+
 /** One applist write, as the drawer and the exit report say it. */
 const writeText = ({ verb, key, names }: ApplistChange): string =>
   `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
@@ -272,9 +346,14 @@ export class DashboardSession {
   /** The packages an update held back for an open app, for the exit report. */
   private readonly deferred: DeferredPackage[] = [];
   private readonly writes: ApplistChange[] = [];
+  /** What each uninstall and reinstall removed, or failed to, for the exit report (#534). */
+  private readonly removals: PackageOutcomeEntry<UninstallOutcome>[] = [];
+  private readonly removalPlugins: PluginSummary[] = [];
   /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
   private readonly bundleReports: ((color: boolean) => string)[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
+  /** The info commands in flight, which run beside a verb rather than after it. */
+  private readonly reading = new Set<Promise<unknown>>();
   private readonly ctx: PluginContext;
   /** The round open now. */
   private round: TrackedRound | undefined;
@@ -374,15 +453,68 @@ export class DashboardSession {
     return work;
   }
 
-  /** Resolves once the verb or search in flight, if any, has finished. */
+  /**
+   * Work out the info command of `subject`'s backend (#497), for the ref the
+   * listing in `checks` drew it from, or the ref its name and subtype make
+   * when no listing holds it, as for a search result (#561). The command
+   * runs only when the resolution's `run` is called, so the Info sidebar
+   * shows it first (ADR 0094). Runs beside a verb, since it changes nothing.
+   * Never rejects: a backend with no info command, or one that cannot name
+   * the package, says so.
+   */
+  resolveInfo(
+    subject: InfoSubject,
+    checks: ReadonlyMap<string, BackendCheck>,
+  ): Promise<InfoResolution> {
+    const plugin = this.plugin(subject.backend);
+    if (plugin?.infoCommand === undefined) return Promise.resolve({ kind: 'none' });
+    const listed = loadedStatuses(checks, subject.backend).find(
+      (s) => rowKey(subject.backend, s.ref.kind, s.ref.name) === subject.key,
+    )?.ref;
+    const ref = listed ?? explicitRef(plugin, subject.name, subject.subtype);
+    const failed = (err: unknown): Extract<InfoOutcome, { kind: 'failed' }> => {
+      const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
+      return { kind: 'failed', reason: problemText(plugin, err, onPath, 'info') };
+    };
+    return this.read(
+      resolveInfoCommand(plugin, this.ctx, ref).then(
+        (command): InfoResolution => ({
+          kind: 'resolved',
+          command: infoCommandLine(command),
+          run: () =>
+            this.read(
+              runInfoCommand(this.ctx, command).then(
+                (info): InfoOutcome => ({ kind: 'shown', info }),
+                failed,
+              ),
+            ),
+        }),
+        failed,
+      ),
+    );
+  }
+
+  /** `work`, kept in flight until it settles, so {@link settled} waits for it. */
+  private read<T>(work: Promise<T>): Promise<T> {
+    this.reading.add(work);
+    void work.then(() => this.reading.delete(work));
+    return work;
+  }
+
+  /**
+   * Resolves once the verb or search in flight, if any, and every info
+   * command have finished, a command run after its resolution among them.
+   */
   async settled(): Promise<void> {
-    await this.inFlight;
+    // A command's run starts as its resolution lands, so wait again until none is left.
+    do await Promise.all([this.inFlight, ...this.reading]);
+    while (this.reading.size > 0);
   }
 
   /**
    * Print the session's report to scrollback: the applist writes, then the
-   * install and the update report. Prints nothing when no verb acted on a
-   * package and the applist was not written.
+   * uninstall, install and update reports. Prints nothing when no verb acted
+   * on a package and the applist was not written.
    */
   printReport(color: boolean, print: (text: string) => void = log.print): void {
     const p = log.paint(color);
@@ -394,6 +526,10 @@ export class DashboardSession {
           .join('\n'),
       );
     }
+    if (this.removals.length > 0) {
+      const report = buildUninstallReport(this.removalPlugins, this.removals);
+      blocks.push(`${log.header('uninstall', undefined, color)}\n${renderText(report, { color })}`);
+    }
     for (const mode of ['install', 'update'] as const) {
       const deferred = mode === 'update' ? this.deferred : [];
       if (this.runs[mode].length === 0 && deferred.length === 0) continue;
@@ -404,8 +540,9 @@ export class DashboardSession {
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
-  private say(tone: DrawerTone, text: string): void {
-    for (const listener of this.listeners) listener({ tone, text });
+  private say(tone: DrawerTone, text: string, step?: RunStep): void {
+    const line: DrawerLine = step === undefined ? { tone, text } : { tone, text, step };
+    for (const listener of this.listeners) listener(line);
   }
 
   private plugin(id: string): Plugin | undefined {
@@ -442,10 +579,7 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const listing = (id: string): readonly PackageStatus[] => {
-      const check = checks.get(id);
-      return check?.state === 'loaded' ? check.statuses : [];
-    };
+    const listing = (id: string) => loadedStatuses(checks, id);
 
     switch (request.verb) {
       case 'update': {
@@ -505,6 +639,9 @@ export class DashboardSession {
           (await this.write('track', [{ plugin, subtype: request.subtype, names: request.names }]));
         return this.afterWrite(wrote);
       }
+      case 'uninstall':
+      case 'reinstall':
+        return this.remove(request.verb, request.rows, listing, changing);
       case 'bundle-install':
         return this.afterBundle(() => this.bundleInstall(request.plan));
       case 'bundle-uninstall':
@@ -687,23 +824,13 @@ export class DashboardSession {
         ctx: () => this.ctx,
         authorize: this.deps.authorize,
         ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
-        listAfter: async (plugin) => {
-          const checked = await this.deps.check(plugin);
-          fresh.set(plugin.manifest.id, checked);
-          return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
-        },
+        listAfter: this.listAfter(fresh),
         progress: {
           begin: () => {
             begun = true;
           },
-          onAttempt: async (plugin, ref, index, total, attempt) => {
-            changing(rowKey(plugin.manifest.id, ref.kind, ref.name));
-            this.say(
-              'step',
-              `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`,
-            );
-            await attempt();
-          },
+          onAttempt: (plugin, ref, index, total, attempt) =>
+            this.attempt(plugin, verb, changing)(ref, index, total, attempt),
           onRun: (run) => {
             ended.add(run.pluginId);
             if (run.refs.length > 0) this.record(verb, run);
@@ -720,6 +847,135 @@ export class DashboardSession {
     }
     if (plan.count === 0) this.say('warning', 'Nothing to do');
     return { checks: fresh };
+  }
+
+  // Uninstall the rows' packages through each backend's `uninstall` (ADR
+  // 0039, #534), and for a reinstall install the ones it removed again, from
+  // the same refs. The applist is left as it was, so a later Install puts a
+  // tracked package back. Root is asked for once, before the first command,
+  // and only where a backend needs it. Each batch is listed after through
+  // the dashboard's own check, the one the table shows next.
+  private async remove(
+    verb: 'uninstall' | 'reinstall',
+    rows: readonly Row[],
+    listing: (id: string) => readonly PackageStatus[],
+    changing: (key: string) => void,
+  ): Promise<VerbResult> {
+    const keys = new Set(rows.map((r) => r.key));
+    const targets = this.deps.plugins.flatMap((plugin) => {
+      const id = plugin.manifest.id;
+      if (!canRemove(plugin)) return [];
+      const refs = listing(id)
+        .filter((s) => s.installed && keys.has(rowKey(id, s.ref.kind, s.ref.name)))
+        .map((s) => s.ref);
+      return refs.length === 0 ? [] : [{ plugin, refs }];
+    });
+    if (targets.length === 0) {
+      this.say('warning', 'Nothing to do');
+      return { checks: new Map() };
+    }
+    const plugins = targets.map((t) => t.plugin);
+    const removing = await this.elevation(plugins, 'uninstall');
+    const placing = verb === 'reinstall' ? await this.elevation(plugins, 'install') : undefined;
+    const fresh = new Map<string, BackendCheck>();
+    const listAfter = this.listAfter(fresh);
+    for (const { plugin, refs } of targets) {
+      const id = plugin.manifest.id;
+      const removed = await runBatch(plugin, this.ctx, 'uninstall', refs, {
+        before: listing(id),
+        listAfter,
+        onAttempt: this.attempt(plugin, 'uninstall', changing),
+        ...(removing === undefined ? {} : { elevation: removing }),
+      });
+      const gone = this.recordRemoval(id, refs, removed);
+      if (verb === 'uninstall' || gone.length === 0) continue;
+      const placed = await runBatch(plugin, this.ctx, 'install', gone, {
+        before: removed.after ?? [],
+        listAfter,
+        healthCheck: false,
+        onAttempt: this.attempt(plugin, 'install', changing),
+        ...(placing === undefined ? {} : { elevation: placing }),
+      });
+      this.record('install', placed.run);
+    }
+    return { checks: fresh };
+  }
+
+  // The verb's one authorization over the backends that need root for it, or
+  // undefined when none does.
+  private async elevation(
+    plugins: readonly Plugin[],
+    verb: ElevatableOperation,
+  ): Promise<Elevation | undefined> {
+    const needRoot = elevating(plugins, verb);
+    return needRoot.length > 0 ? this.deps.authorize(needRoot, verb) : undefined;
+  }
+
+  // Lists a backend after its batch through the dashboard's own check, so the
+  // backend is listed once and the check is the one the table shows next,
+  // which `fresh` keeps.
+  private listAfter(fresh: Map<string, BackendCheck>): AfterLister {
+    return async (plugin) => {
+      const checked = await this.deps.check(plugin);
+      fresh.set(plugin.manifest.id, checked);
+      return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
+    };
+  }
+
+  // Each package's step of a batch, said in the drawer as it starts, and the
+  // row it changes, which the cursor follows.
+  private attempt(
+    plugin: Plugin,
+    verb: MutateVerb,
+    changing: (key: string) => void,
+  ): NonNullable<ApplyOptions['onAttempt']> {
+    return async (ref, index, total, run) => {
+      const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
+      changing(key);
+      this.say(
+        'step',
+        `${index}/${total} ${MUTATE_VERBS[verb].label} ${ref.name}${log.GLYPHS.ellipsis}`,
+        {
+          index,
+          total,
+          action: STEP_ACTION[verb],
+          name: ref.name,
+          backend: plugin.manifest.id,
+          kind: ref.kind,
+          key,
+        },
+      );
+      await run();
+    };
+  }
+
+  // Judge a removal by the listing after it: a ref still installed failed,
+  // with the backend's message where it gave one. Says each outcome, keeps
+  // it for the exit report, and returns the refs that are gone.
+  private recordRemoval(
+    pluginId: string,
+    refs: readonly PackageRef[],
+    { run, failures, after }: BatchResult,
+  ): PackageRef[] {
+    const gone: PackageRef[] = [];
+    const entries = refs.map((ref): PackageOutcomeEntry<UninstallOutcome> => {
+      const failure = failureForRef(failures, ref)?.message;
+      const stays = after?.find((s) => refKey(s.ref) === refKey(ref))?.installed === true;
+      if (run.kind === 'failed' || failure !== undefined || stays) {
+        const detail = failure ?? (run.kind === 'failed' ? run.reason : 'Still installed');
+        return { pluginId, ref, outcome: 'failed', detail };
+      }
+      gone.push(ref);
+      return { pluginId, ref, outcome: 'removed' };
+    });
+    this.removalPlugins.push(
+      run.kind === 'failed'
+        ? { pluginId, status: 'failed', reason: run.reason }
+        : { pluginId, status: 'ran' },
+    );
+    this.removals.push(...entries);
+    this.sayEntries(entries);
+    return gone;
   }
 
   // An applist verb changes nothing on the machine, so no backend is checked
@@ -778,6 +1034,20 @@ export class DashboardSession {
     }
     return wrote;
   }
+}
+
+/** Whether the Dashboard can uninstall and reinstall `plugin`'s packages: it has `uninstall` (#534). */
+export function canRemove(plugin: Plugin): boolean {
+  return plugin.uninstall !== undefined;
+}
+
+/** What backend `id`'s check listed, or nothing while it loads or once it failed. */
+function loadedStatuses(
+  checks: ReadonlyMap<string, BackendCheck>,
+  id: string,
+): readonly PackageStatus[] {
+  const check = checks.get(id);
+  return check?.state === 'loaded' ? check.statuses : [];
 }
 
 // The exit report prints after the dashboard closes and says "failed" on its

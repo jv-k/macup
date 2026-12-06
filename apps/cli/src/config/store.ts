@@ -17,6 +17,7 @@ import type { BundleBody } from '../bundles/body';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
 import type { TrackedStore } from '../plugins/operations';
 import type { SelectionPolicy } from '../plugins/selection';
+import type { ThemeName } from '../ui/theme';
 import { backupFileRe, backupPrefixFor, uniqueBackupPath } from './backup';
 import { type PathSource, selectorLabel } from './paths';
 import {
@@ -831,6 +832,15 @@ export class ConfigStore {
     if (!(list instanceof YAMLSeq)) return;
     const toRemove = new Set(names);
     list.items = list.items.filter((node) => !toRemove.has(scalarValue(node)));
+  }
+
+  /**
+   * Stage the theme the applist names as `ui.theme` (ADR 0064), as the Dashboard's c and C choose it (#535).
+   */
+  setUiTheme(name: ThemeName): void {
+    const doc = this.requireDoc();
+    if (!(doc.contents instanceof YAMLMap)) doc.contents = new YAMLMap();
+    doc.setIn(['ui', 'theme'], name);
   }
 
   /**

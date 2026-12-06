@@ -50,7 +50,7 @@ export function renderFormula(options: FormulaOptions): string {
   return `# Written by macup's release workflow from apps/cli/scripts/homebrew-formula.ts
 # in jv-k/macup. Change the formula there, not here.
 class Macup < Formula
-  desc "Keep macOS dev packages current across Homebrew, npm, App Store and Xcode"
+  desc "Install workflow bundles and keep your Mac's packages and apps up to date"
   homepage "https://github.com/jv-k/macup"
   license "MIT"
 

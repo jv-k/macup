@@ -1,10 +1,17 @@
-// The dashboard's size rule (ADR 0064, #260): as the terminal shrinks it drops
-// table columns first, then the detail strip, then the tab badges. Pure
+// The dashboard's size rule (ADR 0064, #260, #445): as the terminal shrinks it
+// drops table columns first, then the Selected card, then the tab markers. Pure
 // arithmetic, so it is proved here under vitest and not in the render suite
 // (ADR 0066).
 
 import { describe, expect, it } from 'vitest';
 import {
+  ACTIVITY_ROWS,
+  HINT_ROWS,
+  SCREEN_PADDING,
+  WINDOW_MARGIN,
+} from '../../../src/dashboard/layout';
+import {
+  bigWindowBox,
   columnWidths,
   drawerSplit,
   fitColumns,
@@ -12,6 +19,7 @@ import {
   overlayRows,
   resultNameCells,
   tabWindow,
+  topBarFit,
 } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
@@ -21,98 +29,133 @@ describe('fitView', () => {
       width: 120,
       height: 40,
       columns: 6,
+      shortState: false,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 26,
     },
+    {
+      size: '80x24',
+      width: 80,
+      height: 24,
+      columns: 6,
+      shortState: false,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 10,
+    },
+    // Pin goes first, then the Plugin column.
     {
       size: '72x40',
       width: 72,
       height: 40,
       columns: 5,
+      shortState: false,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 26,
     },
+    // Then State keeps only its glyph, before Latest goes.
     {
       size: '52x40',
       width: 52,
       height: 40,
-      columns: 3,
+      columns: 4,
+      shortState: true,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 26,
     },
     {
       size: '42x40',
       width: 42,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 26,
     },
-    // Without the strip the table takes its rows, and no blank row stands under it.
+    // Without the Selected card the table takes its rows.
     {
       size: '30x40',
       width: 30,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: true,
-      rows: 33,
+      rows: 32,
     },
     {
       size: '20x40',
       width: 20,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: false,
-      rows: 33,
+      rows: 32,
     },
     {
       size: '120x12',
       width: 120,
       height: 12,
       columns: 6,
+      shortState: false,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: true,
-      rows: 5,
+      rows: 4,
     },
-    // Short of height, the blank row goes before the table drops under its floor.
+    // Short of height, the gaps go before the table drops under its floor.
+    // The Selected card's divider is one of its rows (#560), so one row
+    // less and the card goes whole.
     {
-      size: '120x13',
+      size: '120x14',
       width: 120,
-      height: 13,
+      height: 14,
       columns: 6,
+      shortState: false,
+      detail: false,
+      gap: 0,
+      barGap: 1,
+      badges: true,
+      rows: 6,
+    },
+    {
+      size: '120x15',
+      width: 120,
+      height: 15,
+      columns: 6,
+      shortState: false,
       detail: true,
       gap: 0,
+      barGap: 0,
       badges: true,
       rows: 3,
     },
-  ])(
-    'at $size keeps $columns columns, detail $detail, gap $gap, badges $badges, $rows rows',
-    (c) => {
-      const fit = fitView(c.width, c.height);
-      expect([fit.columns.length, fit.detail, fit.gap, fit.badges, fit.rows]).toEqual([
-        c.columns,
-        c.detail,
-        c.gap,
-        c.badges,
-        c.rows,
-      ]);
-      // The name and state columns are never dropped.
-      expect(fit.columns).toEqual(expect.arrayContaining(['name', 'state']));
-    },
-  );
+  ])('fits the view at $size', ({ size: _size, width, height, columns, ...want }) => {
+    const { columns: kept, ...fit } = fitView(width, height);
+    expect({ columns: kept.length, ...fit }).toEqual({ columns, ...want });
+    // The name, installed and state columns are never dropped.
+    expect(kept).toEqual(expect.arrayContaining(['name', 'installed', 'state']));
+  });
 });
 
 describe('columnWidths', () => {
@@ -184,29 +227,137 @@ describe('tabWindow', () => {
   });
 });
 
+describe('topBarFit', () => {
+  // Catches window buttons that push a tab out of the bar when their caps
+  // need not (#446), a bar that drops a button it had room for, one that
+  // mixes labels and caps, one that drops every button where a tab could
+  // clip to keep Doctor's, and one that clips a tab for an arrow it does not
+  // draw (#547).
+  const BUTTONS = [
+    { label: 'Doctor', cap: 'D' },
+    { label: 'Help', cap: '?' },
+  ];
+  const TWO = [5, 5];
+  it.each([
+    // Two tabs of 5 cells, then Doctor and Help, each after a gap and padded a cell each side: 9 + 7.
+    {
+      case: 'full labels where they fit',
+      tabs: TWO,
+      room: 26,
+      window: [0, 2],
+      labels: ['Doctor', 'Help'],
+    },
+    {
+      case: 'key caps where labels do not',
+      tabs: TWO,
+      room: 25,
+      window: [0, 2],
+      labels: ['D', '?'],
+    },
+    { case: 'the first caps that fit', tabs: TWO, room: 17, window: [0, 2], labels: ['D'] },
+    // One tab and its ` 1›` arrow, 8 cells, leave Doctor's 4 where both tabs left 3.
+    {
+      case: 'a tab clipped for the first cap',
+      tabs: TWO,
+      room: 13,
+      window: [0, 1],
+      labels: ['D'],
+    },
+    // The words' 16 cells are two fifths of 40, so four tabs and their ` 1›`
+    // take the rest, with no room kept for an arrow the bar does not show.
+    {
+      case: 'words that clip a tab within their share',
+      tabs: [5, 5, 5, 5, 5],
+      room: 40,
+      window: [0, 4],
+      labels: ['Doctor', 'Help'],
+    },
+    // Clipped to one tab and its ` 2›` arrow, 8 cells, as the bar with no buttons shows it.
+    {
+      case: 'the tabs a clipped bar shows',
+      tabs: [5, 5, 5],
+      room: 14,
+      window: [0, 1],
+      labels: ['D'],
+    },
+  ])('$case', ({ tabs, room, window, labels }) => {
+    const fit = topBarFit(tabs, 0, room, BUTTONS);
+    expect([fit.start, fit.end]).toEqual(window);
+    expect(fit.labels).toEqual(labels);
+  });
+
+  // Catches a bar that drops the button drawn last rather than the one kept
+  // least (#533): Info shows first, yet a narrow bar keeps Doctor longest.
+  it.each([
+    // Info, Doctor and Help as words: 7 + 9 + 7 after the two tabs' 10.
+    { room: 33, labels: ['Info', 'Doctor', 'Help'], shown: [0, 1, 2] },
+    // Caps alone, 4 cells each: Info goes first, then Help.
+    { room: 18, labels: ['D', '?'], shown: [1, 2] },
+    { room: 14, labels: ['D'], shown: [1] },
+  ])('keeps the buttons in their keep order in $room cells', ({ room, labels, shown }) => {
+    const buttons = [{ label: 'Info', cap: 'I' }, ...BUTTONS];
+    const fit = topBarFit(TWO, 0, room, buttons, { keep: ['Doctor', 'Help', 'Info'] });
+    expect(fit.labels).toEqual(labels);
+    expect(fit.shown).toEqual(shown);
+  });
+
+  // Catches a macup pill that takes a button's room, or overlaps the buttons
+  // where the bar has no room for it (#533). Doctor and Help as words take 16.
+  it.each([
+    { case: 'beside the words', room: 35, labels: ['Doctor', 'Help'], brand: true },
+    { case: 'not in place of a word', room: 34, labels: ['Doctor', 'Help'], brand: false },
+  ])('shows the macup pill only in the room left: $case', ({ room, labels, brand }) => {
+    const fit = topBarFit(TWO, 0, room, BUTTONS, { brandCells: 9 });
+    expect(fit.labels).toEqual(labels);
+    expect(fit.brand).toBe(brand);
+  });
+});
+
+describe('bigWindowBox', () => {
+  // Catches a large window whose side runs one cell from the Dashboard
+  // card's side, so two borders stand side by side (#446), at a width the
+  // gallery does not draw.
+  it.each([80, 100, 110, 111, 113, 115, 116, 120, 200])(
+    'draws one border at %i columns',
+    (width) => {
+      const height = 40;
+      const box = bigWindowBox(width, height);
+      const right = box.left + box.width - 1;
+      const cardRight = width - SCREEN_PADDING - 1;
+      // On the card: its sides and its bottom row are the card's own.
+      const onCard =
+        box.left === SCREEN_PADDING &&
+        right === cardRight &&
+        box.top + box.height === height - ACTIVITY_ROWS - HINT_ROWS;
+      const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
+      expect(onCard || clear, JSON.stringify(box)).toBe(true);
+    },
+  );
+});
+
 describe('drawerSplit', () => {
   it.each([
-    // A blank row, a rule, then half of what is left, and the table keeps the other half.
-    { rows: 30, drawer: 14, gap: 1, table: 14 },
+    // A blank row, the card's border, then half of what is left, and the table keeps the other half.
+    { rows: 30, drawer: 13, gap: 1, table: 14 },
     // The blank row goes first, before the table drops under its floor.
-    { rows: 6, drawer: 2, gap: 0, table: 3 },
-    { rows: 3, drawer: 1, gap: 0, table: 1 },
-    // No room for a rule, a line and a row: the drawer stays shut.
-    { rows: 2, drawer: 0, gap: 0, table: 2 },
+    { rows: 7, drawer: 2, gap: 0, table: 3 },
+    { rows: 4, drawer: 1, gap: 0, table: 1 },
+    // No room for a border, a line and a row: the drawer stays shut.
+    { rows: 3, drawer: 0, gap: 0, table: 3 },
   ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, gap, table }) => {
     expect(drawerSplit(rows)).toEqual({ drawer, gap, table });
   });
 });
 
 // #399 part 4: the help overlay and the doctor tab take the table's place and
-// hide the detail strip, so they get every row between the rule under the tab
-// bar and the activity line: the terminal less the frame (2), the tab bar,
-// its rule, the activity line and the key hints, whether or not the strip
+// hide the Selected card, so they get every row inside the package card's
+// border: the terminal less the top bar and its gap, the card's border (2),
+// the activity line and the bottom bar, whether or not the Selected card
 // would have shown.
 describe('overlayRows', () => {
   it.each([
-    { size: '120x40, strip shown', width: 120, height: 40, detail: true, rows: 34 },
-    { size: '120x12, strip dropped', width: 120, height: 12, detail: false, rows: 6 },
+    { size: '120x40, Selected shown', width: 120, height: 40, detail: true, rows: 34 },
+    { size: '120x12, Selected dropped', width: 120, height: 12, detail: false, rows: 6 },
   ])('fills the body at $size', ({ width, height, detail, rows }) => {
     const fit = fitView(width, height);
     expect(fit.detail).toBe(detail);

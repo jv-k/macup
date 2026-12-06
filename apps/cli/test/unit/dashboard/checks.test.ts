@@ -50,7 +50,7 @@ describe('checkBackend', () => {
       plugin: npmPlugin,
       recorded: false,
       onPath: ['npm'],
-      reason: /^The npm check failed\. Press r to check again\. Fixture miss: [^—]+\.$/,
+      reason: /^The npm check failed\. Press alt\+r to check again\. Fixture miss: [^—]+\.$/,
     },
     {
       outcome: 'unavailable',
@@ -58,7 +58,7 @@ describe('checkBackend', () => {
       recorded: true,
       onPath: ['npm'],
       reason:
-        /^The npm-old backend is not available \(npm 6 is too old\)\. Fix that, or remove npm-old from the applist\.$/,
+        /^The npm-old plugin is not available \(npm 6 is too old\)\. Fix that, or remove npm-old from the applist\.$/,
     },
   ])(
     'reads as $outcome for $plugin.manifest.id',

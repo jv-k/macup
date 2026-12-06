@@ -17,7 +17,7 @@
  * @module
  */
 
-import { useRef } from 'react';
+import { useReducer, useRef } from 'react';
 import { type ScrollMove, moveTo, scrollMove } from '../ui/scroll-keys';
 import { SCROLL_CONTEXT } from './layout';
 
@@ -75,7 +75,28 @@ export const scrollTo = (move: ScrollMove, at: number, length: number, page: num
  * only when the cursor would leave it ({@link keepInView}).
  */
 export function useWindow(cursor: number, size: number, length: number): number {
+  return useMovableWindow(cursor, size, length)[0];
+}
+
+/**
+ * {@link useWindow}, and a function that moves the view to a first row of
+ * its own, as the wheel and a drag on the scroll track do (#445), and returns
+ * the first row it landed on, past neither end. The caller keeps the cursor
+ * in that view (`cursorInView` in `scrollbar.ts`), so the view stays where it
+ * was put.
+ */
+export function useMovableWindow(
+  cursor: number,
+  size: number,
+  length: number,
+): readonly [first: number, moveView: (top: number) => number] {
   const first = useRef(0);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
   first.current = keepInView(first.current, cursor, size, length);
-  return first.current;
+  const moveView = (top: number) => {
+    first.current = clamp(top, 0, Math.max(0, length - size));
+    redraw();
+    return first.current;
+  };
+  return [first.current, moveView];
 }

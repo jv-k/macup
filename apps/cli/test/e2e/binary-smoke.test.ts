@@ -295,7 +295,7 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     const { status, stdout } = macup(box, ['doctor']);
 
     expect(status).toBe(0);
-    for (const section of ['ENVIRONMENT:', 'CONFIG:', 'PLUGINS:', 'SUMMARY:']) {
+    for (const section of ['ENVIRONMENT:', 'APPLIST:', 'PLUGINS:', 'SUMMARY:']) {
       expect(stdout).toContain(section);
     }
     expect(stdout).toContain(`Homebrew 4.2.7 (${join(box.stubs.bin, 'brew')})`);

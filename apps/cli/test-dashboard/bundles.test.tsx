@@ -5,7 +5,7 @@
 // (team), and a shadowed name (the editors file, under the inline editors).
 
 import { describe, expect, it } from 'bun:test';
-import { BUNDLED, TAB, type View, openTab, renderDashboard } from './harness';
+import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
 
 const render = () => renderDashboard(120, 30, BUNDLED);
 
@@ -13,8 +13,8 @@ const render = () => renderDashboard(120, 30, BUNDLED);
 const body = (view: View): string[] => {
   const lines = view.captureCharFrame().split('\n');
   const head = lines.findIndex((l) => /Bundle +Source|Name +Target/.test(l));
-  // Each line without the frame's sides.
-  return lines.slice(head).map((l) => l.slice(1, -1).trimEnd());
+  // Each line without the screen's padding and the card's sides.
+  return lines.slice(head).map((l) => l.slice(2, -2).trimEnd());
 };
 
 const down = (view: View, times: number) =>
@@ -63,7 +63,7 @@ describe('bundles tab', () => {
     }
   });
 
-  it('opens a bundle on Enter, steps f through its suppliers in resolve order, and goes back on Escape', async () => {
+  it('opens a bundle on Enter, steps alt+f through its suppliers in resolve order, and goes back on Escape', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
@@ -78,12 +78,12 @@ describe('bundles tab', () => {
           .filter(Boolean);
       expect(names()).toEqual(['git', 'ripgrep', 'jq', 'typescript', 'prettier', 'eslint']);
       expect(body(view).find((l) => l.includes('typescript'))).toMatch(
-        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +web +↑ Outdated/,
+        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +web +↓ Outdated/,
       );
 
       const steps: string[][] = [];
       for (let i = 0; i < 5; i++) {
-        await view.press(() => view.mockInput.pressKey('f'));
+        await pressAlt(view, 'f');
         steps.push(names() as string[]);
       }
       // base, cli, web, stack itself, then every package again.
@@ -111,7 +111,7 @@ describe('bundles tab', () => {
       await openTab(view, TAB.bundles);
       await view.answer();
       const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('?'));
+      await pressAlt(view, '?');
       await view.press(() => view.mockInput.pressEnter());
       await view.pressEscape();
       expect(view.captureCharFrame()).toBe(table);
@@ -128,7 +128,7 @@ describe('bundles tab', () => {
       // team: curl and wget are not macup's, so they stay; fd, which macup
       // installed and the moved definition drops, comes off.
       await down(view, 5);
-      await view.press(() => view.mockInput.pressKey('x'));
+      await pressAlt(view, 'x');
       await view.answer();
 
       const preview = view.captureCharFrame().split('\n');
@@ -165,7 +165,7 @@ describe('bundles tab', () => {
       await openTab(view, TAB.bundles);
       await view.answer();
       await down(view, 4);
-      await view.press(() => view.mockInput.pressKey('i'));
+      await pressAlt(view, 'i');
       await view.answer();
       expect(view.captureCharFrame()).toContain('Install stack');
 
@@ -186,7 +186,8 @@ describe('bundles tab', () => {
   it('says it is reading until the read answers, then that there are no bundles', async () => {
     const view = await renderDashboard(120, 30);
     try {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
+      // Escape closes the loading card, then BUNDLES is the last tab (#446).
+      await view.pressEscape();
       await view.press(() => view.mockInput.pressTab({ shift: true }));
       expect(view.captureCharFrame()).toContain('Reading bundles');
 

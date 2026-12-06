@@ -12,6 +12,7 @@ import { useColor as useColorFn } from '../runtime';
 import { renderAppleLogo } from './logo';
 import { GLYPHS, type Style, hasFill, paint, pillEnd, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
+import { renderWordmark } from './wordmark';
 
 // Re-exported so existing importers (ui/pager, tests) keep importing
 // visualWidth from ui/log; the implementation now lives in ui/width, shared
@@ -357,13 +358,22 @@ export function counter(idx: number, total: number, action: string, name: string
 
 // The shape both traces share: four spaces, the arrow, the muted detail, hung
 // under the detail text, which is two cells past where the notice above hangs.
+const TRACE_LEAD = '    ';
 function traceRow(arrow: string, detail: string): string {
-  return hang(`    ${arrow} `, paint().muted(detail));
+  return hang(`${TRACE_LEAD}${arrow} `, paint().muted(detail));
 }
+
+/** Where a trace's text starts: its lead, the arrow and the space after it. */
+const TRACE_TEXT_COLUMN = ' '.repeat(visualWidth(`${TRACE_LEAD}${GLYPHS.trace} `));
 
 /** A muted secondary line under a message: doctor's per-finding hints, and the "did you mean" on an unknown flag. */
 export function trace(detail: string): string {
   return traceRow(paint().muted(GLYPHS.trace), detail);
+}
+
+/** A muted line with no arrow, in the column a {@link trace}'s text starts: doctor's detail lines, above its hint. */
+export function traceDetail(detail: string): string {
+  return hang(TRACE_TEXT_COLUMN, paint().muted(detail));
 }
 
 /** {@link trace} for a failure: same muted secondary shape, the arrow in the bad role. */
@@ -553,12 +563,25 @@ export function formatColumns(
  *   [logo]    • Author:   ...
  *   [logo]    • Homepage: ...
  *   [logo]
- *   [logo]    A plugin-based CLI for tracking
- *   [logo]    and updating developer packages
- *   [logo]    on macOS.
+ *   [logo]    Install bundles of apps and tools
+ *   [logo]    for your workflows, and keep every
+ *   [logo]    package and app on your Mac up to
+ *   [logo]    date from one place.
  *
  * The description wraps to the remaining column width so it never
  * overflows the terminal or leaks under the logo.
+ *
+ * With `art: 'wordmark'`, as `--help` asks, the macup wordmark sits on top
+ * and the version below it, as in the Dashboard's About window, and no
+ * Apple is drawn:
+ *
+ *   ┏┳┓┏━┓┏━╸╻ ╻┏━┓
+ *   ┃┃┃┣━┫┃  ┃ ┃┣━┛
+ *   ╹ ╹╹ ╹┗━╸┗━┛╹
+ *
+ *    v1.0.0
+ *
+ *   • Author:   ...
  */
 export function splashBlock(opts: {
   version: string;
@@ -568,15 +591,30 @@ export function splashBlock(opts: {
   color?: boolean;
   /** Set false to omit the Apple logo and render the header block alone. */
   logo?: boolean;
+  /** `wordmark` draws the macup wordmark above the version in place of the Apple beside it. */
+  art?: 'apple' | 'wordmark';
   /** Override terminal width (mostly for tests). Defaults to stdout.columns || 80. */
   termWidth?: number;
 }): string {
   const color = opts.color ?? useColorFn();
+  const termWidth = opts.termWidth ?? process.stdout.columns ?? 80;
+  if (opts.art === 'wordmark') {
+    const p = paint(color);
+    return [
+      renderWordmark(color),
+      '',
+      badge(`v${opts.version}`, color),
+      '',
+      `${SYM.bullet} Author:   ${opts.author}`,
+      `${SYM.bullet} Homepage: ${p.underline(opts.homepage)}`,
+      '',
+      ...wrapText(opts.description, Math.max(24, termWidth - 2)).map((l) => p.muted(l)),
+    ].join('\n');
+  }
   const logo = opts.logo === false ? '' : renderAppleLogo({ color, scale: 0.76 });
   const logoWidth = Math.max(0, ...logo.split('\n').map(visualWidth));
 
   const gap = 3;
-  const termWidth = opts.termWidth ?? process.stdout.columns ?? 80;
 
   // Author/Homepage lines can't be wrapped (URL + name are atomic), so
   // their plain width sets a hard floor on the right column. If that

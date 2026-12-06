@@ -9,6 +9,7 @@ import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
   PackageChanges,
@@ -76,6 +77,7 @@ const npm: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
   },
 
@@ -118,6 +120,11 @@ const npm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, [ref], opts, (r) => ['npm', ['install', '-g', `${r.name}@${version}`]]);
+  },
+
+  /** `npm view <name>`, which fails when run for a name the registry lacks. */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    return { cmd: 'npm', args: ['view', ref.name] };
   },
 
   async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {

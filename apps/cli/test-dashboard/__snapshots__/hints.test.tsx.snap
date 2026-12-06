@@ -1,37 +1,9 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`the key hints fits the hint line to 22 columns, ending with ? help and q quit 1`] = `"     ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 25 columns, ending with alt+? Help and alt+q Quit 1`] = `" alt+? Help  alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 80 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 80 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 120 columns, ending with ? help and q quit 1`] = `" tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit"`;
+exports[`the key hints fits the hint line to 120 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 200 columns, ending with ? help and q quit 1`] = `" tab Next  shift+tab Back  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output                                              ? Help  q Quit"`;
-
-exports[`the key hints opens the help on ?, and closes it on Escape or ? 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ✖   BREW 3    NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖   …            │
-│ ──────────────────────────────────────────────────────────────────────────── │
-│       HELP  Every key the dashboard answers to                             │
-│      Navigate                          Act                                   │
-│      tab        Next tab               u      Update                         │
-│      shift+tab  Previous tab           U      Update all outdated            │
-│      ↑↓ j k     Move the cursor        i      Install                        │
-│      pgup pgdn  Move a page            x      Back out a bundle              │
-│      home g     Jump to the top        t      Track or untrack               │
-│      end G      Jump to the bottom     s      Search and track               │
-│      enter      Open a bundle          r      Check again                    │
-│                                        enter  Run the install preview        │
-│      Select                            y      Confirm untrack or back out    │
-│      space      Mark the row                                                 │
-│      /          Filter by name         View                                  │
-│      enter      Track in the search    a      Tracked or all installed       │
-│                                        f      Bundle packages by supplier    │
-│                                        o      Show, scroll or hide output    │
-│                                        ?      Show this help                 │
-│      … More keys show in a taller terminal                                   │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.            │
-│ esc Close                                                     ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────╯
-"
-`;
+exports[`the key hints fits the hint line to 200 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit"`;

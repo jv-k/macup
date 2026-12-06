@@ -1,14 +1,19 @@
-// The dashboard's tab bar (ADR 0064, #260): an ALL tab, one tab for each
-// backend and a doctor tab, unselected tabs in capitals, the selected one a
-// pill, and Tab moving between them. Frames at five terminal sizes show the
-// size rule reach the bar: every badged tab, then a window around the selected
-// tab, then no badges. They show the named spacing too: one cell of padding
-// inside each panel, and a blank row above the detail strip where the height
-// allows it.
+// The dashboard's tab bar (ADR 0064, #260, #445): an ALL tab, one tab for each
+// backend and a bundles tab, in capitals, the window buttons at its right end
+// where it has room for them (#446), the open one in the accent colour and
+// underlined, and Tab, Shift-Tab and 1 to 9 moving between them. Frames at five
+// terminal sizes show the size rule reach the bar: every marked tab, then a
+// window around the open tab with the hidden tabs counted at each end, then no
+// markers. They show the cards' spacing too: one cell of padding inside each
+// card, and a blank row between cards where the height allows it.
 
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
+import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
+import type { Palette } from '../src/dashboard/pill';
+import { TabBar } from '../src/dashboard/tab-bar';
+import type { Tab } from '../src/dashboard/tabs';
 import { GLYPHS } from '../src/ui/theme';
 import { renderDashboard } from './harness';
 
@@ -18,8 +23,8 @@ describe('tab bar', () => {
     ['large', 120, 40],
     ['standard', 80, 24],
     ['narrow', 22, 12],
-    // A full table, so the blank row above the detail strip shows.
-    ['short', 120, 14],
+    // The shortest that keeps the Selected card, its divider's row counted (#560).
+    ['short', 120, 15],
   ])('draws the bar in a %s terminal (%ix%i)', async (_name, width, height) => {
     const view = await renderDashboard(width, height);
     try {
@@ -29,69 +34,160 @@ describe('tab bar', () => {
     }
   });
 
-  it('moves the pill with Tab and back with Shift-Tab, wrapping at the ends', async () => {
+  it('moves the open tab with Tab and back with Shift-Tab, wrapping at the ends', async () => {
     const view = await renderDashboard(140, 30);
     try {
-      const pill = new RegExp(`${GLYPHS.pillLeft} ([A-Z]+)`);
-      const selected = () => view.captureCharFrame().match(pill)?.[1];
-      expect(selected()).toBe('ALL');
+      // Escape closes the loading card, which holds the keys while it shows (#446).
+      await view.pressEscape();
+      expect(openTab(view)).toBe('ALL');
 
       await act(async () => view.mockInput.pressTab());
       await view.renderOnce();
-      expect(selected()).toBe('BREW');
+      expect(openTab(view)).toBe('BREW');
 
       await act(async () => {
         view.mockInput.pressTab({ shift: true });
         view.mockInput.pressTab({ shift: true });
       });
       await view.renderOnce();
-      expect(selected()).toBe('DOCTOR');
+      expect(openTab(view)).toBe('BUNDLES');
     } finally {
       await view.dispose();
     }
   });
 
-  it('draws the selected tab as a pill whose caps meet its fill, and the others muted', async () => {
+  it('draws the open tab in the accent colour and underlined, the others muted, and each marker in its colour', async () => {
     const view = await renderDashboard(80, 24);
     try {
-      const [left, body, right] = view.styleOf(`${GLYPHS.pillLeft} ALL 5 ◐ ${GLYPHS.pillRight}`);
-      // Monokai's selected pill: xterm colour 204 under near-black text, with
-      // no inverse for a terminal to draw its own way (#341's review).
-      expect(body).toEqual({
-        text: ' ALL 5 ◐ ',
-        fg: '#262626',
-        bg: '#ff5f87',
-        attributes: TextAttributes.BOLD,
-      });
-      expect([left?.fg, right?.fg]).toEqual([body?.bg, body?.bg]);
-      // An unselected tab's label and badge are both Monokai's comment colour.
-      expect(view.styleOf('BREW 3').map((run) => run.fg)).toEqual(['#75715e']);
+      await view.answer();
+      // Monokai Modern's accent and comment colours, and its warning colour on
+      // brew's update count, on its own background (#446).
+      expect(view.styleOf('ALL')).toEqual([
+        {
+          text: 'ALL',
+          fg: '#ffd866',
+          bg: '#2d2a2e',
+          attributes: TextAttributes.BOLD | TextAttributes.UNDERLINE,
+        },
+      ]);
+      expect(view.styleOf('BREW').map((run) => run.fg)).toEqual(['#939293']);
+      expect(view.styleOf(`${GLYPHS.down}1`).map((run) => run.fg)).toEqual(['#fc9867']);
     } finally {
       await view.dispose();
     }
   });
 
-  it("inverts the terminal's own colours for the pill in the mono theme", async () => {
-    const view = await renderDashboard(80, 24, { theme: 'mono' });
+  it('opens a tab by its place on 1 to 9, and counts the tabs hidden at each end', async () => {
+    const view = await renderDashboard(80, 24);
     try {
-      expect(view.styleOf(' ALL 5 ◐ ').map((run) => run.attributes)).toEqual([
-        TextAttributes.INVERSE | TextAttributes.BOLD,
+      await view.answer();
+      const bar = () => view.captureCharFrame().split('\n')[0] as string;
+      expect(bar()).toMatch(/ 3› +D /);
+
+      await act(async () => view.mockInput.pressKey('9', { meta: true }));
+      await view.renderOnce();
+      expect(openTab(view)).toBe('XCODE');
+      // The count of plugins opens the bar, only its number under 100 columns.
+      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹3 PNPM `));
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a right group out of the owner's order, or a macup pill that is
+  // not the brand's dark-on-green with a pointed end (#533).
+  it('draws the macup pill, then Info, Doctor, System, Help and About, in a wide terminal', async () => {
+    const view = await renderDashboard(200, 30);
+    try {
+      await view.answer();
+      const bar = view.captureCharFrame().split('\n')[0] as string;
+      expect(bar).toMatch(
+        new RegExp(` macup ${GLYPHS.pillPoint} {2}Info {3}Doctor {3}System {3}Help {3}About {2}$`),
+      );
+      // Monokai Modern's background on its green, then the arrow in the green.
+      expect(view.styleOf(`macup ${GLYPHS.pillPoint}`)).toEqual([
+        { text: 'macup ', fg: '#2d2a2e', bg: '#a9dc76', attributes: TextAttributes.BOLD },
+        { text: GLYPHS.pillPoint, fg: '#a9dc76', bg: '#2d2a2e', attributes: 0 },
       ]);
     } finally {
       await view.dispose();
     }
   });
 
-  it('draws a square pill as wide as a round one, so no tab moves', async () => {
-    const bar = async (roundPills: boolean) => {
-      const view = await renderDashboard(140, 30, { roundPills });
-      try {
-        return view.captureCharFrame().split('\n')[1] as string;
-      } finally {
-        await view.dispose();
-      }
-    };
-    const round = (await bar(true)).replace(GLYPHS.pillLeft, ' ').replace(GLYPHS.pillRight, ' ');
-    expect(await bar(false)).toBe(round);
+  // Catches a pill that draws the Nerd Font arrow where the terminal or the
+  // theme cannot show it, or whose square end is narrower, so the bar shifts.
+  it.each([
+    { case: 'square pill ends', options: { roundPills: false } },
+    { case: 'the mono theme', options: { theme: 'mono' as const } },
+  ])('draws every pill with a square end, the same width, under $case', async ({ options }) => {
+    const bars = await Promise.all(
+      [{}, options].map(async (o) => {
+        const view = await renderDashboard(200, 30, o);
+        try {
+          await view.answer();
+          const frame = view.captureCharFrame();
+          return [frame, frame.split('\n')[0] as string] as const;
+        } finally {
+          await view.dispose();
+        }
+      }),
+    );
+    const [[, pointedTop], [frame, top]] = bars as [[string, string], [string, string]];
+    expect(frame).toContain('SHORTCUTS');
+    expect(frame).not.toContain(GLYPHS.pillPoint);
+    expect(top.indexOf('macup')).toBeGreaterThan(0);
+    expect(top.indexOf('Info')).toBe(pointedTop.indexOf('Info'));
   });
+
+  // Catches a macup pill that stays in a bar whose count shows only its
+  // number, the short form under 100 columns (#533).
+  it.each([
+    { short: false, brand: true },
+    { short: true, brand: false },
+  ])(
+    'shows the macup pill only where the count is not short (short: $short)',
+    async ({ short, brand }) => {
+      const tabs: Tab[] = [{ id: 'all', label: 'All' }];
+      const setup = await testRender(
+        <TabBar
+          tabs={tabs}
+          plugins={1}
+          short={short}
+          marks={[]}
+          selected={0}
+          width={80}
+          badges={false}
+          buttons={[{ label: 'Info', cap: 'I', onPress: () => {} }]}
+          roundPills
+          colors={{} as Palette}
+          onOpen={() => {}}
+        />,
+        { width: 80, height: 1 },
+      );
+      try {
+        await setup.renderOnce();
+        expect(setup.captureCharFrame().includes('macup')).toBe(brand);
+      } finally {
+        await act(() => setup.dispose());
+      }
+    },
+  );
 });
+
+/** The tab the bar draws underlined: the open one. */
+function openTab(view: Awaited<ReturnType<typeof renderDashboard>>): string | undefined {
+  const bar = view.captureCharFrame().split('\n')[0] as string;
+  return (
+    bar
+      .trim()
+      // The plugin count's pointed end sits between two blanks.
+      .split(new RegExp(`[\\s${GLYPHS.pillPoint}]{2,}`))
+      // A clipped bar's arrow comes before the first tab's label: `‹1 BREW`.
+      .flatMap((tab) => tab.split(' '))
+      .find(
+        (label) =>
+          /^[A-Z]+$/.test(label) &&
+          (view.styleOf(label)[0]?.attributes ?? 0) & TextAttributes.UNDERLINE,
+      )
+  );
+}

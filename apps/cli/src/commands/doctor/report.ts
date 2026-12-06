@@ -26,7 +26,14 @@ export type CheckLevel = 'ok' | 'warn' | 'error';
 export interface CheckResult {
   level: CheckLevel;
   label: string;
+  /** The check's message, printed after the label. */
   detail?: string;
+  /**
+   * More to say than the message holds, one line each, drawn under the
+   * message and above the hint: the command a failed probe ran and what the
+   * tool said, say. Absent for a check with nothing more to say.
+   */
+  detailLines?: readonly string[];
   /** Actionable next step, rendered dimmed under the line. */
   hint?: string;
 }
@@ -93,6 +100,14 @@ export function buildReport(
   return { version, ...(system ? { system } : {}), sections, summary };
 }
 
+/** `bytes` as B, KB or MB, one decimal past B: the Backups and Cache sizes. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
 /** Warnings never fail the exit — only errors do (issue #42). */
 export function exitCodeFor(report: DoctorReport): 0 | 1 {
   return report.summary.errors > 0 ? 1 : 0;
@@ -121,6 +136,7 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
     for (const r of section.results) {
       const detail = r.detail ? `  ${r.detail}` : '';
       lines.push(`  ${glyphFor(r.level)} ${r.label.padEnd(pad)}${detail}`);
+      for (const line of r.detailLines ?? []) lines.push(logui.traceDetail(line));
       if (r.hint) lines.push(logui.trace(r.hint));
     }
   }

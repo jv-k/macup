@@ -13,6 +13,10 @@
  * A verb that changes `bundles:`, `state.yaml` or the applist's lists opens
  * the next round, which prints nothing (ADR 0093).
  *
+ * The renderer asks for the kitty keyboard protocol, so Alt shows each key
+ * (#535). A theme that c or C picks is saved as the applist's `ui.theme`
+ * through the store, unless `--theme` chose the run's theme.
+ *
  * @module
  */
 
@@ -22,14 +26,18 @@ import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
-import { THEMES, currentTheme, roundPills } from '../ui/theme';
+import { type ThemeName, currentTheme, roundPills, themeColors, trueColor } from '../ui/theme';
 import { Dashboard } from './app';
 import { loadBundles } from './bundles';
 import { checkBackend } from './checks';
+import { copyText } from './clipboard';
 import { authorizeOnNormalScreen } from './elevate';
+import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
 import { DashboardSession } from './session';
+import { openGitHub } from './star';
 import { buildTabs } from './tabs';
+import { themeSaver } from './theme-cycle';
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps): Promise<void> {
@@ -63,7 +71,11 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     cwd: deps.cwd ?? process.cwd(),
   };
   const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec }, round.set);
-  const renderer = await createCliRenderer({ exitOnCtrlC: false });
+  const renderer = await createCliRenderer({
+    exitOnCtrlC: false,
+    useMouse: true,
+    useKittyKeyboard: KITTY_KEYBOARD,
+  });
   const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,
@@ -89,7 +101,21 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
     bundles: bundleDeps,
   });
-  const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
+  // A terminal without 24-bit colour, Apple's Terminal among them, gets the
+  // theme's 256-colour fallback (#446). Without colour, every theme draws as mono.
+  const truecolor = trueColor(deps.env);
+  const colorsFor = (theme: ThemeName) => themeColors(deps.color ? theme : 'mono', truecolor);
+  // Copy to clipboard goes through OSC 52, but for Apple's Terminal, which
+  // does not take it, where pbcopy runs through the runner (#446).
+  const appleTerminal = deps.env.TERM_PROGRAM === 'Apple_Terminal';
+  const copy = (text: string) =>
+    copyText(text, {
+      osc52: (t) => !appleTerminal && renderer.copyToClipboardOSC52(t),
+      exec: deps.exec,
+      signal,
+    });
+  // About's Star on GitHub button opens the page with open, through the runner (#564).
+  const star = () => openGitHub({ exec: deps.exec, signal });
   const restoreStream = deps.streamTo?.(session.sink);
   const root = createRoot(renderer);
   try {
@@ -107,9 +133,16 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           tracked={tracked}
           check={check}
           doctor={doctor}
+          copy={copy}
+          star={star}
           bundles={bundles}
           session={session}
-          colors={colors}
+          theme={currentTheme()}
+          colorsFor={colorsFor}
+          // A pick is saved as `ui.theme`, unless --theme chose the run's
+          // theme, when it lasts for this run only (#535).
+          {...(deps.themeFromFlag === true ? {} : { saveTheme: themeSaver(store) })}
+          plain={!deps.color}
           roundPills={roundPills()}
           onQuit={quit}
         />,

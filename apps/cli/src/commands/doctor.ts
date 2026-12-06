@@ -2,7 +2,7 @@
  * `macup doctor` — sectioned self-diagnostic (issue #42).
  *
  * Orchestration only: assemble CheckDeps from the CLI's runtime bag,
- * run the six check modules in parallel, and render. The checks live
+ * run the seven check modules in parallel, and render. The checks live
  * in doctor/checks/*.ts and the report shape + renderers in
  * doctor/report.ts. Exit semantics: 0 when clean or warnings-only, 1 on
  * any error — warnings never fail the exit.
@@ -18,6 +18,7 @@ import { collectSystemInfo } from '../system-info';
 import { isJsonOutput, print, printDocument, terminalColumns } from '../ui/log';
 import { getVersion } from '../version';
 import { check as checkBundles } from './doctor/checks/bundles';
+import { check as checkCache } from './doctor/checks/cache';
 import { check as checkConfig } from './doctor/checks/config';
 import { check as checkDataIntegrity } from './doctor/checks/data-integrity';
 import { check as checkEnvironment } from './doctor/checks/environment';
@@ -47,6 +48,7 @@ const CHECKS = [
   checkDataIntegrity,
   checkBundles,
   checkShellIntegration,
+  checkCache,
 ] as const;
 
 /** Run every section, collect the system box's facts beside them, and assemble the report. Separated from {@link runDoctor} so tests need no console. */

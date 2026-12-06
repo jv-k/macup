@@ -5,7 +5,7 @@
 // through the store fixture, and the test reads the file it saved.
 
 import { describe, expect, it } from 'bun:test';
-import { renderDashboard } from './harness';
+import { pressAlt, renderDashboard } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
 
@@ -42,14 +42,14 @@ async function mark(view: View, ...names: string[]): Promise<void> {
 }
 
 describe('tracking from the full list', () => {
-  it('switches a tab to everything installed on a, with a bullet on the tracked rows, and back', async () => {
+  it('switches a tab to everything installed on alt+a, with a bullet on the tracked rows, and back', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await openTab(view, BREW_TAB);
       const tracked = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('a'));
+      await pressAlt(view, 'a');
       const installed = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('a'));
+      await pressAlt(view, 'a');
 
       expect(installed).toMatchSnapshot();
       expect(view.captureCharFrame()).toBe(tracked);
@@ -58,18 +58,17 @@ describe('tracking from the full list', () => {
     }
   });
 
-  it('filters the table by a part of the name, shows the filter in the rule, and Escape clears it', async () => {
+  // Catches a table that waits for a key to open the filter, or runs a
+  // shortcut from a typed letter, rather than filtering at once (#558).
+  it('filters the table at once as you type, shows the filter in the header, and Escape clears it', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
       const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('/'));
       await type(view, 'RIP');
-      await view.press(() => view.mockInput.pressEnter());
       const filtered = view.captureCharFrame();
       await view.pressEscape();
       const cleared = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('/'));
       await type(view, 'zzz');
 
       expect(filtered).toMatchSnapshot();
@@ -84,15 +83,15 @@ describe('tracking from the full list', () => {
     const view = await renderDashboard(120, 24);
     try {
       await openTab(view, BREW_TAB);
-      await view.press(() => view.mockInput.pressKey('a'));
+      await pressAlt(view, 'a');
       await mark(view, 'jq', 'firefox');
-      await view.press(() => view.mockInput.pressKey('t'));
+      await pressAlt(view, 't');
       await view.answer();
 
       const applist = await view.applist();
       expect(applist).toContain('formulas: [ git, ripgrep, jq ]');
       expect(applist).toContain('casks: [ iterm2, firefox ]');
-      expect(view.captureCharFrame()).toContain('BREW 5');
+      expect(view.captureCharFrame()).toMatch(/Tracked 5 +All installed/);
     } finally {
       await view.dispose();
     }
@@ -103,18 +102,18 @@ describe('tracking from the full list', () => {
     try {
       await openTab(view, NPM_TAB);
       const before = await view.applist();
-      await view.press(() => view.mockInput.pressKey('t'));
+      await pressAlt(view, 't');
       const asked = view.captureCharFrame();
       await view.pressEscape();
       const cancelled = await view.applist();
-      await view.press(() => view.mockInput.pressKey('t'));
+      await pressAlt(view, 't');
       await view.press(() => view.mockInput.pressKey('y'));
       await view.answer();
 
       expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
       expect(cancelled).toBe(before);
       expect(await view.applist()).not.toContain('typescript');
-      expect(view.captureCharFrame()).toContain('NPM 0');
+      expect(view.captureCharFrame()).toMatch(/Tracked 0 +All installed/);
     } finally {
       await view.dispose();
     }
@@ -125,13 +124,13 @@ describe('tracking from the full list', () => {
     try {
       await openTab(view, NPM_TAB);
       const before = await view.applist();
-      await view.press(() => view.mockInput.pressKey('a'));
+      await pressAlt(view, 'a');
       await mark(view, 'typescript', 'nodemon');
-      await view.press(() => view.mockInput.pressKey('t'));
+      await pressAlt(view, 't');
       await view.answer();
 
       expect(view.captureCharFrame()).toContain(
-        '! Mark only tracked or only untracked packages, then press t again',
+        '! Mark only tracked or only untracked packages, then press alt+t again',
       );
       expect(await view.applist()).toBe(before);
     } finally {
@@ -144,13 +143,12 @@ describe('tracking from the full list', () => {
     try {
       await view.answer();
       const before = await view.applist();
-      await view.press(() => view.mockInput.pressKey('a'));
+      await pressAlt(view, 'a');
       const installed = view.captureCharFrame();
       // The last row is the System backend's.
       await view.press(() => view.mockInput.pressKey('END'));
-      await view.press(() => view.mockInput.pressKey('t'));
+      await pressAlt(view, 't');
 
-      expect(installed).toContain('All installed, • tracked');
       expect(installed).toMatch(/ {2}nodemon +npm /);
       expect(view.captureCharFrame()).toContain('! Packages from system cannot be tracked');
       expect(await view.applist()).toBe(before);

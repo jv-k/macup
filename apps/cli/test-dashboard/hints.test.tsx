@@ -1,68 +1,70 @@
-// The key hints and the help overlay (#327): each key is a key cap on the
-// theme's cap background, the hint line fits its width by dropping hints in a
-// fixed order, `? help  q quit` stays whole at its right end at every width,
-// and ? opens a help that lists every key, which Escape or ? closes.
+// The key hints (#327, #543): the bottom bar opens with a pointed SHORTCUTS pill (#533),
+// each key is drawn in the muted colour with its action dimmer still, the
+// hint line fits its width by dropping hints in a fixed order, and
+// `alt+? Help  alt+q Quit` stays whole at its right end at every width. The
+// Help window that alt+? opens is in windows.test.tsx (#446).
 
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
+import { GLYPHS } from '../src/ui/theme';
 import { renderDashboard } from './harness';
 
-/** The hint line: the last row inside the frame, without the frame's side. */
+/** The hint line: the screen's last row, without the screen's padding. */
 const hintLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 2] ?? '').slice(1, -1).trimEnd();
+  return (rows[rows.length - 1] ?? '').slice(1).trimEnd();
 };
 
 describe('the key hints', () => {
+  // The pill gives way at 25 columns, where it would crowd out alt+? Help and alt+q Quit.
   it.each([
-    [22, 12],
-    [80, 24],
-    [120, 24],
-    [200, 24],
-  ])('fits the hint line to %i columns, ending with ? help and q quit', async (width, height) => {
-    const view = await renderDashboard(width, height);
+    [25, 12, false],
+    [80, 24, true],
+    [120, 24, true],
+    [200, 24, true],
+  ])(
+    'fits the hint line to %i columns, ending with alt+? Help and alt+q Quit',
+    async (width, height, pill) => {
+      const view = await renderDashboard(width, height);
+      try {
+        await view.answer();
+        const line = hintLine(view.captureCharFrame());
+        expect(line).toEndWith('alt+? Help  alt+q Quit');
+        expect(line.startsWith(` SHORTCUTS ${GLYPHS.pillPoint} `)).toBe(pill);
+        expect(line).toMatchSnapshot();
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+
+  // Catches an Info hint that drops before the Doctor and System hints to its
+  // right, so a bar wide enough for them never shows it (#555).
+  it('keeps alt+I Info left of alt+D Doctor and alt+S System where the line has room for them', async () => {
+    const view = await renderDashboard(250, 24);
     try {
       await view.answer();
-      // The tab bar's frames hold the rest of the view at these sizes.
-      const line = hintLine(view.captureCharFrame());
-      expect(line).toEndWith('? Help  q Quit');
-      expect(line).toMatchSnapshot();
+      expect(hintLine(view.captureCharFrame())).toContain('alt+I Info  alt+D Doctor  alt+S System');
     } finally {
       await view.dispose();
     }
   });
 
-  it('draws each key in bold on the cap background, its action in the muted role', async () => {
+  it('draws the SHORTCUTS pill pointed and in dark letters on the muted grey, each key in muted bold with no cap fill, and its action dimmed', async () => {
     const view = await renderDashboard(80, 24);
     try {
-      // Monokai's line background under the key, its comment colour after it.
-      expect(view.styleOf('q Quit')).toEqual([
-        { text: 'q', fg: '#ffffff', bg: '#3e3d32', attributes: TextAttributes.BOLD },
-        { text: ' Quit', fg: '#75715e', bg: '#00000000', attributes: 0 },
+      await view.answer();
+      // Monokai Modern's background on its comment colour, as the PLUGINS
+      // pill, ending in the arrow (#533), then the comment colour on its own
+      // background (#446).
+      expect(view.styleOf(` SHORTCUTS ${GLYPHS.pillPoint}`)).toEqual([
+        { text: ' SHORTCUTS ', fg: '#2d2a2e', bg: '#939293', attributes: TextAttributes.BOLD },
+        { text: GLYPHS.pillPoint, fg: '#939293', bg: '#2d2a2e', attributes: 0 },
       ]);
-    } finally {
-      await view.dispose();
-    }
-  });
-
-  it('opens the help on ?, and closes it on Escape or ?', async () => {
-    const view = await renderDashboard(80, 24);
-    try {
-      await view.answer();
-      const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('?'));
-      const help = view.captureCharFrame();
-      await view.pressEscape();
-      const closed = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('?'));
-      await view.press(() => view.mockInput.pressKey('?'));
-
-      expect(help).toMatchSnapshot();
-      for (const group of ['Navigate', 'Select', 'Act', 'View']) expect(help).toContain(group);
-      expect(hintLine(help)).toStartWith(' esc Close');
-      expect(hintLine(help)).toEndWith('? Help  q Quit');
-      expect(closed).toBe(table);
-      expect(view.captureCharFrame()).toBe(table);
+      expect(view.styleOf('alt+q Quit')).toEqual([
+        { text: 'alt+q', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },
+        { text: ' Quit', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.DIM },
+      ]);
     } finally {
       await view.dispose();
     }

@@ -1,7 +1,7 @@
 /**
  * `macup config`: where config lives, whether it parses, and what it holds.
  *
- * The report builder is shared with doctor's Config section, so the two cannot
+ * The report builder is shared with doctor's Applist section, so the two cannot
  * drift on what "valid" means.
  *
  * @module
@@ -14,7 +14,7 @@ import type { PathResolution } from '../config/paths';
 import { ConfigStore } from '../config/store';
 import { GLYPHS } from '../ui/theme';
 
-/** Everything `macup config` and doctor's Config section report, computed once so the two cannot disagree on what "valid" means. */
+/** Everything `macup config` and doctor's Applist section report, computed once so the two cannot disagree on what "valid" means. */
 export interface ConfigReport {
   applistPath: string;
   source: PathResolution['source'];

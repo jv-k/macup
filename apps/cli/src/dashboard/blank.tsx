@@ -3,7 +3,7 @@
  * still loading, or a check that did not load. Each state is a short title
  * after its glyph, one line that says why, and, where it helps, one that says
  * what to do next, so no panel is ever a bare line or a blank. The table, the
- * detail strip, the drawer, the search overlay and the doctor tab all draw
+ * detail strip, the drawer and the search overlay all draw
  * their states here, so the states keep one look.
  *
  * No state names a key (#479): a key hint shows only in the hint line and the
@@ -107,9 +107,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       glyph: spinner,
       role: 'muted',
       title: 'Checking',
-      why: all
-        ? `Waiting for ${checking} of ${checks.size} backends to answer.`
-        : `Asking ${tab} what it has installed.`,
+      why: all ? 'Waiting for the plugins to answer.' : `Asking ${tab} what it has installed.`,
     };
   }
   if (!all && check !== undefined && isProblem(check)) return problem(check, tab);
@@ -119,7 +117,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       glyph: GLYPHS.success,
       role: 'good',
       title: 'No updates available',
-      why: `The ${tab} backend has nothing pending.`,
+      why: `The ${tab} plugin has nothing pending.`,
     };
   }
   if (view === 'installed') {
@@ -128,8 +126,8 @@ export function tableBlank(input: TableBlankInput): BlankState {
       role: 'muted',
       title: 'Nothing installed',
       why: all
-        ? 'No backend lists an installed package.'
-        : `The ${tab} backend lists no installed package.`,
+        ? 'No plugin lists an installed package.'
+        : `The ${tab} plugin lists no installed package.`,
       ...(input.trackable ? { next: 'Switch to Tracked to see what the applist tracks.' } : {}),
     };
   }
@@ -174,40 +172,26 @@ export const searchFailed = (reason: string): BlankState => ({
   why: reason,
 });
 
-/** The doctor tab's state while its checks run. */
-export const doctorRunning = (spinner: string): BlankState => ({
-  glyph: spinner,
-  role: 'muted',
-  title: 'Running checks',
-  why: 'Checking the environment, the config, every backend and the shell.',
-});
-
-/** The doctor tab's state when its checks did not finish. */
-export const doctorFailed = (reason: string): BlankState => ({
-  glyph: GLYPHS.error,
-  role: 'bad',
-  title: 'Doctor failed',
-  why: reason,
-  // Its checks run again whenever they are not running, a verb or none.
-  next: 'Run the checks again.',
-});
-
 /**
- * A blank state in `rows` rows and `width` cells, after `indent` cells: its
+ * A blank state in `rows` lines and `width` cells, after `indent` cells: its
  * title, why under it, and what to do next under that. Each line shows only
- * where there is a row for it, so one row shows the title alone.
+ * where there is a row for it, so one row shows the title alone. A `divider`
+ * sits between the title and why, as the Selected card's does (#560), in a
+ * row of its own that `rows` does not count, and only when why shows.
  */
 export function Blank({
   state,
   rows,
   width,
   indent,
+  divider,
   colors,
 }: {
   state: BlankState;
   rows: number;
   width: number;
   indent: number;
+  divider?: ReactNode;
   colors: Palette;
 }): ReactNode {
   if (rows < 1) return null;
@@ -225,6 +209,7 @@ export function Blank({
           {state.title}
         </span>
       </text>
+      {rows >= 2 ? divider : null}
       {rows >= 2 ? line(state.why) : null}
       {rows >= 3 && state.next !== undefined ? line(state.next) : null}
     </>

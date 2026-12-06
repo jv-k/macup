@@ -11,6 +11,7 @@ import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   LeavesOptions,
   ListOptions,
   MutateOptions,
@@ -306,6 +307,7 @@ const brew: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
     // `brew outdated` asks the network for every formula and cask (#303).
     checkTimeoutMs: 90_000,
@@ -357,6 +359,16 @@ const brew: Plugin = {
       (ref) => uninstallArgs(ref, opts.zap === true),
       (r) => REFUSAL_RE.test(`${r.stderr}\n${r.stdout}`),
     );
+  },
+
+  /**
+   * `brew info` for a formula, and `brew info --cask` for a cask, so a cask
+   * that shares a formula's name shows its own page. It fails when run for a
+   * name Homebrew lacks.
+   */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    const [cmd, args] = brewArgs('info', ref);
+    return { cmd, args };
   },
 
   async search(ctx: PluginContext, query: string, opts?: SearchOptions): Promise<SearchResult[]> {

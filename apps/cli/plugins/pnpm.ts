@@ -9,6 +9,7 @@ import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
   PackageChanges,
@@ -84,6 +85,7 @@ const pnpm: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
   },
 
@@ -126,6 +128,11 @@ const pnpm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, [ref], opts, (r) => ['pnpm', ['add', '-g', `${r.name}@${version}`]]);
+  },
+
+  /** `pnpm view <name>`, which fails when run for a name the registry lacks. */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    return { cmd: 'pnpm', args: ['view', ref.name] };
   },
 
   // pnpm installs from the npm registry, so `npm view` answers for it too.

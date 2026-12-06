@@ -125,6 +125,13 @@ describe('plugin conformance — every builtin obeys the contract', () => {
         }
       });
 
+      // The flag offers `macup <plugin> info` and the method answers it, so a
+      // plugin with one and not the other offers a verb that cannot run, or
+      // hides a command it has (#497).
+      it('declares the info capability exactly when it has an infoCommand method', () => {
+        expect(manifest.capabilities.info === true).toBe(typeof plugin.infoCommand === 'function');
+      });
+
       it('checkTimeoutMs, when declared, is a positive integer', () => {
         expect(validCheckTimeoutMs(manifest.checkTimeoutMs), String(manifest.checkTimeoutMs)).toBe(
           true,

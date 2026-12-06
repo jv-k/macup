@@ -9,6 +9,7 @@ import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
 import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
   PackageChanges,
@@ -158,6 +159,7 @@ const pip: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
   },
 
@@ -202,6 +204,11 @@ const pip: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, [ref], opts, (r) => [PIP, ['install', `${r.name}==${version}`]]);
+  },
+
+  /** `pip3 show <name>`, which fails when run for a package not installed. */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    return { cmd: PIP, args: ['show', ref.name] };
   },
 
   async changes(

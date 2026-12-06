@@ -8,8 +8,6 @@ import {
   NOTHING_SELECTED,
   NO_OUTPUT,
   type TableBlankInput,
-  doctorFailed,
-  doctorRunning,
   noResults,
   searchFailed,
   tableBlank,
@@ -71,7 +69,7 @@ describe('the blank states', () => {
       'a backend that timed out',
       npmCheck({
         state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press r to check again.',
+        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
         detail: 'The npm check took longer than 30 seconds.',
       }),
     ],
@@ -79,18 +77,18 @@ describe('the blank states', () => {
       'a backend that timed out, with no message',
       npmCheck({
         state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press r to check again.',
+        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
       }),
     ],
     [
       'a backend whose check failed, with no message',
-      npmCheck({ state: 'failed', reason: 'The npm check failed. Press r to check again.' }),
+      npmCheck({ state: 'failed', reason: 'The npm check failed. Press alt+r to check again.' }),
     ],
     [
       'a backend whose check failed',
       npmCheck({
         state: 'failed',
-        reason: 'The npm check failed. Press r to check again. Fixture miss',
+        reason: 'The npm check failed. Press alt+r to check again. Fixture miss',
         detail: 'Fixture miss',
       }),
     ],
@@ -106,8 +104,6 @@ describe('the blank states', () => {
     ['no output yet', NO_OUTPUT],
     ['no search results', noResults('npm', 'zzz')],
     ['a search that failed', searchFailed('The npm search failed. Fixture miss')],
-    ['the doctor running', doctorRunning('⠋')],
-    ['the doctor failed', doctorFailed('The config check could not read the applist')],
     ['the bundles being read', reading('⠋')],
     ['the bundles not read', readFailed('state.yaml is not valid YAML')],
     ['no bundles', NO_BUNDLES],

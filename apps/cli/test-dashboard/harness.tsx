@@ -15,12 +15,13 @@
 // as a live backend's output would arrive, and once a verb has run, a listing
 // in AFTER_VERB answers in place of its recording, so the listing that judges
 // the verb sees the package changed. A search answers from SEARCHES, behind
-// the same gate.
+// the same gate, as does an info command, from INFO.
 //
 // A backend can be made to hang, so its check runs out of time, and to come
 // back, so r can check it again. A command can be taken off the checks' PATH,
-// so its backend's check finds it missing. The doctor tab answers with a
-// fixed report behind the same gate, or fails when asked to.
+// so its backend's check finds it missing. The doctor answers with a fixed
+// report behind the same gate, or fails when asked to. Copy to clipboard
+// keeps what it copied, and copies nothing when asked not to.
 //
 // The bundles tab reads bundle files and a state file written into the same
 // sandbox, with XDG_CONFIG_HOME, XDG_STATE_HOME and XDG_CACHE_HOME inside it,
@@ -29,6 +30,11 @@
 // A frame can be read for its style as well as its characters: `styleOf`
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
+//
+// A dashboard can take its keys over the kitty keyboard protocol, as the
+// Dashboard asks a terminal for it, so a test can hold Alt down and let it go
+// (#535). A theme that c or C picks is saved through the same store, unless
+// the test says --theme chose the run's theme.
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,14 +50,16 @@ import { bundlesDir } from '../src/config/paths';
 import { Dashboard } from '../src/dashboard/app';
 import { loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
+import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
 import { DashboardSession } from '../src/dashboard/session';
 import { buildTabs } from '../src/dashboard/tabs';
+import { themeSaver } from '../src/dashboard/theme-cycle';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
-import { THEMES, type ThemeName } from '../src/ui/theme';
+import { DEFAULT_THEME, THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
 /**
@@ -103,6 +111,52 @@ const SEARCHES: readonly FixtureEntry[] = [
     cmd: 'brew',
     args: ['search', '--cask', 'iterm'],
     result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
+  },
+];
+
+/** What the backends' info commands print (#497): brew's for git and ripgrep, and npm's for typescript. */
+const INFO: readonly FixtureEntry[] = [
+  {
+    cmd: 'brew',
+    args: ['info', 'git'],
+    result: {
+      stdout: [
+        '==> git: stable 2.43.0 (bottled), HEAD',
+        'Distributed revision control system',
+        'https://git-scm.com',
+        'Installed',
+        '/opt/homebrew/Cellar/git/2.40.0 (1,671 files, 53.9MB) *',
+        '  Poured from bottle using the formulae.brew.sh API on 2026-03-02 at 10:12:01',
+        'From: https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/g/git.rb',
+        'License: GPL-2.0-only',
+        '==> Dependencies',
+        'Required: gettext ✔, pcre2 ✔',
+        '==> Analytics',
+        'install: 152,331 (30 days)',
+        '',
+      ].join('\n'),
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'brew',
+    args: ['info', 'ripgrep'],
+    result: {
+      stdout:
+        '==> ripgrep: stable 14.1.0 (bottled)\nSearch tool like grep and The Silver Searcher\n',
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'npm',
+    args: ['view', 'typescript'],
+    result: {
+      stdout: 'typescript@5.4.5 | Apache-2.0 | deps: none | versions: 3253\n',
+      stderr: '',
+      exitCode: 0,
+    },
   },
 ];
 
@@ -161,7 +215,7 @@ function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
   throw new Error(`The frame does not hold "${text}"`);
 }
 
-/** What the doctor tab reports: the system box's facts, and one section with a finding of each level. */
+/** What the doctor tab reports: the system box's facts, and sections with a finding of each level, one with detail lines. */
 const DOCTOR_REPORT: DoctorReport = buildReport(
   '1.0.0',
   [
@@ -173,13 +227,35 @@ const DOCTOR_REPORT: DoctorReport = buildReport(
           level: 'warn',
           label: 'PATH',
           detail: 'Homebrew is not first on PATH',
+          detailLines: ['/usr/bin comes before /opt/homebrew/bin'],
           hint: 'Put /opt/homebrew/bin before /usr/bin',
         },
       ],
     },
     {
+      title: 'Applist',
+      results: [{ level: 'ok', label: 'applist.yaml', detail: 'valid (0 pins, 0 skips)' }],
+    },
+    {
       title: 'Plugins',
-      results: [{ level: 'error', label: 'pnpm', detail: 'list probe failed: exit 1' }],
+      results: [
+        {
+          level: 'error',
+          label: 'pnpm',
+          detail: 'list probe failed',
+          detailLines: ['pnpm ls -g exited 1: ERR_PNPM_NO_GLOBAL_BIN_DIR'],
+        },
+      ],
+    },
+    {
+      title: 'Cache',
+      results: [
+        {
+          level: 'ok',
+          label: 'Bundles',
+          detail: '3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)',
+        },
+      ],
     },
   ],
   {
@@ -267,7 +343,7 @@ class GatedRunner implements ExecRunner {
 
 /** How a render test may vary the dashboard: the theme, the pill style and the applist. */
 export interface RenderOptions {
-  /** The theme the dashboard draws in. Monokai, the default theme, when absent. */
+  /** The theme the dashboard draws in. Monokai Modern, the default theme, when absent. */
   readonly theme?: ThemeName;
   /** Whether pills get round caps. Round when absent. */
   readonly roundPills?: boolean;
@@ -281,13 +357,25 @@ export interface RenderOptions {
   readonly missing?: readonly string[];
   /** Whether the doctor's checks fail rather than answer with their report. */
   readonly doctorFails?: boolean;
+  /** Whether Copy to clipboard fails, as it does where neither OSC 52 nor pbcopy works. */
+  readonly copyFails?: boolean;
   /** Answers that take the place of the recordings' for the same command. */
   readonly fixtures?: readonly FixtureEntry[];
   /** Bundle files by name, written into the bundles directory. None when absent. */
   readonly bundles?: Readonly<Record<string, string>>;
   /** The text of `state.yaml`. No state file when absent. */
   readonly state?: string;
+  /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own. */
+  readonly kitty?: boolean;
+  /** Whether `--theme` chose the run's theme, so c and C save nothing. */
+  readonly themeFromFlag?: boolean;
+  /** Whether the terminal takes no colour, so every theme draws as mono. */
+  readonly plain?: boolean;
 }
+
+/** The kitty protocol's left Alt key, pressed and let go. */
+const ALT_DOWN = '\x1b[57443;3u';
+const ALT_UP = '\x1b[57443;1:3u';
 
 /** The dashboard at `width` by `height`, after its first frame. Dispose it when done. */
 export async function renderDashboard(width: number, height: number, options: RenderOptions = {}) {
@@ -298,7 +386,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     ),
   );
   const fixtures = new FixtureExecRunner({
-    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES],
+    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES, ...INFO],
     // Every built-in backend on the fake PATH, so the bar holds all of them.
     onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
   });
@@ -324,7 +412,11 @@ export async function renderDashboard(width: number, height: number, options: Re
     await writeFile(path, options.state, 'utf8');
   }
   const inFlight: Promise<unknown>[] = [];
-  const signal = new AbortController().signal;
+  // The checks of hung backends, which answer only when their time runs out.
+  const hungFlight = new Set<Promise<unknown>>();
+  // Aborted on dispose, so a hung check stops with its view rather than run to its time limit.
+  const stop = new AbortController();
+  const signal = stop.signal;
   const check = (plugin: Plugin) => {
     // Behind the gate too, so a check that runs no command, as a missing
     // backend's does, still lands when the test lets it.
@@ -332,6 +424,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       .wait()
       .then(() => checkBackend(plugin, { exec: runner, signal }, store, options.checkTimeoutMs));
     inFlight.push(outcome);
+    if (options.hang?.includes(plugin.manifest.id)) hungFlight.add(outcome);
     return outcome;
   };
   const doctor = () => {
@@ -374,6 +467,25 @@ export async function renderDashboard(width: number, height: number, options: Re
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];
+  const copies: string[] = [];
+  // How many times About's Star on GitHub button was pressed. It opens nothing here.
+  let starPresses = 0;
+  const star = async () => {
+    starPresses += 1;
+    return { opened: true } as const;
+  };
+  const copy = async (text: string) => {
+    if (options.copyFails) return { via: 'none', reason: 'pbcopy was not found' } as const;
+    copies.push(text);
+    return { via: 'osc52' } as const;
+  };
+  // A theme save is in flight until the next `answer()`, as a check is.
+  const save = themeSaver(store);
+  const saveTheme = (theme: ThemeName) => {
+    const saved = save(theme);
+    inFlight.push(saved);
+    return saved;
+  };
   // The renderer's timers run on this clock, so a test moves time on rather than waiting.
   const clock = new ManualClock();
   const setup = await testRender(
@@ -383,18 +495,32 @@ export async function renderDashboard(width: number, height: number, options: Re
       tracked={trackedPackages(registry, store)}
       check={check}
       doctor={doctor}
+      copy={copy}
+      star={star}
       bundles={bundles}
       session={session}
-      colors={THEMES[options.theme ?? 'monokai'].colors}
+      theme={options.theme ?? DEFAULT_THEME}
+      colorsFor={(theme) => THEMES[options.plain ? 'mono' : theme].colors}
+      plain={options.plain ?? false}
+      {...(options.themeFromFlag ? {} : { saveTheme })}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
     />,
-    { width, height, clock },
+    {
+      width,
+      height,
+      clock,
+      ...(options.kitty ? { kittyKeyboard: true, useKittyKeyboard: KITTY_KEYBOARD } : {}),
+    },
   );
   await setup.renderOnce();
   return {
     ...setup,
     quits,
+    /** What Copy to clipboard copied, each copy in turn. */
+    copies,
+    /** How many times About's Star on GitHub button was pressed. */
+    starPresses: () => starPresses,
     session,
     /** Let every hung command answer from now on. */
     unhang() {
@@ -417,6 +543,14 @@ export async function renderDashboard(width: number, height: number, options: Re
       });
       await setup.renderOnce();
     },
+    /** Let every check but a hung backend's answer, then draw the frame, so a check still runs. */
+    async answerAllButHung() {
+      await act(async () => {
+        runner.open();
+        await Promise.all(inFlight.filter((outcome) => !hungFlight.has(outcome)));
+      });
+      await setup.renderOnce();
+    },
     /** Keep the next round of checks waiting until the next `answer()`. */
     hold() {
       runner.hold();
@@ -431,6 +565,13 @@ export async function renderDashboard(width: number, height: number, options: Re
       await act(async () => keys());
       await setup.renderOnce();
     },
+    /** Hold Alt down, or let it go, over the kitty protocol, then draw the frame. */
+    async alt(down: boolean) {
+      await act(async () => {
+        setup.renderer.stdin.emit('data', Buffer.from(down ? ALT_DOWN : ALT_UP));
+      });
+      await setup.renderOnce();
+    },
     /** Press a lone Escape, move the clock past the escape-sequence wait, then draw the frame. */
     async pressEscape() {
       await act(async () => {
@@ -442,6 +583,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     async dispose() {
       // The renderer unmounts the tree as it closes, a React update like a key press.
       await act(() => setup.dispose());
+      stop.abort();
       await rm(dir, { recursive: true, force: true });
     },
   };
@@ -450,7 +592,7 @@ export async function renderDashboard(width: number, height: number, options: Re
 /** A dashboard {@link renderDashboard} drew, with its keys and its frames. */
 export type View = Awaited<ReturnType<typeof renderDashboard>>;
 
-/** The tabs in bar order: ALL, the backends in registry order, then BUNDLES and DOCTOR. */
+/** The tabs in bar order: ALL, the backends in registry order, then BUNDLES. */
 export const TAB = {
   brew: 1,
   npm: 2,
@@ -536,9 +678,18 @@ export async function openTab(view: View, tabs: number): Promise<void> {
   await tabTo(view, tabs);
 }
 
-/** Open the DOCTOR tab, the last, and let its checks answer. */
+/** Press a key, one frame. */
+export const pressKey = (view: View, name: string) =>
+  view.press(() => view.mockInput.pressKey(name));
+
+/** Press Alt with a key, one frame: a table's shortcuts take Alt, since typing filters (#558). */
+export const pressAlt = (view: View, name: string) =>
+  view.press(() => view.mockInput.pressKey(name, { meta: true }));
+
+/** Let the first checks answer, so the loading card closes, then open the Doctor window and let its checks answer. */
 export async function openDoctor(view: View): Promise<void> {
-  await view.press(() => view.mockInput.pressTab({ shift: true }));
+  await view.answer();
+  await pressAlt(view, 'D');
   await view.answer();
 }
 
@@ -550,9 +701,26 @@ export async function typeText(view: View, text: string): Promise<void> {
 /** Search npm for `query` from its tab, and let the search answer. */
 export async function searchNpm(view: View, query: string): Promise<void> {
   await openTab(view, TAB.npm);
-  await view.press(() => view.mockInput.pressKey('s'));
+  await pressAlt(view, 's');
   await typeText(view, query);
   view.hold();
   await view.press(() => view.mockInput.pressEnter());
   await view.answer();
+}
+
+/** Run a mouse gesture, then draw the frame. */
+export async function gesture(
+  view: View,
+  run: (mouse: View['mockMouse']) => Promise<void>,
+): Promise<void> {
+  await act(async () => run(view.mockMouse));
+  await view.renderOnce();
+}
+
+/** The cell where `text` first starts in the frame. */
+export function locate(view: View, text: string): { x: number; y: number } {
+  const lines = view.captureCharFrame().split('\n');
+  const y = lines.findIndex((line) => line.includes(text));
+  if (y < 0) throw new Error(`${text} is not in the frame`);
+  return { x: (lines[y] as string).indexOf(text), y };
 }

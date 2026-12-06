@@ -80,7 +80,7 @@ describe('a run notifies when it is asked to (#88)', () => {
     expect(notifications()).toEqual(
       row.sent
         ? [
-            'display notification "Updated 2 packages across 1 backend. 0 failed." with title "macup"',
+            'display notification "Updated 2 packages across 1 plugin. 0 failed." with title "macup"',
           ]
         : [],
     );
@@ -93,7 +93,7 @@ describe('a run notifies when it is asked to (#88)', () => {
     await runCommand(cmd, { rawArgs: ['--notify'] });
 
     expect(notifications()).toEqual([
-      'display notification "Installed 1 package across 1 backend. 0 failed." with title "macup"',
+      'display notification "Installed 1 package across 1 plugin. 0 failed." with title "macup"',
     ]);
   });
 
@@ -119,7 +119,7 @@ describe('a run notifies when it is asked to (#88)', () => {
     );
 
     expect(notifications()).toEqual([
-      'display notification "1 package outdated across 1 backend. 0 failed." with title "macup"',
+      'display notification "1 package outdated across 1 plugin. 0 failed." with title "macup"',
     ]);
   });
 

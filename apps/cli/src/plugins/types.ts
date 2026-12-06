@@ -95,6 +95,13 @@ export interface PluginCapabilities {
   readonly untrack: boolean;
   /** Can report which packages are behind, so this backend appears in `macup outdated`. */
   readonly outdated: boolean;
+  /**
+   * Can describe one package with the backend's own info command, so the
+   * plugin offers `macup <plugin> info` and the Dashboard's Info sidebar runs
+   * it. Absent means false, as a backend with no such command declares it.
+   * Paired with {@link Plugin.info}.
+   */
+  readonly info?: boolean;
 }
 
 /**
@@ -341,6 +348,31 @@ export interface SearchResult {
 }
 
 /**
+ * What a backend's own info command printed about one package, for
+ * `macup <plugin> info` and the Dashboard's Info sidebar.
+ */
+export interface PackageInfo {
+  /** The command that ran, as a person would type it: `brew info --cask iterm2`. */
+  readonly command: string;
+  /** What it printed on stdout, one entry a line, with the trailing blank lines dropped. */
+  readonly lines: readonly string[];
+}
+
+/**
+ * A backend's info command for one package, worked out and not yet run
+ * (`Plugin.infoCommand`). The host runs it, so the Dashboard's Info sidebar
+ * can show the command line while it runs.
+ */
+export interface InfoCommand {
+  /** The program to run: `brew`. */
+  readonly cmd: string;
+  /** Its arguments: `['info', '--cask', 'iterm2']`. */
+  readonly args: readonly string[];
+  /** Extra environment the backend runs under, as `mas` takes its own. */
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+/**
  * Where to read what changed in one outdated package, for
  * `macup outdated --changes` (#12). macup shows this and fetches nothing
  * further: release notes stay on the page they link to. A backend with no page
@@ -377,8 +409,9 @@ export interface Plugin {
   /** Upgrade the named packages. Present only when the manifest advertises it. */
   update?(ctx: PluginContext, refs: readonly PackageRef[], opts: MutateOptions): Promise<void>;
   /**
-   * Optional: remove the named packages, for the bundle back-out and nothing
-   * else (ADR 0039). There is no `macup <plugin> uninstall`, so presence of
+   * Optional: remove the named packages, for the bundle back-out and the
+   * dashboard's Uninstall and Reinstall (ADR 0039 and its #534 amendment).
+   * There is no `macup <plugin> uninstall`, so presence of
    * this method is the capability signal and `PluginCapabilities` has no flag
    * for it. Passes no flag that widens what the backend removes (no
    * `--force`), and respects a backend's refusal: the plugin marks that
@@ -416,6 +449,18 @@ export interface Plugin {
    * the capability signal, the rule ADR 0039 sets for `search`.
    */
   kindForName?(name: string): PackageKind | undefined;
+  /**
+   * Optional: work out the backend's own info command for one package
+   * (`brew info`, `npm view`, `pip show`), without running it. The host runs
+   * it (`runInfoCommand` in `plugins/operations.ts`), so the Dashboard shows
+   * the command before its output (ADR 0094). Any lookup the command needs,
+   * as go lists its install directory, runs here, once. A query: it runs in a
+   * dry run too, and changes nothing. Present exactly when the manifest
+   * declares the `info` capability, as `install` is.
+   * @throws ErrInfoFailed when the plugin cannot name the package to its
+   * backend, as go cannot for an import path with no binary.
+   */
+  infoCommand?(ctx: PluginContext, ref: PackageRef): Promise<InfoCommand>;
   /**
    * Optional: search the backend's registry for packages matching `query`.
    * Powers the dashboard's search and track overlay so a user who can't recall an

@@ -10,11 +10,14 @@ import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { boundFailureText, boundedFailureMessage } from '../src/plugins/helpers';
 import type { ExecResult, MutateOptions, PackageRef, PluginContext } from '../src/plugins/types';
 
-// Suppress mas v6's auto-indexing hook: it walks `_MASReceipt`-bearing
-// `.app` bundles, kicks off mdimport, and prints a multi-line warning per
-// app to stderr — without actually fixing the Spotlight gap that makes
-// `mas list` come back empty (we use `discoverInstalledMasApps` for that).
-const MAS_ENV: Readonly<Record<string, string>> = { MAS_NO_AUTO_INDEX: '1' };
+/**
+ * The environment every `mas` run takes. It suppresses mas v6's auto-indexing
+ * hook: the hook walks `_MASReceipt`-bearing `.app` bundles, kicks off
+ * mdimport, and prints a multi-line warning per app to stderr, without
+ * fixing the Spotlight gap that makes `mas list` come back empty
+ * (`discoverInstalledMasApps` covers that).
+ */
+export const MAS_ENV: Readonly<Record<string, string>> = { MAS_NO_AUTO_INDEX: '1' };
 
 /** Run `mas` with its auto-indexing hook switched off (see `MAS_ENV`). */
 export function runMas(ctx: PluginContext, args: readonly string[]): Promise<ExecResult> {

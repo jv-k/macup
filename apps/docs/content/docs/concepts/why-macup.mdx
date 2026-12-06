@@ -14,7 +14,7 @@ model over all of them.
 
 ## The four problems
 
-The split across backends creates four concrete problems.
+The split across package managers creates four concrete problems.
 
 Visibility. No single command answers "what is outdated across the whole
 machine?" You run `brew outdated`, then `npm outdated -g`, then check the App
@@ -30,11 +30,11 @@ Selectivity. You want to upgrade most things but hold one package at a
 known-good version. Each manager spells this differently (`brew pin`) or offers
 nothing.
 
-macup answers each one. `macup outdated` aggregates every backend behind a
+macup answers each one. `macup outdated` aggregates every plugin behind a
 single command. An `applist.yaml` manifest records what you track, so a new
 machine is one config file away. Every config change writes a timestamped
 backup you can restore. Pins and skips give one pin/skip vocabulary across every
-backend.
+plugin.
 
 ```bash
 # One command for the whole machine, not five
@@ -53,8 +53,8 @@ macup is macOS only by design. The plugins shell out to `brew`, `mas`,
 macup treats package management as a stateful workflow you can audit, and each
 part of that is a feature you can use on its own.
 
-One view of the whole machine. `macup outdated` asks every backend at once. A
-backend that cannot answer is reported, so a broken probe never looks like a
+One view of the whole machine. `macup outdated` asks every plugin at once. A
+plugin that cannot answer is reported, so a broken probe never looks like a
 clean result. See [checking what is outdated](/docs/guides/checking-outdated).
 
 A declarative manifest you commit to dotfiles. `macup init` writes it from what
@@ -62,7 +62,7 @@ is already installed, edits keep your comments, and `--applist` lets work and
 personal lists live side by side. See [configuration](/docs/guides/configuration).
 
 [Selective updates](/docs/concepts/selective-updates): a pin caps a version, a
-skip excludes a package, and both are keyed by backend. A held package never
+skip excludes a package, and both are keyed by plugin. A held package never
 blocks the rest of the run.
 
 [Safe updates](/docs/guides/safe-updates): preview a run with `--dry-run`,
@@ -80,7 +80,7 @@ the background and prints one line only when something is outdated.
 Self-diagnosis. `macup doctor` checks the environment, the plugins, the config,
 the backup data, and the shell integration, then reports what to fix.
 
-One file to add a backend. A new package manager is one plugin file and one
+One file to add a plugin. A new package manager is one plugin file and one
 registry line, and help, completions, and `macup all` pick it up with no other
 edit.
 

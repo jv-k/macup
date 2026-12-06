@@ -35,7 +35,7 @@ tracked filter to apply. `macup all update` stays system-wide and updates every
 manager.
 
 ```bash
-# System-wide update across all backends — not scoped to applist
+# System-wide update across all plugins — not scoped to applist
 macup all update
 ```
 
@@ -92,7 +92,7 @@ By default a `brew` pin or skip covers both formulas and casks. Add `--cask`,
 over the flat pin for the same name. The [`all`](/docs/reference/all) plugin
 tracks nothing and has no `pin`/`skip` subcommands.
 
-To leave a whole backend out of `macup all install` and `macup all update`,
+To leave a whole plugin out of `macup all install` and `macup all update`,
 list its id under `skip.all`:
 
 ```yaml

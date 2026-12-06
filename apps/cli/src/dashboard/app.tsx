@@ -1,12 +1,18 @@
 /**
- * The dashboard (ADR 0064): the rounded frame, the tab bar, the package table,
- * the detail strip for the package at the cursor, the activity line and the
- * key hints. Tracked packages show at once from the applist, every backend is
- * checked in parallel with a checking mark on its tab until it answers, and r
- * checks every backend again. Tab and Shift-Tab move between tabs, the pager's
- * keys move the cursor (`scroll.ts`), and q or Ctrl-C quits. A table longer
- * than its view scrolls only when the cursor would leave it, and its rule
- * says which rows are in view.
+ * The dashboard (ADR 0064, #445): the top bar of tabs, then the cards, the
+ * package card and the Selected card for the package at the cursor, then the
+ * activity line and the key hints. The cards are the only borders (`card.tsx`).
+ * Tracked packages show at once from the applist, every backend is checked in
+ * parallel with a checking mark on its tab until it answers, and r checks
+ * every backend again. Tab, Shift-Tab and 1 to 9 move between tabs, the
+ * pager's keys move the cursor (`scroll.ts`), and q or Ctrl-C quits. A table
+ * longer than its view scrolls only when the cursor would leave it, and its
+ * card's scroll track shows which rows are in view.
+ *
+ * The mouse does what the keys do (#445): a click opens a tab, moves the
+ * cursor to a row, picks a half of the section control or runs a hint's key,
+ * a double click on a row runs its verb (`primaryAction`), and the wheel or a
+ * drag on the scroll thumb moves the package card's view.
  *
  * The verbs run through the session (ADR 0054): space marks rows, u updates
  * the marked rows or the row at the cursor, U updates the tab's outdated
@@ -16,14 +22,23 @@
  * drawer of its output, which o shows, then scrolls, then hides
  * (`drawer.ts`), and the cursor follows the package being changed, onto the
  * ALL tab when the open tab does not hold it. s opens the search and track
- * overlay in place of the table, and ? opens the help, which lists every key
- * (`help.tsx`).
+ * overlay in place of the table, and ? opens the Help window, which lists
+ * every key.
  *
- * A panel with nothing to show draws a designed state instead (`blank.tsx`,
+ * A card with nothing to show draws a designed state instead (`blank.tsx`,
  * #332): a short title, why, and the key that helps. The spinner turns while
  * any backend is checked, and each check has a time limit, past which its
- * tab is timed out until r checks it again. The doctor tab runs the doctor's
- * checks and shows its report (`doctor.tsx`).
+ * tab is timed out until r checks it again.
+ *
+ * Floating windows sit above it all (#446, `windows.tsx`): the loading card
+ * while the first checks run, which closes by itself once every plugin has
+ * answered, Doctor on D, System on S, About on A, Help on ?, and Update,
+ * which u and U open with the run's output. The top bar's buttons open
+ * Doctor, System and About too. Only the window on top takes keys, and esc,
+ * q or a click outside it closes it. The Actions menu on enter, and Update
+ * all's and Uninstall's confirm dialogs, float on the same layer (#536,
+ * `dialog.tsx`), and esc or a click outside closes them too. Inside the menu
+ * r reinstalls and d asks before it uninstalls (#534).
  *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
@@ -32,10 +47,12 @@
  * Enter must not delete software, ADR 0039), Escape drops it with nothing
  * run, and the preview takes every other key but q while it shows.
  *
- * a switches a tab that can track between its tracked packages and
- * everything installed, where a bullet marks the tracked rows as `list --all`
- * marks them. / filters the table by a part of the name, the filter shows in
- * the table's top rule, and Escape clears it (#331).
+ * Alt with a, or the section control in the package card's header, switches
+ * a tab that can track between its tracked packages and everything
+ * installed, where a bullet marks the tracked rows as `list --all` marks
+ * them. Typing filters the table, or the bundle table, by a part of the name
+ * at once (#331, #558): the filter shows in the card's header, Backspace
+ * edits it, and Escape clears it.
  *
  * What each key does in each mode, and its hint, come from the key map
  * (`keymap.ts`, ADR 0091). The key handler sends each key through its
@@ -49,21 +66,22 @@
  * @module
  */
 
-import { type ColorInput, type KeyEvent, RGBA, TextAttributes } from '@opentui/core';
+import {
+  type ColorInput,
+  type KeyEvent,
+  type MouseEvent,
+  RGBA,
+  TextAttributes,
+} from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
 import type { Plugin } from '../plugins/types';
-import { GLYPHS, type Role } from '../ui/theme';
+import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import {
-  Blank,
-  NOTHING_SELECTED,
-  NO_OUTPUT,
-  doctorFailed,
-  doctorRunning,
-  tableBlank,
-} from './blank';
+import { actionsFor, primaryAction } from './actions';
+import { Blank, NOTHING_SELECTED, NO_OUTPUT, tableBlank } from './blank';
+import { ABOUT } from './brand';
 import type { BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
@@ -75,35 +93,57 @@ import {
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
+import { Card, Divider, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
+import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
-import { DoctorView, doctorLines, useDoctor } from './doctor';
+import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
+import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
-import { HelpOverlayView, HintLine } from './help';
-import { type Action, type Modal, type Mode, hints as keyMapHints, route } from './keymap';
+import { HintLine } from './help';
+import { type InfoCache, infoCells, infoDocks, infoLines, infoWindowRows, loadInfo } from './info';
 import {
-  CLIP_GAP,
-  CLIP_MARK,
-  COLUMN_GAP,
-  FRAME_PADDING,
+  type Action,
+  BUTTON_KEYS,
+  INFO_KEY,
+  type Modal,
+  type Mode,
+  WINDOW_KEYS,
+  type WindowId,
+  altCap,
+  altHeld,
+  helpGroups,
+  hintKey,
+  isModifier,
+  hints as keyMapHints,
+  route,
+} from './keymap';
+import {
+  ACTIVITY_ROWS,
+  CARD_BORDER_ROWS,
+  CARD_FRAME_CELLS,
+  CARD_HEADER_ROWS,
+  CONTROL_GAP,
+  DIVIDER_ROWS,
+  DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
-  PANEL_PADDING,
-  PILL_CAP,
-  PILL_PADDING,
-  RULE_ROWS,
+  INFO_GAP,
+  LABEL_GAP,
+  PLUGIN_COUNT_MIN_WIDTH,
+  SCREEN_PADDING,
   TABLE_HEAD_ROWS,
-  TAB_GAP,
+  TAG_GAP,
+  TAG_PADDING,
   TITLE_GAP,
-  TITLE_PART_GAP,
-  frameInner,
-  panelInner,
-  pillCells,
+  WHEEL_ROWS,
+  cardInner,
+  screenInner,
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
-import { type Palette, Pill } from './pill';
+import type { Palette } from './pill';
 import {
   type Activity,
   type Row,
@@ -116,27 +156,66 @@ import {
   columnText,
   fitCell,
   fitWords,
+  rowTags,
   stateText,
   tabMark,
   tableRows,
   targetText,
 } from './rows';
-import { scrollTo, useWindow } from './scroll';
-import { searchTargets } from './search';
-import { type DashboardSession, type DrawerTone, RUNNING, type VerbRequest } from './session';
+import { scrollTo, useMovableWindow } from './scroll';
+import { cursorInView, topForDrag } from './scrollbar';
+import { highlighted, searchTargets } from './search';
+import {
+  type DashboardSession,
+  type DrawerLine,
+  type DrawerTone,
+  type InfoSubject,
+  RUNNING,
+  type VerbRequest,
+  canRemove,
+} from './session';
 import {
   type ColumnId,
   type ColumnWants,
+  DETAIL_DIVIDER,
+  DETAIL_LINES,
   DETAIL_ROWS,
   ROW_MARKER,
+  bigWindowBox,
+  centredBox,
   columnWidths,
   drawerSplit,
   fitView,
+  innerCells,
   overlayRows,
-  tabWindow,
+  pagerRows,
+  windowInner,
 } from './size';
-import { ALL_TAB, BUNDLES_TAB, DOCTOR_TAB, type Tab } from './tabs';
+import type { StarOutcome } from './star';
+import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
+import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
+import { useThemeCycle } from './theme-cycle';
+import { ThemeFlash } from './theme-flash';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
+import {
+  type WindowLine,
+  helpWindowLines,
+  layoutLines,
+  plainText,
+  updateWindowLines,
+} from './window-lines';
+import {
+  AboutWindow,
+  FloatingWindow,
+  LoadingCard,
+  type LoadingLine,
+  type PagerStatus,
+  PagerWindow,
+  SystemWindow,
+  WindowButton,
+  smallWindowWidth,
+  windowButtonCells,
+} from './windows';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -148,14 +227,27 @@ export interface DashboardProps {
   readonly tracked: readonly TrackedPackage[];
   /** Check one backend. Resolves with the outcome and never rejects. */
   readonly check: (plugin: Plugin) => Promise<BackendCheck>;
-  /** Run the doctor's checks for the doctor tab, and resolve with its report. */
+  /** Run the doctor's checks for the Doctor and System windows, and resolve with its report. */
   readonly doctor: () => Promise<DoctorReport>;
+  /** Put a finished update's output on the clipboard (`clipboard.ts`). */
+  readonly copy: (text: string) => Promise<CopyOutcome>;
+  /** Open macup's GitHub page from About's Star on GitHub button (`star.ts`, #564). */
+  readonly star: () => Promise<StarOutcome>;
   /** Read every bundle for the bundles tab. Reads only, and never fetches. */
   readonly bundles: () => Promise<readonly BundleEntry[]>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
   readonly session: DashboardSession;
-  /** The theme's colour for each role, as SGR parameters from the theme tokens. */
-  readonly colors: Readonly<Record<Role, string>>;
+  /** The theme the Dashboard opens in, which c and C step from (#535). */
+  readonly theme: ThemeName;
+  /** A theme's colour for each role, as SGR parameters from the theme tokens. */
+  readonly colorsFor: (theme: ThemeName) => Readonly<Record<Role, string>>;
+  /**
+   * Save the theme c or C picked as the applist's `ui.theme` (#535). Absent
+   * when `--theme` chose the run's theme, so a pick lasts for this run only.
+   */
+  readonly saveTheme?: (theme: ThemeName) => Promise<void>;
+  /** Whether the terminal takes no colour, as under `NO_COLOR`, so every theme draws as mono. */
+  readonly plain?: boolean;
   /** Whether pills get rounded powerline caps (`roundPills()`). */
   readonly roundPills: boolean;
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
@@ -173,116 +265,86 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
           ? RGBA.fromInts(...spec.rgb)
           : RGBA.fromIndex(spec.index);
   }
+  // A scheme that paints its own background gives its body text for it (#446).
+  if (out.screen !== undefined && out.ink !== undefined) out.text = out.ink;
   return out as Palette;
 }
 
-/** The mark a tab that reads on its own shows: checking while it reads, failed when it failed. */
-const loadMark = (reading: boolean, failed: boolean): TabMark | undefined =>
-  reading ? 'checking' : failed ? 'failed' : undefined;
+/**
+ * The top bar's window buttons in the order it draws them (#533), and the
+ * key each sends when clicked, as the key map routes it. A narrow bar shows
+ * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
+ */
+const WINDOW_BUTTONS = [
+  ['Info', INFO_KEY],
+  ['Doctor', WINDOW_KEYS.doctor],
+  ['System', WINDOW_KEYS.system],
+  ['Help', WINDOW_KEYS.help],
+  ['About', WINDOW_KEYS.about],
+] as const satisfies readonly (readonly [label: string, cap: string])[];
 
-/** How each check mark reads after a tab's badge. */
-const MARKS: Readonly<Record<TabMark, readonly [glyph: string, role: Role]>> = {
-  checking: [GLYPHS.activity, 'muted'],
-  failed: [GLYPHS.error, 'bad'],
-  unavailable: [GLYPHS.warning, 'warning'],
-  'timed-out': [GLYPHS.timeout, 'warning'],
-};
+/**
+ * The order a narrow top bar keeps its buttons in, the one kept longest
+ * first: Doctor stays, and Info drops first (#497).
+ */
+const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
+  'Doctor',
+  'System',
+  'Help',
+  'About',
+  'Info',
+];
 
-/** The text after a tab's label: its badge, then its check mark. */
-const badgeText = (tab: Tab, mark: TabMark | undefined, badges: boolean): string => {
-  if (!badges) return '';
-  const badge = tab.badge === undefined ? '' : ` ${tab.badge}`;
-  return mark === undefined ? badge : `${badge} ${MARKS[mark][0]}`;
-};
+/** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
+const COPIED_MS = 2000;
 
-/** Cells one tab takes, in terminal columns: a pill's, selected or not, so the bar never moves. */
-const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number =>
-  pillCells(visualWidth(`${tab.label}${badgeText(tab, mark, badges)}`));
+/** The verbs whose run opens in the Update window rather than the drawer (#446). */
+const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
+  'update',
+  'update-all',
+  'bundle-update',
+]);
 
-function TabCell({
-  tab,
-  mark,
-  selected,
-  badges,
-  roundPills,
-  colors,
-}: {
-  tab: Tab;
-  mark: TabMark | undefined;
-  selected: boolean;
-  badges: boolean;
-  roundPills: boolean;
-  colors: Palette;
-}): ReactNode {
-  const label = tab.label.toUpperCase();
-  const badge = badgeText(tab, mark, badges);
-  if (selected) return <Pill text={`${label}${badge}`} roundPills={roundPills} colors={colors} />;
-  // Where a pill would be: its ends and padding as blanks, so the label and
-  // the badge sit in the cells they take when the tab is selected.
-  const end = spaces(PILL_CAP + PILL_PADDING);
-  return (
-    <>
-      <span fg={colors.muted}>{`${end}${label}`}</span>
-      <span fg={mark === undefined ? colors.muted : colors[MARKS[mark][1]]}>
-        {`${badge}${end}`}
-      </span>
-    </>
-  );
-}
-
-function TabBar({
-  tabs,
-  marks,
-  selected,
-  width,
-  badges,
-  roundPills,
-  colors,
-}: {
-  tabs: readonly Tab[];
-  marks: readonly (TabMark | undefined)[];
-  selected: number;
-  width: number;
-  badges: boolean;
-  roundPills: boolean;
-  colors: Palette;
-}): ReactNode {
-  const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
-  let [start, end] = tabWindow(cells, selected, width);
-  // A clipped bar marks each cut side with an ellipsis and a gap.
-  if (start > 0 || end < tabs.length)
-    [start, end] = tabWindow(cells, selected, width - 2 * CLIP_MARK);
-  const parts: ReactNode[] = [];
-  if (start > 0)
-    parts.push(
-      <span key="before" fg={colors.muted}>{`${GLYPHS.ellipsis}${spaces(CLIP_GAP)}`}</span>,
-    );
-  for (let i = start; i < end; i++) {
-    const tab = tabs[i] as Tab;
-    if (i > start) parts.push(<span key={`gap-${tab.id}`}>{spaces(TAB_GAP)}</span>);
-    parts.push(
-      <TabCell
-        key={tab.id}
-        tab={tab}
-        mark={marks[i]}
-        selected={i === selected}
-        badges={badges}
-        roundPills={roundPills}
-        colors={colors}
-      />,
-    );
+/** A check's line in the loading card: its glyph and role, and what it says. */
+function loadingLine(
+  check: BackendCheck | undefined,
+  ms: number | undefined,
+  spinner: string,
+): Pick<LoadingLine, 'glyph' | 'role' | 'text'> {
+  switch (check?.state) {
+    case undefined:
+    case 'checking':
+      return { glyph: spinner, role: 'accent', text: 'Checking' };
+    case 'loaded':
+      return { glyph: GLYPHS.success, role: 'good', text: ms === undefined ? 'Done' : took(ms) };
+    case 'unavailable':
+      return { glyph: GLYPHS.unmarked, role: 'muted', text: withTime(check.reason, ms) };
+    case 'timed-out':
+      return { glyph: GLYPHS.timeout, role: 'warning', text: withTime(check.reason, ms) };
+    case 'failed':
+      return { glyph: GLYPHS.error, role: 'bad', text: withTime(check.reason, ms) };
   }
-  if (end < tabs.length)
-    parts.push(
-      <span key="after" fg={colors.muted}>{`${spaces(CLIP_GAP)}${GLYPHS.ellipsis}`}</span>,
-    );
-  return <text>{parts}</text>;
 }
+
+/** A check's time, as the loading card shows it: `2.1 s`. */
+const took = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+
+/** A check's time, then what it came to: `30.0 s  Timed out after 30 s`. */
+const withTime = (reason: string, ms: number | undefined): string =>
+  ms === undefined ? reason : `${took(ms)}${spaces(LABEL_GAP)}${reason}`;
+
+/** The marker a tab that reads on its own shows: checking while it reads, and none after. */
+const loadMark = (reading: boolean): TabMark | undefined =>
+  reading ? { kind: 'checking' } : undefined;
+
+/** A list's place, as a card's title shows it: `12–30 / 214`. */
+const counter = (from: number, to: number, of: number): string =>
+  `${from}${GLYPHS.range}${to} / ${of}`;
 
 /** Each column's head. */
 const HEADS: Readonly<Record<ColumnId, string>> = {
   name: 'Name',
-  backend: 'Backend',
+  backend: 'Plugin',
   installed: 'Installed',
   latest: 'Latest',
   pin: 'Pin',
@@ -295,14 +357,15 @@ const trackedMark = (row: Row): string =>
 
 /**
  * What one cell of `row` says, and in which role. `changing` is what its
- * state cell says while a verb works on it, and `showTracked` puts the tracked mark
- * before the name.
+ * state cell says while a verb works on it, `showTracked` puts the tracked mark
+ * before the name, and `short` keeps only the state's glyph.
  */
 function cell(
   row: Row,
   column: ColumnId,
   changing: string | undefined,
   showTracked: boolean,
+  short = false,
 ): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
@@ -317,6 +380,10 @@ function cell(
     case 'pin':
       return [row.pin ?? '', 'info'];
     case 'state':
+      if (short)
+        return changing === undefined
+          ? [STATES[row.state][0], STATES[row.state][2]]
+          : [[...changing][0] ?? '', 'accent'];
       return changing === undefined
         ? [stateText(row.state), STATES[row.state][2]]
         : [changing, 'accent'];
@@ -328,11 +395,15 @@ function columnWants(
   rows: readonly Row[],
   columns: readonly ColumnId[],
   showTracked: boolean,
+  short: boolean,
 ): ColumnWants {
   return Object.fromEntries(
     columns.map((column) => [
       column,
-      Math.max(0, ...rows.map((row) => visualWidth(cell(row, column, undefined, showTracked)[0]))),
+      Math.max(
+        0,
+        ...rows.map((row) => visualWidth(cell(row, column, undefined, showTracked, short)[0])),
+      ),
     ]),
   );
 }
@@ -341,16 +412,23 @@ function TableHead({
   columns,
   widths,
   showTracked,
+  short,
   colors,
 }: {
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
   showTracked: boolean;
+  short: boolean;
   colors: Palette;
 }): ReactNode {
-  // The name's head sits over the names, past the tracked mark.
+  // The name's head sits over the names, past the tracked mark. A State
+  // column cut to its glyph has no room for its head.
   const head = (c: ColumnId) =>
-    c === 'name' && showTracked ? `${spaces(GLYPH_CELLS)}${HEADS[c]}` : HEADS[c];
+    c === 'name' && showTracked
+      ? `${spaces(GLYPH_CELLS)}${HEADS[c]}`
+      : c === 'state' && short
+        ? ''
+        : HEADS[c];
   const heads = columns
     .map((c, i) => columnText(head(c), widths[c], i === columns.length - 1))
     .join('');
@@ -363,40 +441,51 @@ function TableRow({
   marked,
   changing,
   showTracked,
+  short,
   columns,
   widths,
   colors,
+  onPress,
 }: {
   row: Row;
   cursor: boolean;
   marked: boolean;
   changing: string | undefined;
   showTracked: boolean;
+  short: boolean;
   columns: readonly ColumnId[];
   widths: Readonly<Record<ColumnId, number>>;
   colors: Palette;
+  onPress: () => void;
 }): ReactNode {
   // The mark shares the cursor's marker cells, so a marked row keeps its columns in line.
-  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.mark : ' '}`;
+  const marker = `${cursor ? GLYPHS.cursor : ' '} ${marked ? GLYPHS.marked : ' '}`;
+  // The cursor row is a bar across the card, where the theme has one (#446).
+  const bar = cursor ? colors.cursorRow : undefined;
   return (
-    <text wrapMode="none">
-      <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
-      {columns.map((column, i) => {
-        const [text, role] = cell(row, column, changing, showTracked);
-        const fitted = columnText(text, widths[column], i === columns.length - 1);
-        return column === 'name' && cursor ? (
-          <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
-            {fitted}
-          </span>
-        ) : (
-          <span key={column} fg={colors[role]}>
-            {fitted}
-          </span>
-        );
-      })}
-    </text>
+    <box height={1} flexShrink={0} {...(bar === undefined ? {} : { backgroundColor: bar })}>
+      <text wrapMode="none" onMouseDown={onPress}>
+        <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
+        {columns.map((column, i) => {
+          const [text, role] = cell(row, column, changing, showTracked, short);
+          const fitted = columnText(text, widths[column], i === columns.length - 1);
+          return column === 'name' && cursor ? (
+            <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
+              {fitted}
+            </span>
+          ) : (
+            <span key={column} fg={colors[role]}>
+              {fitted}
+            </span>
+          );
+        })}
+      </text>
+    </box>
   );
 }
+
+/** The other button of a dialog's two. */
+const other = (focus: 0 | 1): 0 | 1 => (focus === 0 ? 1 : 0);
 
 /** What the activity line asks before t untracks `rows`. */
 function confirmText(rows: readonly Row[]): string {
@@ -405,34 +494,54 @@ function confirmText(rows: readonly Row[]): string {
   return `Untrack ${what}? Nothing is uninstalled.`;
 }
 
+/**
+ * The Selected card: the package line for the row at the cursor, then its
+ * facts as tags on the faint fill (`rowTags`), as many as fit, and a failed
+ * check's reason after them.
+ */
 function DetailStrip({
   row,
+  marked,
   width,
   colors,
-}: { row: Row | undefined; width: number; colors: Palette }): ReactNode {
+}: { row: Row | undefined; marked: number; width: number; colors: Palette }): ReactNode {
+  const divider = <Divider width={width} focused={false} colors={colors} />;
   if (row === undefined) {
     return (
       <Blank
         state={NOTHING_SELECTED}
-        rows={DETAIL_ROWS - RULE_ROWS}
+        rows={DETAIL_LINES}
         width={width}
         indent={0}
+        divider={divider}
         colors={colors}
       />
     );
   }
-  const from = targetText(row);
-  const where = [
-    row.tracked
-      ? `Tracked in the applist under ${from}`
-      : `From ${from}, not tracked in the applist`,
-    ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
-  ].join(', ');
+  const pad = spaces(TAG_PADDING);
+  let room = width;
+  const tags: ReactNode[] = [];
+  for (const [word, role] of rowTags(row, marked)) {
+    const cells = visualWidth(word) + 2 * TAG_PADDING + (tags.length > 0 ? TAG_GAP : 0);
+    if (cells > room) break;
+    room -= cells;
+    tags.push(
+      <span key={word}>
+        {tags.length > 0 ? spaces(TAG_GAP) : ''}
+        <span fg={colors[role]} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
+          {`${pad}${word}${pad}`}
+        </span>
+      </span>,
+    );
+  }
+  const reason = row.reason === undefined ? '' : fitWords(` ${row.reason}`, room).trimEnd();
   return (
     <>
       <PackageLine row={row} colors={colors} />
-      <text wrapMode="none" fg={colors.muted}>
-        {fitWords(row.reason ?? where, width).trimEnd()}
+      {divider}
+      <text wrapMode="none">
+        {tags}
+        <span fg={colors.muted}>{reason}</span>
       </text>
     </>
   );
@@ -463,56 +572,6 @@ function GlyphLine({
       <span fg={glyphColor}>{`${glyph}${spaces(GLYPH_GAP)}`}</span>
       <span fg={textColor}>{fitWords(text, width - GLYPH_CELLS).trimEnd()}</span>
     </text>
-  );
-}
-
-/** Words set into a panel's rule, at its left or its right end. */
-interface PanelTitle {
-  readonly text: string;
-  readonly color: ColorInput | undefined;
-  readonly align: 'left' | 'right';
-}
-
-/**
- * A panel: a rule along its top, then its content inside the panel padding,
- * `gap` blank rows below the panel above it. It takes `height` rows, or the
- * rows left over when it grows. A title sits in the rule.
- */
-function Panel({
-  rule,
-  title,
-  gap = 0,
-  height,
-  grow = false,
-  children,
-}: {
-  rule: ColorInput | undefined;
-  title?: PanelTitle | undefined;
-  gap?: number;
-  height?: number;
-  grow?: boolean;
-  children: ReactNode;
-}): ReactNode {
-  return (
-    <box
-      {...(height === undefined ? {} : { height })}
-      {...(grow ? { flexGrow: 1 } : {})}
-      {...(title === undefined
-        ? {}
-        : {
-            title: `${spaces(TITLE_GAP)}${title.text}${spaces(TITLE_GAP)}`,
-            titleAlignment: title.align,
-            ...(title.color === undefined ? {} : { titleColor: title.color }),
-          })}
-      marginTop={gap}
-      flexDirection="column"
-      border={['top']}
-      borderColor={rule}
-      paddingLeft={PANEL_PADDING}
-      paddingRight={PANEL_PADDING}
-    >
-      {children}
-    </box>
   );
 }
 
@@ -548,12 +607,13 @@ const newLinesText = (arrived: number): string =>
   arrived === 0 ? 'No new lines' : `${arrived} new ${arrived === 1 ? 'line' : 'lines'}`;
 
 /**
- * The drawer: the lines a verb said, under a rule, the newest at the bottom,
- * `gap` blank rows below the panel above it. It follows the tail until the
+ * The drawer: a card of the lines a verb said, the newest at the bottom,
+ * `gap` blank rows below the card above it. It follows the tail until the
  * person scrolls it back, when its last row counts the lines that arrived
  * since. While it
- * takes the scroll keys, its rule is drawn as the table's is and its title
- * carries the cursor.
+ * takes the scroll keys, it is the focused card and its title carries the
+ * cursor. Its scroll track shows where the view is in what it keeps, and the
+ * wheel or a drag on the thumb scrolls it, as the package card (#543).
  */
 function Drawer({
   view,
@@ -563,6 +623,7 @@ function Drawer({
   gap,
   width,
   colors,
+  onView,
 }: {
   view: DrawerView;
   empty: boolean;
@@ -571,18 +632,20 @@ function Drawer({
   gap: number;
   width: number;
   colors: Palette;
+  /** The wheel or a drag on the thumb moved the view to start at row `from` (#543). */
+  onView: (from: number) => void;
 }): ReactNode {
-  const title: PanelTitle = {
-    text: focused ? `${GLYPHS.cursor} Output` : 'Output',
-    color: focused ? colors.selection : colors.muted,
-    align: 'left',
-  };
   return (
-    <Panel
-      rule={focused ? colors.selection : colors.muted}
-      title={title}
+    <Card
+      title={focused ? `${GLYPHS.cursor} Output` : 'Output'}
+      focused={focused}
+      rows={height}
       gap={gap}
-      height={height + RULE_ROWS}
+      {...scrollable(
+        { length: view.length, size: view.size, first: view.first, offset: 0 },
+        onView,
+      )}
+      colors={colors}
     >
       {empty ? (
         <Blank state={NO_OUTPUT} rows={height} width={width} indent={0} colors={colors} />
@@ -610,45 +673,81 @@ function Drawer({
           width={width}
         />
       ) : null}
-    </Panel>
+    </Card>
   );
 }
 
 /**
  * Every backend's check, started together, and a function that starts them
  * all again. A check that answers after a newer round started is dropped, so
- * a slow first answer never overwrites a fresh checking state.
+ * a slow first answer never overwrites a fresh checking state. Each answer's
+ * time since its round started, in milliseconds by `clock`, is kept for the
+ * loading card.
  */
 function useChecks(
   plugins: readonly Plugin[],
   check: DashboardProps['check'],
+  clock: { now(): number },
 ): [
   ReadonlyMap<string, BackendCheck>,
   () => void,
   (fresh: ReadonlyMap<string, BackendCheck>) => void,
+  ReadonlyMap<string, number>,
 ] {
   const allChecking = useCallback(
     () => new Map(plugins.map((p): [string, BackendCheck] => [p.manifest.id, CHECKING])),
     [plugins],
   );
   const [checks, setChecks] = useState(allChecking);
+  const [times, setTimes] = useState<ReadonlyMap<string, number>>(() => new Map());
   const round = useRef(0);
   const run = useCallback(() => {
     const mine = ++round.current;
+    const started = clock.now();
     setChecks(allChecking());
+    setTimes(new Map());
     for (const plugin of plugins) {
       void check(plugin).then((outcome) => {
         if (round.current !== mine) return;
         setChecks((prev) => new Map(prev).set(plugin.manifest.id, outcome));
+        setTimes((prev) => new Map(prev).set(plugin.manifest.id, clock.now() - started));
       });
     }
-  }, [plugins, check, allChecking]);
+  }, [plugins, check, allChecking, clock]);
   useEffect(() => run(), [run]);
   // A verb's listing after it ran is the backend's check from then on.
   const mergeChecks = useCallback((fresh: ReadonlyMap<string, BackendCheck>) => {
     if (fresh.size > 0) setChecks((prev) => new Map([...prev, ...fresh]));
   }, []);
-  return [checks, run, mergeChecks];
+  return [checks, run, mergeChecks, times];
+}
+
+/**
+ * What a run said, from the moment `start` is called, for the Update window.
+ * Lines said before it, or after `stop`, are not kept.
+ */
+function useRunLog(session: DashboardSession): {
+  readonly said: readonly DrawerLine[];
+  start(): void;
+  stop(): void;
+} {
+  const [said, setSaid] = useState<readonly DrawerLine[]>([]);
+  const recording = useRef(false);
+  useEffect(
+    () =>
+      session.listen((line) => {
+        if (recording.current) setSaid((prev) => [...prev, line]);
+      }),
+    [session],
+  );
+  const start = useCallback(() => {
+    recording.current = true;
+    setSaid([]);
+  }, []);
+  const stop = useCallback(() => {
+    recording.current = false;
+  }, []);
+  return { said, start, stop };
 }
 
 /** The whole dashboard surface. */
@@ -658,48 +757,78 @@ export function Dashboard({
   tracked: firstTracked,
   check,
   doctor: runDoctor,
+  copy,
+  star,
   bundles: readBundles,
   session,
-  colors,
+  theme: firstTheme,
+  colorsFor,
+  saveTheme,
+  plain = false,
   roundPills,
   onQuit,
 }: DashboardProps): ReactNode {
   const { width, height } = useTerminalDimensions();
+  const { clock } = useRenderer();
   const [tabs, setTabs] = useState(firstTabs);
   const [tracked, setTracked] = useState(firstTracked);
   const [selected, setSelected] = useState(0);
   const [cursor, setCursor] = useState(0);
-  const [checks, checkAgain, mergeChecks] = useChecks(plugins, check);
+  const [checks, checkAgain, mergeChecks, checkTimes] = useChecks(plugins, check, clock);
   const marks = useMultiSelect();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  // Which panel the scroll keys move: the table, or the open drawer once o gives it them.
+  // Which card the scroll keys move: the table, or the open drawer once o gives it them.
   const [focus, setFocus] = useState<'table' | 'drawer'>('table');
-  const [helpOpen, setHelpOpen] = useState(false);
+  // The floating window on top (#446): the loading card while the first checks run.
+  const [shownWindow, setShownWindow] = useState<WindowId | undefined>('loading');
+  // A large window's first line in view, and whether Update follows new output.
+  const [windowTop, setWindowTop] = useState(0);
+  const [following, setFollowing] = useState(false);
+  // Whether Copy to clipboard reads `✔ Copied`.
+  const [copied, setCopied] = useState(false);
+  const runLog = useRunLog(session);
+  // Each outdated row's versions when the update started, for its step's heading.
+  const versionsAtStart = useRef<ReadonlyMap<string, string>>(new Map());
   // The tabs that show everything installed rather than what the applist tracks.
   const [installedTabs, setInstalledTabs] = useState<ReadonlySet<string>>(() => new Set());
-  // The table's filter, and whether keys go to it while it is typed.
+  // The table's filter, or the bundle table's, which typing fills (#558).
   const filter = useFilterInput();
-  const [filtering, setFiltering] = useState(false);
   // A line the activity line says until the next key, and the rows an untrack waits to untrack.
   const [notice, setNotice] = useState<string | undefined>();
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
+  // The Actions menu while it is open, and the entry at its cursor.
+  const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
+  // Update all's dialog while it is open, and the button with the focus: 0 for yes.
+  const [updatingAll, setUpdatingAll] = useState<{ readonly focus: 0 | 1 } | undefined>();
+  // Uninstall's dialog while it is open (#534): the rows it removes, and the focus, Cancel first.
+  const [uninstalling, setUninstalling] = useState<
+    { readonly rows: readonly Row[]; readonly focus: 0 | 1 } | undefined
+  >();
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
-  // The doctor's checks, and the first line of its report in view.
+  // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
+  const [alt, setAlt] = useState(false);
+  // Whether I has shown the Info sidebar, what each row's info command came
+  // to this session, and the sidebar's first line in view (#497).
+  const [infoShown, setInfoShown] = useState(false);
+  const [infoCache, setInfoCache] = useState<InfoCache>(() => new Map());
+  const [infoTop, setInfoTop] = useState(0);
+  // The theme c and C step through, and the change flashing on screen (#535).
+  const themes = useThemeCycle(firstTheme, saveTheme, plain, clock, setNotice);
+  // The doctor's checks, for the Doctor and System windows.
   const doctor = useDoctor(runDoctor);
-  const [doctorTop, setDoctorTop] = useState(0);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.
   const bundleLoad = useBundleLoad(readBundles);
-  const bundleTab = useBundleTab(bundleLoad, plugins, checks);
+  const bundleTab = useBundleTab(bundleLoad, plugins, checks, filter.value);
   // An install or back-out's preview, while it is planned or shows. A plan
   // that fails says why on the activity line.
   const bundleAction = useBundleAction(session, plugins, setNotice);
   const previewing = bundleAction.state;
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
-  // The panels sit inside their own padding.
-  const content = panelInner(width);
+  // The cards' contents sit inside their border and padding.
+  const content = cardInner(width);
   const drawer = useDrawer(session, content, split.drawer);
   const scrolling = focus === 'drawer' && split.drawer > 0;
   const search = useSearchOverlay(
@@ -723,9 +852,9 @@ export function Dashboard({
       checking ||
       doctor.state.step === 'running' ||
       bundleLoad.state.step === 'loading',
-    useRenderer().clock,
+    clock,
   );
-  const theme = palette(colors);
+  const theme = palette(colorsFor(themes.name));
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   // The ALL tab can track when any backend can. Xcode, System and doctor cannot.
   const tracks = (backend: string): boolean =>
@@ -741,16 +870,13 @@ export function Dashboard({
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
-  const first = useWindow(at, split.table, rows.length);
-  // The doctor tab runs its checks the first time it opens.
-  const onDoctor = tabId === DOCTOR_TAB;
+  const [first, moveView] = useMovableWindow(at, split.table, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
+  // The loading card closes by itself once every plugin has answered or run
+  // out of time. Later checks show on the activity line instead.
   useEffect(() => {
-    if (onDoctor && doctorState.step === 'idle') runDoctorAgain();
-  }, [onDoctor, doctorState.step, runDoctorAgain]);
-  // The doctor tab takes the rows the table, its head and the detail strip take.
-  const doctorRows = overlayRows(fit, split.table);
-  const report = doctorState.step === 'done' ? doctorLines(doctorState.report, content) : undefined;
+    if (shownWindow === 'loading' && !checking) setShownWindow(undefined);
+  }, [shownWindow, checking]);
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
   const onBundles = tabId === BUNDLES_TAB;
@@ -760,25 +886,77 @@ export function Dashboard({
   }, [onBundles, bundleState.step, readBundlesAgain]);
   const bundleView = bundleTab.view;
   const bundleOpen = bundleView.open !== undefined;
+  // The Info sidebar shows the selection (#497, #561): the row at a package
+  // table's cursor, the package at an open bundle's, or the search result
+  // highlighted. The bundle table, a bundle's preview and a search with no
+  // results select no package, so Info has nothing to show there.
+  // It docks where the screen has room for it and floats where it does not.
+  // It works out the info command of its package, shows it, then runs it,
+  // once a session for each package. A step that lands after the selection
+  // moved on is dropped, and a command worked out for a package no longer
+  // selected does not run (ADR 0094).
+  const infoSubject: InfoSubject | undefined = onBundles
+    ? previewing === undefined
+      ? bundleView.packages[bundleView.packageAt]
+      : undefined
+    : search.overlay === undefined
+      ? rows[at]
+      : highlighted(search.overlay, plugins);
+  // A package table has Info even while it has no rows, as it always had.
+  const infoHere = infoSubject !== undefined || (!onBundles && search.overlay === undefined);
+  const infoOn = infoShown && infoHere;
+  const infoDocked = infoOn && infoDocks(width);
+  const infoFloats = infoOn && !infoDocked;
+  const infoKey = infoOn ? infoSubject?.key : undefined;
+  const currentInfoKey = useRef<string | undefined>(undefined);
+  currentInfoKey.current = infoKey;
+  useEffect(() => {
+    if (infoKey === undefined || infoSubject === undefined || infoCache.has(infoKey)) return;
+    void loadInfo(
+      infoKey,
+      () => session.resolveInfo(infoSubject, checks),
+      () => currentInfoKey.current,
+      setInfoCache,
+    );
+  }, [infoKey, infoSubject, infoCache, session, checks]);
+  // A new package's info starts at its top.
+  useEffect(() => {
+    if (infoKey !== undefined) setInfoTop(0);
+  }, [infoKey]);
+  // The bundles tab draws no header row, so its body takes that row too.
   const bundleArea =
     split.table +
+    CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS -
-    (fit.detail ? BUNDLE_DETAIL_LINES - (DETAIL_ROWS - RULE_ROWS) : 0);
+    (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0);
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
-  const bundleFirst = useWindow(
-    bundleOpen ? bundleView.packageAt : bundleView.at,
-    bundlePage,
-    bundleLength,
+  const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
+  const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
+  // The large window's lines, laid out at its width, and the part in view.
+  const bigBox = bigWindowBox(width, height);
+  const pageRows = pagerRows(bigBox);
+  const pluginNames = plugins.map(
+    (p) => tabs.find((t) => t.id === p.manifest.id)?.label ?? p.manifest.id,
   );
-  const lastTop = Math.max(0, (report?.length ?? 0) - doctorRows);
-  const top = Math.min(doctorTop, lastTop);
-
-  // Clear the filter and stop typing it, wherever the cursor is.
-  const dropFilter = useCallback(() => {
-    filter.clear();
-    setFiltering(false);
-  }, [filter.clear]);
+  const runDone = running === undefined;
+  const windowLines: readonly WindowLine[] =
+    shownWindow === 'doctor'
+      ? doctorWindowLines(doctorState)
+      : shownWindow === 'help'
+        ? helpWindowLines(helpGroups(), pluginNames)
+        : shownWindow === 'update'
+          ? updateWindowLines(runLog.said, runDone, (key) => versionsAtStart.current.get(key))
+          : [];
+  const laidOut = layoutLines(windowLines, windowInner(bigBox), spinner);
+  const lastWindowTop = Math.max(0, laidOut.length - pageRows);
+  const windowFirst = following ? lastWindowTop : Math.min(windowTop, lastWindowTop);
+  // Move the large window's view to `to`. Update follows its output again once the view reaches its end.
+  const windowTo = (to: number) => {
+    const top = Math.max(0, Math.min(lastWindowTop, to));
+    setWindowTop(top);
+    setFollowing(shownWindow === 'update' && top >= lastWindowTop);
+  };
 
   // Follow the package being changed: the cursor moves to its row, on the ALL
   // tab when the open tab does not hold it.
@@ -788,7 +966,7 @@ export function Dashboard({
     if (followAt >= 0) setCursor(followAt);
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
-      dropFilter();
+      filter.clear();
       setSelected(
         Math.max(
           0,
@@ -796,11 +974,29 @@ export function Dashboard({
         ),
       );
     }
-  }, [changing, followAt, tabId, tabs, dropFilter]);
+  }, [changing, followAt, tabId, tabs, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
-    setDrawerOpen(true);
+    // An update runs in the Update window (#446), which follows its output.
+    // The other verbs open the drawer.
+    if (UPDATE_VERBS.has(request.verb)) {
+      versionsAtStart.current = new Map(
+        allRows.flatMap((r): [string, string][] =>
+          r.installed !== undefined && r.latest !== undefined
+            ? [[r.key, `${r.installed} ${GLYPHS.arrow} ${r.latest}`]]
+            : [],
+        ),
+      );
+      runLog.start();
+      setCopied(false);
+      setWindowTop(0);
+      setFollowing(true);
+      setShownWindow('update');
+    } else {
+      runLog.stop();
+      setDrawerOpen(true);
+    }
     drawer.follow();
     marks.clear();
     void session.run(request, checks, setChanging).then((result) => {
@@ -844,40 +1040,130 @@ export function Dashboard({
     const untracked = picked.filter((r) => !r.tracked).length;
     if (untracked === picked.length) return start({ verb: 'track', rows: picked });
     if (untracked > 0)
-      return setNotice('Mark only tracked or only untracked packages, then press t again');
+      return setNotice('Mark only tracked or only untracked packages, then press alt+t again');
     setConfirming(picked);
   };
 
+  // The Actions menu's entries for the marked rows or the row at the cursor,
+  // and running one: the verbs run at once, and an untrack and an uninstall
+  // ask first. A faint entry takes no key or click, and the cursor passes it.
+  const removes = (backend: string): boolean =>
+    plugins.some((p) => p.manifest.id === backend && canRemove(p));
+  const entries = actionsFor(targets(), tracks, removes);
+  const runnable = entries.flatMap((entry, i) => (entry.faint ? [] : [i]));
+  const runEntry = (index: number) => {
+    const entry = entries[index];
+    if (entry === undefined || entry.faint) return;
+    setMenu(undefined);
+    if (entry.id === 'info') return setInfoShown(true);
+    if (entry.id === 'untrack') return setConfirming(entry.rows);
+    if (entry.id === 'uninstall') return setUninstalling({ rows: entry.rows, focus: 1 });
+    start({ verb: entry.id, rows: entry.rows });
+  };
+  const uninstall = () => {
+    setUninstalling(undefined);
+    if (uninstalling !== undefined) start({ verb: 'uninstall', rows: uninstalling.rows });
+  };
+
+  // The tracked packages on the tab with an update, which Update all updates.
+  const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
+  const outdated = trackedRows.filter((r) => r.state === 'outdated');
+  const updateAll = () => {
+    setUpdatingAll(undefined);
+    if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
+    start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
+  };
+
+  // Clear the filter, and put the table's cursor on its first row.
   const clearFilter = () => {
-    dropFilter();
+    filter.clear();
     setCursor(0);
   };
 
+  // The cursor on the first row of the open list: the bundle table or the package table.
+  const toFirstRow = () => (onBundles ? bundleTab.place(0) : setCursor(0));
+
+  // Open the tab at `index`, as alt+1 to alt+9 and a click on a tab do.
+  const openTab = (index: number) => {
+    if (index < 0 || index >= tabs.length || index === selected) return;
+    setSelected(index);
+    clearFilter();
+  };
+
+  // Open a window on top (#446). Doctor and System read the doctor's checks,
+  // which run the first time either opens.
+  const openWindow = (id: WindowId) => {
+    setShownWindow(id);
+    setWindowTop(0);
+    setFollowing(false);
+    if ((id === 'doctor' || id === 'system') && doctorState.step === 'idle') runDoctorAgain();
+  };
+
+  // Copy the finished update's output, as plain text, and say so on its button.
+  const copyRun = () => {
+    void copy(plainText(windowLines)).then((outcome) => {
+      if (outcome.via === 'none') return setNotice(`Could not copy the output. ${outcome.reason}`);
+      setCopied(true);
+      clock.setTimeout(() => setCopied(false), COPIED_MS);
+    });
+  };
+
+  // Open macup's GitHub page from About, and say so when it does not open (#564).
+  const starRun = () => {
+    void star().then((outcome) => {
+      if (!outcome.opened) setNotice(`Could not open GitHub. ${outcome.reason}`);
+    });
+  };
+
+  // The window on top: one a key opened, or else Info where it floats.
+  const onTop: WindowId | undefined = shownWindow ?? (infoFloats ? 'info' : undefined);
+  // Close the window on top. Closing the Info window hides the sidebar too.
+  const closeWindow = () =>
+    shownWindow === undefined ? setInfoShown(false) : setShownWindow(undefined);
+
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
+  // The window on top takes the keys before anything under it.
   const modal: Modal | undefined =
-    search.overlay !== undefined
-      ? { kind: 'overlay', overlay: search.overlay }
-      : previewing !== undefined
-        ? {
-            kind: 'preview',
-            verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
-            shows: previewing.step === 'preview',
-          }
-        : confirming !== undefined
-          ? { kind: 'confirm' }
-          : filtering
-            ? { kind: 'filter' }
-            : helpOpen
-              ? { kind: 'help' }
-              : undefined;
+    onTop !== undefined
+      ? {
+          kind: 'window',
+          window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
+        }
+      : search.overlay !== undefined
+        ? { kind: 'overlay', overlay: search.overlay }
+        : previewing !== undefined
+          ? {
+              kind: 'preview',
+              verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+              shows: previewing.step === 'preview',
+            }
+          : menu !== undefined
+            ? { kind: 'actions' }
+            : updatingAll !== undefined
+              ? { kind: 'confirm-all' }
+              : uninstalling !== undefined
+                ? { kind: 'confirm-uninstall' }
+                : confirming !== undefined
+                  ? { kind: 'confirm' }
+                  : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
     tab: onBundles
-      ? { kind: 'bundles', open: bundleOpen }
-      : onDoctor
-        ? { kind: 'doctor', checking: doctorState.step === 'running' }
-        : { kind: 'table', trackable, searchable, view, filtered: filter.value !== '' },
+      ? {
+          kind: 'bundles',
+          open: bundleOpen,
+          filtered: filter.value !== '',
+          empty: bundleView.rows.length === 0,
+        }
+      : {
+          kind: 'table',
+          trackable,
+          searchable,
+          view,
+          filtered: filter.value !== '',
+          marked: marks.marked.size > 0,
+        },
     running: running !== undefined,
   };
 
@@ -887,10 +1173,17 @@ export function Dashboard({
     switch (action.kind) {
       case 'quit':
         return onQuit();
-      case 'help':
-        return setHelpOpen(true);
-      case 'close-help':
-        return setHelpOpen(false);
+      case 'open-window':
+        return openWindow(action.window);
+      case 'close-window':
+        return closeWindow();
+      // Where Info has no package to show, I leaves it as it was (#561).
+      case 'info':
+        return infoHere ? setInfoShown((shown) => !shown) : undefined;
+      case 'copy':
+        return copyRun();
+      case 'star':
+        return starRun();
       // o shows the drawer, then gives it the scroll keys, then hides it, and
       // Escape gives the keys back and leaves it shown.
       case 'output':
@@ -901,21 +1194,26 @@ export function Dashboard({
       case 'tab':
         setSelected((i) => (i + action.step + tabs.length) % tabs.length);
         return clearFilter();
+      case 'open-tab':
+        return openTab(action.index);
+      case 'theme':
+        return themes.step(action.step);
       case 'move':
         return setCursor(scrollTo(action.move, at, rows.length, split.table));
       case 'scroll':
         if (action.pane === 'drawer') return drawer.scroll(action.move);
         if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
-        return setDoctorTop(scrollTo(action.move, top, lastTop + 1, doctorRows));
-      case 'filter':
-        return setFiltering(true);
+        return windowTo(scrollTo(action.move, windowFirst, lastWindowTop + 1, pageRows));
+      // A typed key or Backspace edits the filter, and Escape clears it. The
+      // cursor goes back to the first row of the list the filter narrows.
       case 'type':
         filter.key(key);
-        return setCursor(0);
-      case 'keep-filter':
-        return setFiltering(false);
+        return toFirstRow();
       case 'clear-filter':
-        return clearFilter();
+        filter.clear();
+        return toFirstRow();
+      case 'clear-marks':
+        return marks.clear();
       case 'view':
         setInstalledTabs((prev) => {
           const next = new Set(prev);
@@ -931,20 +1229,49 @@ export function Dashboard({
         return search.open(tabId);
       case 'no-search': {
         const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-        return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
+        return setNotice(`${label} has no search. Press alt+s on a tab that tracks packages.`);
       }
+      // space marks the row and moves on to the next, so a run of rows marks in one go.
       case 'mark': {
         const row = rows[at];
         if (row !== undefined) marks.toggle(row.key);
-        return;
+        return setCursor(scrollTo('row-down', at, rows.length, split.table));
       }
+      // Alt with U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
-        if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
-        return start({
-          verb: 'update-all',
-          backends: plugins.map((p) => p.manifest.id),
-          composite: true,
+        if (outdated.length === 0) return setNotice('Every tracked package here is current');
+        return setUpdatingAll({ focus: 0 });
+      case 'confirm-all':
+        return updateAll();
+      case 'press-dialog':
+        if (uninstalling !== undefined)
+          return uninstalling.focus === 1 ? setUninstalling(undefined) : uninstall();
+        return updatingAll?.focus === 1 ? setUpdatingAll(undefined) : updateAll();
+      case 'dialog-focus':
+        setUninstalling((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
+        return setUpdatingAll((now) => (now === undefined ? now : { focus: other(now.focus) }));
+      case 'cancel-all':
+        return setUpdatingAll(undefined);
+      case 'uninstall':
+        return uninstall();
+      case 'cancel-uninstall':
+        return setUninstalling(undefined);
+      case 'open-actions':
+        if (entries.length === 0) return setNotice('Nothing to do for this row');
+        return setMenu({ cursor: runnable[0] ?? -1 });
+      case 'actions-move':
+        return setMenu((now) => {
+          if (now === undefined || runnable.length === 0) return now;
+          const at = runnable.indexOf(now.cursor);
+          const next = (at + action.step + runnable.length) % runnable.length;
+          return { cursor: runnable[next] ?? now.cursor };
         });
+      case 'actions-run':
+        return runEntry(menu?.cursor ?? 0);
+      case 'actions-key':
+        return runEntry(entries.findIndex((e) => e.id === action.id));
+      case 'actions-close':
+        return setMenu(undefined);
       case 'update':
         return start({ verb: 'update', rows: targets() });
       case 'install':
@@ -979,46 +1306,164 @@ export function Dashboard({
     }
   };
 
-  useKeyboard((key) => {
+  // A key, or a click that sends one: a hint's (`hintKey`).
+  const press = (key: KeyEvent) => {
     const action = route(mode, key);
     // A notice lasts until the next key, but for one typed into the search.
     if (action?.kind !== 'search-key') setNotice(undefined);
     if (action !== undefined) dispatch(action, key);
-  });
+  };
+  // Every key event says whether Alt is held, its release too. A modifier on
+  // its own, which the kitty protocol sends as a key, acts as nothing (#535).
+  useKeyboard(
+    (key) => {
+      setAlt(altHeld(key));
+      if (key.eventType !== 'release' && !isModifier(key)) press(key);
+    },
+    { release: true },
+  );
 
-  // The tab bar and the status lines sit in the frame.
-  const inner = frameInner(width);
+  // A click outside an overlay in the package card's place, or outside the
+  // question on the activity line, closes it as Escape does. A click in the
+  // package card goes no further while one is open. The Actions menu and
+  // Update all's dialog float, so their backdrop closes them, and only a
+  // click on the bottom bar beside its hints reaches here.
+  const layered = mode.modal !== undefined;
+  const closeLayer = () => {
+    const esc = hintKey('esc');
+    if (layered && esc !== undefined) press(esc as KeyEvent);
+  };
+  const keepLayer = (event: MouseEvent) => {
+    const inCard = search.overlay !== undefined || previewing !== undefined;
+    if (layered && inCard) event.stopPropagation();
+  };
+
+  // A click on a hint runs its key, as the key map routes it.
+  const pressHint = (cap: string) => {
+    const key = hintKey(cap);
+    if (key !== undefined) press(key as KeyEvent);
+  };
+  // A click on a button sends Alt with its key, as a table needs (#558).
+  const pressButton = (key: string) => pressHint(altCap(key));
+
+  // The wheel over the package card, or a drag on its thumb, moves its view,
+  // and the cursor stays in the view it lands on.
+  const viewTo = (top: number) =>
+    setCursor(cursorInView(at, moveView(top), split.table, rows.length));
+
+  // The wheel over the bundles card moves its view, and the cursor stays in
+  // the view it lands on, as on the package card (#543).
+  const bundleViewTo = (top: number) =>
+    bundleTab.place(cursorInView(bundleAt, moveBundleView(top), bundlePage, bundleLength));
+
+  // A click on a row moves the cursor to it, and a second click on it soon
+  // after runs its verb (`primaryAction`).
+  const lastClick = useRef<{ key: string; at: number } | undefined>(undefined);
+  const pressRow = (index: number) => {
+    const row = rows[index];
+    if (row === undefined) return;
+    const now = Date.now();
+    const before = lastClick.current;
+    lastClick.current = { key: row.key, at: now };
+    setCursor(index);
+    if (before === undefined || before.key !== row.key || now - before.at > DOUBLE_CLICK_MS) return;
+    lastClick.current = undefined;
+    const entry = running === undefined ? primaryAction(row, tracks) : undefined;
+    if (entry !== undefined) start({ verb: entry.id, rows: entry.rows });
+  };
+
+  // A click on a half of the section control shows that view.
+  const pickView = (installed: boolean) => {
+    if (!trackable || installed === (view === 'installed')) return;
+    setInstalledTabs((prev) => {
+      const next = new Set(prev);
+      if (installed) next.add(tabId);
+      else next.delete(tabId);
+      return next;
+    });
+    setCursor(0);
+  };
+
+  // The top bar and the status lines sit on the screen's padding.
+  const inner = screenInner(width);
   const overlay = search.overlay !== undefined;
-  const help = helpOpen && !overlay;
-  const detail = fit.detail && !onDoctor && !overlay && !help;
+  const detail = fit.detail && !overlay;
   const hints = keyMapHints(mode);
-  // The backend column only tells rows apart on the ALL tab.
-  const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
+  // The docked Info sidebar takes its cells and its gap from the package and
+  // Selected cards, and the table, an open bundle or the search results fit
+  // what is left (#497, #561).
+  const sideCells = infoDocked ? infoCells(width) : 0;
+  const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
+  const tableContent = content - sideRoom;
+  const tableFit = infoDocked ? fitView(width - sideRoom, height) : fit;
+  // The plugin column only tells rows apart on the ALL tab, and gives its
+  // cells to the table while the sidebar is open.
+  const columns = tableFit.columns.filter(
+    (c) => c !== 'backend' || (tabId === ALL_TAB && !infoDocked),
+  );
   const marksTracked = view === 'installed';
+  const short = tableFit.shortState;
   // The widths fit every row the view holds, not only the ones in sight, so
   // the columns hold still while the table scrolls.
-  const widths = columnWidths(columns, content, columnWants(rows, columns, marksTracked));
-  // Set into the table's rule: the view when it is everything installed, with
-  // what its bullet means, the filter, and where the table is in a list
-  // longer than its view.
-  const titleParts =
-    help || overlay
-      ? []
-      : onDoctor
-        ? report !== undefined && report.length > doctorRows
-          ? [`${top + 1}${GLYPHS.range}${top + doctorRows} of ${report.length}`]
-          : []
-        : onBundles
-          ? bundleLength > bundlePage
-            ? [`${bundleFirst + 1}${GLYPHS.range}${bundleFirst + bundlePage} of ${bundleLength}`]
-            : []
-          : [
-              ...(marksTracked ? [`All installed, ${GLYPHS.bullet} tracked`] : []),
-              ...(filtering || filter.value !== '' ? [`/${filter.value}`] : []),
-              ...(rows.length > split.table
-                ? [`${first + 1}${GLYPHS.range}${first + split.table} of ${rows.length}`]
-                : []),
-            ];
+  const widths = columnWidths(
+    columns,
+    tableContent,
+    columnWants(rows, columns, marksTracked, short),
+    short,
+  );
+  // The package table: a header row, the column heads, then the rows.
+  const table = !overlay && !onBundles;
+  // The bundles card scrolls while it lists the bundles or an open bundle's
+  // packages, and not while a preview takes its place.
+  const bundleList = !overlay && onBundles && previewing === undefined;
+  // The package card's rows inside its border. Without the Selected card, a
+  // view in the table's place takes its rows and its gap too.
+  const cardRows = detail
+    ? CARD_HEADER_ROWS +
+      TABLE_HEAD_ROWS +
+      split.table -
+      (onBundles ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0)
+    : overlayRows(fit, split.table);
+  const label = (tabs[selected]?.label ?? tabId).toUpperCase();
+  // The package card's title: what the card shows, and where a longer list is.
+  const cardTitle = overlay
+    ? 'Search'
+    : onBundles
+      ? `${
+          bundleLength > bundlePage
+            ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
+            : 'Bundles'
+        }${bundleOpen || filter.value === '' ? '' : `  Filter: ${filter.value}`}`
+      : tabId === ALL_TAB
+        ? 'Showing from all plugins'
+        : `${label} packages`;
+  // The header's right end: the filter, the two update buttons, and the
+  // cursor's place in the list, which hides when the header has no room for it.
+  const filterText = filter.value !== '' ? `Filter: ${filter.value}` : '';
+  const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
+  const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
+  const trackedCount = trackable ? trackedRows.length : viewRows.length;
+  const installedCount = trackable
+    ? tableRows(plugins, tracked, checks, tabId, 'installed').length
+    : 0;
+  const segments = [
+    { label: 'Tracked', count: trackedCount },
+    { label: 'All installed', count: installedCount },
+  ];
+  const updateLabel = marks.marked.size > 0 ? `Update ${marks.marked.size} marked` : 'Update';
+  const updateAllLabel = `Update all ${outdated.length}`;
+  // While Alt is held, each button shows the key that presses it (#535).
+  const capFor = (key: string): string | undefined => (alt ? key : undefined);
+  const showCounter =
+    counterText !== '' &&
+    (trackable ? segmentCells(segments, capFor(BUTTON_KEYS.view)) : 0) +
+      (filterText === '' ? 0 : visualWidth(filterText) + CONTROL_GAP) +
+      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
+      CONTROL_GAP +
+      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)) +
+      CONTROL_GAP +
+      visualWidth(counterText) <=
+      tableContent;
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -1033,62 +1478,159 @@ export function Dashboard({
       : notice !== undefined
         ? { tone: 'warning', text: notice }
         : activityLine;
+  // The loading card and a running update's window say how the work goes, so
+  // the activity line under them says nothing rather than say it twice.
+  const windowSays =
+    shownActivity === activityLine &&
+    (shownWindow === 'loading' || (shownWindow === 'update' && running !== undefined));
 
-  return (
-    <box
-      width="100%"
-      height="100%"
-      flexDirection="column"
-      border
-      borderStyle="rounded"
-      borderColor={theme.muted}
-      paddingLeft={FRAME_PADDING}
-      paddingRight={FRAME_PADDING}
-    >
-      <TabBar
-        tabs={tabs}
-        marks={tabs.map((t) =>
-          t.id === DOCTOR_TAB
-            ? loadMark(doctorState.step === 'running', doctorState.step === 'failed')
-            : t.id === BUNDLES_TAB
-              ? loadMark(bundleState.step === 'loading', bundleState.step === 'failed')
-              : tabMark(t.id, checks),
-        )}
-        selected={selected}
-        width={inner}
-        badges={fit.badges}
-        roundPills={roundPills}
+  // The windows' screen.
+  const screen = { width, height };
+  // A large window's wheel and thumb drag move its view.
+  const pagerMouse = {
+    onScroll: (notches: number) => windowTo(windowFirst + notches * WHEEL_ROWS),
+    onDrag: (from: number, cells: number) =>
+      windowTo(topForDrag(laidOut.length, pageRows, from, cells)),
+  };
+  const pager = (
+    title: string,
+    status: PagerStatus,
+    button?: { node: ReactNode; cells: number },
+  ) => (
+    <PagerWindow
+      box={bigBox}
+      screen={screen}
+      title={title}
+      lines={laidOut}
+      top={windowFirst}
+      following={following && !runDone}
+      status={status}
+      button={button}
+      colors={theme}
+      onClose={closeWindow}
+      {...pagerMouse}
+    />
+  );
+  // The step the update is on, from the last step line it said.
+  const lastStep = [...runLog.said].reverse().find((line) => line.step !== undefined)?.step;
+  const copyLabel = copied ? `${GLYPHS.success} Copied` : 'Copy to clipboard';
+  const window =
+    shownWindow === 'loading' ? (
+      <LoadingCard
+        lines={plugins.map((p) => ({
+          name: pluginNames[plugins.indexOf(p)] ?? p.manifest.id,
+          ...loadingLine(checks.get(p.manifest.id), checkTimes.get(p.manifest.id), spinner),
+        }))}
+        answered={[...checks.values()].filter((c) => c.state !== 'checking').length}
+        screen={screen}
         colors={theme}
+        onClose={closeWindow}
       />
-      <Panel
-        rule={scrolling ? theme.muted : theme.selection}
-        title={
-          titleParts.length === 0
-            ? undefined
-            : {
-                text: titleParts.join(spaces(TITLE_PART_GAP)),
-                // While the filter is typed, the rule's words take the cursor's colour.
-                color: filtering ? theme.selection : theme.muted,
-                align: 'right',
-              }
+    ) : shownWindow === 'doctor' ? (
+      pager(
+        'Doctor',
+        doctorState.step === 'running'
+          ? { glyph: spinner, glyphColor: theme.accent, text: 'Checking' }
+          : {
+              text:
+                doctorState.step === 'done'
+                  ? `Ran ${doctorState.report.sections.reduce((n, sec) => n + sec.results.length, 0)} checks`
+                  : '',
+            },
+      )
+    ) : shownWindow === 'help' ? (
+      pager('Help', { text: `macup ${ABOUT.version}` })
+    ) : shownWindow === 'update' ? (
+      pager(
+        runDone ? 'Update finished' : 'Updating',
+        // Once the run ends, its Summary says how it went, so the row holds only Copy and the place.
+        runDone || lastStep === undefined
+          ? { text: '' }
+          : {
+              glyph: spinner,
+              glyphColor: theme.accent,
+              // The step reads as the design gives it (#446, #548): `4 / 11`.
+              text: `${lastStep.index} / ${lastStep.total}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
+            },
+        runDone
+          ? {
+              node: (
+                <WindowButton
+                  label={copyLabel}
+                  cap={capFor(BUTTON_KEYS.copy)}
+                  colors={theme}
+                  onPress={() => pressButton(BUTTON_KEYS.copy)}
+                />
+              ),
+              cells: windowButtonCells(copyLabel, capFor(BUTTON_KEYS.copy)),
+            }
+          : undefined,
+      )
+    ) : shownWindow === 'system' ? (
+      <SystemWindow
+        lines={
+          doctorState.step === 'done'
+            ? systemLines(
+                doctorState.report,
+                windowInner({ ...bigBox, width: smallWindowWidth(width) }),
+              )
+            : []
         }
-        grow
+        waiting={doctorState.step === 'failed' ? doctorState.reason : 'Checking'}
+        screen={screen}
+        colors={theme}
+        onClose={closeWindow}
+      />
+    ) : shownWindow === 'about' ? (
+      <AboutWindow
+        screen={screen}
+        colors={theme}
+        cap={capFor(BUTTON_KEYS.star)}
+        onStar={() => pressButton(BUTTON_KEYS.star)}
+        onClose={closeWindow}
+      />
+    ) : null;
+
+  // The package card and the Selected card under it.
+  const cards = (
+    <>
+      <Card
+        title={cardTitle}
+        focused={!scrolling}
+        rows={cardRows}
+        gap={fit.barGap}
+        onMouseDown={keepLayer}
+        colors={theme}
+        {...(table
+          ? scrollable(
+              {
+                length: rows.length,
+                size: split.table,
+                first,
+                offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
+              },
+              viewTo,
+            )
+          : bundleList
+            ? scrollable(
+                {
+                  length: bundleLength,
+                  size: bundlePage,
+                  first: bundleFirst,
+                  // Above the list: its head, and an open bundle's supplier line.
+                  offset: bundleArea - bundlePage,
+                },
+                bundleViewTo,
+              )
+            : {})}
       >
-        {help ? (
-          // The help has the table's rows, its head's, and the detail strip's it hides.
-          <HelpOverlayView
-            rows={overlayRows(fit, split.table)}
-            width={content}
-            roundPills={roundPills}
-            colors={theme}
-          />
-        ) : overlay ? (
+        {overlay ? (
           <SearchOverlayView
             search={search}
             tracked={tracked}
             spinner={spinner}
             rows={split.table}
-            width={content}
+            width={tableContent}
             roundPills={roundPills}
             colors={theme}
           />
@@ -1096,7 +1638,7 @@ export function Dashboard({
           <BundlePreviewBody
             state={previewing}
             rows={bundleArea}
-            width={content}
+            width={tableContent}
             spinner={spinner}
             colors={theme}
           />
@@ -1106,33 +1648,56 @@ export function Dashboard({
             view={bundleView}
             first={bundleFirst}
             rows={bundleArea}
-            width={content}
+            width={tableContent}
             spinner={spinner}
             roundPills={roundPills}
             colors={theme}
+            onPress={bundleTab.place}
           />
-        ) : onDoctor ? (
-          report !== undefined ? (
-            <DoctorView lines={report} top={top} rows={doctorRows} colors={theme} />
-          ) : (
-            <Blank
-              state={
-                doctorState.step === 'failed'
-                  ? doctorFailed(doctorState.reason)
-                  : doctorRunning(spinner)
-              }
-              rows={doctorRows}
-              width={content}
-              indent={0}
-              colors={theme}
-            />
-          )
         ) : (
           <>
+            <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+              {trackable ? (
+                <Segments
+                  segments={segments}
+                  active={view === 'installed' ? 1 : 0}
+                  cap={capFor(BUTTON_KEYS.view)}
+                  colors={theme}
+                  onPick={(i) => pickView(i === 1)}
+                />
+              ) : null}
+              <box flexGrow={1} />
+              {filterText === '' ? null : (
+                <text wrapMode="none" fg={theme.selection}>
+                  {`${filterText}${spaces(CONTROL_GAP)}`}
+                </text>
+              )}
+              <HeaderButton
+                label={updateLabel}
+                cap={capFor(BUTTON_KEYS.update)}
+                live={canUpdate}
+                colors={theme}
+                onPress={() => pressButton(BUTTON_KEYS.update)}
+              />
+              <text>{spaces(CONTROL_GAP)}</text>
+              <HeaderButton
+                label={updateAllLabel}
+                cap={capFor(BUTTON_KEYS.updateAll)}
+                live={outdated.length > 0 && running === undefined}
+                colors={theme}
+                onPress={() => pressButton(BUTTON_KEYS.updateAll)}
+              />
+              {showCounter ? (
+                <text wrapMode="none" fg={theme.muted}>
+                  {`${spaces(CONTROL_GAP)}${counterText}`}
+                </text>
+              ) : null}
+            </box>
             <TableHead
               columns={columns}
               widths={widths}
               showTracked={marksTracked}
+              short={short}
               colors={theme}
             />
             {rows.length === 0 ? (
@@ -1147,7 +1712,7 @@ export function Dashboard({
                   spinner,
                 })}
                 rows={split.table}
-                width={content}
+                width={tableContent}
                 indent={ROW_MARKER}
                 colors={theme}
               />
@@ -1162,42 +1727,219 @@ export function Dashboard({
                     marked={marks.marked.has(row.key)}
                     changing={row.key === changing ? changingText : undefined}
                     showTracked={marksTracked}
+                    short={short}
                     columns={columns}
                     widths={widths}
                     colors={theme}
+                    onPress={() => pressRow(first + i)}
                   />
                 ))
             )}
           </>
         )}
-      </Panel>
-      {detail && onBundles ? (
-        <Panel rule={theme.muted} gap={fit.gap} height={RULE_ROWS + BUNDLE_DETAIL_LINES}>
-          <BundleStrip view={bundleView} width={content} colors={theme} />
-        </Panel>
-      ) : detail ? (
-        <Panel rule={theme.muted} gap={fit.gap} height={DETAIL_ROWS}>
-          <DetailStrip row={rows[at]} width={content} colors={theme} />
-        </Panel>
-      ) : null}
-      {split.drawer > 0 ? (
-        <Drawer
-          view={drawer.view}
-          empty={drawer.empty}
-          focused={scrolling}
-          height={split.drawer}
-          gap={split.gap}
-          width={content}
+      </Card>
+      {detail ? (
+        <Card
+          title="Selected"
+          focused={false}
+          rows={(onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES) + DIVIDER_ROWS}
+          divider={DETAIL_DIVIDER}
+          gap={fit.gap}
           colors={theme}
+        >
+          {onBundles ? (
+            <BundleStrip view={bundleView} width={tableContent} colors={theme} />
+          ) : (
+            <DetailStrip
+              row={rows[at]}
+              marked={marks.marked.size}
+              width={tableContent}
+              colors={theme}
+            />
+          )}
+        </Card>
+      ) : null}
+    </>
+  );
+
+  // The Info sidebar's card, or its window where the screen is too narrow
+  // (#497): the package's name in its title, then what its command printed,
+  // scrolled by the wheel and its thumb when it is longer than the card.
+  const infoTitle = `Info ${infoSubject?.name ?? ''}`.trimEnd();
+  const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
+  // The window is as wide as the small windows, and as tall as its lines,
+  // short of the top bar and the bottom bar.
+  const infoWindowWidth = centredBox(smallWindowWidth(width), 0, width, height).width;
+  const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
+  const infoView = infoLines(infoEntry, infoInner, spinner);
+  const infoBox = centredBox(
+    infoWindowWidth,
+    infoWindowRows(infoView.length, height),
+    width,
+    height,
+  );
+  const infoSize = infoFloats
+    ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
+    : cardRows + (detail ? DETAIL_ROWS + fit.gap : 0);
+  const lastInfoTop = Math.max(0, infoView.length - infoSize);
+  const infoFirst = Math.min(infoTop, lastInfoTop);
+  const infoScroll = scrollable(
+    { length: infoView.length, size: infoSize, first: infoFirst, offset: 0 },
+    (top) => setInfoTop(Math.max(0, Math.min(lastInfoTop, top))),
+  );
+  const infoBody = <LinesView lines={infoView} top={infoFirst} rows={infoSize} colors={theme} />;
+  const infoCard = (
+    <Card
+      title={infoTitle}
+      focused={false}
+      rows={infoSize}
+      gap={fit.barGap}
+      colors={theme}
+      {...infoScroll}
+    >
+      {infoBody}
+    </Card>
+  );
+
+  return (
+    <box
+      width="100%"
+      height="100%"
+      {...(theme.screen === undefined ? {} : { backgroundColor: theme.screen })}
+    >
+      <box
+        width="100%"
+        height="100%"
+        flexDirection="column"
+        paddingLeft={SCREEN_PADDING}
+        paddingRight={SCREEN_PADDING}
+        onMouseDown={closeLayer}
+      >
+        <TabBar
+          tabs={tabs}
+          plugins={plugins.length}
+          short={width < PLUGIN_COUNT_MIN_WIDTH}
+          marks={tabs.map((t) =>
+            t.id === BUNDLES_TAB
+              ? loadMark(bundleState.step === 'loading')
+              : tabMark(t.id, plugins, tracked, checks),
+          )}
+          selected={selected}
+          width={inner}
+          badges={fit.badges}
+          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
+            ([label, cap]) => ({
+              label,
+              cap,
+              onPress: (event: MouseEvent) => {
+                // Info shows beside the search results, so its click is
+                // not one outside them that closes them (#561).
+                if (cap === INFO_KEY) event.stopPropagation();
+                pressButton(cap);
+              },
+            }),
+          )}
+          keep={WINDOW_BUTTONS_KEPT}
+          alt={alt}
+          roundPills={roundPills}
+          colors={theme}
+          onOpen={openTab}
+        />
+        {infoDocked ? (
+          <box flexDirection="row" flexShrink={0}>
+            <box flexDirection="column" flexGrow={1}>
+              {cards}
+            </box>
+            <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
+              {infoCard}
+            </box>
+          </box>
+        ) : (
+          cards
+        )}
+        {split.drawer > 0 ? (
+          <Drawer
+            view={drawer.view}
+            empty={drawer.empty}
+            focused={scrolling}
+            height={split.drawer}
+            gap={split.gap}
+            width={content}
+            colors={theme}
+            onView={drawer.viewFrom}
+          />
+        ) : null}
+        {windowSays ? (
+          <box height={ACTIVITY_ROWS} flexShrink={0} />
+        ) : (
+          <ActivityLine
+            line={shownActivity}
+            spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+            width={inner}
+            colors={theme}
+          />
+        )}
+        <HintLine
+          hints={hints}
+          width={inner}
+          roundPills={roundPills}
+          colors={theme}
+          onPress={pressHint}
+        />
+      </box>
+      {window}
+      {shownWindow === undefined && infoFloats ? (
+        <FloatingWindow
+          box={infoBox}
+          screen={screen}
+          title={infoTitle}
+          colors={theme}
+          onClose={closeWindow}
+          {...infoScroll}
+        >
+          {infoBody}
+        </FloatingWindow>
+      ) : null}
+      {menu !== undefined ? (
+        <ActionsMenu
+          title={
+            marks.marked.size > 0
+              ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
+              : `Actions for: ${rows[at]?.name ?? ''}`
+          }
+          entries={entries}
+          cursor={menu.cursor}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onRun={runEntry}
+          onClose={() => setMenu(undefined)}
+        />
+      ) : uninstalling !== undefined ? (
+        <UninstallDialog
+          rows={uninstalling.rows}
+          focus={uninstalling.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={uninstall}
+          onNo={() => setUninstalling(undefined)}
+        />
+      ) : updatingAll !== undefined ? (
+        <UpdateAllDialog
+          rows={outdated}
+          where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
+          focus={updatingAll.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={updateAll}
+          onNo={() => setUpdatingAll(undefined)}
         />
       ) : null}
-      <ActivityLine
-        line={shownActivity}
-        spinner={shownActivity.tone === 'checking' ? spinner : undefined}
-        width={inner}
-        colors={theme}
-      />
-      <HintLine hints={hints} width={inner} colors={theme} />
+      {themes.flash === undefined ? null : (
+        <ThemeFlash change={themes.flash} screen={screen} colors={theme} />
+      )}
     </box>
   );
 }

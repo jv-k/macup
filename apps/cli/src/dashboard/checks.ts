@@ -66,7 +66,7 @@ const seconds = (ms: number): string => {
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
 /**
- * What a backend's failed check or search says: what happened, then what to
+ * What a backend's failed check, search or info command says: what happened, then what to
  * do, then the backend's own message as it gave it. An unavailable backend
  * names the command it misses, read again from `onPath`, and a backend with
  * no applist key has nothing to remove.
@@ -75,14 +75,14 @@ export function problemText(
   plugin: Plugin,
   err: unknown,
   onPath: (cmd: string) => boolean,
-  doing: 'check' | 'search' = 'check',
+  doing: 'check' | 'search' | 'info' = 'check',
 ): string {
   const { id, requires, configKeys } = plugin.manifest;
   if (err instanceof ErrPluginUnavailable) {
     const missing = requires.find((bin) => !onPath(bin));
     const [what, fix] =
       missing === undefined
-        ? [`The ${id} backend is not available (${err.reason}).`, 'Fix that']
+        ? [`The ${id} plugin is not available (${err.reason}).`, 'Fix that']
         : [`The ${missing} command is not installed.`, 'Install it'];
     const todo =
       configKeys.length === 0
@@ -91,7 +91,7 @@ export function problemText(
     return `${what} ${todo}`;
   }
   // What to do comes before the backend's message, so a cut line keeps it.
-  const again = doing === 'check' ? ' Press r to check again.' : '';
+  const again = doing === 'check' ? ' Press alt+r to check again.' : '';
   return `The ${id} ${doing} failed.${again} ${errorMessage(err)}`;
 }
 
@@ -123,7 +123,7 @@ export async function checkBackend(
     if (err instanceof ProbeTimeoutError) {
       // No backend message to relay: the time limit is the whole story.
       const what = `The ${plugin.manifest.id} check took longer than ${seconds(timeoutMs)}.`;
-      return { state: 'timed-out', reason: `${what} Press r to check again.`, detail: what };
+      return { state: 'timed-out', reason: `${what} Press alt+r to check again.`, detail: what };
     }
     const state = err instanceof ErrPluginUnavailable ? 'unavailable' : 'failed';
     const reason = problemText(plugin, err, (cmd) => deps.exec.onPath(cmd));

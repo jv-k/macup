@@ -60,6 +60,8 @@ export interface PluginDoc {
     track: boolean;
     untrack: boolean;
     outdated: boolean;
+    /** Whether the plugin offers `macup <plugin> info` (ADR 0094). */
+    info: boolean;
   };
   commands: CommandDoc[];
 }
@@ -235,6 +237,7 @@ function pluginDoc(plugin: Plugin): PluginDoc {
       track: m.capabilities.track,
       untrack: m.capabilities.untrack,
       outdated: m.capabilities.outdated,
+      info: m.capabilities.info === true,
     },
     // Every flag the verb accepts, --subtype included: the reference lists
     // what the parser takes, where the shells offer only the shortcuts.
@@ -330,7 +333,7 @@ export function docsMetadata(): DocsMetadata {
         key: 'skip',
         type: 'Record<plugin, string[]>',
         description:
-          'Packages excluded from all updates. A plugin entry may instead be a per-subtype map (`skip.brew.casks`). `skip.all` lists backend ids to leave out of `macup all install` and `macup all update`.',
+          'Packages excluded from all updates. A plugin entry may instead be a per-subtype map (`skip.brew.casks`). `skip.all` lists plugin ids to leave out of `macup all install` and `macup all update`.',
       },
       {
         key: 'notify',

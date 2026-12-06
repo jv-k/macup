@@ -79,3 +79,36 @@ takes them, in the same precedence as before.
 - The hint line shows fewer keys while a verb runs.
 - The pager's `PAGER_HINTS` and its key loop stay outside the key map. They share only
   `ui/hints.ts` and the scroll keys of `ui/scroll-keys.ts`.
+
+## Amendment: typing filters, and every shortcut moves to Alt (2026-12-06, #558)
+
+The owner decided that typing on a table filters it at once. A shortcut on a bare letter would
+eat the letter the filter needs, so every shortcut moved to Alt with the letter it had: `alt+u`
+updates, `alt+U` updates all, `alt+1` to `alt+9` open a tab, `alt+?` opens the help and `alt+q`
+quits. The key map stays the one table of keys, and the routing, the hint line, the help and the
+Alt key caps of #535 all read it.
+
+- On a package table, the ALL tab and the bundle table, a key that types one character, with no
+  Alt, Ctrl or Super, adds it to the filter, and Backspace takes one off. Nothing opens the filter
+  first, so the filter layer is gone and `/` is a character of the filter. `j`, `k`, `g` and `G`
+  type there too, and only the keys that type nothing stay bare: the arrows, Enter, Escape, Tab,
+  Shift-Tab, Space, PgUp, PgDn, Home, End and Backspace.
+- A modal layer takes no filter text, so its keys stay bare: a window's `q`, `r`, `y`, `g` and
+  `G`, the Actions menu's entry keys, a dialog's `y` and `n` and a preview's `y`. Alt with one of
+  them acts as the bare key, so each `alt+` key the help lists works everywhere.
+- Escape steps back one layer at a time: it closes the window or menu on top, gives back the
+  drawer's scroll keys or leaves an open bundle, then clears the filter, then the marks, then
+  quits. A `back` layer under every tab holds the last two steps. Ctrl-C quits from any view.
+- A click on a hint, a button or a top bar button sends Alt with its key, so it routes as the
+  key does.
+- macOS Terminal.app and iTerm2 type a character for Option with a key unless Option is set to
+  act as Meta. The Help window and the docs' Dashboard page name the setting for each. A terminal
+  that speaks the kitty keyboard protocol reports Alt by itself.
+
+Alternatives: a filter opened by `/`, as before, keeps one key for the filter but makes every
+search two steps, which the owner ruled out. Ctrl as the modifier collides with the terminal's own
+chords (Ctrl-C, Ctrl-Z, Ctrl-S), and Command is the terminal app's own on macOS.
+
+Consequences: the hint line's caps are wider, so a narrow line drops more hints, and `alt+? Help`
+and `alt+q Quit` need 25 columns. A Mac user on Terminal.app or iTerm2 has to change one setting
+before the shortcuts work.

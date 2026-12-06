@@ -35,7 +35,9 @@ import {
   type ApplistWriteResult,
   MUTATE_VERBS,
   type PolicyStore,
+  explicitRef,
   listPackages,
+  packageInfo,
   pinPackage,
   skipPackages,
   trackPackages,
@@ -362,6 +364,29 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
   }
 }
 
+/**
+ * `macup <plugin> info <name>` (#497): the backend's own info command for one
+ * package, its lines printed as it printed them, or under `--json` the
+ * document `{ name, command, lines }`.
+ * @throws whatever {@link packageInfo} threw: `ErrPluginUnavailable` for a
+ * missing backend, or the command's failure, which names it.
+ */
+export async function showInfo(
+  plugin: Plugin,
+  deps: CommandDeps,
+  name: string,
+  subtype: string | undefined,
+): Promise<void> {
+  const info = await withSpinner(deps, `Asking ${plugin.manifest.displayName} about ${name}…`, () =>
+    packageInfo(plugin, makeCtx(deps), explicitRef(plugin, name, subtype)),
+  );
+  if (log.isJsonOutput()) {
+    log.printDocument({ name, command: info.command, lines: info.lines });
+    return;
+  }
+  log.print(info.lines.join('\n'));
+}
+
 /** The flags and positionals one `install` takes, resolved. */
 export interface InstallFlags {
   /** The subtype whose applist key the tracked refs come from; the first declared when unset. */
@@ -674,6 +699,19 @@ export function commandsFromManifest(plugin: Plugin, deps: CommandDeps): Command
         reportWrite(result, 'unskip', ({ pluginId, names: unskipped }) =>
           log.print(log.success(`Unskipped (${pluginId}): ${unskipped.join(', ')}`)),
         );
+      },
+    });
+  }
+
+  const info = verb('info');
+  if (info) {
+    subCommands.info = defineCommand({
+      ...commandDefOf(info),
+      /** @throws ErrUsage on an argument error (see `readVerbArgs`); otherwise see {@link showInfo}. */
+      async run({ args, rawArgs }) {
+        // citty has already rejected a missing name.
+        const { subtype, names } = readVerbArgs(plugin, info, { args, rawArgs });
+        await showInfo(plugin, deps, names[0] as string, subtype);
       },
     });
   }

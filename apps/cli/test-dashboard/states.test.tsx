@@ -2,8 +2,7 @@
 // nothing to show draws a short title, one line that says why, and where it
 // helps what to do next, in words that name no key (#479). A backend's check
 // has a time limit, past which its tab is timed out, apart from failed, until
-// r checks it again. The doctor tab shows the system box and the doctor's
-// sections, and r runs them again.
+// r checks it again. The Doctor window's own states are in windows.test.tsx.
 
 import { describe, expect, it } from 'bun:test';
 import { SPINNER_FRAMES } from '../src/ui/theme';
@@ -14,6 +13,7 @@ import {
   type RenderOptions,
   TAB,
   type View,
+  pressAlt,
   renderDashboard,
   searchNpm,
   tabTo,
@@ -25,7 +25,7 @@ const SPINNER_FRAME_MS = 150;
 /** The activity line: two rows above the frame's foot, without the frame's side. */
 const activityLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 3] ?? '').slice(1).trim();
+  return (rows[rows.length - 2] ?? '').slice(1).trim();
 };
 
 describe('the blank, loading and error states', () => {
@@ -88,13 +88,14 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.system);
       },
-      says: ['No updates available', 'The system backend has nothing pending.'],
+      says: ['No updates available', 'The system plugin has nothing pending.'],
     },
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
-      steps: async () => {},
-      says: ['Checking', 'Waiting for 9 of 9 backends to answer.'],
+      // Escape closes the loading card over it (#446).
+      steps: (view) => view.pressEscape(),
+      says: ['Checking', 'Waiting for the plugins to answer.'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -102,9 +103,9 @@ describe('the blank, loading and error states', () => {
       steps: async (view) => {
         await view.answer();
         await tabTo(view, TAB.xcode);
-        await view.press(() => view.mockInput.pressKey('s'));
+        await pressAlt(view, 's');
       },
-      says: ['XCODE has no search. Press s on a tab that tracks packages.'],
+      says: ['XCODE has no search. Press alt+s on a tab that tracks packages.'],
     },
     {
       state: 'search with no results',
@@ -124,22 +125,9 @@ describe('the blank, loading and error states', () => {
       options: {},
       steps: async (view) => {
         await view.answer();
-        await view.press(() => view.mockInput.pressKey('o'));
+        await pressAlt(view, 'o');
       },
       says: ['No output yet', 'What a verb prints shows here while it runs.'],
-    },
-    {
-      state: 'the doctor tab when its checks fail',
-      options: { doctorFails: true },
-      steps: async (view) => {
-        await view.press(() => view.mockInput.pressTab({ shift: true }));
-        await view.answer();
-      },
-      says: [
-        'Doctor failed',
-        'The config check could not read the applist',
-        'Run the checks again.',
-      ],
     },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);
@@ -156,13 +144,20 @@ describe('the blank, loading and error states', () => {
   it('turns the spinner while the backends are checked', async () => {
     const view = await renderDashboard(120, 24);
     try {
+      // After the first load, a check that runs again shows on the activity line (#446).
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'r');
       const before = activityLine(view.captureCharFrame());
       // Past one spinner frame: a still glyph would not have moved.
       await view.wait(SPINNER_FRAME_MS);
       const after = activityLine(view.captureCharFrame());
 
-      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 backends`);
-      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 backends`);
+      const frame = SPINNER_FRAMES.indexOf(before.charAt(0));
+      expect(before).toStartWith(`${SPINNER_FRAMES[frame]} Checking 9 of 9 plugins`);
+      expect(after).toStartWith(
+        `${SPINNER_FRAMES[(frame + 1) % SPINNER_FRAMES.length]} Checking 9 of 9 plugins`,
+      );
     } finally {
       await view.dispose();
     }
@@ -170,7 +165,7 @@ describe('the blank, loading and error states', () => {
 });
 
 describe('the check time limit', () => {
-  it('times out a hanging backend apart from a failure, and r checks it again', async () => {
+  it('times out a hanging backend apart from a failure, and alt+r checks it again', async () => {
     const view = await renderDashboard(120, 24, { hang: ['npm'], checkTimeoutMs: 20 });
     try {
       await view.answer();
@@ -178,51 +173,15 @@ describe('the check time limit', () => {
       const timedOut = view.captureCharFrame();
       view.unhang();
       view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
+      await pressAlt(view, 'r');
       await view.answer();
       const again = view.captureCharFrame();
 
-      expect(timedOut).toContain('NPM 1 ◷');
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
       expect(activityLine(timedOut)).toContain('1 timed out: npm');
-      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↑ Outdated/);
+      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
-    } finally {
-      await view.dispose();
-    }
-  });
-});
-
-describe('the doctor tab', () => {
-  it('shows the system box and the doctor sections, and r runs them again', async () => {
-    const view = await renderDashboard(120, 40);
-    try {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
-      await view.answer();
-      const report = view.captureCharFrame();
-      view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
-      const running = view.captureCharFrame();
-      await view.answer();
-
-      expect(report).toMatchSnapshot();
-      for (const text of [
-        '╭─ SYSTEM',
-        'Apple M4 Pro (arm64)',
-        'brew 4.4.6, npm 10.9.0',
-        'ENVIRONMENT',
-        '! PATH',
-        '↳ Put /opt/homebrew/bin before /usr/bin',
-        '1 ok, 1 warning, 1 error',
-        'r Run again',
-      ])
-        expect(report).toContain(text);
-      expect(running).toContain('Running checks');
-      expect(running).toContain(
-        'Checking the environment, the config, every backend and the shell.',
-      );
-      expect(view.captureCharFrame()).toBe(report);
     } finally {
       await view.dispose();
     }

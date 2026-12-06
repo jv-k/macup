@@ -1,15 +1,36 @@
 // The gallery (#333): every view of the dashboard at 80x24, 120x40 and 200x60,
-// under the default theme (monokai), basic and mono, committed so a change to
-// any surface shows up as a diff a person can read. A theme sets colours only,
-// so basic draws the same characters as monokai, and mono differs only where
-// a key cap trades its background for brackets. The snapshot keeps the
-// monokai frame whole and, for mono, only the rows that differ.
+// under every theme (#447), committed so a change to any surface shows up as a
+// diff a person can read. A theme sets colours only, so every theme but mono
+// draws the same characters as Monokai Modern, the default, and mono differs
+// only where a key cap trades its background for brackets. The
+// snapshot keeps the Monokai Modern frame whole and, for mono, only the rows
+// that differ. The floating windows (#446) are scenes of their own: the
+// loading card, Doctor, System, Help, About and Update. So is the Dashboard
+// with Alt held, its keys shown on its tabs and buttons (#535), and the Info
+// sidebar (#497), a floating window at 80x24. So are the views the final
+// review found missing (#447): marked rows, the Actions menu, the Update all
+// and Uninstall dialogs, a bundle's install and back-out previews, a back-out
+// refused, and the drawer with a verb's output.
+//
+// The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
+// each theme's frame is checked against Monokai Modern's, character for
+// character, and each part of the sidebar against the colour its role takes
+// in that theme. The snapshot lists those colours, a row a theme.
 //
 // A frame's run of identical rows, the empty part of a tall table, is kept
 // as its first row and a count, so the tall frames stay short enough to read.
 
 import { describe, expect, it } from 'bun:test';
-import type { ThemeName } from '../src/ui/theme';
+import { RGBA } from '@opentui/core';
+import { sgrColor } from '../src/dashboard/colors';
+import { INFO_DOCK_MIN_WIDTH } from '../src/dashboard/layout';
+import {
+  DEFAULT_THEME,
+  type Role,
+  THEME_NAMES,
+  type ThemeName,
+  themeColors,
+} from '../src/ui/theme';
 import {
   BREW_ONLY,
   BUNDLED,
@@ -19,12 +40,25 @@ import {
   type View,
   openDoctor,
   openTab,
+  pressAlt,
+  pressKey,
   renderDashboard,
   searchNpm,
   typeText,
 } from './harness';
 
-const key = (view: View, name: string) => view.press(() => view.mockInput.pressKey(name));
+/** Move the cursor down `times` rows, one frame. */
+const down = (view: View, times: number) =>
+  view.press(() => {
+    for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
+  });
+
+/** Open the BUNDLES tab, let its read answer, and move to the bundle `rows` rows down. */
+async function onBundle(view: View, rows: number): Promise<void> {
+  await openTab(view, TAB.bundles);
+  await view.answer();
+  await down(view, rows);
+}
 
 /** One view: how to reach it, and the applist and backends it starts from. */
 interface Scene {
@@ -34,13 +68,63 @@ interface Scene {
 }
 
 const SCENES: readonly Scene[] = [
-  { name: 'ALL, checking', options: { applist: '' }, steps: async () => {} },
+  { name: 'loading card, checking', options: { applist: '' }, steps: async () => {} },
+  // The tracked rows under the card, and each plugin's result and time once
+  // it answers, while npm still checks.
+  {
+    name: 'loading card, part answered',
+    options: { hang: ['npm'] },
+    steps: async (view) => {
+      await view.wait(1300);
+      await view.answerAllButHung();
+    },
+  },
   { name: 'ALL, tracked', steps: (view) => view.answer() },
+  // Alt held over the kitty keyboard protocol: each tab and button shows its key (#535).
+  {
+    name: 'ALL, Alt held',
+    options: { kitty: true },
+    steps: async (view) => {
+      await view.answer();
+      await view.alt(true);
+    },
+  },
+  {
+    name: 'ALL, two marked',
+    steps: async (view) => {
+      await view.answer();
+      await pressKey(view, ' ');
+      await down(view, 3);
+      await pressKey(view, ' ');
+    },
+  },
+  {
+    name: 'actions menu',
+    steps: async (view) => {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'update all, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'U');
+    },
+  },
+  {
+    name: 'uninstall, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+      await pressKey(view, 'd');
+    },
+  },
   {
     name: 'ALL, all installed',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'a');
+      await pressAlt(view, 'a');
     },
   },
   // A tab can start a read of its own as it opens (BUNDLES reads its
@@ -58,17 +142,44 @@ const SCENES: readonly Scene[] = [
     name: 'BREW, all installed',
     steps: async (view) => {
       await openTab(view, TAB.brew);
-      await key(view, 'a');
+      await pressAlt(view, 'a');
+    },
+  },
+  { name: 'doctor window', steps: openDoctor },
+  { name: 'doctor window, failed', options: { doctorFails: true }, steps: openDoctor },
+  {
+    name: 'system window',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'S');
+      await view.answer();
     },
   },
   {
-    name: 'DOCTOR',
-    steps: openDoctor,
+    name: 'about window',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'A');
+    },
   },
+  // The Info sidebar for the row at the cursor (#497), which floats at 80x24.
   {
-    name: 'DOCTOR, failed',
-    options: { doctorFails: true },
-    steps: openDoctor,
+    name: 'info sidebar',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'I');
+      await view.answer();
+    },
+  },
+  // The same while the command runs: the command after its `$`, the spinner
+  // under it (ADR 0094).
+  {
+    name: 'info sidebar, running',
+    steps: async (view) => {
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'I');
+    },
   },
   {
     name: 'BUNDLES, read',
@@ -82,12 +193,48 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, a bundle open',
     options: BUNDLED,
     steps: async (view) => {
-      await openTab(view, TAB.bundles);
-      await view.answer();
-      await view.press(() => {
-        for (let i = 0; i < 4; i++) view.mockInput.pressArrow('down');
-      });
+      await onBundle(view, 4);
       await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'BUNDLES, install preview',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 4);
+      await pressAlt(view, 'i');
+      await view.answer();
+    },
+  },
+  {
+    name: 'BUNDLES, back-out preview',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 5);
+      await pressAlt(view, 'x');
+      await view.answer();
+    },
+  },
+  // base is not adopted, so there is nothing to back out, and the activity line says why.
+  {
+    name: 'BUNDLES, back-out refused',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 0);
+      await pressAlt(view, 'x');
+      await view.answer();
+    },
+  },
+  // The back-out's report streams into the drawer.
+  {
+    name: 'drawer, with output',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 5);
+      await pressAlt(view, 'x');
+      await view.answer();
+      await pressKey(view, 'y');
+      await view.answer();
     },
   },
   {
@@ -114,7 +261,6 @@ const SCENES: readonly Scene[] = [
     name: 'filter',
     steps: async (view) => {
       await view.answer();
-      await key(view, '/');
       await typeText(view, 'rip');
     },
   },
@@ -122,7 +268,6 @@ const SCENES: readonly Scene[] = [
     name: 'filter, no match',
     steps: async (view) => {
       await view.answer();
-      await key(view, '/');
       await typeText(view, 'zzz');
     },
   },
@@ -130,14 +275,14 @@ const SCENES: readonly Scene[] = [
     name: 'search, pick a backend',
     steps: async (view) => {
       await view.answer();
-      await key(view, 's');
+      await pressAlt(view, 's');
     },
   },
   {
     name: 'search, query',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 's');
+      await pressAlt(view, 's');
       await typeText(view, 'prettier');
     },
   },
@@ -148,36 +293,44 @@ const SCENES: readonly Scene[] = [
     name: 'search, no target',
     steps: async (view) => {
       await openTab(view, TAB.xcode);
-      await key(view, 's');
+      await pressAlt(view, 's');
     },
   },
   {
-    name: 'help',
+    name: 'help window',
     steps: async (view) => {
       await view.answer();
-      await key(view, '?');
+      await pressAlt(view, '?');
+    },
+  },
+  {
+    name: 'help window, paged to the end',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, '?');
+      await view.press(() => view.mockInput.pressKey('G'));
     },
   },
   {
     name: 'drawer, no output',
     steps: async (view) => {
       await view.answer();
-      await key(view, 'o');
+      await pressAlt(view, 'o');
     },
   },
   {
-    name: 'drawer, a verb running',
+    name: 'update window, running',
     steps: async (view) => {
       await openTab(view, TAB.npm);
       view.hold();
-      await key(view, 'u');
+      await pressAlt(view, 'u');
     },
   },
   {
-    name: 'drawer, a verb done',
+    name: 'update window, finished',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 'u');
+      await pressAlt(view, 'u');
       await view.answer();
     },
   },
@@ -185,7 +338,7 @@ const SCENES: readonly Scene[] = [
     name: 'untrack, confirm',
     steps: async (view) => {
       await openTab(view, TAB.npm);
-      await key(view, 't');
+      await pressAlt(view, 't');
     },
   },
 ];
@@ -195,9 +348,6 @@ const SIZES = [
   [120, 40],
   [200, 60],
 ] as const;
-
-/** The themes the gallery draws in: the default, the terminal's own colours, and none. */
-const THEMES: readonly ThemeName[] = ['monokai', 'basic', 'mono'];
 
 /** `frame` with each run of identical rows kept as its first row and a count. */
 function collapse(frame: string): string {
@@ -230,19 +380,86 @@ describe('the gallery', () => {
   );
 
   it.each(cases)('draws $name at $size', async ({ options, steps, width, height }) => {
-    const frames: string[] = [];
-    for (const theme of THEMES) {
+    const frames = new Map<ThemeName, string>();
+    for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
       const view = await renderDashboard(width, height, { ...options, theme });
       try {
         await steps(view);
-        frames.push(view.captureCharFrame());
+        frames.set(theme, view.captureCharFrame());
       } finally {
         await view.dispose();
       }
     }
-    const [monokai = '', basic = '', mono = ''] = frames;
+    const modern = frames.get(DEFAULT_THEME) ?? '';
+    const mono = frames.get('mono') ?? '';
 
-    expect(basic).toBe(monokai);
-    expect(`${collapse(monokai)}\n\nmono:\n${rowsThatDiffer(monokai, mono)}\n`).toMatchSnapshot();
+    for (const [theme, frame] of frames)
+      if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
+    expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
   });
+});
+
+/**
+ * The parts of the Info sidebar for git (#497) at `width`, each with the theme
+ * role it is drawn in: the title (muted on the docked card, accent on the
+ * floating window, as every card and window titles itself), the faint `$` and
+ * the command after it, a `==>` heading in the accent colour, and an output
+ * line in the muted colour.
+ */
+const infoParts = (width: number): readonly { part: string; text: string; role: Role }[] => [
+  { part: 'title', text: 'Info git', role: width < INFO_DOCK_MIN_WIDTH ? 'accent' : 'muted' },
+  { part: '$', text: '$', role: 'muted' },
+  { part: 'command', text: 'brew info git', role: 'text' },
+  { part: '==> heading', text: '==> git: stable', role: 'accent' },
+  { part: 'output', text: 'Distributed revision', role: 'muted' },
+];
+
+/**
+ * The ink a role draws in: the theme's colour, or the terminal's own (white in
+ * the test renderer) where the theme leaves it unset. A theme that paints its
+ * own background draws body text in its own ink (#446).
+ */
+function ink(theme: ThemeName, role: Role): string {
+  const colors = themeColors(theme, true);
+  const paints = colors.screen !== '' && colors.ink !== '';
+  const colour = role === 'text' && paints ? colors.ink : colors[role];
+  const spec = sgrColor(colour);
+  if (spec === undefined) return '#ffffff';
+  const rgba = 'rgb' in spec ? RGBA.fromInts(...spec.rgb) : RGBA.fromIndex(spec.index);
+  const [r, g, b] = rgba.toInts();
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
+describe('the Info sidebar under every theme', () => {
+  const scene = SCENES.find((s) => s.name === 'info sidebar');
+  if (scene === undefined) throw new Error('the gallery has no info sidebar scene');
+
+  it.each(SIZES.map(([width, height]) => ({ size: `${width}x${height}`, width, height })))(
+    'draws the same characters, each part in its role colour, at $size',
+    async ({ width, height }) => {
+      let modern = '';
+      const rows: string[] = [];
+      for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
+        const view = await renderDashboard(width, height, { ...scene.options, theme });
+        try {
+          await scene.steps(view);
+          const frame = view.captureCharFrame();
+          if (theme === DEFAULT_THEME) modern = frame;
+          // mono trades a key cap's fill for brackets, so only its differing rows are kept.
+          const differs = rowsThatDiffer(modern, frame);
+          if (theme !== 'mono') expect(differs).toBe('');
+          const inks = infoParts(width).map(({ part, text, role }) => {
+            const runs = view.styleOf(text);
+            for (const run of runs) expect(run.fg).toBe(ink(theme, role));
+            return `${part} ${runs[0]?.fg}`;
+          });
+          rows.push(`${theme}: ${inks.join(', ')}${differs === '' ? '' : `\n${differs}`}`);
+        } finally {
+          await view.dispose();
+        }
+      }
+      expect(rows).toHaveLength(THEME_NAMES.length);
+      expect(`${rows.join('\n')}\n`).toMatchSnapshot();
+    },
+  );
 });

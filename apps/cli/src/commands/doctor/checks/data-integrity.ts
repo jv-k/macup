@@ -142,7 +142,7 @@ function orphanedConfigKeys(found: ApplistRead, deps: CheckDeps): CheckResult[] 
     if (key === 'all' || known.has(key)) continue;
     results.push({
       level: 'warn',
-      label: 'Unknown backend',
+      label: 'Unknown plugin',
       detail: `skip/pins key '${key}' is not a known plugin — it has no effect`,
       hint: `known plugins: ${knownList}`,
     });
@@ -164,7 +164,7 @@ function orphanedConfigKeys(found: ApplistRead, deps: CheckDeps): CheckResult[] 
       if (known.has(id)) continue;
       results.push({
         level: 'warn',
-        label: 'Unknown backend in skip.all',
+        label: 'Unknown plugin in skip.all',
         detail: `skip.all lists '${id}', which is not a known plugin — it excludes nothing`,
         hint: `known plugins: ${knownList}`,
       });
@@ -196,14 +196,14 @@ export async function check(deps: CheckDeps): Promise<Section> {
     };
   }
   if (found.issues.length > 0) {
-    // The Config section carries the issue itself.
+    // The Applist section carries the issue itself.
     return {
       title,
       results: [
         {
           level: 'warn',
           label: 'Tracked packages',
-          detail: 'not verified — applist.yaml failed validation (see Config)',
+          detail: 'not verified — applist.yaml failed validation (see Applist)',
         },
       ],
     };

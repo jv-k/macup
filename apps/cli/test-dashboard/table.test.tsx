@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { APPLIST, renderDashboard } from './harness';
+import { APPLIST, pressAlt, renderDashboard } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -36,17 +36,19 @@ describe('package table', () => {
     );
     const view = await renderDashboard(80, 24, { applist });
     try {
+      // Escape closes the loading card over the rows while they are checked (#446).
+      await view.pressEscape();
       const lines = view.captureCharFrame().split('\n');
       // Columns measured in terminal cells, by Bun's own width table.
       const cellsTo = (line: string, text: string) =>
         Bun.stringWidth(line.slice(0, line.indexOf(text)));
-      const at = lines.findIndex((l) => l.includes('Backend'));
+      const at = lines.findIndex((l) => l.includes('Plugin'));
       const head = lines[at] as string;
       const rows = lines.slice(at + 1).filter((l) => / (brew|npm|pnpm) .*◐ Checking/.test(l));
       expect(rows.map((l) => l.match(/(漢字|🎉)/)?.[1]).filter(Boolean)).toEqual(['漢字', '🎉']);
       for (const row of rows) {
         const backend = row.match(/ (brew|npm|pnpm) /)?.[1] as string;
-        expect(cellsTo(row, ` ${backend} `) + 1, row).toBe(cellsTo(head, 'Backend'));
+        expect(cellsTo(row, ` ${backend} `) + 1, row).toBe(cellsTo(head, 'Plugin'));
         expect(cellsTo(row, '◐ Checking'), row).toBe(cellsTo(head, 'State'));
       }
     } finally {
@@ -54,17 +56,17 @@ describe('package table', () => {
     }
   });
 
-  it('checks every backend again on r, back to checking until they answer', async () => {
+  it('checks every backend again on alt+r, back to checking until they answer', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
       view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
-      expect(view.captureCharFrame()).toContain('Checking 9 of 9 backends');
+      await pressAlt(view, 'r');
+      expect(view.captureCharFrame()).toContain('Checking 9 of 9 plugins');
       expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
-      expect(view.captureCharFrame()).toContain('Checked 5 backends, 5 outdated');
+      expect(view.captureCharFrame()).toContain('Checked 5 plugins, 5 outdated');
     } finally {
       await view.dispose();
     }
@@ -75,7 +77,8 @@ describe('package table', () => {
     try {
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
-      const strip = view.captureCharFrame().split('\n').at(-6);
+      const frame = view.captureCharFrame().split('\n');
+      const strip = frame[frame.findIndex((l) => l.includes('╭─ Selected')) + 1];
       expect(strip).toContain('ripgrep  14.0.0   ✔ Current');
     } finally {
       await view.dispose();
@@ -86,6 +89,7 @@ describe('package table', () => {
     const view = await renderDashboard(120, 24);
     try {
       // XCODE has no applist keys, so its table is empty until its check answers.
+      await view.pressEscape();
       await view.press(() => {
         for (let i = 0; i < 8; i++) view.mockInput.pressTab();
       });

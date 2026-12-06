@@ -4,8 +4,8 @@
  * The open tab's label is drawn in the accent colour and underlined, and the
  * others in muted text, so the open tab reads without colour too. After a
  * label comes its marker (`rows.ts`, `tabMark`): `↓N` in the warning colour
- * when N tracked packages have an update, `✔` in the good colour when every
- * one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
+ * when N packages of its Tracked section have an update, `✔` in the good
+ * colour when every one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
  * tab. A click on a tab opens it. At the right end sit the macup pill and
  * the buttons that open the floating windows (#446, #533): Info, Doctor,
@@ -21,7 +21,8 @@
  *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
- * pill is, and each half shows its count. A click on a half picks it.
+ * pill is, and each half shows its count. A click on a half picks it. While
+ * Alt is held, the key that switches it shows before it (#447).
  *
  * @module
  */
@@ -253,28 +254,36 @@ export interface Segment {
   readonly count: number;
 }
 
-/** Cells the section control takes. */
-export const segmentCells = (segments: readonly Segment[]): number =>
+/** Cells the section control takes, with its Alt key cap when it shows one. */
+export const segmentCells = (segments: readonly Segment[], cap?: string): number =>
   segments.reduce(
     (sum, s) => sum + visualWidth(s.label) + String(s.count).length + 3 * TAB_PADDING,
-    0,
+    altCapCells(cap),
   );
 
-/** The section control: each half's label and count, the active one filled. */
+/** The section control: its Alt key cap while Alt is held, then each half's label and count, the active one filled. */
 export function Segments({
   segments,
   active,
+  cap,
   colors,
   onPick,
 }: {
   segments: readonly Segment[];
   active: number;
+  /** The key that switches it, shown while Alt is held. */
+  cap?: string | undefined;
   colors: Palette;
   onPick: (index: number) => void;
 }): ReactNode {
   const pad = spaces(TAB_PADDING);
   return (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+      {cap === undefined ? null : (
+        <text wrapMode="none">
+          <AltCap cap={cap} colors={colors} />
+        </text>
+      )}
       {segments.map((segment, i) => {
         const on = i === active;
         // Filled as a selected pill is, or inverted where the theme gives no fill.

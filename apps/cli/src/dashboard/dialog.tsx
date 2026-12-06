@@ -13,7 +13,8 @@
  *
  * Update all's confirm dialog asks before Update all runs. It lists the
  * first packages it will update, each with its plugin and its installed and
- * latest versions, then how many more, then two buttons. The yes button has
+ * latest versions in columns that line up (#447), then how many more, then
+ * two buttons. The yes button has
  * the focus when it opens. A click on either button answers it, and the
  * keys are the key map's `confirm-all` layer.
  *
@@ -50,7 +51,7 @@ import {
   spaces,
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
-import { type Row, fitWords } from './rows';
+import { type Row, fitCell, fitWords } from './rows';
 import { WINDOW_FRAME_CELLS, altCapCells, centredBox, windowInner } from './size';
 import { FloatingWindow, type Screen } from './windows';
 
@@ -58,17 +59,20 @@ import { FloatingWindow, type Screen } from './windows';
 const DIALOG_FRAME_ROWS = 4;
 
 /** What Update all's dialog lists for each package: its name, plugin and versions. */
-const packageLine = (row: Row): string => {
+const packageCells = (row: Row): readonly string[] => {
   const versions =
     row.installed !== undefined && row.latest !== undefined
       ? `${row.installed} ${GLYPHS.arrow} ${row.latest}`
       : (row.latest ?? row.installed ?? '');
-  return [row.name, row.backend, versions].join(spaces(COLUMN_GAP)).trimEnd();
+  return [row.name, row.backend, versions];
 };
 
 /** What Uninstall's dialog lists for each package: its name, plugin and installed version. */
-const installedLine = (row: Row): string =>
-  [row.name, row.backend, row.installed ?? ''].join(spaces(COLUMN_GAP)).trimEnd();
+const installedCells = (row: Row): readonly string[] => [
+  row.name,
+  row.backend,
+  row.installed ?? '',
+];
 
 /** What Uninstall's dialog says when a package it removes is tracked. */
 export const KEPT_NOTE = 'A tracked package stays in the applist, so a later Install puts it back.';
@@ -201,11 +205,24 @@ function ConfirmDialog({
   );
 }
 
-/** The first packages a dialog lists, then how many more. */
-const listed = (rows: readonly Row[], line: (row: Row) => string): string[] => {
+/** `lines` of cells as text, each column as wide as its widest cell, so the columns line up. */
+const aligned = (lines: readonly (readonly string[])[]): string[] => {
+  const widths = (lines[0] ?? []).map((_, i) =>
+    Math.max(...lines.map((cells) => visualWidth(cells[i] ?? ''))),
+  );
+  return lines.map((cells) =>
+    cells
+      .map((cell, i) => fitCell(cell, widths[i] ?? 0))
+      .join(spaces(COLUMN_GAP))
+      .trimEnd(),
+  );
+};
+
+/** The first packages a dialog lists, in columns, then how many more. */
+const listed = (rows: readonly Row[], cells: (row: Row) => readonly string[]): string[] => {
   const shown = rows.slice(0, DIALOG_LIST_ROWS);
   const more = rows.length - shown.length;
-  return [...shown.map(line), ...(more > 0 ? [`And ${more} more.`] : [])];
+  return [...aligned(shown.map(cells)), ...(more > 0 ? [`And ${more} more.`] : [])];
 };
 
 /** Update all's dialog, a floating window centred on `screen`, over the cards. */
@@ -224,7 +241,7 @@ export function UpdateAllDialog({
     <ConfirmDialog
       title="Update all"
       question={`Update ${rows.length} outdated ${noun} ${where}?`}
-      lines={listed(rows, packageLine)}
+      lines={listed(rows, packageCells)}
       yes={`Update ${rows.length} ${noun}`}
       {...dialog}
     />
@@ -247,7 +264,7 @@ export function UninstallDialog({
     <ConfirmDialog
       title="Uninstall"
       question={`Uninstall ${rows.length} ${noun}?`}
-      lines={listed(rows, installedLine)}
+      lines={listed(rows, installedCells)}
       note={rows.some((r) => r.tracked) ? KEPT_NOTE : undefined}
       yes={`Uninstall ${rows.length} ${noun}`}
       bad

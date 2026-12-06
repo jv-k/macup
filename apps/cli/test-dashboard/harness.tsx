@@ -707,3 +707,20 @@ export async function searchNpm(view: View, query: string): Promise<void> {
   await view.press(() => view.mockInput.pressEnter());
   await view.answer();
 }
+
+/** Run a mouse gesture, then draw the frame. */
+export async function gesture(
+  view: View,
+  run: (mouse: View['mockMouse']) => Promise<void>,
+): Promise<void> {
+  await act(async () => run(view.mockMouse));
+  await view.renderOnce();
+}
+
+/** The cell where `text` first starts in the frame. */
+export function locate(view: View, text: string): { x: number; y: number } {
+  const lines = view.captureCharFrame().split('\n');
+  const y = lines.findIndex((line) => line.includes(text));
+  if (y < 0) throw new Error(`${text} is not in the frame`);
+  return { x: (lines[y] as string).indexOf(text), y };
+}

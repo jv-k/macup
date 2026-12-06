@@ -154,8 +154,16 @@ export interface TableTab {
 /** The open tab: a package table or the bundles tab. */
 export type Tab =
   | TableTab
-  /** The bundles tab, on its bundle table or in the bundle Enter opened, and whether its filter holds text. */
-  | { readonly kind: 'bundles'; readonly open: boolean; readonly filtered?: boolean };
+  /**
+   * The bundles tab, on its bundle table or in the bundle Enter opened,
+   * whether its filter holds text, and whether its table shows no bundle.
+   */
+  | {
+      readonly kind: 'bundles';
+      readonly open: boolean;
+      readonly filtered?: boolean;
+      readonly empty?: boolean;
+    };
 
 /**
  * A floating window (#446). The loading card opens by itself, Update with a
@@ -372,6 +380,8 @@ const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
+/** Whether the bundle table shows a bundle for Enter to open. */
+const hasBundles = (mode: Mode): boolean => mode.tab.kind === 'bundles' && mode.tab.empty !== true;
 /** Whether the bundle table's filter holds text. An open bundle shows no filter. */
 const bundleFiltered = (mode: Mode): boolean =>
   mode.tab.kind === 'bundles' && !mode.tab.open && mode.tab.filtered === true;
@@ -480,11 +490,17 @@ export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /**
- * The keys of the package card's Update and Update all buttons, the Update
- * window's Copy button and About's Star on GitHub button (#564). A click
- * sends Alt with the key ({@link altCap}).
+ * The keys of the package card's Update and Update all buttons and its
+ * section control (#447), the Update window's Copy button and About's Star on
+ * GitHub button (#564). A click sends Alt with the key ({@link altCap}).
  */
-export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y', star: 's' } as const;
+export const BUTTON_KEYS = {
+  update: 'u',
+  updateAll: 'U',
+  view: 'a',
+  copy: 'y',
+  star: 's',
+} as const;
 
 /**
  * The keys that open each window with Alt, which its top bar button sends
@@ -796,10 +812,10 @@ const BINDINGS: readonly Binding[] = [
   // alt+a names the view it switches to.
   {
     layer: 'table',
-    takes: alt('a'),
+    takes: alt(BUTTON_KEYS.view),
     live: canTrack,
     action: () => ({ kind: 'view' }),
-    hint: { cap: altCap('a'), word: 'View', drop: 7 },
+    hint: { cap: altCap(BUTTON_KEYS.view), word: 'View', drop: 7 },
     help: HELP.view,
   },
   // An open bundle: Escape goes back to the bundle table, the scroll keys
@@ -828,7 +844,9 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.supplier,
   },
   // The bundle table: the scroll keys move its cursor, Enter opens the bundle
-  // at it, and a typed key filters it by name (#558).
+  // at it, and a typed key filters it by name (#558). Enter ranks with the
+  // filter, so the one key into a bundle shows at 80 columns, and shows only
+  // while there is a bundle to open (#447).
   ...scrollBindings(
     'bundle-table',
     (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
@@ -839,18 +857,20 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'bundle-table',
     takes: isReturn,
-    live: always,
+    live: hasBundles,
     action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
-    hint: { cap: 'enter', word: 'Open', drop: 4 },
+    hint: { cap: 'enter', word: 'Open', drop: 10 },
     help: HELP.open,
   },
   ...filters('bundle-table', bundleFiltered),
   // Under either: Alt with i, u and x acts on the open bundle, else the one at
   // the cursor, and Alt with r reads the bundles and checks every backend again. One verb
   // runs at a time, as on every tab, but the cursor keys above still act.
+  // Back out ranks with Install, its opposite, so an open bundle's hint line
+  // at 120 columns offers each step of backing a bundle out (#447).
   bundleVerb('i', 'bundle-install', 'Install', 7, HELP.install),
   bundleVerb('u', 'bundle-update', 'Update', 6, HELP.update),
-  bundleVerb('x', 'bundle-uninstall', 'Back out', 5, HELP.backOut),
+  bundleVerb('x', 'bundle-uninstall', 'Back out', 7, HELP.backOut),
   {
     layer: 'bundle-verbs',
     takes: alt('r'),

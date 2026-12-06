@@ -43,18 +43,23 @@ In scripts, call a command directly instead.
 
 ## The layout
 
-- **The tab bar.** An `ALL` tab, and one tab for each available plugin with
-  the number of packages it tracks. Tab and Shift-Tab move between them. Buttons
-  at the bar's right end open the Doctor, System, Help and About windows. They
-  take only the room the tabs leave, and show their keys alone (`D`, `S`, `?`,
-  `A`, each pressed with `Alt`) where their names do not fit. A mark after a tab's count says how its check went: `◐` while
-  it runs, `✖` when it failed, `◷` when it timed out, and `!` when the
-  plugin's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
-  while any plugin is checking, failed or timed out.
+- **The tab bar.** An `ALL` tab, one tab for each available plugin, and a
+  `BUNDLES` tab. Tab and Shift-Tab move between them, and a click opens one.
+  Where the tabs do not fit, `‹2` and `3›` at the ends count the hidden ones,
+  and a click on either opens the nearest. Buttons at the bar's right end open
+  the Info, Doctor, System, Help and About windows. They take only the room
+  the tabs leave, and show their keys alone (`D`, `S`, `?`, `A`, each pressed
+  with `Alt`) where their names do not fit. A mark after a tab's name says how
+  its check went: a spinner while it runs, `↓3` when three packages in its
+  Tracked section have an update, and `✔` when every one is current. Xcode
+  and System track nothing, so their mark counts every update they list, and
+  the `ALL` tab's mark counts what Update all would update. A tab whose check
+  failed or timed out shows no mark, and the activity line names it.
 - **The package table.** One row for each tracked package: its name, the
   installed version, the latest version when it is outdated, its pin, and its
-  state. The `ALL` tab adds a plugin column. Press `alt+a` to show everything
-  the plugin has installed instead, tracked or not.
+  state. The `ALL` tab adds a plugin column. Press `alt+a`, or click
+  `All installed` in the card's header, to show everything the plugin has
+  installed instead, tracked or not. A click on a row moves the cursor to it.
 - **The detail strip.** The package at the cursor, its version change, and
   where it is tracked.
 - **The activity line.** What macup is doing now. Once the checks answer, it
@@ -184,13 +189,15 @@ these keys does the same.
 
 The hint line at the foot of the dashboard shows the keys that fit the
 terminal's width. As the terminal narrows, hints leave it in a fixed order,
-and `alt+? Help` and `alt+q Quit` always stay at its right end. Each key is
+and `alt+? Help` and `alt+q Quit` always stay at its right end. A click on a
+hint presses its key. On the `BUNDLES` tab, `enter Open` stays at 80 columns,
+and an open bundle's `alt+x Back out` at 120. Each key is
 drawn as a key cap on a slight background. The `mono` theme draws it in bold
 between brackets instead.
 
 Hold `Alt` to see every key at once: each tab, button and menu entry shows the
-key that presses it with `Alt`, such as `1` on the `ALL` tab and `u` on
-Update. Showing the keys needs a terminal that speaks the kitty keyboard
+key that presses it with `Alt`, such as `1` on the `ALL` tab, `u` on
+Update and `a` on the Tracked and All installed control. Showing the keys needs a terminal that speaks the kitty keyboard
 protocol, such as kitty, Ghostty or WezTerm. Other terminals show nothing while
 `Alt` is held, though `Alt` with a key still works.
 
@@ -264,6 +271,21 @@ it. A tab with nothing to search, such as Xcode, says so on the activity
 line. Mark results with `space` and press Enter to track them in
 `applist.yaml`, or press Enter on one result to track only that one. This edits the manifest only. It does
 not install anything. Escape closes the overlay at any step.
+
+## Bundles
+
+The `BUNDLES` tab lists every bundle macup can see: where it is defined, the
+bundles it extends, how many of its packages are installed or outdated, and
+whether the applist adopts it. Press Enter, or click a row and press Enter,
+to open a bundle as a table of its packages, each with the bundle that
+supplied it. `alt+f` steps through those suppliers, and `esc` goes back.
+
+On the bundle table or in an open bundle, `alt+i` installs the bundle, `alt+u`
+updates it, and `alt+x` backs it out. Install and back-out show a preview
+first: what each package would get, where the bundle is defined, and what the
+run does to the applist. Enter runs an install. A back-out takes `y`, because
+a bare Enter never removes software. `esc` drops either with nothing run.
+The run's output streams into the drawer.
 
 ## Updates that need root
 

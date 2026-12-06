@@ -1150,7 +1150,12 @@ export function Dashboard({
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
     tab: onBundles
-      ? { kind: 'bundles', open: bundleOpen, filtered: filter.value !== '' }
+      ? {
+          kind: 'bundles',
+          open: bundleOpen,
+          filtered: filter.value !== '',
+          empty: bundleView.rows.length === 0,
+        }
       : {
           kind: 'table',
           trackable,
@@ -1451,7 +1456,7 @@ export function Dashboard({
   const capFor = (key: string): string | undefined => (alt ? key : undefined);
   const showCounter =
     counterText !== '' &&
-    (trackable ? segmentCells(segments) : 0) +
+    (trackable ? segmentCells(segments, capFor(BUTTON_KEYS.view)) : 0) +
       (filterText === '' ? 0 : visualWidth(filterText) + CONTROL_GAP) +
       headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
       CONTROL_GAP +
@@ -1647,6 +1652,7 @@ export function Dashboard({
             spinner={spinner}
             roundPills={roundPills}
             colors={theme}
+            onPress={bundleTab.place}
           />
         ) : (
           <>
@@ -1655,6 +1661,7 @@ export function Dashboard({
                 <Segments
                   segments={segments}
                   active={view === 'installed' ? 1 : 0}
+                  cap={capFor(BUTTON_KEYS.view)}
                   colors={theme}
                   onPick={(i) => pickView(i === 1)}
                 />

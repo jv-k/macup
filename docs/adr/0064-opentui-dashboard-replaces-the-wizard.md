@@ -239,3 +239,16 @@ The owner's decision on #561 (2026-12-06): Info shows the selection. The Info si
 - The bundle table, a bundle's preview and a search with no results select no package. The top bar draws no Info button there, `I` does nothing, and a sidebar opened elsewhere hides until there is a package to show again.
 
 Alternatives considered: info about a bundle itself on the bundle table. The owner's decision hides the button there instead, and #561 puts new info content for a bundle out of scope.
+
+## Amendment: the final review's markers, keys and lists (2026-12-06)
+
+The final review of the second polish round (#447) held every view against lazygit, k9s and gitui, and walked five flows from the screen alone. It changes these rules:
+
+- A tab's marker counts the rows its Tracked section shows. That section holds every row of a backend with no applist keys, as Xcode and System, so their tabs carry `↓N` too, and the `ALL` tab's marker counts what Update all updates and the activity line calls outdated. The cards amendment's rule, which counted only the applist's packages, left `ALL ↓2` over `Update all 5`.
+- While Alt is held, the section control shows its key, `a`, before it, as Update and Update all show theirs.
+- A click on a row of the bundle table, or of an open bundle, moves the cursor to it, as it does on a package table.
+- On the bundle table `enter Open` ranks with the filter in the hint line, and shows only while there is a bundle to open. `alt+x Back out` ranks with `alt+i Install`. So opening a bundle and backing it out needs no help at 120 columns.
+- The Update all and Uninstall dialogs line their packages up in columns: name, plugin, then the versions.
+- A bundle's install preview says where the bundle is defined as the Selected card does, from the home directory as `~` and with a capital.
+
+Alternatives considered: rank `alt+c Theme` lower to make room for the bundle keys. Rejected because the Alt key caps amendment ranks it so it shows at 80 columns. Name the retry key in a failed or timed-out check's panel. Rejected because #479 keeps keys out of the designed states, since a check cannot run while a verb runs.

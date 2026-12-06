@@ -155,6 +155,22 @@ describe('the floating windows', () => {
     }
   });
 
+  // Catches a running status row that counts the step as `1 of 1`, where the
+  // design (#446, #548) gives it as `1 / 1`, or drops the spinner or the label.
+  it('shows the running step in the Update status row as index / total', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.npm);
+      view.hold();
+      await pressKey(view, 'u');
+      const row = statusRow(view);
+      expect(row).toMatch(/[◐◓◑◒] 1 \/ 1 Update typescript/);
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a pager that counts its lines wrong or does not move on space,
   // G, the wheel or the arrows.
   it('pages the help on space and G, and the wheel and the arrows scroll it', async () => {

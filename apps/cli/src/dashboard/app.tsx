@@ -1511,8 +1511,8 @@ export function Dashboard({
           : {
               glyph: spinner,
               glyphColor: theme.accent,
-              // The step reads as the heading rules do: `4 of 11`.
-              text: `${lastStep.index} of ${lastStep.total}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
+              // The step reads as the design gives it (#446): `4 / 11`.
+              text: `${lastStep.index} / ${lastStep.total}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
             },
         runDone
           ? {

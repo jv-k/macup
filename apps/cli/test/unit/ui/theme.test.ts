@@ -15,7 +15,6 @@ import {
   TEXT_ROLES,
   THEMES,
   THEME_NAMES,
-  currentTrueColor,
   fallback256,
   paint,
   setPillStyle,
@@ -171,16 +170,15 @@ describe('the theme set', () => {
     }
   });
 
-  // #581: bootstrap decides the run's colour depth once, and the Dashboard
-  // reads it back rather than asking COLORTERM again. Catches a default that
-  // decides the depth afresh from the process's environment.
+  // #581: bootstrap decides the run's colour depth once, and themeColors
+  // with no depth, as the Dashboard calls it, reads that back. Catches a
+  // default that decides the depth afresh from COLORTERM.
   it.each([
     [true, THEMES[DEFAULT_THEME].colors],
     [false, fallback256(THEMES[DEFAULT_THEME].colors)],
   ])('reads back the colour depth the run set (24-bit: %s)', (truecolor, colors) => {
     vi.stubEnv('COLORTERM', truecolor ? '' : 'truecolor');
     setTrueColor(truecolor);
-    expect(currentTrueColor()).toBe(truecolor);
     expect(themeColors(DEFAULT_THEME)).toEqual(colors);
   });
 

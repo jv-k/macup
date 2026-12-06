@@ -562,8 +562,8 @@ export function stepTheme(name: ThemeName, step: 1 | -1): ThemeName {
 
 /**
  * Whether the terminal draws 24-bit colour, as `COLORTERM` says. Apple's
- * Terminal sets no `COLORTERM` and draws 256 colours, so the command line and
- * the Dashboard give it {@link fallback256}.
+ * Terminal sets no `COLORTERM` and draws 256 colours, so it gets
+ * {@link fallback256}. Bootstrap asks once, for the run (#581).
  */
 export function trueColor(env: NodeJS.ProcessEnv = process.env): boolean {
   return /^(truecolor|24bit)$/i.test(env.COLORTERM ?? '');
@@ -664,11 +664,6 @@ export function currentTheme(): ThemeName {
 /** Select whether later paints use 24-bit colour, or the theme's {@link fallback256} (#551). */
 export function setTrueColor(truecolor: boolean): void {
   activeTrueColor = truecolor;
-}
-
-/** Whether the run draws 24-bit colour, for a surface that draws without `paint()`, such as the dashboard (#581). */
-export function currentTrueColor(): boolean {
-  return activeTrueColor;
 }
 
 /** Select how later pills end: `auto`, `round` or `square`. */

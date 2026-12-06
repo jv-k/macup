@@ -136,6 +136,27 @@ export const DIALOG_LIST_ROWS = 8;
 /** Terminal columns below which the top bar's plugin count shows only its number (#445). */
 export const PLUGIN_COUNT_MIN_WIDTH = 100;
 
+/** The Info sidebar's share of the terminal's width (#497). */
+export const INFO_SHARE = 1 / 3;
+
+/** Cells the Info sidebar takes at least, its border included (#497). */
+export const INFO_MIN_CELLS = 36;
+
+/** Cells the Info sidebar takes at most, its border included (#497). */
+export const INFO_MAX_CELLS = 48;
+
+/** Terminal columns below which I opens Info as a floating window rather than the sidebar (#497). */
+export const INFO_DOCK_MIN_WIDTH = 100;
+
+/** Cells between the package card and the Info sidebar (#497). */
+export const INFO_GAP = 1;
+
+/** Rows the Info window leaves the screen, so the top bar and the bottom bar stay in sight (#497). */
+export const INFO_WINDOW_ROOM = 4;
+
+/** Cells the rest of a long info line sits in from its first row (#497). */
+export const INFO_WRAP_INDENT = 2;
+
 /** Rows the wheel moves a card's list for each notch. */
 export const WHEEL_ROWS = 3;
 
@@ -239,9 +260,11 @@ export const HINT_ROWS = 1;
 /** Cells inside the screen's padding in a terminal `width` columns wide. */
 export const screenInner = (width: number): number => width - 2 * SCREEN_PADDING;
 
+/** Cells a card's border and padding take from its width, both sides. */
+export const CARD_FRAME_CELLS = 2 * (CARD_BORDER + CARD_PADDING);
+
 /** Cells inside a card's border and padding in a terminal `width` columns wide. */
-export const cardInner = (width: number): number =>
-  screenInner(width) - 2 * (CARD_BORDER + CARD_PADDING);
+export const cardInner = (width: number): number => screenInner(width) - CARD_FRAME_CELLS;
 
 /** `cells` blank cells, for a gap inside a line of text. */
 export const spaces = (cells: number): string => ' '.repeat(cells);

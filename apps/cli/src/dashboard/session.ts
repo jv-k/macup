@@ -70,6 +70,8 @@ import { filterOutdated } from '../plugins/helpers';
 import {
   type ApplistStore,
   type PolicyStore,
+  explicitRef,
+  packageInfo,
   planInstall,
   resolveUntrack,
   trackPackages,
@@ -89,6 +91,7 @@ import type {
   ElevatableOperation,
   ExecRunner,
   Logger,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -184,6 +187,15 @@ export type BundlePlanOutcome =
 /** What a search found: its results, or why it found none. */
 export type SearchOutcome =
   | { readonly kind: 'found'; readonly results: readonly SearchResult[] }
+  | { readonly kind: 'failed'; readonly reason: string };
+
+/**
+ * What the Info sidebar shows for a row (#497): what its backend's info
+ * command printed, that the backend has no such command, or why it failed.
+ */
+export type InfoOutcome =
+  | { readonly kind: 'shown'; readonly info: PackageInfo }
+  | { readonly kind: 'none' }
   | { readonly kind: 'failed'; readonly reason: string };
 
 /** What a verb left for the dashboard to draw. */
@@ -299,6 +311,8 @@ export class DashboardSession {
   /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
   private readonly bundleReports: ((color: boolean) => string)[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
+  /** The info commands in flight, which run beside a verb rather than after it. */
+  private readonly reading = new Set<Promise<unknown>>();
   private readonly ctx: PluginContext;
   /** The round open now. */
   private round: TrackedRound | undefined;
@@ -398,9 +412,34 @@ export class DashboardSession {
     return work;
   }
 
-  /** Resolves once the verb or search in flight, if any, has finished. */
+  /**
+   * Run the info command of `row`'s backend (#497), for the ref the listing in
+   * `checks` drew the row from, or the ref its name and subtype make when no
+   * listing holds it. Runs beside a verb, since it changes nothing. Never
+   * rejects: a backend with no info command, or one that fails, says so.
+   */
+  info(row: Row, checks: ReadonlyMap<string, BackendCheck>): Promise<InfoOutcome> {
+    const plugin = this.plugin(row.backend);
+    if (plugin?.info === undefined) return Promise.resolve({ kind: 'none' });
+    const listed = loadedStatuses(checks, row.backend).find(
+      (s) => rowKey(row.backend, s.ref.kind, s.ref.name) === row.key,
+    )?.ref;
+    const ref = listed ?? explicitRef(plugin, row.name, row.subtype);
+    const work = packageInfo(plugin, this.ctx, ref).then(
+      (info): InfoOutcome => ({ kind: 'shown', info }),
+      (err: unknown): InfoOutcome => {
+        const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
+        return { kind: 'failed', reason: problemText(plugin, err, onPath, 'info') };
+      },
+    );
+    this.reading.add(work);
+    void work.then(() => this.reading.delete(work));
+    return work;
+  }
+
+  /** Resolves once the verb or search in flight, if any, and every info command have finished. */
   async settled(): Promise<void> {
-    await this.inFlight;
+    await Promise.all([this.inFlight, ...this.reading]);
   }
 
   /**
@@ -467,10 +506,7 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const listing = (id: string): readonly PackageStatus[] => {
-      const check = checks.get(id);
-      return check?.state === 'loaded' ? check.statuses : [];
-    };
+    const listing = (id: string) => loadedStatuses(checks, id);
 
     switch (request.verb) {
       case 'update': {
@@ -823,6 +859,15 @@ export class DashboardSession {
     this.say('good', writeText(change));
     return true;
   }
+}
+
+/** What backend `id`'s check listed, or nothing while it loads or once it failed. */
+function loadedStatuses(
+  checks: ReadonlyMap<string, BackendCheck>,
+  id: string,
+): readonly PackageStatus[] {
+  const check = checks.get(id);
+  return check?.state === 'loaded' ? check.statuses : [];
 }
 
 // The exit report prints after the dashboard closes and says "failed" on its

@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES    Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES                 D   S   ?   A   I  
                                                                                                                                             
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installe╭─ Checking for updates ───────────────────────────────────────────────────────────╮date   Update all 0  1 / 5 │ 

@@ -60,6 +60,8 @@ export interface PluginDoc {
     track: boolean;
     untrack: boolean;
     outdated: boolean;
+    /** Whether the plugin offers `macup <plugin> info` (ADR 0094). */
+    info: boolean;
   };
   commands: CommandDoc[];
 }
@@ -235,6 +237,7 @@ function pluginDoc(plugin: Plugin): PluginDoc {
       track: m.capabilities.track,
       untrack: m.capabilities.untrack,
       outdated: m.capabilities.outdated,
+      info: m.capabilities.info === true,
     },
     // Every flag the verb accepts, --subtype included: the reference lists
     // what the parser takes, where the shells offer only the shortcuts.

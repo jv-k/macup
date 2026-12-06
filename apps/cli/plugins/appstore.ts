@@ -8,10 +8,12 @@
 
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { ErrPluginUnavailable } from '../src/errors';
+import { ErrInfoFailed, ErrPluginUnavailable } from '../src/errors';
+import { runInfo } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -19,6 +21,7 @@ import type {
   UninstallOptions,
 } from '../src/plugins/types';
 import {
+  MAS_ENV,
   discoverInstalledMasApps,
   parseMasList,
   parseMasOutdated,
@@ -105,6 +108,7 @@ const appstore: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
     // `mas uninstall` removes from /Applications, which needs root. The host
     // runs the verb's commands as `sudo -n` (ADR 0040, ADR 0075), so the
@@ -154,6 +158,23 @@ const appstore: Plugin = {
     opts: UninstallOptions,
   ): Promise<void> {
     await runMasAction(ctx, refs, 'uninstall', opts);
+  },
+
+  /**
+   * `mas info <id>`: the app's store page. A ref with no App Store id, as a
+   * name typed on the command line has, takes the id `mas list` gives that
+   * name. A name made of digits is an id already.
+   * @throws ErrInfoFailed when no installed app has the name, or when `mas info` fails.
+   */
+  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+    const id =
+      ref.id ??
+      (/^\d+$/.test(ref.name)
+        ? ref.name
+        : parseMasList((await runMas(ctx, ['list'])).stdout).find((e) => e.name === ref.name)?.id);
+    if (id === undefined)
+      throw new ErrInfoFailed(`No App Store id for ${ref.name}, so mas cannot show it`);
+    return runInfo(ctx, ['mas', ['info', id]], MAS_ENV);
   },
 
   // The App Store installs an app under the name `mas list` prints (ADR 0077).

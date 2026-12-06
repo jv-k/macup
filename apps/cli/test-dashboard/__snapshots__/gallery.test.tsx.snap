@@ -79,7 +79,7 @@ mono:
 `;
 
 exports[`the gallery draws loading card, checking at 200x60 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES                                                                Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES                                                         Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -159,7 +159,7 @@ mono:
 `;
 
 exports[`the gallery draws loading card, part answered at 120x40 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES              D   S   ?   A  
+"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 14                                                          Update   Update all 4  1 / 9 │ 
@@ -206,7 +206,7 @@ mono:
 `;
 
 exports[`the gallery draws loading card, part answered at 200x60 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                             Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                      Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 14                                                                                                                                          Update   Update all 4  1 / 9 │ 
@@ -293,7 +293,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -324,7 +324,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
@@ -417,7 +417,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, Alt held at 200x60 1`] = `
-"  9 PLUGINS   1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   7  CARGO   8  APP STORE   9  XCODE  SYSTEM  BUNDLES                           D  Doctor   S  System   ?  Help   A  About  
+"  9 PLUGINS   1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   7  CARGO   8  APP STORE   9  XCODE  SYSTEM  BUNDLES                 D  Doctor   S  System   ?  Help   A  About   I  Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                    u  Update   U  Update all 5  1 / 9 │ 
@@ -479,7 +479,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                         Update   Update all 5  1 / 17 │ 
@@ -518,7 +518,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                         Update   Update all 5  1 / 17 │ 
@@ -582,7 +582,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 3 │ 
@@ -607,7 +607,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                                                                                                           Update   Update all 1  1 / 3 │ 
@@ -655,7 +655,7 @@ mono:
 `;
 
 exports[`the gallery draws NPM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                           Update   Update all 1  1 / 1 │ 
@@ -678,7 +678,7 @@ mono:
 `;
 
 exports[`the gallery draws NPM, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                                                                                                           Update   Update all 1  1 / 1 │ 
@@ -724,7 +724,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ PNPM packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                                                           Update   Update all 0  1 / 1 │ 
@@ -747,7 +747,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ PNPM packages ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                                                                                                                                           Update   Update all 0  1 / 1 │ 
@@ -762,7 +762,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
  │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System   ? Help  q Quit
 
 mono:
 
@@ -794,7 +794,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ PIP packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -818,7 +818,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ PIP packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -834,7 +834,7 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System   ? Help  q Quit
 
 mono:
 
@@ -866,7 +866,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ GO packages ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -890,7 +890,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ GO packages ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -906,7 +906,7 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System   ? Help  q Quit
 
 mono:
 
@@ -938,7 +938,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ CARGO packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -962,7 +962,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ CARGO packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -978,7 +978,7 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System   ? Help  q Quit
 
 mono:
 
@@ -1011,7 +1011,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ APP STORE packages ───────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                                                                 Update   Update all 0  │ 
@@ -1036,7 +1036,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ APP STORE packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                                                                                                                                                 Update   Update all 0  │ 
@@ -1053,7 +1053,7 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System   ? Help  q Quit
 
 mono:
 
@@ -1085,7 +1085,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 1  1 / 2 │ 
@@ -1109,7 +1109,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                                                                                                       Update   Update all 1  1 / 2 │ 
@@ -1125,7 +1125,7 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System      ? Help  q Quit
 
 mono:
 
@@ -1157,7 +1157,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 2  1 / 2 │ 
@@ -1181,7 +1181,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                                                                                                       Update   Update all 2  1 / 2 │ 
@@ -1197,7 +1197,7 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
  │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System      ? Help  q Quit
 
 mono:
 
@@ -1228,7 +1228,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                                                                   │ 
@@ -1251,7 +1251,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                                                                                                                                                   │ 
@@ -1302,7 +1302,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, all installed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 6 │ 
@@ -1330,7 +1330,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, all installed at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                                                                                                           Update   Update all 1  1 / 6 │ 
@@ -1385,7 +1385,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   ✖ 1 passed, 1 warning, 1 error                                                                         │/ 9 │ 
@@ -1416,7 +1416,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17               │   ✖ 1 passed, 1 warning, 1 error                                                                         │               Update   Update all 5  1 / 9 │ 
@@ -1466,7 +1466,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window, failed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   ✖ The checks did not finish. The config check could not read the applist.                              │/ 9 │ 
@@ -1491,7 +1491,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window, failed at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17               │   ✖ The checks did not finish. The config check could not read the applist.                              │               Update   Update all 5  1 / 9 │ 
@@ -1553,7 +1553,7 @@ mono:
 `;
 
 exports[`the gallery draws system window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1595,7 +1595,7 @@ mono:
 `;
 
 exports[`the gallery draws system window at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
@@ -1671,7 +1671,7 @@ mono:
 `;
 
 exports[`the gallery draws about window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1716,7 +1716,7 @@ mono:
 `;
 
 exports[`the gallery draws about window at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
@@ -1765,6 +1765,116 @@ mono:
 "
 `;
 
+exports[`the gallery draws info sidebar at 80x24 1`] = `
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
+                                                                                
+ ╭─╭─ Info git ───────────────────────────────────────────────────────────╮───╮ 
+ │ │  $ brew info git                                                     │ 9 │ 
+ │ │                                                                      │   │ 
+ │ │  ==> git: stable 2.43.0 (bottled), HEAD                              │   │ 
+ │ │  Distributed revision control system                                 │   │ 
+ │ │  https://git-scm.com                                                 │ed │ 
+ │ │  Installed                                                           │   │ 
+ │ │  /opt/homebrew/Cellar/git/2.40.0 (1,671 files, 53.9MB) *             │   │ 
+ │ │    Poured from bottle using the formulae.brew.sh API on 2026-03-02   │   │ 
+ │ │    at 10:12:01                                                       │   │ 
+ │ │  From:                                                               │   │ 
+ │ │    https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/g/gi  │   │ 
+ │ │    t.rb                                                              │   │ 
+ │ │  License: GPL-2.0-only                                               │   │ 
+ ╰─│  ==> Dependencies                                                    │───╯ 
+   │  Required: gettext ✔, pcre2 ✔                                        │     
+ ╭─│  ==> Analytics                                                       │───╮ 
+ │ │  install: 152,331 (30 days)                                          │   │ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
+  SHORTCUTS                                                           esc Close
+
+mono:
+
+"
+`;
+
+exports[`the gallery draws info sidebar at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
+                                                                                                                        
+ ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
+ │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
+ │     Name                         Installed     Latest     State           │ │                                      │ 
+ │ ❯   git                          2.40.0        2.43.0     ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled),    │ 
+ │     ripgrep                      14.0.0                   ✔ Current       │ │   HEAD                               │ 
+ │     iterm2                                                • Not installed │ │ Distributed revision control system  │ 
+ │     typescript                   5.3.3         5.4.0      ↓ Outdated      │ │ https://git-scm.com                  │ 
+ │     turbo                                                 ✖ Failed        │ │ Installed                            │ 
+ │     Xcode                        15.2          15.4       ↓ Outdated      │ │ /opt/homebrew/Cellar/git/2.40.0      │ 
+ │     Command Line Tools           15.0.0.0.1.…             ✔ Current       │ │   (1,671 files, 53.9MB) *            │ 
+ │     macOS Sequoia 15.4-24E5228e                           ↓ Outdated      │ │   Poured from bottle using the       │ 
+ │     Safari17.5-20H30SafariSeed1                           ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 │ 
+ │                                                                           │ │   at 10:12:01                        │ 
+ │                                                                           │ │ From:                                │ 
+ │                                                                           │ │   https://github.com/Homebrew/homebr │ 
+ │                                                                           │ │   ew-core/blob/HEAD/Formula/g/git.rb │ 
+ │                                                                           │ │ License: GPL-2.0-only                │ 
+ │                                                                           │ │ ==> Dependencies                     │ 
+ │                                                                           │ │ Required: gettext ✔, pcre2 ✔         │ 
+ │                                                                           │ │ ==> Analytics                        │ 
+ │                                                                           │ │ install: 152,331 (30 days)           │ 
+ │                                                                           │ │                                      │ 
+  8 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────╯ │                                      │ 
+                                                                               │                                      │ 
+ ╭─ Selected ────────────────────────────────────────────────────────────────╮ │                                      │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                         │ │                                      │ 
+ │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
+ ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
+
+mono:
+
+"
+`;
+
+exports[`the gallery draws info sidebar at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                                                         Update   Update all 5  1 / 9 │ │ $ brew info git                              │ 
+ │     Name                                                                                Installed              Latest     Pin     State           │ │                                              │ 
+ │ ❯   git                                                                                 2.40.0                 2.43.0             ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled), HEAD       │ 
+ │     ripgrep                                                                             14.0.0                                    ✔ Current       │ │ Distributed revision control system          │ 
+ │     iterm2                                                                                                                        • Not installed │ │ https://git-scm.com                          │ 
+ │     typescript                                                                          5.3.3                  5.4.0              ↓ Outdated      │ │ Installed                                    │ 
+ │     turbo                                                                                                                         ✖ Failed        │ │ /opt/homebrew/Cellar/git/2.40.0 (1,671       │ 
+ │     Xcode                                                                               15.2                   15.4               ↓ Outdated      │ │   files, 53.9MB) *                           │ 
+ │     Command Line Tools                                                                  15.0.0.0.1.1694021235                     ✔ Current       │ │   Poured from bottle using the               │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                   ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 at      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                   ↓ Outdated      │ │   10:12:01                                   │ 
+ │                                                                                                                                                   │ │ From:                                        │ 
+ │                                                                                                                                                   │ │   https://github.com/Homebrew/homebrew-core/ │ 
+ │                                                                                                                                                   │ │   blob/HEAD/Formula/g/git.rb                 │ 
+ │                                                                                                                                                   │ │ License: GPL-2.0-only                        │ 
+ │                                                                                                                                                   │ │ ==> Dependencies                             │ 
+ │                                                                                                                                                   │ │ Required: gettext ✔, pcre2 ✔                 │ 
+ │                                                                                                                                                   │ │ ==> Analytics                                │ 
+ │                                                                                                                                                   │ │ install: 152,331 (30 days)                   │ 
+ │                                                                                                                                                   │ │                                              │ 
+  29 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                              │ 
+                                                                                                                                                       │                                              │ 
+ ╭─ Selected ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                              │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                 │ │                                              │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
+
+mono:
+
+"
+`;
+
 exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
 "  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
@@ -1795,7 +1905,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -1824,7 +1934,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                              Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                       Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -1882,7 +1992,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 
@@ -1911,7 +2021,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                              Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                       Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                                                                                                        │ 
@@ -1965,7 +2075,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                                                                 Update   Update all 0  │ 
@@ -1990,7 +2100,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                              Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                       Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                                                                                                                                                 Update   Update all 0  │ 
@@ -2039,7 +2149,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -2063,7 +2173,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                              Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                       Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -2111,7 +2221,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -2135,7 +2245,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                              Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                       Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
@@ -2183,7 +2293,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                             Update   Update all 0  │ 
@@ -2207,7 +2317,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                                                                                                             Update   Update all 0  │ 
@@ -2223,7 +2333,7 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System      ? Help  q Quit
 
 mono:
 
@@ -2255,7 +2365,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /rip  Update   Update all 5  1 / 2 │ 
@@ -2279,7 +2389,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                    /rip  Update   Update all 5  1 / 2 │ 
@@ -2328,7 +2438,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          /zzz  Update   Update all 5  │ 
@@ -2353,7 +2463,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                          /zzz  Update   Update all 5  │ 
@@ -2397,7 +2507,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 
@@ -2416,7 +2526,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                                                                                                       │ 
@@ -2451,7 +2561,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -2467,7 +2577,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                                                                                                        │ 
@@ -2502,7 +2612,7 @@ mono:
 `;
 
 exports[`the gallery draws search, results at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -2521,7 +2631,7 @@ mono:
 `;
 
 exports[`the gallery draws search, results at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                                                                                                        │ 
@@ -2558,7 +2668,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                                                         │ 
@@ -2576,7 +2686,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                                                                                                                                         │ 
@@ -2612,7 +2722,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                                                             │ 
@@ -2630,7 +2740,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                                                                                                                                             │ 
@@ -2672,7 +2782,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 1  1 / 2 │ 
@@ -2696,7 +2806,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                                                                                                       Update   Update all 1  1 / 2 │ 
@@ -2712,7 +2822,7 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                                                                                                                                          
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System      ? Help  q Quit
 
 mono:
 
@@ -2740,7 +2850,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 59  │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 60  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
@@ -2751,7 +2861,7 @@ mono:
 `;
 
 exports[`the gallery draws help window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── About macup ───────────────────────────────────────────────────────────────────────────────────────  ┃/ 9 │ 
@@ -2786,7 +2896,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 56  │    │ 
+ │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 57  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -2798,7 +2908,7 @@ mono:
 `;
 
 exports[`the gallery draws help window at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17               │  ── About macup ───────────────────────────────────────────────────────────────────────────────────────  ┃               Update   Update all 5  1 / 9 │ 
@@ -2848,12 +2958,12 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
  │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
  │                                            │   c C         Next or previous theme                                                                     │                                            │ 
+ │                                            │   I           Show or hide what the backend says about the package                                       │                                            │ 
  │                                            │   esc         Close the window, go back, or clear the marks or the filter                                │                                            │ 
- │                                            │   q           Close the window, or quit as ctrl+c does                                                   │                                            │ 
- ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
-                                              │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  │                                              
+ ╰────────────────────────────────────────────│   q           Close the window, or quit as ctrl+c does                                                   │────────────────────────────────────────────╯ 
+                                              │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 56  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 57  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -2868,13 +2978,13 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
- │                                                                            │ 
  │  ── View ────────────────────────────────────────────────────────────────  │ 
  │                                                                            │ 
  │   a           Tracked or all installed                                     │ 
  │   f           Bundle packages by supplier                                  │ 
  │   o           Show, scroll or hide output                                  │ 
  │   c C         Next or previous theme                                       │ 
+ │   I           Show or hide what the backend says about the package         │ 
  │   esc         Close the window, go back, or clear the marks or the filter  │ 
  │   q           Close the window, or quit as ctrl+c does                     │ 
  │                                                                            │ 
@@ -2885,7 +2995,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   A           Show the version, the author and the homepage                ┃ 
  │   ?           Show this help                                               ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 44 to 59 of 59  │ 
+ │  macup 1.0.0                                         Lines 45 to 60 of 60  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
@@ -2896,15 +3006,14 @@ mono:
 `;
 
 exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │/ 9 │ 
+ │  Tr│                                                                                                          │/ 9 │ 
+ │    │   space       Mark the row, or page down in a window                                                     │    │ 
+ │ ❯  │   /           Filter by name                                                                             │    │ 
  │    │                                                                                                          │    │ 
- │ ❯  │   space       Mark the row, or page down in a window                                                     │    │ 
- │    │   /           Filter by name                                                                             │    │ 
- │    │                                                                                                          │led │ 
- │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │led │ 
  │    │                                                                                                          │    │ 
  │    │   u           Update                                                                                     │    │ 
  │    │   U           Update all outdated                                                                        │    │ 
@@ -2913,7 +3022,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   t           Track or untrack                                                                           │    │ 
  │    │   s           Search and track                                                                           │    │ 
  │    │   r           Check again, or run the doctor again                                                       │    │ 
- │    │   y           Confirm a question, or copy a finished update                                              ┃    │ 
+ │    │   y           Confirm a question, or copy a finished update                                              │    │ 
  │    │                                                                                                          ┃    │ 
  │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -2921,6 +3030,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   f           Bundle packages by supplier                                                                ┃    │ 
  │    │   o           Show, scroll or hide output                                                                ┃    │ 
  │    │   c C         Next or previous theme                                                                     ┃    │ 
+ │    │   I           Show or hide what the backend says about the package                                       ┃    │ 
  │    │   esc         Close the window, go back, or clear the marks or the filter                                ┃    │ 
  │    │   q           Close the window, or quit as ctrl+c does                                                   ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -2931,7 +3041,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  ╰────│   A           Show the version, the author and the homepage                                              ┃────╯ 
       │   ?           Show this help                                                                             ┃      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                       Lines 26 to 56 of 56  │    │ 
+ │ git│  macup 1.0.0                                                                       Lines 27 to 57 of 57  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -2943,21 +3053,20 @@ mono:
 `;
 
 exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │                                                                                                          │               Update   Update all 5  1 / 9 │ 
- │     Name                                   │   You list the packages you care about in one file, the applist, and macup calls them tracked. It asks   │         Latest     Pin     State           │ 
- │ ❯   git                                    │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      │                            ✔ Current       │ 
- │     iterm2                                 │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │                            • Not installed │ 
- │     typescript                             │                                                                                                          ┃         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃                            ✖ Failed        │ 
- │     Xcode                                  │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │                                                                                                          ┃4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │                                                                                                          ┃                            ↓ Outdated      │ 
- │                                            │   tab         Next tab                                                                                   ┃                                            │ 
+ │  Tracked 9  All installed 17               │   You list the packages you care about in one file, the applist, and macup calls them tracked. It asks   │               Update   Update all 5  1 / 9 │ 
+ │     Name                                   │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │                            ✔ Current       │ 
+ │     iterm2                                 │                                                                                                          │                            • Not installed │ 
+ │     typescript                             │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃                            ✖ Failed        │ 
+ │     Xcode                                  │                                                                                                          ┃         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │                                                                                                          ┃                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   tab         Next tab                                                                                   ┃                            ↓ Outdated      │ 
  │                                            │   shift+tab   Previous tab                                                                               ┃                                            │ 
  │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
  │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
@@ -2988,6 +3097,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
  │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
  │                                            │   c C         Next or previous theme                                                                     ┃                                            │ 
+ │                                            │   I           Show or hide what the backend says about the package                                       ┃                                            │ 
  │                                            │   esc         Close the window, go back, or clear the marks or the filter                                ┃                                            │ 
  │                                            │   q           Close the window, or quit as ctrl+c does                                                   ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -2998,7 +3108,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  ╰────────────────────────────────────────────│   A           Show the version, the author and the homepage                                              ┃────────────────────────────────────────────╯ 
                                               │   ?           Show this help                                                                             ┃                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 6 to 56 of 56  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 7 to 57 of 57  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3041,7 +3151,7 @@ mono:
 `;
 
 exports[`the gallery draws drawer, no output at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -3079,7 +3189,7 @@ mono:
 `;
 
 exports[`the gallery draws drawer, no output at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
@@ -3134,7 +3244,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, running at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ NP╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
@@ -3157,7 +3267,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, running at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │               Update   Update all 1  1 / 1 │ 
@@ -3204,7 +3314,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, finished at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES             D   S   ?   A  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         D   S   ?   A   I  
                                                                                                                         
  ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
@@ -3232,7 +3342,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, finished at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                     Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │               Update   Update all 0  1 / 1 │ 
@@ -3283,7 +3393,7 @@ mono:
 `;
 
 exports[`the gallery draws untrack, confirm at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        D   S   ?   A   I  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                           Update   Update all 1  1 / 1 │ 
@@ -3306,7 +3416,7 @@ mono:
 `;
 
 exports[`the gallery draws untrack, confirm at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    Doctor   System   Help   About   Info  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                                                                                                           Update   Update all 1  1 / 1 │ 

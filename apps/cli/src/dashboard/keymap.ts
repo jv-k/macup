@@ -20,7 +20,8 @@
  * drawer while it has the scroll keys, and the modal layers: the search
  * overlay, a bundle's preview, an untrack's confirmation, the filter being
  * typed and the floating window on top (#446): the loading card, Doctor,
- * System, Help, About or Update. The search overlay passes every key it takes
+ * System, Help, About, Update, or Info where the screen is too narrow for its
+ * sidebar (#497). The search overlay passes every key it takes
  * to its hook, and its hint line follows its step (`search.ts`).
  *
  * The key map also says what a key event does to the Alt key caps (#535):
@@ -117,11 +118,14 @@ export type Tab =
   /** The bundles tab, on its bundle table or in the bundle Enter opened. */
   | { readonly kind: 'bundles'; readonly open: boolean };
 
-/** A floating window (#446). The loading card opens by itself, and Update with a verb. */
-export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'update';
+/**
+ * A floating window (#446). The loading card opens by itself, Update with a
+ * verb, and Info on I below the width its sidebar needs (#497).
+ */
+export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'update' | 'info';
 
 /** The windows a key or a top bar button opens. */
-export type OpenableWindow = Exclude<WindowId, 'loading' | 'update'>;
+export type OpenableWindow = Exclude<WindowId, 'loading' | 'update' | 'info'>;
 
 /** The window on top, and what its keys depend on. */
 export interface OpenWindow {
@@ -165,6 +169,8 @@ export type Action =
   | { readonly kind: 'open-window'; readonly window: OpenableWindow }
   /** esc or q, or a click outside it: close the window on top. */
   | { readonly kind: 'close-window' }
+  /** I, or the Info button: show or hide the Info sidebar for the row at the cursor (#497). */
+  | { readonly kind: 'info' }
   /** y in a finished Update window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
   /**
@@ -353,6 +359,7 @@ const HELP = {
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
   theme: { group: 'View', keys: 'c C', says: 'Next or previous theme' },
+  info: { group: 'View', keys: 'I', says: 'Show or hide what the backend says about the package' },
   escape: {
     group: 'View',
     keys: 'esc',
@@ -371,6 +378,7 @@ const ACTION_KEYS: Readonly<Record<ActionId, string>> = {
   install: 'i',
   track: 't',
   untrack: 'x',
+  info: 'I',
 };
 
 /** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
@@ -387,6 +395,12 @@ export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y' } as const;
  * (#446). Capitals, so a, s and d keep their own keys.
  */
 export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } as const;
+
+/**
+ * The key that shows or hides the Info sidebar, which the top bar's Info
+ * button sends when clicked (#497). A capital, so i keeps Install.
+ */
+export const INFO_KEY = 'I';
 
 /** The keys that open a tab by its place in the bar, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -667,6 +681,16 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'o', word: 'Output', drop: 2 },
     help: HELP.output,
   },
+  // I shows the Info sidebar on a package table, or its window where the
+  // screen is too narrow, and hides it again (#497).
+  {
+    layer: 'global',
+    takes: typed(INFO_KEY),
+    live: (mode) => table(mode) !== undefined,
+    action: () => ({ kind: 'info' }),
+    hint: { cap: INFO_KEY, word: 'Info', drop: 2 },
+    help: HELP.info,
+  },
   // The windows the top bar's buttons open too (#446). The bottom bar names
   // Doctor and System before Help (#543), and leaves About to its button.
   ...(
@@ -878,6 +902,13 @@ const BINDINGS: readonly Binding[] = [
     live: (mode) => openWindow(mode)?.id === 'help',
     action: () => ({ kind: 'close-window' }),
     help: HELP.help,
+  },
+  {
+    layer: 'window',
+    takes: typed(INFO_KEY),
+    live: (mode) => openWindow(mode)?.id === 'info',
+    action: () => ({ kind: 'close-window' }),
+    help: HELP.info,
   },
   {
     layer: 'window',

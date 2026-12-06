@@ -315,7 +315,7 @@ describe('the Actions menu and the Update all dialog', () => {
         expect(frame).toContain('Current');
         const said =
           what === 'menu'
-            ? ['', 'Update 1 package', 'Untrack 1 package']
+            ? ['', 'Update 1 package', 'Untrack 1 package', 'Show the info']
             : [
                 '',
                 'Update 5 outdated packages in every plugin?',

@@ -9,12 +9,13 @@
 import { runJson } from '../src/exec/json';
 import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs, runInfo, runUnlessDryRun } from '../src/plugins/helpers';
 import type {
   LeavesOptions,
   ListOptions,
   MutateOptions,
   PackageChanges,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -306,6 +307,7 @@ const brew: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
     // `brew outdated` asks the network for every formula and cask (#303).
     checkTimeoutMs: 90_000,
@@ -357,6 +359,15 @@ const brew: Plugin = {
       (ref) => uninstallArgs(ref, opts.zap === true),
       (r) => REFUSAL_RE.test(`${r.stderr}\n${r.stdout}`),
     );
+  },
+
+  /**
+   * `brew info` for a formula, and `brew info --cask` for a cask, so a cask
+   * that shares a formula's name shows its own page.
+   * @throws Error when `brew info` fails, as it does for a name Homebrew lacks.
+   */
+  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+    return runInfo(ctx, brewArgs('info', ref));
   },
 
   async search(ctx: PluginContext, query: string, opts?: SearchOptions): Promise<SearchResult[]> {

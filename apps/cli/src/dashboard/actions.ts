@@ -12,8 +12,11 @@
 
 import type { Row } from './rows';
 
-/** What an entry does. */
-export type ActionId = 'update' | 'install' | 'track' | 'untrack';
+/** What an entry does. `info` shows the Info sidebar for the one row, and changes nothing (#497). */
+export type ActionId = 'update' | 'install' | 'track' | 'untrack' | 'info';
+
+/** The entries that run a verb: every one but `info`. */
+export type VerbActionId = Exclude<ActionId, 'info'>;
 
 /** One entry of the menu: what it does, its label, and the rows it changes. Its key is the key map's. */
 export interface ActionEntry {
@@ -23,7 +26,7 @@ export interface ActionEntry {
 }
 
 /** Each entry's verb, in the menu's order. */
-const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
+const ENTRIES: readonly (readonly [VerbActionId, verb: string])[] = [
   ['update', 'Update'],
   ['install', 'Install'],
   ['track', 'Track'],
@@ -33,34 +36,39 @@ const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
 /**
  * The entries for `rows`: update the outdated ones, install the ones not
  * installed, track the untracked ones and untrack the tracked ones, the last
- * two only where `tracks` says the row's plugin can track.
+ * two only where `tracks` says the row's plugin can track. When `rows` is one
+ * row, Show the info closes the list (#497).
  */
 export function actionsFor(
   rows: readonly Row[],
   tracks: (backend: string) => boolean,
 ): ActionEntry[] {
-  const changes: Readonly<Record<ActionId, (row: Row) => boolean>> = {
+  const changes: Readonly<Record<VerbActionId, (row: Row) => boolean>> = {
     update: (row) => row.state === 'outdated',
     install: (row) => row.state === 'not-installed',
     track: (row) => !row.tracked && tracks(row.backend),
     untrack: (row) => row.tracked && tracks(row.backend),
   };
-  return ENTRIES.flatMap(([id, verb]) => {
+  const verbs = ENTRIES.flatMap(([id, verb]): ActionEntry[] => {
     const changed = rows.filter(changes[id]);
     if (changed.length === 0) return [];
     const noun = changed.length === 1 ? 'package' : 'packages';
     return [{ id, label: `${verb} ${changed.length} ${noun}`, rows: changed }];
   });
+  return rows.length === 1 ? [...verbs, { id: 'info', label: 'Show the info', rows }] : verbs;
 }
 
 /**
  * What a double click on `row` runs: the menu's first entry for it, an update,
- * an install or a track, but never an untrack, which asks first. A row with
- * none of these does nothing.
+ * an install or a track, but never an untrack, which asks first, nor the
+ * info, which changes nothing. A row with none of these does nothing.
  */
 export function primaryAction(
   row: Row,
   tracks: (backend: string) => boolean,
-): ActionEntry | undefined {
-  return actionsFor([row], tracks).find((entry) => entry.id !== 'untrack');
+): (ActionEntry & { readonly id: VerbActionId }) | undefined {
+  return actionsFor([row], tracks).find(
+    (entry): entry is ActionEntry & { readonly id: VerbActionId } =>
+      entry.id !== 'untrack' && entry.id !== 'info',
+  );
 }

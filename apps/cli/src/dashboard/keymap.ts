@@ -667,6 +667,24 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'o', word: 'Output', drop: 2 },
     help: HELP.output,
   },
+  // The windows the top bar's buttons open too (#446). The bottom bar names
+  // Doctor and System before Help (#543), and leaves About to its button.
+  ...(
+    [
+      [WINDOW_KEYS.doctor, 'doctor', HELP.doctor, { word: 'Doctor', drop: 4 }],
+      [WINDOW_KEYS.system, 'system', HELP.system, { word: 'System', drop: 3 }],
+      [WINDOW_KEYS.about, 'about', HELP.about, undefined],
+    ] as const
+  ).map(
+    ([cap, window, help, hint]): Binding => ({
+      layer: 'global',
+      takes: typed(cap),
+      live: always,
+      action: () => ({ kind: 'open-window', window }),
+      ...(hint === undefined ? {} : { hint: { cap, ...hint } }),
+      help,
+    }),
+  ),
   {
     layer: 'global',
     takes: typed(WINDOW_KEYS.help),
@@ -675,22 +693,6 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: WINDOW_KEYS.help, word: 'Help' },
     help: HELP.help,
   },
-  // The windows the top bar's buttons open too (#446).
-  ...(
-    [
-      [WINDOW_KEYS.doctor, 'doctor', HELP.doctor],
-      [WINDOW_KEYS.system, 'system', HELP.system],
-      [WINDOW_KEYS.about, 'about', HELP.about],
-    ] as const
-  ).map(
-    ([cap, window, help]): Binding => ({
-      layer: 'global',
-      takes: typed(cap),
-      live: always,
-      action: () => ({ kind: 'open-window', window }),
-      help,
-    }),
-  ),
   {
     layer: 'global',
     takes: named('escape'),

@@ -91,7 +91,7 @@ import {
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
-import { Card } from './card';
+import { Card, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
@@ -153,7 +153,7 @@ import {
   tableRows,
   targetText,
 } from './rows';
-import { scrollTo, useMovableWindow, useWindow } from './scroll';
+import { scrollTo, useMovableWindow } from './scroll';
 import { cursorInView, topForDrag } from './scrollbar';
 import { searchTargets } from './search';
 import {
@@ -574,7 +574,8 @@ const newLinesText = (arrived: number): string =>
  * person scrolls it back, when its last row counts the lines that arrived
  * since. While it
  * takes the scroll keys, it is the focused card and its title carries the
- * cursor.
+ * cursor. Its scroll track shows where the view is in what it keeps, and the
+ * wheel or a drag on the thumb scrolls it, as the package card (#543).
  */
 function Drawer({
   view,
@@ -584,6 +585,7 @@ function Drawer({
   gap,
   width,
   colors,
+  onView,
 }: {
   view: DrawerView;
   empty: boolean;
@@ -592,6 +594,8 @@ function Drawer({
   gap: number;
   width: number;
   colors: Palette;
+  /** The wheel or a drag on the thumb moved the view to start at row `from` (#543). */
+  onView: (from: number) => void;
 }): ReactNode {
   return (
     <Card
@@ -599,6 +603,10 @@ function Drawer({
       focused={focused}
       rows={height}
       gap={gap}
+      {...scrollable(
+        { length: view.length, size: view.size, first: view.first, offset: 0 },
+        onView,
+      )}
       colors={colors}
     >
       {empty ? (
@@ -839,11 +847,8 @@ export function Dashboard({
     (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0);
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
-  const bundleFirst = useWindow(
-    bundleOpen ? bundleView.packageAt : bundleView.at,
-    bundlePage,
-    bundleLength,
-  );
+  const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
+  const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
   // The large window's lines, laid out at its width, and the part in view.
   const bigBox = bigWindowBox(width, height);
   const pageRows = pagerRows(bigBox);
@@ -1221,12 +1226,13 @@ export function Dashboard({
 
   // The wheel over the package card, or a drag on its thumb, moves its view,
   // and the cursor stays in the view it lands on.
-  const viewTo = (top: number) => {
-    const last = Math.max(0, rows.length - split.table);
-    const to = Math.max(0, Math.min(last, top));
-    moveView(to);
-    setCursor(cursorInView(at, to, split.table, rows.length));
-  };
+  const viewTo = (top: number) =>
+    setCursor(cursorInView(at, moveView(top), split.table, rows.length));
+
+  // The wheel over the bundles card moves its view, and the cursor stays in
+  // the view it lands on, as on the package card (#543).
+  const bundleViewTo = (top: number) =>
+    bundleTab.place(cursorInView(bundleAt, moveBundleView(top), bundlePage, bundleLength));
 
   // A click on a row moves the cursor to it, and a second click on it soon
   // after runs its verb (`primaryAction`).
@@ -1275,6 +1281,9 @@ export function Dashboard({
   );
   // The package table: a header row, the column heads, then the rows.
   const table = !overlay && !onBundles;
+  // The bundles card scrolls while it lists the bundles or an open bundle's
+  // packages, and not while a preview takes its place.
+  const bundleList = !overlay && onBundles && previewing === undefined;
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
@@ -1486,20 +1495,27 @@ export function Dashboard({
           onMouseDown={keepLayer}
           colors={theme}
           {...(table
-            ? {
-                track: {
+            ? scrollable(
+                {
                   length: rows.length,
                   size: split.table,
                   first,
                   offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
                 },
-                mouse: {
-                  wheel: (notches: number) => viewTo(first + notches * WHEEL_ROWS),
-                  drag: (from: number, cells: number) =>
-                    viewTo(topForDrag(rows.length, split.table, from, cells)),
-                },
-              }
-            : {})}
+                viewTo,
+              )
+            : bundleList
+              ? scrollable(
+                  {
+                    length: bundleLength,
+                    size: bundlePage,
+                    first: bundleFirst,
+                    // Above the list: its head, and an open bundle's supplier line.
+                    offset: bundleArea - bundlePage,
+                  },
+                  bundleViewTo,
+                )
+              : {})}
         >
           {overlay ? (
             <SearchOverlayView
@@ -1637,6 +1653,7 @@ export function Dashboard({
             gap={split.gap}
             width={content}
             colors={theme}
+            onView={drawer.viewFrom}
           />
         ) : null}
         {windowSays ? (

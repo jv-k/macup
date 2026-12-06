@@ -80,21 +80,23 @@ export function useWindow(cursor: number, size: number, length: number): number 
 
 /**
  * {@link useWindow}, and a function that moves the view to a first row of
- * its own, as the wheel and a drag on the scroll track do (#445). The caller
- * keeps the cursor in the view it moves to (`cursorInView` in
- * `scrollbar.ts`), so the view stays where it was put.
+ * its own, as the wheel and a drag on the scroll track do (#445), and returns
+ * the first row it landed on, past neither end. The caller keeps the cursor
+ * in that view (`cursorInView` in `scrollbar.ts`), so the view stays where it
+ * was put.
  */
 export function useMovableWindow(
   cursor: number,
   size: number,
   length: number,
-): readonly [first: number, moveView: (top: number) => void] {
+): readonly [first: number, moveView: (top: number) => number] {
   const first = useRef(0);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   first.current = keepInView(first.current, cursor, size, length);
   const moveView = (top: number) => {
     first.current = clamp(top, 0, Math.max(0, length - size));
     redraw();
+    return first.current;
   };
   return [first.current, moveView];
 }

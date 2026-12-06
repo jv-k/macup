@@ -5,7 +5,8 @@
  * scrolls it back it holds its place while new lines arrive below, and counts
  * the lines that arrived since, until End or a scroll to the bottom returns it
  * to the tail. It
- * scrolls through the window helper (`scroll.ts`), with the pager's keys.
+ * scrolls through the window helper (`scroll.ts`), with the pager's keys, and
+ * to a row of its own under the wheel or a drag on its scroll thumb (#543).
  *
  * Imports nothing from OpenTUI.
  *
@@ -40,6 +41,12 @@ export interface DrawerView {
   readonly back: boolean;
   /** Lines that arrived since the person scrolled it back. */
   readonly arrived: number;
+  /** Rows in all, the wrapped parts of long lines included, for the scroll track (#543). */
+  readonly length: number;
+  /** The first row in view. */
+  readonly first: number;
+  /** Rows of lines in view: the drawer's height, less the marker's while it shows. */
+  readonly size: number;
 }
 
 /** The drawer for one session. */
@@ -52,6 +59,8 @@ export interface Drawer {
   readonly view: DrawerView;
   /** Scroll the drawer by one move of the scroll keys. */
   scroll(move: ScrollMove): void;
+  /** Show the rows from row `from`, as the wheel and a drag on the scroll thumb do (#543). */
+  viewFrom(from: number): void;
   /** Return to the tail. */
   follow(): void;
 }
@@ -113,20 +122,33 @@ export function useDrawer(session: DashboardSession, width: number, height: numb
   const back = top < tail;
   // The marker takes the foot of the drawer while it is scrolled back, so a page is the rows above it.
   const page = Math.max(0, height - MARKER_ROWS);
+  const size = back ? page : height;
   const view: DrawerView = {
-    rows: rows.slice(top, top + (back ? page : height)),
+    rows: rows.slice(top, top + size),
     back,
     arrived: back && place !== undefined ? said - place.seen : 0,
+    length: rows.length,
+    first: top,
+    size,
   };
 
-  const scroll = (move: ScrollMove): void => {
-    const to = scrollTo(move, top, tail + 1, page);
+  // A top past either end stops there, and the tail's follows the output again.
+  const viewFrom = (from: number): void => {
+    const to = Math.max(0, from);
     const row = rows[to];
     if (to >= tail || row === undefined) setPlace(undefined);
     // Lines count as new from the moment the person first scrolls back.
     else setPlace({ line: row.line, row: row.part, seen: back ? (place?.seen ?? said) : said });
   };
+  const scroll = (move: ScrollMove): void => viewFrom(scrollTo(move, top, tail + 1, page));
   const follow = useCallback(() => setPlace(undefined), []);
 
-  return { newest: kept.lines.at(-1), empty: kept.lines.length === 0, view, scroll, follow };
+  return {
+    newest: kept.lines.at(-1),
+    empty: kept.lines.length === 0,
+    view,
+    scroll,
+    viewFrom,
+    follow,
+  };
 }

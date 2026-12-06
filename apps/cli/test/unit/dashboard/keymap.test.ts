@@ -417,7 +417,8 @@ describe('hints', () => {
   // Catches a hint line that drifts from what its mode answers to: q missing
   // from the confirmation, o from the doctor, r offered while the doctor
   // checks, a paging window that hides g, G or space, and a focused drawer
-  // that hides the keys it passes down or ranks them above its own.
+  // that hides the keys it passes down or ranks them above its own, and a
+  // main bar without the D and S windows the top bar also opens (#543).
   it.each([
     [
       'the tracked view',
@@ -439,6 +440,8 @@ describe('hints', () => {
         'r Check 3',
         'a View 7',
         'o Output 2',
+        'D Doctor 4',
+        'S System 3',
         '? Help -',
         'q Quit -',
       ],
@@ -474,6 +477,8 @@ describe('hints', () => {
         '/ Filter 10',
         'c Theme 9',
         'a View 7',
+        'D Doctor 4',
+        'S System 3',
         '? Help -',
         'q Quit -',
       ],
@@ -493,6 +498,8 @@ describe('hints', () => {
         'x Back out 5',
         'r Check 3',
         'o Output 2',
+        'D Doctor 4',
+        'S System 3',
         '? Help -',
         'q Quit -',
       ],
@@ -513,6 +520,8 @@ describe('hints', () => {
         'x Back out 5',
         'r Check 3',
         'o Output 2',
+        'D Doctor 4',
+        'S System 3',
         '? Help -',
         'q Quit -',
       ],
@@ -569,13 +578,13 @@ describe('hints', () => {
       'the table',
       on({ running: true, drawer: DRAWER }),
       VERB_KEYS,
-      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'c', 'a', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'c', 'a', 'o', 'D', 'S', '?', 'q'],
     ],
     [
       'an open bundle',
       { ...BUNDLE, running: true },
       [press('r'), press('i'), press('u'), press('x')],
-      ['tab', 'shift+tab', '1-9', 'c', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', 'c', 'esc', ARROW_KEYS, 'f', 'o', 'D', 'S', '?', 'q'],
     ],
   ] as const)(
     'hides the verb keys on %s while a verb runs, and keeps the rest',
@@ -695,8 +704,8 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('f'), cap: 'f', help: 'f' },
   { key: press('1'), cap: '1-9', help: '1-9' },
   { key: press('9'), cap: '1-9', help: '1-9' },
-  { key: press('d', { shift: true, sequence: 'D' }), help: 'D' },
-  { key: press('s', { shift: true, sequence: 'S' }), help: 'S' },
+  { key: press('d', { shift: true, sequence: 'D' }), cap: 'D', help: 'D' },
+  { key: press('s', { shift: true, sequence: 'S' }), cap: 'S', help: 'S' },
   { key: press('a', { shift: true, sequence: 'A' }), help: 'A' },
   { key: press('c'), cap: 'c', help: 'c' },
   { key: press('c', { shift: true, sequence: 'C' }), help: 'C' },

@@ -1,5 +1,6 @@
 // The mouse (#445): a click on a tab, a row, a half of the section control or
-// a hint, the wheel over the package card, and a drag on its scroll thumb.
+// a hint, the wheel over the package card, the output drawer and the bundles
+// card (#543), and a drag on a scroll thumb.
 // Each drives OpenTUI's mock mouse at the cells the frame draws, so it proves
 // the hit testing as well as what each does. The thumb's arithmetic is proved
 // under vitest (`test/unit/dashboard/scrollbar.test.ts`).
@@ -7,7 +8,7 @@
 import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
 import { GLYPHS } from '../src/ui/theme';
-import { renderDashboard } from './harness';
+import { BREW_ONLY, BUNDLED, TAB, openTab, renderDashboard } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
 
@@ -24,6 +25,13 @@ function locate(view: View, text: string): { x: number; y: number } {
   if (y < 0) throw new Error(`${text} is not in the frame`);
   return { x: (lines[y] as string).indexOf(text), y };
 }
+
+/** The rows of the frame that hold `text`, top to bottom, and the row each is. */
+const rowsWith = (view: View, text: string): { y: number; line: string }[] =>
+  view
+    .captureCharFrame()
+    .split('\n')
+    .flatMap((line, y) => (line.includes(text) ? [{ y, line }] : []));
 
 /** The line the cursor is on. */
 const cursorLine = (view: View): string | undefined =>
@@ -121,6 +129,60 @@ describe('the mouse', () => {
       frame = view.captureCharFrame();
       expect(frame).not.toContain('pkg-004');
       expect(locate(view, GLYPHS.thumb).y).toBe(thumb.y + 3);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an output drawer that scrolls only by key: no track on its
+  // border, the wheel over it lost, or a drag on its thumb that moves nothing.
+  it('draws a scroll track on the output drawer, and scrolls it with the wheel and a drag on its thumb', async () => {
+    // One package, so the package card has no track of its own.
+    const view = await renderDashboard(120, 24, { applist: BREW_ONLY });
+    try {
+      await view.pressEscape();
+      const lines = Array.from({ length: 600 }, (_, i) => `Line ${i + 1}`);
+      await view.press(() => view.session.sink.onUserAction(`${lines.join('\n')}\n`, 'stdout'));
+      await view.press(() => view.mockInput.pressKey('o'));
+      // The drawer follows the tail, so its thumb sits at the foot of its track.
+      const tail = locate(view, 'Line 600');
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([tail.y]);
+
+      // A notch up holds three rows back from the tail, over the marker.
+      await gesture(view, (m) => m.scroll(tail.x, tail.y, 'up'));
+      let frame = view.captureCharFrame();
+      expect(frame).not.toContain('Line 600');
+      expect(frame).toContain(`${GLYPHS.down} No new lines`);
+
+      // A drag of the thumb up to the drawer's title shows the oldest line kept.
+      const thumb = locate(view, GLYPHS.thumb);
+      const title = locate(view, 'Output');
+      await gesture(view, (m) => m.drag(thumb.x, thumb.y, thumb.x, title.y));
+      frame = view.captureCharFrame();
+      expect(frame).toMatch(/Line 101 /);
+      expect(locate(view, GLYPHS.thumb).y).toBeLessThan(thumb.y);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a bundles card that scrolls only by key: no track while its
+  // bundles outgrow it, or a wheel that moves the view and leaves the cursor
+  // out of it.
+  it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
+    // At 120 by 16 the card shows 3 of the 7 bundles.
+    const view = await renderDashboard(120, 16, BUNDLED);
+    try {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      const base = locate(view, ' base ');
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([base.y]);
+
+      // Three rows a notch, the cursor past its context row, and the thumb at the foot.
+      await gesture(view, (m) => m.scroll(base.x, base.y, 'down'));
+      expect(view.captureCharFrame()).toContain('Bundles 4–6 / 7');
+      expect(cursorLine(view)).toContain('stack');
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([locate(view, 'team').y]);
     } finally {
       await view.dispose();
     }

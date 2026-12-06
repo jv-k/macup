@@ -1,41 +1,41 @@
 /**
- * The dashboard's hint line (#327, #331), under the activity line. Which
- * keys it shows comes from the key map (`keymap.ts`, ADR 0091), and this
- * module only draws them. The hint line drops hints in a fixed order as the
- * width falls (the rule is `fitHints` in `ui/hints.ts`), so `? Help` and
- * `q Quit` show at every width. While a window is open it shows that
+ * The dashboard's hint line (#327, #331), the bottom bar under the activity
+ * line. Which keys it shows comes from the key map (`keymap.ts`, ADR 0091),
+ * and this module only draws them. The hint line drops hints in a fixed order
+ * as the width falls (the rule is `fitHints` in `ui/hints.ts`), so `? Help`
+ * and `q Quit` show at every width. While a window is open it shows that
  * window's keys (#446). The Help window lists every key (`window-lines.ts`).
  *
- * Each key is drawn as a key cap: the key on the cap background, or in bold
- * between thin brackets under a theme with no cap background, such as `mono`.
+ * The bar opens with a SHORTCUTS pill in the muted pill's style, as the top
+ * bar's PLUGINS pill, and the pill gives way where it would crowd out the
+ * hints that never drop (#543). The hints are quiet: each key in bold in the
+ * muted colour with no cap fill, and its action dimmer still (#445, round 8).
+ * The card borders it sits under are the muted colour, so there is no colour
+ * between them to take, and the action takes the muted colour dimmed.
  *
  * @module
  */
 
 import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
-import { type KeyHint, capText, fitHints } from '../ui/hints';
-import { CAP_GAP, HINT_GAP, HINT_ROWS, spaces } from './layout';
-import type { Palette } from './pill';
+import { type KeyHint, fitHints, fixedCells } from '../ui/hints';
+import { visualWidth } from '../ui/width';
+import { CAP_GAP, HINT_GAP, HINT_ROWS, PILL_PADDING, spaces } from './layout';
+import { type Palette, mutedFill } from './pill';
 
-/** Whether the theme gives key caps a background. Without one, as under `mono`, caps take brackets. */
-const capBackground = (colors: Palette): boolean => colors.cap !== undefined;
+/** The pill that opens the bar. */
+const SHORTCUTS = `${spaces(PILL_PADDING)}SHORTCUTS${spaces(PILL_PADDING)}`;
 
-/** A key's cap: on the cap background, or between brackets where the theme has none. */
-function Cap({ name, colors }: { name: string; colors: Palette }): ReactNode {
-  return (
-    <span fg={colors.text} bg={colors.cap} attributes={TextAttributes.BOLD}>
-      {capText(name, capBackground(colors))}
-    </span>
-  );
-}
-
-/** One hint: its cap, then its action in the muted role. */
+/** One hint: its key in muted bold, then its action dimmed. */
 function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
   return (
     <>
-      <Cap name={hint.key} colors={colors} />
-      <span fg={colors.muted}>{`${spaces(CAP_GAP)}${hint.action}`}</span>
+      <span fg={colors.muted} attributes={TextAttributes.BOLD}>
+        {hint.key}
+      </span>
+      <span fg={colors.muted} attributes={TextAttributes.DIM}>
+        {`${spaces(CAP_GAP)}${hint.action}`}
+      </span>
     </>
   );
 }
@@ -69,8 +69,10 @@ const hintRun = (
   ));
 
 /**
- * The hint line, `width` cells wide: the hints that fit, then the ones that
+ * The hint line, `width` cells wide: the SHORTCUTS pill where the hints that
+ * never drop still fit beside it, the hints that fit, then the ones that
  * never drop at its right end. A click on a hint calls `onPress` with its cap.
+ * The keys carry no cap fill, so they take no brackets either.
  */
 export function HintLine({
   hints,
@@ -83,9 +85,17 @@ export function HintLine({
   colors: Palette;
   onPress?: (cap: string) => void;
 }): ReactNode {
-  const { start, fill, end } = fitHints(hints, width, capBackground(colors));
+  const lead = visualWidth(SHORTCUTS) + HINT_GAP;
+  const pill = fixedCells(hints, true) <= width - lead;
+  const { start, fill, end } = fitHints(hints, pill ? width - lead : width, true);
   return (
     <box flexDirection="row" height={HINT_ROWS} flexShrink={0}>
+      {pill ? (
+        <text wrapMode="none">
+          <span {...mutedFill(colors)}>{SHORTCUTS}</span>
+          <span>{spaces(HINT_GAP)}</span>
+        </text>
+      ) : null}
       {hintRun(start, colors, onPress)}
       <text>{spaces(fill)}</text>
       {hintRun(end, colors, onPress)}

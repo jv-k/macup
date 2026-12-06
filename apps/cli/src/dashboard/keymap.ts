@@ -872,13 +872,15 @@ const BINDINGS: readonly Binding[] = [
   },
   // Alt with I shows the Info sidebar on a package table or in an open
   // bundle, or its window where the screen is too narrow, and hides it again
-  // (#497, #561). The bundle table selects no package, so it has no Info.
+  // (#497, #561). The bundle table selects no package, so it has no Info. Its
+  // hint outranks Doctor's and System's to its right, so a narrowing line drops
+  // them first (#555).
   {
     layer: 'global',
     takes: alt(INFO_KEY),
     live: (mode) => table(mode) !== undefined || (mode.tab.kind === 'bundles' && mode.tab.open),
     action: () => ({ kind: 'info' }),
-    hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 2 },
+    hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 5 },
     help: HELP.info,
   },
   // The windows the top bar's buttons open too (#446). The bottom bar names

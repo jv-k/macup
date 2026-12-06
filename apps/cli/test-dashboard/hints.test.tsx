@@ -38,6 +38,18 @@ describe('the key hints', () => {
     },
   );
 
+  // Catches an Info hint that drops before the Doctor and System hints to its
+  // right, so a bar wide enough for them never shows it (#555).
+  it('keeps alt+I Info left of alt+D Doctor and alt+S System where the line has room for them', async () => {
+    const view = await renderDashboard(250, 24);
+    try {
+      await view.answer();
+      expect(hintLine(view.captureCharFrame())).toContain('alt+I Info  alt+D Doctor  alt+S System');
+    } finally {
+      await view.dispose();
+    }
+  });
+
   it('draws the SHORTCUTS pill pointed and in dark letters on the muted grey, each key in muted bold with no cap fill, and its action dimmed', async () => {
     const view = await renderDashboard(80, 24);
     try {

@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`verbs opens the Update window with the output of the update it runs 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        I   D   S   ?   A  
+"  9 PLUGINS  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 

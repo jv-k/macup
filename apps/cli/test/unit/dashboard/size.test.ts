@@ -214,8 +214,11 @@ describe('tabWindow', () => {
 });
 
 describe('topBarFit', () => {
-  // Catches window buttons that push a tab out of the bar (#446), a bar that
-  // drops a button it had room for, and one that mixes labels and caps.
+  // Catches window buttons that push a tab out of the bar when their caps
+  // need not (#446), a bar that drops a button it had room for, one that
+  // mixes labels and caps, one that drops every button where a tab could
+  // clip to keep Doctor's, and one that clips a tab for an arrow it does not
+  // draw (#547).
   const BUTTONS = [
     { label: 'Doctor', cap: 'D' },
     { label: 'Help', cap: '?' },
@@ -238,7 +241,23 @@ describe('topBarFit', () => {
       labels: ['D', '?'],
     },
     { case: 'the first caps that fit', tabs: TWO, room: 17, window: [0, 2], labels: ['D'] },
-    { case: 'no button before a tab', tabs: TWO, room: 13, window: [0, 2], labels: [] },
+    // One tab and its ` 1›` arrow, 8 cells, leave Doctor's 4 where both tabs left 3.
+    {
+      case: 'a tab clipped for the first cap',
+      tabs: TWO,
+      room: 13,
+      window: [0, 1],
+      labels: ['D'],
+    },
+    // The words' 16 cells are two fifths of 40, so four tabs and their ` 1›`
+    // take the rest, with no room kept for an arrow the bar does not show.
+    {
+      case: 'words that clip a tab within their share',
+      tabs: [5, 5, 5, 5, 5],
+      room: 40,
+      window: [0, 4],
+      labels: ['Doctor', 'Help'],
+    },
     // Clipped to one tab and its ` 2›` arrow, 8 cells, as the bar with no buttons shows it.
     {
       case: 'the tabs a clipped bar shows',

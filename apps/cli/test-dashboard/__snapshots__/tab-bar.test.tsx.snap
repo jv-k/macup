@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES       macup   I   D   S   ?   A  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐   2›          Info   Doctor   System   Help   About  
                                                                                                                                             
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installe╭─ Checking for updates ───────────────────────────────────────────────────────────╮date   Update all 0  1 / 5 │ 
@@ -35,7 +35,7 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES    D   S   ?  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›   macup   Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
@@ -123,7 +123,7 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐╭─ Checking for updates ─────────────────────────╮ ◐  SYSTEM ◐  BUNDLES    D   S   ?  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐╭─ Checking for updates ─────────────────────────╮o   Doctor   System   Help   About  
  ╭─ Showing from all plugins ─────│                                                │──────────────────────────────────╮ 
  │  Tracked 5  All installed 5    │  Checked 0 / 9 plugins                         │     Update   Update all 0  1 / 5 │ 
  │     Name                       │                                                │atest     Pin     State           │ 

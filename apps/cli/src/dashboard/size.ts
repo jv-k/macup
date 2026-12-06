@@ -24,6 +24,7 @@ import {
   BIG_WINDOW_MAX_WIDTH,
   BIG_WINDOW_TOP_GAP,
   BUTTON_PADDING,
+  BUTTON_WORDS_SHARE,
   CARD_BORDER_ROWS,
   CARD_GAP,
   CARD_HEADER_ROWS,
@@ -326,14 +327,17 @@ export interface TopBarOptions {
 /**
  * The top bar's fit in `room` cells (#446): the tabs that show, as
  * {@link tabWindow} gives them with the overflow arrows a clipped bar
- * needs, then the window buttons in the cells the tabs leave. Tabs come
- * first, so a button never hides a tab. The buttons show their words where
- * all fit, else their key caps, else the caps that fit, dropped in reverse
- * `keep` order, and `shown` gives each shown one's place in `buttons`. While
- * Alt is held (`alt`), each word takes its Alt key cap's cells too (#535),
- * and a key cap alone needs none, since it already shows the key. The macup
- * pill (`brandCells`) shows only in the cells the tabs and buttons leave, so
- * it never costs a button its word (#533).
+ * needs, then the window buttons in the cells the tabs leave. The tabs give
+ * up room to the buttons in two cases only (#547): to the buttons' words
+ * where those take at most {@link BUTTON_WORDS_SHARE} of the bar, and to
+ * the key cap of the button `keep` names first, so no bar drops every
+ * button. Otherwise a button never hides a tab. The buttons show their words
+ * where all fit, else their key caps, else the caps that fit, dropped in
+ * reverse `keep` order, and `shown` gives each shown one's place in
+ * `buttons`. While Alt is held (`alt`), each word takes its Alt key cap's
+ * cells too (#535), and a key cap alone needs none, since it already shows
+ * the key. The macup pill (`brandCells`) shows only in the cells the tabs
+ * and buttons leave, so it never costs a button its word (#533).
  */
 export function topBarFit(
   widths: readonly number[],
@@ -342,29 +346,38 @@ export function topBarFit(
   buttons: readonly BarForm[],
   { alt = false, keep = [], brandCells = 0 }: TopBarOptions = {},
 ): { start: number; end: number; labels: string[]; shown: number[]; brand: boolean } {
-  let [start, end] = tabWindow(widths, selected, room);
-  // A clipped bar keeps room for an arrow at each end, wide enough for any count.
-  if (start > 0 || end < widths.length)
-    [start, end] = tabWindow(widths, selected, room - 2 * clipCells(widths.length));
-  const tabs =
-    widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
-  const arrows =
-    (start > 0 ? clipCells(start) : 0) + (end < widths.length ? clipCells(widths.length - end) : 0);
-  const left = room - tabs - arrows;
   const all = buttons.map((_, i) => i);
   const words = buttons.map((b) => b.label);
   const altCaps = alt ? buttons.map((b) => b.cap) : [];
   const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
+  // A label `keep` leaves out drops before any it names, then in reverse `keep` order.
+  const rank = (i: number) => {
+    const at = keep.indexOf(buttons[i]?.label ?? '');
+    return at < 0 ? keep.length + i : at;
+  };
+  const kept = [...all].sort((a, b) => rank(a) - rank(b));
+  const wordCells = buttonsCells(words, altCaps);
+  const firstCap = buttonsCells(capsOf(kept.slice(0, 1)));
+  const reserve = wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : firstCap;
+  const tabRoom = room - reserve;
+  let [start, end] = tabWindow(widths, selected, tabRoom);
+  const arrowsOf = (from: number, to: number) =>
+    (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
+  if (start > 0 || end < widths.length) {
+    // A clipped bar keeps room for an arrow at each end, wide enough for any count.
+    [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
+    // Then the room the arrows it shows leave goes back to the tabs. A wider
+    // window hides no more tabs at either end, so its arrows take no more.
+    [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
+  }
+  const tabs =
+    widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
+  const arrows = arrowsOf(start, end);
+  const left = room - tabs - arrows;
   let shown = all;
   let labels = words;
-  let used = buttonsCells(words, altCaps);
+  let used = wordCells;
   if (used > left) {
-    // A label `keep` leaves out drops before any it names, then in reverse `keep` order.
-    const rank = (i: number) => {
-      const at = keep.indexOf(buttons[i]?.label ?? '');
-      return at < 0 ? keep.length + i : at;
-    };
-    const kept = [...all].sort((a, b) => rank(a) - rank(b));
     const showing = () => all.filter((i) => kept.includes(i));
     while (kept.length > 0 && buttonsCells(capsOf(showing())) > left) kept.pop();
     shown = showing();

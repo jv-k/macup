@@ -239,24 +239,34 @@ describe('the floating windows', () => {
     }
   });
 
-  // Catches a narrow top bar whose buttons hide a tab, or that leaves no
-  // clickable way to the doctor.
-  it('keeps the tabs on a narrow screen, and a click on the D button opens the doctor', async () => {
-    const view = await renderDashboard(80, 24);
-    try {
-      await view.answer();
-      const bar = view.captureCharFrame().split('\n')[0] ?? '';
-      expect(bar).toContain('XCODE');
-      expect(bar).not.toContain(' Doctor ');
-      const x = bar.lastIndexOf(' D ');
-      expect(x).toBeGreaterThan(bar.indexOf('XCODE'));
-      await gesture(view, (m) => m.click(x + 1, 0));
-      await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Doctor'));
-    } finally {
-      await view.dispose();
-    }
-  });
+  // Catches a top bar that drops every window button on a tab other than
+  // ALL (#547), one that shows only key caps at 120 columns where the tabs
+  // can clip to give the words room, on the loading card or after it, and a
+  // Doctor button that takes no click.
+  it.each([
+    { width: 80, height: 24, words: [] },
+    { width: 120, height: 40, words: ['Info', 'Doctor', 'System', 'Help', 'About'] },
+  ])(
+    'shows the Doctor button at $width x $height on BREW, and a click on it opens the doctor',
+    async ({ width, height, words }) => {
+      const view = await renderDashboard(width, height);
+      const bar = () => view.captureCharFrame().split('\n')[0] ?? '';
+      const doctor = words.length > 0 ? ' Doctor ' : ' D ';
+      try {
+        expect(view.captureCharFrame()).toContain(titled('Checking for updates'));
+        for (const word of words) expect(bar()).toContain(` ${word} `);
+        await openTab(view, TAB.brew);
+        for (const word of words) expect(bar()).toContain(` ${word} `);
+        const x = bar().lastIndexOf(doctor);
+        expect(x).toBeGreaterThan(bar().lastIndexOf(GLYPHS.overflowRight));
+        await gesture(view, (m) => m.click(x + 1, 0));
+        await view.answer();
+        expect(view.captureCharFrame()).toContain(titled('Doctor'));
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
 });
 
 /** Where a rounded box sits in a frame: its top and bottom rows and its two sides. */

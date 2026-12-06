@@ -182,7 +182,8 @@ function openTab(view: Awaited<ReturnType<typeof renderDashboard>>): string | un
       .trim()
       // The plugin count's pointed end sits between two blanks.
       .split(new RegExp(`[\\s${GLYPHS.pillPoint}]{2,}`))
-      .map((tab) => tab.split(' ')[0] as string)
+      // A clipped bar's arrow comes before the first tab's label: `‹1 BREW`.
+      .flatMap((tab) => tab.split(' '))
       .find(
         (label) =>
           /^[A-Z]+$/.test(label) &&

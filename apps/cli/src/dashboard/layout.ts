@@ -136,6 +136,14 @@ export const DIALOG_LIST_ROWS = 8;
 /** Terminal columns below which the top bar's plugin count shows only its number (#445). */
 export const PLUGIN_COUNT_MIN_WIDTH = 100;
 
+/**
+ * The most of the top bar the window buttons' words may take (#547). Up to
+ * this share the tabs clip behind the arrows to make room for the words.
+ * Past it the tabs keep their room and the buttons show their key caps, so
+ * the words show at 120 columns and not at 80.
+ */
+export const BUTTON_WORDS_SHARE = 2 / 5;
+
 /** The Info sidebar's share of the terminal's width (#497). */
 export const INFO_SHARE = 1 / 3;
 

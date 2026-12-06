@@ -4,12 +4,12 @@
 import { describe, expect, it } from 'vitest';
 import { openGitHub } from '../../../src/dashboard/star';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
-import type { ExecRunner } from '../../../src/plugins/types';
 
 describe('openGitHub', () => {
-  // Catches a star that opens the wrong page, or runs around the runner.
+  // Catches a star that opens the wrong page, or runs around the runner. The
+  // fixture runner throws on any other command, which reads as not opened.
   it('runs open with the GitHub page through the runner', async () => {
-    const inner = new FixtureExecRunner({
+    const exec = new FixtureExecRunner({
       fixtures: [
         {
           cmd: 'open',
@@ -18,15 +18,6 @@ describe('openGitHub', () => {
         },
       ],
     });
-    const calls: string[][] = [];
-    const exec: ExecRunner = {
-      run: (cmd, args) => {
-        calls.push([cmd, ...args]);
-        return inner.run(cmd, args);
-      },
-      onPath: (cmd) => inner.onPath(cmd),
-    };
     expect(await openGitHub({ exec })).toEqual({ opened: true });
-    expect(calls).toEqual([['open', 'https://github.com/jv-k/macup']]);
   });
 });

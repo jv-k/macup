@@ -446,10 +446,10 @@ export async function renderDashboard(width: number, height: number, options: Re
   streaming.setSink(session.sink);
   const quits: number[] = [];
   const copies: string[] = [];
-  // Each press of About's Star on GitHub button, which opens nothing here.
-  const stars: number[] = [];
+  // How many times About's Star on GitHub button was pressed. It opens nothing here.
+  let starPresses = 0;
   const star = async () => {
-    stars.push(1);
+    starPresses += 1;
     return { opened: true } as const;
   };
   const copy = async (text: string) => {
@@ -497,8 +497,8 @@ export async function renderDashboard(width: number, height: number, options: Re
     quits,
     /** What Copy to clipboard copied, each copy in turn. */
     copies,
-    /** Each press of About's Star on GitHub button. */
-    stars,
+    /** How many times About's Star on GitHub button was pressed. */
+    starPresses: () => starPresses,
     session,
     /** Let every hung command answer from now on. */
     unhang() {

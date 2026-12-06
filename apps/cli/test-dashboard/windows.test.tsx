@@ -283,9 +283,9 @@ describe('the floating windows', () => {
       expect(locate(view, 'Licence').y).toBeLessThan(button.y);
 
       await pressKey(view, 's');
-      expect(view.stars).toHaveLength(1);
+      expect(view.starPresses()).toBe(1);
       await gesture(view, (m) => m.click(button.x + 1, button.y));
-      expect(view.stars).toHaveLength(2);
+      expect(view.starPresses()).toBe(2);
       expect(view.captureCharFrame()).toContain(titled('About'));
     } finally {
       await view.dispose();

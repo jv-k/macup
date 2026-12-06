@@ -52,7 +52,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                               esc Close 
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track  alt+I Info                                                   esc Close 
 "
 `;
 

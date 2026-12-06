@@ -3767,11 +3767,11 @@ exports[`the gallery draws search, results at 80x24 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  enter Track                       esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track  alt+I Info           esc Close
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2   1›   D  
-24   SHORTCUTS    ↑↓ Move  space Mark  enter Track                       esc Close 
+24   SHORTCUTS    ↑↓ Move  space Mark  enter Track  alt+I Info           esc Close 
 "
 `;
 
@@ -3787,11 +3787,11 @@ exports[`the gallery draws search, results at 120x40 1`] = `
   29 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                               esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track  alt+I Info                                                   esc Close
 
 mono:
  1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1   2›          Info   Doctor   System   Help   About  
-40   SHORTCUTS    ↑↓ Move  space Mark  enter Track                                                               esc Close 
+40   SHORTCUTS    ↑↓ Move  space Mark  enter Track  alt+I Info                                                   esc Close 
 "
 `;
 
@@ -3807,11 +3807,11 @@ exports[`the gallery draws search, results at 200x60 1`] = `
   49 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                                                                                                               esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track  alt+I Info                                                                                                                                   esc Close
 
 mono:
  1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                    macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    ↑↓ Move  space Mark  enter Track                                                                                                                                               esc Close 
+60   SHORTCUTS    ↑↓ Move  space Mark  enter Track  alt+I Info                                                                                                                                   esc Close 
 "
 `;
 

@@ -13,7 +13,7 @@ import {
   route,
 } from '../../../src/dashboard/keymap';
 import type { Overlay } from '../../../src/dashboard/search';
-import { ARROW_KEYS } from '../../../src/ui/hints';
+import { ARROW_KEYS, fitHints } from '../../../src/ui/hints';
 
 const press = (name: string, mods: Partial<Key> = {}): Key => ({
   name,
@@ -635,10 +635,23 @@ describe('hints', () => {
     [
       'the search results',
       FOUND,
-      [`${ARROW_KEYS} Move 1`, 'space Mark 2', 'enter Track 3', 'esc Close -'],
+      [`${ARROW_KEYS} Move 2`, 'space Mark 3', 'enter Track 4', 'esc Close -', 'alt+I Info 1'],
     ],
   ] as const)('derives the line for %s', (_case, mode, line) => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
+  });
+
+  // Catches alt+I Info missing from the search results' line, or ranked to
+  // outlast Move, Mark, Track or Close as the bar narrows (#598). In the bar,
+  // bare: Track 11 cells, Mark 10, Move 7 and Info 10 with their gaps take 44,
+  // and Close 9 with its gap 11 more.
+  it.each([
+    [55, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Track', 'alt+I Info']],
+    [54, [`${ARROW_KEYS} Move`, 'space Mark', 'enter Track']],
+  ] as const)('fits the search results at %i cells', (width, start) => {
+    const fitted = fitHints(hints(FOUND), width, true);
+    expect(fitted.start.map((h) => `${h.key} ${h.action}`)).toEqual(start);
+    expect(fitted.end.map((h) => `${h.key} ${h.action}`)).toEqual(['esc Close']);
   });
 
   // Catches a hint word that ignores the mode: alt+t and alt+a name what they

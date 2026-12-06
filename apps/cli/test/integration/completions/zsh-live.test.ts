@@ -7,8 +7,8 @@
 // tests, which read the key as text, cannot see it. Adapted from the #438
 // probe, itself after zsh-capture-completion.
 
-import { execFile, execFileSync } from 'node:child_process';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -16,18 +16,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
 import { completionScript } from '../../../src/completions';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
+import { onPath, stubEnv, stubMacup } from './fixture';
 
 const run = promisify(execFile);
 
 // zsh is on PATH and can load the zpty module the capture needs.
-const zshWithZpty = (): boolean => {
-  try {
-    execFileSync('zsh', ['-fc', 'zmodload zsh/zpty'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-};
+const zshWithZpty = (): boolean => onPath('zsh', ['-fc', 'zmodload zsh/zpty']);
 
 // Sourced by the zsh in the pty. compinit autoloads `_macup` from the fpath
 // the way an installed completion is found. The fpath is the fresh dir and
@@ -93,11 +87,10 @@ beforeEach(async () => {
   await writeFile(join(dir, 'capture.zsh'), capture);
   // The bundle name lookup runs `macup` at TAB time: a stub first on PATH
   // prints known names, and only for the lookup's own arguments.
-  await writeFile(
-    join(dir, 'macup'),
-    `#!/bin/sh\n[ "$*" = "${BUNDLE_NAME_LOOKUP.argv.join(' ')}" ] && printf "base\\nweb\\n"\n`,
+  await stubMacup(
+    dir,
+    `[ "$*" = "${BUNDLE_NAME_LOOKUP.argv.join(' ')}" ] && printf "base\\nweb\\n"`,
   );
-  await chmod(join(dir, 'macup'), 0o755);
 });
 
 afterEach(async () => {
@@ -111,7 +104,7 @@ async function complete(line: string): Promise<string[]> {
     ['-f', join(dir, 'capture.zsh'), join(dir, 'init.zsh'), line],
     {
       // FPATH, when the caller exports one, would replace zsh's own fpath.
-      env: { ...process.env, FPATH: undefined, PATH: `${dir}:${process.env.PATH ?? ''}` },
+      env: { ...stubEnv(dir), FPATH: undefined },
       timeout: 20_000,
     },
   );

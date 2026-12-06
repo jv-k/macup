@@ -12,6 +12,7 @@ import {
 } from '../../../src/commands/self-update-binary';
 import { ErrSelfUpdate } from '../../../src/errors';
 import type { ExecResult, ExecRunner } from '../../../src/plugins/types';
+import { RecordingRunner } from '../../fixtures/recording-runner';
 
 const ASSET = 'macup-darwin-arm64';
 const ASSET_URL = `https://example.test/download/v1.0.1/${ASSET}`;
@@ -41,11 +42,9 @@ interface FakeRelease {
  * test reads it back from disk.
  */
 class ReleaseRunner implements ExecRunner {
-  readonly calls: string[] = [];
   constructor(private readonly fake: FakeRelease) {}
 
   async run(cmd: string, args: readonly string[]): Promise<ExecResult> {
-    this.calls.push([cmd, ...args].join(' '));
     if (cmd === 'curl') {
       const url = args.at(-1);
       if (url === (this.fake.releasesUrl ?? DEFAULT_RELEASES_URL)) {
@@ -97,7 +96,7 @@ afterEach(async () => {
 });
 
 function harness(fake: FakeRelease = {}, env: NodeJS.ProcessEnv = {}) {
-  const exec = new ReleaseRunner(fake);
+  const exec = new RecordingRunner(new ReleaseRunner(fake));
   const deps: BinaryUpdateDeps = {
     exec,
     signal: new AbortController().signal,
@@ -259,7 +258,7 @@ describe('isCompiledBinary', () => {
 
 describe('runSelfUpdate, for a release binary no package manager owns', () => {
   function deps(fake: FakeRelease = {}, compiled = true) {
-    const exec = new ReleaseRunner(fake);
+    const exec = new RecordingRunner(new ReleaseRunner(fake));
     return {
       exec,
       deps: {

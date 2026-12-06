@@ -10,11 +10,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderText as renderDoctor } from '../../../src/commands/doctor/report';
-import { buildMutationReport, renderText } from '../../../src/commands/mutation-report';
 import { type OutdatedReport, formatOutdatedReport } from '../../../src/commands/outdated';
 import { type PluginsReport, formatPluginsReport } from '../../../src/commands/plugins';
 import { renderList } from '../../../src/commands/render-list';
 import { TracingExecRunner } from '../../../src/exec/tracing';
+import { buildMutationReport, renderText } from '../../../src/plugins/mutation-report';
 import type { ExecRunner, PackageStatus } from '../../../src/plugins/types';
 import { computeLineDiff, formatDiff } from '../../../src/ui/diff';
 import * as log from '../../../src/ui/log';

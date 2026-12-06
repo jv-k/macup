@@ -8,7 +8,7 @@ Running `macup` with no arguments at a terminal opens the dashboard: a full-scre
 
 1. Bare `macup` opens the dashboard only when stdin and stdout are both a TTY. Otherwise it prints one line, `macup — N plugin(s). Run with --help or a command.`, and exits 0.
 2. The dashboard is loaded by a dynamic `import()`, so no verb loads OpenTUI or its native library (`test/regression/verbs-do-not-load-opentui.test.ts`).
-3. Outside Bun, the runtime of the compiled binary (ADR 0065), bare `macup` at a terminal fails with `the dashboard runs only in the compiled macup binary`.
+3. Outside Bun, the runtime of the compiled binary (ADR 0065), bare `macup` at a terminal fails with ``the dashboard needs Bun: run the compiled macup binary, or run the source with `bun` ``.
 4. An unknown top-level flag (`macup --bogus`) is rejected with exit 1 before the dashboard opens. There is no `--dashboard` flag.
 5. `q` or Ctrl-C quits. On quit the session's mutation report prints to scrollback, and a session that changed nothing prints nothing.
 

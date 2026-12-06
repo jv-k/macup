@@ -259,6 +259,48 @@ describe('resolveSelection', () => {
     expect(r[bucket]).toEqual([pinnedAt === undefined ? foo : { ...foo, pinnedAt }]);
   });
 
+  // #485: an App Store pin or skip key may be the app id or the label, so a
+  // pin on the id holds the app `mas list` prints under another name, and a
+  // key on the name still matches by spelling, ahead of the id.
+  it.each<[string, SelectionPolicy, keyof SelectionResult, string | undefined]>([
+    [
+      'a pin on the app id holds the app listed under another name',
+      { pinned: new Map([['409183694', '13.0.0']]), skipped: new Set() },
+      'pinnedBlocked',
+      '13.0.0',
+    ],
+    [
+      'a skip on the app id skips it',
+      { pinned: new Map(), skipped: new Set(['409183694']) },
+      'skipped',
+      undefined,
+    ],
+    [
+      'a pin on the listed name wins over one on the id',
+      {
+        pinned: new Map([
+          ['409183694', '13.0.0'],
+          ['Keynote', '15.0.0'],
+        ]),
+        skipped: new Set(),
+      },
+      'upgradable',
+      '15.0.0',
+    ],
+  ])('%s', (_case, policy, bucket, pinnedAt) => {
+    const keynote: PackageStatus = {
+      ref: { kind: 'appstore', name: 'Keynote', id: '409183694' },
+      installed: true,
+      installedVersion: '13.0.0',
+      latestVersion: '14.0.0',
+      updateStatus: 'outdated',
+    };
+
+    const r = resolveSelection([keynote], policy, ownName);
+
+    expect(r[bucket]).toEqual([pinnedAt === undefined ? keynote : { ...keynote, pinnedAt }]);
+  });
+
   it('excludes non-outdated packages from upgradable (nothing to do)', () => {
     const s = status('ripgrep', '14.0.0', '14.0.0', false);
     const r = resolveSelection([s], emptyPolicy, ownName);

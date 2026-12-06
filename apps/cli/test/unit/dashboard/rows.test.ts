@@ -146,8 +146,12 @@ describe('tableRows', () => {
     ]);
   });
 
-  // #429: the tracked row finds its listed row as `list` scopes to it.
-  it.each<[string, Plugin, ApplistKey, string, string | undefined, PackageStatus]>([
+  // #429: the tracked row finds its listed row as `list` scopes to it. #485:
+  // a pin on the App Store id the tracked view gives a label holds its row.
+  // #486: the installed view marks the listed row tracked by the same match.
+  it.each<
+    [string, Plugin, ApplistKey, string, string | undefined, PackageStatus, string | undefined]
+  >([
     [
       'a tapped spelling of the name brew lists',
       brewPlugin,
@@ -155,6 +159,7 @@ describe('tableRows', () => {
       'user/tap/foo',
       undefined,
       status('formula', 'foo'),
+      undefined,
     ],
     [
       'a bundle label of the App Store app mas lists, by id',
@@ -166,24 +171,45 @@ describe('tableRows', () => {
         ...status('appstore', 'Keynote'),
         ref: { kind: 'appstore', name: 'Keynote', id: '409183694' },
       },
+      '13.0.0',
     ],
-  ])('matches %s', (_case, plugin, key, name, id, listed) => {
+  ])('matches %s', (_case, plugin, key, name, id, listed, pin) => {
     const store: TableStore = {
       list: (k) => (k === key ? [name] : []),
-      selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
+      selectionFor: () => ({ pinned: new Map([['409183694', '13.0.0']]), skipped: new Set() }),
       id: (k, n) => (k === key && n === name ? id : undefined),
     };
     const loaded: BackendCheck = { state: 'loaded', statuses: [listed] };
     const tab = plugin.manifest.id;
+    const view = (v: 'tracked' | 'installed') =>
+      tableRows([plugin], trackedPackages([plugin], store), new Map([[tab, loaded]]), tab, v).map(
+        (r) => [r.name, r.tracked, r.state, r.installed, r.pin],
+      );
+
+    expect(view('tracked')).toEqual([[name, true, 'current', '1.0.0', pin]]);
+    expect(view('installed')).toEqual([[listed.ref.name, true, 'current', '1.0.0', pin]]);
+  });
+
+  it('leaves an installed app untracked when a tracked label of its name carries another id', () => {
+    const store: TableStore = {
+      list: (k) => (k === 'appstore' ? ['Pages'] : []),
+      selectionFor: () => ({ pinned: new Map(), skipped: new Set() }),
+      id: () => '409201541',
+    };
+    const listed = {
+      ...status('appstore', 'Pages'),
+      ref: { kind: 'appstore', name: 'Pages', id: '1' },
+    };
 
     const rows = tableRows(
-      [plugin],
-      trackedPackages([plugin], store),
-      new Map([[tab, loaded]]),
-      tab,
+      [appstorePlugin],
+      trackedPackages([appstorePlugin], store),
+      new Map([['appstore', { state: 'loaded', statuses: [listed] } as BackendCheck]]),
+      'appstore',
+      'installed',
     );
 
-    expect(rows.map((r) => [r.name, r.state, r.installed])).toEqual([[name, 'current', '1.0.0']]);
+    expect(rows.map((r) => [r.name, r.tracked])).toEqual([['Pages', false]]);
   });
 
   it('lists what a backend with no applist keys reports, once its check answers', async () => {

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
-import type { ExecRunner } from '../../src/plugins/types';
+import { RecordingRunner } from '../fixtures/recording-runner';
 import { recording, runMain } from '../fixtures/run-main';
 
 const APPLIST = 'version: 1\nbrew:\n  formulas: [rg]\n  casks: []\n';
@@ -20,17 +20,11 @@ async function run(args: string[]) {
   const dir = mkdtempSync(join(tmpdir(), 'macup-unknown-flag-'));
   const applist = join(dir, 'applist.yaml');
   writeFileSync(applist, APPLIST, 'utf8');
-  const calls: string[] = [];
-  const fixture = new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] });
-  const exec: ExecRunner = {
-    run: (cmd, args) => {
-      calls.push([cmd, ...args].join(' '));
-      return fixture.run(cmd, args);
-    },
-    onPath: (bin) => fixture.onPath(bin),
-  };
+  const exec = new RecordingRunner(
+    new FixtureExecRunner({ fixtures: recording('brew'), onPath: ['brew'] }),
+  );
   const result = await runMain(args, { env: { MACUP_CONFIG: applist }, exec });
-  return { ...result, calls, applist: readFileSync(applist, 'utf8') };
+  return { ...result, calls: exec.calls, applist: readFileSync(applist, 'utf8') };
 }
 
 describe('an `all` verb rejects a flag it does not declare (#404)', () => {

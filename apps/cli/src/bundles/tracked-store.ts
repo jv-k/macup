@@ -8,9 +8,10 @@
  * (ADR 0074). `selectionFor` lays the bundle pins under the applist's: the
  * applist wins, then the first adopted bundle that pins the package, whose
  * pin the resolver already took nearest-first from its parents (ADR 0046).
- * Skips come from the applist alone. `marker` names a moved bundle's added
- * packages and its surplus, so `list` can mark the rows instead of printing a
- * stderr line (ADR 0063).
+ * A bundle pin on an App Store label is keyed by the id the bundle lists
+ * under it (#485). Skips come from the applist alone. `marker` names a moved
+ * bundle's added packages and its surplus, so `list` can mark the rows
+ * instead of printing a stderr line (ADR 0063).
  * `id` gives the App Store id an adopted bundle lists a label under, so the
  * host matches the app `mas list` names by id (ADR 0090, #429).
  * `claims` names who holds a name, the applist first and then each adopted
@@ -150,19 +151,27 @@ function withBundlePins(
     for (const pin of bundle.pins) {
       if (pin.target !== pluginId) continue;
       const subtype = pinSubtype(plugins, pin);
-      const id = identity(pluginId, pin.name);
-      const slot = `${subtype ?? ''}\0${id}`;
+      // A pin on a label the bundle lists an App Store id under is keyed by
+      // that id, so it holds the app `mas list` prints under another name (#485).
+      const pinKey =
+        bundle.packages.find(
+          (p) => p.id !== undefined && p.target === pluginId && p.name === pin.name,
+        )?.id ?? pin.name;
+      const pinIds = new Set([pin.name, pinKey].map((n) => identity(pluginId, n)));
+      const slot = `${subtype ?? ''}\0${identity(pluginId, pinKey)}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
-      const inApplist =
-        applistFlat.has(id) ||
-        (applistLayer !== undefined && ids(applistLayer.pinned.keys()).has(id));
+      const applistLayerIds =
+        applistLayer === undefined ? new Set<string>() : ids(applistLayer.pinned.keys());
+      const inApplist = [...pinIds].some(
+        (pinId) => applistFlat.has(pinId) || applistLayerIds.has(pinId),
+      );
       if (inApplist || taken.has(slot)) continue;
       taken.add(slot);
       if (subtype === undefined) {
-        flat.pinned.set(pin.name, pin.version);
+        flat.pinned.set(pinKey, pin.version);
       } else {
         const layer = layers.get(subtype) ?? { pinned: new Map(), skipped: new Set() };
-        layer.pinned.set(pin.name, pin.version);
+        layer.pinned.set(pinKey, pin.version);
         layers.set(subtype, layer);
       }
     }
@@ -174,11 +183,10 @@ function withBundlePins(
  * The line every verb that reads the adopted set prints when `state.yaml` is
  * damaged (ADR 0080). Undefined when it is not.
  */
-export function damagedStateWarning(
-  set: Pick<AdoptedSet, 'state' | 'stateIssues'>,
-): string | undefined {
-  if (set.state !== 'damaged') return undefined;
-  return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${set.stateIssues.join('; ')}). Run \`macup doctor\`.`;
+export function damagedStateWarning(set: Pick<AdoptedSet, 'state'>): string | undefined {
+  const { read } = set.state;
+  if (read.status !== 'damaged') return undefined;
+  return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${read.issues.join('; ')}). Run \`macup doctor\`.`;
 }
 
 /**
@@ -203,7 +211,7 @@ export function danglingWarning(
 export function resolveWarnings(set: AdoptedSet): string[] {
   const lines = new Set<string>();
   for (const bundle of set.bundles) for (const w of bundle.warnings) lines.add(w);
-  if (set.state === 'damaged') return [...lines];
+  if (set.state.read.status === 'damaged') return [...lines];
   for (const bundle of set.bundles) {
     const { ref, moved } = bundle;
     const dangling = danglingWarning(bundle);
@@ -224,7 +232,7 @@ export function resolveWarnings(set: AdoptedSet): string[] {
  * maintained with no last-known set to say which (ADR 0080).
  */
 export function failsRun(set: AdoptedSet): boolean {
-  return set.state === 'damaged' && set.bundles.some((b) => b.dangling !== undefined);
+  return set.state.read.status === 'damaged' && set.bundles.some((b) => b.dangling !== undefined);
 }
 
 /** Which kind of verb opens the view: a read prints only the damaged-state line. */

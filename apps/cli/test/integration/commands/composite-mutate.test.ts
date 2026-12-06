@@ -11,12 +11,12 @@ import { join } from 'node:path';
 import { type CommandDef, type SubCommandsDef, runCommand } from 'citty';
 import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCompositeCommand } from '../../../src/commands/composite';
-import type { MutationMode } from '../../../src/commands/mutation-report';
 import type { Asker } from '../../../src/commands/open-apps';
 import type { ApplistKey } from '../../../src/config/schema';
 import { ConfigStore } from '../../../src/config/store';
 import { ErrMutateFailed, ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
+import type { MutationMode } from '../../../src/plugins/mutation-report';
 import type {
   ExecRunner,
   ListOptions,

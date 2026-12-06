@@ -40,7 +40,10 @@
  * @module
  */
 
-import { type UserMutateVerb, failureForRef, refKey } from '../plugins/operations';
+import { useColor } from '../runtime';
+import * as log from '../ui/log';
+import type { Role } from '../ui/theme';
+import { type UserMutateVerb, failureForRef, refKey } from './operations';
 import type {
   DeferredPackage,
   DryRanPlugin,
@@ -48,12 +51,9 @@ import type {
   PluginRun,
   RanPlugin,
   UnavailablePlugin,
-} from '../plugins/plugin-run';
-import type { Withheld } from '../plugins/run';
-import type { PackageRef, PackageStatus } from '../plugins/types';
-import { useColor } from '../runtime';
-import * as log from '../ui/log';
-import type { Role } from '../ui/theme';
+} from './plugin-run';
+import type { Withheld } from './run';
+import type { PackageRef, PackageStatus } from './types';
 
 /** Which verb the report describes: the report's `mode` field is the verb that ran (`plugins/operations.ts`). */
 export type MutationMode = UserMutateVerb;

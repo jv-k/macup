@@ -291,11 +291,13 @@ function buildCommandTree(deps: CliDeps): CommandDef {
         return;
       }
 
-      // The import is dynamic so no verb loads OpenTUI or its native library,
-      // and OpenTUI runs only under Bun, the runtime inside the compiled
-      // binary (ADR 0065).
+      // The import is dynamic so no verb loads OpenTUI or its native library.
+      // OpenTUI runs only under Bun: the compiled binary carries it (ADR 0065),
+      // and `pnpm dev` runs the source under it.
       if (!process.versions.bun) {
-        throw new MacupError('the dashboard runs only in the compiled macup binary');
+        throw new MacupError(
+          'the dashboard needs Bun: run the compiled macup binary, or run the source with `bun`',
+        );
       }
       const { openDashboard } = await import('../dashboard/open');
       await openDashboard(deps);

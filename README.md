@@ -242,7 +242,7 @@ The generated files are derived from plugin manifests, so adding a plugin auto-e
 git clone https://github.com/jv-k/macup.git
 cd macup
 pnpm install
-pnpm --filter macup dev -- brew list          # run cli from source via tsx
+pnpm --filter macup dev -- brew list          # run cli from source under bun
 pnpm test                                     # turbo → vitest (unit + integration + regression)
 pnpm lint                                     # biome check (whole workspace)
 pnpm typecheck                                # turbo → tsc --noEmit

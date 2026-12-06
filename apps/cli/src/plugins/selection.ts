@@ -10,7 +10,7 @@
  */
 
 import semver from 'semver';
-import type { PackageStatus } from './types';
+import type { PackageRef, PackageStatus } from './types';
 
 /** The pin/skip pair that applies to one scope (a whole plugin, or one subtype). */
 export interface SelectionScope {
@@ -37,44 +37,49 @@ export type NameIdentity = (name: string) => string;
 /** The identity a plugin with no `packageIdentity` rule gives a name: the name itself. */
 export const ownName: NameIdentity = (name) => name;
 
+/** The parts of a listed ref a pin or skip key is matched against. */
+export type PolicyRef = Pick<PackageRef, 'name' | 'subtype' | 'id'>;
+
 /**
  * The pin and skip lookups under one identity rule. A policy key names a
- * package when it is the same spelling, else the first key with the same
- * Package identity, so a pin or skip on `user/tap/foo` binds the `foo` brew
- * lists (#429, ADR 0074).
+ * package when it is the same spelling, else a key equal to the ref's
+ * backend id, so a pin or skip on an App Store app id binds the app `mas
+ * list` prints under another name (#485, ADR 0090), else the first key with
+ * the same Package identity, so a pin or skip on `user/tap/foo` binds the
+ * `foo` brew lists (#429, ADR 0074).
  */
 function policyLookups(identity: NameIdentity) {
-  const policyKey = (keys: Iterable<string>, name: string): string | undefined => {
+  const policyKey = (keys: Iterable<string>, ref: PolicyRef): string | undefined => {
     const all = [...keys];
-    if (all.includes(name)) return name;
-    const id = identity(name);
+    if (all.includes(ref.name)) return ref.name;
+    if (ref.id !== undefined && all.includes(ref.id)) return ref.id;
+    const id = identity(ref.name);
     return all.find((key) => identity(key) === id);
   };
   return {
-    pinIn(scope: SelectionScope | undefined, name: string): string | undefined {
-      const key = scope === undefined ? undefined : policyKey(scope.pinned.keys(), name);
+    pinIn(scope: SelectionScope | undefined, ref: PolicyRef): string | undefined {
+      const key = scope === undefined ? undefined : policyKey(scope.pinned.keys(), ref);
       return key === undefined ? undefined : scope?.pinned.get(key);
     },
-    skippedIn: (scope: SelectionScope | undefined, name: string): boolean =>
-      scope !== undefined && policyKey(scope.skipped, name) !== undefined,
+    skippedIn: (scope: SelectionScope | undefined, ref: PolicyRef): boolean =>
+      scope !== undefined && policyKey(scope.skipped, ref) !== undefined,
   };
 }
 
 /**
  * The pin in force for one package: its subtype layer's pin when it has one,
  * since a subtype pin is more specific, else the flat pin (ADR 0035). Within
- * a scope, a pin on the same spelling wins, then one on a spelling with the
- * same Package identity (ADR 0074).
+ * a scope, a pin on the same spelling wins, then one on the ref's id, then
+ * one on a spelling with the same Package identity (ADR 0074).
  */
 export function pinFor(
   policy: SelectionPolicy,
-  name: string,
-  subtype: string | undefined,
+  ref: PolicyRef,
   identity: NameIdentity,
 ): string | undefined {
   const { pinIn } = policyLookups(identity);
-  const layer = subtype === undefined ? undefined : policy.bySubtype?.get(subtype);
-  return pinIn(layer, name) ?? pinIn(policy, name);
+  const layer = ref.subtype === undefined ? undefined : policy.bySubtype?.get(ref.subtype);
+  return pinIn(layer, ref) ?? pinIn(policy, ref);
 }
 
 /**
@@ -130,7 +135,7 @@ export const semverCompare: VersionComparator = (a, b) => {
 
 /**
  * Classifies package statuses into three buckets:
- *  - skipped: package name, or a spelling with its `identity`, is in the skip set (wins over all)
+ *  - skipped: package name, its id, or a spelling with its `identity`, is in the skip set (wins over all)
  *  - pinnedBlocked: outdated, pin exists, latestVersion exceeds pin
  *  - upgradable: outdated and not otherwise blocked
  * Non-outdated statuses land in none of the buckets.
@@ -151,13 +156,13 @@ export function resolveSelection(
   };
 
   for (const status of statuses) {
-    const { name, subtype } = status.ref;
+    const { ref } = status;
     // A subtyped package is governed by the flat scope UNIONED with its
     // subtype layer; a subtype pin is more specific, so it wins over the flat
     // pin for the same name (ADR 0035).
-    const layer = subtype !== undefined ? policy.bySubtype?.get(subtype) : undefined;
+    const layer = ref.subtype !== undefined ? policy.bySubtype?.get(ref.subtype) : undefined;
 
-    if (skippedIn(policy, name) || skippedIn(layer, name)) {
+    if (skippedIn(policy, ref) || skippedIn(layer, ref)) {
       result.skipped.push(status);
       continue;
     }
@@ -173,7 +178,7 @@ export function resolveSelection(
       continue;
     }
 
-    const pin = pinFor(policy, name, subtype, identity);
+    const pin = pinFor(policy, ref, identity);
     if (pin !== undefined && status.latestVersion !== undefined) {
       const cmp = compare(status.latestVersion, pin);
       if (cmp === null) {

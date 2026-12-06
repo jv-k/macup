@@ -42,7 +42,7 @@ import {
   type PackageRecord,
   type ResidueRecord,
   type State,
-  type StateRead,
+  type StateAt,
   damagedForWrite,
   hasProvenance,
   readState,
@@ -86,14 +86,12 @@ export interface AdoptedBundle {
 export interface AdoptedSet {
   /** One entry per reference, in `bundles:` order. */
   readonly bundles: readonly AdoptedBundle[];
-  /** How the state file read. `damaged` means no moved, surplus or dangling-degrade data. */
-  readonly state: StateRead['status'];
-  /** Why the state file is damaged. Empty unless it is. */
-  readonly stateIssues: readonly string[];
-  /** The state file as read, once: undefined when it is damaged. A writer's plan reads it through {@link stateForWrite}. */
-  readonly stateFile: State | undefined;
-  /** Where the state file is, to name in a writer's error. */
-  readonly statePath: string;
+  /**
+   * The state file as read, once, and where it is. A `damaged` read means no
+   * moved, surplus or dangling-degrade data. A writer's plan reads the state
+   * through {@link stateForWrite}.
+   */
+  readonly state: StateAt;
   /** The packages the applist lists literally, as records. */
   readonly literal: readonly PackageRecord[];
   /** Last-known sets whose identity is not in `bundles:`. */
@@ -203,7 +201,7 @@ export function lastKnownOf(
   set: AdoptedSet,
   spellings: readonly string[],
 ): LastKnownEntry | undefined {
-  return findLastKnown(set.stateFile, spellings);
+  return findLastKnown(parsedState(set.state), spellings);
 }
 
 /** A bundle's entry under `bundles:` by every spelling, in the order given. */
@@ -243,7 +241,8 @@ export function keepReasonOf(set: AdoptedSet, pkg: PackageRecord): string | unde
   if (claims.includes(APPLIST_CLAIM)) return 'tracked in the applist';
   const bundle = claims[0];
   if (bundle !== undefined) return `claimed by ${bundle}`;
-  if (set.stateFile === undefined || !hasProvenance(set.stateFile, pkg, set.identity)) {
+  const state = parsedState(set.state);
+  if (state === undefined || !hasProvenance(state, pkg, set.identity)) {
     return 'not installed by macup';
   }
   return undefined;
@@ -255,8 +254,15 @@ export function keepReasonOf(set: AdoptedSet, pkg: PackageRecord): string | unde
  * @throws ErrInvalidConfig when the file is damaged: a writer never treats it as empty.
  */
 export function stateForWrite(set: AdoptedSet): State {
-  if (set.stateFile === undefined) throw damagedForWrite(set.statePath, set.stateIssues);
-  return set.stateFile;
+  const { path, read } = set.state;
+  if (read.status === 'damaged') throw damagedForWrite(path, read.issues);
+  return read.state;
+}
+
+// The parsed state, or undefined when the file is damaged: a damaged file
+// proves no provenance or last-known set, so its readers see none (ADR 0080).
+function parsedState({ read }: StateAt): State | undefined {
+  return read.status === 'damaged' ? undefined : read.state;
 }
 
 interface Resolution {
@@ -302,7 +308,7 @@ function entryOf(
 // contribution first, because a package another bundle claims is never
 // surplus (ADR 0063).
 function judge(base: SetBase, entries: readonly Unjudged[]): AdoptedSet {
-  const state = base.stateFile;
+  const state = parsedState(base.state);
   // Every bundle's contribution, for the claims a surplus check reads.
   const claimants: AdoptedSet = {
     ...base,
@@ -354,7 +360,7 @@ export function viewWithFresh(
   const spellings = spellingsOf(ref, resolved.portable);
   const own = entryOf(
     { ref: resolved.portable ?? ref, resolved },
-    set.stateFile,
+    parsedState(set.state),
     plugins,
     set.identity,
   );
@@ -443,8 +449,8 @@ export async function openAdoptedSet(
   const plugins = machine.plugins ?? BUILTIN_PLUGINS;
   const identity = identityRuleFor(plugins);
   const path = statePath(machine.env, machine.home);
-  const read = await readState(path);
-  const state = read.status === 'damaged' ? undefined : read.state;
+  const stateAt: StateAt = { path, read: await readState(path) };
+  const state = parsedState(stateAt);
   const ctx = offlineContext(source.bundleDefinitions(), machine);
   const entries: Unjudged[] = [];
   for (const ref of source.adoptedBundles()) {
@@ -453,10 +459,7 @@ export async function openAdoptedSet(
   }
   return judge(
     {
-      state: read.status,
-      stateIssues: read.status === 'damaged' ? read.issues : [],
-      stateFile: state,
-      statePath: path,
+      state: stateAt,
       literal: literalRecords(plugins, source),
       residue: state?.residue ?? [],
       identity,

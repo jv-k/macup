@@ -5,13 +5,13 @@
 // fakes and never post a real notification.
 
 import { describe, expect, it, vi } from 'vitest';
-import { buildMutationReport } from '../../../src/commands/mutation-report';
 import {
   mutationNotificationText,
   outdatedNotificationText,
   sendNotification,
 } from '../../../src/commands/notify';
 import type { OutdatedReport } from '../../../src/commands/outdated';
+import { buildMutationReport } from '../../../src/plugins/mutation-report';
 import type { ExecResult, PackageStatus, PluginContext } from '../../../src/plugins/types';
 
 const status = (name: string, outdated: boolean): PackageStatus => ({

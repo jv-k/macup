@@ -3,8 +3,8 @@
 // lives in a mkdtemp sandbox.
 import { describe, expect, it } from 'vitest';
 import { applyBackout, planBackout } from '../../../src/bundles/backout';
-import { exitCodeFor } from '../../../src/commands/mutation-report';
 import { ErrUsage } from '../../../src/errors';
+import { exitCodeFor } from '../../../src/plugins/mutation-report';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import type { Plugin } from '../../../src/plugins/types';
 import { bundleSandbox, formula, outcomes, provenance } from '../../fixtures/bundle-sandbox';

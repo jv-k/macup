@@ -38,6 +38,28 @@ function ctxWithEmptyPath(): PluginContext {
   };
 }
 
+/**
+ * Whether a manifest's `checkTimeoutMs` is usable: absent, or a positive
+ * integer. A `0` would time out every dashboard check at once (ADR 0084).
+ */
+function validCheckTimeoutMs(value: number | undefined): boolean {
+  return value === undefined || (Number.isInteger(value) && value > 0);
+}
+
+describe('the checkTimeoutMs rule', () => {
+  it.each([
+    [undefined, true],
+    [90_000, true],
+    [0, false],
+    [-1, false],
+    [1.5, false],
+    [Number.NaN, false],
+    [Number.POSITIVE_INFINITY, false],
+  ])('%s is %s', (value, valid) => {
+    expect(validCheckTimeoutMs(value)).toBe(valid);
+  });
+});
+
 describe('plugin conformance — every builtin obeys the contract', () => {
   it('emits at least one builtin plugin', () => {
     expect(BUILTIN_PLUGINS.length).toBeGreaterThan(0);
@@ -108,6 +130,12 @@ describe('plugin conformance — every builtin obeys the contract', () => {
       // hides a command it has (#497).
       it('declares the info capability exactly when it has an infoCommand method', () => {
         expect(manifest.capabilities.info === true).toBe(typeof plugin.infoCommand === 'function');
+      });
+
+      it('checkTimeoutMs, when declared, is a positive integer', () => {
+        expect(validCheckTimeoutMs(manifest.checkTimeoutMs), String(manifest.checkTimeoutMs)).toBe(
+          true,
+        );
       });
 
       it('healthCheck, when present, is a function (presence is the capability signal, ADR 0039)', () => {

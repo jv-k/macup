@@ -14,6 +14,7 @@ import { type OutdatedReport, buildOutdatedCommand } from '../../../src/commands
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecResult, ExecRunner, Plugin } from '../../../src/plugins/types';
 import { underJson } from '../../fixtures/json-output';
+import { RecordingRunner } from '../../fixtures/recording-runner';
 
 const RECORDINGS = join(__dirname, '../../fixtures/recordings');
 
@@ -74,19 +75,6 @@ const LOOKUPS: FixtureEntry[] = [
     result: ok('git+https://github.com/eslint/eslint.git\n'),
   },
 ];
-
-// Records every call, so a test can prove which subprocesses ran.
-class RecordingRunner implements ExecRunner {
-  readonly calls: string[] = [];
-  constructor(private readonly inner: ExecRunner) {}
-  run(cmd: string, args: readonly string[]): Promise<ExecResult> {
-    this.calls.push([cmd, ...args].join(' '));
-    return this.inner.run(cmd, args);
-  }
-  onPath(cmd: string): boolean {
-    return this.inner.onPath(cmd);
-  }
-}
 
 async function runner(lookups: readonly FixtureEntry[] = LOOKUPS): Promise<RecordingRunner> {
   const recorded = await Promise.all(

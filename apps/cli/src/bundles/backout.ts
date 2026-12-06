@@ -33,15 +33,15 @@
  * @module
  */
 
+import { ErrInvalidConfig, ErrUsage } from '../errors';
+import { type Elevation, elevates } from '../plugins/elevation';
 import {
   type PackageOutcomeEntry,
   type PluginSummary,
   type UninstallOutcome,
   type UninstallReport,
   buildUninstallReport,
-} from '../commands/mutation-report';
-import { ErrInvalidConfig, ErrUsage } from '../errors';
-import { type Elevation, elevates } from '../plugins/elevation';
+} from '../plugins/mutation-report';
 import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import {
@@ -459,6 +459,9 @@ export async function backOutPlan(
       continue;
     }
     const refs = target.remove.map((r) => r.ref);
+    // A back-out removes packages, and the Install run and the Update run
+    // each plan an install or an update, never a removal, so it runs its own
+    // uninstall batch (ADR 0087 amendment, #471).
     const { failures, run } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
       before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,

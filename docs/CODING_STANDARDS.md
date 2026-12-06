@@ -88,7 +88,7 @@ tree. New code should match, not invent.
   enforced by that test, and a function that can throw carries `@throws`. A
   caller cannot see a throw in a signature, so an untagged one is a surprise at
   runtime. The check reaches exported functions, exported arrow consts, public
-  methods, and object-literal members (a backend's `check`, `list`, and the
+  methods, and object-literal members (a plugin's `check`, `list`, and the
   rest, whether method shorthand or an arrow). It reads only throws in a
   function's own body, since one inside a callback it returns belongs to that
   callback. A plugin method that throws only through a helper needs no tag of
@@ -129,8 +129,9 @@ Tests are organised by concern under `test/`:
 - `test/unit/completions/`, `test/integration/completions/`,
   `test/unit/config/` and `test/integration/config/` cover completion
   output and config load/backup behaviour.
-- `test/e2e/` spawns the bun-compiled binary against a PATH of stub backends
-  (gated on `MACUP_E2E_BINARY`; see `docs/TESTING_STRATEGY.md`, section 3.3).
+- `test/e2e/` spawns the bun-compiled binary against a PATH of stub package
+  managers and tools (gated on `MACUP_E2E_BINARY`; see
+  `docs/TESTING_STRATEGY.md`, section 3.3).
 
 ### Rules
 
@@ -163,7 +164,7 @@ Tests are organised by concern under `test/`:
 src/cli.ts           process adapter: exits with what main() resolves to
 src/cli/main.ts      entrypoint: arg parsing + dispatch; does not implement
 src/commands/        one file per subcommand; thin glue to plugins/config
-src/plugins/         plugin contract + registry (backends live in plugins/),
+src/plugins/         plugin contract + registry (plugin files live in plugins/),
                      and host modules that sit below commands/
   types.ts           Plugin interface, manifest schema, shared types
   registry.ts        enumerates built-ins, filters by OS + PATH
@@ -176,12 +177,12 @@ src/plugins/         plugin contract + registry (backends live in plugins/),
   detect.ts          the read-only detection pass `init`, `diff` and
                      `bundle create` use
   mutation-report.ts the end-of-run mutation report and its renders
-plugins/             one file per backend (sibling of src/, not under it)
+plugins/             one file per plugin (sibling of src/, not under it)
   brew.ts / npm.ts / pnpm.ts / pip.ts / go.ts / cargo.ts / appstore.ts /
   xcode.ts / system.ts (mas.ts is a shared helper, not a plugin)
 src/commands/composite.ts  the `all` host surface: the list fan-out, and
                             install and update through the run, built over
-                            the real backends rather than a plugin of its own
+                            the real plugins rather than a plugin of its own
                             (ADR 0053)
 src/bundles/         bundle schema, catalog, state, and the bundle verbs
 src/config/          applist.yaml schema, XDG paths, backup/restore

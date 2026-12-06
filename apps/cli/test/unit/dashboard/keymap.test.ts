@@ -410,10 +410,17 @@ describe('route', () => {
   // Catches alt+I deciding Info for itself, apart from the Info button,
   // which reads the same `info` (#597): the key, and its hint where the line
   // has one, follow it on every tab and in the search.
+  // The search's hint line follows its step, not its bindings, so only the
+  // tabs check the hint.
   it.each(
-    [TABLE, BUNDLES, BUNDLE, FOUND].flatMap((mode) =>
-      [true, false].map((info) => [mode.modal?.kind ?? mode.tab.kind, info, mode] as const),
-    ),
+    (
+      [
+        ['package table', TABLE],
+        ['bundle table', BUNDLES],
+        ['open bundle', BUNDLE],
+        ['search', FOUND],
+      ] as const
+    ).flatMap(([where, mode]) => [true, false].map((info) => [where, info, mode] as const)),
   )('alt+I on the %s follows info=%s', (_where, info, mode) => {
     const at: Mode = { ...mode, info };
     expect(route(at, alt('I'))?.kind === 'info').toBe(info);

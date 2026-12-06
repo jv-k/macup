@@ -896,11 +896,11 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.output,
   },
   // Alt with I shows the Info sidebar, or its window where the screen is too
-  // narrow, and hides it again, wherever Info has something to show (#497,
-  // #561, #597). The bundle table selects no package, so it has no Info. Its
-  // hint shares Doctor's rank and outranks System's, and a tie keeps the order
-  // of this list, so a narrowing line drops Doctor and System, to its right,
-  // first, and keeps alt+U All, to its left, as long as before (#555).
+  // narrow, and hides it again, wherever `hasInfo` in `info.ts` says Info
+  // has something to show (#497, #561, #597). Its hint shares Doctor's rank
+  // and outranks System's, and a tie keeps the order of this list, so a
+  // narrowing line drops Doctor and System, to its right, first, and keeps
+  // alt+U All, to its left, as long as before (#555).
   {
     layer: 'global',
     takes: alt(INFO_KEY),

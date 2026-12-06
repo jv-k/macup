@@ -23,6 +23,7 @@
 import { stripVTControlCharacters } from 'node:util';
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth, wrapAnsiToWidth } from '../ui/width';
+import type { Tab } from './keymap';
 import {
   CARD_BORDER_ROWS,
   GLYPH_GAP,
@@ -64,11 +65,11 @@ export const NO_INFO = 'This plugin has no info command.';
  * bundle table, a bundle's preview and a search with no result highlighted
  * select no package, so Info has nothing to show there.
  */
-export const hasInfo = (at: {
-  readonly tab: 'table' | 'bundles';
+export const hasInfo = (screen: {
+  readonly tab: Tab['kind'];
   readonly searching: boolean;
   readonly selected: boolean;
-}): boolean => at.selected || (at.tab === 'table' && !at.searching);
+}): boolean => screen.selected || (screen.tab === 'table' && !screen.searching);
 
 /** Cells a tab in a backend's output takes, so the columns `go version -m` prints stay apart. */
 const TAB_CELLS = 4;

@@ -1178,9 +1178,10 @@ export function Dashboard({
         return openWindow(action.window);
       case 'close-window':
         return closeWindow();
-      // Where Info has no package to show, I leaves it as it was (#561).
+      // The key map offers Info only where `hasInfo` says it has something
+      // to show (#561, #597).
       case 'info':
-        return infoHere ? setInfoShown((shown) => !shown) : undefined;
+        return setInfoShown((shown) => !shown);
       case 'copy':
         return copyRun();
       case 'star':

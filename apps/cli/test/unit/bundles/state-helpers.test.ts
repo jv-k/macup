@@ -15,7 +15,9 @@ import {
   hasProvenance,
   samePackage,
   setLastKnown,
+  writableState,
 } from '../../../src/bundles/state';
+import { ErrInvalidConfig } from '../../../src/errors';
 
 const byName: IdentityRule = (_target, name) => name;
 const brewRule: IdentityRule = (target, name) =>
@@ -104,5 +106,27 @@ describe('state helpers', () => {
   ])('samePackage: %s', (_, a, b, same) => {
     expect(samePackage(a, b, byName)).toBe(same);
     expect(samePackage(b, a, byName)).toBe(same);
+  });
+
+  // ADR 0080: a writer never treats a damaged file as empty. A missing or valid
+  // read yields its state, and a damaged one refuses the write, naming the file.
+  it('writableState yields a missing or valid read and refuses a damaged one', () => {
+    const path = '/state/state.yaml';
+    const state = setLastKnown(emptyState(), 'base', {
+      source: { kind: 'file', origin: '/bundles/base.yaml' },
+      resolvedAt: AT,
+      packages: [],
+      pins: [],
+    });
+    expect(writableState({ path, read: { status: 'missing', state: emptyState() } })).toEqual(
+      emptyState(),
+    );
+    expect(writableState({ path, read: { status: 'valid', state } })).toBe(state);
+
+    const damaged = { path, read: { status: 'damaged', issues: ['bad', 'worse'] } } as const;
+    expect(() => writableState(damaged)).toThrow(ErrInvalidConfig);
+    expect(() => writableState(damaged)).toThrow(
+      'Invalid configuration at /state/state.yaml: state.yaml is damaged, so no bundle verb can write it (bad; worse). Run `macup doctor`.',
+    );
   });
 });

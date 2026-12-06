@@ -66,12 +66,13 @@ describe('main', () => {
     });
 
     const HINT = 'Run with --help or a command.';
-    const NO_BUN = 'the dashboard runs only in the compiled macup binary';
+    const NO_BUN =
+      'the dashboard needs Bun: run the compiled macup binary, or run the source with `bun`';
     it.each([
       { stdin: true, stdout: true, bun: true, code: 0, opens: true, says: '' },
       { stdin: false, stdout: true, bun: true, code: 0, opens: false, says: HINT },
       { stdin: true, stdout: false, bun: true, code: 0, opens: false, says: HINT },
-      // Node at a terminal: OpenTUI needs Bun, the compiled binary's runtime.
+      // Node at a terminal: OpenTUI needs Bun.
       { stdin: true, stdout: true, bun: false, code: 1, opens: false, says: NO_BUN },
     ])('stdin TTY $stdin, stdout TTY $stdout, Bun $bun: dashboard $opens', async (row) => {
       restoreTerminal = fakeTerminal({ stdin: row.stdin, stdout: row.stdout });

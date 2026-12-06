@@ -56,7 +56,7 @@ Install with `pnpm install`. Run these before opening a PR:
 | `pnpm shellcheck` | shellcheck on tracked `*.sh` files (dev and QA scripts) |
 
 `pnpm lint:fix` and `pnpm format` apply fixes. `pnpm --filter macup dev -- <args>` runs the
-CLI from source via `tsx`. The definition of done for a behavior change is a green test, not an opinion: see
+CLI from source under Bun, so bare `pnpm --filter macup dev` opens the dashboard. The definition of done for a behavior change is a green test, not an opinion: see
 the contributor checklist in [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
 
 Open issues and PRs through the templates in `.github/ISSUE_TEMPLATE/` and

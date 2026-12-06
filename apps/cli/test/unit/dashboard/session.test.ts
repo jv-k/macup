@@ -515,6 +515,23 @@ describe('DashboardSession', () => {
 
     expect(await readFile(store.paths.applistPath, 'utf8')).toBe(text);
   });
+
+  // #530: the failed save's change is staged on the store before `save()`
+  // runs, so a store that kept it would write it with the next save.
+  it('writes only the next change after a failed save (#530)', async () => {
+    const store = await applist.store('brew:\n  formulas: []\n  casks: []\n');
+    vi.spyOn(store, 'save').mockRejectedValueOnce(new Error('disk full'));
+    const { session, checks, rows } = brewSession(store, GIT_AND_FOO);
+    const named = (name: string) => rows.filter((r) => r.name === name);
+
+    await session.run({ verb: 'track', rows: named('git') }, checks, () => {});
+    await session.run({ verb: 'track', rows: named('foo') }, checks, () => {});
+
+    expect(await readFile(store.paths.applistPath, 'utf8')).toBe(
+      'version: 1\nbrew:\n  formulas: []\n  casks: [ foo ]\n',
+    );
+  });
+
   // Uninstall and Reinstall (#534) act through the plugin's `uninstall`, and
   // leave the applist as it was, so a later Install puts a tracked package back.
   describe('uninstall and reinstall', () => {

@@ -99,7 +99,15 @@ import { ActionsMenu, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
-import { type InfoCache, infoArrived, infoCells, infoDocks, infoLines, infoStarted } from './info';
+import {
+  type InfoCache,
+  infoArrived,
+  infoCells,
+  infoDocks,
+  infoLines,
+  infoStarted,
+  infoWindowRows,
+} from './info';
 import {
   type Action,
   BUTTON_KEYS,
@@ -125,7 +133,6 @@ import {
   GLYPH_CELLS,
   GLYPH_GAP,
   INFO_GAP,
-  INFO_WINDOW_ROOM,
   LABEL_GAP,
   PLUGIN_COUNT_MIN_WIDTH,
   SCREEN_PADDING,
@@ -857,17 +864,17 @@ export function Dashboard({
   const atRow = rows[at];
   const infoOn = infoShown && !onBundles && search.overlay === undefined;
   const infoDocked = infoOn && infoDocks(width);
-  const infoFloats = infoOn && !infoDocks(width);
+  const infoFloats = infoOn && !infoDocked;
   const infoKey = infoOn ? atRow?.key : undefined;
-  const selectedInfo = useRef<string | undefined>(undefined);
-  selectedInfo.current = infoKey;
+  const currentInfoKey = useRef<string | undefined>(undefined);
+  currentInfoKey.current = infoKey;
   useEffect(() => {
     if (infoKey === undefined || atRow === undefined || infoCache.has(infoKey)) return;
     setInfoCache((cache) => infoStarted(cache, infoKey));
     void session
       .info(atRow, checks)
       .then((outcome) =>
-        setInfoCache((cache) => infoArrived(cache, infoKey, selectedInfo.current, outcome)),
+        setInfoCache((cache) => infoArrived(cache, infoKey, currentInfoKey.current, outcome)),
       );
   }, [infoKey, atRow, infoCache, session, checks]);
   // A new row's info starts at its top.
@@ -1690,7 +1697,7 @@ export function Dashboard({
   const infoView = infoLines(infoEntry, infoInner, spinner);
   const infoBox = centredBox(
     infoWindowWidth,
-    Math.min(infoView.length + CARD_BORDER_ROWS, height - INFO_WINDOW_ROOM),
+    infoWindowRows(infoView.length, height),
     width,
     height,
   );

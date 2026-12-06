@@ -9,7 +9,7 @@
  * @module
  */
 
-import { ErrMutateFailed, type MutateFailure } from '../errors';
+import { ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../errors';
 import type {
   ExecResult,
   MutateOptions,
@@ -142,7 +142,7 @@ export async function runUnlessDryRun(
  * line shown, the trailing blank lines dropped and the failure text are one
  * rule rather than a copy per plugin. `env` is the extra environment the
  * backend runs under, as `mas` takes its own.
- * @throws Error naming the command and the backend's own message when it exits non-zero.
+ * @throws ErrInfoFailed naming the command and the backend's own message when it exits non-zero.
  */
 export async function runInfo(
   ctx: PluginContext,
@@ -158,7 +158,7 @@ export async function runInfo(
   });
   if (result.exitCode !== 0) {
     const why = boundedFailureMessage(result);
-    throw new Error(`${command} exited ${result.exitCode}${why === '' ? '' : `: ${why}`}`);
+    throw new ErrInfoFailed(`${command} exited ${result.exitCode}${why === '' ? '' : `: ${why}`}`);
   }
   const lines = result.stdout.replace(/\s+$/, '').split('\n');
   return { command, lines: lines.length === 1 && lines[0] === '' ? [] : lines };

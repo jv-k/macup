@@ -11,11 +11,25 @@ import go from '../../../plugins/go';
 import npm from '../../../plugins/npm';
 import pip from '../../../plugins/pip';
 import pnpm from '../../../plugins/pnpm';
+import { ErrInfoFailed } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
 import { runInfo } from '../../../src/plugins/helpers';
 import type { PackageRef, Plugin, PluginContext } from '../../../src/plugins/types';
 
 const ok = (stdout: string) => ({ stdout, stderr: '', exitCode: 0 });
+
+/** What a call rejected with, so a test can check its class and exit code as well as its words. */
+const rejection = (call: Promise<unknown> | undefined): Promise<unknown> =>
+  (call ?? Promise.resolve()).then(
+    () => undefined,
+    (err: unknown) => err,
+  );
+
+/** Holds `err` to an ErrInfoFailed that exits 1 and says `message`. */
+function expectInfoFailed(err: unknown, message: string): void {
+  expect(err).toBeInstanceOf(ErrInfoFailed);
+  expect(err).toMatchObject({ exitCode: 1, message });
+}
 
 const ctxFor = (fixtures: readonly FixtureEntry[]): PluginContext => ({
   exec: new FixtureExecRunner({ fixtures }),
@@ -137,18 +151,20 @@ describe("each built-in plugin's info (#497)", () => {
     expect(info).toEqual({ command, lines: [stdout.trimEnd()] });
   });
 
-  // Catches a go info that runs `go version -m` on a path no binary has.
-  it('go throws for an import path with no binary in the install directory', async () => {
-    await expect(
-      go.info?.(ctxFor(GO_BIN), { kind: 'go', name: 'example.com/none' }),
-    ).rejects.toThrow('No binary for example.com/none');
+  // Catches a go info that runs `go version -m` on a path no binary has, and
+  // a failure that escapes the CLI's error boundary as a stack trace.
+  it('go throws ErrInfoFailed for an import path with no binary in the install directory', async () => {
+    expectInfoFailed(
+      await rejection(go.info?.(ctxFor(GO_BIN), { kind: 'go', name: 'example.com/none' })),
+      'No binary for example.com/none in the go install directory',
+    );
   });
 });
 
 describe('runInfo, the helper under every plugin', () => {
   // Catches trailing blank lines kept as empty rows, and a failure that comes
   // back as output rather than an error naming the command.
-  it('keeps the lines up to the last one printed, and throws naming the command on a non-zero exit', async () => {
+  it('keeps the lines up to the last one printed, and throws ErrInfoFailed naming the command on a non-zero exit', async () => {
     const ctx = ctxFor([
       { cmd: 'brew', args: ['info', 'git'], result: ok('==> git\n\nFrom: core\n\n\n') },
       {
@@ -161,7 +177,8 @@ describe('runInfo, the helper under every plugin', () => {
       command: 'brew info git',
       lines: ['==> git', '', 'From: core'],
     });
-    await expect(runInfo(ctx, ['brew', ['info', 'nope']])).rejects.toThrow(
+    expectInfoFailed(
+      await rejection(runInfo(ctx, ['brew', ['info', 'nope']])),
       'brew info nope exited 1: Error: No available formula',
     );
   });

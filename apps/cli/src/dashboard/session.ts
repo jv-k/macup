@@ -421,11 +421,9 @@ export class DashboardSession {
   info(row: Row, checks: ReadonlyMap<string, BackendCheck>): Promise<InfoOutcome> {
     const plugin = this.plugin(row.backend);
     if (plugin?.info === undefined) return Promise.resolve({ kind: 'none' });
-    const check = checks.get(row.backend);
-    const listed =
-      check?.state === 'loaded'
-        ? check.statuses.find((s) => rowKey(row.backend, s.ref.kind, s.ref.name) === row.key)?.ref
-        : undefined;
+    const listed = loadedStatuses(checks, row.backend).find(
+      (s) => rowKey(row.backend, s.ref.kind, s.ref.name) === row.key,
+    )?.ref;
     const ref = listed ?? explicitRef(plugin, row.name, row.subtype);
     const work = packageInfo(plugin, this.ctx, ref).then(
       (info): InfoOutcome => ({ kind: 'shown', info }),
@@ -508,10 +506,7 @@ export class DashboardSession {
     checks: ReadonlyMap<string, BackendCheck>,
     changing: (key: string) => void,
   ): Promise<VerbResult> {
-    const listing = (id: string): readonly PackageStatus[] => {
-      const check = checks.get(id);
-      return check?.state === 'loaded' ? check.statuses : [];
-    };
+    const listing = (id: string) => loadedStatuses(checks, id);
 
     switch (request.verb) {
       case 'update': {
@@ -864,6 +859,15 @@ export class DashboardSession {
     this.say('good', writeText(change));
     return true;
   }
+}
+
+/** What backend `id`'s check listed, or nothing while it loads or once it failed. */
+function loadedStatuses(
+  checks: ReadonlyMap<string, BackendCheck>,
+  id: string,
+): readonly PackageStatus[] {
+  const check = checks.get(id);
+  return check?.state === 'loaded' ? check.statuses : [];
 }
 
 // The exit report prints after the dashboard closes and says "failed" on its

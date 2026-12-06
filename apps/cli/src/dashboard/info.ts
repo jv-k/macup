@@ -19,11 +19,13 @@ import { stripVTControlCharacters } from 'node:util';
 import { GLYPHS, type Role } from '../ui/theme';
 import { visualWidth, wrapAnsiToWidth } from '../ui/width';
 import {
+  CARD_BORDER_ROWS,
   GLYPH_GAP,
   INFO_DOCK_MIN_WIDTH,
   INFO_MAX_CELLS,
   INFO_MIN_CELLS,
   INFO_SHARE,
+  INFO_WINDOW_ROOM,
   INFO_WRAP_INDENT,
   spaces,
 } from './layout';
@@ -48,6 +50,14 @@ export const infoCells = (width: number): number =>
 
 /** Whether a screen `width` wide has room for the sidebar, rather than a floating window. */
 export const infoDocks = (width: number): boolean => width >= INFO_DOCK_MIN_WIDTH;
+
+/**
+ * Rows the floating Info window takes, its border with them, for `lines`
+ * lines on a screen `height` rows tall: as many as the lines need, short of
+ * the top bar and the bottom bar. Past that the window scrolls.
+ */
+export const infoWindowRows = (lines: number, height: number): number =>
+  Math.min(lines + CARD_BORDER_ROWS, height - INFO_WINDOW_ROOM);
 
 /** The cache once the command for the row `key` starts. */
 export function infoStarted(cache: InfoCache, key: string): InfoCache {

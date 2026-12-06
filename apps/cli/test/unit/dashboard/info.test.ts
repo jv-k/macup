@@ -2,7 +2,13 @@
 // and the lines its card draws.
 
 import { describe, expect, it } from 'vitest';
-import { infoArrived, infoCells, infoLines, infoStarted } from '../../../src/dashboard/info';
+import {
+  infoArrived,
+  infoCells,
+  infoLines,
+  infoStarted,
+  infoWindowRows,
+} from '../../../src/dashboard/info';
 import type { InfoOutcome } from '../../../src/dashboard/session';
 
 const shown = (command: string, lines: string[]): InfoOutcome => ({
@@ -19,6 +25,17 @@ describe('infoCells', () => {
     [200, 48],
   ])('takes %i columns to %i cells', (width, cells) => {
     expect(infoCells(width)).toBe(cells);
+  });
+});
+
+describe('infoWindowRows', () => {
+  // Catches a floating window taller than its lines, or one that runs under
+  // the top bar or the bottom bar rather than scroll.
+  it.each([
+    [5, 24, 7],
+    [40, 24, 20],
+  ])('takes %i lines on %i rows to %i rows', (lines, height, rows) => {
+    expect(infoWindowRows(lines, height)).toBe(rows);
   });
 });
 

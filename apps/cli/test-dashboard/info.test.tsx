@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
+import { GLYPHS } from '../src/ui/theme';
 import { TAB, type View, openTab, pressKey, renderDashboard } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
@@ -30,6 +31,13 @@ const heads = (view: View): string =>
 
 /** A card's or a window's title as its top edge draws it. */
 const titled = (title: string) => `─ ${title} ─`;
+
+/** The rows that draw a thumb in the screen's last column of cells but one, the sidebar's right edge. */
+const sideThumbRows = (view: View): number[] =>
+  view
+    .captureCharFrame()
+    .split('\n')
+    .flatMap((line, y) => (line.trimEnd().endsWith(GLYPHS.thumb) ? [y] : []));
 
 describe('the Info sidebar (#497)', () => {
   // Catches a sidebar that I or its button cannot open or close, one that
@@ -85,6 +93,44 @@ describe('the Info sidebar (#497)', () => {
       await view.press(() => view.mockInput.pressArrow('up'));
       expect(view.captureCharFrame()).toContain('$ brew info git');
       await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an entry in the Actions menu that does not open the sidebar.
+  it('opens from the Actions menu on "Show the info"', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+      const entry = locate(view, 'Show the info');
+      await gesture(view, (m) => m.click(entry.x, entry.y));
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Info git'));
+      expect(view.captureCharFrame()).toContain('$ brew info git');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches output longer than the card that is cut with no track, and a
+  // wheel over the sidebar that moves nothing.
+  it('draws a scroll track when the output outgrows the card, and scrolls it with the wheel', async () => {
+    const view = await renderDashboard(120, 24);
+    try {
+      await view.answer();
+      await pressKey(view, 'I');
+      await view.answer();
+      const command = locate(view, '$ brew info git');
+      const before = sideThumbRows(view);
+      expect(before[0]).toBe(command.y);
+      expect(view.captureCharFrame()).not.toContain('install: 152,331');
+
+      await gesture(view, (m) => m.scroll(command.x, command.y, 'down'));
+      expect(view.captureCharFrame()).not.toContain('$ brew info git');
+      expect(view.captureCharFrame()).toContain('install: 152,331');
+      expect(sideThumbRows(view)[0]).toBeGreaterThan(command.y);
     } finally {
       await view.dispose();
     }

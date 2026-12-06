@@ -18,6 +18,15 @@ const FIXTURES: readonly FixtureEntry[] = [
     args: ['info', '--cask', 'iterm2'],
     result: { stdout: '==> iterm2: 3.5.0\n', stderr: '', exitCode: 0 },
   },
+  {
+    cmd: 'brew',
+    args: ['info', 'nope'],
+    result: {
+      stdout: '',
+      stderr: 'Error: No available formula with the name "nope".',
+      exitCode: 1,
+    },
+  },
 ];
 
 const sandbox = () => ({
@@ -45,5 +54,20 @@ describe('macup <plugin> info (#497)', () => {
       command: 'brew info --cask iterm2',
       lines: ['==> iterm2: 3.5.0'],
     });
+  });
+
+  // Catches a missing name that reaches brew, and a failed command that
+  // escapes the error boundary as a stack trace or exits 0.
+  it.each([
+    { argv: ['brew', 'info'], says: 'Missing required positional argument: NAME' },
+    {
+      argv: ['brew', 'info', 'nope'],
+      says: 'brew info nope exited 1: Error: No available formula with the name "nope".',
+    },
+  ])('$argv exits 1 and says why in one line', async ({ argv, says }) => {
+    const run = await runMain(argv, sandbox());
+    expect(run.code).toBe(1);
+    expect(run.stderr).toContain(says);
+    expect(run.stderr).not.toMatch(/^\s+at /m);
   });
 });

@@ -77,7 +77,7 @@ exports[`package table draws the table failed 1`] = `
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                   │ 
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again. Fixture miss: pnpm list -g --json. Add a…      │ 
+ │  TRACKED   PNPM  The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 

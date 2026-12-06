@@ -1204,7 +1204,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                           │ 
  ├────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again…        │ 
+ │  TRACKED   PNPM  The pnpm check failed. Fixture miss: pnpm list -g…        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -1229,7 +1229,7 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                   │ 
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again. Fixture miss: pnpm list -g --json. Add a…      │ 
+ │  TRACKED   PNPM  The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -1254,7 +1254,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                                                                                                   │ 
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                           │ 
+ │  TRACKED   PNPM  The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit
@@ -3946,7 +3946,7 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
  ├────────────────────────────────────────────────────────────────────────────┤ 
  │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press alt+s on a tab that tracks packages.              
+ ! XCODE has no search. Search from a tab that tracks packages.                 
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
@@ -3972,7 +3972,7 @@ exports[`the gallery draws search, no target at 120x40 1`] = `
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
  │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press alt+s on a tab that tracks packages.                                                      
+ ! XCODE has no search. Search from a tab that tracks packages.                                                         
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
 
 mono:
@@ -3998,7 +3998,7 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press alt+s on a tab that tracks packages.                                                                                                                                      
+ ! XCODE has no search. Search from a tab that tracks packages.                                                                                                                                         
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+I Info  alt+D Doctor           alt+? Help  alt+q Quit
 
 mono:

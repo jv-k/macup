@@ -19,7 +19,7 @@ import {
   readFailed,
   reading,
 } from '../../../src/dashboard/bundles-view';
-import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
+import { type BackendCheck, CHECKING, type CheckProblem } from '../../../src/dashboard/checks';
 
 const LOADED: BackendCheck = { state: 'loaded', statuses: [] };
 
@@ -37,6 +37,21 @@ const TABLE: TableBlankInput = {
 /** The npm tab with its check in `check`, as `checkBackend` words each one. */
 const npmCheck = (check: BackendCheck): BlankState =>
   tableBlank({ ...TABLE, checks: new Map([['npm', check]]) });
+
+/** The problems as `checkBackend` words them, which names no key (#518). */
+const TIMED_OUT: CheckProblem = {
+  state: 'timed-out',
+  reason: 'The npm check took longer than 30 seconds.',
+};
+const FAILED: CheckProblem = {
+  state: 'failed',
+  reason: 'The npm check failed. Fixture miss',
+  detail: 'Fixture miss',
+};
+const UNAVAILABLE: CheckProblem = {
+  state: 'unavailable',
+  reason: 'The npm command is not installed. Install it, or remove npm from the applist.',
+};
 
 /**
  * A key, named or implied: a key's name, "press", an arrow, or a lone key
@@ -58,40 +73,9 @@ describe('the blank states', () => {
       tableBlank({ ...TABLE, tab: 'all', checks: new Map([['npm', CHECKING]]) }),
     ],
     ['a backend tab while it checks', npmCheck(CHECKING)],
-    [
-      'a backend that is not installed',
-      npmCheck({
-        state: 'unavailable',
-        reason: 'The npm command is not installed. Install it, or remove npm from the applist.',
-      }),
-    ],
-    [
-      'a backend that timed out',
-      npmCheck({
-        state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
-        detail: 'The npm check took longer than 30 seconds.',
-      }),
-    ],
-    [
-      'a backend that timed out, with no message',
-      npmCheck({
-        state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
-      }),
-    ],
-    [
-      'a backend whose check failed, with no message',
-      npmCheck({ state: 'failed', reason: 'The npm check failed. Press alt+r to check again.' }),
-    ],
-    [
-      'a backend whose check failed',
-      npmCheck({
-        state: 'failed',
-        reason: 'The npm check failed. Press alt+r to check again. Fixture miss',
-        detail: 'Fixture miss',
-      }),
-    ],
+    ['a backend that is not installed', npmCheck(UNAVAILABLE)],
+    ['a backend that timed out', npmCheck(TIMED_OUT)],
+    ['a backend whose check failed', npmCheck(FAILED)],
     ['a backend that tracks nothing', tableBlank({ ...TABLE, tab: 'xcode', tracks: false })],
     ['nothing installed', tableBlank({ ...TABLE, view: 'installed' })],
     [
@@ -114,6 +98,12 @@ describe('the blank states', () => {
     expect('keys' in state).toBe(false);
     for (const text of [state.title, state.why, state.next ?? ''])
       for (const key of KEYS) expect(text).not.toMatch(key);
+  });
+
+  // checks.ts owns each problem's sentence (#518), so the panel says the
+  // check's reason as it is and words none of its own.
+  it.each([UNAVAILABLE, TIMED_OUT, FAILED])('says the $state check in its own words', (check) => {
+    expect(npmCheck(check).why).toBe(check.reason);
   });
 
   // The bundles tab reads again on r only while no verb runs, and its failed

@@ -208,7 +208,7 @@ describe('DashboardSession', () => {
       store,
       check: async () => ({
         state: 'failed',
-        reason: 'The npm check failed. Press alt+r to check again. npm ERR! boom',
+        reason: 'The npm check failed. npm ERR! boom',
         detail: 'npm ERR! boom',
       }),
       authorize: async () => undefined,
@@ -219,9 +219,9 @@ describe('DashboardSession', () => {
     const print = vi.fn();
     session.printReport(false, print);
 
-    // The backend's own message, uncapitalised, and no key to press.
+    // The backend's own message, uncapitalised, not the dashboard's line.
     expect(print.mock.calls[0]?.[0]).toContain('failed: npm ERR! boom');
-    expect(print.mock.calls[0]?.[0]).not.toContain('Press r');
+    expect(print.mock.calls[0]?.[0]).not.toContain('The npm check failed');
   });
 
   it.each([

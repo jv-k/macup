@@ -105,7 +105,7 @@ describe('the blank, loading and error states', () => {
         await tabTo(view, TAB.xcode);
         await pressAlt(view, 's');
       },
-      says: ['XCODE has no search. Press alt+s on a tab that tracks packages.'],
+      says: ['XCODE has no search. Search from a tab that tracks packages.'],
     },
     {
       state: 'search with no results',

@@ -5,14 +5,17 @@
  * `ErrPluginUnavailable` is unavailable, any other error is a failure, and
  * neither stops the checks of the other backends.
  *
- * A check that did not load carries its reason as the line a person reads:
- * what happened, then what to do, with no repeated prefix (#328).
+ * A check that did not load carries its reason as the line a person reads,
+ * with no repeated prefix (#328): what happened, then what to do where a
+ * person must fix something. The reason names no key, because a key hint
+ * shows only in the hint bar and the help (#445, #518). The activity line,
+ * the ALL table and the blank panel all draw this one sentence.
  *
  * Each check has a time limit, in the dashboard alone (#303): 30 seconds, or
  * the longer limit a plugin declares as `checkTimeoutMs` in its manifest, as
  * brew does for `brew outdated` (ADR 0084). A check that runs out of time is
  * timed out, a state of its own apart from failed, because nothing went
- * wrong that a person must fix, and r tries it again.
+ * wrong that a person must fix, and checking again tries it again.
  *
  * The check runs with a logger that writes nothing, because a plugin's warning
  * printed to the terminal would draw over the dashboard. What the dashboard
@@ -34,7 +37,7 @@ export type BackendCheck =
   | { readonly state: 'loaded'; readonly statuses: readonly PackageStatus[] }
   | {
       readonly state: 'unavailable' | 'failed' | 'timed-out';
-      /** The line the dashboard draws: what happened, then what to do. */
+      /** The line the dashboard draws: what happened, then any fix. Names no key. */
       readonly reason: string;
       /** The backend's own message, as the exit report prints it. */
       readonly detail?: string;
@@ -66,8 +69,8 @@ const seconds = (ms: number): string => {
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
 /**
- * What a backend's failed check, search or info command says: what happened, then what to
- * do, then the backend's own message as it gave it. An unavailable backend
+ * What a backend's failed check, search or info command says: what happened,
+ * then the backend's own message as it gave it, and no key to press. An unavailable backend
  * names the command it misses, read again from `onPath`, and a backend with
  * no applist key has nothing to remove.
  */
@@ -90,9 +93,7 @@ export function problemText(
         : `${fix}, or remove ${id} from the applist.`;
     return `${what} ${todo}`;
   }
-  // What to do comes before the backend's message, so a cut line keeps it.
-  const again = doing === 'check' ? ' Press alt+r to check again.' : '';
-  return `The ${id} ${doing} failed.${again} ${errorMessage(err)}`;
+  return `The ${id} ${doing} failed. ${errorMessage(err)}`;
 }
 
 /**
@@ -122,8 +123,8 @@ export async function checkBackend(
   } catch (err) {
     if (err instanceof ProbeTimeoutError) {
       // No backend message to relay: the time limit is the whole story.
-      const what = `The ${plugin.manifest.id} check took longer than ${seconds(timeoutMs)}.`;
-      return { state: 'timed-out', reason: `${what} Press alt+r to check again.`, detail: what };
+      const reason = `The ${plugin.manifest.id} check took longer than ${seconds(timeoutMs)}.`;
+      return { state: 'timed-out', reason };
     }
     const state = err instanceof ErrPluginUnavailable ? 'unavailable' : 'failed';
     const reason = problemText(plugin, err, (cmd) => deps.exec.onPath(cmd));

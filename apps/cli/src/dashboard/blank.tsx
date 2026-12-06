@@ -19,7 +19,6 @@
 import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS, type Role } from '../ui/theme';
-import type { SelectedRows } from './card';
 import { type BackendCheck, type CheckProblem, isProblem } from './checks';
 import { GLYPH_CELLS, GLYPH_GAP, spaces } from './layout';
 import type { Palette } from './pill';
@@ -164,12 +163,18 @@ interface BlankProps {
   colors: Palette;
 }
 
+/** A blank state's title, and the lines under it. */
+export interface BlankRows {
+  head: ReactNode;
+  rest: ReactNode;
+}
+
 /**
  * A blank state's rows apart: its title as the head, then why and what to do
  * next as the rest, so the Selected card can put its rule between them (#586).
  * The head takes one of `rows`, and the rest the others.
  */
-export function blankRows({ state, rows, width, indent, colors }: BlankProps): SelectedRows {
+export function blankRows({ state, rows, width, indent, colors }: BlankProps): BlankRows {
   if (rows < 1) return { head: null, rest: null };
   const under = spaces(indent + GLYPH_CELLS);
   const line = (text: string) => (

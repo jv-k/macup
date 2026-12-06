@@ -1577,6 +1577,11 @@ export function Dashboard({
       />
     ) : null;
 
+  // The Selected card's rows: the bundle or package at the cursor.
+  const selectedRows = onBundles
+    ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
+    : detailStrip({ row: rows[at], marked: marks.marked.size, width: tableContent, colors: theme });
+
   // The package card and the Selected card under it.
   const cards = (
     <>
@@ -1730,14 +1735,8 @@ export function Dashboard({
           width={tableContent}
           gap={fit.gap}
           colors={theme}
-          {...(onBundles
-            ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
-            : detailStrip({
-                row: rows[at],
-                marked: marks.marked.size,
-                width: tableContent,
-                colors: theme,
-              }))}
+          head={selectedRows.head}
+          rest={selectedRows.rest}
         />
       ) : null}
     </>

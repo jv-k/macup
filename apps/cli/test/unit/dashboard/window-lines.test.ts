@@ -30,6 +30,7 @@ describe('layoutLines', () => {
       line: { kind: 'check', tone: 'bad', name: 'pnpm', text: LONG },
       column: 'one',
     },
+    { kind: 'detail', line: { kind: 'detail', text: LONG }, column: 'one' },
     { kind: 'fix', line: { kind: 'fix', text: LONG }, column: 'one' },
     { kind: 'key', line: { kind: 'key', key: 'shift+tab', text: LONG }, column: 'one' },
     { kind: 'text', line: { kind: 'text', text: LONG }, column: 'one' },

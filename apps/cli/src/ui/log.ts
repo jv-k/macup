@@ -358,13 +358,22 @@ export function counter(idx: number, total: number, action: string, name: string
 
 // The shape both traces share: four spaces, the arrow, the muted detail, hung
 // under the detail text, which is two cells past where the notice above hangs.
+const TRACE_LEAD = '    ';
 function traceRow(arrow: string, detail: string): string {
-  return hang(`    ${arrow} `, paint().muted(detail));
+  return hang(`${TRACE_LEAD}${arrow} `, paint().muted(detail));
 }
+
+/** Where a trace's text starts: its lead, the arrow and the space after it. */
+const TRACE_TEXT_COLUMN = ' '.repeat(visualWidth(`${TRACE_LEAD}${GLYPHS.trace} `));
 
 /** A muted secondary line under a message: doctor's per-finding hints, and the "did you mean" on an unknown flag. */
 export function trace(detail: string): string {
   return traceRow(paint().muted(GLYPHS.trace), detail);
+}
+
+/** A muted line with no arrow, in the column a {@link trace}'s text starts: doctor's detail lines, above its hint. */
+export function traceDetail(detail: string): string {
+  return hang(TRACE_TEXT_COLUMN, paint().muted(detail));
 }
 
 /** {@link trace} for a failure: same muted secondary shape, the arrow in the bad role. */

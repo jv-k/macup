@@ -1450,20 +1450,24 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Doctor ───────────────────────────────────────────────────────────────────╮ 
- │   ✖ 1 passed, 1 warning, 1 error                                           │ 
- │                                                                            │ 
- │  ── Environment ───────────────────────────────────────────── 2 checks ──  │ 
- │                                                                            │ 
- │   ✔ node  v22.11.0                                                         │ 
- │   ! PATH  Homebrew is not first on PATH                                    │ 
- │           ↳ Put /opt/homebrew/bin before /usr/bin                          │ 
+ │   ✖ 3 passed, 1 warning, 1 error                                           ┃ 
+ │                                                                            ┃ 
+ │  ── Environment ───────────────────────────────────────────── 2 checks ──  ┃ 
+ │                                                                            ┃ 
+ │   ✔ node          v22.11.0                                                 ┃ 
+ │   ! PATH          Homebrew is not first on PATH                            ┃ 
+ │                   /usr/bin comes before /opt/homebrew/bin                  ┃ 
+ │                   ↳ Put /opt/homebrew/bin before /usr/bin                  ┃ 
+ │                                                                            ┃ 
+ │  ── Applist ────────────────────────────────────────────────── 1 check ──  ┃ 
+ │                                                                            ┃ 
+ │   ✔ applist.yaml  valid (0 pins, 0 skips)                                  ┃ 
  │                                                                            │ 
  │  ── Plugins ────────────────────────────────────────────────── 1 check ──  │ 
  │                                                                            │ 
- │   ✖ pnpm  list probe failed: exit 1                                        │ 
+ │   ✖ pnpm          list probe failed                                        │ 
  │                                                                            │ 
-  5 more rows the same as the one above
- │  Ran 3 checks                                         Lines 1 to 11 of 11  │ 
+ │  Ran 5 checks                                         Lines 1 to 16 of 21  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
@@ -1478,24 +1482,34 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│   ✖ 1 passed, 1 warning, 1 error                                                                         │/ 9 │ 
+ │  Tr│   ✖ 3 passed, 1 warning, 1 error                                                                         │/ 9 │ 
  │    │                                                                                                          │    │ 
  │ ❯  │  ── Environment ─────────────────────────────────────────────────────────────────────────── 2 checks ──  │    │ 
  │    │                                                                                                          │    │ 
- │    │   ✔ node  v22.11.0                                                                                       │led │ 
- │    │   ! PATH  Homebrew is not first on PATH                                                                  │    │ 
- │    │           ↳ Put /opt/homebrew/bin before /usr/bin                                                        │    │ 
+ │    │   ✔ node          v22.11.0                                                                               │led │ 
+ │    │   ! PATH          Homebrew is not first on PATH                                                          │    │ 
+ │    │                   /usr/bin comes before /opt/homebrew/bin                                                │    │ 
+ │    │                   ↳ Put /opt/homebrew/bin before /usr/bin                                                │    │ 
+ │    │                                                                                                          │    │ 
+ │    │  ── Applist ──────────────────────────────────────────────────────────────────────────────── 1 check ──  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   ✔ applist.yaml  valid (0 pins, 0 skips)                                                                │    │ 
  │    │                                                                                                          │    │ 
  │    │  ── Plugins ──────────────────────────────────────────────────────────────────────────────── 1 check ──  │    │ 
  │    │                                                                                                          │    │ 
- │    │   ✖ pnpm  list probe failed: exit 1                                                                      │    │ 
+ │    │   ✖ pnpm          list probe failed                                                                      │    │ 
+ │    │                   pnpm ls -g exited 1: ERR_PNPM_NO_GLOBAL_BIN_DIR                                        │    │ 
  │    │                                                                                                          │    │ 
-  16 more rows the same as the one above
+ │    │  ── Cache ────────────────────────────────────────────────────────────────────────────────── 1 check ──  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │    │ 
+ │    │                                                                                                          │    │ 
+  6 more rows the same as the one above
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  Ran 3 checks                                                                       Lines 1 to 11 of 11  │────┤ 
+ ├────│  Ran 5 checks                                                                       Lines 1 to 21 of 21  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -1511,24 +1525,34 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   ✖ 1 passed, 1 warning, 1 error                                                                         │               Update   Update all 5  1 / 9 │ 
+ │  Tracked 9  All installed 17               │   ✖ 3 passed, 1 warning, 1 error                                                                         │               Update   Update all 5  1 / 9 │ 
  │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
  │ ❯   git                                    │  ── Environment ─────────────────────────────────────────────────────────────────────────── 2 checks ──  │         2.43.0             ↓ Outdated      │ 
  │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
- │     iterm2                                 │   ✔ node  v22.11.0                                                                                       │                            • Not installed │ 
- │     typescript                             │   ! PATH  Homebrew is not first on PATH                                                                  │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │           ↳ Put /opt/homebrew/bin before /usr/bin                                                        │                            ✖ Failed        │ 
- │     Xcode                                  │                                                                                                          │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │  ── Plugins ──────────────────────────────────────────────────────────────────────────────── 1 check ──  │4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │                                                                                                          │                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │   ✖ pnpm  list probe failed: exit 1                                                                      │                            ↓ Outdated      │ 
+ │     iterm2                                 │   ✔ node          v22.11.0                                                                               │                            • Not installed │ 
+ │     typescript                             │   ! PATH          Homebrew is not first on PATH                                                          │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │                   /usr/bin comes before /opt/homebrew/bin                                                │                            ✖ Failed        │ 
+ │     Xcode                                  │                   ↳ Put /opt/homebrew/bin before /usr/bin                                                │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │                                                                                                          │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │  ── Applist ──────────────────────────────────────────────────────────────────────────────── 1 check ──  │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
+ │                                            │   ✔ applist.yaml  valid (0 pins, 0 skips)                                                                │                                            │ 
  │                                            │                                                                                                          │                                            │ 
-  36 more rows the same as the one above
+ │                                            │  ── Plugins ──────────────────────────────────────────────────────────────────────────────── 1 check ──  │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ │                                            │   ✖ pnpm          list probe failed                                                                      │                                            │ 
+ │                                            │                   pnpm ls -g exited 1: ERR_PNPM_NO_GLOBAL_BIN_DIR                                        │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ │                                            │  ── Cache ────────────────────────────────────────────────────────────────────────────────── 1 check ──  │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ │                                            │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+  26 more rows the same as the one above
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  Ran 3 checks                                                                       Lines 1 to 11 of 11  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  Ran 5 checks                                                                       Lines 1 to 21 of 21  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       

@@ -67,6 +67,28 @@ describe('doctor report — renderText', () => {
     expect(text).toContain('SUMMARY: 1 ok, 1 warning, 0 errors');
   });
 
+  // Catches detail lines drawn after the hint, or on the check's own line.
+  it("draws a check's detail lines between its line and its hint", () => {
+    const report = buildReport('1.0.0', [
+      section('Plugins', [
+        {
+          level: 'error',
+          label: 'pnpm',
+          detail: 'list probe failed',
+          detailLines: ['pnpm ls -g exited 1', 'ERR_PNPM_NO_GLOBAL_BIN_DIR'],
+          hint: 'run: pnpm setup',
+        },
+      ]),
+    ]);
+    const lines = renderText(report).split('\n');
+    const at = (text: string) => lines.findIndex((line) => line.includes(text));
+    expect(lines[at('list probe failed')]).not.toContain('pnpm ls');
+    expect([at('list probe failed'), at('pnpm ls -g'), at('ERR_PNPM'), at('pnpm setup')]).toEqual([
+      1, 2, 3, 4,
+    ]);
+    expect(lines[at('pnpm ls -g')]).toMatch(/^ {6}pnpm ls -g exited 1$/);
+  });
+
   it('pluralises the summary counts correctly', () => {
     const report = buildReport('1', [
       section('S', [

@@ -122,7 +122,7 @@ const moved: Scene = {
 };
 
 describe('doctor: the Bundles section (ADR 0080)', () => {
-  it.each<[string, Scene, Pick<CheckResult, 'level' | 'label' | 'hint'>]>([
+  it.each<[string, Scene, Pick<CheckResult, 'level' | 'label' | 'hint' | 'detailLines'>]>([
     [
       'a damaged state file',
       { state: 'version: 1\nbundles: [not, a, map]\n' },
@@ -135,12 +135,18 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
         level: 'error',
         label: 'Dangling bundle gone',
         hint: 'restore the definition, or run: macup bundle uninstall gone',
+        detailLines: [expect.stringContaining('gone')],
       },
     ],
     [
       'a dangling reference with a last-known set',
       { applist: { bundles: ['gone'] }, state: { bundles: { gone: lastKnown('jq') } } },
-      { level: 'warn', label: 'Dangling bundle gone', hint: 'restore the definition' },
+      {
+        level: 'warn',
+        label: 'Dangling bundle gone',
+        hint: 'restore the definition',
+        detailLines: [expect.stringContaining('gone')],
+      },
     ],
     [
       // The shadowed name is a parent in dev's extends chain, which a lookup

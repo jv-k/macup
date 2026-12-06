@@ -122,7 +122,8 @@ const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text
 /**
  * The Doctor window's lines (#446): the summary, then each section of the
  * report under a heading rule that counts its checks, each check with its
- * glyph, its name and its message, and the fix under one that has a hint.
+ * glyph, its name and its message, its detail lines under the message, and
+ * the fix under one that has a hint.
  * A run that did not finish says why, with the fix under it.
  */
 export function doctorWindowLines(state: DoctorState): WindowLine[] {
@@ -145,6 +146,7 @@ export function doctorWindowLines(state: DoctorState): WindowLine[] {
       { kind: 'blank' },
       ...section.results.flatMap((r): WindowLine[] => [
         { kind: 'check', tone: TONES[r.level], name: r.label, text: r.detail ?? '' },
+        ...(r.detailLines ?? []).map((text): WindowLine => ({ kind: 'detail', text })),
         ...(r.hint === undefined ? [] : [{ kind: 'fix' as const, text: r.hint }]),
       ]),
     ]),

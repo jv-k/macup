@@ -14,7 +14,7 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 - **Every config change can be undone.** macup writes a timestamped backup before each change. `macup undo` shows a diff and reverts the latest one, and `macup restore` picks any earlier one. An undo is itself undoable.
 - **Built for scripts.** Commands emit `--json` on a clean stdout with stable exit codes. `macup check` exits 1 when anything is outdated, so it gates a cron job or a CI step. `--log` records every subprocess as JSON lines with credentials masked.
 - **A shell that tells you.** `eval "$(macup init zsh)"` checks once per session in the background. It prints one line when something is outdated and nothing when the machine is current.
-- **Self-diagnosis.** `macup doctor` checks the environment, the plugins, the config, the backup data, and the shell integration, then reports what to fix.
+- **Self-diagnosis.** `macup doctor` checks the environment, the applist, the plugins, the backup data, the bundles, the bundle cache, and the shell integration, then reports what to fix.
 - **Completions that stay correct.** zsh, bash, and fish completions are generated from the plugin manifests, so they always match the commands you have.
 - **One file to add a backend.** A new package manager is one plugin file and one registry line. Help, completions, and the `all` composite pick it up with no other edit.
 

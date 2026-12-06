@@ -206,6 +206,13 @@ async function originOf(cacheDir: string, rel: string): Promise<string> {
   return root === 'github' ? tail.replace(/\.ya?ml$/, '') : `https://${tail}`;
 }
 
+/** Whether `rel`, a path under the cache root, is a cached bundle body rather than its origin file or a stray. */
+export function isCachedBody(rel: string): boolean {
+  return (
+    BUNDLE_FILE_EXT.test(rel) && (rel.startsWith(`github${sep}`) || rel.startsWith(`url${sep}`))
+  );
+}
+
 /**
  * Every bundle in the cache, with the reference it was fetched from, in
  * sorted path order. Sorted path order decides between two origins with one
@@ -221,10 +228,7 @@ export async function cachedRemotes(cacheDir: string): Promise<CachedRemote[]> {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw new ErrInvalidConfig(cacheDir, `cannot read the bundle cache: ${(err as Error).message}`);
   }
-  const bodies = entries
-    .filter((rel) => BUNDLE_FILE_EXT.test(rel))
-    .filter((rel) => rel.startsWith(`github${sep}`) || rel.startsWith(`url${sep}`))
-    .sort();
+  const bodies = entries.filter(isCachedBody).sort();
   return Promise.all(
     bodies.map(async (rel) => ({
       path: join(cacheDir, rel),

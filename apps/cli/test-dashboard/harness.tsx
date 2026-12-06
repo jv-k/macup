@@ -215,7 +215,7 @@ function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
   throw new Error(`The frame does not hold "${text}"`);
 }
 
-/** What the doctor tab reports: the system box's facts, and one section with a finding of each level. */
+/** What the doctor tab reports: the system box's facts, and sections with a finding of each level, one with detail lines. */
 const DOCTOR_REPORT: DoctorReport = buildReport(
   '1.0.0',
   [
@@ -227,13 +227,35 @@ const DOCTOR_REPORT: DoctorReport = buildReport(
           level: 'warn',
           label: 'PATH',
           detail: 'Homebrew is not first on PATH',
+          detailLines: ['/usr/bin comes before /opt/homebrew/bin'],
           hint: 'Put /opt/homebrew/bin before /usr/bin',
         },
       ],
     },
     {
+      title: 'Applist',
+      results: [{ level: 'ok', label: 'applist.yaml', detail: 'valid (0 pins, 0 skips)' }],
+    },
+    {
       title: 'Plugins',
-      results: [{ level: 'error', label: 'pnpm', detail: 'list probe failed: exit 1' }],
+      results: [
+        {
+          level: 'error',
+          label: 'pnpm',
+          detail: 'list probe failed',
+          detailLines: ['pnpm ls -g exited 1: ERR_PNPM_NO_GLOBAL_BIN_DIR'],
+        },
+      ],
+    },
+    {
+      title: 'Cache',
+      results: [
+        {
+          level: 'ok',
+          label: 'Bundles',
+          detail: '3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)',
+        },
+      ],
     },
   ],
   {

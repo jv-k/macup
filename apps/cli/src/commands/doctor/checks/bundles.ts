@@ -52,7 +52,8 @@ function danglingFindings(set: AdoptedSet): CheckResult[] {
           {
             level: 'error',
             label: `Dangling bundle ${b.ref}`,
-            detail: `does not resolve, and this machine has no last-known set for it: ${b.dangling}`,
+            detail: 'does not resolve, and this machine has no last-known set for it',
+            detailLines: [b.dangling],
             hint: `restore the definition, or run: macup bundle uninstall ${b.ref}`,
           },
         ]
@@ -60,7 +61,8 @@ function danglingFindings(set: AdoptedSet): CheckResult[] {
           {
             level: 'warn',
             label: `Dangling bundle ${b.ref}`,
-            detail: `does not resolve, so its last-known set from ${b.lastKnown.resolvedAt} stands in: ${b.dangling}`,
+            detail: `does not resolve, so its last-known set from ${b.lastKnown.resolvedAt} stands in`,
+            detailLines: [b.dangling],
             hint: 'restore the definition',
           },
         ];
@@ -155,14 +157,14 @@ function stateFindings(set: AdoptedSet): CheckResult[] {
 export async function check(deps: CheckDeps): Promise<Section> {
   const found = await new ConfigStore(deps.paths).read();
   if (found.issues.length > 0) {
-    // The Config section carries the issue itself.
+    // The Applist section carries the issue itself.
     return {
       title: TITLE,
       results: [
         {
           level: 'warn',
           label: 'Bundles',
-          detail: 'not checked — applist.yaml failed validation (see Config)',
+          detail: 'not checked — applist.yaml failed validation (see Applist)',
         },
       ],
     };

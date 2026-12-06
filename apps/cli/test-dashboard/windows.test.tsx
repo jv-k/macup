@@ -107,24 +107,33 @@ describe('the floating windows', () => {
     }
   });
 
-  // Catches checks that lose their group or their fix, and an r that does
-  // not run them again.
+  // Catches checks that lose their group or their fix, a detail line drawn
+  // anywhere but between the message and the fix under the message's column,
+  // and an r that does not run them again.
   it('groups the doctor checks under a rule that counts them, and r runs them again', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openDoctor(view);
       const report = view.captureCharFrame();
       for (const text of [
-        `${GLYPHS.error} 1 passed, 1 warning, 1 error`,
+        `${GLYPHS.error} 3 passed, 1 warning, 1 error`,
         '── Environment ',
         ' 2 checks ──',
-        '! PATH  Homebrew is not first on PATH',
         `${GLYPHS.trace} Put /opt/homebrew/bin before /usr/bin`,
         '── Plugins ',
         'r Run again',
       ])
         expect(report).toContain(text);
+      expect(report).toMatch(/! PATH +Homebrew is not first on PATH/);
       expect(report.split('\n')[0]).not.toContain('DOCTOR');
+      const rows = report.split('\n');
+      const row = (text: string) => rows.findIndex((r) => r.includes(text));
+      const message = row('Homebrew is not first on PATH');
+      expect(row('/usr/bin comes before /opt/homebrew/bin')).toBe(message + 1);
+      expect(row(`${GLYPHS.trace} Put /opt/homebrew/bin`)).toBe(message + 2);
+      expect(rows[message + 1]?.indexOf('/usr/bin comes')).toBe(
+        rows[message]?.indexOf('Homebrew is not'),
+      );
 
       view.hold();
       await pressKey(view, 'r');

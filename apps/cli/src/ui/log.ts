@@ -367,6 +367,11 @@ export function trace(detail: string): string {
   return traceRow(paint().muted(GLYPHS.trace), detail);
 }
 
+/** A muted line with no arrow, in the column a {@link trace}'s text starts: doctor's detail lines, above its hint. */
+export function traceDetail(detail: string): string {
+  return hang('      ', paint().muted(detail));
+}
+
 /** {@link trace} for a failure: same muted secondary shape, the arrow in the bad role. */
 export function traceError(detail: string): string {
   return traceRow(paint().bad(GLYPHS.trace), detail);

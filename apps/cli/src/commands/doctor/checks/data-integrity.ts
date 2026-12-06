@@ -196,14 +196,14 @@ export async function check(deps: CheckDeps): Promise<Section> {
     };
   }
   if (found.issues.length > 0) {
-    // The Config section carries the issue itself.
+    // The Applist section carries the issue itself.
     return {
       title,
       results: [
         {
           level: 'warn',
           label: 'Tracked packages',
-          detail: 'not verified — applist.yaml failed validation (see Config)',
+          detail: 'not verified — applist.yaml failed validation (see Applist)',
         },
       ],
     };

@@ -66,6 +66,8 @@ export type WindowLine =
   | { readonly kind: 'result'; readonly tone: Tone; readonly text: string }
   /** One check: its glyph, its name in a fixed column, and its message. */
   | { readonly kind: 'check'; readonly tone: Tone; readonly name: string; readonly text: string }
+  /** More about the check above, under its message and above its fix. */
+  | { readonly kind: 'detail'; readonly text: string }
   /** How to fix the check above, after `↳`. */
   | { readonly kind: 'fix'; readonly text: string }
   /** A paragraph, in `role` or the body text's. */
@@ -217,6 +219,8 @@ export function layoutLines(
           line.tone === 'good' || line.tone === 'running' ? 'muted' : 'text',
         );
       }
+      case 'detail':
+        return hanging([{ text: spaces(message) }], message, line.text, width, 'muted');
       case 'fix': {
         const head = `${GLYPHS.trace}${spaces(GLYPH_GAP)}`;
         return hanging(
@@ -304,6 +308,8 @@ export function plainText(lines: readonly WindowLine[]): string {
           return `${pad}${TONES[line.tone][0]} ${line.text}`;
         case 'check':
           return `${pad}${TONES[line.tone][0]} ${line.name}${spaces(LABEL_GAP)}${line.text}`;
+        case 'detail':
+          return `${pad}${pad}${line.text}`;
         case 'fix':
           return `${pad}${pad}${GLYPHS.trace} ${line.text}`;
         case 'text':

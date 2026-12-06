@@ -26,7 +26,14 @@ export type CheckLevel = 'ok' | 'warn' | 'error';
 export interface CheckResult {
   level: CheckLevel;
   label: string;
+  /** The check's message, printed after the label. */
   detail?: string;
+  /**
+   * More to say than the message holds, one line each, drawn under the
+   * message and above the hint: the command a failed probe ran and what the
+   * tool said, say. Absent for a check with nothing more to say.
+   */
+  detailLines?: readonly string[];
   /** Actionable next step, rendered dimmed under the line. */
   hint?: string;
 }
@@ -121,6 +128,7 @@ export function renderText(report: DoctorReport, opts: RenderTextOptions = {}): 
     for (const r of section.results) {
       const detail = r.detail ? `  ${r.detail}` : '';
       lines.push(`  ${glyphFor(r.level)} ${r.label.padEnd(pad)}${detail}`);
+      for (const line of r.detailLines ?? []) lines.push(logui.traceDetail(line));
       if (r.hint) lines.push(logui.trace(r.hint));
     }
   }

@@ -1,5 +1,5 @@
 /**
- * Doctor section 2: Config — config dir writable, applist.yaml parses
+ * Doctor section 2: Applist — config dir writable, applist.yaml parses
  * and validates against the zod schema (the Zod error is shown in
  * detail, not swallowed), backup dir with count + size. Reuses
  * buildConfigReport from the --config command so the two surfaces can't
@@ -17,7 +17,8 @@ import { errorMessage } from '../../../plugins/probe';
 import { buildConfigReport } from '../../config';
 import type { CheckDeps, CheckResult, Section } from '../report';
 
-function formatBytes(bytes: number): string {
+/** `bytes` as B, KB or MB, one decimal past B: the Backups and Cache sizes. */
+export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
   if (kb < 1024) return `${kb.toFixed(1)} KB`;
@@ -146,5 +147,5 @@ export async function check(deps: CheckDeps): Promise<Section> {
   }
 
   results.push(await checkBackups(deps));
-  return { title: 'Config', results };
+  return { title: 'Applist', results };
 }

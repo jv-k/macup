@@ -79,7 +79,17 @@ async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult
         hint: `list probe timed out after ${Math.round(deps.probeTimeoutMs / 1000)}s`,
       };
     case 'failed':
-      return { level: 'error', label: m.id, detail: `list probe failed: ${outcome.message}` };
+      // A backend's message names the command and what the tool said, its
+      // stderr often more than one line, so each line is a detail line.
+      return {
+        level: 'error',
+        label: m.id,
+        detail: 'list probe failed',
+        detailLines: outcome.message
+          .split('\n')
+          .map((line) => line.trim())
+          .filter((line) => line !== ''),
+      };
   }
 }
 

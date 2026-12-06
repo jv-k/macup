@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { CliDeps } from '../../../src/cli/types';
 import { runDoctor } from '../../../src/commands/doctor';
+import { check as checkCache } from '../../../src/commands/doctor/checks/cache';
 import { check as checkConfig } from '../../../src/commands/doctor/checks/config';
 import { check as checkDataIntegrity } from '../../../src/commands/doctor/checks/data-integrity';
 import { check as checkPlugins } from '../../../src/commands/doctor/checks/plugins';
@@ -155,12 +156,17 @@ describe('doctor — plugins deep probe', () => {
       ],
       onPath: ['demo'],
     });
+    // The shape a backend's list() throws on a non-zero exit: the command,
+    // then the tool's stderr, which can run to more than one line.
     const plugin = fakePlugin('demo', ['demo'], async () => {
-      throw new Error('parse blew up');
+      throw new Error('demo list --json exited 1: Error: no global dir\n  run demo setup\n');
     });
     const section = await checkPlugins(makeDeps({ exec, plugins: [plugin] }));
-    expect(section.results[0]?.level).toBe('error');
-    expect(section.results[0]?.detail).toContain('parse blew up');
+    expect(section.results[0]).toMatchObject({
+      level: 'error',
+      detail: 'list probe failed',
+      detailLines: ['demo list --json exited 1: Error: no global dir', 'run demo setup'],
+    });
     expect(exitCodeFor(buildReport('1', [section]))).toBe(1);
   });
 });
@@ -277,15 +283,15 @@ describe('doctor — data integrity reads the applist through the store (#147)',
     ]);
   });
 
-  it('reports a file that fails validation as not verified, pointing at Config for the reason', async () => {
-    // The Config section carries the store's own issue line; this section
+  it('reports a file that fails validation as not verified, pointing at Applist for the reason', async () => {
+    // The Applist section carries the store's own issue line; this section
     // says only that it could not do its job, as it always has.
     const section = await runIntegrity([npmWith({})], 'brew:\n  casks:\n    - null\n');
     expect(section.results).toEqual([
       {
         level: 'warn',
         label: 'Tracked packages',
-        detail: 'not verified — applist.yaml failed validation (see Config)',
+        detail: 'not verified — applist.yaml failed validation (see Applist)',
       },
     ]);
   });
@@ -293,14 +299,14 @@ describe('doctor — data integrity reads the applist through the store (#147)',
   it('reports YAML that does not parse the same way', async () => {
     const section = await runIntegrity([npmWith({})], 'npm:\n  - typescript\n bad: [\n');
     expect(section.results.map((r) => r.detail)).toEqual([
-      'not verified — applist.yaml failed validation (see Config)',
+      'not verified — applist.yaml failed validation (see Applist)',
     ]);
   });
 
   it('reports a file it cannot read as not verified, not as no applist', async () => {
     // The check's own reader turned any read failure into "no applist yet",
     // an ok line about a file that is there. The store's read reports the
-    // failure as the file's one issue, and the Config section names it.
+    // failure as the file's one issue, and the Applist section names it.
     // Set up by hand: the snapshot helper cannot read the file either.
     const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-'));
     const applistPath = join(dir, 'applist.yaml');
@@ -320,7 +326,7 @@ describe('doctor — data integrity reads the applist through the store (#147)',
         }),
       );
       expect(section.results.map((r) => r.detail)).toEqual([
-        'not verified — applist.yaml failed validation (see Config)',
+        'not verified — applist.yaml failed validation (see Applist)',
       ]);
     } finally {
       await chmod(applistPath, 0o644);
@@ -336,7 +342,7 @@ describe('doctor — data integrity reads the applist through the store (#147)',
       'version: 999\nnpm:\n  - typescript\n',
     );
     expect(section.results.map((r) => r.detail)).toEqual([
-      'not verified — applist.yaml failed validation (see Config)',
+      'not verified — applist.yaml failed validation (see Applist)',
     ]);
   });
 
@@ -471,10 +477,10 @@ describe('doctor — data integrity reads the applist through the store (#147)',
   });
 });
 
-// #17: when the run is scoped to a named applist, doctor's Config section
+// #17: when the run is scoped to a named applist, doctor's Applist section
 // must say so — the whole report is otherwise indistinguishable from one
 // about the default applist, which is the file the reader assumes.
-describe('doctor — Config section names the selected applist (#17)', () => {
+describe('doctor — Applist section names the selected applist (#17)', () => {
   it('reports which selector chose an explicit applist', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-applist-'));
     const applistPath = join(dir, 'work.yaml');
@@ -567,10 +573,10 @@ describe('doctor — applist label follows the selected file (#17)', () => {
   });
 });
 
-// #17: doctor's Config section reported on the whole backup dir and promised
+// #17: doctor's Applist section reported on the whole backup dir and promised
 // creation of any missing applist. Both are wrong once a run can be scoped to
 // a named applist that macup refuses to create.
-describe('doctor — Config section respects the selected applist (#17)', () => {
+describe('doctor — Applist section respects the selected applist (#17)', () => {
   async function sectionFor(applistName: string, seed: readonly string[]) {
     const dir = await mkdtemp(join(tmpdir(), 'macup-doctor-scope-'));
     const backupDir = join(dir, 'backups');
@@ -616,6 +622,71 @@ describe('doctor — Config section respects the selected applist (#17)', () => 
     expect(row?.level).toBe('error');
     expect(row?.hint).toContain('--applist');
     await rm(dir, { recursive: true, force: true });
+  });
+});
+
+// #567: the Cache section reports the bundle cache under $XDG_CACHE_HOME,
+// read from tmp dirs through the injected env, never the machine's own cache.
+describe('doctor — the Cache section', () => {
+  async function cacheSection(seed: (cache: string) => Promise<void>) {
+    const root = await mkdtemp(join(tmpdir(), 'macup-doctor-cache-'));
+    const cache = join(root, 'macup', 'bundles');
+    try {
+      await seed(cache);
+      const section = await checkCache(makeDeps({ env: { XDG_CACHE_HOME: root } }));
+      return { section, cache };
+    } finally {
+      await chmod(cache, 0o755).catch(() => {});
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+
+  it('counts the cached bundles and sizes every file the cache holds', async () => {
+    const { section, cache } = await cacheSection(async (dir) => {
+      await mkdir(join(dir, 'github', 'jv-k', 'bundles'), { recursive: true });
+      await mkdir(join(dir, 'url', 'example.com'), { recursive: true });
+      await writeFile(join(dir, 'github', 'jv-k', 'bundles', 'base.yaml'), 'x'.repeat(1000));
+      await writeFile(join(dir, 'github', 'jv-k', 'bundles', 'base.yaml.origin'), 'x'.repeat(24));
+      await writeFile(join(dir, 'url', 'example.com', 'web.yaml'), 'x'.repeat(1024));
+    });
+    expect(section.title).toBe('Cache');
+    expect(section.results).toEqual([
+      { level: 'ok', label: 'Bundles', detail: `2 entries, 2.0 KB (${cache})` },
+    ]);
+  });
+
+  // Catches an absent or empty cache reported as a problem, and an unreadable
+  // one that throws out of the check instead of becoming a finding.
+  it.each([
+    { name: 'absent', seed: async () => {}, level: 'ok', detail: 'none yet', more: undefined },
+    {
+      name: 'empty',
+      seed: (dir: string) => mkdir(dir, { recursive: true }).then(() => {}),
+      level: 'ok',
+      detail: '0 entries, 0 B',
+      more: undefined,
+    },
+    {
+      name: 'unreadable',
+      seed: async (dir: string) => {
+        await mkdir(dir, { recursive: true });
+        await chmod(dir, 0o000);
+      },
+      level: 'warn',
+      detail: 'unreadable',
+      more: [expect.stringContaining('EACCES')],
+    },
+  ] as const)('reports an $name cache as $level', async ({ seed, level, detail, more }) => {
+    const { section, cache } = await cacheSection(seed);
+    expect(section.results).toEqual([
+      {
+        level,
+        label: 'Bundles',
+        detail: expect.stringContaining(detail),
+        ...(more === undefined ? {} : { detailLines: more }),
+      },
+    ]);
+    expect(section.results[0]?.detail).toContain(cache);
   });
 });
 
@@ -676,7 +747,18 @@ describe('doctor — the system box (#262)', () => {
       const report = JSON.parse(json);
       expect(report.system.os).toEqual({ name: 'macOS Tahoe', version: '26.7', build: '25G227' });
       expect(report.system.shell).toBe('/bin/zsh');
-      expect(report.sections.map((sec: { title: string }) => sec.title)).toContain('Environment');
+      // #567: the owner's group names, Applist for Config, and the Cache group.
+      expect(report.sections.map((sec: { title: string }) => sec.title)).toEqual([
+        'Environment',
+        'Applist',
+        'Plugins',
+        'Data integrity',
+        'Bundles',
+        'Shell integration',
+        'Cache',
+      ]);
+      expect(text).toContain('\nAPPLIST:\n');
+      expect(text).toContain('\nCACHE:\n');
     } finally {
       out.mockRestore();
       process.exitCode = exitCode;

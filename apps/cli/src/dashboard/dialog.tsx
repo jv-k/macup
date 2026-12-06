@@ -7,7 +7,9 @@
  * cards, which stay drawn under its dimmed backdrop. The window fills with
  * the theme's panel colour, or the terminal's own background where the
  * theme paints none, so no row text shows through its blank cells. A click
- * outside it closes it as esc does.
+ * outside it closes it as esc does, but the bottom bar stays clear of the
+ * backdrop, so a click on a hint such as `y Update` or `enter Run` runs its
+ * key as it did before the two floated.
  *
  * Update all's confirm dialog asks before Update all runs. It lists the
  * first packages it will update, each with its plugin and its installed and
@@ -130,7 +132,14 @@ export function UpdateAllDialog({
   );
   const inner = windowInner(box);
   return (
-    <FloatingWindow box={box} screen={screen} title="Update all" colors={colors} onClose={onNo}>
+    <FloatingWindow
+      box={box}
+      screen={screen}
+      title="Update all"
+      hintsLive
+      colors={colors}
+      onClose={onNo}
+    >
       <text wrapMode="none" fg={colors.text} attributes={TextAttributes.BOLD}>
         {fitWords(question, inner).trimEnd()}
       </text>
@@ -189,7 +198,14 @@ export function ActionsMenu({
   const inner = windowInner(box);
   const pad = spaces(BUTTON_PADDING);
   return (
-    <FloatingWindow box={box} screen={screen} title={title} colors={colors} onClose={onClose}>
+    <FloatingWindow
+      box={box}
+      screen={screen}
+      title={title}
+      hintsLive
+      colors={colors}
+      onClose={onClose}
+    >
       {entries.map((entry, i) => {
         const at = i === cursor;
         const style = at ? selectedFill(colors) : { fg: colors.text };

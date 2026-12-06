@@ -126,7 +126,7 @@ describe('the mouse', () => {
     }
   });
 
-  it('asks before Update all, lists what it will update, and answers to a click or y', async () => {
+  it('asks before Update all, lists what it will update, and answers to a click on a button or a hint', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
@@ -142,7 +142,10 @@ describe('the mouse', () => {
       expect(view.captureCharFrame()).not.toContain('outdated packages in every plugin?');
       expect(view.captureCharFrame()).not.toMatch(/─ Updat(ing|e finished) ─/);
       await view.press(() => view.mockInput.pressKey('U'));
-      await view.press(() => view.mockInput.pressKey('y'));
+      // The bottom bar stays clear of the dialog's backdrop (#536), so a
+      // click on its y hint answers, as the key does.
+      const yes = locate(view, 'y Update');
+      await gesture(view, (m) => m.click(yes.x, yes.y));
       // The run opens in the Update window (#446).
       expect(view.captureCharFrame()).toMatch(/─ Updat(ing|e finished) ─/);
       await view.answer();

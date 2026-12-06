@@ -258,21 +258,32 @@ describe('the floating windows', () => {
   });
 });
 
-/**
- * The rows inside the rounded box whose top edge holds `title`: each row's
- * cells between the box's sides, from under the top edge down to the bottom.
- */
-function insideBox(frame: string, title: string): string[] {
+/** Where a rounded box sits in a frame: its top and bottom rows and its two sides. */
+interface Edges {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+/** The edges of the rounded box whose top edge holds `title`. */
+function boxEdges(frame: string, title: string): Edges {
   const lines = frame.split('\n');
   const top = lines.findIndex((line) => line.includes(title));
   const edge = lines[top] ?? '';
   const left = edge.lastIndexOf('╭', edge.indexOf(title));
   const right = edge.indexOf('╮', left);
-  const rows: string[] = [];
-  for (let y = top + 1; y < lines.length && lines[y]?.[left] !== '╰'; y++)
-    rows.push((lines[y] ?? '').slice(left + 1, right));
-  return rows;
+  let bottom = top + 1;
+  while (bottom < lines.length && lines[bottom]?.[left] !== '╰') bottom++;
+  return { top, bottom, left, right };
 }
+
+/** The cells of `frame` between a box's edges, a row at a time. */
+const within = (frame: string, { top, bottom, left, right }: Edges): string[] =>
+  frame
+    .split('\n')
+    .slice(top + 1, bottom)
+    .map((line) => line.slice(left + 1, right));
 
 describe('the Actions menu and the Update all dialog', () => {
   // Catches a menu or dialog that takes the table's place rather than float
@@ -292,6 +303,8 @@ describe('the Actions menu and the Update all dialog', () => {
       const view = await renderDashboard(width, height, { theme });
       try {
         await view.answer();
+        // Every installed package, so table rows lie under the window at both sizes.
+        await pressKey(view, 'a');
         const dashboard = view.captureCharFrame();
         if (what === 'menu') await view.press(() => view.mockInput.pressEnter());
         else await pressKey(view, 'U');
@@ -299,7 +312,7 @@ describe('the Actions menu and the Update all dialog', () => {
         const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
         // The table stays drawn under the window.
         expect(frame).toContain('Showing from all plugins');
-        expect(frame).toContain('ripgrep');
+        expect(frame).toContain('Current');
         const said =
           what === 'menu'
             ? ['', 'Update 1 package', 'Untrack 1 package']
@@ -313,8 +326,11 @@ describe('the Actions menu and the Update all dialog', () => {
                 'Safari17.5-20H30SafariSeed1  system',
                 'Update 5 packages    Cancel',
               ];
-        // Each row inside the box is the window's own words or blank: no row text shows through.
-        for (const row of insideBox(frame, title)) expect(said).toContain(row.trim());
+        // Table rows lay where the window is, and inside it each row is the
+        // window's own words or blank: no row text shows through.
+        const edges = boxEdges(frame, title);
+        expect(within(dashboard, edges).some((row) => row.trim() !== '')).toBe(true);
+        for (const row of within(frame, edges)) expect(said).toContain(row.trim());
         await gesture(view, (m) => m.click(0, height - 1));
         expect(view.captureCharFrame()).toBe(dashboard);
       } finally {

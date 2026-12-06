@@ -192,6 +192,7 @@ The Actions menu and Update all's confirm dialog took the package table's place 
 
 - The menu and the dialog are floating windows, centred on the screen over the cards, with the same dimmed backdrop and drop shadow. The table, the Selected card and the activity line stay drawn under them.
 - The window fills with the theme's panel colour, or the terminal's own background where the theme paints none, as `basic`, `mono` and `NO_COLOR` do, so no row text shows through. No new theme role is needed.
-- Their keys do not change. A click outside the window lands on the backdrop and closes it as Escape does: the menu closes, and the dialog cancels.
+- Their keys do not change. A click outside the window lands on the backdrop and closes it as Escape does: the menu closes, and the dialog cancels. The backdrop stops above the bottom bar, so a click on a hint, such as `y Update` or `enter Run`, still runs its key. The windows of #446 keep the bottom bar under their backdrop.
+- No Uninstall dialog exists yet. When one is built, it floats on this layer too.
 
 Alternatives considered: keep each one inside the package card and paint its own fill there. Rejected because it would be a second floating layer beside the windows' one, with its own fill and its own click outside.

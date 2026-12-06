@@ -1201,7 +1201,8 @@ export function Dashboard({
   // A click outside an overlay in the package card's place, or outside the
   // question on the activity line, closes it as Escape does. A click in the
   // package card goes no further while one is open. The Actions menu and
-  // Update all's dialog float, so their backdrop takes such a click.
+  // Update all's dialog float, so their backdrop closes them, and only a
+  // click on the bottom bar beside its hints reaches here.
   const layered = mode.modal !== undefined && mode.modal.kind !== 'filter';
   const closeLayer = () => {
     const esc = hintKey('esc');

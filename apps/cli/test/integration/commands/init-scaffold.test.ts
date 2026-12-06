@@ -727,7 +727,7 @@ describe('runInitScaffold --prune (#127)', () => {
     expect(printed.join('\n')).toMatch(/nothing to add or untrack/i);
   });
 
-  it('says so when --prune was asked for but no backend could be scanned', async () => {
+  it('says so when --prune was asked for but no plugin could be scanned', async () => {
     // Found in review: "Nothing to write." alone reads as "nothing to prune
     // either", when the truth is that no key was covered, so nothing was safe
     // to prune. The user asked; tell them why nothing happened.

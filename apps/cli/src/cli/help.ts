@@ -64,7 +64,8 @@ export function buildHelp(deps: CliDeps): string {
   say(
     logui.splashBlock({
       version: getVersion(),
-      description: 'A plugin-based CLI for tracking and updating developer packages on macOS.',
+      description:
+        'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.',
       author: 'John Valai <git@jvk.to>',
       homepage: 'https://github.com/jv-k/macup',
       color,
@@ -98,7 +99,7 @@ export function buildHelp(deps: CliDeps): string {
   say('');
 
   // Plugins
-  say(` ${logui.header('PLUGINS')} ${s.dim('Backends and their available commands')}`);
+  say(` ${logui.header('PLUGINS')} ${s.dim('Each plugin and the commands it offers')}`);
   // `deps.registry` holds only real backends (ADR 0033, ADR 0053); the
   // composite `all` is appended from its own declaration so it keeps
   // appearing here exactly as it did when it lived in the registry.

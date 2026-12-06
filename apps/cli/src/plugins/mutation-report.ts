@@ -585,7 +585,7 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     .map((o) => paint(o, `${counts.get(o)} ${STYLE[o].word}`));
   if (backendsFailed > 0) {
     parts.push(
-      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
+      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'plugin' : 'plugins'} failed`),
     );
   }
   line(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);
@@ -613,7 +613,7 @@ export function outcomeWord(outcome: PackageOutcome): string {
  *     ? pnpm  unavailable: pnpm not on PATH
  *     ✖ npm   failed: npm registry down
  *
- *     1 installed, 1 already installed, 1 failed, 1 unavailable, 1 backend failed
+ *     1 installed, 1 already installed, 1 failed, 1 unavailable, 1 plugin failed
  *
  * A dry run's totals line opens with `Dry run:`, so its table of `planned`
  * rows cannot be read as a wet one. A bundle report's rows carry the pin and

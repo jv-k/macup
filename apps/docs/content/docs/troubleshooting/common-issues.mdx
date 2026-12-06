@@ -53,7 +53,7 @@ non-TTY behavior.
 
 ## A plugin is missing
 
-A backend you expected (Homebrew, npm, the App Store, Xcode) is absent from the
+A plugin you expected (Homebrew, npm, the App Store, Xcode) is absent from the
 output, or a command for it errors out. A plugin only registers when its binary
 is on `PATH`.
 
@@ -73,7 +73,7 @@ plugins: 8 / 10 available  (platform: darwin)
   ✖ appstore  Mac App Store                     missing: mas
   ✖ xcode     Xcode (app + Command Line Tools)  missing: mas
   ...
-  ✔ all       All backends                      list, install, update
+  ✔ all       All plugins                       list, install, update
 ```
 
 `missing: mas` means `mas` is not on `PATH`. Install it (`brew install mas`),

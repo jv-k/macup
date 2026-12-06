@@ -117,12 +117,12 @@ const SCENES: Record<string, Scene> = {
   'all install': {
     args: ['all', 'install', '--json', '--yes'],
     setup: (cli) => brewMachine(cli),
-    human: () => 'INSTALLING ALL BACKENDS',
+    human: () => 'INSTALLING ALL PLUGINS',
   },
   'all update': {
     args: ['all', 'update', '--json', '--yes'],
     setup: (cli) => brewMachine(cli),
-    human: () => 'UPDATING ALL BACKENDS',
+    human: () => 'UPDATING ALL PLUGINS',
   },
   outdated: {
     args: ['outdated', '--json'],

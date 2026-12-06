@@ -6,10 +6,10 @@ description: The host-plus-plugins model, command shape, availability filtering,
 # How macup works
 
 macup is a host, not a package manager. It owns the CLI shell, the config
-file, and the output UI. Each plugin owns the semantics of one backend
+file, and the output UI. Each plugin owns the semantics of one package source
 (Homebrew, npm, the App Store, and so on). The registry is the only seam
 between plugins and the rest of the app, and every command a plugin exposes is
-derived from its manifest. So adding a backend touches one file plus one
+derived from its manifest. So adding a plugin touches one file plus one
 registry line, and nothing in dispatch, help, or completions.
 
 ## Command shape
@@ -26,7 +26,7 @@ unless their capabilities differ.
 
 ## Built-in plugins
 
-There are nine built-in backends. `all` is a composite built from them.
+There are nine built-in plugins. `all` is a composite built from them.
 
 | Plugin     | Name                              | Requires on PATH                   |
 | ---------- | --------------------------------- | ---------------------------------- |
@@ -39,7 +39,7 @@ There are nine built-in backends. `all` is a composite built from them.
 | `appstore` | Mac App Store                     | `mas`                              |
 | `xcode`    | Xcode (app + Command Line Tools)  | `mas`, `xcode-select`, `pkgutil`   |
 | `system`   | macOS system updates              | `softwareupdate`                   |
-| `all`      | All backends                      | none                               |
+| `all`      | All plugins                       | none                               |
 
 Every built-in is darwin-only.
 
@@ -75,7 +75,7 @@ failure is logged and the run continues:
 ```bash
 macup all update
 # upgrades each constituent's outdated set, system-wide.
-# a missing or broken backend is skipped, not fatal:
+# an unavailable or broken plugin is skipped, not fatal:
 #   [appstore] skipped: <message>
 ```
 
@@ -88,7 +88,7 @@ set. It ignores any package names you pass.
 
 macup tracks a curated set in `applist.yaml`, separate from everything
 installed on the machine. `list` and `update` default to that tracked set.
-`--all` widens to whatever the backend reports.
+`--all` widens to whatever the plugin reports.
 
 ```bash
 macup brew list                 # only packages tracked in applist.yaml
@@ -133,11 +133,11 @@ the automatic backups that protect config changes.
 
 ## Adding a package manager
 
-Adding a backend is one new file in `apps/cli/plugins/` plus one line in the
+Adding a plugin is one new file in `apps/cli/plugins/` plus one line in the
 registry's `BUILTIN_PLUGINS`. Because every command derives from the
-manifest, dispatch, help, and completions need no edits. A backend that tracks
+manifest, dispatch, help, and completions need no edits. A plugin that tracks
 packages also adds its applist key to the config schema. A plugin's `check()`
-throws `ErrPluginUnavailable` (not a bare `Error`) when its backend is missing,
+throws `ErrPluginUnavailable` (not a bare `Error`) when its binary is missing,
 which is what `all` catches to skip it. See the
 [Plugins reference](/docs/reference/plugins) for the contract.
 

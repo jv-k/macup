@@ -1,7 +1,8 @@
 # Copilot instructions
 
-macup is a plugin-based CLI for updating macOS dev packages (Homebrew, npm, pnpm, pip,
-Go, Cargo, App Store, Xcode, system updates). TypeScript, ESM, pnpm, Node >= 20, darwin-only. Read
+macup is a plugin-based CLI that installs bundles of packages for your workflows, and keeps every
+package on your Mac up to date from one place (Homebrew, npm, pnpm, pip, Go, Cargo,
+App Store, Xcode, system updates). TypeScript, ESM, pnpm, Node >= 20, darwin-only. Read
 [CLAUDE.md](../CLAUDE.md) for the map and
 [docs/CODING_STANDARDS.md](../docs/CODING_STANDARDS.md) for the full code
 rules.

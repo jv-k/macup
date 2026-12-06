@@ -45,7 +45,8 @@ macup v1.2.3
 • Author:   Someone
 • Homepage: https://example.com
 
-A plugin-based CLI for tracking and updating developer packages on macOS.
+Install bundles of apps and tools for your workflows, and keep every
+package and app on your Mac up to date from one place.
 --
 
 BREW (2)

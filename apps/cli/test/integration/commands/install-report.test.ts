@@ -147,7 +147,7 @@ describe('install renders the report (#163)', () => {
     const out = io.stdout();
     expect(out).toMatch(/beta\s+failed/);
     expect(out).toContain('fake  failed: verifying after the batch: database locked');
-    expect(out).toContain('2 failed, 1 backend failed');
+    expect(out).toContain('2 failed, 1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 

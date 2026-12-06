@@ -3,7 +3,7 @@
   "pages": [
     "index",
     "pin-a-package",
-    "upgrade-one-backend-only",
+    "upgrade-one-plugin-only",
     "back-up-before-a-risky-upgrade",
     "track-without-installing",
     "reproduce-a-machine",

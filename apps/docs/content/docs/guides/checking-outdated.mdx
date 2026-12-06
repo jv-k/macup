@@ -5,11 +5,11 @@ description: One command to see every outdated package across all your package m
 
 # Checking what is outdated
 
-`macup outdated` checks every available backend and aggregates the results
+`macup outdated` checks every available plugin and aggregates the results
 into one pane:
 
 ```bash
-# Check every available backend at once
+# Check every available plugin at once
 macup outdated
 ```
 
@@ -32,11 +32,11 @@ Rows read as:
 - `! <id>  (<N> outdated)  name · name · … +K`: outdated packages, with the
   first six names listed and a `+K` overflow count.
 - `✔ <id>  up to date`: nothing to upgrade.
-- `? <id>  N uncheckable`: nothing is known to be outdated, but the backend
+- `? <id>  N uncheckable`: nothing is known to be outdated, but the plugin
   could not tell whether N packages are current.
-- `? <id>  unavailable: <reason>`: the backend failed while being queried.
+- `? <id>  unavailable: <reason>`: the plugin failed while being queried.
 - `` ? <id>  unavailable: `<binary>` not on PATH ``: the applist tracks packages
-  for this backend, but its binary is not on PATH. `macup diff` reports it the
+  for this plugin, but its binary is not on PATH. `macup diff` reports it the
   same way.
 
 Pending macOS updates from `softwareupdate` count as outdated, under `system`.
@@ -49,7 +49,7 @@ could not be checked.
 
 ## Where to read what changed
 
-`--changes` follows each outdated backend's line with one row per package: its
+`--changes` follows each outdated plugin's line with one row per package: its
 version step, a `major` mark when the leading version number goes up, and a
 link to read before you update. macup shows the link and fetches nothing:
 
@@ -64,7 +64,7 @@ macup outdated --changes
       eslint      9.39.2 → 10.2.0  major  https://github.com/eslint/eslint/releases
 ```
 
-The link comes from the backend: the releases page for a package with a GitHub
+The link comes from the plugin: the releases page for a package with a GitHub
 source, otherwise its homepage or repository. brew reads `brew info`, npm and
 pnpm read `npm view <name> repository.url`, and pip reads `pip3 show`. App
 Store apps and Xcode have no link. A pending system update has no link either,
@@ -84,7 +84,7 @@ macup outdated --json
 [Scripting macup](/docs/guides/scripting#json-output) documents the payload and
 how to parse it with jq. With `--changes`, each outdated entry also has a
 `changesUrl` string when a link is known, or a `changesTitle` string when the
-backend gives a title instead.
+plugin gives a title instead.
 
 ## Per-plugin listings
 
@@ -139,7 +139,7 @@ macup brew list --subtype=casks --only-outdated
 
 ## Across every manager
 
-The composite `all` fans `list` out across every backend:
+The composite `all` fans `list` out across every plugin:
 
 ```bash
 # Combined view of every plugin

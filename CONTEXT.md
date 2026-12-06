@@ -1,25 +1,21 @@
 # macup
 
-macup is a unified CLI for tracking and updating packages across macOS package sources (Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates) behind one plugin contract and one declarative config. It is a host that orchestrates, and each source's semantics live in a plugin.
+macup is a unified CLI that installs bundles of packages for your workflows, and keeps every package on your Mac up to date from one place. It covers Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates, behind one plugin contract and one declarative config. It is a host that orchestrates, and each source's semantics live in a plugin.
 
 ## Language
 
-### Plugins and backends
+### Plugins
 
 **Plugin**:
-The macup-side module that drives one backend behind macup's single plugin contract. macup is a host, not a package manager; plugins own the per-source semantics.
-_Avoid_: adapter, driver, provider
-
-**Backend**:
-The external tool a plugin drives: `brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `softwareupdate`, `xcode-select`, `mas`. Not every backend is a package manager (softwareupdate and xcode-select are not), and the Composite has no backend at all.
-_Avoid_: package manager, tool
+The macup-side module that drives one external program, such as `brew`, `npm`, `mas` or `softwareupdate`, behind macup's single plugin contract. What that program reports, refuses or lacks, the plugin reports, refuses or lacks. Not every plugin drives a package manager: `xcode` and `system` do not. macup is a host, not a package manager; plugins own the per-source semantics.
+_Avoid_: backend, adapter, driver, provider
 
 **Manifest**:
 A plugin's self-declaration: id, display name, category, subtypes, supported OS, required binaries, applist config keys, and capabilities. The rest of macup reads the manifest rather than hard-coding per-plugin behaviour.
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the backend has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -27,18 +23,18 @@ _Avoid_: feature, permission
 _Avoid_: sudo, privilege escalation, admin rights
 
 **Composite**:
-The `all` surface: the single "do it across every backend" view for list/install/update. Each backend's failure is isolated as unavailable, so one missing backend never aborts the run. `all` is a host surface, not a plugin: the registry holds real backends only, and the host builds `all`'s list/install/update fan-out directly over them (ADR 0033, ADR 0053).
+The `all` surface: the single "do it across every plugin" view for list/install/update. Each plugin's failure is isolated as unavailable, so one unavailable plugin never aborts the run. `all` is a host surface, not a plugin: the registry holds real plugins only, and the host builds `all`'s list/install/update fan-out directly over them (ADR 0033, ADR 0053).
 _Avoid_: aggregate, meta-plugin, the `all` plugin
 
 **Unavailable**:
-A plugin whose backend is missing on this machine: a required binary is not on PATH, so `check()` throws `ErrPluginUnavailable`. A runtime fact about the machine, never a user choice. That distinction is why it is not called a skip. The Composite and `bundle install` isolate an unavailable target and carry on; `doctor` and `plugins` report it. In an install or update report it is the outcome of every package whose plugin never ran, and on an ordinary `all` run it never forces a non-zero exit on its own (ADR 0052). Only `bundle install` counts a package stranded under an unavailable target as a shortfall (ADR 0038).
+A plugin that cannot run on this machine: a required binary is not on PATH, so `check()` throws `ErrPluginUnavailable`. A runtime fact about the machine, never a user choice. That distinction is why it is not called a skip. The Composite and `bundle install` isolate an unavailable target and carry on; `doctor` and `plugins` report it. In an install or update report it is the outcome of every package whose plugin never ran, and on an ordinary `all` run it never forces a non-zero exit on its own (ADR 0052). Only `bundle install` counts a package stranded under an unavailable target as a shortfall (ADR 0038).
 _Avoid_: skipped, excluded (that is `skip.all`), missing, disabled
 
 ### Packages
 
 **Package**:
-Anything macup tracks or updates, whichever backend it comes from: a formula, cask, npm or pnpm global, App Store app, Xcode, or system update. The single unified object behind macup's one interface.
-_Avoid_: resource, app, item
+Anything macup tracks or updates, whichever plugin it comes through: a formula, cask, npm or pnpm global, App Store app, Xcode, or system update. The single unified object behind macup's one interface. User-facing copy (the tagline, the README lead) may say "apps and tools" for readers. Everywhere else, say package.
+_Avoid_: resource, app, tool, item
 
 **PackageKind**:
 The classification of a package by what it is: `formula`, `cask`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`, `xcode-app`, `xcode-clt`, `system`. Distinguishes an App Store app from a formula within the one Package model.
@@ -65,23 +61,23 @@ A package or bundle is tracked when its name is in the applist. macup scopes to 
 _Avoid_: managed, declared, listed
 
 **Installed**:
-A package is installed when it is present on the machine, as its backend reports. Orthogonal to tracked: a package can be tracked but not installed, or installed but not tracked.
+A package is installed when it is present on the machine, as its plugin reports. Orthogonal to tracked: a package can be tracked but not installed, or installed but not tracked.
 _Avoid_: present
 
 **Leaf**:
-An installed package a person chose, as against one its backend pulled in as a dependency of another. Only a backend with a dependency closure can tell the two apart (Homebrew formulas). Where there is no closure, every installed package is a leaf. Bare `init` tracks leaves, because a dependency is a consequence of intent rather than the intent itself (ADR 0051).
+An installed package a person chose, as against one pulled in as a dependency of another. Only a plugin with a dependency closure can tell the two apart (Homebrew formulas). Where there is no closure, every installed package is a leaf. Bare `init` tracks leaves, because a dependency is a consequence of intent rather than the intent itself (ADR 0051).
 _Avoid_: top-level, explicit install, on-request, root package
 
 **Drift**:
-The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Tracked" counts an adopted bundle's packages as well as the applist's own lists. "Installed" on the first side is what bare `init` would track (leaves, for a backend that has them), and the second side tests against everything the backend lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
+The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Tracked" counts an adopted bundle's packages as well as the applist's own lists. "Installed" on the first side is what bare `init` would track (leaves, for a plugin that has them), and the second side tests against everything the plugin lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
 _Avoid_: mismatch, out of sync, stale (for drift as a whole)
 
 **Outdated**:
-One of three update-status values (`updateStatus`, alongside `current` and `unknown`): the backend reports a newer version than the one installed. A fact about versions, independent of pin or skip policy. (Whether an outdated package will actually be upgraded is a separate question: see Pinned and Skipped.)
+One of three update-status values (`updateStatus`, alongside `current` and `unknown`): the plugin reports a newer version than the one installed. A fact about versions, independent of pin or skip policy. (Whether an outdated package will actually be upgraded is a separate question: see Pinned and Skipped.)
 _Avoid_: stale
 
 **Uncheckable**:
-The `unknown` update status: macup could not determine whether the package is current, because its backend couldn't report a version, e.g. an App Store app not visible to `mas` on the filesystem-fallback path. Distinct from up-to-date: an uncheckable package is surfaced as such and is never auto-upgraded (ADR 0036).
+The `unknown` update status: macup could not determine whether the package is current, because its plugin couldn't report a version, e.g. an App Store app not visible to `mas` on the filesystem-fallback path. Distinct from up-to-date: an uncheckable package is surfaced as such and is never auto-upgraded (ADR 0036).
 _Avoid_: unknown (bare), unverified
 
 **Pinned**:
@@ -93,7 +89,7 @@ What two spellings must share to name one package. For an App Store app it is th
 _Avoid_: same name, canonical name
 
 **Skipped**:
-A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the Composite the same mechanism operates at backend granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a backend like `system` out of `all update` while it stays runnable on its own (ADR 0037).
+A package the user has taken out of update consideration entirely. Skip wins over everything: a skipped package is never upgraded, pinned or not, outdated or not. Precedence is skip over pin over outdated. Under the Composite the same mechanism operates at plugin granularity: `skip.all` lists constituent plugin ids to drop from the composite (not package names), keeping a plugin like `system` out of `all update` while it stays runnable on its own (ADR 0037).
 _Avoid_: ignored, excluded
 
 ### Acting on packages
@@ -103,15 +99,15 @@ To put a package into, or take it out of, the applist. Tracking never installs a
 _Avoid_: add, remove (they invite the install/uninstall mental model, which is exactly wrong)
 
 **Install / Update**:
-Backend verbs that act on the machine: install puts a package on the machine through its backend; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
+Plugin verbs that act on the machine: install puts a package on the machine through its plugin; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
 _Avoid_: upgrade (for update)
 
 **Install run / Update run**:
-One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
+One install or update across one or more plugins, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each plugin. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
 _Avoid_: mutation run, job, constituent
 
 **Backend batch**:
-One backend's share of an Install run or Update run: each of its packages attempted, then the backend listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
+One plugin's share of an Install run or Update run: each of its packages attempted, then the plugin's packages listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
 _Avoid_: job, constituent plan
 
 **Install outcome**:
@@ -131,19 +127,19 @@ What one Update run was about to change, written after the run's one Elevation a
 _Avoid_: history, snapshot, lockfile, journal
 
 **Rollback**:
-A plugin putting one package back to the version a Run record holds, by installing that version explicitly. An optional operation, signalled by method presence: npm, pnpm and pip have it, and every other backend does not. Per package and never atomic, like every other verb (ADR 0078).
+A plugin putting one package back to the version a Run record holds, by installing that version explicitly. An optional operation, signalled by method presence: npm, pnpm and pip have it, and every other plugin does not. Per package and never atomic, like every other verb (ADR 0078).
 _Avoid_: downgrade, revert (for the plugin operation), restore (that is the applist's backup restore)
 
 **Undo outcome**:
-The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its backend has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
+The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its plugin has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
 _Avoid_: rolled back, restored, skipped (for not-reverted)
 
 **Back-out outcome**:
-The per-run classification of one package by a Back-out: `removed` (gone from the machine afterwards), `kept` (the rule kept it, with the reason `claimed by <bundle>`, `tracked in the applist` or `not installed by macup`), `failed` (it stayed, as Residue `refused`, `declined-elevation` or `failed`), `unavailable` (its backend is missing or has no `uninstall`, so it stays as Residue `unavailable`), or `planned` (a Dry run would remove it). The report's `detail` carries the reason. `failed` and `unavailable` force a non-zero exit. `kept` never does, because a keep is the rule working (ADR 0039, ADR 0082).
+The per-run classification of one package by a Back-out: `removed` (gone from the machine afterwards), `kept` (the rule kept it, with the reason `claimed by <bundle>`, `tracked in the applist` or `not installed by macup`), `failed` (it stayed, as Residue `refused`, `declined-elevation` or `failed`), `unavailable` (its plugin is unavailable or has no `uninstall`, so it stays as Residue `unavailable`), or `planned` (a Dry run would remove it). The report's `detail` carries the reason. `failed` and `unavailable` force a non-zero exit. `kept` never does, because a keep is the rule working (ADR 0039, ADR 0082).
 _Avoid_: uninstall status, skipped (for kept), refused (for the outcome: that is a Residue reason)
 
 **Dry run**:
-An install, update, or `undo --run` that plans and reports but mutates nothing: each backend prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed backend exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056). On a bundle dry run, `planned` means "would install": the bundle path hands `install()` only the packages its probe found absent, so a package already on the machine classifies `already-present` and prints no `[dry-run]` line (ADR 0057).
+An install, update, or `undo --run` that plans and reports but mutates nothing: each plugin prints what it would have run instead of running it, and every package the run would have attempted classifies `planned`. Still a run, not a preview of one: it probes, it reports an Unavailable or failed plugin exactly as a wet run does, and it exits non-zero on the same terms (ADR 0056). On a bundle dry run, `planned` means "would install": the bundle path hands `install()` only the packages its probe found absent, so a package already on the machine classifies `already-present` and prints no `[dry-run]` line (ADR 0057).
 _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run reports, not the run itself)
 
 ### Bundles
@@ -151,8 +147,8 @@ _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run report
 Bundles are designed in ADRs 0038 to 0041, 0046, 0057, 0061 to 0063, 0080 and 0082.
 
 **Bundle**:
-A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A declarative, version-controllable artifact that replaces a setup shell script.
-_Avoid_: group, profile, preset
+A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A bundle usually holds what one workflow needs, such as a web or data-science setup, but a workflow is not a separate concept. A declarative, version-controllable artifact that replaces a setup shell script.
+_Avoid_: group, profile, preset, workflow
 
 **Adopt**:
 To add a portable bundle reference to the applist, making the bundle and the packages it resolves part of declared tracked intent. `bundle install` adopts unless `--no-track`; whether a package is newly installed is a separate outcome.
@@ -175,7 +171,7 @@ A valid bundle definition that shares a bare name with a nearer source and there
 _Avoid_: duplicate, overridden
 
 **Bundle target**:
-A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager backends (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only backends (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
+A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager plugins (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only plugins (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).
 _Avoid_: bundle plugin, bundle key (the key is a target's in-file form)
 
 **Bundle package**:
@@ -211,7 +207,7 @@ The bound on what a back-out removes: macup undoes its own action and nothing fu
 _Avoid_: clean uninstall, purge
 
 **Residue**:
-What a back-out should have removed but could not: an unavailable backend, a declined Elevation, or a backend's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
+What a back-out should have removed but could not: an unavailable plugin, a declined Elevation, or the plugin's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
 _Avoid_: leftovers, orphans, failures
 
 **State lock**:
@@ -225,7 +221,7 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every backend and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every plugin and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
 _Avoid_: wizard, TUI, app
 
 **Key map**:

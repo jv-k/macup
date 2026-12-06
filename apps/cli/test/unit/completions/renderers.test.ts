@@ -152,14 +152,16 @@ describe('the renderers', () => {
     expect(missing(script, model)).toEqual([]);
   });
 
-  // #192: CONTEXT.md calls a plugin a backend, not a package manager.
+  // #192: zsh heads the plugin group "plugin", the glossary term. CONTEXT.md
+  // retires "backend" and avoids "package manager".
   it.each([
-    ['zsh', renderZsh(model), ['#compdef macup\n', '_macup() {', "_describe -t plugins 'backend'"]],
+    ['zsh', renderZsh(model), ['#compdef macup\n', '_macup() {', "_describe -t plugins 'plugin'"]],
     ['bash', renderBash(model), ['_macup() {', '\ncomplete -F _macup macup\n']],
     ['fish', renderFish(model), ['\ncomplete -c macup -f\n']],
   ] as const)('%s writes its header and registers its function (#192)', (_, script, parts) => {
     for (const part of parts) expect(script).toContain(part);
     expect(script).not.toContain("'package manager'");
+    expect(script).not.toContain("'backend'");
   });
 
   // ADR 0031: `add` and `remove` reach a plugin through an argv rewrite, so no

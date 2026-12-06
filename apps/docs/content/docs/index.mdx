@@ -1,22 +1,24 @@
 ---
 title: macup
-description: A plugin-based CLI for tracking and updating developer packages on macOS.
+description: Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.
 ---
 
 # macup
 
-One command shows every outdated package on your Mac, and one command updates
-them. macup puts Homebrew, npm, pnpm, pip, Go, Cargo, the Mac App Store, Xcode,
-and macOS system updates behind a single interface, and keeps your whole setup
-in one YAML file you can commit to dotfiles.
+macup installs bundles of apps and tools for your workflows, and keeps every
+package and app on your Mac up to date from one place. One command shows
+everything that is outdated, and one command updates it. Homebrew, npm, pnpm,
+pip, Go, Cargo, the Mac App Store, Xcode, and macOS system updates sit behind a
+single interface, and your whole setup lives in one YAML file you can commit to
+dotfiles.
 
 ## What macup does
 
 - **One view of the whole machine.** [`macup outdated`](/docs/guides/checking-outdated)
-  asks every backend at once and shows the answer in one pane.
-- **Nine backends, one vocabulary.** Every backend takes the same `list`,
+  asks every plugin at once and shows the answer in one pane.
+- **Nine plugins, one vocabulary.** Every plugin takes the same `list`,
   `install`, and `update`, and `macup all update` runs them together. A failure
-  in one backend does not stop the others.
+  in one plugin does not stop the others.
 - **Your setup in one file.** The [applist](/docs/guides/configuration) records
   what you track. `macup init` writes it from what is already installed, and a
   new Mac is `macup all install` away.

@@ -187,7 +187,7 @@ describe('runPlugins (wiring)', () => {
     expect(out).toContain('plugins: 2 / 3 available');
     expect(out).toContain('brew');
     expect(out).toContain('missing: npm');
-    expect(out).toMatch(/✔\s+all\s+All backends/);
+    expect(out).toMatch(/✔\s+all\s+All plugins/);
   });
 
   it('lists every built-in, including those the filtered registry dropped', async () => {

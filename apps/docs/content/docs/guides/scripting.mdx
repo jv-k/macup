@@ -52,11 +52,11 @@ leaks onto stdout before the payload.
 }
 ```
 
-`outdated` queries every available backend in parallel and isolates
-per-backend failures. A backend whose binary is missing is left out of the
+`outdated` queries every available plugin in parallel and isolates
+per-plugin failures. A plugin whose binary is missing is left out of the
 report. One that fails while being queried yields `available: false` with a
 `reason`, and `checkFailed: true` when the failure was unexpected.
-`uncheckable` lists installed packages whose currency the backend could not
+`uncheckable` lists installed packages whose currency the plugin could not
 determine. See [Checking what is outdated](/docs/guides/checking-outdated)
 for the rendered, human-readable view.
 
@@ -91,7 +91,7 @@ macup brew list --json --only-outdated | jq -r '.[].ref.name'
 ```
 
 `<plugin> update --json` emits the end-of-run report: one entry per package the
-run attempted, its outcome (`updated` or `failed`, with the backend's message as
+run attempted, its outcome (`updated` or `failed`, with the plugin's message as
 `detail` on a failure), and a `summary` of counts. A cask or App Store app whose
 app is open is not attempted: its outcome is `deferred`, with `"detail": "app is
 open"`, and it never forces a non-zero exit (see
@@ -124,17 +124,17 @@ the run would have attempted `planned` (see [Dry runs](#dry-runs)).
 macup brew update --json | jq -r '.packages[] | select(.outcome == "failed") | .ref.name'
 ```
 
-`macup all update --json` emits the same document across every backend, with
-one line per backend in `plugins`: `ran`, `unavailable` with the reason (not on
+`macup all update --json` emits the same document across every plugin, with
+one line per plugin in `plugins`: `ran`, `unavailable` with the reason (not on
 this machine), or `failed` with the reason (it errored out as a whole). Every
-backend and every package is attempted even when one fails, and the exit code
-is `1` iff a package or a backend `failed`. An unavailable backend never forces
+plugin and every package is attempted even when one fails, and the exit code
+is `1` iff a package or a plugin `failed`. An unavailable plugin never forces
 it on its own.
 
 `<plugin> install --json` emits the same shape for an install. Each package's
 outcome is `installed` (this run put it on the machine), `already-present` (it
-was there before the run started, as the backend's own listing showed) or
-`failed`, with the backend's message as `detail`. Every package in scope is
+was there before the run started, as the plugin's own listing showed) or
+`failed`, with the plugin's message as `detail`. Every package in scope is
 attempted even when one fails, and the exit code is `1` iff at least one
 package `failed`. An already-present package is not a failure. With no package
 named and nothing tracked, the report is empty and the exit code `0`.
@@ -165,23 +165,23 @@ attempted `planned`.
 macup brew install --json | jq -r '.packages[] | select(.outcome == "installed") | .ref.name'
 ```
 
-`macup all install --json` emits the same document across every backend, one
-line per backend in `plugins` as for `all update`. A backend that is not on
+`macup all install --json` emits the same document across every plugin, one
+line per plugin in `plugins` as for `all update`. A plugin that is not on
 this machine still names each tracked package it would have installed, with
 the outcome `unavailable`. One that errored out as a whole names each as
-`failed` with its reason. Every backend is attempted even when one fails, and
-so is every package of a backend that could be listed. The exit code is `1`
-iff a package or a backend `failed`. An unavailable backend or an
+`failed` with its reason. Every plugin is attempted even when one fails, and
+so is every package of a plugin that could be listed. The exit code is `1`
+iff a package or a plugin `failed`. An unavailable plugin or an
 already-present package never forces it.
 
 ### Dry runs
 
 `install --json --dry-run` and `update --json --dry-run` emit the same document
 for a run that changes nothing. `dryRun` is `true`, and each package the run
-would have attempted has the outcome `planned`. A backend that is not on this
+would have attempted has the outcome `planned`. A plugin that is not on this
 machine, or that failed while macup planned the run, appears exactly as in a
 real run. The exit code follows the same rule, so a dry run exits `1` when a
-backend could not be planned. `planned` alone never forces it. The
+plugin could not be planned. `planned` alone never forces it. The
 `[dry-run] <cmd>` lines go to stderr, so stdout holds only the document.
 
 ```json

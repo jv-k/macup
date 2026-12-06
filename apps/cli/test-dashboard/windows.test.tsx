@@ -9,7 +9,7 @@ import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
 import { KEPT_NOTE } from '../src/dashboard/dialog';
-import { DEFAULT_THEME, GLYPHS } from '../src/ui/theme';
+import { DEFAULT_THEME, GLYPHS, SPINNER_FRAMES } from '../src/ui/theme';
 import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
@@ -150,6 +150,23 @@ describe('the floating windows', () => {
       expect(view.captureCharFrame()).toContain(`${GLYPHS.success} Copied`);
       await view.wait(2000);
       expect(view.captureCharFrame()).toContain('Copy to clipboard');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a running status row that counts the step as `1 of 1`, where the
+  // design (#446, #548) gives it as `1 / 1`, or drops the spinner or the label.
+  it('shows the running step in the Update status row as index / total', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.npm);
+      view.hold();
+      await pressKey(view, 'u');
+      // Any spinner frame, so the check does not hang on which frame is drawn.
+      const spinner = `[${SPINNER_FRAMES.join('')}]`;
+      expect(statusRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
+      await view.answer();
     } finally {
       await view.dispose();
     }

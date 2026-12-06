@@ -3443,7 +3443,7 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
  │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ──────────────────── npm ──  │ 
  │                                                                            │ 
   15 more rows the same as the one above
- │  ◐ 1 of 1 Update typescript                  Lines 1 to 1 of 1, following  │ 
+ │  ◐ 1 / 1 Update typescript                   Lines 1 to 1 of 1, following  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
@@ -3466,7 +3466,7 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│  ◐ 1 of 1 Update typescript                                                Lines 1 to 1 of 1, following  │    │ 
+ │ typ│  ◐ 1 / 1 Update typescript                                                 Lines 1 to 1 of 1, following  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
@@ -3490,7 +3490,7 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │  ◐ 1 of 1 Update typescript                                                Lines 1 to 1 of 1, following  │                                            │ 
+ │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │  ◐ 1 / 1 Update typescript                                                 Lines 1 to 1 of 1, following  │                                            │ 
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         

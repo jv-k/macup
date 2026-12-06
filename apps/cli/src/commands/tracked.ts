@@ -8,20 +8,15 @@
  * @module
  */
 
-import type { AdoptingStore, TrackedOpener, TrackedUse } from '../bundles/tracked-store';
-import type { ConfigStore } from '../config/store';
+import type { AdoptingStore, TrackedUse } from '../bundles/tracked-store';
+import type { CliDeps } from '../cli/types';
 import type { PolicyStore } from '../plugins/operations';
 
 /** What {@link viewOver} reads off a verb's deps. */
-export interface ViewDeps {
-  /** Lays the adopted bundles over a literal store. Absent, a verb reads the literal store. */
-  readonly trackedView?: TrackedOpener;
-}
+export type ViewDeps = Pick<CliDeps, 'trackedView'>;
 
 /** What {@link openTracked} reads off a verb's deps. */
-export interface OpenTrackedDeps extends ViewDeps {
-  readonly getStore: () => Promise<ConfigStore>;
-}
+export type OpenTrackedDeps = Pick<CliDeps, 'trackedView' | 'getStore'>;
 
 /**
  * The tracked view over `literal`, opened for `use`, or `literal` itself when

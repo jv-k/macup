@@ -8,17 +8,12 @@ import { keepExitCode, viewOver } from '../../../src/commands/tracked';
 import type { PolicyStore } from '../../../src/plugins/operations';
 
 const literal = { name: 'literal' } as unknown as AdoptingStore;
-const view = { name: 'view' } as unknown as PolicyStore;
 
 describe('viewOver', () => {
   it('opens the view over the literal store through the host opener, for the use asked', async () => {
-    const opened: [AdoptingStore, TrackedUse][] = [];
-    const trackedView = async (store: AdoptingStore, use: TrackedUse) => {
-      opened.push([store, use]);
-      return view;
-    };
-    expect(await viewOver({ trackedView }, literal, 'act')).toBe(view);
-    expect(opened).toEqual([[literal, 'act']]);
+    const trackedView = async (store: AdoptingStore, use: TrackedUse) =>
+      ({ over: store, use }) as unknown as PolicyStore;
+    expect(await viewOver({ trackedView }, literal, 'act')).toEqual({ over: literal, use: 'act' });
   });
 
   it('returns the literal store itself when the host built no opener', async () => {

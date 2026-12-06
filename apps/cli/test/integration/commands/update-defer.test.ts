@@ -46,7 +46,7 @@ describe('update defers a package whose app is open (#254)', () => {
   it.each([
     {
       when: 'on a terminal with a yes',
-      terminal: true,
+      canPrompt: true,
       answer: true,
       args: [],
       asked: true,
@@ -54,7 +54,7 @@ describe('update defers a package whose app is open (#254)', () => {
     },
     {
       when: 'on a terminal with a no',
-      terminal: true,
+      canPrompt: true,
       answer: false,
       args: [],
       asked: true,
@@ -62,7 +62,7 @@ describe('update defers a package whose app is open (#254)', () => {
     },
     {
       when: 'with no terminal',
-      terminal: false,
+      canPrompt: false,
       answer: true,
       args: [],
       asked: false,
@@ -70,7 +70,7 @@ describe('update defers a package whose app is open (#254)', () => {
     },
     {
       when: 'under --yes',
-      terminal: true,
+      canPrompt: true,
       answer: true,
       args: ['--yes'],
       asked: false,
@@ -79,7 +79,7 @@ describe('update defers a package whose app is open (#254)', () => {
   ])('--no-defer $when updates every package, and quits the app only after a yes', async (row) => {
     const p = plugin();
     const { exec, run } = queuedRunner([lsappinfo(ITERM), lsappinfo()]);
-    const ask: Asker = { isTerminal: () => row.terminal, confirm: vi.fn(async () => row.answer) };
+    const ask: Asker = { canPrompt: () => row.canPrompt, confirm: vi.fn(async () => row.answer) };
     await runCommand(commandFor(p, applist, { exec, ask }), {
       rawArgs: ['--all', '--no-defer', ...row.args],
     });
@@ -116,7 +116,7 @@ describe('update defers a package whose app is open (#254)', () => {
       error: () => {},
       debug: () => {},
     };
-    const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
+    const ask: Asker = { canPrompt: () => true, confirm: vi.fn(async () => true) };
     await runCommand(commandFor(p, applist, { exec, ask, log }), {
       rawArgs: ['--all', '--dry-run', '--no-defer', ...row.args],
     });

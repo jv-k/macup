@@ -802,7 +802,7 @@ describe('all update --no-defer and --yes (#254)', () => {
         refs.map((r) => (r.name === 'iterm2' ? '/Applications/iTerm.app' : undefined)),
     };
     const { exec, run } = queuedRunner([lsappinfo('/Applications/iTerm.app'), lsappinfo()]);
-    const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
+    const ask: Asker = { canPrompt: () => true, confirm: vi.fn(async () => true) };
     const restoreTerminal = fakeTerminal({ stdout: row.tty });
     try {
       await runCommand(allCommand('update', [brew], store, exec, ask), { rawArgs: row.args });

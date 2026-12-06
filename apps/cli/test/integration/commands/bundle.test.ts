@@ -369,7 +369,7 @@ describe('bundle create', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     let overwrite = false;
     const prompts: BundlePrompts = {
-      tty: () => true,
+      canPrompt: () => true,
       multiselect: async ({ options }) =>
         options.filter((o) => o.label !== 'y').map((o) => o.value),
       confirm: async () => overwrite,

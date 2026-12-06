@@ -119,7 +119,7 @@ describe('bundle uninstall (#348)', () => {
     });
     const output = Object.assign(new Writable({ write: (_c, _e, cb) => cb() }), { isTTY: true });
     const prompts: BundlePrompts = {
-      tty: () => true,
+      canPrompt: () => true,
       multiselect,
       confirm: (opts) => {
         setImmediate(() => input.emit('keypress', undefined, { name: 'return' }));

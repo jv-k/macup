@@ -18,14 +18,14 @@ import { canPrompt, confirm, confirmed } from '../ui/prompt';
 /** Where `--no-defer` asks its one question, injected so a test can be the terminal. */
 export interface Asker {
   /** Whether a person is there to answer: {@link canPrompt}. */
-  isTerminal(): boolean;
+  canPrompt(): boolean;
   /** Ask a yes/no question. A cancel is a no. */
   confirm(message: string): Promise<boolean>;
 }
 
 /** The real terminal, through macup's confirm. The default answer is no: macup quits nothing unasked. */
 export const TERMINAL_ASKER: Asker = {
-  isTerminal: () => canPrompt(),
+  canPrompt: () => canPrompt(),
   confirm: async (message) => {
     const answer = await confirm({ message, initialValue: false });
     return confirmed(answer);
@@ -57,7 +57,7 @@ export async function offerQuit(open: readonly OpenApp[], opts: OfferQuitOptions
   const { ctx, ask = TERMINAL_ASKER } = opts;
   // The gate comes first, so a dry run previews only the quits a real run
   // could ask for.
-  if (opts.yes || !ask.isTerminal()) return;
+  if (opts.yes || !ask.canPrompt()) return;
   if (opts.dryRun) {
     for (const app of open) ctx.log.info(`[dry-run] osascript -e '${quitArgs(app)[1]}'`);
     return;

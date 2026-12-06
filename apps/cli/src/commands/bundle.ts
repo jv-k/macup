@@ -244,7 +244,7 @@ async function filterRows(
   deps: CliDeps,
   prompts: BundlePrompts,
 ): Promise<CaptureRow[] | undefined> {
-  if (!prompts.tty()) return [...plan.rows];
+  if (!prompts.canPrompt()) return [...plan.rows];
   const picked = await prompts.multiselect({
     message: `What goes into ${name}?`,
     color: deps.color,
@@ -274,7 +274,7 @@ async function mayWrite(
       ? `"${name}" is defined inline in ${setup.applistPath}, which shadows the file`
       : undefined;
   if (what === undefined || args.force === true) return true;
-  if (!prompts.tty()) throw new MacupError(`${what}. Pass --force to write it anyway.`);
+  if (!prompts.canPrompt()) throw new MacupError(`${what}. Pass --force to write it anyway.`);
   const answer = await prompts.confirm({
     message: `${what}. Write it anyway?`,
     initialValue: false,

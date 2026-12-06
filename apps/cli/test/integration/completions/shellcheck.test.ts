@@ -9,6 +9,7 @@ import { renderFish } from '../../../src/completions/fish';
 import { renderZsh } from '../../../src/completions/zsh';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import { HOSTILE_MODEL } from '../../fixtures/completion-model';
+import { runs } from './fixture';
 
 // #52: the generated bash completion (including the per-subcommand flag cases)
 // must stay shellcheck-clean. This guards the real shipped output — built from
@@ -20,19 +21,10 @@ import { HOSTILE_MODEL } from '../../fixtures/completion-model';
 // description holds ' " \ $ [ ] :, so an escape that is wrong for its quoting
 // context fails here as a syntax error.
 
-const has = (bin: string, args: string[]) => {
-  try {
-    execFileSync(bin, args, { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 const checks = [
-  ['bash', has('shellcheck', ['--version']), 'shellcheck', ['--shell=bash', '--severity=warning']],
-  ['zsh', has('zsh', ['-c', 'true']), 'zsh', ['-n']],
-  ['fish', has('fish', ['-c', 'true']), 'fish', ['-n']],
+  ['bash', runs('shellcheck', ['--version']), 'shellcheck', ['--shell=bash', '--severity=warning']],
+  ['zsh', runs('zsh'), 'zsh', ['-n']],
+  ['fish', runs('fish'), 'fish', ['-n']],
 ] as const;
 
 const scripts = {

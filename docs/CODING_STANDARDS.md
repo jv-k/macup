@@ -116,7 +116,12 @@ Tests are organised by concern under `test/`:
 - `test/unit/` holds pure logic: schema validation, selection
   classifier, comparators, applist mutation.
 - `test/integration/` drives plugin behaviour against fixture recordings
-  in `test/fixtures/`. No live subprocess calls.
+  in `test/fixtures/`. A plugin test makes no live subprocess calls. A test
+  whose subject is not a plugin may start a real process, never a package
+  manager. The completion tests in `test/integration/completions/` do: no
+  plugin runs the generated scripts through `ExecRunner`, so the tests run
+  them in the shells they target, and through `shellcheck`, `zsh -n` and
+  `fish -n`. `docs/TESTING_STRATEGY.md`, section 3.5, describes them.
 - `test/regression/` holds one test per historical bug (especially
   completions / zsh edge cases).
 - `test/unit/plugins/conformance.test.ts` is a parameterised suite that

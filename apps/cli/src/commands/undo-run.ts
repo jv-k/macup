@@ -23,16 +23,16 @@
 
 import { type RunPackage, type RunStore, type StoredRun, runPackageRef } from '../config/runs';
 import { boundFailureText } from '../plugins/helpers';
-import { failureForRef, failuresFor, refKey } from '../plugins/operations';
-import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
-import type { PackageRef, Plugin, PluginContext } from '../plugins/types';
 import {
   type PackageOutcomeEntry,
   type PluginSummary,
   type UndoOutcome,
   type UndoReport,
   buildUndoReport,
-} from './mutation-report';
+} from '../plugins/mutation-report';
+import { failureForRef, failuresFor, refKey } from '../plugins/operations';
+import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
+import type { PackageRef, Plugin, PluginContext } from '../plugins/types';
 
 /** What {@link runUndoRun} is handed. */
 export interface UndoRunDeps {

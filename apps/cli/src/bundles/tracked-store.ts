@@ -183,11 +183,10 @@ function withBundlePins(
  * The line every verb that reads the adopted set prints when `state.yaml` is
  * damaged (ADR 0080). Undefined when it is not.
  */
-export function damagedStateWarning(
-  set: Pick<AdoptedSet, 'state' | 'stateIssues'>,
-): string | undefined {
-  if (set.state !== 'damaged') return undefined;
-  return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${set.stateIssues.join('; ')}). Run \`macup doctor\`.`;
+export function damagedStateWarning(set: Pick<AdoptedSet, 'state'>): string | undefined {
+  const { read } = set.state;
+  if (read.status !== 'damaged') return undefined;
+  return `state.yaml is damaged, so this run skips the moved and dangling bundle checks (${read.issues.join('; ')}). Run \`macup doctor\`.`;
 }
 
 /**
@@ -212,7 +211,7 @@ export function danglingWarning(
 export function resolveWarnings(set: AdoptedSet): string[] {
   const lines = new Set<string>();
   for (const bundle of set.bundles) for (const w of bundle.warnings) lines.add(w);
-  if (set.state === 'damaged') return [...lines];
+  if (set.state.read.status === 'damaged') return [...lines];
   for (const bundle of set.bundles) {
     const { ref, moved } = bundle;
     const dangling = danglingWarning(bundle);
@@ -233,7 +232,7 @@ export function resolveWarnings(set: AdoptedSet): string[] {
  * maintained with no last-known set to say which (ADR 0080).
  */
 export function failsRun(set: AdoptedSet): boolean {
-  return set.state === 'damaged' && set.bundles.some((b) => b.dangling !== undefined);
+  return set.state.read.status === 'damaged' && set.bundles.some((b) => b.dangling !== undefined);
 }
 
 /** Which kind of verb opens the view: a read prints only the damaged-state line. */

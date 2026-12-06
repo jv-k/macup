@@ -18,12 +18,19 @@
  */
 
 import { type CommandDef, defineCommand } from 'citty';
-import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
+import type { TrackedOpener } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { authorizeRun, dryRunElevationNote } from '../plugins/elevation';
+import {
+  type MutationMode,
+  type MutationReport,
+  buildMutationReport,
+  printMutationReport,
+  withheldLines,
+} from '../plugins/mutation-report';
 import {
   type ApplistWriteResult,
   MUTATE_VERBS,
@@ -53,17 +60,11 @@ import {
 import { flagForSubtype } from '../plugins/subtype-table';
 import type { ExecRunner, Logger, Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
-import {
-  type MutationMode,
-  type MutationReport,
-  buildMutationReport,
-  printMutationReport,
-  withheldLines,
-} from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { type SpinnerDeps, withSpinner, withUserActionSpinner } from './spinner';
+import { openTracked } from './tracked';
 import { readVerbArgs } from './verb-args';
 
 /** What the generated per-plugin commands need. @see {@link commandsFromManifest} */
@@ -114,19 +115,6 @@ function authorizeFor(deps: CommandDeps): Authorize {
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
   return (plugins, verb) =>
     authorizeRun(plugins, verb, exec, { dryRun: false, interactive, signal: deps.signal });
-}
-
-/**
- * The store a read or plan path opens: the literal store with the adopted
- * bundles over it, when the host built the view. The applist verbs open
- * `getStore` instead, so they never see a bundle's package as a literal
- * entry.
- */
-export function openTracked(deps: CommandDeps, use: TrackedUse): () => Promise<PolicyStore> {
-  return async () => {
-    const literal = await deps.getStore();
-    return deps.trackedView === undefined ? literal : deps.trackedView(literal, use);
-  };
 }
 
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */
@@ -353,13 +341,13 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     );
   }
 
+  const { tracked, markers } = result;
   if (log.isJsonOutput()) {
     // On a query failure, emit an object with an `error` field instead
     // of a bare array, so a consumer can tell "errored" from "empty"
     // (#51). The success path keeps the documented PackageStatus[] shape,
     // under `--all` each entry gains `tracked` (#5), and a row a moved
     // bundle marks gains `marker` (ADR 0063).
-    const { tracked, markers } = result;
     const packages = result.statuses.map((s) => ({
       ...withMarker(s, markers),
       ...(tracked ? { tracked: tracked.has(s.ref.name) } : {}),
@@ -369,13 +357,7 @@ export async function runList(plugin: Plugin, deps: CommandDeps, run: ListRun): 
     log.printDocument(payload);
   } else {
     log.print(
-      renderList(
-        manifest.displayName,
-        result.statuses,
-        onlyOutdated,
-        result.tracked,
-        result.markers,
-      ),
+      renderList(manifest.displayName, result.statuses, onlyOutdated, { tracked, markers }),
     );
   }
 }

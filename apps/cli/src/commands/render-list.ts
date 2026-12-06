@@ -144,18 +144,23 @@ function kindLabel(kind: string): string {
   return `${kind}s`.toUpperCase();
 }
 
+/** What {@link renderList} marks on a row, beyond the listing itself. */
+export interface RenderListOptions {
+  /** The names of the rows to mark as tracked, which `list --all` passes (#5). */
+  readonly tracked?: ReadonlySet<string>;
+  /** The word that ends a row a moved bundle added or removed, by `refKey`. */
+  readonly markers?: ReadonlyMap<string, RowMarker>;
+}
+
 /**
  * The shared package-listing renderer, so `list` output is identical whichever
- * plugin produced it. `tracked` names the rows to mark, which `list --all`
- * passes (#5); a listing with no marked row gets no legend either. `markers`
- * ends a row a moved bundle added or removed with that word, by `refKey`.
+ * plugin produced it. A listing with no tracked row drawn gets no legend.
  */
 export function renderList(
   pluginName: string,
   statuses: PackageStatus[],
   onlyOutdated: boolean,
-  tracked: ReadonlySet<string> = new Set(),
-  markers: ReadonlyMap<string, RowMarker> = new Map(),
+  { tracked = new Set(), markers = new Map() }: RenderListOptions = {},
 ): string {
   if (statuses.length === 0) {
     return [log.info(`No ${pluginName} packages found.`)].join('\n');

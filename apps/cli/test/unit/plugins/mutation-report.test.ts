@@ -13,7 +13,7 @@ import {
   printMutationReport,
   renderRows,
   renderText,
-} from '../../../src/commands/mutation-report';
+} from '../../../src/plugins/mutation-report';
 import type { PluginRun } from '../../../src/plugins/plugin-run';
 import type { PackageRef, PackageStatus } from '../../../src/plugins/types';
 import { setJsonOutput } from '../../../src/ui/log';

@@ -34,6 +34,7 @@ import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
 import { withSpinner } from './spinner';
+import { keepExitCode, viewOver } from './tracked';
 
 /** One drifted name, under the applist key it belongs to. */
 export interface DriftEntry {
@@ -293,7 +294,7 @@ export function buildDiffCommand(deps: CliDeps) {
       };
       // The adopted bundles count as tracked (#81). A read verb prints no
       // bundle warning but the damaged state file's (ADR 0063).
-      const store = deps.trackedView ? await deps.trackedView(literal, 'read') : literal;
+      const store = await viewOver(deps, literal, 'read');
       const dropped = droppedByPath(
         deps.registry,
         { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
@@ -308,9 +309,7 @@ export function buildDiffCommand(deps: CliDeps) {
         dropped,
         during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
       });
-      // The view may already have failed the run (ADR 0080), and no drift
-      // must not undo that.
-      process.exitCode = Math.max(code, Number(process.exitCode ?? 0));
+      keepExitCode(code);
     },
   });
 }

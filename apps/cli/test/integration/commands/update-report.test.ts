@@ -3,7 +3,7 @@
 // behind each shape (the selection, continue past a failed ref, the bounded
 // failure message, the abort, the health check, the unavailable backend) is
 // proven at the operations in test/integration/plugins/operations-mutate.test.ts,
-// and the report's classification in test/unit/commands/mutation-report.test.ts;
+// and the report's classification in test/unit/plugins/mutation-report.test.ts;
 // what these cases own is that the verb puts those results on the right
 // stream in the right shape. The stateful fake plugin lives in
 // test/fixtures/fake-plugin.ts and the applist is a real one on disk.

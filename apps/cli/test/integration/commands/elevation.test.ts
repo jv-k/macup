@@ -15,9 +15,10 @@ import systemPlugin from '../../../plugins/system';
 import type { CommandDeps } from '../../../src/commands/from-manifest';
 import { commandsFromManifest } from '../../../src/commands/from-manifest';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
-import type { ExecResult, ExecRunOptions } from '../../../src/plugins/types';
+import type { ExecResult, ExecRunOptions, ExecRunner } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole } from '../../fixtures/fake-plugin';
+import { RecordingRunner } from '../../fixtures/recording-runner';
 
 const LABEL = 'Safari17.5-20H30SafariSeed1';
 const INSTALL = ['softwareupdate', '--install', LABEL, '--verbose'];
@@ -28,10 +29,9 @@ const result = (exitCode: number, stderr = ''): ExecResult => ({ stdout: '', std
  * A Mac with pending system updates: `softwareupdate -l` lists what is still
  * pending, and a successful elevated install takes its label off the list.
  * Every other command must have a fixture, so an unexpected `sudo` call fails
- * the test as a fixture miss. Records every command line it is asked to run.
+ * the test as a fixture miss.
  */
 class SystemMachine extends FixtureExecRunner {
-  readonly calls: string[] = [];
   private readonly pending: Set<string>;
 
   constructor(fixtures: readonly FixtureEntry[], pending: readonly string[] = [LABEL]) {
@@ -44,7 +44,6 @@ class SystemMachine extends FixtureExecRunner {
     args: readonly string[],
     _opts?: ExecRunOptions,
   ): Promise<ExecResult> {
-    this.calls.push([cmd, ...args].join(' '));
     if (cmd === 'softwareupdate' && args[0] === '-l') {
       const rows = [...this.pending].map((l) => `* Label: ${l}\n\tTitle: ${l}, Version: 1,\n`);
       return { stdout: rows.join(''), stderr: '', exitCode: 0 };
@@ -55,15 +54,18 @@ class SystemMachine extends FixtureExecRunner {
     }
     return r;
   }
-
-  sudoCalls(): string[] {
-    return this.calls.filter((c) => c.startsWith('sudo'));
-  }
 }
+
+/** The system machine behind a runner that records every command line it is asked to run. */
+const machine = (fixtures: readonly FixtureEntry[]): RecordingRunner =>
+  new RecordingRunner(new SystemMachine(fixtures));
+
+const sudoCalls = (exec: RecordingRunner): string[] =>
+  exec.calls.filter((c) => c.startsWith('sudo'));
 
 const applist = tempApplist();
 
-function depsFor(exec: SystemMachine, overrides: Partial<CommandDeps>): CommandDeps {
+function depsFor(exec: ExecRunner, overrides: Partial<CommandDeps>): CommandDeps {
   return {
     exec,
     log: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
@@ -76,7 +78,7 @@ function depsFor(exec: SystemMachine, overrides: Partial<CommandDeps>): CommandD
 
 function systemCommand(
   verb: 'install' | 'update',
-  exec: SystemMachine,
+  exec: ExecRunner,
   overrides: Partial<CommandDeps> = {},
 ): CommandDef {
   const deps = depsFor(exec, overrides);
@@ -94,13 +96,13 @@ describe('system install and update run elevated (#119)', () => {
   ] as const)(
     '%s pre-authorizes with sudo -v, then runs softwareupdate under sudo -n',
     async (verb, outcome) => {
-      const exec = new SystemMachine([
+      const exec = machine([
         { cmd: 'sudo', args: ['-v'], result: result(0) },
         { cmd: 'sudo', args: ['-n', ...INSTALL], result: result(0) },
       ]);
       await runCommand(systemCommand(verb, exec, { interactive: true }), { rawArgs: [LABEL] });
 
-      expect(exec.sudoCalls()).toEqual(['sudo -v', `sudo -n ${INSTALL.join(' ')}`]);
+      expect(sudoCalls(exec)).toEqual(['sudo -v', `sudo -n ${INSTALL.join(' ')}`]);
       expect(exec.calls).not.toContain(INSTALL.join(' '));
       expect(io.stdout()).toMatch(new RegExp(`${LABEL}\\s+${outcome}`));
       expect(process.exitCode).not.toBe(1);
@@ -121,10 +123,10 @@ describe('system install and update run elevated (#119)', () => {
   ])(
     'a declined elevation (interactive: $interactive) is a reported shortfall, not a run',
     async ({ interactive, validate, stderr }) => {
-      const exec = new SystemMachine([{ cmd: 'sudo', args: validate, result: result(1, stderr) }]);
+      const exec = machine([{ cmd: 'sudo', args: validate, result: result(1, stderr) }]);
       await runCommand(systemCommand('update', exec, { interactive }), { rawArgs: [LABEL] });
 
-      expect(exec.sudoCalls()).toEqual([`sudo ${validate.join(' ')}`]);
+      expect(sudoCalls(exec)).toEqual([`sudo ${validate.join(' ')}`]);
       expect(exec.calls.some((c) => c.includes('--install'))).toBe(false);
       const out = io.stdout();
       expect(out).toMatch(new RegExp(`${LABEL}\\s+failed`));
@@ -135,7 +137,7 @@ describe('system install and update run elevated (#119)', () => {
 
   it('--dry-run prints the command and asks sudo nothing', async () => {
     // No sudo fixture: any sudo call is a fixture miss and fails the run.
-    const exec = new SystemMachine([]);
+    const exec = machine([]);
     const info: string[] = [];
     const log = {
       info: (m: string) => info.push(m),
@@ -147,7 +149,7 @@ describe('system install and update run elevated (#119)', () => {
       rawArgs: [LABEL, '--dry-run'],
     });
 
-    expect(exec.sudoCalls()).toEqual([]);
+    expect(sudoCalls(exec)).toEqual([]);
     expect(info).toContain(`[dry-run] ${INSTALL.join(' ')}`);
     expect(io.stderr() + io.stdout()).toContain('sudo -n <command>');
     expect(process.exitCode).not.toBe(1);

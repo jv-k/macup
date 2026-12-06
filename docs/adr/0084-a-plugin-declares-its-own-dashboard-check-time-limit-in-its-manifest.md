@@ -45,3 +45,7 @@ dashboard's checks alone.
   check the field yet.
 - The plugin authoring guide (`apps/cli/plugins/README.md`) lists the field with the others, so a
   plugin author finds it where the manifest is documented.
+
+## Amendment: the conformance suite checks the value (2026-12-05)
+
+The second Consequence left the field unchecked. The conformance suite (`apps/cli/test/unit/plugins/conformance.test.ts`) now fails for a builtin whose `checkTimeoutMs` is declared and is not a positive integer, so a `0`, a negative or a fraction is caught before the dashboard runs it (#426). The value is still not validated at run time, because the manifest is still a TypeScript object a builtin declares in source.

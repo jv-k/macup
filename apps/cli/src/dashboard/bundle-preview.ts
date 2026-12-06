@@ -17,7 +17,7 @@
  */
 
 import { bundleRenderOptions, sourceLine } from '../commands/bundle-render';
-import { type ReportRow, renderRows } from '../commands/mutation-report';
+import { type ReportRow, renderRows } from '../plugins/mutation-report';
 import type { Plugin } from '../plugins/types';
 // A type import, erased at run time, so OpenTUI stays out of this module.
 import type { ViewLine } from './doctor';

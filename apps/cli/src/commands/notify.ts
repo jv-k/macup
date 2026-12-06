@@ -13,9 +13,9 @@
  */
 
 import type { ConfigStore } from '../config/store';
+import type { MutationReport } from '../plugins/mutation-report';
 import { errorMessage } from '../plugins/probe';
 import type { PluginContext } from '../plugins/types';
-import type { MutationReport } from './mutation-report';
 import type { OutdatedReport } from './outdated';
 
 /** The title every notification carries. */

@@ -942,10 +942,58 @@ export async function untrackPackages(
   return writeApplist(store, 'untrack', () => ({ key, ...store.remove(key, spellings) }));
 }
 
+/** The names of one backend and subtype, which one applist key holds. */
+export interface ApplistGroup {
+  readonly plugin: Plugin;
+  readonly subtype?: string | undefined;
+  readonly names: readonly string[];
+}
+
+/**
+ * Track the names of several groups, one applist key each, with one save, so
+ * a failed save leaves every key as it was (#441). Each change is the one
+ * {@link trackPackages} would make for its group.
+ * @throws Error when a plugin declares no `configKeys`, before anything is staged; see {@link trackedKey}.
+ */
+export function trackGroups(
+  store: ApplistStore,
+  groups: readonly ApplistGroup[],
+): Promise<ApplistWriteResult<TrackChange[]>> {
+  const keyed = groups.map((g) => ({
+    key: trackedKey(g.plugin.manifest, g.subtype),
+    names: g.names,
+  }));
+  return writeApplist(store, 'track', () =>
+    keyed.map(({ key, names }) => ({ key, ...store.add(key, names) })),
+  );
+}
+
+/**
+ * Untrack the names of several groups, one applist key each, with one save,
+ * so a failed save leaves every key as it was (#441). Every group resolves
+ * before any is staged, so a refusal in one writes none (#408). Each change
+ * is the one {@link untrackPackages} would make for its group.
+ * @throws ErrAmbiguousPackage when a name in any group matches two or more
+ * entries by identity and none by spelling. Nothing is staged or written.
+ * @throws Error when a plugin declares no `configKeys`; see {@link trackedKey}.
+ */
+export async function untrackGroups(
+  store: ApplistStore,
+  groups: readonly ApplistGroup[],
+): Promise<ApplistWriteResult<UntrackChange[]>> {
+  const resolved = groups.map((g) => ({
+    key: trackedKey(g.plugin.manifest, g.subtype),
+    spellings: resolveUntrack(g.plugin, store, g.names, g.subtype),
+  }));
+  return writeApplist(store, 'untrack', () =>
+    resolved.map(({ key, spellings }) => ({ key, ...store.remove(key, spellings) })),
+  );
+}
+
 /**
  * The applist spellings {@link untrackPackages} would remove for these names,
- * read and nothing written. A caller that untracks across several keys
- * resolves every key first, so a refusal in one stops the writes to all (#408).
+ * read and nothing written. {@link untrackGroups} resolves every group with
+ * it first, so a refusal in one stops the writes to all (#408).
  * @throws ErrAmbiguousPackage when a name matches two or more entries by identity and none by spelling.
  * @throws Error when the plugin declares no `configKeys`; see {@link trackedKey}.
  */

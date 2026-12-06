@@ -24,10 +24,10 @@ import type { CliDeps, ParsedArgs } from '../cli/types';
 import { type BackupEntry, BackupStore } from '../config/backup';
 import { RunStore, runsDir } from '../config/runs';
 import { ErrUsage } from '../errors';
+import { printMutationReport } from '../plugins/mutation-report';
 import { computeLineDiff, formatDiff, hasDiff } from '../ui/diff';
 import * as log from '../ui/log';
 import { canPrompt, confirm, confirmed } from '../ui/prompt';
-import { printMutationReport } from './mutation-report';
 import { runUndoRun } from './undo-run';
 
 /** Injected so the diff, prompt, and output belong to the caller. @see {@link runUndo} */

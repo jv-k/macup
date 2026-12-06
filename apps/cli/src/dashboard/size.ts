@@ -357,17 +357,22 @@ export function topBarFit(
   };
   const kept = [...all].sort((a, b) => rank(a) - rank(b));
   const wordCells = buttonsCells(words, altCaps);
-  const reserve =
-    wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : buttonsCells(capsOf(kept.slice(0, 1)));
+  const firstCap = buttonsCells(capsOf(kept.slice(0, 1)));
+  const reserve = wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : firstCap;
   const tabRoom = room - reserve;
   let [start, end] = tabWindow(widths, selected, tabRoom);
-  // A clipped bar keeps room for an arrow at each end, wide enough for any count.
-  if (start > 0 || end < widths.length)
+  const arrowsOf = (from: number, to: number) =>
+    (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
+  if (start > 0 || end < widths.length) {
+    // A clipped bar keeps room for an arrow at each end, wide enough for any count.
     [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
+    // Then the room the arrows it shows leave goes back to the tabs. A wider
+    // window hides no more tabs at either end, so its arrows take no more.
+    [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
+  }
   const tabs =
     widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
-  const arrows =
-    (start > 0 ? clipCells(start) : 0) + (end < widths.length ? clipCells(widths.length - end) : 0);
+  const arrows = arrowsOf(start, end);
   const left = room - tabs - arrows;
   let shown = all;
   let labels = words;

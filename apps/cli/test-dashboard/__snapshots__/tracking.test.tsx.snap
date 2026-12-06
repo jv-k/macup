@@ -29,7 +29,7 @@ exports[`tracking from the full list switches a tab to everything installed on a
 `;
 
 exports[`tracking from the full list filters the table by a part of the name, shows the filter in the rule, and Escape clears it 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /RIP  Update   Update all 5  1 / 2 │ 

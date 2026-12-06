@@ -79,7 +79,7 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›    D   S   ?   A  
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 

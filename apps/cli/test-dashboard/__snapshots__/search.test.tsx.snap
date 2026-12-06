@@ -57,7 +57,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 

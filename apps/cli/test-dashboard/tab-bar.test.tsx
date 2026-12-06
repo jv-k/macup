@@ -82,13 +82,13 @@ describe('tab bar', () => {
     try {
       await view.answer();
       const bar = () => view.captureCharFrame().split('\n')[0] as string;
-      expect(bar()).toMatch(/ 3› +D +S +\? +$/);
+      expect(bar()).toMatch(/ 2› +D +$/);
 
       await act(async () => view.mockInput.pressKey('9'));
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
       // The count of plugins opens the bar, only its number under 100 columns.
-      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹3 PNPM `));
+      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹2 NPM `));
     } finally {
       await view.dispose();
     }

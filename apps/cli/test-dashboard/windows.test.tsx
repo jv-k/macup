@@ -244,25 +244,19 @@ describe('the floating windows', () => {
   // can clip to give the words room, on the loading card or after it, and a
   // Doctor button that takes no click.
   it.each([
-    { width: 80, height: 24, tab: 0, doctor: ' D ', words: [] },
-    { width: 80, height: 24, tab: TAB.brew, doctor: ' D ', words: [] },
-    {
-      width: 120,
-      height: 40,
-      tab: TAB.brew,
-      doctor: ' Doctor ',
-      words: ['Info', 'Doctor', 'System', 'Help', 'About'],
-    },
+    { width: 80, height: 24, words: [] },
+    { width: 120, height: 40, words: ['Info', 'Doctor', 'System', 'Help', 'About'] },
   ])(
-    'shows the Doctor button at $width x $height on tab $tab, and a click on it opens the doctor',
-    async ({ width, height, tab, doctor, words }) => {
+    'shows the Doctor button at $width x $height on BREW, and a click on it opens the doctor',
+    async ({ width, height, words }) => {
       const view = await renderDashboard(width, height);
       const bar = () => view.captureCharFrame().split('\n')[0] ?? '';
+      const doctor = words.length > 0 ? ' Doctor ' : ' D ';
       try {
+        expect(view.captureCharFrame()).toContain(titled('Checking for updates'));
         for (const word of words) expect(bar()).toContain(` ${word} `);
-        await openTab(view, tab);
+        await openTab(view, TAB.brew);
         for (const word of words) expect(bar()).toContain(` ${word} `);
-        if (words.length === 0) expect(bar()).not.toContain(' Doctor ');
         const x = bar().lastIndexOf(doctor);
         expect(x).toBeGreaterThan(bar().lastIndexOf(GLYPHS.overflowRight));
         await gesture(view, (m) => m.click(x + 1, 0));

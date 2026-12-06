@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the gallery draws loading card, checking at 80x24 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›    D   S   ?   A  
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -27,7 +27,7 @@ exports[`the gallery draws loading card, checking at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›    D   S   ?   A  
+ 1   9   ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -131,7 +131,7 @@ mono:
 `;
 
 exports[`the gallery draws loading card, part answered at 80x24 1`] = `
-"  9  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE   3›    D   S   ?  
+"  9  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 14                  Update   Update all 4  1 / 9 │ 
@@ -157,7 +157,7 @@ exports[`the gallery draws loading card, part answered at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE   3›    D   S   ?  
+ 1   9   ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -268,7 +268,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, tracked at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -294,13 +294,13 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
 
 exports[`the gallery draws ALL, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -326,7 +326,7 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
 "
 `;
@@ -364,7 +364,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
-"  9   1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6›    D   S   ?  
+"  9   1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   5›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17            u  Update   U  Update all 5  1 / 9 │ 
@@ -390,7 +390,7 @@ exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9    1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6›    D   S   ?  
+ 1   9    1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   5›    D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -460,7 +460,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                 Update   Update all 5  1 / 17 │ 
@@ -486,13 +486,13 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
 
 exports[`the gallery draws ALL, all installed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                         Update   Update all 5  1 / 17 │ 
@@ -526,7 +526,7 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit 
 "
 `;
@@ -722,7 +722,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ PNPM packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                   Update   Update all 0  1 / 1 │ 
@@ -740,7 +740,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -794,7 +794,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ PIP packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -813,7 +813,7 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -869,7 +869,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ GO packages ──────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -888,7 +888,7 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -944,7 +944,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ CARGO packages ───────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -963,7 +963,7 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -1019,7 +1019,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ APP STORE packages ───────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                         Update   Update all 0  │ 
@@ -1039,7 +1039,7 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -1097,7 +1097,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -1116,7 +1116,7 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -1172,7 +1172,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 2  1 / 2 │ 
@@ -1191,7 +1191,7 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -1247,7 +1247,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                           │ 
@@ -1265,7 +1265,7 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
   SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit 
 "
 `;
@@ -1406,7 +1406,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Doctor ───────────────────────────────────────────────────────────────────╮ 
  │   ✖ 1 passed, 1 warning, 1 error                                           │ 
@@ -1428,13 +1428,13 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close 
 "
 `;
 
 exports[`the gallery draws doctor window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   ✖ 1 passed, 1 warning, 1 error                                                                         │/ 9 │ 
@@ -1460,7 +1460,7 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close 
 "
 `;
@@ -1498,7 +1498,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window, failed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Doctor ───────────────────────────────────────────────────────────────────╮ 
  │   ✖ The checks did not finish. The config check could not read the         │ 
@@ -1512,13 +1512,13 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close 
 "
 `;
 
 exports[`the gallery draws doctor window, failed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   ✖ The checks did not finish. The config check could not read the applist.                              │/ 9 │ 
@@ -1538,7 +1538,7 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close 
 "
 `;
@@ -1576,7 +1576,7 @@ mono:
 `;
 
 exports[`the gallery draws system window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -1602,13 +1602,13 @@ exports[`the gallery draws system window at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
 
 exports[`the gallery draws system window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1645,7 +1645,7 @@ exports[`the gallery draws system window at 120x40 1`] = `
   SHORTCUTS                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
@@ -1697,7 +1697,7 @@ mono:
 `;
 
 exports[`the gallery draws about window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │ ╭─ About ──────────────────────────────────────────────────────────────╮ 9 │ 
@@ -1723,13 +1723,13 @@ exports[`the gallery draws about window at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
 
 exports[`the gallery draws about window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1769,7 +1769,7 @@ exports[`the gallery draws about window at 120x40 1`] = `
   SHORTCUTS                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
@@ -1826,7 +1826,7 @@ mono:
 `;
 
 exports[`the gallery draws info sidebar at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─╭─ Info git ───────────────────────────────────────────────────────────╮───╮ 
  │ │  $ brew info git                                                     │ 9 │ 
@@ -1852,13 +1852,13 @@ exports[`the gallery draws info sidebar at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
 
 exports[`the gallery draws info sidebar at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
  │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
@@ -1893,7 +1893,7 @@ exports[`the gallery draws info sidebar at 120x40 1`] = `
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
 "
 `;
@@ -1939,7 +1939,7 @@ mono:
 `;
 
 exports[`the gallery draws info sidebar, running at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -1965,13 +1965,13 @@ exports[`the gallery draws info sidebar, running at 80x24 1`] = `
   SHORTCUTS                                                          esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
 
 exports[`the gallery draws info sidebar, running at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
  │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
@@ -1997,7 +1997,7 @@ exports[`the gallery draws info sidebar, running at 120x40 1`] = `
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
 "
 `;
@@ -2035,7 +2035,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     Bundle                 Source  Packages  Installed  State              │ 
@@ -2059,13 +2059,13 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
   SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
 24   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
-"  9 PLUGINS  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -2089,7 +2089,7 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
   SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit 
 "
 `;
@@ -2125,7 +2125,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                │ 
@@ -2149,13 +2149,13 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
   SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move            ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
 24   SHORTCUTS    tab Plugin  c Theme  esc Back  ↑↓ Move            ? Help  q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
-"  9 PLUGINS  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 
@@ -2179,7 +2179,7 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
   SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out    ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out    ? Help  q Quit 
 "
 `;
@@ -2215,7 +2215,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                         Update   Update all 0  │ 
@@ -2235,7 +2235,7 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+ 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -2293,7 +2293,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -2312,7 +2312,7 @@ exports[`the gallery draws not available at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+ 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -2368,7 +2368,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -2387,7 +2387,7 @@ exports[`the gallery draws timed out at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    D   S   ?  
+ 1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -2443,7 +2443,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                                     Update   Update all 0  │ 
@@ -2462,7 +2462,7 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -2518,7 +2518,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17            /rip  Update   Update all 5  1 / 2 │ 
@@ -2537,13 +2537,13 @@ exports[`the gallery draws filter at 80x24 1`] = `
   SHORTCUTS   enter Keep                                             esc Clear
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    enter Keep                                             esc Clear 
 "
 `;
 
 exports[`the gallery draws filter at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /rip  Update   Update all 5  1 / 2 │ 
@@ -2562,7 +2562,7 @@ exports[`the gallery draws filter at 120x40 1`] = `
   SHORTCUTS   enter Keep                                                                                     esc Clear
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    enter Keep                                                                                     esc Clear 
 "
 `;
@@ -2593,7 +2593,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  /zzz  Update   Update all 5  │ 
@@ -2613,13 +2613,13 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
   SHORTCUTS   enter Keep                                             esc Clear
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    enter Keep                                             esc Clear 
 "
 `;
 
 exports[`the gallery draws filter, no match at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          /zzz  Update   Update all 5  │ 
@@ -2639,7 +2639,7 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
   SHORTCUTS   enter Keep                                                                                     esc Clear
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    enter Keep                                                                                     esc Clear 
 "
 `;
@@ -2671,7 +2671,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                               │ 
@@ -2685,13 +2685,13 @@ exports[`the gallery draws search, pick a backend at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  enter Choose                                  esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Move  enter Choose                                  esc Close 
 "
 `;
 
 exports[`the gallery draws search, pick a backend at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 
@@ -2705,7 +2705,7 @@ exports[`the gallery draws search, pick a backend at 120x40 1`] = `
   SHORTCUTS   ↑↓ Move  enter Choose                                                                          esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    ↑↓ Move  enter Choose                                                                          esc Close 
 "
 `;
@@ -2956,7 +2956,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -2975,7 +2975,7 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S   ?  
+ 1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
@@ -3031,7 +3031,7 @@ mono:
 `;
 
 exports[`the gallery draws help window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
  │  ── About macup ─────────────────────────────────────────────────────────  ┃ 
@@ -3057,13 +3057,13 @@ exports[`the gallery draws help window at 80x24 1`] = `
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close 
 "
 `;
 
 exports[`the gallery draws help window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── About macup ───────────────────────────────────────────────────────────────────────────────────────  ┃/ 9 │ 
@@ -3105,7 +3105,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close 
 "
 `;
@@ -3179,7 +3179,7 @@ mono:
 `;
 
 exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
  │  ── View ────────────────────────────────────────────────────────────────  │ 
@@ -3205,13 +3205,13 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close 
 "
 `;
 
 exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   space       Mark the row, or page down in a window                                                     │/ 9 │ 
@@ -3253,7 +3253,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close 
 "
 `;
@@ -3327,7 +3327,7 @@ mono:
 `;
 
 exports[`the gallery draws drawer, no output at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -3353,13 +3353,13 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
   SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
 
 mono:
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
 "
 `;
 
 exports[`the gallery draws drawer, no output at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -3392,7 +3392,7 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
 "
 `;
@@ -3674,7 +3674,7 @@ solarized-dark: title #b58900, $ #586e75, command #ffffff, ==> heading #b58900, 
 basic: title #808000, $ #808080, command #ffffff, ==> heading #808000, output #808080
 high-contrast: title #ffff00, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
 mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
 24   SHORTCUTS                                                           esc Close 
 "
 `;
@@ -3693,7 +3693,7 @@ solarized-dark: title #586e75, $ #586e75, command #ffffff, ==> heading #b58900, 
 basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
 high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
 mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
 "
 `;

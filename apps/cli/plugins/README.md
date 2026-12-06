@@ -155,15 +155,15 @@ plugin rather than an empty list.
 
 ## Info
 
-A backend with a command that describes one package implements the optional
+A plugin with a command that describes one package implements the optional
 `infoCommand(ctx, ref)` method and declares `info: true` in its capabilities,
 which offers `macup <plugin> info <name>` and lets the Dashboard's Info sidebar
 run it (ADR 0094). The method answers the command without running it: its
-`cmd`, its `args`, and any `env` the backend needs. Run any lookup the command
+`cmd`, its `args`, and any `env` the plugin needs. Run any lookup the command
 needs inside it, as go lists its install directory, and throw `ErrInfoFailed`
 when the package cannot be named. The host runs the command as a query, so
 the Dashboard shows it before its output, and throws naming it on a non-zero
-exit. A backend with no such command leaves both out. The conformance suite
+exit. A plugin with no such command leaves both out. The conformance suite
 holds the flag and the method together.
 
 ## Rollback

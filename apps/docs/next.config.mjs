@@ -30,6 +30,11 @@ const config = {
         destination: '/docs/getting-started/the-dashboard',
         permanent: true,
       })),
+      {
+        source: '/docs/recipes/upgrade-one-backend-only',
+        destination: '/docs/recipes/upgrade-one-plugin-only',
+        permanent: true,
+      },
     ];
   },
 };

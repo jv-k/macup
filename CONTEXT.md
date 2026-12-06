@@ -15,7 +15,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the backend has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -33,7 +33,7 @@ _Avoid_: skipped, excluded (that is `skip.all`), missing, disabled
 ### Packages
 
 **Package**:
-Anything macup tracks or updates, whichever plugin it comes through: a formula, cask, npm or pnpm global, App Store app, Xcode, or system update. The single unified object behind macup's one interface. User-facing copy (the tagline, the README lead) may say "apps and tools" for readers; everywhere else, say package.
+Anything macup tracks or updates, whichever plugin it comes through: a formula, cask, npm or pnpm global, App Store app, Xcode, or system update. The single unified object behind macup's one interface. User-facing copy (the tagline, the README lead) may say "apps and tools" for readers. Everywhere else, say package.
 _Avoid_: resource, app, tool, item
 
 **PackageKind**:
@@ -103,11 +103,11 @@ Plugin verbs that act on the machine: install puts a package on the machine thro
 _Avoid_: upgrade (for update)
 
 **Install run / Update run**:
-One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
+One install or update across one or more plugins, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each plugin. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
 _Avoid_: mutation run, job, constituent
 
 **Backend batch**:
-One backend's share of an Install run or Update run: each of its packages attempted, then the backend listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
+One plugin's share of an Install run or Update run: each of its packages attempted, then the plugin's packages listed once more, and each package judged from that listing. A failed listing fails the whole batch, and each package keeps its detail (ADR 0052).
 _Avoid_: job, constituent plan
 
 **Install outcome**:

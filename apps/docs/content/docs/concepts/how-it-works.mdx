@@ -39,7 +39,7 @@ There are nine built-in plugins. `all` is a composite built from them.
 | `appstore` | Mac App Store                     | `mas`                              |
 | `xcode`    | Xcode (app + Command Line Tools)  | `mas`, `xcode-select`, `pkgutil`   |
 | `system`   | macOS system updates              | `softwareupdate`                   |
-| `all`      | All plugins                      | none                               |
+| `all`      | All plugins                       | none                               |
 
 Every built-in is darwin-only.
 
@@ -75,7 +75,7 @@ failure is logged and the run continues:
 ```bash
 macup all update
 # upgrades each constituent's outdated set, system-wide.
-# a missing or broken plugin is skipped, not fatal:
+# an unavailable or broken plugin is skipped, not fatal:
 #   [appstore] skipped: <message>
 ```
 

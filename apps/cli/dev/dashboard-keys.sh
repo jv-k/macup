@@ -45,6 +45,12 @@ if screen | grep -q "Checking for updates"; then key Escape 1; fi
 sleep 1
 
 key Tab 1.5        # Over to the Homebrew tab.
+
+# The fake brew lists git at 2.49.0. Any other version means the real brew
+# answered, so stop here: the tape then times out, and the run commits no
+# images rather than ones that show the host's packages.
+wait_for 10 "2.49.0" || exit 1
+
 key Down 0.4       # Mark git and jq: Space marks the row and moves down.
 key Space 0.4
 key Space 0.8

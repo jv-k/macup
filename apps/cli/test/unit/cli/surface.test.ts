@@ -8,6 +8,7 @@ import {
   GLOBAL_FLAGS,
   SHELL_ARG_COMMANDS,
   TOP_LEVEL_COMMANDS,
+  defaultSubtypeId,
   nounFlags,
   pluginSurface,
   reservedFlagNames,
@@ -251,5 +252,15 @@ describe('reservedFlagNames (#154)', () => {
       expect(reserved.has(name), name).toBe(true);
     }
     expect(reserved.has('packages')).toBe(false);
+  });
+});
+
+describe('defaultSubtypeId (#501)', () => {
+  it('defaults a first verb to the first declared subtype, and every and flat verbs to none', () => {
+    const subtypes = [{ id: 'beta' }, { id: 'alpha', flag: 'alpha' }];
+    expect(defaultSubtypeId(subtypes, 'first')).toBe('beta');
+    expect(defaultSubtypeId(subtypes, 'every')).toBeUndefined();
+    expect(defaultSubtypeId(subtypes, 'flat')).toBeUndefined();
+    expect(defaultSubtypeId([], 'first')).toBeUndefined();
   });
 });

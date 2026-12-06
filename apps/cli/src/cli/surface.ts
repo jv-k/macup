@@ -19,7 +19,7 @@
 import type { ArgDef, ArgsDef } from 'citty';
 import { SUPPORTED_SHELLS } from '../commands/shell';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
-import type { PluginManifest } from '../plugins/types';
+import type { PluginManifest, SubtypeEntry } from '../plugins/types';
 import { DEFAULT_THEME, THEME_NAMES } from '../ui/theme';
 
 // ─── Global flags ────────────────────────────────────────────────────────────
@@ -720,6 +720,20 @@ export type VerbAdmission = 'capability' | 'configKeys';
  */
 export type SubtypeDefault = 'every' | 'first' | 'flat';
 
+/**
+ * The subtype a verb acts on when its command line names none: the first
+ * declared one under a `first` default, and none under `every` or `flat`,
+ * which leave the operation to apply its own meaning. The one statement of the
+ * rule (#501), read by the argument reader (`commands/verb-args.ts`) and by
+ * the `--help` copy that calls a shortcut the default.
+ */
+export function defaultSubtypeId(
+  subtypes: readonly Pick<SubtypeEntry, 'id'>[],
+  subtypeDefault: SubtypeDefault,
+): string | undefined {
+  return subtypeDefault === 'first' ? subtypes[0]?.id : undefined;
+}
+
 // One verb as the catalogue declares it, before a manifest is applied.
 interface VerbSpec {
   readonly name: VerbName;
@@ -954,8 +968,8 @@ export interface PluginSurface {
 
 // The copy of one subtype shortcut, projected from the verb's Subtype default
 // so `--help` never calls a subtype the default on a verb whose default is
-// every subtype or the flat entry (#437, ADR 0092). On a `first` verb the
-// default is `subtypes[0]`, flag or not, as `readVerbArgs` reads it, so a
+// every subtype or the flat entry (#437, ADR 0092). The default is
+// `defaultSubtypeId`'s, the one `readVerbArgs` applies, flag or not, so a
 // table whose first entry has no shortcut calls none of them the default (#487).
 function shortcutCopy(id: string, isDefault: boolean, subtypeDefault: SubtypeDefault): string {
   switch (subtypeDefault) {
@@ -977,6 +991,7 @@ function shortcutCopy(id: string, isDefault: boolean, subtypeDefault: SubtypeDef
 function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault): ArgsDef {
   const subtypes = manifest.subtypes ?? [];
   if (subtypes.length <= 1) return {};
+  const defaultId = defaultSubtypeId(subtypes, subtypeDefault);
   return {
     subtype: {
       type: 'string',
@@ -989,7 +1004,7 @@ function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault
           e.flag,
           {
             type: 'boolean' as const,
-            description: shortcutCopy(e.id, e.id === subtypes[0]?.id, subtypeDefault),
+            description: shortcutCopy(e.id, e.id === defaultId, subtypeDefault),
           },
         ]),
     ),

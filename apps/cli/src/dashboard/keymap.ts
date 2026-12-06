@@ -1241,25 +1241,24 @@ const keyHint = (hint: Hint, mode: Mode): KeyHint => ({
  * The hint line for `mode`: every live binding with a hint that a key can
  * reach, in the table's order. The drawer's hints come first while it has the
  * scroll keys, and a cap shows once, from the top layer that has it, since
- * that layer takes its key. The search overlay's line follows its step, then
- * its live bindings' hints, as alt+I Info's (#598).
+ * that layer takes its key. The search overlay's line starts with its step's
+ * hints, then its live bindings' hints, such as alt+I Info (#598).
  */
 export function hints(mode: Mode): readonly KeyHint[] {
+  const own = mode.modal?.kind === 'overlay' ? overlayHints(mode.modal.overlay) : [];
   const reached = new Set(stack(mode).map((l) => l.id));
   const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   ).sort((a, b) => Number(b.layer === 'drawer') - Number(a.layer === 'drawer'));
-  if (mode.modal?.kind === 'overlay')
-    return [
-      ...overlayHints(mode.modal.overlay),
-      ...hinted.flatMap(({ hint }) => (hint === undefined ? [] : [keyHint(hint, mode)])),
-    ];
-  const shown = new Set<string>();
-  return hinted.flatMap(({ hint }) => {
-    if (hint === undefined || shown.has(hint.cap)) return [];
-    shown.add(hint.cap);
-    return [keyHint(hint, mode)];
-  });
+  const shown = new Set<string>(own.map((h) => h.key));
+  return [
+    ...own,
+    ...hinted.flatMap(({ hint }) => {
+      if (hint === undefined || shown.has(hint.cap)) return [];
+      shown.add(hint.cap);
+      return [keyHint(hint, mode)];
+    }),
+  ];
 }
 
 /** Every key the Dashboard answers to, by group, each row once, in {@link HELP}'s order. */

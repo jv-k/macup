@@ -31,6 +31,7 @@ import {
   CLIP_GAP,
   COLUMN_GAP,
   CONTROL_GAP,
+  DIVIDER_ROWS,
   GLYPH_CELLS,
   HINT_ROWS,
   PAGER_STATUS_GAP,
@@ -115,8 +116,11 @@ const TABLE_FLOOR = 3;
 /** Lines inside the Selected card: the package line and its facts. */
 export const DETAIL_LINES = 2;
 
-/** Rows the Selected card takes: its border and its lines. */
-export const DETAIL_ROWS = CARD_BORDER_ROWS + DETAIL_LINES;
+/** The Selected card's inner row its divider takes: the one under its top line (#560). */
+export const DETAIL_DIVIDER = 1;
+
+/** Rows the Selected card takes: its border, its lines and the divider between them. */
+export const DETAIL_ROWS = CARD_BORDER_ROWS + DETAIL_LINES + DIVIDER_ROWS;
 
 /** Below this inner width the tab bar drops its markers: a marked tab would fill it alone. */
 const BADGE_MIN_WIDTH = 20;

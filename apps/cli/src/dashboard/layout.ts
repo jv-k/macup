@@ -18,7 +18,7 @@
 export const SCREEN_PADDING = 1;
 
 /** Cells, or rows, a card's rounded border takes on each side. */
-const CARD_BORDER = 1;
+export const CARD_BORDER = 1;
 
 /** Rows a card's border takes from the height: its top edge, with the title, and its bottom edge. */
 export const CARD_BORDER_ROWS = 2 * CARD_BORDER;
@@ -29,6 +29,9 @@ export const CARD_BORDER_ROWS = 2 * CARD_BORDER;
  * in the package card's place, so they sit inside the same padding.
  */
 export const CARD_PADDING = 1;
+
+/** Rows a rule across a card takes, as the Selected card's divider does (#560). */
+export const DIVIDER_ROWS = 1;
 
 /** Blank rows between two stacked cards, while the height allows them. */
 export const CARD_GAP = 1;

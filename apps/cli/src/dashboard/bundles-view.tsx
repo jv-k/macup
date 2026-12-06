@@ -42,6 +42,7 @@ import {
   stepCursor,
   tabView,
 } from './bundles';
+import { Divider } from './card';
 import type { BackendCheck } from './checks';
 import { LinesView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
@@ -457,10 +458,13 @@ export function BundleTabBody({
 export const bundleBodyRows = (rows: number, open: boolean): number =>
   Math.max(0, rows - 1 - (open ? 1 : 0));
 
-/** Lines the tab's detail strip takes under its rule: one more than a backend tab's. */
+/** Lines the tab's detail strip takes, past its divider: one more than a backend tab's. */
 export const BUNDLE_DETAIL_LINES = 3;
 
-/** The strip under the bundle table: the bundle at the cursor, or the package in an open bundle. */
+/**
+ * The strip under the bundle table: the bundle at the cursor, or the package
+ * in an open bundle, with the Selected card's divider under its top line (#560).
+ */
 export function BundleStrip({
   view,
   width,
@@ -475,10 +479,17 @@ export function BundleStrip({
       {fitWords(text, width).trimEnd()}
     </text>
   );
+  const divider = <Divider width={width} focused={false} colors={colors} />;
+  const alone = (text: string) => (
+    <>
+      {line(text)}
+      {divider}
+    </>
+  );
   const { open } = view;
   if (open !== undefined) {
     const row = view.packages[view.packageAt];
-    if (row === undefined) return line(`${open.entry.name} has no package to show here.`);
+    if (row === undefined) return alone(`${open.entry.name} has no package to show here.`);
     const where = [
       `${capital(targetText(row))}, supplied by ${row.from}`,
       ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
@@ -486,6 +497,7 @@ export function BundleStrip({
     return (
       <>
         <PackageLine row={row} colors={colors} />
+        {divider}
         {line(row.reason ?? where)}
         {line(
           `${view.packages.length} of ${open.packages.length} packages, ${
@@ -496,7 +508,7 @@ export function BundleStrip({
     );
   }
   const row = view.rows[view.at];
-  if (row === undefined) return line('The bundle at the cursor shows here.');
+  if (row === undefined) return alone('The bundle at the cursor shows here.');
   const { entry } = row;
   const [, role] = BUNDLE_STATES[row.state];
   const where = capital(bundleWhere(entry));
@@ -511,6 +523,7 @@ export function BundleStrip({
         )}
         <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${bundleStateText(row)}`}</span>
       </text>
+      {divider}
       {line(where)}
       {line(...stripNote(row))}
     </>

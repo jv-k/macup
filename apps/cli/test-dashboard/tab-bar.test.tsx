@@ -23,8 +23,8 @@ describe('tab bar', () => {
     ['large', 120, 40],
     ['standard', 80, 24],
     ['narrow', 22, 12],
-    // A full table, so the blank row above the detail strip shows.
-    ['short', 120, 14],
+    // The shortest that keeps the Selected card, its divider's row counted (#560).
+    ['short', 120, 15],
   ])('draws the bar in a %s terminal (%ix%i)', async (_name, width, height) => {
     const view = await renderDashboard(width, height);
     try {

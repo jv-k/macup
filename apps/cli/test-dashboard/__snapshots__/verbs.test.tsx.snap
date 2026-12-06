@@ -16,11 +16,11 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
- │    │                                                                                                          │    │ 
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │    │ 
+ │ typ│                                                                                                          │    │ 
+ ├────│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       

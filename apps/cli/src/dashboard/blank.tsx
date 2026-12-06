@@ -173,21 +173,25 @@ export const searchFailed = (reason: string): BlankState => ({
 });
 
 /**
- * A blank state in `rows` rows and `width` cells, after `indent` cells: its
+ * A blank state in `rows` lines and `width` cells, after `indent` cells: its
  * title, why under it, and what to do next under that. Each line shows only
- * where there is a row for it, so one row shows the title alone.
+ * where there is a row for it, so one row shows the title alone. A `divider`
+ * sits between the title and why, as the Selected card's does (#560), in a
+ * row of its own that `rows` does not count, and only when why shows.
  */
 export function Blank({
   state,
   rows,
   width,
   indent,
+  divider,
   colors,
 }: {
   state: BlankState;
   rows: number;
   width: number;
   indent: number;
+  divider?: ReactNode;
   colors: Palette;
 }): ReactNode {
   if (rows < 1) return null;
@@ -205,6 +209,7 @@ export function Blank({
           {state.title}
         </span>
       </text>
+      {rows >= 2 ? divider : null}
       {rows >= 2 ? line(state.why) : null}
       {rows >= 3 && state.next !== undefined ? line(state.next) : null}
     </>

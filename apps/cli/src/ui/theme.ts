@@ -62,6 +62,9 @@ export const GLYPHS = {
   cornerTopRight: '╮',
   cornerBottomLeft: '╰',
   cornerBottomRight: '╯',
+  /** Where a rule across a box meets its left side and its right side (#560). */
+  joinLeft: '├',
+  joinRight: '┤',
   /** The thumb on a card's scroll track, heavier than the side it runs along (#445). */
   thumb: '┃',
   /** Either end of a top bar that hides tabs, before the count it hides: `‹2` and `3›`. */

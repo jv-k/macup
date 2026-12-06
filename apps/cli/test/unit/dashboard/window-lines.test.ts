@@ -9,6 +9,7 @@ import {
   type ViewLine,
   type WindowLine,
   layoutLines,
+  placeLabel,
   placeText,
   plainText,
   updateWindowLines,
@@ -85,13 +86,22 @@ describe('layoutLines', () => {
     ]);
   });
 
-  // Catches a step heading that reads `3 of 11` where #445 Round 7 says `3 / 11`.
+  // Catches a step heading whose place is missing from the rule's lead, or
+  // sits against its title instead of a gap before it.
   it('leads a step heading with its place as index / total', () => {
     const [row] = layoutLines(
       [{ kind: 'head', place: { index: 3, total: 11 }, title: 'Upgrading git' }],
       60,
     ).map(text);
     expect(row).toMatch(/^── 3 \/ 11 {3}Upgrading git ─/);
+  });
+});
+
+describe('placeLabel', () => {
+  // Catches a step's place that reads `3 of 11` where #445 Round 7 says
+  // `3 / 11`, on the heading, the clipboard and the status row alike (#601).
+  it('reads a step place as index / total', () => {
+    expect(placeLabel({ index: 3, total: 11 })).toBe('3 / 11');
   });
 });
 

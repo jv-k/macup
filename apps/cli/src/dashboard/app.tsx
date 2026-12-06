@@ -1229,7 +1229,7 @@ export function Dashboard({
         return search.open(tabId);
       case 'no-search': {
         const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-        return setNotice(`${label} has no search. Press alt+s on a tab that tracks packages.`);
+        return setNotice(`${label} has no search. Search from a tab that tracks packages.`);
       }
       // space marks the row and moves on to the next, so a run of rows marks in one go.
       case 'mark': {

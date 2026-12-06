@@ -1,7 +1,7 @@
 // One backend's check for the dashboard (ADR 0064, #261): the list operation
 // over the backend, classified so a missing backend is unavailable and any
 // other error is a failure, and neither stops the rest of the dashboard. A
-// check that did not load says what happened and what to do (#328). Each
+// check that did not load says what happened, and names no key (#518). Each
 // check has a time limit, longer for brew (#303).
 
 import { join } from 'node:path';
@@ -50,7 +50,7 @@ describe('checkBackend', () => {
       plugin: npmPlugin,
       recorded: false,
       onPath: ['npm'],
-      reason: /^The npm check failed\. Press alt\+r to check again\. Fixture miss: [^—]+\.$/,
+      reason: /^The npm check failed\. Fixture miss: [^—]+\.$/,
     },
     {
       outcome: 'unavailable',
@@ -109,9 +109,9 @@ describe('checkBackend under a declared time limit', () => {
       { exec, signal: new AbortController().signal },
       await applist.store('npm: []\n'),
     );
-    expect(check).toMatchObject({
+    expect(check).toEqual({
       state: 'timed-out',
-      detail: 'The slowpoke check took longer than 1 second.',
+      reason: 'The slowpoke check took longer than 1 second.',
     });
   });
 });

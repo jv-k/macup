@@ -52,39 +52,21 @@ export interface TableBlankInput {
   readonly spinner: string;
 }
 
+/** How each problem's panel looks. An unavailable check's reason says how to install what is missing. */
+const PROBLEM: Record<CheckProblem['state'], Omit<BlankState, 'why'>> = {
+  unavailable: { glyph: GLYPHS.warning, role: 'warning', title: 'Not available' },
+  'timed-out': { glyph: GLYPHS.timeout, role: 'warning', title: 'Timed out' },
+  failed: { glyph: GLYPHS.error, role: 'bad', title: 'Check failed' },
+};
+
 /**
- * Why `tab`'s check did not load. A check runs again only while no verb runs,
- * so the state says what happened and offers no retry. The check's `reason`
- * tells the activity line which key checks again, so the timed-out and failed
- * states word theirs from `detail`, the backend's own message.
+ * Why a backend's check did not load. A check runs again only while no verb
+ * runs, so the state says what happened and offers no retry. The words are
+ * the check's `reason`, which `checkBackend` owns and words without a key
+ * (#518), so the panel and the activity line say the same sentence.
  */
-function problem(check: CheckProblem, tab: string): BlankState {
-  switch (check.state) {
-    case 'unavailable':
-      // The reason says what is missing and how to install it.
-      return {
-        glyph: GLYPHS.warning,
-        role: 'warning',
-        title: 'Not available',
-        why: check.reason,
-      };
-    case 'timed-out':
-      return {
-        glyph: GLYPHS.timeout,
-        role: 'warning',
-        title: 'Timed out',
-        why: check.detail ?? `The ${tab} check took too long.`,
-      };
-    default: {
-      const failed = `The ${tab} check failed.`;
-      return {
-        glyph: GLYPHS.error,
-        role: 'bad',
-        title: 'Check failed',
-        why: check.detail === undefined ? failed : `${failed} ${check.detail}`,
-      };
-    }
-  }
+function problem(check: CheckProblem): BlankState {
+  return { ...PROBLEM[check.state], why: check.reason };
 }
 
 /** The state an empty table draws on its tab. */
@@ -110,7 +92,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       why: all ? 'Waiting for the plugins to answer.' : `Asking ${tab} what it has installed.`,
     };
   }
-  if (!all && check !== undefined && isProblem(check)) return problem(check, tab);
+  if (!all && check !== undefined && isProblem(check)) return problem(check);
   // Xcode and System track nothing: an empty table there means nothing to update.
   if (!all && !input.tracks) {
     return {

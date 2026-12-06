@@ -20,4 +20,19 @@ describe('openGitHub', () => {
     });
     expect(await openGitHub({ exec })).toEqual({ opened: true });
   });
+
+  // Catches a failed open read as opened, or its reason dropped, so the
+  // button says nothing when the browser never came up.
+  it('says why the page did not open', async () => {
+    const exec = new FixtureExecRunner({
+      fixtures: [
+        {
+          cmd: 'open',
+          args: ['https://github.com/jv-k/macup'],
+          result: { stdout: '', stderr: 'no browser', exitCode: 1 },
+        },
+      ],
+    });
+    expect(await openGitHub({ exec })).toEqual({ opened: false, reason: 'no browser' });
+  });
 });

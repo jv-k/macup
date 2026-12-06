@@ -52,6 +52,13 @@ export interface TableBlankInput {
   readonly spinner: string;
 }
 
+/** How each problem's panel looks. An unavailable check's reason says how to install what is missing. */
+const PROBLEM: Record<CheckProblem['state'], Omit<BlankState, 'why'>> = {
+  unavailable: { glyph: GLYPHS.warning, role: 'warning', title: 'Not available' },
+  'timed-out': { glyph: GLYPHS.timeout, role: 'warning', title: 'Timed out' },
+  failed: { glyph: GLYPHS.error, role: 'bad', title: 'Check failed' },
+};
+
 /**
  * Why a backend's check did not load. A check runs again only while no verb
  * runs, so the state says what happened and offers no retry. The words are
@@ -59,15 +66,7 @@ export interface TableBlankInput {
  * (#518), so the panel and the activity line say the same sentence.
  */
 function problem(check: CheckProblem): BlankState {
-  switch (check.state) {
-    case 'unavailable':
-      // The reason says what is missing and how to install it.
-      return { glyph: GLYPHS.warning, role: 'warning', title: 'Not available', why: check.reason };
-    case 'timed-out':
-      return { glyph: GLYPHS.timeout, role: 'warning', title: 'Timed out', why: check.reason };
-    default:
-      return { glyph: GLYPHS.error, role: 'bad', title: 'Check failed', why: check.reason };
-  }
+  return { ...PROBLEM[check.state], why: check.reason };
 }
 
 /** The state an empty table draws on its tab. */

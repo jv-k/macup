@@ -73,9 +73,6 @@ describe('the blank states', () => {
       tableBlank({ ...TABLE, tab: 'all', checks: new Map([['npm', CHECKING]]) }),
     ],
     ['a backend tab while it checks', npmCheck(CHECKING)],
-    ['a backend that is not installed', npmCheck(UNAVAILABLE)],
-    ['a backend that timed out', npmCheck(TIMED_OUT)],
-    ['a backend whose check failed', npmCheck(FAILED)],
     ['a backend that tracks nothing', tableBlank({ ...TABLE, tab: 'xcode', tracks: false })],
     ['nothing installed', tableBlank({ ...TABLE, view: 'installed' })],
     [

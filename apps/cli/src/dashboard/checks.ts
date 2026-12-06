@@ -15,7 +15,7 @@
  * the longer limit a plugin declares as `checkTimeoutMs` in its manifest, as
  * brew does for `brew outdated` (ADR 0084). A check that runs out of time is
  * timed out, a state of its own apart from failed, because nothing went
- * wrong that a person must fix, and checking again tries it again.
+ * wrong that a person must fix, and the next check tries it again.
  *
  * The check runs with a logger that writes nothing, because a plugin's warning
  * printed to the terminal would draw over the dashboard. What the dashboard
@@ -70,9 +70,9 @@ const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
 /**
  * What a backend's failed check, search or info command says: what happened,
- * then the backend's own message as it gave it, and no key to press. An unavailable backend
- * names the command it misses, read again from `onPath`, and a backend with
- * no applist key has nothing to remove.
+ * then the backend's own message as it gave it, and no key to press. An
+ * unavailable backend names the command it misses, read again from `onPath`,
+ * and a backend with no applist key has nothing to remove.
  */
 export function problemText(
   plugin: Plugin,

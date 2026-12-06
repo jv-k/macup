@@ -29,6 +29,8 @@ export const GLYPHS = {
   /** A check that ran out of time, in the dashboard: a clock face, apart from a failure's cross. */
   timeout: '◷',
   bullet: '•',
+  /** Before Star on GitHub, the About window's button (#564). */
+  star: '★',
   arrow: '→',
   question: '?',
   /** The secondary-line marker under a message: a hint, a failure detail. */

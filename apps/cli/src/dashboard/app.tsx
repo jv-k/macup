@@ -190,6 +190,7 @@ import {
   pagerRows,
   windowInner,
 } from './size';
+import type { StarOutcome } from './star';
 import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
 import { useThemeCycle } from './theme-cycle';
@@ -229,6 +230,8 @@ export interface DashboardProps {
   readonly doctor: () => Promise<DoctorReport>;
   /** Put a finished update's output on the clipboard (`clipboard.ts`). */
   readonly copy: (text: string) => Promise<CopyOutcome>;
+  /** Open macup's GitHub page from About's Star on GitHub button (`star.ts`, #564). */
+  readonly star: () => Promise<StarOutcome>;
   /** Read every bundle for the bundles tab. Reads only, and never fetches. */
   readonly bundles: () => Promise<readonly BundleEntry[]>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
@@ -754,6 +757,7 @@ export function Dashboard({
   check,
   doctor: runDoctor,
   copy,
+  star,
   bundles: readBundles,
   session,
   theme: firstTheme,
@@ -1091,6 +1095,13 @@ export function Dashboard({
     });
   };
 
+  // Open macup's GitHub page from About, and say so when it does not open (#564).
+  const starRun = () => {
+    void star().then((outcome) => {
+      if (!outcome.opened) setNotice(`Could not open GitHub. ${outcome.reason}`);
+    });
+  };
+
   // The window on top: one a key opened, or else Info where it floats.
   const onTop: WindowId | undefined = shownWindow ?? (infoFloats ? 'info' : undefined);
   // Close the window on top. Closing the Info window hides the sidebar too.
@@ -1152,6 +1163,8 @@ export function Dashboard({
         return setInfoShown((shown) => !shown);
       case 'copy':
         return copyRun();
+      case 'star':
+        return starRun();
       // o shows the drawer, then gives it the scroll keys, then hides it, and
       // Escape gives the keys back and leaves it shown.
       case 'output':
@@ -1549,7 +1562,13 @@ export function Dashboard({
         onClose={closeWindow}
       />
     ) : shownWindow === 'about' ? (
-      <AboutWindow screen={screen} colors={theme} onClose={closeWindow} />
+      <AboutWindow
+        screen={screen}
+        colors={theme}
+        cap={capFor(BUTTON_KEYS.star)}
+        onStar={() => pressButton(BUTTON_KEYS.star)}
+        onClose={closeWindow}
+      />
     ) : null;
 
   // The package card and the Selected card under it.

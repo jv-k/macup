@@ -283,6 +283,7 @@ describe('route', () => {
       press('y'),
       { kind: 'copy' },
     ],
+    ['about stars macup on GitHub on s', win({ id: 'about' }), typing('s'), { kind: 'star' }],
     // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
     [
       'the bundle table moves on down',
@@ -379,6 +380,8 @@ describe('route', () => {
     ['a window holds u', win({ id: 'help' }), press('u')],
     ['the doctor does not run again while it checks', CHECKING, press('r')],
     ['an update still running does not copy', win({ id: 'update', done: false }), press('y')],
+    ['about does not star on S', win({ id: 'about' }), typing('S')],
+    ['the help does not star on s', win({ id: 'help' }), typing('s')],
     ['the system window does not scroll', win({ id: 'system' }), press('down')],
     ['the bundles tab offers no alt+U', BUNDLES, alt('U')],
     ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
@@ -508,6 +511,7 @@ describe('hints', () => {
     ],
     ['a running update', win({ id: 'update' }), ['esc Close -', ...PAGER('G Follow 3')]],
     ['the loading card', win({ id: 'loading' }), ['esc Close -']],
+    ['the about window', win({ id: 'about' }), ['esc Close -', 's Star on GitHub -']],
     [
       'the focused drawer, a verb running',
       on({ drawer: FOCUSED, running: true }),
@@ -726,6 +730,7 @@ describe('helpGroups', () => {
           ['alt+D', 'Check the setup and show how to fix it'],
           ['alt+S', 'Show the facts about this Mac'],
           ['alt+A', 'Show the version, the author and the homepage'],
+          ['s', 'Star macup on GitHub, in About'],
           ['alt+?', 'Show this help'],
         ],
       },
@@ -790,6 +795,7 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: typing('I'), help: 'alt+I' },
   { key: alt('I'), cap: 'alt+I', help: 'alt+I' },
   { key: alt('A'), help: 'alt+A' },
+  { key: typing('s'), cap: 's', help: 's' },
   { key: alt('c'), cap: 'alt+c', help: 'alt+c' },
   { key: alt('C'), help: 'alt+C' },
 ];
@@ -833,6 +839,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the info window', win({ id: 'info' })],
   ['a finished update window', win({ id: 'update', done: true })],
   ['the loading card', win({ id: 'loading' })],
+  ['the about window', win({ id: 'about' })],
   ['the confirm open', on({ modal: { kind: 'confirm' } })],
 ];
 

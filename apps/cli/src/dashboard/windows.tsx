@@ -62,10 +62,12 @@ import {
 import { AltCap, type Palette, brightFill } from './pill';
 import { fitWords } from './rows';
 import {
+  type Screen,
   WINDOW_FRAME_CELLS,
   type WindowBox,
   altCapCells,
   centredBox,
+  contentBox,
   innerCells,
   pagerRows,
   windowInner,
@@ -90,12 +92,6 @@ function seeThrough(colors: Palette, alpha: number): RGBA | undefined {
   if (!(shadow instanceof RGBA)) return undefined;
   const [r, g, b] = shadow.toInts();
   return RGBA.fromInts(r, g, b, Math.round(alpha * 255));
-}
-
-/** The screen the windows sit on. */
-export interface Screen {
-  readonly width: number;
-  readonly height: number;
 }
 
 /**
@@ -332,11 +328,10 @@ export function SystemWindow({
   const widest = Math.max(
     ...shown.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
   );
-  const box = centredBox(
-    Math.min(smallWindowWidth(screen.width), widest + WINDOW_FRAME_CELLS),
-    shown.length + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP,
-    screen.width,
-    screen.height,
+  const box = contentBox(
+    Math.min(innerCells(smallWindowWidth(screen.width)), widest),
+    shown.length + 2 * WINDOW_BLOCK_GAP,
+    screen,
   );
   return (
     <FloatingWindow box={box} screen={screen} title="System" colors={colors} onClose={onClose}>
@@ -460,12 +455,7 @@ export function AboutWindow({
     facts.length +
     WINDOW_BLOCK_GAP +
     LINE_ROWS;
-  const box = centredBox(
-    width,
-    rows + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP,
-    screen.width,
-    screen.height,
-  );
+  const box = centredBox(width, rows + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP, screen);
   return (
     <FloatingWindow box={box} screen={screen} title="About" colors={colors} onClose={onClose}>
       <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
@@ -556,7 +546,7 @@ export function LoadingCard({
           height: WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP + listRows,
         }
       : sizeOf(art);
-  const box = centredBox(size.width, size.height, screen.width, screen.height);
+  const box = centredBox(size.width, size.height, screen);
   const listCells = Math.min(LOADING_LIST_CELLS, windowInner(box));
   return (
     <FloatingWindow

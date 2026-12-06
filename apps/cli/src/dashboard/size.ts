@@ -459,16 +459,18 @@ export function bigWindowBox(width: number, height: number): WindowBox {
   };
 }
 
+/** The screen the windows sit on. */
+export interface Screen {
+  readonly width: number;
+  readonly height: number;
+}
+
 /**
  * A window `boxWidth` by `boxHeight` in the middle of the screen, cut to the
  * screen less its margins and the room its shadow takes.
  */
-export function centredBox(
-  boxWidth: number,
-  boxHeight: number,
-  width: number,
-  height: number,
-): WindowBox {
+export function centredBox(boxWidth: number, boxHeight: number, screen: Screen): WindowBox {
+  const { width, height } = screen;
   const w = Math.max(0, Math.min(boxWidth, width - 2 * WINDOW_MARGIN));
   const h = Math.max(0, Math.min(boxHeight, height - 2 * SHADOW_OFFSET_ROWS));
   return {
@@ -478,6 +480,14 @@ export function centredBox(
     height: h,
   };
 }
+
+/**
+ * A window round content `cells` wide and `rows` tall: its border and
+ * padding added to the width, its border to the height, then centred on the
+ * screen by {@link centredBox}.
+ */
+export const contentBox = (cells: number, rows: number, screen: Screen): WindowBox =>
+  centredBox(cells + WINDOW_FRAME_CELLS, rows + WINDOW_BORDER, screen);
 
 /** Cells a window's lines take inside its border and padding. */
 export const windowInner = (box: WindowBox): number => innerCells(box.width);

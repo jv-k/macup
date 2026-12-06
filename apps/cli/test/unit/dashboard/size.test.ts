@@ -13,6 +13,7 @@ import {
 import {
   bigWindowBox,
   columnWidths,
+  contentBox,
   drawerSplit,
   fitColumns,
   fitView,
@@ -333,6 +334,19 @@ describe('bigWindowBox', () => {
       expect(onCard || clear, JSON.stringify(box)).toBe(true);
     },
   );
+});
+
+// #552: a centred window round its content, the frame's cells and the
+// border's rows added before it is centred on the screen.
+describe('contentBox', () => {
+  it('adds the frame and border to the content, then centres the window', () => {
+    expect(contentBox(10, 3, { width: 80, height: 24 })).toEqual({
+      left: 31,
+      top: 9,
+      width: 16,
+      height: 5,
+    });
+  });
 });
 
 describe('drawerSplit', () => {

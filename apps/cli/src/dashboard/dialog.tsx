@@ -47,13 +47,12 @@ import {
   DIALOG_BUTTON_ROWS,
   DIALOG_LIST_ROWS,
   TITLE_GAP,
-  WINDOW_BORDER,
   spaces,
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitCell, fitWords } from './rows';
-import { WINDOW_FRAME_CELLS, altCapCells, centredBox, windowInner } from './size';
-import { FloatingWindow, type Screen } from './windows';
+import { type Screen, altCapCells, contentBox, windowInner } from './size';
+import { FloatingWindow } from './windows';
 
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
 const DIALOG_FRAME_ROWS = 4;
@@ -156,12 +155,10 @@ function ConfirmDialog({
         sum + altCapCells(cap) + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
       0,
     ) + DIALOG_BUTTON_GAP;
-  const box = centredBox(
-    Math.max(visualWidth(question), buttons, ...[...lines, ...notes].map(visualWidth)) +
-      WINDOW_FRAME_CELLS,
-    lines.length + notes.length * 2 + DIALOG_FRAME_ROWS + WINDOW_BORDER,
-    screen.width,
-    screen.height,
+  const box = contentBox(
+    Math.max(visualWidth(question), buttons, ...[...lines, ...notes].map(visualWidth)),
+    lines.length + notes.length * 2 + DIALOG_FRAME_ROWS,
+    screen,
   );
   const inner = windowInner(box);
   return (
@@ -303,14 +300,13 @@ export function ActionsMenu({
 }): ReactNode {
   const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
   const ruled = (entry: ActionEntry) => entry.id === 'uninstall';
-  const box = centredBox(
+  const box = contentBox(
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,
       ...entries.map((e) => altCapCells(capOf(e)) + visualWidth(e.label) + 2 * BUTTON_PADDING),
-    ) + WINDOW_FRAME_CELLS,
-    entries.length + entries.filter(ruled).length + WINDOW_BORDER,
-    screen.width,
-    screen.height,
+    ),
+    entries.length + entries.filter(ruled).length,
+    screen,
   );
   const inner = windowInner(box);
   const pad = spaces(BUTTON_PADDING);

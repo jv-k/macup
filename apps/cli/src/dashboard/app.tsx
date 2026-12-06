@@ -1769,15 +1769,13 @@ export function Dashboard({
   const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
   // The window is as wide as the small windows, and as tall as its lines,
   // short of the top bar and the bottom bar.
-  const infoWindowWidth = centredBox(smallWindowWidth(width), 0, width, height).width;
+  const infoWindowWidth = centredBox(smallWindowWidth(width), 0, { width, height }).width;
   const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
   const infoView = infoLines(infoEntry, infoInner, spinner);
-  const infoBox = centredBox(
-    infoWindowWidth,
-    infoWindowRows(infoView.length, height),
+  const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), {
     width,
     height,
-  );
+  });
   const infoSize = infoFloats
     ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
     : cardRows + (detail ? DETAIL_ROWS + fit.gap : 0);

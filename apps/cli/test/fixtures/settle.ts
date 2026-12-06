@@ -1,10 +1,8 @@
-// Run a sync or async body and undo its setup once the body settles, for a
-// fixture that stubs something around a test body that may or may not await.
-
 /**
  * Run `body`, then call `restore` once: straight after a sync return or throw,
- * or once a returned promise settles. The body's value, throw or rejection
- * passes through unchanged.
+ * or once a returned promise settles, so a fixture that stubs around a test
+ * body need not know whether the body awaits. The body's value, throw or
+ * rejection passes through unchanged.
  */
 export function settle<T>(body: () => T, restore: () => void): T {
   let result: T;

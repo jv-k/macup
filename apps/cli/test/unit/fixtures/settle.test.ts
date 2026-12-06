@@ -8,18 +8,18 @@ const boom = new Error('boom');
 
 describe('settle', () => {
   it.each([
-    { body: 'a sync return', run: () => 1, pending: false, outcome: { value: 1 } },
+    { ending: 'a sync return', run: () => 1, pending: false, outcome: { value: 1 } },
     {
-      body: 'a sync throw',
+      ending: 'a sync throw',
       run: () => {
         throw boom;
       },
       pending: false,
       outcome: { error: boom },
     },
-    { body: 'a resolve', run: async () => 1, pending: true, outcome: { value: 1 } },
+    { ending: 'a resolve', run: async () => 1, pending: true, outcome: { value: 1 } },
     {
-      body: 'a reject',
+      ending: 'a reject',
       run: async () => {
         throw boom;
       },
@@ -27,7 +27,7 @@ describe('settle', () => {
       outcome: { error: boom },
     },
   ])(
-    'restores once after $body and passes the outcome through',
+    'restores once after $ending and passes the outcome through',
     async ({ run, pending, outcome }) => {
       const restore = vi.fn();
       let returned: unknown;

@@ -85,6 +85,12 @@ export type StateRead =
   | { readonly status: 'valid'; readonly state: State }
   | { readonly status: 'damaged'; readonly issues: readonly string[] };
 
+/** A read of `state.yaml` and where the file is, to name in a writer's error. */
+export interface StateAt {
+  readonly path: string;
+  readonly read: StateRead;
+}
+
 /** The state of a machine no bundle verb has written to yet. */
 export function emptyState(): State {
   return { version: STATE_VERSION, provenance: [], residue: [], bundles: {} };

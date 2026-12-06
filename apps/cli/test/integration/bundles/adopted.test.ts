@@ -140,8 +140,10 @@ describe('openAdoptedSet', () => {
 
     const set = await open({ refs: ['a', 'lost'] });
 
-    expect(set.state).toBe('damaged');
-    expect(set.stateIssues.length).toBeGreaterThan(0);
+    expect(set.state.path).toBe(path);
+    const { read } = set.state;
+    expect(read.status).toBe('damaged');
+    expect(read.status === 'damaged' && read.issues.length).toBeGreaterThan(0);
     expect(set.bundles.map((b) => [b.lastKnown, b.moved, b.surplus])).toEqual([
       [undefined, undefined, []],
       [undefined, undefined, []],

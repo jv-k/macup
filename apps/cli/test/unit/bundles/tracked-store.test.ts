@@ -34,10 +34,7 @@ function bundle(ref: string, names: string[], over: Partial<AdoptedBundle> = {})
 function adopted(bundles: AdoptedBundle[], literal: string[] = []): AdoptedSet {
   return {
     bundles,
-    state: 'valid',
-    stateIssues: [],
-    stateFile: emptyState(),
-    statePath: '/nowhere/state.yaml',
+    state: { path: '/nowhere/state.yaml', read: { status: 'valid', state: emptyState() } },
     literal: literal.map(formula),
     stateOnly: [],
     noState: [],

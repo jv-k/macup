@@ -16,6 +16,13 @@ describe('editFilter', () => {
   it.each([
     ['a letter adds itself', 'rip', key('g', 'g'), { kind: 'edit', value: 'ripg' }],
     ['space adds a space', 'git', key('space', ' '), { kind: 'edit', value: 'git ' }],
+    // #535: Alt with a key acts as that key, so it types the letter.
+    [
+      'Alt with a letter adds it',
+      'rip',
+      key('g', 'g', { meta: true }),
+      { kind: 'edit', value: 'ripg' },
+    ],
     [
       'backspace takes the last character',
       'rip',

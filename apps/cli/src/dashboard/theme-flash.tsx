@@ -1,95 +1,26 @@
 /**
- * Theme cycling (#535): `c` picks the next theme and `C` the previous one,
- * round the theme set, and the Dashboard redraws in it at once. The new
- * theme's name flashes in the middle of the screen for
- * {@link THEME_FLASH_MS}, with "Saved as your theme" when the choice is saved
- * as the applist's `ui.theme` (ADR 0064), or a note that it lasts for this
- * run only when `--theme` chose the run's theme and nothing is saved.
- *
- * Saves run one after another, and each saves the theme picked last, so a
- * run of presses ends with the last pick on disk. A save that fails says so
- * on the activity line.
+ * The theme flash (#535): the name of the theme `c` or `C` picked, and its
+ * note, centred on the screen above everything else and drawn in the new
+ * theme. `theme-cycle.ts` decides what it says and how long it stays.
  *
  * @module
  */
 
-import { type Clock, RGBA, TextAttributes } from '@opentui/core';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import type { ConfigStore } from '../config/store';
-import { errorMessage } from '../plugins/probe';
-import { THEME_LABELS, type ThemeName, stepTheme } from '../ui/theme';
+import { RGBA, TextAttributes } from '@opentui/core';
+import type { ReactNode } from 'react';
+import { THEME_LABELS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { LINE_ROWS, THEME_FLASH_MS, WINDOW_BORDER, WINDOW_PADDING } from './layout';
+import { LINE_ROWS, WINDOW_BORDER, WINDOW_PADDING } from './layout';
 import type { Palette } from './pill';
 import { WINDOW_FRAME_CELLS, centredBox } from './size';
+import type { ThemeChange } from './theme-cycle';
+import { WINDOW_LAYERS, WINDOW_Z } from './windows';
 
-/** The layer the flash draws on, above the floating windows'. */
-const FLASH_Z = 30;
+/** The layer the flash draws on, above a floating window's backdrop, shadow and card. */
+const FLASH_Z = WINDOW_Z + WINDOW_LAYERS;
 
 /** Rows the flash holds inside its border: the theme's name and the note under it. */
 const FLASH_LINES = 2 * LINE_ROWS;
-
-/** A theme change on show: the theme picked, and whether it was saved. */
-export interface ThemeChange {
-  readonly name: ThemeName;
-  readonly saved: boolean;
-}
-
-/** The theme on show, the change flashing, if any, and the step c and C take. */
-export interface ThemeCycle {
-  readonly name: ThemeName;
-  readonly flash: ThemeChange | undefined;
-  readonly step: (by: 1 | -1) => void;
-}
-
-/**
- * The theme the Dashboard draws in, from `first`. `save` writes a pick as
- * `ui.theme`, and is absent when `--theme` chose the run's theme. `failed`
- * hears why a save failed.
- */
-export function useThemeCycle(
-  first: ThemeName,
-  save: ((theme: ThemeName) => Promise<void>) | undefined,
-  clock: Pick<Clock, 'setTimeout' | 'clearTimeout'>,
-  failed: (text: string) => void,
-): ThemeCycle {
-  const [name, setName] = useState(first);
-  const [flash, setFlash] = useState<ThemeChange | undefined>();
-  const latest = useRef(first);
-  const timer = useRef<ReturnType<Clock['setTimeout']> | undefined>(undefined);
-  const saving = useRef<Promise<void>>(Promise.resolve());
-  useEffect(
-    () => () => {
-      if (timer.current !== undefined) clock.clearTimeout(timer.current);
-    },
-    [clock],
-  );
-  const step = (by: 1 | -1) => {
-    const next = stepTheme(latest.current, by);
-    latest.current = next;
-    setName(next);
-    setFlash({ name: next, saved: save !== undefined });
-    if (timer.current !== undefined) clock.clearTimeout(timer.current);
-    timer.current = clock.setTimeout(() => setFlash(undefined), THEME_FLASH_MS);
-    if (save === undefined) return;
-    saving.current = saving.current
-      .then(() => save(latest.current))
-      .catch((err: unknown) => failed(`Could not save the theme. ${errorMessage(err)}`));
-  };
-  return { name, flash, step };
-}
-
-/** Saving a pick as the applist's `ui.theme`, through `store`'s own write path. */
-export const themeSaver =
-  (store: Pick<ConfigStore, 'setUiTheme' | 'save'>) =>
-  async (theme: ThemeName): Promise<void> => {
-    store.setUiTheme(theme);
-    await store.save('theme');
-  };
-
-/** The flash's note under the theme's name. */
-const noteText = (change: ThemeChange): string =>
-  change.saved ? 'Saved as your theme' : 'For this run only, since --theme set it';
 
 /** The theme's name and its note, centred on the screen, drawn in the new theme. */
 export function ThemeFlash({
@@ -102,7 +33,7 @@ export function ThemeFlash({
   colors: Palette;
 }): ReactNode {
   const label = THEME_LABELS[change.name];
-  const note = noteText(change);
+  const { note } = change;
   const box = centredBox(
     Math.max(visualWidth(label), visualWidth(note)) + WINDOW_FRAME_CELLS,
     FLASH_LINES + WINDOW_BORDER,

@@ -54,7 +54,7 @@ import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
 import { DashboardSession } from '../src/dashboard/session';
 import { buildTabs } from '../src/dashboard/tabs';
-import { themeSaver } from '../src/dashboard/theme-flash';
+import { themeSaver } from '../src/dashboard/theme-cycle';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
@@ -300,7 +300,9 @@ export interface RenderOptions {
   /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own. */
   readonly kitty?: boolean;
   /** Whether `--theme` chose the run's theme, so c and C save nothing. */
-  readonly themeForRun?: boolean;
+  readonly themeFromFlag?: boolean;
+  /** Whether the terminal takes no colour, so every theme draws as mono. */
+  readonly plain?: boolean;
 }
 
 /** The kitty protocol's left Alt key, pressed and let go. */
@@ -423,8 +425,9 @@ export async function renderDashboard(width: number, height: number, options: Re
       bundles={bundles}
       session={session}
       theme={options.theme ?? DEFAULT_THEME}
-      colorsFor={(theme) => THEMES[theme].colors}
-      {...(options.themeForRun ? {} : { saveTheme })}
+      colorsFor={(theme) => THEMES[options.plain ? 'mono' : theme].colors}
+      plain={options.plain ?? false}
+      {...(options.themeFromFlag ? {} : { saveTheme })}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
     />,

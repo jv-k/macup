@@ -60,7 +60,7 @@ export function Pill({
 }
 
 /** The ink on a filled tag or cap: the screen's colour, or the selected pill's text where there is none. */
-export const fillInk = (colors: Palette): ColorInput | undefined =>
+const fillInk = (colors: Palette): ColorInput | undefined =>
   colors.screen ?? colors.pillSelectedText;
 
 /**
@@ -73,12 +73,10 @@ export const brightFill = (colors: Palette, fill: ColorInput | undefined) =>
     ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
     : { fg: fillInk(colors), bg: fill, attributes: TextAttributes.BOLD };
 
-export { altCapCells } from './size';
-
 /**
  * The Alt key cap (#535): `cap` in bold on the accent, or inverted under a
  * theme with no colour, then a gap before a bare label when `gap` asks for
- * it ({@link altCapCells}). Nothing where there is no cap, so a caller passes
+ * it (`altCapCells` in `size.ts`). Nothing where there is no cap, so a caller passes
  * the cap only while Alt is held.
  */
 export function AltCap({

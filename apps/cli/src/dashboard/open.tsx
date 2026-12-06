@@ -36,7 +36,7 @@ import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
 import { DashboardSession } from './session';
 import { buildTabs } from './tabs';
-import { themeSaver } from './theme-flash';
+import { themeSaver } from './theme-cycle';
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps): Promise<void> {
@@ -137,7 +137,8 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           colorsFor={colorsFor}
           // A pick is saved as `ui.theme`, unless --theme chose the run's
           // theme, when it lasts for this run only (#535).
-          {...(deps.themeForRun === true ? {} : { saveTheme: themeSaver(store) })}
+          {...(deps.themeFromFlag === true ? {} : { saveTheme: themeSaver(store) })}
+          plain={!deps.color}
           roundPills={roundPills()}
           onQuit={quit}
         />,

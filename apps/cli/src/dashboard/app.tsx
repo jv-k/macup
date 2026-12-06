@@ -176,7 +176,8 @@ import {
 } from './size';
 import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
-import { ThemeFlash, useThemeCycle } from './theme-flash';
+import { useThemeCycle } from './theme-cycle';
+import { ThemeFlash } from './theme-flash';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 import {
   type WindowLine,
@@ -224,6 +225,8 @@ export interface DashboardProps {
    * when `--theme` chose the run's theme, so a pick lasts for this run only.
    */
   readonly saveTheme?: (theme: ThemeName) => Promise<void>;
+  /** Whether the terminal takes no colour, as under `NO_COLOR`, so every theme draws as mono. */
+  readonly plain?: boolean;
   /** Whether pills get rounded powerline caps (`roundPills()`). */
   readonly roundPills: boolean;
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
@@ -712,6 +715,7 @@ export function Dashboard({
   theme: firstTheme,
   colorsFor,
   saveTheme,
+  plain = false,
   roundPills,
   onQuit,
 }: DashboardProps): ReactNode {
@@ -754,7 +758,7 @@ export function Dashboard({
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
   // The theme c and C step through, and the change flashing on screen (#535).
-  const themes = useThemeCycle(firstTheme, saveTheme, clock, setNotice);
+  const themes = useThemeCycle(firstTheme, saveTheme, plain, clock, setNotice);
   // The doctor's checks, for the Doctor and System windows.
   const doctor = useDoctor(runDoctor);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.

@@ -57,11 +57,12 @@ import {
   WINDOW_PADDING,
   spaces,
 } from './layout';
-import { AltCap, type Palette, altCapCells, brightFill } from './pill';
+import { AltCap, type Palette, brightFill } from './pill';
 import { fitWords } from './rows';
 import {
   WINDOW_FRAME_CELLS,
   type WindowBox,
+  altCapCells,
   centredBox,
   innerCells,
   pagerRows,
@@ -70,7 +71,10 @@ import {
 import { type ViewLine, placeText, wrap } from './window-lines';
 
 /** The layer the windows draw on, above the Dashboard's cards. */
-const WINDOW_Z = 20;
+export const WINDOW_Z = 20;
+
+/** The layers a window takes from {@link WINDOW_Z} up: its backdrop, its shadow and its card. */
+export const WINDOW_LAYERS = 3;
 
 /** How much of the Dashboard's colour the backdrop takes away, from 0 to 1. */
 const BACKDROP_ALPHA = 0.6;
@@ -150,7 +154,7 @@ export function FloatingWindow({
         top={box.top}
         width={box.width}
         height={box.height}
-        zIndex={WINDOW_Z + 2}
+        zIndex={WINDOW_Z + WINDOW_LAYERS - 1}
         backgroundColor={colors.panel ?? RGBA.defaultBackground()}
         shouldFill
         flexDirection="column"

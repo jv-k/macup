@@ -46,7 +46,7 @@ export interface CliDeps {
    * change it for this run only and save nothing (#535). Absent in deps a
    * test builds by hand, where it reads as false.
    */
-  readonly themeForRun?: boolean;
+  readonly themeFromFlag?: boolean;
   /** Plugins usable on this machine, already filtered by OS and PATH. */
   readonly registry: readonly Plugin[];
   /** Where config lives for this run. Cheap and side-effect free, unlike {@link CliDeps.getStore}. */

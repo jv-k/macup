@@ -42,25 +42,25 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
  │                                                                                                                    │ 
  │               ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                 │ 
  │               │                                                                                  │                 │ 
- │               │  Checked 0 / 9 plugins                                               _           │                 │ 
- │               │                                                                   _/=:           │                 │ 
- │               │  ◐ brew       Checking                                          *~e:>            │                 │ 
- │               │  ◐ npm        Checking                                         /={|              │                 │ 
- │               │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │                 │ 
- │               │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
- │               │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
- │               │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
- │               │  ◐ app store  Checking                            /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
- │               │  ◐ xcode      Checking                            ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
- │               │  ◐ system     Checking                            [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
+ │               │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
+ │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
+ │               │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
+ │               │  ◐ npm        Checking                                                           │                 │ 
+ │               │  ◐ pnpm       Checking                                               _           │                 │ 
+ │               │  ◐ pip        Checking                                            _/=:           │                 │ 
+ │               │  ◐ go         Checking                                          *~e:>            │                 │ 
+ │               │  ◐ cargo      Checking                                         /={|              │                 │ 
+ │               │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                 │ 
+ │               │  ◐ xcode      Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
+ │               │  ◐ system     Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
+ │               │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
+ │               │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
+ │               │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
+ │               │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
  │               │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                 │ 
  │               │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                 │ 
  │               │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                 │ 
  │               │                                                          "{<s "      ")}o"       │                 │ 
- │               │                                                                                  │                 │ 
- │               │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
- │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
- │               │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
  │               │                                                                                  │                 │ 
  │               ╰──────────────────────────────────────────────────────────────────────────────────╯                 │ 
  │                                                                                                                    │ 
@@ -90,25 +90,25 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
   10 more rows the same as the one above
  │                                                       ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
- │                                                       │  Checked 0 / 9 plugins                                               _           │                                                         │ 
- │                                                       │                                                                   _/=:           │                                                         │ 
- │                                                       │  ◐ brew       Checking                                          *~e:>            │                                                         │ 
- │                                                       │  ◐ npm        Checking                                         /={|              │                                                         │ 
- │                                                       │  ◐ pnpm       Checking                                _.:*a=_       _]~lt._      │                                                         │ 
- │                                                       │  ◐ pip        Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                                                         │ 
- │                                                       │  ◐ go         Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                                                         │ 
- │                                                       │  ◐ cargo      Checking                            ://@[#0as#//@f>#.=*/et}/)\\~    │                                                         │ 
- │                                                       │  ◐ app store  Checking                            /# @r*@\\a=>@.#va>=>+do=@#(     │                                                         │ 
- │                                                       │  ◐ xcode      Checking                            ty#_(</do.3#3\\~*(<)_ 0#)+>     │                                                         │ 
- │                                                       │  ◐ system     Checking                            [fr(=#i=*a=>_->#ol:([+a)=#     │                                                         │ 
+ │                                                       │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                                                         │ 
+ │                                                       │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                                                         │ 
+ │                                                       │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │                                                         │ 
+ │                                                       │  ◐ npm        Checking                                                           │                                                         │ 
+ │                                                       │  ◐ pnpm       Checking                                               _           │                                                         │ 
+ │                                                       │  ◐ pip        Checking                                            _/=:           │                                                         │ 
+ │                                                       │  ◐ go         Checking                                          *~e:>            │                                                         │ 
+ │                                                       │  ◐ cargo      Checking                                         /={|              │                                                         │ 
+ │                                                       │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                                                         │ 
+ │                                                       │  ◐ xcode      Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                                                         │ 
+ │                                                       │  ◐ system     Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                                                         │ 
+ │                                                       │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                                                         │ 
+ │                                                       │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                                                         │ 
+ │                                                       │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                                                         │ 
+ │                                                       │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                                                         │ 
  │                                                       │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                                                         │ 
  │                                                       │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                                                         │ 
  │                                                       │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                                                         │ 
  │                                                       │                                                          "{<s "      ")}o"       │                                                         │ 
- │                                                       │                                                                                  │                                                         │ 
- │                                                       │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                                                         │ 
- │                                                       │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                                                         │ 
- │                                                       │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
  │                                                       ╰──────────────────────────────────────────────────────────────────────────────────╯                                                         │ 
  │                                                                                                                                                                                                    │ 
@@ -169,25 +169,25 @@ exports[`the gallery draws loading card, part answered at 120x40 1`] = `
  │     iterm2                                     brew                                                • Not installed │ 
  │     typescript╭─ Checking for updates ───────────────────────────────────────────────────────────╮ ◐ Checking      │ 
  │     turbo     │                                                                                  │ ✖ Failed        │ 
- │     Xcode     │  Checked 8 / 9 plugins                                               _           │ ↓ Outdated      │ 
- │     Command Li│                                                                   _/=:           │ ✔ Current       │ 
- │     macOS Sequ│  ✔ brew       1.3 s                                             *~e:>            │ ↓ Outdated      │ 
- │     Safari17.5│  ◑ npm        Checking                                         /={|              │ ↓ Outdated      │ 
- │               │  ✖ pnpm       1.3 s  The pnpm check failed…           _.:*a=_       _]~lt._      │                 │ 
- │               │  ✖ pip        1.3 s  The pip check failed…          [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
- │               │  ✖ go         1.3 s  The go check failed…         @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
- │               │  ✖ cargo      1.3 s  The cargo check failed…      ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
- │               │  ✔ app store  1.3 s                               /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
- │               │  ✔ xcode      1.3 s                               ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
- │               │  ✔ system     1.3 s                               [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
+ │     Xcode     │  Checked 8 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │ ↓ Outdated      │ 
+ │     Command Li│                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │ ✔ Current       │ 
+ │     macOS Sequ│  ✔ brew       1.3 s                                 ╹ ╹╹ ╹┗━╸┗━┛╹                │ ↓ Outdated      │ 
+ │     Safari17.5│  ◑ npm        Checking                                                           │ ↓ Outdated      │ 
+ │               │  ✖ pnpm       1.3 s  The pnpm check failed…                          _           │                 │ 
+ │               │  ✖ pip        1.3 s  The pip check failed…                        _/=:           │                 │ 
+ │               │  ✖ go         1.3 s  The go check failed…                       *~e:>            │                 │ 
+ │               │  ✖ cargo      1.3 s  The cargo check failed…                   /={|              │                 │ 
+ │               │  ✔ app store  1.3 s                                   _.:*a=_       _]~lt._      │                 │ 
+ │               │  ✔ xcode      1.3 s                                 [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
+ │               │  ✔ system     1.3 s                               @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
+ │               │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
+ │               │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
+ │               │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
+ │               │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
  │               │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                 │ 
  │               │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                 │ 
  │               │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                 │ 
  │               │                                                          "{<s "      ")}o"       │                 │ 
- │               │                                                                                  │                 │ 
- │               │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
- │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
- │               │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
  │               │                                                                                  │                 │ 
  │               ╰──────────────────────────────────────────────────────────────────────────────────╯                 │ 
  │                                                                                                                    │ 
@@ -224,25 +224,25 @@ exports[`the gallery draws loading card, part answered at 200x60 1`] = `
   3 more rows the same as the one above
  │                                                       ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
- │                                                       │  Checked 8 / 9 plugins                                               _           │                                                         │ 
- │                                                       │                                                                   _/=:           │                                                         │ 
- │                                                       │  ✔ brew       1.3 s                                             *~e:>            │                                                         │ 
- │                                                       │  ◑ npm        Checking                                         /={|              │                                                         │ 
- │                                                       │  ✖ pnpm       1.3 s  The pnpm check failed…           _.:*a=_       _]~lt._      │                                                         │ 
- │                                                       │  ✖ pip        1.3 s  The pip check failed…          [:@</}#o=>.:ry>\\*/(vr<._:(.  │                                                         │ 
- │                                                       │  ✖ go         1.3 s  The go check failed…         @#*-/do/@a=<)#/=><fr>|:ry"<    │                                                         │ 
- │                                                       │  ✖ cargo      1.3 s  The cargo check failed…      ://@[#0as#//@f>#.=*/et}/)\\~    │                                                         │ 
- │                                                       │  ✔ app store  1.3 s                               /# @r*@\\a=>@.#va>=>+do=@#(     │                                                         │ 
- │                                                       │  ✔ xcode      1.3 s                               ty#_(</do.3#3\\~*(<)_ 0#)+>     │                                                         │ 
- │                                                       │  ✔ system     1.3 s                               [fr(=#i=*a=>_->#ol:([+a)=#     │                                                         │ 
+ │                                                       │  Checked 8 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                                                         │ 
+ │                                                       │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                                                         │ 
+ │                                                       │  ✔ brew       1.3 s                                 ╹ ╹╹ ╹┗━╸┗━┛╹                │                                                         │ 
+ │                                                       │  ◑ npm        Checking                                                           │                                                         │ 
+ │                                                       │  ✖ pnpm       1.3 s  The pnpm check failed…                          _           │                                                         │ 
+ │                                                       │  ✖ pip        1.3 s  The pip check failed…                        _/=:           │                                                         │ 
+ │                                                       │  ✖ go         1.3 s  The go check failed…                       *~e:>            │                                                         │ 
+ │                                                       │  ✖ cargo      1.3 s  The cargo check failed…                   /={|              │                                                         │ 
+ │                                                       │  ✔ app store  1.3 s                                   _.:*a=_       _]~lt._      │                                                         │ 
+ │                                                       │  ✔ xcode      1.3 s                                 [:@</}#o=>.:ry>\\*/(vr<._:(.  │                                                         │ 
+ │                                                       │  ✔ system     1.3 s                               @#*-/do/@a=<)#/=><fr>|:ry"<    │                                                         │ 
+ │                                                       │                                                   ://@[#0as#//@f>#.=*/et}/)\\~    │                                                         │ 
+ │                                                       │                                                   /# @r*@\\a=>@.#va>=>+do=@#(     │                                                         │ 
+ │                                                       │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                                                         │ 
+ │                                                       │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                                                         │ 
  │                                                       │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                                                         │ 
  │                                                       │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                                                         │ 
  │                                                       │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                                                         │ 
  │                                                       │                                                          "{<s "      ")}o"       │                                                         │ 
- │                                                       │                                                                                  │                                                         │ 
- │                                                       │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                                                         │ 
- │                                                       │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                                                         │ 
- │                                                       │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
  │                                                       ╰──────────────────────────────────────────────────────────────────────────────────╯                                                         │ 
  │                                                                                                                                                                                                    │ 

@@ -499,8 +499,8 @@ let apples: readonly Apple[] | undefined;
 
 /**
  * The loading card (#446): how many plugins have answered, then one line for
- * each, and on the right the Apple logo with the wordmark and version under
- * it, at the largest scale that fits. Where none fits, the list alone.
+ * each, and on the right the wordmark and version with the Apple logo under
+ * them, at the largest scale that fits. Where none fits, the list alone.
  */
 export function LoadingCard({
   lines,
@@ -572,12 +572,12 @@ export function LoadingCard({
         </box>
         {art === undefined ? null : (
           <box flexDirection="column" alignItems="center" flexGrow={1} marginLeft={BRAND_GAP}>
+            <WordmarkWithVersion colors={colors} />
+            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
             {art.rows.map((cells, y) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the art's rows never reorder
               <BrandRow key={y} cells={cells} colored={hasColour(colors)} />
             ))}
-            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-            <WordmarkWithVersion colors={colors} />
           </box>
         )}
       </box>

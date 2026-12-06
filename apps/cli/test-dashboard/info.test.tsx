@@ -1,6 +1,6 @@
 // The Info sidebar (#497): I or the Info button shows what the backend's own
 // info command says about the row at the cursor, in a card on the right, or
-// in a floating window below 100 columns. The commands answer from the
+// in a floating window below 110 columns. The commands answer from the
 // harness's INFO fixtures, behind the same gate as every other command.
 
 import { describe, expect, it } from 'bun:test';

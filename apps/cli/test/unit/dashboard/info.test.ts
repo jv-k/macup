@@ -6,6 +6,7 @@ import {
   type InfoCache,
   infoArrived,
   infoCells,
+  infoDocks,
   infoLines,
   infoResolved,
   infoStarted,
@@ -20,14 +21,24 @@ const shown = (command: string, lines: string[]): InfoOutcome => ({
 });
 
 describe('infoCells', () => {
-  // Catches a sidebar that is not a third of the width, or runs past 36 to 48.
+  // Catches a sidebar that is not 41% of the width, or runs past 43 to 58.
   it.each([
-    [100, 36],
-    [120, 40],
-    [144, 48],
-    [200, 48],
+    [100, 43],
+    [110, 45],
+    [120, 49],
+    [200, 58],
   ])('takes %i columns to %i cells', (width, cells) => {
     expect(infoCells(width)).toBe(cells);
+  });
+});
+
+describe('infoDocks', () => {
+  // Catches a sidebar that docks on a screen too narrow for it, or floats on one wide enough.
+  it.each([
+    [109, false],
+    [110, true],
+  ])('docks at %i columns: %s', (width, docks) => {
+    expect(infoDocks(width)).toBe(docks);
   });
 });
 

@@ -220,3 +220,12 @@ The review of #532 found that the top bar did not match the owner's settled desi
 - The `macup` pill, the PLUGINS pill and the SHORTCUTS pill are pointed: the right end is the Powerline arrow U+E0B0 in the pill's fill. Where the terminal draws no powerline caps, by the same `roundPills` decision as the round caps, or where the theme gives no fill, as `mono` does, the end is a blank cell in the fill, the same width. The PLUGINS and SHORTCUTS pills are dark letters on the theme's muted colour, quieter than the brand pill. The command line's muted pill keeps its own colours.
 
 Alternatives considered: give the `macup` pill its room before the buttons. Rejected because it would turn the buttons' words into keys at widths where they show today, and how the tabs and buttons share a narrow bar is #547's. Make the theme's muted pill fill and its text the dark-on-grey pair. Rejected because the command line's section pills and the Selected card's tags read on that fill too, and the tags' coloured words would lose their contrast on a light grey.
+
+## Amendment: a wider Info sidebar that docks from 110 columns (2026-12-06)
+
+The owner's #445 Round 10 pick (2026-12-05) widens the Info sidebar by about a fifth (#566). This replaces the sizes in the Info sidebar amendment.
+
+- The sidebar is 41% of the width, from 43 to 58 columns. It was a third, from 36 to 48.
+- Below 110 columns, `I` opens the Info lines as a floating window. The line was 100 columns.
+
+Alternatives considered: none beyond the sizes it replaces. The owner set these in #445 Round 10, and the issue records no other option.

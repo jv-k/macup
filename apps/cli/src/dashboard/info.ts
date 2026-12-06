@@ -58,7 +58,7 @@ export const NO_INFO = 'This backend has no info command.';
 /** Cells a tab in a backend's output takes, so the columns `go version -m` prints stay apart. */
 const TAB_CELLS = 4;
 
-/** Cells the Info sidebar takes on a screen `width` wide: a third, from 36 to 48. */
+/** Cells the Info sidebar takes on a screen `width` wide: 41%, from 43 to 58. */
 export const infoCells = (width: number): number =>
   Math.min(INFO_MAX_CELLS, Math.max(INFO_MIN_CELLS, Math.floor(width * INFO_SHARE)));
 

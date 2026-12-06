@@ -147,17 +147,21 @@ export const PLUGIN_COUNT_MIN_WIDTH = 100;
  */
 export const BUTTON_WORDS_SHARE = 2 / 5;
 
-/** The Info sidebar's share of the terminal's width (#497). */
-export const INFO_SHARE = 1 / 3;
+/** The Info sidebar's share of the terminal's width (#497, #566). */
+export const INFO_SHARE = 0.41;
 
-/** Cells the Info sidebar takes at least, its border included (#497). */
-export const INFO_MIN_CELLS = 36;
+/**
+ * Cells the Info sidebar takes at least, its border included (#497, #566).
+ * The share already gives more from {@link INFO_DOCK_MIN_WIDTH} up, so the
+ * floor holds only if the share or the dock width changes.
+ */
+export const INFO_MIN_CELLS = 43;
 
-/** Cells the Info sidebar takes at most, its border included (#497). */
-export const INFO_MAX_CELLS = 48;
+/** Cells the Info sidebar takes at most, its border included (#497, #566). */
+export const INFO_MAX_CELLS = 58;
 
-/** Terminal columns below which I opens Info as a floating window rather than the sidebar (#497). */
-export const INFO_DOCK_MIN_WIDTH = 100;
+/** Terminal columns below which I opens Info as a floating window rather than the sidebar (#497, #566). */
+export const INFO_DOCK_MIN_WIDTH = 110;
 
 /** Cells between the package card and the Info sidebar (#497). */
 export const INFO_GAP = 1;

@@ -2,8 +2,7 @@
 // nothing to show draws a short title, one line that says why, and where it
 // helps what to do next, in words that name no key (#479). A backend's check
 // has a time limit, past which its tab is timed out, apart from failed, until
-// r checks it again. The doctor tab shows the system box and the doctor's
-// sections, and r runs them again.
+// r checks it again. The Doctor window's own states are in windows.test.tsx.
 
 import { describe, expect, it } from 'bun:test';
 import { SPINNER_FRAMES } from '../src/ui/theme';
@@ -93,7 +92,8 @@ describe('the blank, loading and error states', () => {
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
-      steps: async () => {},
+      // Escape closes the loading card over it (#446).
+      steps: (view) => view.pressEscape(),
       says: ['Checking', 'Waiting for 9 of 9 plugins to answer.'],
     },
     {
@@ -127,19 +127,6 @@ describe('the blank, loading and error states', () => {
         await view.press(() => view.mockInput.pressKey('o'));
       },
       says: ['No output yet', 'What a verb prints shows here while it runs.'],
-    },
-    {
-      state: 'the doctor tab when its checks fail',
-      options: { doctorFails: true },
-      steps: async (view) => {
-        await view.press(() => view.mockInput.pressTab({ shift: true }));
-        await view.answer();
-      },
-      says: [
-        'Doctor failed',
-        'The config check could not read the applist',
-        'Run the checks again.',
-      ],
     },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);
@@ -187,41 +174,6 @@ describe('the check time limit', () => {
       expect(activityLine(timedOut)).toContain('1 timed out: npm');
       expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
-    } finally {
-      await view.dispose();
-    }
-  });
-});
-
-describe('the doctor tab', () => {
-  it('shows the system box and the doctor sections, and r runs them again', async () => {
-    const view = await renderDashboard(120, 40);
-    try {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
-      await view.answer();
-      const report = view.captureCharFrame();
-      view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
-      const running = view.captureCharFrame();
-      await view.answer();
-
-      expect(report).toMatchSnapshot();
-      for (const text of [
-        '╭─ SYSTEM',
-        'Apple M4 Pro (arm64)',
-        'brew 4.4.6, npm 10.9.0',
-        'ENVIRONMENT',
-        '! PATH',
-        '↳ Put /opt/homebrew/bin before /usr/bin',
-        '1 ok, 1 warning, 1 error',
-        'r Run again',
-      ])
-        expect(report).toContain(text);
-      expect(running).toContain('Running checks');
-      expect(running).toContain(
-        'Checking the environment, the config, every plugin and the shell.',
-      );
-      expect(view.captureCharFrame()).toBe(report);
     } finally {
       await view.dispose();
     }

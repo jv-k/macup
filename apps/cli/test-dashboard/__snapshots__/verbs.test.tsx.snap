@@ -1,29 +1,29 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
+exports[`verbs opens the Update window with the output of the update it runs 1`] = `
+"  9 PLUGINS  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          Doctor   System   Help   About  
                                                                                                                         
- ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 1  All installed 4                                                           Update   Update all 0  1 / 1 │ 
- │     Name                                                             Installed  Latest     Pin     State           │ 
- │ ❯   typescript                                                       5.3.3                         ✔ Current       │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ typescript  5.3.3   ✔ Current                                                                                      │ 
- │  TRACKED   NPM                                                                                                     │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
- ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ → 1/1 Updating typescript…                                                                                         │ 
- │   updated typescript                                                                                               │ 
- │ ✔ Updated: typescript                                                                                              │ 
- │                                                                                                                    │ 
+ ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
+ │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
+ │    │   │ updated typescript                                                                                   │    │ 
+ │ ❯  │                                                                                                          │    │ 
+ │    │   ✔ Updated: typescript                                                                                  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │  ── Summary ───────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   ✔ Updated: 1 package                                                                                   │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ ╰────│                                                                                                          │────╯ 
+      │                                                                                                          │      
+ ╭─ Se│                                                                                                          │────╮ 
+ │ typ│                                                                                    Copy to clipboard     │    │ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
+ y Copy  ↑↓ Scroll  pgup pgdn Page                                                                            esc Close 
 "
 `;

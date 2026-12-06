@@ -18,16 +18,26 @@ import { visualWidth } from '../ui/width';
 import {
   ACTIVITY_ROWS,
   BAR_GAP,
+  BIG_WINDOW_FOOT_GAP,
+  BIG_WINDOW_MAX_WIDTH,
+  BIG_WINDOW_TOP_GAP,
   CARD_BORDER_ROWS,
   CARD_GAP,
   CARD_HEADER_ROWS,
   COLUMN_GAP,
   GLYPH_CELLS,
   HINT_ROWS,
+  PAGER_STATUS_GAP,
+  PAGER_STATUS_ROWS,
   RESULT_NAME_SHARE,
+  SHADOW_OFFSET_CELLS,
+  SHADOW_OFFSET_ROWS,
   TABLE_HEAD_ROWS,
   TAB_BAR_ROWS,
   TAB_GAP,
+  WINDOW_BORDER,
+  WINDOW_MARGIN,
+  WINDOW_PADDING,
   cardInner,
   screenInner,
 } from './layout';
@@ -285,3 +295,56 @@ export function fitColumns<Id extends string>(
   const spare = Math.max(0, inner - width());
   return kept.map((c, i) => (i === 0 ? { ...c, cells: c.cells + spare } : c));
 }
+
+/** Where a floating window sits on the screen, its border included (#446). */
+export interface WindowBox {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * The box of a large window, Update, Doctor or Help, on a screen `width` by
+ * `height`: as wide as fits up to its most, from one free row under the top
+ * bar down to a row above the activity line, which its shadow takes, so the
+ * activity line and the bottom bar stay in sight.
+ */
+export function bigWindowBox(width: number, height: number): WindowBox {
+  const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
+  const top = TAB_BAR_ROWS + BIG_WINDOW_TOP_GAP;
+  return {
+    left: Math.max(0, Math.floor((width - boxWidth) / 2)),
+    top,
+    width: boxWidth,
+    height: Math.max(0, height - top - BIG_WINDOW_FOOT_GAP - ACTIVITY_ROWS - HINT_ROWS),
+  };
+}
+
+/**
+ * A window `boxWidth` by `boxHeight` in the middle of the screen, cut to the
+ * screen less its margins and the room its shadow takes.
+ */
+export function centredBox(
+  boxWidth: number,
+  boxHeight: number,
+  width: number,
+  height: number,
+): WindowBox {
+  const w = Math.max(0, Math.min(boxWidth, width - 2 * WINDOW_MARGIN));
+  const h = Math.max(0, Math.min(boxHeight, height - 2 * SHADOW_OFFSET_ROWS));
+  return {
+    left: Math.max(0, Math.floor((width - w - SHADOW_OFFSET_CELLS) / 2)),
+    top: Math.max(0, Math.floor((height - h - SHADOW_OFFSET_ROWS) / 2)),
+    width: w,
+    height: h,
+  };
+}
+
+/** Cells a window's lines take inside its border and padding. */
+export const windowInner = (box: WindowBox): number =>
+  Math.max(0, box.width - WINDOW_BORDER - 2 * WINDOW_PADDING);
+
+/** Rows of lines a pager shows in `box`: inside the border, above its gap and its status row. */
+export const pagerRows = (box: WindowBox): number =>
+  Math.max(0, box.height - WINDOW_BORDER - PAGER_STATUS_GAP - PAGER_STATUS_ROWS);

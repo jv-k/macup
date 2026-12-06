@@ -111,11 +111,28 @@ import { type Tab, buildTabs } from './tabs';
 /** How a drawer line reads. */
 export type DrawerTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
 
+/** One package's step of a run, which the Update window heads with a rule (#446). */
+export interface RunStep {
+  /** Its place in the run, from 1, and the run's steps. */
+  readonly index: number;
+  readonly total: number;
+  /** What the verb does to it, as `Update` or `Install`. */
+  readonly action: string;
+  readonly name: string;
+  /** The plugin that runs it, and the kind of package. */
+  readonly backend: string;
+  readonly kind: string;
+  /** The row the step changes, so the window can show its versions. */
+  readonly key: string;
+}
+
 /** One line of the drawer the activity line opens into while a verb runs. */
 export interface DrawerLine {
   readonly tone: DrawerTone;
   /** Plain text: no ANSI, because the renderer styles it from {@link tone}. */
   readonly text: string;
+  /** The step a `step` line starts, when it is one package's. */
+  readonly step?: RunStep;
 }
 
 /** What a key asked the session to do. */
@@ -411,8 +428,9 @@ export class DashboardSession {
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
-  private say(tone: DrawerTone, text: string): void {
-    for (const listener of this.listeners) listener({ tone, text });
+  private say(tone: DrawerTone, text: string, step?: RunStep): void {
+    const line: DrawerLine = step === undefined ? { tone, text } : { tone, text, step };
+    for (const listener of this.listeners) listener(line);
   }
 
   private plugin(id: string): Plugin | undefined {
@@ -716,10 +734,20 @@ export class DashboardSession {
             begun = true;
           },
           onAttempt: async (plugin, ref, index, total, attempt) => {
-            changing(rowKey(plugin.manifest.id, ref.kind, ref.name));
+            const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
+            changing(key);
             this.say(
               'step',
               `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`,
+              {
+                index,
+                total,
+                action: verb === 'install' ? 'Install' : 'Update',
+                name: ref.name,
+                backend: plugin.manifest.id,
+                kind: ref.kind,
+                key,
+              },
             );
             await attempt();
           },

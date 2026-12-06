@@ -16,11 +16,12 @@
  * them reach the layer below. A binding holds its keys, a liveness test, its
  * action, a hint word with a drop rank, and a help row in a help group.
  *
- * The map holds the global keys, the table's, the bundles tab's and the
- * doctor's, the drawer while it has the scroll keys, and the modal layers: the
- * search overlay, a bundle's preview, an untrack's confirmation, the filter
- * being typed and the help. The search overlay passes every key it takes to
- * its hook, and its hint line follows its step (`search.ts`).
+ * The map holds the global keys, the table's and the bundles tab's, the
+ * drawer while it has the scroll keys, and the modal layers: the search
+ * overlay, a bundle's preview, an untrack's confirmation, the filter being
+ * typed and the floating window on top (#446): the loading card, Doctor,
+ * System, Help, About or Update. The search overlay passes every key it takes
+ * to its hook, and its hint line follows its step (`search.ts`).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -59,13 +60,26 @@ export interface TableTab {
   readonly marked?: boolean;
 }
 
-/** The open tab: a package table, the bundles tab or the doctor tab. */
+/** The open tab: a package table or the bundles tab. */
 export type Tab =
   | TableTab
   /** The bundles tab, on its bundle table or in the bundle Enter opened. */
-  | { readonly kind: 'bundles'; readonly open: boolean }
-  /** The doctor tab, and whether its checks run. */
-  | { readonly kind: 'doctor'; readonly checking: boolean };
+  | { readonly kind: 'bundles'; readonly open: boolean };
+
+/** A floating window (#446). The loading card opens by itself, and Update with a verb. */
+export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'update';
+
+/** The windows a key or a top bar button opens. */
+export type OpenableWindow = Exclude<WindowId, 'loading' | 'update'>;
+
+/** The window on top, and what its keys depend on. */
+export interface OpenWindow {
+  readonly id: WindowId;
+  /** Whether the doctor's checks run, which r waits for. */
+  readonly checking?: boolean;
+  /** Whether the update has finished, which y needs to copy it. */
+  readonly done?: boolean;
+}
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
 export type Modal =
@@ -73,8 +87,10 @@ export type Modal =
   | { readonly kind: 'overlay'; readonly overlay: Overlay }
   /** A bundle's preview of `verb`, planned or shown. */
   | { readonly kind: 'preview'; readonly verb: BundlePreview['verb']; readonly shows: boolean }
+  /** The floating window on top (#446): only it takes keys. */
+  | { readonly kind: 'window'; readonly window: OpenWindow }
   /** Update all's confirm dialog (#445): its buttons answer it. */
-  | { readonly kind: 'confirm' | 'confirm-all' | 'actions' | 'filter' | 'help' };
+  | { readonly kind: 'confirm' | 'confirm-all' | 'actions' | 'filter' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -94,8 +110,12 @@ export interface Mode {
 /** What a key does, for the dispatcher in `app.tsx` to carry out. */
 export type Action =
   | { readonly kind: 'quit' }
-  | { readonly kind: 'help' }
-  | { readonly kind: 'close-help' }
+  /** D, S, A or ?, or a top bar button: open that window over the Dashboard (#446). */
+  | { readonly kind: 'open-window'; readonly window: OpenableWindow }
+  /** esc or q, or a click outside it: close the window on top. */
+  | { readonly kind: 'close-window' }
+  /** y in a finished Update window: copy its output to the clipboard. */
+  | { readonly kind: 'copy' }
   /**
    * o shows the drawer, then gives it the scroll keys, or hides it when it
    * has no room or has them. Escape gives them back and leaves it shown.
@@ -105,10 +125,10 @@ export type Action =
   /** 1 to 9: open the tab at that place in the bar, counted from 0 here (#445). */
   | { readonly kind: 'open-tab'; readonly index: number }
   | { readonly kind: 'move'; readonly move: ScrollMove }
-  /** A scroll key for the drawer's output, the doctor's report or a bundle's preview. */
+  /** A scroll key for the drawer's output, a window's pager or a bundle's preview. */
   | {
       readonly kind: 'scroll';
-      readonly pane: 'drawer' | 'report' | 'preview';
+      readonly pane: 'drawer' | 'window' | 'preview';
       readonly move: ScrollMove;
     }
   | { readonly kind: 'filter' }
@@ -163,7 +183,7 @@ export type Action =
 type BundleVerb = Extract<VerbRequest['verb'], `bundle-${string}`>;
 
 /** The help's groups, in the order it shows them. */
-const HEADS = ['Navigate', 'Select', 'Act', 'View'] as const;
+const HEADS = ['Navigate', 'Select', 'Act', 'View', 'Windows'] as const;
 
 /** One group of keys in the help: its head, then each key and what it does. */
 export interface HelpGroup {
@@ -181,7 +201,6 @@ type LayerId =
   | 'drawer'
   | 'global'
   | 'table'
-  | 'doctor'
   | 'bundle-table'
   | 'bundle-open'
   | 'bundle-verbs';
@@ -240,6 +259,12 @@ const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
+/** The window on top, when one is. */
+const openWindow = (mode: Mode): OpenWindow | undefined =>
+  mode.modal?.kind === 'window' ? mode.modal.window : undefined;
+/** Whether the window on top pages its lines: Doctor, Help and Update. */
+const pages = (mode: Mode): boolean =>
+  ['doctor', 'help', 'update'].includes(openWindow(mode)?.id ?? '');
 
 /**
  * The help's rows, in the order it lists them in each group. A binding names
@@ -264,14 +289,20 @@ const HELP = {
   backOut: { group: 'Act', keys: 'x', says: 'Back out a bundle' },
   track: { group: 'Act', keys: 't', says: 'Track or untrack' },
   search: { group: 'Act', keys: 's', says: 'Search and track' },
-  check: { group: 'Act', keys: 'r', says: 'Check again' },
+  check: { group: 'Act', keys: 'r', says: 'Check again, or run the doctor again' },
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question' },
+  copy: { group: 'Act', keys: 'y', says: 'Copy a finished update to the clipboard' },
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
-  help: { group: 'View', keys: '?', says: 'Show this help' },
   escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
   quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
+  doctor: { group: 'Windows', keys: 'D', says: 'Check the setup and show how to fix it' },
+  system: { group: 'Windows', keys: 'S', says: 'Show the facts about this Mac' },
+  about: { group: 'Windows', keys: 'A', says: 'Show the version, the author and the homepage' },
+  help: { group: 'Windows', keys: '?', says: 'Show this help' },
+  pageWindow: { group: 'Windows', keys: 'space', says: 'Page down in a window' },
+  close: { group: 'Windows', keys: 'esc q', says: 'Close the window on top' },
 } as const satisfies Record<string, HelpRow>;
 
 /** The key that runs each entry of the Actions menu inside it (`actions.ts`). */
@@ -469,19 +500,6 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: 'r', word: 'Check', drop: 3 },
     help: HELP.check,
   },
-  // The doctor tab: the scroll keys move its report, and r runs its checks
-  // again once they are not running. A verb running does not stop it.
-  ...scrollBindings('doctor', (move) => ({ kind: 'scroll', pane: 'report', move }), {
-    row: { cap: ARROW_KEYS, word: 'Scroll', drop: 4 },
-  }),
-  {
-    layer: 'doctor',
-    takes: named('r'),
-    live: (mode) => mode.tab.kind === 'doctor' && !mode.tab.checking,
-    action: () => ({ kind: 'run-doctor' }),
-    hint: { cap: 'r', word: 'Run again', drop: 3 },
-    help: HELP.check,
-  },
   // a names the view it switches to.
   {
     layer: 'table',
@@ -561,10 +579,27 @@ const BINDINGS: readonly Binding[] = [
     layer: 'global',
     takes: typed('?'),
     live: always,
-    action: () => ({ kind: 'help' }),
+    action: () => ({ kind: 'open-window', window: 'help' }),
     hint: { cap: '?', word: 'Help' },
     help: HELP.help,
   },
+  // The windows the top bar's buttons open too (#446). Capitals, so a, s and
+  // d below them keep their own keys.
+  ...(
+    [
+      ['D', 'doctor', HELP.doctor],
+      ['S', 'system', HELP.system],
+      ['A', 'about', HELP.about],
+    ] as const
+  ).map(
+    ([cap, window, help]): Binding => ({
+      layer: 'global',
+      takes: typed(cap),
+      live: always,
+      action: () => ({ kind: 'open-window', window }),
+      help,
+    }),
+  ),
   {
     layer: 'global',
     takes: named('escape'),
@@ -732,24 +767,57 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'type' }),
     help: HELP.filter,
   },
-  // The help holds every other key while it is open: Escape or ? closes it, and q quits.
+  // The window on top holds every other key (#446). esc and q close it, ?
+  // closes the help too, a pager's scroll keys and space move through its
+  // lines, r runs the doctor again, and y copies a finished update. The
+  // bottom bar shows these keys, since no window shows hints of its own.
   {
-    layer: 'help',
-    takes: named('escape'),
+    layer: 'window',
+    takes: (key) => key.name === 'escape' || key.name === 'q',
     live: always,
-    action: () => ({ kind: 'close-help' }),
-    hint: { cap: 'esc', word: 'Close', drop: 1 },
-    help: HELP.escape,
+    action: () => ({ kind: 'close-window' }),
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.close,
   },
   {
-    layer: 'help',
+    layer: 'window',
     takes: typed('?'),
-    live: always,
-    action: () => ({ kind: 'close-help' }),
-    hint: { cap: '?', word: 'Help' },
+    live: (mode) => openWindow(mode)?.id === 'help',
+    action: () => ({ kind: 'close-window' }),
     help: HELP.help,
   },
-  quits('help'),
+  {
+    layer: 'window',
+    takes: named('r'),
+    live: (mode) => openWindow(mode)?.id === 'doctor' && openWindow(mode)?.checking !== true,
+    action: () => ({ kind: 'run-doctor' }),
+    hint: { cap: 'r', word: 'Run again', drop: 3 },
+    help: HELP.check,
+  },
+  {
+    layer: 'window',
+    takes: named('y'),
+    live: (mode) => openWindow(mode)?.id === 'update' && openWindow(mode)?.done === true,
+    action: () => ({ kind: 'copy' }),
+    hint: { cap: 'y', word: 'Copy', drop: 4 },
+    help: HELP.copy,
+  },
+  ...scrollBindings(
+    'window',
+    (move) => ({ kind: 'scroll', pane: 'window', move }),
+    {
+      row: { cap: ARROW_KEYS, word: 'Scroll', drop: 2 },
+      page: { cap: 'pgup pgdn', word: 'Page', drop: 1 },
+    },
+    pages,
+  ),
+  {
+    layer: 'window',
+    takes: named('space'),
+    live: pages,
+    action: () => ({ kind: 'scroll', pane: 'window', move: 'page-down' }),
+    help: HELP.pageWindow,
+  },
   // A bundle's preview, while it is planned or shows. Once it shows, the key
   // PREVIEW_CONFIRM names runs it, Enter for an install and y for a back-out,
   // so a bare Enter backs nothing out (ADR 0039), and the scroll keys scroll
@@ -795,8 +863,6 @@ function tabLayers(tab: Tab): readonly LayerId[] {
   switch (tab.kind) {
     case 'table':
       return ['table'];
-    case 'doctor':
-      return ['doctor'];
     case 'bundles':
       return [tab.open ? 'bundle-open' : 'bundle-table', 'bundle-verbs'];
   }

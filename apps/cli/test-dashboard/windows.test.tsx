@@ -1,0 +1,188 @@
+// The floating windows (#446): Doctor, System, Help and About open on their
+// key and on their top bar button, and close on esc, on q and on a click
+// outside them. The loading card closes by itself once every plugin has
+// answered. Doctor groups its checks and runs them again on r, Update shows
+// the run and copies it, and the large windows page their lines.
+
+import { describe, expect, it } from 'bun:test';
+import { act } from 'react';
+import { GLYPHS } from '../src/ui/theme';
+import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
+
+/** Run a mouse gesture, then draw the frame. */
+async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
+  await act(async () => run(view.mockMouse));
+  await view.renderOnce();
+}
+
+/** The cell where `text` first starts in the frame. */
+function locate(view: View, text: string): { x: number; y: number } {
+  const lines = view.captureCharFrame().split('\n');
+  const y = lines.findIndex((line) => line.includes(text));
+  if (y < 0) throw new Error(`${text} is not in the frame`);
+  return { x: (lines[y] as string).indexOf(text), y };
+}
+
+/** A window's title as its top edge draws it. */
+const titled = (title: string) => `─ ${title} ─`;
+
+/** The status row of a pager: the lowest row that says which lines show. */
+const statusRow = (view: View): string =>
+  [...view.captureCharFrame().split('\n')]
+    .reverse()
+    .find((line) => /Lines \d+ to \d+ of \d+|\d+-\d+ of \d+/.test(line)) ?? '';
+
+describe('the floating windows', () => {
+  // Catches a window that one of its ways out cannot close, a top bar button
+  // that opens nothing, and a window that leaves the Dashboard changed.
+  it.each([
+    { name: 'Doctor', key: 'D' },
+    { name: 'System', key: 'S' },
+    { name: 'Help', key: '?' },
+    { name: 'About', key: 'A' },
+  ])(
+    'opens $name on $key and on its button, and closes it on esc, q and a click outside',
+    async ({ name, key }) => {
+      const view = await renderDashboard(120, 40);
+      try {
+        await view.answer();
+        const dashboard = view.captureCharFrame();
+
+        await pressKey(view, key);
+        await view.answer();
+        expect(view.captureCharFrame()).toContain(titled(name));
+        await view.pressEscape();
+        expect(view.captureCharFrame()).toBe(dashboard);
+
+        await pressKey(view, key);
+        await pressKey(view, 'q');
+        expect(view.captureCharFrame()).toBe(dashboard);
+        expect(view.quits).toEqual([]);
+
+        const button = locate(view, ` ${name} `);
+        await gesture(view, (m) => m.click(button.x + 1, button.y));
+        expect(view.captureCharFrame()).toContain(titled(name));
+        // The screen's bottom left corner is outside every window.
+        await gesture(view, (m) => m.click(0, 39));
+        expect(view.captureCharFrame()).toBe(dashboard);
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+
+  // Catches a loading card that waits for a key to close, and one that opens
+  // again when r checks every plugin after the first load.
+  it('shows each plugin in the loading card while it checks, and closes it once all have answered', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      const loading = view.captureCharFrame();
+      expect(loading).toContain(titled('Checking for updates'));
+      expect(loading).toContain('Checked 0 / 9 plugins');
+      expect(loading).toMatch(/◐ brew +Checking/);
+
+      await view.answer();
+      expect(view.captureCharFrame()).not.toContain('Checking for updates');
+
+      view.hold();
+      await pressKey(view, 'r');
+      const again = view.captureCharFrame();
+      expect(again).not.toContain('Checking for updates');
+      expect(again).toContain('Checking 9 of 9 plugins');
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches checks that lose their group or their fix, and an r that does
+  // not run them again.
+  it('groups the doctor checks under a rule that counts them, and r runs them again', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openDoctor(view);
+      const report = view.captureCharFrame();
+      for (const text of [
+        `${GLYPHS.error} 1 passed, 1 warning, 1 error`,
+        '── Environment ',
+        ' 2 checks ──',
+        '! PATH  Homebrew is not first on PATH',
+        `${GLYPHS.trace} Put /opt/homebrew/bin before /usr/bin`,
+        '── Plugins ',
+        'r Run again',
+      ])
+        expect(report).toContain(text);
+      expect(report.split('\n')[0]).not.toContain('DOCTOR');
+
+      view.hold();
+      await pressKey(view, 'r');
+      expect(view.captureCharFrame()).toMatch(/◐ Checking/);
+      await view.answer();
+      expect(view.captureCharFrame()).toBe(report);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an update that opens no window, a step without its heading rule,
+  // and a copy that carries colour or never says it copied.
+  it('runs u in the Update window, then copies the run as plain text on y', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.npm);
+      await pressKey(view, 'u');
+      await view.answer();
+      const done = view.captureCharFrame();
+      expect(done).toContain(titled('Update finished'));
+      expect(done).toMatch(/── 1 of 1 {3}Update typescript {2}5\.3\.3 → 5\.4\.0 ─+ npm ──/);
+      expect(done).toContain(`${GLYPHS.success} Updated: typescript`);
+      expect(done).toContain('── Summary ');
+      expect(done).toContain('Copy to clipboard');
+
+      await pressKey(view, 'y');
+      expect(view.copies).toHaveLength(1);
+      expect(view.copies[0]).toContain('1 of 1  Update typescript  5.3.3 → 5.4.0  (npm)');
+      expect(view.copies[0]).toContain(`${GLYPHS.success} Updated: typescript`);
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: checking for ANSI on purpose
+      expect(view.copies[0]).not.toMatch(/\x1b/);
+      expect(view.captureCharFrame()).toContain(`${GLYPHS.success} Copied`);
+      await view.wait(2000);
+      expect(view.captureCharFrame()).toContain('Copy to clipboard');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a pager that counts its lines wrong or does not move on space,
+  // G, the wheel or the arrows.
+  it('pages the help on space and G, and the wheel and the arrows scroll it', async () => {
+    const view = await renderDashboard(80, 24);
+    try {
+      await view.answer();
+      await pressKey(view, '?');
+      const first = statusRow(view);
+      const [, rows = '0', total = '0'] = first.match(/(?:Lines 1 to |1-)(\d+) of (\d+)/) ?? [];
+      expect(first).toMatch(/(Lines 1 to \d+ of \d+|1-\d+ of \d+)/);
+      expect(Number(total)).toBeGreaterThan(Number(rows));
+
+      await view.press(() => view.mockInput.pressKey(' '));
+      expect(statusRow(view)).toMatch(
+        new RegExp(`(Lines ${Number(rows) + 1} to|${Number(rows) + 1}-)`),
+      );
+      await view.press(() => view.mockInput.pressKey('G'));
+      expect(statusRow(view)).toMatch(
+        new RegExp(`(to ${total} of ${total}|-${total} of ${total})`),
+      );
+      await view.press(() => view.mockInput.pressKey('g'));
+      expect(statusRow(view)).toBe(first);
+
+      const body = locate(view, 'About macup');
+      await gesture(view, (m) => m.scroll(body.x, body.y + 2, 'down'));
+      expect(statusRow(view)).toMatch(/(Lines 4 to|4-)/);
+      await view.press(() => view.mockInput.pressArrow('up'));
+      expect(statusRow(view)).toMatch(/(Lines 3 to|3-)/);
+    } finally {
+      await view.dispose();
+    }
+  });
+});

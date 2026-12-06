@@ -7,7 +7,9 @@
  * when N tracked packages have an update, `✔` in the good colour when every
  * one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
- * tab. A click on a tab opens it.
+ * tab. A click on a tab opens it. At the right end sit the buttons that open
+ * the floating windows (#446): Doctor, System and About, each opened by a
+ * click as its key opens it.
  *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
@@ -24,6 +26,7 @@ import {
   BUTTON_PADDING,
   CARD_HEADER_ROWS,
   CLIP_GAP,
+  CONTROL_GAP,
   PILL_PADDING,
   TAB_BAR_ROWS,
   TAB_GAP,
@@ -71,10 +74,21 @@ const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_G
 const countText = (plugins: number, short: boolean): string =>
   `${spaces(PILL_PADDING)}${plugins}${short ? '' : ' PLUGINS'}${spaces(PILL_PADDING)}`;
 
+/** A button at the right end of the top bar, which opens a window. */
+export interface BarButton {
+  readonly label: string;
+  readonly onPress: () => void;
+}
+
+/** Cells the top bar's buttons take, each after a gap. */
+const buttonsCells = (buttons: readonly BarButton[]): number =>
+  buttons.reduce((sum, b) => sum + CONTROL_GAP + headerButtonCells(b.label), 0);
+
 /**
  * The top bar: the plugin count, then the tabs that fit around the open one,
- * `width` cells in all, with the hidden tabs counted at each end. A click on
- * a tab, or on a count of hidden tabs, calls `onOpen` with the tab's place.
+ * then the window buttons at the right end, `width` cells in all, with the
+ * hidden tabs counted at each end. A click on a tab, or on a count of hidden
+ * tabs, calls `onOpen` with the tab's place.
  */
 export function TabBar({
   tabs,
@@ -84,6 +98,7 @@ export function TabBar({
   selected,
   width,
   badges,
+  buttons = [],
   colors,
   onOpen,
 }: {
@@ -96,11 +111,13 @@ export function TabBar({
   selected: number;
   width: number;
   badges: boolean;
+  /** The window buttons at the right end, which show only where the bar has room for them. */
+  buttons?: readonly BarButton[];
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
   const count = countText(plugins, short);
-  const room = width - visualWidth(count) - CLIP_GAP;
+  const room = width - visualWidth(count) - CLIP_GAP - buttonsCells(buttons);
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
   let [start, end] = tabWindow(cells, selected, room);
   // A clipped bar keeps room for an arrow at each end, wide enough for any count.
@@ -151,6 +168,13 @@ export function TabBar({
   return (
     <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
       {parts}
+      <box flexGrow={1} />
+      {buttons.map((button) => (
+        <box key={button.label} flexDirection="row" flexShrink={0}>
+          <text>{spaces(CONTROL_GAP)}</text>
+          <HeaderButton label={button.label} live colors={colors} onPress={button.onPress} />
+        </box>
+      ))}
     </box>
   );
 }

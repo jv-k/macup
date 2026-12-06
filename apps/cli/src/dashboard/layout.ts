@@ -67,6 +67,54 @@ export const WINDOW_PADDING = 2;
 /** Cells a floating window keeps clear of the screen's sides at the least. */
 export const WINDOW_MARGIN = 2;
 
+/** Cells a floating window's drop shadow sits to the right of the window (#446). */
+export const SHADOW_OFFSET_CELLS = 2;
+
+/** Rows a floating window's drop shadow sits below the window (#446). */
+export const SHADOW_OFFSET_ROWS = 1;
+
+/** The widest a large window grows: Update, Doctor and Help (#446). */
+export const BIG_WINDOW_MAX_WIDTH = 108;
+
+/** Rows kept free between the top bar and a large window (#446). */
+export const BIG_WINDOW_TOP_GAP = 1;
+
+/** Rows a large window keeps free above the activity line, for its shadow. */
+export const BIG_WINDOW_FOOT_GAP = 1;
+
+/** Rows between a pager's lines and its status row. */
+export const PAGER_STATUS_GAP = 1;
+
+/** Rows a pager's status row takes. */
+export const PAGER_STATUS_ROWS = 1;
+
+/** Cells a window line starts in from the window's padding: its glyph or its text (#446). */
+export const WINDOW_LINE_INDENT = 1;
+
+/** Cells between a heading rule's step count and its title, as in `── 3 of 11   Upgrade fd`. */
+export const HEAD_LEAD_GAP = 3;
+
+/** Rule cells at either end of a heading rule. */
+export const HEAD_RULE_CELLS = 2;
+
+/** The longest a check's name column grows in the Doctor window, past which a name is cut. */
+export const CHECK_NAME_MAX = 18;
+
+/** Cells between a label column and its value: a check's name, a key, a fact's label. */
+export const LABEL_GAP = 2;
+
+/** Rows between the System window's facts and its frame, and the About window's blocks. */
+export const WINDOW_BLOCK_GAP = 1;
+
+/** The widest the System and About windows grow. */
+export const SMALL_WINDOW_MAX_WIDTH = 72;
+
+/** Cells the loading card's list takes: a plugin's glyph, its name and how its check went. */
+export const LOADING_LIST_CELLS = 44;
+
+/** Cells between the loading card's list of plugins and its brand. */
+export const BRAND_GAP = 4;
+
 /** Cells between the two buttons of a confirm dialog. */
 export const DIALOG_BUTTON_GAP = 2;
 
@@ -78,6 +126,9 @@ export const DIALOG_BUTTON_PADDING = 1;
 
 /** The packages a confirm dialog lists before it says how many more there are. */
 export const DIALOG_LIST_ROWS = 8;
+
+/** Terminal columns below which the top bar leaves out its window buttons, so the tabs keep their room (#446). */
+export const WINDOW_BUTTONS_MIN_WIDTH = 100;
 
 /** Terminal columns below which the top bar's plugin count shows only its number (#445). */
 export const PLUGIN_COUNT_MIN_WIDTH = 100;

@@ -1,5 +1,6 @@
 // The dashboard's tab bar (ADR 0064, #260, #445): an ALL tab, one tab for each
-// backend and a doctor tab, in capitals, the open one in the accent colour and
+// backend and a bundles tab, in capitals, the window buttons at its right end
+// where it has room for them (#446), the open one in the accent colour and
 // underlined, and Tab, Shift-Tab and 1 to 9 moving between them. Frames at five
 // terminal sizes show the size rule reach the bar: every marked tab, then a
 // window around the open tab with the hidden tabs counted at each end, then no
@@ -32,6 +33,8 @@ describe('tab bar', () => {
   it('moves the open tab with Tab and back with Shift-Tab, wrapping at the ends', async () => {
     const view = await renderDashboard(140, 30);
     try {
+      // Escape closes the loading card, which holds the keys while it shows (#446).
+      await view.pressEscape();
       expect(openTab(view)).toBe('ALL');
 
       await act(async () => view.mockInput.pressTab());
@@ -43,7 +46,7 @@ describe('tab bar', () => {
         view.mockInput.pressTab({ shift: true });
       });
       await view.renderOnce();
-      expect(openTab(view)).toBe('DOCTOR');
+      expect(openTab(view)).toBe('BUNDLES');
     } finally {
       await view.dispose();
     }
@@ -53,17 +56,18 @@ describe('tab bar', () => {
     const view = await renderDashboard(80, 24);
     try {
       await view.answer();
-      // Monokai's accent and comment colours, and its warning colour on brew's update count.
+      // Monokai Modern's accent and comment colours, and its warning colour on
+      // brew's update count, on its own background (#446).
       expect(view.styleOf('ALL')).toEqual([
         {
           text: 'ALL',
-          fg: '#e6db74',
-          bg: '#00000000',
+          fg: '#ffd866',
+          bg: '#2d2a2e',
           attributes: TextAttributes.BOLD | TextAttributes.UNDERLINE,
         },
       ]);
-      expect(view.styleOf('BREW').map((run) => run.fg)).toEqual(['#75715e']);
-      expect(view.styleOf(`${GLYPHS.down}1`).map((run) => run.fg)).toEqual(['#fd971f']);
+      expect(view.styleOf('BREW').map((run) => run.fg)).toEqual(['#939293']);
+      expect(view.styleOf(`${GLYPHS.down}1`).map((run) => run.fg)).toEqual(['#fc9867']);
     } finally {
       await view.dispose();
     }
@@ -74,13 +78,13 @@ describe('tab bar', () => {
     try {
       await view.answer();
       const bar = () => view.captureCharFrame().split('\n')[0] as string;
-      expect(bar()).toMatch(/ 3›\s*$/);
+      expect(bar()).toMatch(/ 2›\s*$/);
 
       await act(async () => view.mockInput.pressKey('9'));
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
       // The count of plugins opens the bar, only its number under 100 columns.
-      expect(bar()).toMatch(/^ {2}9 {2}‹3 PNPM /);
+      expect(bar()).toMatch(/^ {2}9 {2}‹2 NPM /);
     } finally {
       await view.dispose();
     }

@@ -12,8 +12,10 @@ import {
   FILL_ROLES,
   ROLES,
   type Role,
+  TEXT_ROLES,
   THEMES,
   THEME_NAMES,
+  fallback256,
   paint,
   setPillStyle,
   setTheme,
@@ -115,6 +117,43 @@ describe('the theme set', () => {
       return;
     }
     expect(contrast(fillSpec, textSpec)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // #446: a scheme that paints its own background picks every text colour
+  // for it, so a role that falls under 4.5:1 on the background or on a
+  // floating window's fill is unreadable whatever the terminal is.
+  it.each(
+    THEME_NAMES.filter((theme) => THEMES[theme].colors.screen !== '').flatMap((theme) =>
+      (['screen', 'panel'] as const).flatMap((fill) =>
+        TEXT_ROLES.map((role) => ({ theme, fill, role })),
+      ),
+    ),
+  )("keeps the $theme theme's $role at 4.5:1 or more on its $fill", ({ theme, fill, role }) => {
+    const colors = THEMES[theme].colors as Record<Role, string>;
+    const [fillSpec, textSpec] = [sgrColor(colors[fill]), sgrColor(colors[role])];
+    expect(fillSpec, `${theme}.${fill}`).toBeDefined();
+    expect(textSpec, `${theme}.${role}`).toBeDefined();
+    if (fillSpec && textSpec) expect(contrast(fillSpec, textSpec)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // #446: a terminal of 256 colours, Apple's Terminal among them, draws a
+  // 24-bit parameter wrong or not at all.
+  it('gives every 24-bit colour a 256-colour fallback near it, and keeps the palette ones', () => {
+    for (const theme of THEME_NAMES) {
+      const colors = THEMES[theme].colors as Record<Role, string>;
+      const fallback = fallback256(colors);
+      for (const role of ROLES) {
+        const params = colors[role];
+        if (!/^[34]8;2;/.test(params)) {
+          expect(fallback[role], `${theme}.${role}`).toBe(params);
+          continue;
+        }
+        expect(fallback[role].slice(0, 5), `${theme}.${role}`).toBe(`${params.slice(0, 2)};5;`);
+        const [was, now] = [sgrColor(params), sgrColor(fallback[role])];
+        // Near enough to read as the same colour: within a step of the cube.
+        if (was && now) expect(contrast(was, now), `${theme}.${role}`).toBeLessThan(1.6);
+      }
+    }
   });
 
   it('keeps the pill inverted and bold in the no-colour theme, with no colour at all', () => {

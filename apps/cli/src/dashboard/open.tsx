@@ -22,10 +22,11 @@ import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
-import { THEMES, currentTheme, roundPills } from '../ui/theme';
+import { currentTheme, roundPills, themeColors, trueColor } from '../ui/theme';
 import { Dashboard } from './app';
 import { loadBundles } from './bundles';
 import { checkBackend } from './checks';
+import { copyText } from './clipboard';
 import { authorizeOnNormalScreen } from './elevate';
 import { trackedPackages } from './rows';
 import { DashboardSession } from './session';
@@ -89,7 +90,18 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
     bundles: bundleDeps,
   });
-  const colors = THEMES[deps.color ? currentTheme() : 'mono'].colors;
+  // A terminal without 24-bit colour, Apple's Terminal among them, gets the
+  // theme's 256-colour fallback (#446).
+  const colors = themeColors(deps.color ? currentTheme() : 'mono', trueColor(deps.env));
+  // Copy to clipboard goes through OSC 52, but for Apple's Terminal, which
+  // does not take it, where pbcopy runs through the runner (#446).
+  const appleTerminal = deps.env.TERM_PROGRAM === 'Apple_Terminal';
+  const copy = (text: string) =>
+    copyText(text, {
+      osc52: (t) => !appleTerminal && renderer.copyToClipboardOSC52(t),
+      exec: deps.exec,
+      signal,
+    });
   const restoreStream = deps.streamTo?.(session.sink);
   const root = createRoot(renderer);
   try {
@@ -107,6 +119,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           tracked={tracked}
           check={check}
           doctor={doctor}
+          copy={copy}
           bundles={bundles}
           session={session}
           colors={colors}

@@ -1,15 +1,17 @@
 // The gallery (#333): every view of the dashboard at 80x24, 120x40 and 200x60,
-// under the default theme (monokai), basic and mono, committed so a change to
-// any surface shows up as a diff a person can read. A theme sets colours only,
-// so basic draws the same characters as monokai, and mono differs only where
-// a key cap trades its background for brackets. The snapshot keeps the
-// monokai frame whole and, for mono, only the rows that differ.
+// under the default theme (Monokai Modern), basic and mono, committed so a
+// change to any surface shows up as a diff a person can read. A theme sets
+// colours only, so basic draws the same characters as Monokai Modern, and mono
+// differs only where a key cap trades its background for brackets. The
+// snapshot keeps the Monokai Modern frame whole and, for mono, only the rows
+// that differ. The floating windows (#446) are scenes of their own: the
+// loading card, Doctor, System, Help, About and Update.
 //
 // A frame's run of identical rows, the empty part of a tall table, is kept
 // as its first row and a count, so the tall frames stay short enough to read.
 
 import { describe, expect, it } from 'bun:test';
-import type { ThemeName } from '../src/ui/theme';
+import { DEFAULT_THEME, type ThemeName } from '../src/ui/theme';
 import {
   BREW_ONLY,
   BUNDLED,
@@ -34,7 +36,7 @@ interface Scene {
 }
 
 const SCENES: readonly Scene[] = [
-  { name: 'ALL, checking', options: { applist: '' }, steps: async () => {} },
+  { name: 'loading card, checking', options: { applist: '' }, steps: async () => {} },
   { name: 'ALL, tracked', steps: (view) => view.answer() },
   {
     name: 'ALL, all installed',
@@ -61,14 +63,22 @@ const SCENES: readonly Scene[] = [
       await key(view, 'a');
     },
   },
+  { name: 'doctor window', steps: openDoctor },
+  { name: 'doctor window, failed', options: { doctorFails: true }, steps: openDoctor },
   {
-    name: 'DOCTOR',
-    steps: openDoctor,
+    name: 'system window',
+    steps: async (view) => {
+      await view.answer();
+      await key(view, 'S');
+      await view.answer();
+    },
   },
   {
-    name: 'DOCTOR, failed',
-    options: { doctorFails: true },
-    steps: openDoctor,
+    name: 'about window',
+    steps: async (view) => {
+      await view.answer();
+      await key(view, 'A');
+    },
   },
   {
     name: 'BUNDLES, read',
@@ -152,10 +162,18 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
-    name: 'help',
+    name: 'help window',
     steps: async (view) => {
       await view.answer();
       await key(view, '?');
+    },
+  },
+  {
+    name: 'help window, paged to the end',
+    steps: async (view) => {
+      await view.answer();
+      await key(view, '?');
+      await key(view, 'G');
     },
   },
   {
@@ -166,7 +184,7 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
-    name: 'drawer, a verb running',
+    name: 'update window, running',
     steps: async (view) => {
       await openTab(view, TAB.npm);
       view.hold();
@@ -174,7 +192,7 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
-    name: 'drawer, a verb done',
+    name: 'update window, finished',
     steps: async (view) => {
       await openTab(view, TAB.npm);
       await key(view, 'u');
@@ -197,7 +215,7 @@ const SIZES = [
 ] as const;
 
 /** The themes the gallery draws in: the default, the terminal's own colours, and none. */
-const THEMES: readonly ThemeName[] = ['monokai', 'basic', 'mono'];
+const THEMES: readonly ThemeName[] = [DEFAULT_THEME, 'basic', 'mono'];
 
 /** `frame` with each run of identical rows kept as its first row and a count. */
 function collapse(frame: string): string {
@@ -240,9 +258,9 @@ describe('the gallery', () => {
         await view.dispose();
       }
     }
-    const [monokai = '', basic = '', mono = ''] = frames;
+    const [modern = '', basic = '', mono = ''] = frames;
 
-    expect(basic).toBe(monokai);
-    expect(`${collapse(monokai)}\n\nmono:\n${rowsThatDiffer(monokai, mono)}\n`).toMatchSnapshot();
+    expect(basic).toBe(modern);
+    expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
   });
 });

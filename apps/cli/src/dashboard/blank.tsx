@@ -3,7 +3,7 @@
  * still loading, or a check that did not load. Each state is a short title
  * after its glyph, one line that says why, and, where it helps, one that says
  * what to do next, so no panel is ever a bare line or a blank. The table, the
- * detail strip, the drawer, the search overlay and the doctor tab all draw
+ * detail strip, the drawer and the search overlay all draw
  * their states here, so the states keep one look.
  *
  * No state names a key (#479): a key hint shows only in the hint line and the
@@ -172,24 +172,6 @@ export const searchFailed = (reason: string): BlankState => ({
   role: 'bad',
   title: 'Search failed',
   why: reason,
-});
-
-/** The doctor tab's state while its checks run. */
-export const doctorRunning = (spinner: string): BlankState => ({
-  glyph: spinner,
-  role: 'muted',
-  title: 'Running checks',
-  why: 'Checking the environment, the config, every plugin and the shell.',
-});
-
-/** The doctor tab's state when its checks did not finish. */
-export const doctorFailed = (reason: string): BlankState => ({
-  glyph: GLYPHS.error,
-  role: 'bad',
-  title: 'Doctor failed',
-  why: reason,
-  // Its checks run again whenever they are not running, a verb or none.
-  next: 'Run the checks again.',
 });
 
 /**

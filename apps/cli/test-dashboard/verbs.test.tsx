@@ -1,5 +1,5 @@
-// The dashboard's verbs (ADR 0064, #263): a verb opens the activity line into
-// a drawer of its output, and the cursor follows the package it is changing,
+// The dashboard's verbs (ADR 0064, #263): an update opens the Update window
+// with its output (#446), and the cursor follows the package it is changing,
 // onto the ALL tab when the open tab does not hold it.
 
 import { describe, expect, it } from 'bun:test';
@@ -18,7 +18,7 @@ function press(view: View, key: 'up' | 'down' | 'space' | 'tab' | 'shift+tab'): 
 const NPM_TAB = 2;
 
 describe('verbs', () => {
-  it('opens the drawer with the output of the verb it runs', async () => {
+  it('opens the Update window with the output of the update it runs', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
@@ -53,6 +53,8 @@ describe('verbs', () => {
       // The verb waits behind the gate, so the frame is taken while it runs.
       view.hold();
       await view.press(() => view.mockInput.pressKey('u'));
+      // Escape closes the Update window over the table while the update runs.
+      await view.pressEscape();
       const frame = view.captureCharFrame();
       const cursorRow = frame.split('\n').find((line) => line.includes(GLYPHS.cursor));
 

@@ -12,6 +12,7 @@ import { useColor as useColorFn } from '../runtime';
 import { renderAppleLogo } from './logo';
 import { GLYPHS, type Style, hasFill, paint, pillEnd, roundPills } from './theme';
 import { splitLeadingSpaces, visualWidth, wrapAnsiToWidth } from './width';
+import { renderWordmark } from './wordmark';
 
 // Re-exported so existing importers (ui/pager, tests) keep importing
 // visualWidth from ui/log; the implementation now lives in ui/width, shared
@@ -559,6 +560,18 @@ export function formatColumns(
  *
  * The description wraps to the remaining column width so it never
  * overflows the terminal or leaks under the logo.
+ *
+ * With `art: 'wordmark'`, as `--help` asks, the macup wordmark sits on top
+ * and the version below it, as in the Dashboard's About window, and no
+ * Apple is drawn:
+ *
+ *   ┏┳┓┏━┓┏━╸╻ ╻┏━┓
+ *   ┃┃┃┣━┫┃  ┃ ┃┣━┛
+ *   ╹ ╹╹ ╹┗━╸┗━┛╹
+ *
+ *    v1.0.0
+ *
+ *   • Author:   ...
  */
 export function splashBlock(opts: {
   version: string;
@@ -568,15 +581,30 @@ export function splashBlock(opts: {
   color?: boolean;
   /** Set false to omit the Apple logo and render the header block alone. */
   logo?: boolean;
+  /** `wordmark` draws the macup wordmark above the version in place of the Apple beside it. */
+  art?: 'apple' | 'wordmark';
   /** Override terminal width (mostly for tests). Defaults to stdout.columns || 80. */
   termWidth?: number;
 }): string {
   const color = opts.color ?? useColorFn();
+  const termWidth = opts.termWidth ?? process.stdout.columns ?? 80;
+  if (opts.art === 'wordmark') {
+    const p = paint(color);
+    return [
+      renderWordmark(color),
+      '',
+      badge(`v${opts.version}`, color),
+      '',
+      `${SYM.bullet} Author:   ${opts.author}`,
+      `${SYM.bullet} Homepage: ${p.underline(opts.homepage)}`,
+      '',
+      ...wrapText(opts.description, Math.max(24, termWidth - 2)).map((l) => p.muted(l)),
+    ].join('\n');
+  }
   const logo = opts.logo === false ? '' : renderAppleLogo({ color, scale: 0.76 });
   const logoWidth = Math.max(0, ...logo.split('\n').map(visualWidth));
 
   const gap = 3;
-  const termWidth = opts.termWidth ?? process.stdout.columns ?? 80;
 
   // Author/Homepage lines can't be wrapped (URL + name are atomic), so
   // their plain width sets a hard floor on the right column. If that

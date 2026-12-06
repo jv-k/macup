@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { splashBlock, visualWidth } from '../../../src/ui/log';
+import { APPLE_LOGO } from '../../../src/ui/logo';
+import { renderWordmark } from '../../../src/ui/wordmark';
 
 const baseOpts = {
   version: '1.0.0',
@@ -74,5 +76,24 @@ describe('splashBlock', () => {
     const out = splashBlock({ ...baseOpts, termWidth: 100 });
     const widest = Math.max(...out.split('\n').map((l) => visualWidth(l)));
     expect(widest).toBeLessThanOrEqual(100);
+  });
+
+  it('draws the wordmark with the version below it, and no Apple, as `--help` asks', () => {
+    const out = splashBlock({ ...baseOpts, termWidth: 80, art: 'wordmark' });
+    const lines = out.split('\n');
+    const mark = renderWordmark(false).split('\n');
+    expect(lines.slice(0, mark.length)).toEqual(mark);
+    expect(lines[mark.length]).toBe('');
+    expect(lines[mark.length + 1]).toContain('v1.0.0');
+    expect(out).not.toContain('macup v1.0.0');
+    expect(out).toContain('• Author:   John Valai <git@jvk.to>');
+    // The Apple's first row, which no other line of the block holds.
+    expect(out).not.toContain((APPLE_LOGO[1] as string).trim());
+  });
+
+  it('wraps the description of the wordmark layout to a narrow terminal', () => {
+    const out = splashBlock({ ...baseOpts, termWidth: 50, art: 'wordmark' });
+    const widest = Math.max(...out.split('\n').map((l) => visualWidth(l)));
+    expect(widest).toBeLessThanOrEqual(50);
   });
 });

@@ -68,6 +68,7 @@ export function buildHelp(deps: CliDeps): string {
       author: 'John Valai <git@jvk.to>',
       homepage: 'https://github.com/jv-k/macup',
       color,
+      art: 'wordmark',
     }),
   );
   say('');

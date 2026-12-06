@@ -11,6 +11,7 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { BackupStore } from '../config/backup';
+import { print } from '../ui/log';
 import { confirm, confirmed } from '../ui/prompt';
 
 /** Injected so the confirmation and output are the caller's, keeping the decision logic testable. */
@@ -57,7 +58,7 @@ export async function runCleanupAction(_args: ParsedArgs, deps: CliDeps): Promis
       });
       return confirmed(ans);
     },
-    print: (s) => console.log(s),
+    print,
   });
 }
 

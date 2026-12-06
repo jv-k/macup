@@ -16,6 +16,7 @@ import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { completionScript } from '../completions';
 import type { Plugin } from '../plugins/types';
+import { print } from '../ui/log';
 import { type Shell, resolveShellArg } from './shell';
 
 export type { Shell };
@@ -157,7 +158,7 @@ export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Pr
     home: deps.home,
     env: deps.env,
   });
-  console.log(formatInstallReport(report));
+  print(formatInstallReport(report));
 }
 
 /** `macup install-completions [shell]`. */

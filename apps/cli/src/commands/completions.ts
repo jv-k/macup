@@ -14,13 +14,14 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { completionScript } from '../completions';
+import { printDirect } from '../ui/log';
 import { resolveShellArg } from './shell';
 
 /** `macup completions <shell>`: emit the script to stdout, for redirecting into a dotfile. */
 export async function runCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const shell = resolveShellArg(args.shell, deps.env);
 
-  console.log(completionScript(shell, deps.registry));
+  printDirect(completionScript(shell, deps.registry));
 }
 
 /** `macup completions [shell]`. */

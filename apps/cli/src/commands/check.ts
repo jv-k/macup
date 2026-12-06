@@ -18,6 +18,7 @@
 import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps } from '../cli/types';
+import { print } from '../ui/log';
 import { type OutdatedReport, buildOutdatedReport } from './outdated';
 
 /** True when any plugin's check/list failed for a non-benign reason. */
@@ -57,7 +58,7 @@ export function buildCheckCommand(deps: CliDeps) {
       });
       if (report.totalOutdated > 0 || report.totalUncheckable > 0 || hasCheckFailure(report))
         process.exitCode = 1;
-      if (!args.quiet) console.log(formatCheckSummary(report));
+      if (!args.quiet) print(formatCheckSummary(report));
     },
   });
 }

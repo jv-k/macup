@@ -71,7 +71,7 @@ export async function runRestoreAction(_args: ParsedArgs, deps: CliDeps): Promis
       });
       return confirmed(ans);
     },
-    print: (s) => console.log(s),
+    print: log.print,
   });
   log.print(log.success('Done.'));
 }

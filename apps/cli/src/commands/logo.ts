@@ -13,6 +13,7 @@ import { defineCommand } from 'citty';
 import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { ErrUsage } from '../errors';
+import { print } from '../ui/log';
 import { renderAppleLogo } from '../ui/logo';
 
 /**
@@ -29,7 +30,7 @@ export async function runLogo(args: ParsedArgs, deps: CliDeps): Promise<void> {
     }
     scale = parsed;
   }
-  console.log(renderAppleLogo({ color: deps.color, scale }));
+  print(renderAppleLogo({ color: deps.color, scale }));
 }
 
 /** `macup logo [scale]`. */

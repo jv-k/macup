@@ -38,7 +38,7 @@ export const HELP_EXAMPLES: readonly logui.ColumnRow[] = [
 
 /** `--version`: the version with the logo, rather than citty's bare unstyled default. */
 export function printVersionSplash(deps: CliDeps): void {
-  console.log(
+  logui.print(
     logui.splashBlock({
       version: getVersion(),
       description: 'A CLI tool for tracking and updating apps + packages on macOS.',

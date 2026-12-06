@@ -258,7 +258,9 @@ export function printDocument(value: unknown): void {
 
 /**
  * {@link print} straight to stdout, past `console`. For a full-screen
- * renderer that captures `console.log` while it runs, as OpenTUI does.
+ * renderer that captures `console.log` while it runs, as OpenTUI does, and for
+ * raw text that is the run's payload (a completion script, the init snippet),
+ * which keeps stdout under the json bit.
  */
 export function printDirect(text: string): void {
   process.stdout.write(`${text}\n`);

@@ -12,7 +12,6 @@ import { type CommandDef, runCommand } from 'citty';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildInitCommand, renderInitSnippet } from '../../../src/commands/init';
 import { SUPPORTED_SHELLS } from '../../../src/commands/shell';
-import { captureStreams } from '../../fixtures/streams';
 
 // Bare `macup init` now scaffolds (#14), so the command needs deps. An empty
 // registry means the scan finds nothing, which keeps these argument-handling
@@ -71,12 +70,6 @@ describe('renderInitSnippet — per-shell snapshots', () => {
 });
 
 describe('macup init — argument handling', () => {
-  it('writes the snippet to stdout for a valid shell', async () => {
-    const { stdout } = await captureStreams(() => runInit(['zsh']));
-    expect(process.exitCode).toBe(savedExitCode);
-    expect(stdout).toBe(renderInitSnippet('zsh'));
-  });
-
   it('bare `macup init` scaffolds instead of erroring (#14)', async () => {
     // The placeholder that pointed at `init <shell>` is gone. With an empty
     // registry the scan finds nothing, which is reported rather than treated

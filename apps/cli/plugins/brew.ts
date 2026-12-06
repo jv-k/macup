@@ -9,13 +9,13 @@
 import { runJson } from '../src/exec/json';
 import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runInfo, runUnlessDryRun } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs, runUnlessDryRun } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   LeavesOptions,
   ListOptions,
   MutateOptions,
   PackageChanges,
-  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -363,11 +363,12 @@ const brew: Plugin = {
 
   /**
    * `brew info` for a formula, and `brew info --cask` for a cask, so a cask
-   * that shares a formula's name shows its own page.
-   * @throws Error when `brew info` fails, as it does for a name Homebrew lacks.
+   * that shares a formula's name shows its own page. It fails when run for a
+   * name Homebrew lacks.
    */
-  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
-    return runInfo(ctx, brewArgs('info', ref));
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    const [cmd, args] = brewArgs('info', ref);
+    return { cmd, args };
   },
 
   async search(ctx: PluginContext, query: string, opts?: SearchOptions): Promise<SearchResult[]> {

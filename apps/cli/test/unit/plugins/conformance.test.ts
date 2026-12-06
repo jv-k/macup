@@ -106,8 +106,8 @@ describe('plugin conformance — every builtin obeys the contract', () => {
       // The flag offers `macup <plugin> info` and the method answers it, so a
       // plugin with one and not the other offers a verb that cannot run, or
       // hides a command it has (#497).
-      it('declares the info capability exactly when it has an info method', () => {
-        expect(manifest.capabilities.info === true).toBe(typeof plugin.info === 'function');
+      it('declares the info capability exactly when it has an infoCommand method', () => {
+        expect(manifest.capabilities.info === true).toBe(typeof plugin.infoCommand === 'function');
       });
 
       it('healthCheck, when present, is a function (presence is the capability signal, ADR 0039)', () => {

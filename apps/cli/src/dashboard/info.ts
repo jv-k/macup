@@ -5,8 +5,12 @@
  * pure part: how wide the card is, whether it docks, the result each row
  * keeps for the session, and the lines the card draws.
  *
- * The card's first line is the command, after a faint `$`. The output follows
- * a blank line, its `==>` heading lines in the accent colour. A line too long
+ * A row's entry goes through two steps: the plugin works out the command,
+ * which for go and the App Store takes a lookup, then the command runs. The
+ * card shows the spinner alone while the command is worked out, then the
+ * command after a faint `$` with the spinner under it while it runs, then the
+ * output in the spinner's place (ADR 0094). The output follows a blank line,
+ * its `==>` heading lines in the accent colour. A line too long
  * for the card wraps between words, and its rest sits two cells in, so a path
  * or a URL stays whole.
  *
@@ -29,11 +33,21 @@ import {
   INFO_WRAP_INDENT,
   spaces,
 } from './layout';
-import type { InfoOutcome } from './session';
+import type { InfoOutcome, InfoResolution } from './session';
 import type { LineRun, ViewLine } from './window-lines';
 
-/** What the sidebar holds for one row: its command still running, or what it came to. */
-export type InfoEntry = { readonly kind: 'running' } | InfoOutcome;
+/**
+ * What the sidebar holds for one row: its command still being worked out,
+ * running, or what it came to.
+ */
+export type InfoEntry =
+  | { readonly kind: 'resolving' }
+  | {
+      readonly kind: 'running';
+      /** The command as a person would type it, shown while it runs. */
+      readonly command: string;
+    }
+  | InfoOutcome;
 
 /** Each row's entry, by its row key, kept for the session. */
 export type InfoCache = ReadonlyMap<string, InfoEntry>;
@@ -59,26 +73,76 @@ export const infoDocks = (width: number): boolean => width >= INFO_DOCK_MIN_WIDT
 export const infoWindowRows = (lines: number, height: number): number =>
   Math.min(lines + CARD_BORDER_ROWS, height - INFO_WINDOW_ROOM);
 
-/** The cache once the command for the row `key` starts. */
+/** The cache once the row `key` starts to work out its command. */
 export function infoStarted(cache: InfoCache, key: string): InfoCache {
-  return new Map(cache).set(key, { kind: 'running' });
+  return new Map(cache).set(key, { kind: 'resolving' });
 }
 
 /**
- * The cache once the command for the row `key` came to `outcome`. The row
- * keeps it while it is the row `selected`. Otherwise it is dropped, so the
- * row runs its command again when the cursor comes back to it.
+ * The cache once a step for the row `key` landed at `entry`. The row keeps
+ * it while it is the row `selected`. Otherwise it is dropped, so the row
+ * starts again when the cursor comes back to it.
  */
-export function infoArrived(
+function landed(
+  cache: InfoCache,
+  key: string,
+  selected: string | undefined,
+  entry: InfoEntry,
+): InfoCache {
+  const next = new Map(cache);
+  if (key === selected) next.set(key, entry);
+  else next.delete(key);
+  return next;
+}
+
+/**
+ * The cache once the row `key` has worked out its `command` and starts to
+ * run it. A row the cursor left by then drops it, and runs nothing.
+ */
+export const infoResolved = (
+  cache: InfoCache,
+  key: string,
+  selected: string | undefined,
+  command: string,
+): InfoCache => landed(cache, key, selected, { kind: 'running', command });
+
+/**
+ * The cache once the row `key` came to `outcome`, from its command or from
+ * working it out. A row the cursor left by then drops it.
+ */
+export const infoArrived = (
   cache: InfoCache,
   key: string,
   selected: string | undefined,
   outcome: InfoOutcome,
-): InfoCache {
-  const next = new Map(cache);
-  if (key === selected) next.set(key, outcome);
-  else next.delete(key);
-  return next;
+): InfoCache => landed(cache, key, selected, outcome);
+
+/**
+ * Work out the info command for the row `key`, then run it, writing each
+ * step into the cache through `update`. `selected` names the row at the
+ * cursor as each step lands. A command worked out for a row the cursor has
+ * left is dropped and not run, and an outcome for such a row is dropped, so
+ * the row starts again when the cursor comes back. Resolves once the last
+ * step has landed.
+ */
+export async function loadInfo(
+  key: string,
+  resolve: () => Promise<InfoResolution>,
+  selected: () => string | undefined,
+  update: (change: (cache: InfoCache) => InfoCache) => void,
+): Promise<void> {
+  update((cache) => infoStarted(cache, key));
+  const resolution = await resolve();
+  const at = selected();
+  if (resolution.kind !== 'resolved') {
+    update((cache) => infoArrived(cache, key, at, resolution));
+    return;
+  }
+  update((cache) => infoResolved(cache, key, at, resolution.command));
+  if (key !== at) return;
+  const outcome = await resolution.run();
+  const now = selected();
+  update((cache) => infoArrived(cache, key, now, outcome));
 }
 
 /** `row` cut into pieces of at most `cells` cells, for a word wider than its row. */
@@ -133,24 +197,32 @@ const plain = (line: string): string =>
 const outputRole = (line: string, index: number): Role =>
   line.startsWith('==>') ? 'accent' : index === 0 ? 'text' : 'muted';
 
+/** The spinner's line, while a command is worked out or runs. */
+const spinnerLine = (spinner: string): ViewLine => [
+  { text: `${spinner}${spaces(GLYPH_GAP)}`, role: 'accent' },
+  { text: 'Running', role: 'muted' },
+];
+
+/** `command` after a faint `$`, then the blank line that parts it from what follows. */
+const commandLines = (command: string, cells: number): ViewLine[] => [
+  ...hangRows([{ text: `$${spaces(GLYPH_GAP)}`, role: 'muted' }], command, cells, 'text'),
+  [],
+];
+
 /**
- * The lines the card draws for `entry`, `cells` wide: the spinner while the
- * command runs, then the command after a faint `$`, a blank line and the
- * output, or what stopped it.
+ * The lines the card draws for `entry`, `cells` wide: the spinner alone while
+ * the command is worked out, the command after a faint `$` with the spinner
+ * under it while it runs, then the command, a blank line and the output, or
+ * what stopped it.
  */
 export function infoLines(
   entry: InfoEntry | undefined,
   cells: number,
   spinner: string,
 ): ViewLine[] {
-  if (entry === undefined || entry.kind === 'running') {
-    return [
-      [
-        { text: `${spinner}${spaces(GLYPH_GAP)}`, role: 'accent' },
-        { text: 'Running', role: 'muted' },
-      ],
-    ];
-  }
+  if (entry === undefined || entry.kind === 'resolving') return [spinnerLine(spinner)];
+  if (entry.kind === 'running')
+    return [...commandLines(entry.command, cells), spinnerLine(spinner)];
   if (entry.kind === 'none') return hangRows([], NO_INFO, cells, 'muted');
   if (entry.kind === 'failed') {
     return hangRows(
@@ -162,8 +234,7 @@ export function infoLines(
   }
   const { command, lines } = entry.info;
   return [
-    ...hangRows([{ text: `$${spaces(GLYPH_GAP)}`, role: 'muted' }], command, cells, 'text'),
-    [],
+    ...commandLines(command, cells),
     ...lines.flatMap((line, i) =>
       line.trim() === '' ? [[]] : hangRows([], plain(line), cells, outputRole(line, i)),
     ),

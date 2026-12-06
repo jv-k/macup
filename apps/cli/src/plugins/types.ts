@@ -359,6 +359,20 @@ export interface PackageInfo {
 }
 
 /**
+ * A backend's info command for one package, worked out and not yet run
+ * (`Plugin.infoCommand`). The host runs it, so the Dashboard's Info sidebar
+ * can show the command line while it runs.
+ */
+export interface InfoCommand {
+  /** The program to run: `brew`. */
+  readonly cmd: string;
+  /** Its arguments: `['info', '--cask', 'iterm2']`. */
+  readonly args: readonly string[];
+  /** Extra environment the backend runs under, as `mas` takes its own. */
+  readonly env?: Readonly<Record<string, string>>;
+}
+
+/**
  * Where to read what changed in one outdated package, for
  * `macup outdated --changes` (#12). macup shows this and fetches nothing
  * further: release notes stay on the page they link to. A backend with no page
@@ -436,13 +450,17 @@ export interface Plugin {
    */
   kindForName?(name: string): PackageKind | undefined;
   /**
-   * Optional: run the backend's own info command for one package (`brew info`,
-   * `npm view`, `pip show`) and answer what it printed. A query: it runs in a
+   * Optional: work out the backend's own info command for one package
+   * (`brew info`, `npm view`, `pip show`), without running it. The host runs
+   * it (`runInfoCommand` in `plugins/operations.ts`), so the Dashboard shows
+   * the command before its output (ADR 0094). Any lookup the command needs,
+   * as go lists its install directory, runs here, once. A query: it runs in a
    * dry run too, and changes nothing. Present exactly when the manifest
    * declares the `info` capability, as `install` is.
-   * @throws Error naming the command when it exits non-zero.
+   * @throws ErrInfoFailed when the plugin cannot name the package to its
+   * backend, as go cannot for an import path with no binary.
    */
-  info?(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo>;
+  infoCommand?(ctx: PluginContext, ref: PackageRef): Promise<InfoCommand>;
   /**
    * Optional: search the backend's registry for packages matching `query`.
    * Powers the dashboard's search and track overlay so a user who can't recall an

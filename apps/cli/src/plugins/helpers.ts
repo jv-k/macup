@@ -9,15 +9,8 @@
  * @module
  */
 
-import { ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../errors';
-import type {
-  ExecResult,
-  MutateOptions,
-  PackageInfo,
-  PackageRef,
-  PackageStatus,
-  PluginContext,
-} from './types';
+import { ErrMutateFailed, type MutateFailure } from '../errors';
+import type { ExecResult, MutateOptions, PackageRef, PackageStatus, PluginContext } from './types';
 
 // Cap on a per-ref failure message, in ErrMutateFailed and in the run report.
 // Backend stderr can run to thousands of characters (a brew build log, say);
@@ -134,34 +127,6 @@ export async function runUnlessDryRun(
   }
   const [cmd, args] = argv;
   await ctx.exec.run(cmd, args, { signal: ctx.signal });
-}
-
-/**
- * Run a backend's info command for one package as a query, and answer what it
- * printed (`Plugin.info`). Each plugin names only its argv, so the command
- * line shown, the trailing blank lines dropped and the failure text are one
- * rule rather than a copy per plugin. `env` is the extra environment the
- * backend runs under, as `mas` takes its own.
- * @throws ErrInfoFailed naming the command and the backend's own message when it exits non-zero.
- */
-export async function runInfo(
-  ctx: PluginContext,
-  argv: Argv,
-  env?: Readonly<Record<string, string>>,
-): Promise<PackageInfo> {
-  const [cmd, args] = argv;
-  const command = [cmd, ...args].join(' ');
-  const result = await ctx.exec.run(cmd, args, {
-    signal: ctx.signal,
-    kind: 'query',
-    ...(env === undefined ? {} : { env }),
-  });
-  if (result.exitCode !== 0) {
-    const why = boundedFailureMessage(result);
-    throw new ErrInfoFailed(`${command} exited ${result.exitCode}${why === '' ? '' : `: ${why}`}`);
-  }
-  const lines = result.stdout.replace(/\s+$/, '').split('\n');
-  return { command, lines: lines.length === 1 && lines[0] === '' ? [] : lines };
 }
 
 /** The spelling of "would have run this" that `mutateRefs` and `runUnlessDryRun` share. */

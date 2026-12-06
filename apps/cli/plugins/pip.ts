@@ -7,12 +7,12 @@
 
 import { changesFrom } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runInfo } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
   PackageChanges,
-  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -206,9 +206,9 @@ const pip: Plugin = {
     await mutateRefs(ctx, [ref], opts, (r) => [PIP, ['install', `${r.name}==${version}`]]);
   },
 
-  /** @throws Error when `pip3 show` fails, as it does for a package not installed. */
-  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
-    return runInfo(ctx, [PIP, ['show', ref.name]]);
+  /** `pip3 show <name>`, which fails when run for a package not installed. */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    return { cmd: PIP, args: ['show', ref.name] };
   },
 
   async changes(

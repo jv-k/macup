@@ -8,11 +8,11 @@
 
 import { ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
-import { boundFailureText, filterOutdated, mutateRefs, runInfo } from '../src/plugins/helpers';
+import { boundFailureText, filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
-  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -208,16 +208,16 @@ const go: Plugin = {
 
   /**
    * `go version -m` on the binary `go install` put in the install directory
-   * for the import path: its toolchain, module and build settings.
-   * @throws ErrInfoFailed when no binary there has the import path, or when
-   * `go version -m` fails; Error when `go env` or the directory's listing
-   * fails, as `list()` does.
+   * for the import path: its toolchain, module and build settings. Finding
+   * the binary lists the install directory, as `list()` does.
+   * @throws ErrInfoFailed when no binary there has the import path; Error
+   * when `go env` or the directory's listing fails, as `list()` does.
    */
-  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+  async infoCommand(ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
     const bin = (await installedBinaries(ctx)).find((b) => b.path === ref.name);
     if (bin === undefined)
       throw new ErrInfoFailed(`No binary for ${ref.name} in the go install directory`);
-    return runInfo(ctx, [GO, ['version', '-m', bin.file]]);
+    return { cmd: GO, args: ['version', '-m', bin.file] };
   },
 };
 

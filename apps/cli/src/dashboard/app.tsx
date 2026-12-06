@@ -100,15 +100,7 @@ import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
-import {
-  type InfoCache,
-  infoArrived,
-  infoCells,
-  infoDocks,
-  infoLines,
-  infoStarted,
-  infoWindowRows,
-} from './info';
+import { type InfoCache, infoCells, infoDocks, infoLines, infoWindowRows, loadInfo } from './info';
 import {
   type Action,
   BUTTON_KEYS,
@@ -878,9 +870,10 @@ export function Dashboard({
   // a line more than a backend tab's, taken from the table.
   const onBundles = tabId === BUNDLES_TAB;
   // The Info sidebar shows on a package table, docked where the screen has
-  // room for it and floating where it does not (#497). It runs the info
-  // command of the row at the cursor, once a session for each row, and a
-  // result that lands after the cursor left its row is dropped.
+  // room for it and floating where it does not (#497). It works out the info
+  // command of the row at the cursor, shows it, then runs it, once a session
+  // for each row. A step that lands after the cursor left its row is dropped,
+  // and a command worked out for such a row does not run (ADR 0094).
   const atRow = rows[at];
   const infoOn = infoShown && !onBundles && search.overlay === undefined;
   const infoDocked = infoOn && infoDocks(width);
@@ -890,12 +883,12 @@ export function Dashboard({
   currentInfoKey.current = infoKey;
   useEffect(() => {
     if (infoKey === undefined || atRow === undefined || infoCache.has(infoKey)) return;
-    setInfoCache((cache) => infoStarted(cache, infoKey));
-    void session
-      .info(atRow, checks)
-      .then((outcome) =>
-        setInfoCache((cache) => infoArrived(cache, infoKey, currentInfoKey.current, outcome)),
-      );
+    void loadInfo(
+      infoKey,
+      () => session.resolveInfo(atRow, checks),
+      () => currentInfoKey.current,
+      setInfoCache,
+    );
   }, [infoKey, atRow, infoCache, session, checks]);
   // A new row's info starts at its top.
   useEffect(() => {

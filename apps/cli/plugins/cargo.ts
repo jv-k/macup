@@ -7,11 +7,11 @@
 
 import semver from 'semver';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runInfo } from '../src/plugins/helpers';
+import { filterOutdated, mutateRefs } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
-  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -198,9 +198,9 @@ const cargo: Plugin = {
     await mutateRefs(ctx, refs, opts, (ref) => [CARGO, ['uninstall', ref.name]]);
   },
 
-  /** @throws Error when `cargo info` fails, as it does for a crate the registry lacks. */
-  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
-    return runInfo(ctx, [CARGO, ['info', ref.name]]);
+  /** `cargo info <name>`, which fails when run for a crate the registry lacks. */
+  async infoCommand(_ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
+    return { cmd: CARGO, args: ['info', ref.name] };
   },
 };
 

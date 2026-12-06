@@ -1938,6 +1938,102 @@ mono:
 "
 `;
 
+exports[`the gallery draws info sidebar, running at 80x24 1`] = `
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git            brew      2.40.0     2.43.0             ↓ Outdated      │ 
+ │     ripgrep        brew      14.0.0                        ✔ Current       │ 
+ │     iterm2         brew                                    • Not installed │ 
+ │     typescript     npm       5.3.3      5.4.0              ↓ Outdated      │ 
+ │ ╭─ Info git ───────────────────────────────────────────────────────────╮   │ 
+ │ │  $ brew info git                                                     │   │ 
+ │ │                                                                      │   │ 
+ │ │  ◐ Running                                                           │   │ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  1 more row the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
+  SHORTCUTS                                                          esc Close
+
+mono:
+ 1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
+24   SHORTCUTS                                                           esc Close 
+"
+`;
+
+exports[`the gallery draws info sidebar, running at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES       I   D   S   ?   A  
+                                                                                                                        
+ ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
+ │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
+ │     Name                         Installed     Latest     State           │ │                                      │ 
+ │ ❯   git                          2.40.0        2.43.0     ↓ Outdated      │ │ ◐ Running                            │ 
+ │     ripgrep                      14.0.0                   ✔ Current       │ │                                      │ 
+ │     iterm2                                                • Not installed │ │                                      │ 
+ │     typescript                   5.3.3         5.4.0      ↓ Outdated      │ │                                      │ 
+ │     turbo                                                 ✖ Failed        │ │                                      │ 
+ │     Xcode                        15.2          15.4       ↓ Outdated      │ │                                      │ 
+ │     Command Line Tools           15.0.0.0.1.…             ✔ Current       │ │                                      │ 
+ │     macOS Sequoia 15.4-24E5228e                           ↓ Outdated      │ │                                      │ 
+ │     Safari17.5-20H30SafariSeed1                           ↓ Outdated      │ │                                      │ 
+ │                                                                           │ │                                      │ 
+  17 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────╯ │                                      │ 
+                                                                               │                                      │ 
+ ╭─ Selected ────────────────────────────────────────────────────────────────╮ │                                      │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                         │ │                                      │ 
+ │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
+ ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES       I   D   S   ?   A  
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+"
+`;
+
+exports[`the gallery draws info sidebar, running at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                                                         Update   Update all 5  1 / 9 │ │ $ brew info git                              │ 
+ │     Name                                                                                Installed              Latest     Pin     State           │ │                                              │ 
+ │ ❯   git                                                                                 2.40.0                 2.43.0             ↓ Outdated      │ │ ◐ Running                                    │ 
+ │     ripgrep                                                                             14.0.0                                    ✔ Current       │ │                                              │ 
+ │     iterm2                                                                                                                        • Not installed │ │                                              │ 
+ │     typescript                                                                          5.3.3                  5.4.0              ↓ Outdated      │ │                                              │ 
+ │     turbo                                                                                                                         ✖ Failed        │ │                                              │ 
+ │     Xcode                                                                               15.2                   15.4               ↓ Outdated      │ │                                              │ 
+ │     Command Line Tools                                                                  15.0.0.0.1.1694021235                     ✔ Current       │ │                                              │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                   ↓ Outdated      │ │                                              │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                   ↓ Outdated      │ │                                              │ 
+ │                                                                                                                                                   │ │                                              │ 
+  37 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                              │ 
+                                                                                                                                                       │                                              │ 
+ ╭─ Selected ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                              │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                 │ │                                              │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+"
+`;
+
 exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
 "  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
                                                                                 

@@ -124,6 +124,16 @@ const SCENES: readonly Scene[] = [
       await view.answer();
     },
   },
+  // The same while the command runs: the command after its `$`, the spinner
+  // under it (ADR 0094).
+  {
+    name: 'info sidebar, running',
+    steps: async (view) => {
+      await view.answer();
+      view.hold();
+      await key(view, 'I');
+    },
+  },
   {
     name: 'BUNDLES, read',
     options: BUNDLED,

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
+import type { FixtureEntry } from '../src/exec/fixtures';
 import { GLYPHS } from '../src/ui/theme';
 import { TAB, type View, openTab, pressKey, renderDashboard } from './harness';
 
@@ -28,6 +29,37 @@ const heads = (view: View): string =>
     .captureCharFrame()
     .split('\n')
     .find((line) => line.includes('Name') && line.includes('Installed')) ?? '';
+
+/** An applist tracking gopls, whose info command go works out by listing its install directory. */
+const GO_APPLIST = 'go: [golang.org/x/tools/gopls]\n';
+
+/** go's install directory, which holds gopls, and what `go version -m` prints for it. */
+const GO_INFO: readonly FixtureEntry[] = [
+  {
+    cmd: 'go',
+    args: ['env', 'GOBIN', 'GOPATH'],
+    result: { stdout: '\n/Users/me/go\n', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'go',
+    args: ['version', '-m', '/Users/me/go/bin'],
+    result: {
+      stdout: '/Users/me/go/bin/gopls: go1.22.0\n\tpath\tgolang.org/x/tools/gopls\n',
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'go',
+    args: ['version', '-m', '/Users/me/go/bin/gopls'],
+    result: {
+      stdout:
+        '/Users/me/go/bin/gopls: go1.22.0\n\tpath\tgolang.org/x/tools/gopls\n\tmod\tgolang.org/x/tools/gopls\tv0.15.0\n',
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+];
 
 /** A card's or a window's title as its top edge draws it. */
 const titled = (title: string) => `─ ${title} ─`;
@@ -72,9 +104,10 @@ describe('the Info sidebar (#497)', () => {
   });
 
   // Catches a sidebar that keeps the first row's output after the cursor
-  // moves, no spinner while the command runs, and a row that runs its
-  // command again rather than keep its result.
-  it("runs the command for the row the cursor moves to, with a spinner while it runs, and keeps each row's result", async () => {
+  // moves, no spinner while the command runs, a command hidden until its
+  // output lands (ADR 0094), and a row that runs its command again rather
+  // than keep its result.
+  it("runs the command for the row the cursor moves to, shown above a spinner while it runs, and keeps each row's result", async () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
@@ -84,8 +117,12 @@ describe('the Info sidebar (#497)', () => {
       view.hold();
       await view.press(() => view.mockInput.pressArrow('down'));
       expect(view.captureCharFrame()).toContain(titled('Info ripgrep'));
-      expect(view.captureCharFrame()).toContain('Running');
+      const command = locate(view, '$ brew info ripgrep');
+      const spinner = locate(view, 'Running');
+      expect(spinner.y).toBe(command.y + 2);
+      expect(view.captureCharFrame()).not.toContain('Search tool like grep');
       await view.answer();
+      expect(view.captureCharFrame()).not.toContain('Running');
       expect(view.captureCharFrame()).toContain('$ brew info ripgrep');
 
       // The gate is held, so git's output can only be the one it kept.
@@ -131,6 +168,29 @@ describe('the Info sidebar (#497)', () => {
       expect(view.captureCharFrame()).not.toContain('$ brew info git');
       expect(view.captureCharFrame()).toContain('install: 152,331');
       expect(sideThumbRows(view)[0]).toBeGreaterThan(command.y);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a command shown before go has found the binary it runs on, and
+  // one left off once it has (ADR 0094).
+  it('shows the spinner alone while go looks up its binary, then the command and its output', async () => {
+    const view = await renderDashboard(120, 40, { applist: GO_APPLIST, fixtures: GO_INFO });
+    try {
+      await openTab(view, TAB.go);
+      await view.answer();
+      view.hold();
+      await pressKey(view, 'I');
+      expect(view.captureCharFrame()).toContain(titled('Info golang.org/x/tools/gopls'));
+      expect(view.captureCharFrame()).toContain('Running');
+      expect(view.captureCharFrame()).not.toContain('$ go');
+
+      await view.answer();
+      // The command wraps in the card, its path on the next row.
+      expect(view.captureCharFrame()).toContain('$ go version -m');
+      expect(view.captureCharFrame()).toContain('/Users/me/go/bin/gopls: go1.22.0');
+      expect(view.captureCharFrame()).not.toContain('Running');
     } finally {
       await view.dispose();
     }

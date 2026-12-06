@@ -19,7 +19,7 @@ import {
   type DrawerLine,
   type VerbRequest,
 } from '../../../src/dashboard/session';
-import { FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
+import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { fakeManifest, fakePlugin, fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
@@ -605,5 +605,112 @@ describe('DashboardSession', () => {
           after.statuses.map((s) => `${s.ref.name}@${s.installedVersion}`),
       ).toEqual(['fd@1.0.0', 'jq@1.0.0']);
     });
+  });
+});
+
+describe('DashboardSession.resolveInfo (#497, ADR 0094)', () => {
+  const applist = tempApplist();
+
+  /** A session over npm tracking `typescript`, whose runner keeps each command after the check. */
+  async function infoSession(view: FixtureEntry['result']) {
+    const store = await applist.store('npm: [typescript]\n');
+    const fixtures = new FixtureExecRunner({
+      fixtures: [
+        ...(await loadFixtures(NPM_RECORDING)),
+        { cmd: 'npm', args: ['view', 'typescript'], result: view },
+      ],
+    });
+    const commands: string[] = [];
+    const exec: ExecRunner = {
+      run: async (cmd, args) => {
+        commands.push(`${cmd} ${args.join(' ')}`);
+        return fixtures.run(cmd, args);
+      },
+      onPath: (cmd) => fixtures.onPath(cmd),
+    };
+    const signal = new AbortController().signal;
+    const checks = new Map([['npm', await checkBackend(npmPlugin, { exec, signal }, store)]]);
+    commands.length = 0;
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec,
+      signal,
+      store,
+      check: async () => checks.get('npm') as BackendCheck,
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const [row] = tableRows(PLUGINS, trackedPackages(PLUGINS, store), checks, 'all');
+    return { session, checks, row: row as Row, commands };
+  }
+
+  // Catches a resolution that runs the command before the sidebar can show
+  // it, a command line that differs from the one `macup npm info` shows, and
+  // a run that answers something other than the command's output.
+  it('works out the command without running it, then runs it once when asked', async () => {
+    const { session, checks, row, commands } = await infoSession({
+      stdout: 'typescript@5.4.5\n',
+      stderr: '',
+      exitCode: 0,
+    });
+    const resolution = await session.resolveInfo(row, checks);
+    expect(resolution).toMatchObject({ kind: 'resolved', command: 'npm view typescript' });
+    expect(commands).toEqual([]);
+    if (resolution.kind !== 'resolved') return;
+    expect(await resolution.run()).toEqual({
+      kind: 'shown',
+      info: { command: 'npm view typescript', lines: ['typescript@5.4.5'] },
+    });
+    expect(commands).toEqual(['npm view typescript']);
+  });
+
+  // Catches a failed command that rejects, which would leave the sidebar on
+  // its spinner, rather than say why.
+  it('answers a failed run with the reason, naming the command', async () => {
+    const { session, checks, row } = await infoSession({
+      stdout: '',
+      stderr: 'npm ERR! 404',
+      exitCode: 1,
+    });
+    const resolution = await session.resolveInfo(row, checks);
+    if (resolution.kind !== 'resolved') throw new Error(`resolved to ${resolution.kind}`);
+    expect(await resolution.run()).toMatchObject({
+      kind: 'failed',
+      reason: expect.stringContaining('npm view typescript exited 1'),
+    });
+  });
+
+  // Catches a `settled()` that returns between the two steps, so a test, or
+  // the Dashboard's exit, would stop before the command's output landed.
+  it('settles only after a run started once its resolution landed', async () => {
+    const { session, checks, row, commands } = await infoSession({
+      stdout: 'typescript@5.4.5\n',
+      stderr: '',
+      exitCode: 0,
+    });
+    let outcome: unknown;
+    void session.resolveInfo(row, checks).then(async (resolution) => {
+      if (resolution.kind === 'resolved') outcome = await resolution.run();
+    });
+    await session.settled();
+    expect(commands).toEqual(['npm view typescript']);
+    expect(outcome).toMatchObject({ kind: 'shown' });
+  });
+
+  // Catches a backend with no info command left on the spinner.
+  it('answers none for a backend with no info command', async () => {
+    const plugin = systemPlugin;
+    const store = await applist.store('');
+    const session = new DashboardSession({
+      plugins: [plugin],
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => ({ state: 'loaded', statuses: [] }),
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+    });
+    const row = { backend: plugin.manifest.id, key: 'system:x', name: 'x' } as Row;
+    expect(await session.resolveInfo(row, new Map())).toEqual({ kind: 'none' });
   });
 });

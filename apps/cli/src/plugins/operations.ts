@@ -23,14 +23,15 @@
 
 import type { ApplistKey } from '../config/schema';
 import type { ConfigStore, SaveResult } from '../config/store';
-import { ErrAmbiguousPackage, ErrMutateFailed, type MutateFailure } from '../errors';
+import { ErrAmbiguousPackage, ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../errors';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
-import { boundFailureText } from './helpers';
+import { boundFailureText, boundedFailureMessage } from './helpers';
 import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
 import { type ProbeOptions, errorMessage, probe, probeOrThrow, probeOutcomeReason } from './probe';
 import { type NameIdentity, type SelectionPolicy, ownName, resolveSelection } from './selection';
 import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './subtype-table';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
   PackageInfo,
@@ -496,23 +497,67 @@ export function explicitRef(plugin: Plugin, name: string, subtype: string | unde
 }
 
 /**
- * What the plugin's own info command prints about `ref`, for
- * `macup <plugin> info` and the Dashboard's Info sidebar (#497). A query: it
- * runs in a dry run too, and changes nothing.
+ * The plugin's own info command for `ref`, worked out and not yet run, for
+ * `macup <plugin> info` and the Dashboard's Info sidebar (#497, ADR 0094). The
+ * first of two steps, so the sidebar can show the command while
+ * {@link runInfoCommand} runs it. A query: it runs in a dry run too.
  * @throws Error when the plugin has no info command, `ErrPluginUnavailable`
  * from `check()` when its backend is missing, and the plugin's own error when
- * the command fails.
+ * it cannot name the package.
+ */
+export async function resolveInfoCommand(
+  plugin: Plugin,
+  ctx: PluginContext,
+  ref: PackageRef,
+): Promise<InfoCommand> {
+  if (plugin.infoCommand === undefined) {
+    throw new Error(`${plugin.manifest.displayName} has no info command`);
+  }
+  await plugin.check(ctx);
+  return plugin.infoCommand(ctx, ref);
+}
+
+/** `command` as a person would type it: `brew info --cask iterm2`. */
+export const infoCommandLine = (command: InfoCommand): string =>
+  [command.cmd, ...command.args].join(' ');
+
+/**
+ * Run an info command {@link resolveInfoCommand} worked out, as a query, and
+ * answer what it printed. The command line shown, the trailing blank lines
+ * dropped and the failure text are one rule here, not a copy per plugin.
+ * @throws ErrInfoFailed naming the command and the backend's own message when it exits non-zero.
+ */
+export async function runInfoCommand(
+  ctx: PluginContext,
+  command: InfoCommand,
+): Promise<PackageInfo> {
+  const { cmd, args, env } = command;
+  const line = infoCommandLine(command);
+  const result = await ctx.exec.run(cmd, args, {
+    signal: ctx.signal,
+    kind: 'query',
+    ...(env === undefined ? {} : { env }),
+  });
+  if (result.exitCode !== 0) {
+    const why = boundedFailureMessage(result);
+    throw new ErrInfoFailed(`${line} exited ${result.exitCode}${why === '' ? '' : `: ${why}`}`);
+  }
+  const lines = result.stdout.replace(/\s+$/, '').split('\n');
+  return { command: line, lines: lines.length === 1 && lines[0] === '' ? [] : lines };
+}
+
+/**
+ * What the plugin's own info command prints about `ref`, for
+ * `macup <plugin> info`: {@link resolveInfoCommand}, then
+ * {@link runInfoCommand}.
+ * @throws whatever either step threw.
  */
 export async function packageInfo(
   plugin: Plugin,
   ctx: PluginContext,
   ref: PackageRef,
 ): Promise<PackageInfo> {
-  if (plugin.info === undefined) {
-    throw new Error(`${plugin.manifest.displayName} has no info command`);
-  }
-  await plugin.check(ctx);
-  return plugin.info(ctx, ref);
+  return runInfoCommand(ctx, await resolveInfoCommand(plugin, ctx, ref));
 }
 
 /**

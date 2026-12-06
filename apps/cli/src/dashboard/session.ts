@@ -80,11 +80,13 @@ import {
   type PolicyStore,
   explicitRef,
   failureForRef,
-  packageInfo,
+  infoCommandLine,
   planInstall,
   refKey,
+  resolveInfoCommand,
   resolveUntrack,
   runBatch,
+  runInfoCommand,
   trackPackages,
   untrackPackages,
 } from '../plugins/operations';
@@ -210,6 +212,21 @@ export type InfoOutcome =
   | { readonly kind: 'shown'; readonly info: PackageInfo }
   | { readonly kind: 'none' }
   | { readonly kind: 'failed'; readonly reason: string };
+
+/**
+ * A row's info command worked out (#497, ADR 0094): the command line to show
+ * while it runs, and the call that runs it. Or, as an outcome, that the
+ * backend has no info command, or why the command could not be worked out.
+ */
+export type InfoResolution =
+  | {
+      readonly kind: 'resolved';
+      /** The command as a person would type it: `brew info --cask iterm2`. */
+      readonly command: string;
+      /** Runs the command, once. Never rejects: a command that fails says why. */
+      readonly run: () => Promise<InfoOutcome>;
+    }
+  | Exclude<InfoOutcome, { readonly kind: 'shown' }>;
 
 /** What a verb left for the dashboard to draw. */
 export interface VerbResult {
@@ -438,33 +455,57 @@ export class DashboardSession {
   }
 
   /**
-   * Run the info command of `row`'s backend (#497), for the ref the listing in
-   * `checks` drew the row from, or the ref its name and subtype make when no
-   * listing holds it. Runs beside a verb, since it changes nothing. Never
-   * rejects: a backend with no info command, or one that fails, says so.
+   * Work out the info command of `row`'s backend (#497), for the ref the
+   * listing in `checks` drew the row from, or the ref its name and subtype
+   * make when no listing holds it. The command runs only when the resolution's
+   * `run` is called, so the Info sidebar shows it first (ADR 0094). Runs beside
+   * a verb, since it changes nothing. Never rejects: a backend with no info
+   * command, or one that cannot name the package, says so.
    */
-  info(row: Row, checks: ReadonlyMap<string, BackendCheck>): Promise<InfoOutcome> {
+  resolveInfo(row: Row, checks: ReadonlyMap<string, BackendCheck>): Promise<InfoResolution> {
     const plugin = this.plugin(row.backend);
-    if (plugin?.info === undefined) return Promise.resolve({ kind: 'none' });
+    if (plugin?.infoCommand === undefined) return Promise.resolve({ kind: 'none' });
     const listed = loadedStatuses(checks, row.backend).find(
       (s) => rowKey(row.backend, s.ref.kind, s.ref.name) === row.key,
     )?.ref;
     const ref = listed ?? explicitRef(plugin, row.name, row.subtype);
-    const work = packageInfo(plugin, this.ctx, ref).then(
-      (info): InfoOutcome => ({ kind: 'shown', info }),
-      (err: unknown): InfoOutcome => {
-        const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
-        return { kind: 'failed', reason: problemText(plugin, err, onPath, 'info') };
-      },
+    const failed = (err: unknown): Extract<InfoOutcome, { kind: 'failed' }> => {
+      const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
+      return { kind: 'failed', reason: problemText(plugin, err, onPath, 'info') };
+    };
+    return this.read(
+      resolveInfoCommand(plugin, this.ctx, ref).then(
+        (command): InfoResolution => ({
+          kind: 'resolved',
+          command: infoCommandLine(command),
+          run: () =>
+            this.read(
+              runInfoCommand(this.ctx, command).then(
+                (info): InfoOutcome => ({ kind: 'shown', info }),
+                failed,
+              ),
+            ),
+        }),
+        failed,
+      ),
     );
+  }
+
+  /** `work`, kept in flight until it settles, so {@link settled} waits for it. */
+  private read<T>(work: Promise<T>): Promise<T> {
     this.reading.add(work);
     void work.then(() => this.reading.delete(work));
     return work;
   }
 
-  /** Resolves once the verb or search in flight, if any, and every info command have finished. */
+  /**
+   * Resolves once the verb or search in flight, if any, and every info
+   * command have finished, a command run after its resolution among them.
+   */
   async settled(): Promise<void> {
-    await Promise.all([this.inFlight, ...this.reading]);
+    // A command's run starts as its resolution lands, so wait again until none is left.
+    do await Promise.all([this.inFlight, ...this.reading]);
+    while (this.reading.size > 0);
   }
 
   /**

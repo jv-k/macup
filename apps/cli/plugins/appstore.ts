@@ -9,11 +9,10 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ErrInfoFailed, ErrPluginUnavailable } from '../src/errors';
-import { runInfo } from '../src/plugins/helpers';
 import type {
+  InfoCommand,
   ListOptions,
   MutateOptions,
-  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -164,9 +163,9 @@ const appstore: Plugin = {
    * `mas info <id>`: the app's store page. A ref with no App Store id, as a
    * name typed on the command line has, takes the id `mas list` gives that
    * name. A name made of digits is an id already.
-   * @throws ErrInfoFailed when no installed app has the name, or when `mas info` fails.
+   * @throws ErrInfoFailed when no installed app has the name.
    */
-  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+  async infoCommand(ctx: PluginContext, ref: PackageRef): Promise<InfoCommand> {
     const id =
       ref.id ??
       (/^\d+$/.test(ref.name)
@@ -174,7 +173,7 @@ const appstore: Plugin = {
         : parseMasList((await runMas(ctx, ['list'])).stdout).find((e) => e.name === ref.name)?.id);
     if (id === undefined)
       throw new ErrInfoFailed(`No App Store id for ${ref.name}, so mas cannot show it`);
-    return runInfo(ctx, ['mas', ['info', id]], MAS_ENV);
+    return { cmd: 'mas', args: ['info', id], env: MAS_ENV };
   },
 
   // The App Store installs an app under the name `mas list` prints (ADR 0077).

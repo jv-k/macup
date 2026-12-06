@@ -42,9 +42,11 @@ import {
   GLYPH_CELLS,
   GLYPH_GAP,
   LABEL_GAP,
+  LINE_ROWS,
   LOADING_LIST_CELLS,
   PAGER_STATUS_GAP,
   PAGER_STATUS_ROWS,
+  PILL_CAP_CELLS,
   PILL_PADDING,
   SHADOW_OFFSET_CELLS,
   SHADOW_OFFSET_ROWS,
@@ -56,8 +58,15 @@ import {
 } from './layout';
 import type { Palette } from './pill';
 import { fitWords } from './rows';
-import { type WindowBox, centredBox, pagerRows, windowInner } from './size';
-import { type ViewLine, placeText } from './window-lines';
+import {
+  WINDOW_FRAME_CELLS,
+  type WindowBox,
+  centredBox,
+  innerCells,
+  pagerRows,
+  windowInner,
+} from './size';
+import { type ViewLine, placeText, wrap } from './window-lines';
 
 /** The layer the windows draw on, above the Dashboard's cards. */
 const WINDOW_Z = 20;
@@ -362,7 +371,8 @@ function RoundPill({
 }
 
 /** Cells a {@link RoundPill} takes. */
-const roundPillCells = (text: string): number => visualWidth(text) + 2 * PILL_PADDING + 2;
+const roundPillCells = (text: string): number =>
+  visualWidth(text) + 2 * PILL_PADDING + 2 * PILL_CAP_CELLS;
 
 /** The version pill: the version in the good colour's fill, rounded at both ends. */
 const versionText = `v${ABOUT.version}`;
@@ -413,8 +423,8 @@ export function AboutWindow({
   onClose: () => void;
 }): ReactNode {
   const width = smallWindowWidth(screen.width);
-  const inner = Math.max(1, width - WINDOW_BORDER - 2 * WINDOW_PADDING);
-  const description = wrapWords(ABOUT.description, inner);
+  const inner = Math.max(1, innerCells(width));
+  const description = wrap(ABOUT.description, inner);
   const facts: readonly (readonly [string, string])[] = [
     ['Author', ABOUT.author],
     ['Homepage', ABOUT.homepage],
@@ -424,7 +434,7 @@ export function AboutWindow({
   const rows =
     wordmark().length +
     WINDOW_BLOCK_GAP +
-    1 +
+    LINE_ROWS +
     WINDOW_BLOCK_GAP +
     description.length +
     WINDOW_BLOCK_GAP +
@@ -468,20 +478,6 @@ export function AboutWindow({
   );
 }
 
-/** `text` in lines of at most `cells` cells, broken between words. */
-function wrapWords(text: string, cells: number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    if (line !== '' && visualWidth(line) + 1 + visualWidth(word) > cells) {
-      lines.push(line);
-      line = word;
-    } else line = line === '' ? word : `${line} ${word}`;
-  }
-  if (line !== '') lines.push(line);
-  return lines;
-}
-
 /** One plugin's line in the loading card: its glyph in a role, its name, and how its check went. */
 export interface LoadingLine {
   readonly glyph: string;
@@ -512,9 +508,9 @@ export function LoadingCard({
   onClose: () => void;
 }): ReactNode {
   apples ??= APPLE_SCALES.map(apple);
-  const listRows = lines.length + 2;
+  const listRows = LINE_ROWS + WINDOW_BLOCK_GAP + lines.length;
   const nameCells = Math.max(...lines.map((l) => visualWidth(l.name))) + LABEL_GAP;
-  const frame = WINDOW_BORDER + 2 * WINDOW_PADDING;
+  const frame = WINDOW_FRAME_CELLS;
   const sizeOf = (art: Apple) => {
     const brand = Math.max(art.width, WORDMARK_ROW_CELLS);
     return {
@@ -555,7 +551,7 @@ export function LoadingCard({
           <text wrapMode="none" fg={colors.muted}>
             {`Checked ${answered} / ${lines.length} plugins`}
           </text>
-          <text> </text>
+          <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
           {lines.map((line) => (
             <text key={line.name} wrapMode="none">
               <span fg={colors[line.role]}>{`${line.glyph}${spaces(GLYPH_GAP)}`}</span>

@@ -102,6 +102,7 @@ import {
   BUTTON_KEYS,
   type Modal,
   type Mode,
+  WINDOW_KEYS,
   type WindowId,
   helpGroups,
   hintKey,
@@ -114,6 +115,7 @@ import {
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
+  LABEL_GAP,
   PLUGIN_COUNT_MIN_WIDTH,
   SCREEN_PADDING,
   TABLE_HEAD_ROWS,
@@ -234,22 +236,26 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
   return out as Palette;
 }
 
-/** The top bar's window buttons, and the key each sends when clicked, as the key map routes it. */
+/**
+ * The top bar's window buttons, and the key each sends when clicked, as the
+ * key map routes it. Doctor comes first, the one a narrow bar keeps.
+ */
 const WINDOW_BUTTONS: readonly (readonly [label: string, cap: string])[] = [
-  ['Doctor', 'D'],
-  ['System', 'S'],
-  ['Help', '?'],
-  ['About', 'A'],
+  ['Doctor', WINDOW_KEYS.doctor],
+  ['System', WINDOW_KEYS.system],
+  ['Help', WINDOW_KEYS.help],
+  ['About', WINDOW_KEYS.about],
 ];
-
-/** The key Copy to clipboard sends when clicked. */
-const COPY_KEY = 'y';
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
 const COPIED_MS = 2000;
 
 /** The verbs whose run opens in the Update window rather than the drawer (#446). */
-const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set(['update', 'update-all']);
+const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
+  'update',
+  'update-all',
+  'bundle-update',
+]);
 
 /** A check's line in the loading card: its glyph and role, and what it says. */
 function loadingLine(
@@ -262,19 +268,22 @@ function loadingLine(
     case 'checking':
       return { glyph: spinner, role: 'accent', text: 'Checking' };
     case 'loaded':
-      return {
-        glyph: GLYPHS.success,
-        role: 'good',
-        text: ms === undefined ? 'Done' : `${(ms / 1000).toFixed(1)} s`,
-      };
+      return { glyph: GLYPHS.success, role: 'good', text: ms === undefined ? 'Done' : took(ms) };
     case 'unavailable':
-      return { glyph: GLYPHS.unmarked, role: 'muted', text: check.reason };
+      return { glyph: GLYPHS.unmarked, role: 'muted', text: withTime(check.reason, ms) };
     case 'timed-out':
-      return { glyph: GLYPHS.timeout, role: 'warning', text: check.reason };
+      return { glyph: GLYPHS.timeout, role: 'warning', text: withTime(check.reason, ms) };
     case 'failed':
-      return { glyph: GLYPHS.error, role: 'bad', text: check.reason };
+      return { glyph: GLYPHS.error, role: 'bad', text: withTime(check.reason, ms) };
   }
 }
+
+/** A check's time, as the loading card shows it: `2.1 s`. */
+const took = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+
+/** A check's time, then what it came to: `30.0 s  Timed out after 30 s`. */
+const withTime = (reason: string, ms: number | undefined): string =>
+  ms === undefined ? reason : `${took(ms)}${spaces(LABEL_GAP)}${reason}`;
 
 /** The marker a tab that reads on its own shows: checking while it reads, and none after. */
 const loadMark = (reading: boolean): TabMark | undefined =>
@@ -1368,7 +1377,7 @@ export function Dashboard({
                 <WindowButton
                   label={copyLabel}
                   colors={theme}
-                  onPress={() => pressHint(COPY_KEY)}
+                  onPress={() => pressHint(BUTTON_KEYS.copy)}
                 />
               ),
               cells: windowButtonCells(copyLabel),
@@ -1420,11 +1429,10 @@ export function Dashboard({
           selected={selected}
           width={inner}
           badges={fit.badges}
-          buttons={
-            width < WINDOW_BUTTONS_MIN_WIDTH
-              ? []
-              : WINDOW_BUTTONS.map(([label, cap]) => ({ label, onPress: () => pressHint(cap) }))
-          }
+          buttons={WINDOW_BUTTONS.slice(
+            0,
+            width < WINDOW_BUTTONS_MIN_WIDTH ? 1 : WINDOW_BUTTONS.length,
+          ).map(([label, cap]) => ({ label, onPress: () => pressHint(cap) }))}
           colors={theme}
           onOpen={openTab}
         />

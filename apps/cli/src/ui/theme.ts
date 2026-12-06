@@ -74,8 +74,6 @@ export const GLYPHS = {
   /** Powerline half-circles that close a round pill's ends. */
   pillLeft: '',
   pillRight: '',
-  /** The bar at the start of the Dashboard's cursor row (#446). */
-  cursorBar: '▌',
   /** The faint gutter before a line of a tool's output in the Update window (#446). */
   gutter: '│',
 } as const;
@@ -235,14 +233,26 @@ function scheme(
       ink: paint === undefined ? '' : rgb(paint.text),
       screen: paint === undefined ? '' : background(paint.background),
       panel: paint === undefined ? '' : background(paint.panel),
-      shadow: paint === undefined ? '' : background(paint.shadow),
+      shadow: background(paint === undefined ? UNPAINTED_SHADOW : paint.shadow),
       cursorRow: paint === undefined ? '' : background(paint.cursor),
     },
   };
 }
 
-/** The roles a theme from the terminal's own palette leaves to the terminal. */
-const UNPAINTED = { ink: '', screen: '', panel: '', shadow: '', cursorRow: '' } as const;
+/**
+ * The shadow and backdrop of a theme that leaves its background to the
+ * terminal: black, which dims whatever background the terminal has (#446).
+ */
+const UNPAINTED_SHADOW = '#000000';
+
+/** The roles a theme from the terminal's own palette leaves to the terminal, all but the shadow. */
+const UNPAINTED = {
+  ink: '',
+  screen: '',
+  panel: '',
+  shadow: background(UNPAINTED_SHADOW),
+  cursorRow: '',
+} as const;
 
 /**
  * The selectable themes, by name. `monokai-modern` is the default (#446).
@@ -505,6 +515,8 @@ export const THEMES = {
       pillMuted: '',
       pillMutedText: '',
       ...UNPAINTED,
+      // No colour at all, so no shadow and no backdrop either.
+      shadow: '',
     },
   },
 } as const satisfies Record<string, Theme>;

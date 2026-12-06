@@ -141,10 +141,8 @@ describe('the floating windows', () => {
 
       await pressKey(view, 'y');
       expect(view.copies).toHaveLength(1);
-      expect(view.copies[0]).toContain('1 of 1  Update typescript  5.3.3 → 5.4.0  (npm)');
+      expect(view.copies[0]).toContain('1 / 1  Update typescript  5.3.3 → 5.4.0  (npm)');
       expect(view.copies[0]).toContain(`${GLYPHS.success} Updated: typescript`);
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: checking for ANSI on purpose
-      expect(view.copies[0]).not.toMatch(/\x1b/);
       expect(view.captureCharFrame()).toContain(`${GLYPHS.success} Copied`);
       await view.wait(2000);
       expect(view.captureCharFrame()).toContain('Copy to clipboard');
@@ -181,6 +179,51 @@ describe('the floating windows', () => {
       expect(statusRow(view)).toMatch(/(Lines 4 to|4-)/);
       await view.press(() => view.mockInput.pressArrow('up'));
       expect(statusRow(view)).toMatch(/(Lines 3 to|3-)/);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a loading card or an Update window that one of the ways out
+  // cannot close, so a person is stuck behind it.
+  it.each([
+    { window: 'Checking for updates', way: 'esc' },
+    { window: 'Checking for updates', way: 'q' },
+    { window: 'Checking for updates', way: 'a click outside' },
+    { window: 'Update finished', way: 'esc' },
+    { window: 'Update finished', way: 'q' },
+    { window: 'Update finished', way: 'a click outside' },
+  ])('closes the $window window on $way', async ({ window, way }) => {
+    const view = await renderDashboard(120, 40);
+    try {
+      if (window === 'Update finished') {
+        await openTab(view, TAB.npm);
+        await pressKey(view, 'u');
+        await view.answer();
+      }
+      expect(view.captureCharFrame()).toContain(titled(window));
+      if (way === 'esc') await view.pressEscape();
+      else if (way === 'q') await pressKey(view, 'q');
+      else await gesture(view, (m) => m.click(0, 39));
+      expect(view.captureCharFrame()).not.toContain(titled(window));
+      expect(view.quits).toEqual([]);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a narrow top bar that leaves no clickable way to the doctor.
+  it('keeps the Doctor button on a narrow screen, and a click on it opens the doctor', async () => {
+    const view = await renderDashboard(80, 24);
+    try {
+      await view.answer();
+      const bar = view.captureCharFrame().split('\n')[0] ?? '';
+      expect(bar).toContain(' Doctor ');
+      expect(bar).not.toContain(' About ');
+      const button = locate(view, ' Doctor ');
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Doctor'));
     } finally {
       await view.dispose();
     }

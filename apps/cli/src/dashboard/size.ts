@@ -342,8 +342,13 @@ export function centredBox(
 }
 
 /** Cells a window's lines take inside its border and padding. */
-export const windowInner = (box: WindowBox): number =>
-  Math.max(0, box.width - WINDOW_BORDER - 2 * WINDOW_PADDING);
+export const windowInner = (box: WindowBox): number => innerCells(box.width);
+
+/** Cells a floating window's border and padding take from its width, both sides. */
+export const WINDOW_FRAME_CELLS = WINDOW_BORDER + 2 * WINDOW_PADDING;
+
+/** Cells inside a floating window `width` cells wide, its border and padding taken off. */
+export const innerCells = (width: number): number => Math.max(0, width - WINDOW_FRAME_CELLS);
 
 /** Rows of lines a pager shows in `box`: inside the border, above its gap and its status row. */
 export const pagerRows = (box: WindowBox): number =>

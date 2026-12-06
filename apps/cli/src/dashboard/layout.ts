@@ -97,6 +97,15 @@ export const HEAD_LEAD_GAP = 3;
 /** Rule cells at either end of a heading rule. */
 export const HEAD_RULE_CELLS = 2;
 
+/** Cells between a heading rule's line and the words it carries, each side. */
+export const HEAD_TITLE_GAP = 1;
+
+/** Rows one line of text takes, such as a pill row or the loading card's count (#446). */
+export const LINE_ROWS = 1;
+
+/** Cells each rounded end of a pill takes (#446). */
+export const PILL_CAP_CELLS = 1;
+
 /** The longest a check's name column grows in the Doctor window, past which a name is cut. */
 export const CHECK_NAME_MAX = 18;
 
@@ -127,7 +136,7 @@ export const DIALOG_BUTTON_PADDING = 1;
 /** The packages a confirm dialog lists before it says how many more there are. */
 export const DIALOG_LIST_ROWS = 8;
 
-/** Terminal columns below which the top bar leaves out its window buttons, so the tabs keep their room (#446). */
+/** Terminal columns below which the top bar keeps only its Doctor button, so the tabs keep their room (#446). */
 export const WINDOW_BUTTONS_MIN_WIDTH = 100;
 
 /** Terminal columns below which the top bar's plugin count shows only its number (#445). */

@@ -19,16 +19,11 @@ import pkg from '../../package.json';
 import { renderAppleLogo } from '../ui/logo';
 import { WORDMARK_STOPS, rgbParams } from '../ui/theme';
 
-/**
- * What the About window lists. The version, author, homepage and licence come
- * from `package.json`. The description is the Dashboard's own, in the house
- * style, since the npm one runs its list after a dash.
- */
+/** What the About window lists, from `package.json`. */
 export const ABOUT = {
   name: 'macup',
   version: pkg.version,
-  description:
-    'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.',
+  description: pkg.description,
   author: pkg.author,
   homepage: pkg.homepage,
   license: pkg.license,

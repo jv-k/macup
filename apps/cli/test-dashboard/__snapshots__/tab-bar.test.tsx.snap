@@ -79,7 +79,7 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›       
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›            Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 
@@ -107,13 +107,13 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 `;
 
 exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
-" ╭────────────────╮   
+" ╭────────────────╮r  
  │                │   
  │  Checked 0 /   │─╮ 
- │  ◐ brew        │i│s
+ │                │i│s
  │  ◐ npm         │ │ 
  │  ◐ pip         │ ┃ 
- │  ◐ cargo       │ ┃ 
+ │  ◐ go          │ ┃ 
  │  ◐ app store   │ ┃ 
  │  ◐ system      │ │ 
  ╰────────────────╯─╯ 
@@ -127,7 +127,7 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
  ╭─ Showing from all plugins ─────│                                                │──────────────────────────────────╮ 
  │  Tracked 5  All installed 5    │  Checked 0 / 9 plugins                         │     Update   Update all 0  1 / 5 │ 
  │     Name                       │                                                │atest     Pin     State           │ 
- │ ❯   git                        │  ◐ npm        Checking                         │                  ◐ Checking      ┃ 
+ │ ❯   git                        │  ◐ brew       Checking                         │                  ◐ Checking      ┃ 
  │     ripgrep                    │  ◐ pnpm       Checking                         │                  ◐ Checking      ┃ 
  │     iterm2                     │  ◐ pip        Checking                         │                  ◐ Checking      │ 
  ╰────────────────────────────────│  ◐ go         Checking                         │──────────────────────────────────╯ 

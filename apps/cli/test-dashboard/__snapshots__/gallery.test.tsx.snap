@@ -1,134 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`the gallery draws about window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
-                                                                                
- ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
- │ ╭─ About ──────────────────────────────────────────────────────────────╮ 9 │ 
- │ │                                                                      │   │ 
- │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │   │ 
- │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │   │ 
- │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │ed │ 
- │ │                                                                      │   │ 
- │ │   macup   v1.0.0                                                 │   │ 
- │ │                                                                      │   │ 
- │ │  Install bundles of apps and tools for your workflows, and keep      │   │ 
- │ │  every package and app on your Mac up to date from one place.        │   │ 
- │ │                                                                      │   │ 
- │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
- │ │  • Homepage  https://github.com/jv-k/macup                           │   │ 
- ╰─│  • License   MIT                                                     │───╯ 
-   │                                                                      │     
- ╭─╰──────────────────────────────────────────────────────────────────────╯───╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
- │  TRACKED   BREW   FORMULA                                                  │ 
- ╰────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-                                                                      esc Close
-
-mono:
-10  │ │   macup   v1.0.0                                                     │   │ 
-24                                                                     ⟨esc⟩ Close 
-"
-`;
-
-exports[`the gallery draws about window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
- │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
- │ ❯   git                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
- │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
- │     iterm2                                     brew                                                • Not installed │ 
- │     typescript                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
- │     turbo                                      pnpm                                                ✖ Failed        │ 
- │     Xcode                                      xcode     15.2                   15.4               ↓ Outdated      │ 
- │     Command Line Too╭─ About ──────────────────────────────────────────────────────────────╮       ✔ Current       │ 
- │     macOS Sequoia 15│                                                                      │       ↓ Outdated      │ 
- │     Safari17.5-20H30│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ↓ Outdated      │ 
- │                     │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │                       │ 
- │                     │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                       │ 
- │                     │                                                                      │                       │ 
- │                     │   macup   v1.0.0                                                 │                       │ 
- │                     │                                                                      │                       │ 
- │                     │  Install bundles of apps and tools for your workflows, and keep      │                       │ 
- │                     │  every package and app on your Mac up to date from one place.        │                       │ 
- │                     │                                                                      │                       │ 
- │                     │  • Author    John Valai <git@jvk.to>                                 │                       │ 
- │                     │  • Homepage  https://github.com/jv-k/macup                           │                       │ 
- │                     │  • License   MIT                                                     │                       │ 
- │                     │                                                                      │                       │ 
- │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
- │                                                                                                                    │ 
-  4 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-                                                                                                              esc Close
-
-mono:
-18  │                     │   macup   v1.0.0                                                     │                       │ 
-40                                                                                                             ⟨esc⟩ Close 
-"
-`;
-
-exports[`the gallery draws about window at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
-                                                                                                                                                                                                        
- ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
- │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
- │ ❯   git                                                                                                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
- │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
- │     iterm2                                                                                                                     brew                                                • Not installed │ 
- │     typescript                                                                                                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
- │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
- │     Xcode                                                                                                                      xcode     15.2                   15.4               ↓ Outdated      │ 
- │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
- │                                                                                                                                                                                                    │ 
-  6 more rows the same as the one above
- │                                                             ╭─ About ──────────────────────────────────────────────────────────────╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │                                                               │ 
- │                                                             │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │                                                               │ 
- │                                                             │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │   macup   v1.0.0                                                 │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  Install bundles of apps and tools for your workflows, and keep      │                                                               │ 
- │                                                             │  every package and app on your Mac up to date from one place.        │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  • Author    John Valai <git@jvk.to>                                 │                                                               │ 
- │                                                             │  • Homepage  https://github.com/jv-k/macup                           │                                                               │ 
- │                                                             │  • License   MIT                                                     │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
- │                                                                                                                                                                                                    │ 
-  14 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
- │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-                                                                                                                                                                                              esc Close
-
-mono:
-28  │                                                             │   macup   v1.0.0                                                     │                                                               │ 
-60                                                                                                                                                                                             ⟨esc⟩ Close 
-"
-`;
-
 exports[`the gallery draws loading card, checking at 80x24 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›       
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›            Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -261,7 +134,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, tracked at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -354,7 +227,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                 Update   Update all 5  1 / 17 │ 
@@ -463,7 +336,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, tracked at 80x24 1`] = `
-"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    
+"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Doctor  
                                                                                 
  ╭─ BREW packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                   Update   Update all 1  1 / 3 │ 
@@ -538,7 +411,7 @@ mono:
 `;
 
 exports[`the gallery draws NPM, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                   Update   Update all 1  1 / 1 │ 
@@ -607,7 +480,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ PNPM packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                   Update   Update all 0  1 / 1 │ 
@@ -676,7 +549,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ PIP packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -748,7 +621,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ GO packages ──────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -820,7 +693,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ CARGO packages ───────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -892,7 +765,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ APP STORE packages ───────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                         Update   Update all 0  │ 
@@ -967,7 +840,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -1039,7 +912,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 2  1 / 2 │ 
@@ -1111,7 +984,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                           │ 
@@ -1180,7 +1053,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, all installed at 80x24 1`] = `
-"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    
+"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Doctor  
                                                                                 
  ╭─ BREW packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                   Update   Update all 1  1 / 6 │ 
@@ -1264,7 +1137,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭╭─ Doctor ─────────────────────────────────────────────────────────────────╮╮ 
  ││   ✖ 1 passed, 1 warning, 1 error                                         ││ 
@@ -1357,7 +1230,7 @@ mono:
 `;
 
 exports[`the gallery draws doctor window, failed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭╭─ Doctor ─────────────────────────────────────────────────────────────────╮╮ 
  ││   ✖ The checks did not finish. The config check could not read the       ││ 
@@ -1435,7 +1308,7 @@ mono:
 `;
 
 exports[`the gallery draws system window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -1552,8 +1425,137 @@ mono:
 "
 `;
 
+exports[`the gallery draws about window at 80x24 1`] = `
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │ ╭─ About ──────────────────────────────────────────────────────────────╮ 9 │ 
+ │ │                                                                      │   │ 
+ │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │   │ 
+ │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │   │ 
+ │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │ed │ 
+ │ │                                                                      │   │ 
+ │ │   macup   v1.0.0                                                 │   │ 
+ │ │                                                                      │   │ 
+ │ │  A plugin-based CLI that keeps the developer packages on your Mac    │   │ 
+ │ │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │   │ 
+ │ │  with pins, skip lists and a full-screen dashboard.                  │   │ 
+ │ │                                                                      │   │ 
+ │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
+ ╰─│  • Homepage  https://github.com/jv-k/macup                           │───╯ 
+   │  • License   MIT                                                     │     
+ ╭─│                                                                      │───╮ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
+                                                                      esc Close
+
+mono:
+10  │ │   macup   v1.0.0                                                     │   │ 
+24                                                                     ⟨esc⟩ Close 
+"
+`;
+
+exports[`the gallery draws about window at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
+ │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                     brew                                                • Not installed │ 
+ │     typescript                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
+ │     turbo                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                      xcode     15.2                   15.4               ↓ Outdated      │ 
+ │     Command Line Too╭─ About ──────────────────────────────────────────────────────────────╮       ✔ Current       │ 
+ │     macOS Sequoia 15│                                                                      │       ↓ Outdated      │ 
+ │     Safari17.5-20H30│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ↓ Outdated      │ 
+ │                     │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │                       │ 
+ │                     │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │   macup   v1.0.0                                                 │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  A plugin-based CLI that keeps the developer packages on your Mac    │                       │ 
+ │                     │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │                       │ 
+ │                     │  with pins, skip lists and a full-screen dashboard.                  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  • Author    John Valai <git@jvk.to>                                 │                       │ 
+ │                     │  • Homepage  https://github.com/jv-k/macup                           │                       │ 
+ │                     │  • License   MIT                                                     │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  3 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+                                                                                                              esc Close
+
+mono:
+18  │                     │   macup   v1.0.0                                                     │                       │ 
+40                                                                                                             ⟨esc⟩ Close 
+"
+`;
+
+exports[`the gallery draws about window at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                                                                                                          Update   Update all 5  1 / 9 │ 
+ │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                                                                                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                                                                                                     brew                                                • Not installed │ 
+ │     typescript                                                                                                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
+ │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                                                                                                      xcode     15.2                   15.4               ↓ Outdated      │ 
+ │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  6 more rows the same as the one above
+ │                                                             ╭─ About ──────────────────────────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │                                                               │ 
+ │                                                             │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │                                                               │ 
+ │                                                             │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │   macup   v1.0.0                                                 │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  A plugin-based CLI that keeps the developer packages on your Mac    │                                                               │ 
+ │                                                             │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │                                                               │ 
+ │                                                             │  with pins, skip lists and a full-screen dashboard.                  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  • Author    John Valai <git@jvk.to>                                 │                                                               │ 
+ │                                                             │  • Homepage  https://github.com/jv-k/macup                           │                                                               │ 
+ │                                                             │  • License   MIT                                                     │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  13 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
+                                                                                                                                                                                              esc Close
+
+mono:
+28  │                                                             │   macup   v1.0.0                                                     │                                                               │ 
+60                                                                                                                                                                                             ⟨esc⟩ Close 
+"
+`;
+
 exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     Bundle                 Source  Packages  Installed  State              │ 
@@ -1640,7 +1642,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                │ 
@@ -1727,7 +1729,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                         Update   Update all 0  │ 
@@ -1802,7 +1804,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -1874,7 +1876,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -1946,7 +1948,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                                     Update   Update all 0  │ 
@@ -2018,7 +2020,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17            /rip  Update   Update all 5  1 / 2 │ 
@@ -2090,7 +2092,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  /zzz  Update   Update all 5  │ 
@@ -2165,7 +2167,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                               │ 
@@ -2222,7 +2224,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                │ 
@@ -2270,7 +2272,7 @@ mono:
 `;
 
 exports[`the gallery draws search, results at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                │ 
@@ -2327,7 +2329,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                 │ 
@@ -2381,7 +2383,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                     │ 
@@ -2435,7 +2437,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -2507,7 +2509,7 @@ mono:
 `;
 
 exports[`the gallery draws help window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭╭─ Help ───────────────────────────────────────────────────────────────────╮╮ 
  ││  ── About macup ───────────────────────────────────────────────────────  ┃│ 
@@ -2652,7 +2654,7 @@ mono:
 `;
 
 exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭╭─ Help ───────────────────────────────────────────────────────────────────╮╮ 
  ││                                                                          ││ 
@@ -2797,7 +2799,7 @@ mono:
 `;
 
 exports[`the gallery draws drawer, no output at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -2904,7 +2906,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, running at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭╭─ Updating ───────────────────────────────────────────────────────────────╮╮ 
  ││  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────── npm ──  ││ 
@@ -2971,7 +2973,7 @@ mono:
 `;
 
 exports[`the gallery draws update window, finished at 80x24 1`] = `
-"  9  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          
+"  9  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Doctor  
                                                                                 
  ╭╭─ Update finished ────────────────────────────────────────────────────────╮╮ 
  ││  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────── npm ──  ││ 
@@ -3058,7 +3060,7 @@ mono:
 `;
 
 exports[`the gallery draws untrack, confirm at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                   Update   Update all 1  1 / 1 │ 

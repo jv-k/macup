@@ -23,6 +23,7 @@ import {
   GLYPH_GAP,
   HEAD_LEAD_GAP,
   HEAD_RULE_CELLS,
+  HEAD_TITLE_GAP,
   LABEL_GAP,
   WINDOW_LINE_INDENT,
   spaces,
@@ -54,7 +55,8 @@ export type WindowLine =
   | {
       readonly kind: 'head';
       readonly title: string;
-      readonly lead?: string;
+      /** The step's place in the run: `3 of 11` on screen, `3 / 11` on the clipboard. */
+      readonly place?: { readonly index: number; readonly total: number };
       readonly right?: string;
     }
   /** A line of a tool's output, indented behind a faint gutter. */
@@ -63,8 +65,6 @@ export type WindowLine =
   | { readonly kind: 'result'; readonly tone: Tone; readonly text: string }
   /** One check: its glyph, its name in a fixed column, and its message. */
   | { readonly kind: 'check'; readonly tone: Tone; readonly name: string; readonly text: string }
-  /** More about the check above, under its message. */
-  | { readonly kind: 'detail'; readonly text: string }
   /** How to fix the check above, after `↳`. */
   | { readonly kind: 'fix'; readonly text: string }
   /** A paragraph, in `role` or the body text's. */
@@ -84,7 +84,7 @@ const toneGlyph = (tone: Tone, spinner: string | undefined): string =>
   tone === 'running' && spinner !== undefined ? spinner : TONES[tone][0];
 
 /** `text` in rows of at most `cells` cells, broken between words, a long word cut. */
-function wrap(text: string, cells: number): string[] {
+export function wrap(text: string, cells: number): string[] {
   if (text === '') return [''];
   return wrapAnsiToWidth(text, Math.max(1, cells), { hard: true });
 }
@@ -118,22 +118,26 @@ const fit = (text: string, cells: number): string => {
 /** A heading rule across `width` cells. */
 function headLine(line: Extract<WindowLine, { kind: 'head' }>, width: number): ViewLine {
   const ends = GLYPHS.rule.repeat(HEAD_RULE_CELLS);
-  const lead = line.lead === undefined ? '' : `${line.lead}${spaces(HEAD_LEAD_GAP)}`;
-  const right = line.right === undefined ? '' : ` ${line.right} `;
+  const lead =
+    line.place === undefined
+      ? ''
+      : `${line.place.index} of ${line.place.total}${spaces(HEAD_LEAD_GAP)}`;
+  const gap = spaces(HEAD_TITLE_GAP);
+  const right = line.right === undefined ? '' : `${gap}${line.right}${gap}`;
   const used =
     HEAD_RULE_CELLS +
-    1 +
+    HEAD_TITLE_GAP +
     visualWidth(lead) +
     visualWidth(line.title) +
-    1 +
+    HEAD_TITLE_GAP +
     visualWidth(right) +
     (line.right === undefined ? 0 : HEAD_RULE_CELLS);
   const fill = GLYPHS.rule.repeat(Math.max(HEAD_RULE_CELLS, width - used));
   return [
-    { text: `${ends} `, role: 'muted' },
+    { text: `${ends}${gap}`, role: 'muted' },
     ...(lead === '' ? [] : [{ text: lead, role: 'muted' as const }]),
     { text: line.title, role: 'accent', bold: true },
-    { text: ` ${fill}`, role: 'muted' },
+    { text: `${gap}${fill}`, role: 'muted' },
     ...(line.right === undefined
       ? []
       : [
@@ -208,8 +212,6 @@ export function layoutLines(
           line.tone === 'good' || line.tone === 'running' ? 'muted' : 'text',
         );
       }
-      case 'detail':
-        return hanging([{ text: spaces(message) }], message, line.text, width, 'muted');
       case 'fix': {
         const head = `${GLYPHS.trace}${spaces(GLYPH_GAP)}`;
         return hanging(
@@ -265,7 +267,7 @@ export function placeText(
 
 /**
  * `lines` as plain text for the clipboard: one line each, no colour, the
- * glyphs kept. A heading reads `2 of 11  Upgrade git  (brew formula)`.
+ * glyphs kept. A heading reads `2 / 11  Update git  (brew formula)`.
  */
 export function plainText(lines: readonly WindowLine[]): string {
   const pad = spaces(WINDOW_LINE_INDENT + GLYPH_CELLS);
@@ -275,7 +277,11 @@ export function plainText(lines: readonly WindowLine[]): string {
         case 'blank':
           return '';
         case 'head':
-          return [line.lead, line.title, line.right === undefined ? undefined : `(${line.right})`]
+          return [
+            line.place === undefined ? undefined : `${line.place.index} / ${line.place.total}`,
+            line.title,
+            line.right === undefined ? undefined : `(${line.right})`,
+          ]
             .filter((part) => part !== undefined)
             .join(spaces(LABEL_GAP));
         case 'out':
@@ -284,8 +290,6 @@ export function plainText(lines: readonly WindowLine[]): string {
           return `${pad}${TONES[line.tone][0]} ${line.text}`;
         case 'check':
           return `${pad}${TONES[line.tone][0]} ${line.name}${spaces(LABEL_GAP)}${line.text}`;
-        case 'detail':
-          return `${pad}${pad}${line.text}`;
         case 'fix':
           return `${pad}${pad}${GLYPHS.trace} ${line.text}`;
         case 'text':
@@ -330,7 +334,7 @@ export function updateWindowLines(
         const range = versions(step.key);
         lines.push({
           kind: 'head',
-          lead: `${step.index} of ${step.total}`,
+          place: { index: step.index, total: step.total },
           title: `${step.action} ${step.name}${range === undefined ? '' : `${spaces(LABEL_GAP)}${range}`}`,
           // `brew formula`, or `npm` alone where the kind is the plugin's name.
           right: step.kind === step.backend ? step.backend : `${step.backend} ${step.kind}`,

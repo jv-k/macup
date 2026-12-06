@@ -314,7 +314,13 @@ const ACTION_KEYS: Readonly<Record<ActionId, string>> = {
 };
 
 /** The keys the package card's Update and Update all buttons send when clicked. */
-export const BUTTON_KEYS = { update: 'u', updateAll: 'U' } as const;
+export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y' } as const;
+
+/**
+ * The keys that open each window, which its top bar button sends when clicked
+ * (#446). Capitals, so a, s and d keep their own keys.
+ */
+export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } as const;
 
 /** The keys that open a tab by its place in the bar, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -577,19 +583,18 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'global',
-    takes: typed('?'),
+    takes: typed(WINDOW_KEYS.help),
     live: always,
     action: () => ({ kind: 'open-window', window: 'help' }),
-    hint: { cap: '?', word: 'Help' },
+    hint: { cap: WINDOW_KEYS.help, word: 'Help' },
     help: HELP.help,
   },
-  // The windows the top bar's buttons open too (#446). Capitals, so a, s and
-  // d below them keep their own keys.
+  // The windows the top bar's buttons open too (#446).
   ...(
     [
-      ['D', 'doctor', HELP.doctor],
-      ['S', 'system', HELP.system],
-      ['A', 'about', HELP.about],
+      [WINDOW_KEYS.doctor, 'doctor', HELP.doctor],
+      [WINDOW_KEYS.system, 'system', HELP.system],
+      [WINDOW_KEYS.about, 'about', HELP.about],
     ] as const
   ).map(
     ([cap, window, help]): Binding => ({
@@ -781,7 +786,7 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'window',
-    takes: typed('?'),
+    takes: typed(WINDOW_KEYS.help),
     live: (mode) => openWindow(mode)?.id === 'help',
     action: () => ({ kind: 'close-window' }),
     help: HELP.help,
@@ -796,10 +801,10 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'window',
-    takes: named('y'),
+    takes: named(BUTTON_KEYS.copy),
     live: (mode) => openWindow(mode)?.id === 'update' && openWindow(mode)?.done === true,
     action: () => ({ kind: 'copy' }),
-    hint: { cap: 'y', word: 'Copy', drop: 4 },
+    hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 4 },
     help: HELP.copy,
   },
   ...scrollBindings(

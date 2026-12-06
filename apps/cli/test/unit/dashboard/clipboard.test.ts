@@ -10,8 +10,10 @@ import type { ExecRunOptions, ExecRunner } from '../../../src/plugins/types';
 const PBCOPY = { cmd: 'pbcopy', args: [], result: { stdout: '', stderr: '', exitCode: 0 } };
 
 /** The fixture runner, keeping what each call wrote to the child's stdin. */
-function recording(): ExecRunner & { readonly calls: { cmd: string; input?: string }[] } {
-  const inner = new FixtureExecRunner({ fixtures: [PBCOPY] });
+function recording(
+  fixtures: readonly (typeof PBCOPY)[] = [PBCOPY],
+): ExecRunner & { readonly calls: { cmd: string; input?: string }[] } {
+  const inner = new FixtureExecRunner({ fixtures: [...fixtures] });
   const calls: { cmd: string; input?: string }[] = [];
   return {
     calls,
@@ -43,5 +45,16 @@ describe('copyText', () => {
     const outcome = await copyText('✔ Updated: git', { osc52: () => false, exec });
     expect(outcome).toEqual({ via: 'pbcopy' });
     expect(exec.calls).toEqual([{ cmd: 'pbcopy', input: '✔ Updated: git' }]);
+  });
+
+  // Catches a pbcopy that failed read as a copy, so the button says Copied
+  // when nothing reached the clipboard.
+  it.each([
+    { case: 'exits with a message', stderr: 'no pasteboard', exitCode: 1, says: 'no pasteboard' },
+    { case: 'exits without one', stderr: '', exitCode: 1, says: 'pbcopy exited 1' },
+  ])('says why when pbcopy $case', async ({ stderr, exitCode, says }) => {
+    const exec = recording([{ ...PBCOPY, result: { stdout: '', stderr, exitCode } }]);
+    const outcome = await copyText('✔ Updated: git', { osc52: () => false, exec });
+    expect(outcome).toEqual({ via: 'none', reason: says });
   });
 });

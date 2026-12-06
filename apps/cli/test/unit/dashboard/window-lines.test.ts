@@ -3,12 +3,14 @@
 // puts the run on the clipboard as plain text.
 
 import { describe, expect, it } from 'vitest';
+import type { DrawerLine } from '../../../src/dashboard/session';
 import {
   type ViewLine,
   type WindowLine,
   layoutLines,
   placeText,
   plainText,
+  updateWindowLines,
 } from '../../../src/dashboard/window-lines';
 import { visualWidth } from '../../../src/ui/width';
 
@@ -87,15 +89,72 @@ describe('plainText', () => {
   // step or its place.
   it('reads the run as plain lines, its glyphs kept and no colour', () => {
     const copied = plainText([
-      { kind: 'head', lead: '2 of 11', title: 'Update git', right: 'brew formula' },
+      { kind: 'head', place: { index: 2, total: 11 }, title: 'Update git', right: 'brew formula' },
       { kind: 'out', text: '==> Upgrading git' },
       { kind: 'blank' },
       { kind: 'result', tone: 'good', text: 'Updated: git' },
     ]);
     expect(copied).toBe(
-      '2 of 11  Update git  (brew formula)\n      ==> Upgrading git\n\n   ✔ Updated: git',
+      '2 / 11  Update git  (brew formula)\n      ==> Upgrading git\n\n   ✔ Updated: git',
     );
     // biome-ignore lint/suspicious/noControlCharactersInRegex: checking for ANSI on purpose
     expect(copied).not.toMatch(/\x1b/);
+  });
+});
+
+describe('updateWindowLines', () => {
+  const step = (index: number, name: string): DrawerLine => ({
+    tone: 'step',
+    text: `Update ${name}`,
+    step: { index, total: 2, action: 'Update', name, backend: 'brew', kind: 'formula', key: name },
+  });
+  const said: DrawerLine[] = [
+    step(1, 'git'),
+    { tone: 'stream', text: '==> Upgrading git' },
+    { tone: 'good', text: 'Updated: git' },
+    step(2, 'fd'),
+    { tone: 'bad', text: 'Failed: fd' },
+  ];
+
+  // Catches a step without its heading rule or versions, output read as a
+  // result, a result with no blank line before it, and a Summary that counts
+  // the wrong word.
+  it('heads each step, puts a blank line before its results, and counts them in a Summary', () => {
+    const lines = updateWindowLines(said, true, (key) =>
+      key === 'git' ? '2.40.0 → 2.43.0' : undefined,
+    );
+    expect(lines).toEqual([
+      {
+        kind: 'head',
+        place: { index: 1, total: 2 },
+        title: 'Update git  2.40.0 → 2.43.0',
+        right: 'brew formula',
+      },
+      { kind: 'out', text: '==> Upgrading git' },
+      { kind: 'blank' },
+      { kind: 'result', tone: 'good', text: 'Updated: git' },
+      { kind: 'blank' },
+      { kind: 'head', place: { index: 2, total: 2 }, title: 'Update fd', right: 'brew formula' },
+      { kind: 'blank' },
+      { kind: 'result', tone: 'bad', text: 'Failed: fd' },
+      { kind: 'blank' },
+      { kind: 'head', title: 'Summary' },
+      { kind: 'blank' },
+      { kind: 'result', tone: 'good', text: 'Updated: 1 package' },
+      { kind: 'result', tone: 'bad', text: 'Failed: 1 package' },
+    ]);
+    // Running, there is no Summary yet.
+    expect(updateWindowLines(said, false, () => undefined).at(-1)).toEqual({
+      kind: 'result',
+      tone: 'bad',
+      text: 'Failed: fd',
+    });
+  });
+
+  // Catches a finished run with no results that ends on an empty Summary.
+  it('says Nothing changed when the run had no results', () => {
+    expect(updateWindowLines([step(1, 'git')], true, () => undefined).slice(-1)).toEqual([
+      { kind: 'result', tone: 'warning', text: 'Nothing changed' },
+    ]);
   });
 });

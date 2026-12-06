@@ -955,4 +955,14 @@ export class ConfigStore {
     this.fileExisted = true;
     return backupPath ? { changed: true, backupPath } : { changed: true };
   }
+
+  /**
+   * Drop every change staged since the last load or save, so the document is
+   * the one this store last read or wrote. For a caller whose save failed: a
+   * change left staged would be written by the next save (#530).
+   */
+  discard(): void {
+    this.requireDoc();
+    this.doc = parseDocument(this.originalText);
+  }
 }

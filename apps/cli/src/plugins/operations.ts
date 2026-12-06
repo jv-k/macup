@@ -890,22 +890,23 @@ export async function runBatch(
 }
 
 /**
- * The applist writes an operation makes: the mutation methods and `save()` of
- * `ConfigStore`, with the `list()` that `untrack` reads to match names, which
- * a real store on a `mkdtemp` applist satisfies. Named as a slice so a test
- * can hand in a store whose `save()` fails without a filesystem to break.
+ * The applist writes an operation makes: the mutation methods, `save()` and
+ * `discard()` of `ConfigStore`, with the `list()` that `untrack` reads to
+ * match names. Named as a slice so a verb depends on the store methods it
+ * calls and no others.
  */
 export type ApplistStore = Pick<
   ConfigStore,
-  'add' | 'remove' | 'list' | 'pin' | 'unpin' | 'skip' | 'unskip' | 'save'
+  'add' | 'remove' | 'list' | 'pin' | 'unpin' | 'skip' | 'unskip' | 'save' | 'discard'
 >;
 
 /**
  * What an applist verb returns: the change it staged and the save's outcome.
  * A save failure is a result rather than a throw, unlike {@link listPackages},
- * because the in-memory document is already mutated when `save()` fails and
- * the consumer owes the user the verb's name in the "failed to save" line and
- * the exit code, neither of which an error boundary knows.
+ * because the consumer owes the user the verb's name in the "failed to save"
+ * line and the exit code, neither of which an error boundary knows. A failed
+ * save discards what the store held unsaved, the staged change with it, so a
+ * later save does not write it (#530).
  */
 export type ApplistWriteResult<T> =
   | {
@@ -936,8 +937,9 @@ export function trackedKey(manifest: PluginManifest, subtype?: string): ApplistK
 }
 
 // The mutate → save protocol every applist verb runs: stage the change, then
-// persist it under the verb's backup label, with a failed save returned as
-// data. The invariant tail lived in the command factory before (#143).
+// persist it under the verb's backup label, with a failed save discarded and
+// returned as data. The invariant tail lived in the command factory before
+// (#143).
 async function writeApplist<T>(
   store: ApplistStore,
   operation: string,
@@ -948,6 +950,7 @@ async function writeApplist<T>(
   try {
     save = await store.save(operation);
   } catch (error) {
+    store.discard();
     return { saved: false, error };
   }
   return {

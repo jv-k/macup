@@ -16,12 +16,7 @@
  */
 
 import type { ConfigStore } from '../config/store';
-import {
-  type TrackedStore,
-  identityRule,
-  sameTracked,
-  trackedMatches,
-} from '../plugins/operations';
+import { type TrackedStore, identityRule, sameTracked } from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
@@ -196,22 +191,20 @@ function rowsFor(
   const identity = identityRule(plugin.manifest);
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
-    // A listed row is tracked as the tracked view finds it (#486): first by
-    // id, so a bundle's relabelled App Store app is tracked, then as `untrack`
-    // matches a name, so brew's `foo` is the tracked `user/tap/foo` (#268). Of
-    // two entries a name answers to, the row takes the first, and untracking
-    // it asks for the full spelling. Untrack names the listed name either way.
+    // A listed row is tracked as the tracked view finds it, through
+    // `sameTracked` (#486): by id where both carry one, so a bundle's
+    // relabelled App Store app is tracked, else by Package identity, so brew's
+    // `foo` is the tracked `user/tap/foo` (#268). The row takes the id match,
+    // else the entry `untrack` names first: the same spelling, else the first
+    // in file order, whose untrack asks for the full spelling. Untrack names
+    // the listed name either way.
     return check.statuses.map((status) => {
       const { kind, name, id } = status.ref;
-      const ofKind = mine.filter((p) => p.kind === kind);
-      const [spelling] = trackedMatches(
-        ofKind.map((p) => p.name),
-        name,
-        identity,
-      );
+      const matches = mine.filter((p) => p.kind === kind && sameTracked(p, status.ref, identity));
       const t =
-        (id === undefined ? undefined : ofKind.find((p) => p.id === id)) ??
-        ofKind.find((p) => p.name === spelling);
+        matches.find((p) => p.id !== undefined && p.id === id) ??
+        matches.find((p) => p.name === name) ??
+        matches[0];
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
       return fromStatus(base(kind, name, t, subtype), status);

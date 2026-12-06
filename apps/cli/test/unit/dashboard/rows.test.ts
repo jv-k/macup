@@ -188,6 +188,28 @@ describe('tableRows', () => {
     expect(view('installed')).toEqual([[listed.ref.name, true, 'current', '1.0.0', pin]]);
   });
 
+  it('leaves an installed app untracked when a tracked label of its name carries another id', () => {
+    const store: TableStore = {
+      list: (k) => (k === 'appstore' ? ['Pages'] : []),
+      selectionFor: () => ({ pinned: new Map(), skipped: new Set() }),
+      id: () => '409201541',
+    };
+    const listed = {
+      ...status('appstore', 'Pages'),
+      ref: { kind: 'appstore', name: 'Pages', id: '1' },
+    };
+
+    const rows = tableRows(
+      [appstorePlugin],
+      trackedPackages([appstorePlugin], store),
+      new Map([['appstore', { state: 'loaded', statuses: [listed] } as BackendCheck]]),
+      'appstore',
+      'installed',
+    );
+
+    expect(rows.map((r) => [r.name, r.tracked])).toEqual([['Pages', false]]);
+  });
+
   it('lists what a backend with no applist keys reports, once its check answers', async () => {
     const packages = await tracked();
     const xcode = (check: BackendCheck) =>

@@ -442,7 +442,7 @@ const TAIL = ['alt+o Output 2', 'alt+D Doctor 4', 'alt+S System 3', 'alt+? Help 
 const BUNDLE_VERBS = [
   'alt+i Install 7',
   'alt+u Update 6',
-  'alt+x Back out 5',
+  'alt+x Back out 7',
   'alt+r Check 3',
   ...TAIL,
 ];
@@ -540,7 +540,7 @@ describe('hints', () => {
         'alt+1-9 Tab 2',
         'alt+c Theme 9',
         `${ARROW_KEYS} Move 9`,
-        'enter Open 4',
+        'enter Open 10',
         'type Filter 10',
         'esc Clear 10',
         ...BUNDLE_VERBS,

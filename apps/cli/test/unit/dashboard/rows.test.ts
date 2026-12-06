@@ -259,7 +259,8 @@ describe('rowTags', () => {
 
 // #445: a tab's marker counts its tracked packages with an update, checks
 // when every one is current, and shows nothing for a failed check or a tab
-// that tracks nothing.
+// that tracks nothing. #447: a backend with no applist keys, as Xcode, counts
+// every row its Tracked section shows, so ALL's marker agrees with Update all.
 describe('tabMark', () => {
   const applist = tempApplist();
   const loaded = (...statuses: PackageStatus[]): BackendCheck => ({ state: 'loaded', statuses });
@@ -276,15 +277,16 @@ describe('tabMark', () => {
     { tab: 'brew', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 2 } },
     { tab: 'npm', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'current' } },
     { tab: 'npm', npm: failed, brew: brewOutdated, mark: undefined },
-    // Xcode tracks nothing in the applist.
-    { tab: 'xcode', npm: npmCurrent, brew: brewOutdated, mark: undefined },
+    // Xcode tracks nothing in the applist, and its tab shows every row it lists.
+    { tab: 'xcode', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 1 } },
     // ALL counts across every backend, and checks while any one does.
-    { tab: 'all', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 2 } },
+    { tab: 'all', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 3 } },
     { tab: 'all', npm: CHECKING, brew: brewOutdated, mark: { kind: 'checking' } },
     { tab: 'doctor', npm: npmCurrent, brew: brewOutdated, mark: undefined },
   ] as const)('marks $tab $mark.kind', async ({ tab, npm, brew, mark }) => {
     const tracked = trackedPackages(PLUGINS, await applist.store(APPLIST));
-    const all = checks({ npm, brew, xcode: loaded(status('xcode-clt', 'Command Line Tools')) });
+    const xcode = loaded(status('xcode-clt', 'Command Line Tools', outdated));
+    const all = checks({ npm, brew, xcode });
     expect(tabMark(tab, PLUGINS, tracked, all)).toEqual(mark);
   });
 });

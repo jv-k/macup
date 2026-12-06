@@ -7,7 +7,10 @@
 // that differ. The floating windows (#446) are scenes of their own: the
 // loading card, Doctor, System, Help, About and Update. So is the Dashboard
 // with Alt held, its keys shown on its tabs and buttons (#535), and the Info
-// sidebar (#497), a floating window at 80x24.
+// sidebar (#497), a floating window at 80x24. So are the views the final
+// review found missing (#447): marked rows, the Actions menu, the Update all
+// and Uninstall dialogs, a bundle's install and back-out previews, a back-out
+// refused, and the drawer with a verb's output.
 //
 // The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
 // each theme's frame is checked against Monokai Modern's, character for
@@ -38,10 +41,24 @@ import {
   openDoctor,
   openTab,
   pressAlt,
+  pressKey,
   renderDashboard,
   searchNpm,
   typeText,
 } from './harness';
+
+/** Move the cursor down `times` rows, one frame. */
+const down = (view: View, times: number) =>
+  view.press(() => {
+    for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
+  });
+
+/** Open the BUNDLES tab, let its read answer, and move to the bundle `rows` rows down. */
+async function onBundle(view: View, rows: number): Promise<void> {
+  await openTab(view, TAB.bundles);
+  await view.answer();
+  await down(view, rows);
+}
 
 /** One view: how to reach it, and the applist and backends it starts from. */
 interface Scene {
@@ -70,6 +87,37 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await view.answer();
       await view.alt(true);
+    },
+  },
+  {
+    name: 'ALL, two marked',
+    steps: async (view) => {
+      await view.answer();
+      await pressKey(view, ' ');
+      await down(view, 3);
+      await pressKey(view, ' ');
+    },
+  },
+  {
+    name: 'actions menu',
+    steps: async (view) => {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'update all, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'U');
+    },
+  },
+  {
+    name: 'uninstall, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await view.press(() => view.mockInput.pressEnter());
+      await pressKey(view, 'd');
     },
   },
   {
@@ -145,12 +193,48 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, a bundle open',
     options: BUNDLED,
     steps: async (view) => {
-      await openTab(view, TAB.bundles);
-      await view.answer();
-      await view.press(() => {
-        for (let i = 0; i < 4; i++) view.mockInput.pressArrow('down');
-      });
+      await onBundle(view, 4);
       await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'BUNDLES, install preview',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 4);
+      await pressAlt(view, 'i');
+      await view.answer();
+    },
+  },
+  {
+    name: 'BUNDLES, back-out preview',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 5);
+      await pressAlt(view, 'x');
+      await view.answer();
+    },
+  },
+  // base is not adopted, so there is nothing to back out, and the activity line says why.
+  {
+    name: 'BUNDLES, back-out refused',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 0);
+      await pressAlt(view, 'x');
+      await view.answer();
+    },
+  },
+  // The back-out's report streams into the drawer.
+  {
+    name: 'drawer, with output',
+    options: BUNDLED,
+    steps: async (view) => {
+      await onBundle(view, 5);
+      await pressAlt(view, 'x');
+      await view.answer();
+      await pressKey(view, 'y');
+      await view.answer();
     },
   },
   {

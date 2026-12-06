@@ -256,8 +256,8 @@ export function tableRows(
 
 /**
  * The marker after a tab's label (#445): checking while its check runs, the
- * count of tracked packages with an update, or a check when every tracked
- * package is current.
+ * count of the Tracked section's packages with an update, or a check when
+ * every one is current.
  */
 export type TabMark =
   | { readonly kind: 'checking' }
@@ -266,9 +266,12 @@ export type TabMark =
 
 /**
  * A backend tab reads its own check, and the ALL tab every backend's. The tab
- * shows checking while one runs, then how many tracked packages have an
- * update, then a check when every one is current. A tab whose check failed,
- * or that tracks nothing, shows no marker, and nor do the tabs with no check.
+ * shows checking while one runs, then how many rows of its Tracked section
+ * have an update, then a check when every one is current. That section holds
+ * every row of a backend with no applist keys, as Xcode, so the ALL tab
+ * counts what Update all and the activity line count (#447). A tab whose
+ * check failed, or whose section is empty, shows no marker, and nor do the
+ * tabs with no check.
  */
 export function tabMark(
   tab: string,
@@ -282,7 +285,7 @@ export function tabMark(
       : [checks.get(tab)].filter((c): c is BackendCheck => c !== undefined);
   if (own.length === 0) return undefined;
   if (own.some((c) => c.state === 'checking')) return { kind: 'checking' };
-  const rows = tableRows(plugins, tracked, checks, tab).filter((r) => r.tracked);
+  const rows = tableRows(plugins, tracked, checks, tab);
   if (rows.length === 0) return undefined;
   const count = rows.filter((r) => r.state === 'outdated').length;
   if (count > 0) return { kind: 'outdated', count };

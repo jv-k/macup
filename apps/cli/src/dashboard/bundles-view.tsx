@@ -12,6 +12,8 @@
  * install, y runs a back-out (ADR 0039), and Escape drops either with nothing
  * run. The run streams into the drawer.
  *
+ * A click on a row puts the cursor there, as it does on a package table (#447).
+ *
  * The rows, counts and states are data from `bundles.ts`, so this file only
  * draws them, in the theme's roles and the layout's gaps, with the designed
  * states of `blank.tsx` while the read runs, when it fails, and when there
@@ -27,7 +29,7 @@ import type { Plugin } from '../plugins/types';
 import { capital } from '../ui/log';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
-import { Blank, type BlankState } from './blank';
+import { Blank, type BlankState, NOTHING_SELECTED } from './blank';
 import { PREVIEW_ACTION, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
@@ -242,22 +244,24 @@ function packageCell(
   }
 }
 
-/** One row of either table: the cursor's marker, then each cell in its role. */
+/** One row of either table: the cursor's marker, then each cell in its role. A click on it presses it. */
 function TableLine<Id extends string>({
   cells,
   columns,
   cursor,
   first,
   colors,
+  onPress,
 }: {
   cells: (id: Id) => readonly [text: string, role: Role];
   columns: readonly FixedColumn<Id>[];
   cursor: boolean;
   first: Id;
   colors: Palette;
+  onPress: () => void;
 }): ReactNode {
   return (
-    <text wrapMode="none">
+    <text wrapMode="none" onMouseDown={onPress}>
       <span fg={colors.selection}>{fitCell(cursor ? GLYPHS.cursor : '', ROW_MARKER)}</span>
       {columns.map((column, i) => {
         const [text, role] = cells(column.id);
@@ -355,6 +359,12 @@ export const NO_BUNDLES: BlankState = {
   why: 'No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.',
 };
 
+/** The detail strip's state when the cursor is on no bundle, as the package card says it (#447). */
+export const NO_BUNDLE_SELECTED: BlankState = {
+  ...NOTHING_SELECTED,
+  why: 'The bundle at the cursor shows here.',
+};
+
 /** An open bundle's state when the supplier filter keeps no package. */
 export const noPackages = (supplier: string | undefined): BlankState => ({
   glyph: GLYPHS.info,
@@ -385,7 +395,8 @@ export const planning = (
 
 /**
  * The tab's body in `rows` rows: the read's state, the bundle table, or the
- * open bundle's supplier line and package table, each from row `first`.
+ * open bundle's supplier line and package table, each from row `first`. A
+ * click on a row calls `onPress` with its index in the list.
  */
 export function BundleTabBody({
   load,
@@ -396,6 +407,7 @@ export function BundleTabBody({
   spinner,
   roundPills,
   colors,
+  onPress,
 }: {
   load: BundleLoadState;
   view: BundleTabView;
@@ -405,6 +417,7 @@ export function BundleTabBody({
   spinner: string;
   roundPills: boolean;
   colors: Palette;
+  onPress: (index: number) => void;
 }): ReactNode {
   const blank = (state: BlankState, height: number) => (
     <Blank state={state} rows={height} width={width} indent={ROW_MARKER} colors={colors} />
@@ -426,6 +439,7 @@ export function BundleTabBody({
             cursor={first + i === view.at}
             first="bundle"
             colors={colors}
+            onPress={() => onPress(first + i)}
           />
         ))}
       </>
@@ -448,6 +462,7 @@ export function BundleTabBody({
                 cursor={first + i === view.packageAt}
                 first="name"
                 colors={colors}
+                onPress={() => onPress(first + i)}
               />
             ))}
     </>
@@ -508,7 +523,18 @@ export function BundleStrip({
     );
   }
   const row = view.rows[view.at];
-  if (row === undefined) return alone('The bundle at the cursor shows here.');
+  if (row === undefined) {
+    return (
+      <Blank
+        state={NO_BUNDLE_SELECTED}
+        rows={BUNDLE_DETAIL_LINES}
+        width={width}
+        indent={0}
+        divider={divider}
+        colors={colors}
+      />
+    );
+  }
   const { entry } = row;
   const [, role] = BUNDLE_STATES[row.state];
   const where = capital(bundleWhere(entry));
@@ -584,7 +610,8 @@ export interface BundleAction {
 /**
  * The bundles tab's preview (#351). A plan that answers after Escape, or
  * after a newer plan started, is dropped. A plan that fails calls `failed`
- * with why, and no preview shows.
+ * with why, from a capital as the activity line starts every line (#447), and
+ * no preview shows.
  */
 export function useBundleAction(
   session: DashboardSession,
@@ -600,11 +627,16 @@ export function useBundleAction(
       if (round.current !== mine) return;
       if (outcome.kind === 'failed') {
         setState(undefined);
-        failed(outcome.reason);
+        failed(capital(outcome.reason));
         return;
       }
       const { preview } = outcome;
-      setState({ step: 'preview', preview, lines: previewLines(preview, plugins), top: 0 });
+      setState({
+        step: 'preview',
+        preview,
+        lines: previewLines(preview, plugins, entry.where),
+        top: 0,
+      });
     });
   };
   const cancel = () => {

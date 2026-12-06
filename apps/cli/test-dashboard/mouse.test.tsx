@@ -6,25 +6,19 @@
 // under vitest (`test/unit/dashboard/scrollbar.test.ts`).
 
 import { describe, expect, it } from 'bun:test';
-import { act } from 'react';
 import { GLYPHS } from '../src/ui/theme';
-import { BREW_ONLY, BUNDLED, TAB, openTab, pressAlt, renderDashboard } from './harness';
+import {
+  BREW_ONLY,
+  BUNDLED,
+  TAB,
+  gesture,
+  locate,
+  openTab,
+  pressAlt,
+  renderDashboard,
+} from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
-
-/** Run a mouse gesture, then draw the frame. */
-async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
-  await act(async () => run(view.mockMouse));
-  await view.renderOnce();
-}
-
-/** The cell where `text` first starts in the frame. */
-function locate(view: View, text: string): { x: number; y: number } {
-  const lines = view.captureCharFrame().split('\n');
-  const y = lines.findIndex((line) => line.includes(text));
-  if (y < 0) throw new Error(`${text} is not in the frame`);
-  return { x: (lines[y] as string).indexOf(text), y };
-}
 
 /** The rows of the frame that hold `text`, top to bottom, and the row each is. */
 const rowsWith = (view: View, text: string): { y: number; line: string }[] =>
@@ -196,7 +190,7 @@ describe('the mouse', () => {
       await gesture(view, (m) => m.click(button.x, button.y));
       const asked = view.captureCharFrame();
       expect(asked).toContain('Update 5 outdated packages in every plugin?');
-      expect(asked).toContain(`git  brew  2.40.0 ${GLYPHS.arrow} 2.43.0`);
+      expect(asked).toMatch(new RegExp(`git +brew +2\\.40\\.0 ${GLYPHS.arrow} 2\\.43\\.0`));
 
       // Cancel closes it with nothing run, and y runs it.
       const cancel = locate(view, ' Cancel ');

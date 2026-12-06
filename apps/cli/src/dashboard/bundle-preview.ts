@@ -8,15 +8,17 @@
  * bundle report uses (`renderText` through `bundleReportText`'s options), so
  * the dashboard's preview and the CLI's are one render. A back-out's report
  * carries each kept package's reason on the line under it. Around the rows
- * come the bundle's name and description, its source and `extends` list, the
- * resolve warnings, and what the run does to the applist.
+ * come the bundle's name and description, where it is defined and its
+ * `extends` list, the resolve warnings, and what the run does to the applist.
+ * Where it is defined reads as the Selected card says it, from the home
+ * directory as `~` (#447).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
  */
 
-import { bundleRenderOptions, sourceLine } from '../commands/bundle-render';
+import { bundleRenderOptions } from '../commands/bundle-render';
 import { type ReportRow, renderRows } from '../plugins/mutation-report';
 import type { Plugin } from '../plugins/types';
 import type { BundlePreview } from './session';
@@ -49,8 +51,12 @@ function reportLines(rows: readonly ReportRow[]): ViewLine[] {
   );
 }
 
-/** The preview's lines, top to bottom. */
-export function previewLines(preview: BundlePreview, plugins: readonly Plugin[]): ViewLine[] {
+/** The preview's lines, top to bottom, for the bundle defined at `where` (`BundleEntry.where`). */
+export function previewLines(
+  preview: BundlePreview,
+  plugins: readonly Plugin[],
+  where: string,
+): ViewLine[] {
   const options = bundleRenderOptions(plugins, false);
   const title = (name: string, description?: string): ViewLine => [
     { text: `${INDENT}${PREVIEW_ACTION[preview.verb]} ${name}`, role: 'text', bold: true },
@@ -61,7 +67,7 @@ export function previewLines(preview: BundlePreview, plugins: readonly Plugin[])
     const parents = plan.extends.length > 0 ? [`extends ${plan.extends.join(', ')}`] : [];
     return [
       title(plan.name, plan.description),
-      [{ text: `${INDENT}${[sourceLine(plan.source), ...parents].join(', ')}`, role: 'muted' }],
+      [{ text: `${INDENT}${[where, ...parents].join(', ')}`, role: 'muted' }],
       ...plan.warnings.map((w): ViewLine => [{ text: `${INDENT}${w}`, role: 'warning' }]),
       [],
       ...reportLines(renderRows(plan.preview, options)),

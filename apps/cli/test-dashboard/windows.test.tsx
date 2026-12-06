@@ -385,7 +385,7 @@ describe('the Actions menu and the Update all dialog', () => {
         const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
         // The table stays drawn under the window.
         expect(frame).toContain('Showing from all plugins');
-        expect(frame).toContain('Current');
+        expect(frame).toContain('Outdated');
         // The menu's rule, which spans the window, reads as one cell of it.
         const said =
           what === 'menu'
@@ -400,9 +400,10 @@ describe('the Actions menu and the Update all dialog', () => {
             : [
                 '',
                 'Update 5 outdated packages in every plugin?',
-                `git  brew  2.40.0 ${GLYPHS.arrow} 2.43.0`,
-                `typescript  npm  5.3.3 ${GLYPHS.arrow} 5.4.0`,
-                `Xcode  xcode  15.2 ${GLYPHS.arrow} 15.4`,
+                // The columns line up (#447).
+                `git                          brew    2.40.0 ${GLYPHS.arrow} 2.43.0`,
+                `typescript                   npm     5.3.3 ${GLYPHS.arrow} 5.4.0`,
+                `Xcode                        xcode   15.2 ${GLYPHS.arrow} 15.4`,
                 'macOS Sequoia 15.4-24E5228e  system',
                 'Safari17.5-20H30SafariSeed1  system',
                 'Update 5 packages    Cancel',

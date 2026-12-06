@@ -4,24 +4,19 @@
 // harness's INFO fixtures, behind the same gate as every other command.
 
 import { describe, expect, it } from 'bun:test';
-import { act } from 'react';
 import type { FixtureEntry } from '../src/exec/fixtures';
 import { GLYPHS } from '../src/ui/theme';
-import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard, searchNpm } from './harness';
-
-/** Run a mouse gesture, then draw the frame. */
-async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
-  await act(async () => run(view.mockMouse));
-  await view.renderOnce();
-}
-
-/** The cell where `text` first starts in the frame. */
-function locate(view: View, text: string): { x: number; y: number } {
-  const lines = view.captureCharFrame().split('\n');
-  const y = lines.findIndex((line) => line.includes(text));
-  if (y < 0) throw new Error(`${text} is not in the frame`);
-  return { x: (lines[y] as string).indexOf(text), y };
-}
+import {
+  BUNDLED,
+  TAB,
+  type View,
+  gesture,
+  locate,
+  openTab,
+  pressAlt,
+  renderDashboard,
+  searchNpm,
+} from './harness';
 
 /** The package table's column heads. */
 const heads = (view: View): string =>

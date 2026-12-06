@@ -459,6 +459,9 @@ export async function backOutPlan(
       continue;
     }
     const refs = target.remove.map((r) => r.ref);
+    // A back-out removes packages, and the Install run and the Update run
+    // each plan an install or an update, never a removal, so it runs its own
+    // uninstall batch (ADR 0087 amendment, #471).
     const { failures, run } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
       before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,

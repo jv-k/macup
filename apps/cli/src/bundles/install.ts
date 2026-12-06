@@ -35,8 +35,10 @@ import {
   type PluginSummary,
   buildInstallReport,
 } from '../plugins/mutation-report';
-import { refKey, runBatch } from '../plugins/operations';
-import type { PackageRef, Plugin } from '../plugins/types';
+import { failureForRef } from '../plugins/operations';
+import type { PluginRun } from '../plugins/plugin-run';
+import { applyRun, planInstallRun } from '../plugins/run';
+import type { PackageRef, PackageStatus, Plugin } from '../plugins/types';
 import { type AdoptedSet, freshSurplus, spellingsOf, stateForWrite } from './adopted';
 import {
   type BundleDeps,
@@ -60,6 +62,7 @@ import {
   clearResidue,
   setLastKnown,
 } from './state';
+import { trackedView } from './tracked-store';
 
 /** How one `bundle install` runs. */
 export interface BundleInstallOptions {
@@ -205,14 +208,19 @@ function previewOf(targets: readonly InstallTarget[], dryRun: boolean): InstallR
   );
 }
 
+// A target the install phase runs: it probed, and has an absent package.
+function places(
+  target: InstallTarget,
+): target is InstallTarget & { readonly probe: Extract<TargetProbe, { status: 'ok' }> } {
+  return target.probe.status === 'ok' && target.absent.length > 0;
+}
+
 /**
  * The plugins a plan installs with: each target that probed and has an
  * absent package. The set the run's one authorization covers (ADR 0040).
  */
 export function placingPlugins(plan: BundleInstallPlan): Plugin[] {
-  return plan.targets
-    .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
-    .map((t) => t.plugin);
+  return plan.targets.filter(places).map((t) => t.plugin);
 }
 
 /**
@@ -308,34 +316,72 @@ export interface Placed {
   readonly state: State;
 }
 
-// One target's batch: only the absent refs reach `install()`, every ref is
-// attempted, and the after snapshot is the verdict where it has evidence. A
-// clean batch is trusted where it has none (ADR 0038 rule 3).
-async function placeTarget(
+// The install phase: one Install run over the targets that probed and have an
+// absent package (ADR 0087). It plans over each target's own snapshot, so no
+// target is probed again between the preview and the install, and its one
+// authorization is the elevation the caller already holds, so root is never
+// asked for twice (ADR 0040). Every ref is attempted, and the listing after
+// each batch is the verdict where it has evidence.
+async function installRun(
+  plan: BundleInstallPlan,
+  deps: BundleDeps,
+  opts: BundleApplyOptions,
+): Promise<ReadonlyMap<string, PluginRun>> {
+  const refs = new Map<string, PackageRef[]>();
+  const listings = new Map<string, readonly PackageStatus[]>();
+  const placing = plan.targets.filter(places);
+  for (const { plugin, probe, absent } of placing) {
+    refs.set(
+      plugin.manifest.id,
+      absent.map((row) => row.ref),
+    );
+    listings.set(plugin.manifest.id, probe.statuses);
+  }
+  if (placing.length === 0) return new Map();
+  // Every target carries its refs and listing, so the run never reads the
+  // applist. The tracked view stands behind it all the same.
+  const openStore = async () => trackedView(deps.store, plan.set, pluginsOf(deps));
+  const run = await planInstallRun(
+    placing.map((t) => t.plugin),
+    { refs, listings },
+    { dryRun: plan.dryRun },
+    { ctx: () => deps.ctx, openStore },
+  );
+  const result = await applyRun(run, {
+    ctx: () => deps.ctx,
+    authorize: async () => opts.elevation,
+    listAfter,
+  });
+  return new Map(result.runs.map((r) => [r.pluginId, r]));
+}
+
+// One target's rows from its batch. The bundle classifies by package identity
+// (ADR 0074), so it reads the batch's listing rather than the report's
+// classifier, and a listing that could not be taken fails every ref it
+// attempted. A clean batch is trusted where the listing has no evidence (ADR
+// 0038 rule 3).
+function placeTarget(
   target: InstallTarget,
+  run: PluginRun | undefined,
   state: State,
   deps: BundleDeps,
-  opts: BundleApplyOptions & { readonly dryRun: boolean; readonly track: boolean },
-): Promise<{
+  track: boolean,
+): {
   entries: PackageOutcomeEntry<InstallOutcome>[];
   summary: PluginSummary;
   state: State;
-}> {
+} {
   const { plugin } = target;
   const present = target.present.map((row) => bundleEntry(target, row, 'already-present'));
-  if (target.probe.status !== 'ok') {
-    return { entries: strandedEntries(target), summary: summaryOf(target), state };
+  // A target that never probed has no present rows, and one that probed has no stranded rows.
+  if (!places(target)) {
+    return { entries: [...present, ...strandedEntries(target)], summary: summaryOf(target), state };
   }
-  if (target.absent.length === 0) return { entries: present, summary: summaryOf(target), state };
+  // The run leaves out a backend without the verb, which a target must not be.
+  if (run === undefined) throw new Error(`Plugin ${plugin.manifest.id} has no install()`);
 
-  const refs = target.absent.map((row) => row.ref);
-  const { outcomes, run } = await runBatch(plugin, deps.ctx, 'install', refs, {
-    before: target.probe.statuses,
-    dryRun: opts.dryRun,
-    listAfter,
-    ...(opts.elevation === undefined ? {} : { elevation: opts.elevation }),
-  });
-  const failure = (ref: PackageRef) => outcomes.find((o) => refKey(o.ref) === refKey(ref))?.failure;
+  const failure = (ref: PackageRef) =>
+    'failures' in run ? failureForRef(run.failures, ref)?.message : undefined;
   if (run.kind === 'dry-ran') {
     const entries = target.absent.map((row) => {
       const why = failure(row.ref);
@@ -345,11 +391,7 @@ async function placeTarget(
     });
     return { entries: [...present, ...entries], summary: summaryOf(target), state };
   }
-
-  // The bundle classifies by package identity (ADR 0074), so it reads the
-  // batch's listing rather than the report's classifier, and a listing that
-  // could not be taken fails every ref it attempted.
-  if (run.kind === 'failed') {
+  if (run.kind !== 'ran') {
     const entries = target.absent.map((row) =>
       bundleEntry(target, row, 'failed', failure(row.ref) ?? run.reason),
     );
@@ -366,7 +408,7 @@ async function placeTarget(
     }
     // Provenance under the name the backend lists and an App Store id, so a
     // later back-out compares like with like (ADR 0080, ADR 0090).
-    if (opts.track) {
+    if (track) {
       next = addProvenance(next, { ...recordFor(plugin, listed?.ref ?? row.ref), at }, identity);
     }
     return bundleEntry(target, row, 'installed');
@@ -375,11 +417,11 @@ async function placeTarget(
 }
 
 /**
- * Install a plan's absent packages, every target in turn, and classify them.
- * Provenance is added to `state` for each `installed` package when the plan
- * tracks. Writes no file: the caller holds the lock and writes the state.
- * A dry run hands the refs to `install()` under the dry-run flag, so each
- * plugin prints what it would run, and every one is `planned`.
+ * Install a plan's absent packages through one Install run, and classify
+ * them target by target. Provenance is added to `state` for each `installed`
+ * package when the plan tracks. Writes no file: the caller holds the lock and
+ * writes the state. A dry run hands the refs to `install()` under the dry-run
+ * flag, so each plugin prints what it would run, and every one is `planned`.
  */
 export async function placePlan(
   plan: BundleInstallPlan,
@@ -387,15 +429,13 @@ export async function placePlan(
   deps: BundleDeps,
   opts: BundleApplyOptions = {},
 ): Promise<Placed> {
+  const runs = await installRun(plan, deps, opts);
   let next = state;
   const entries: PackageOutcomeEntry<InstallOutcome>[] = [];
   const summaries: PluginSummary[] = [];
   for (const target of plan.targets) {
-    const placed = await placeTarget(target, next, deps, {
-      ...opts,
-      dryRun: plan.dryRun,
-      track: plan.track,
-    });
+    const run = runs.get(target.plugin.manifest.id);
+    const placed = placeTarget(target, run, next, deps, plan.track);
     entries.push(...placed.entries);
     summaries.push(placed.summary);
     next = placed.state;

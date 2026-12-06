@@ -163,7 +163,8 @@ Tests are organised by concern under `test/`:
 src/cli.ts           process adapter: exits with what main() resolves to
 src/cli/main.ts      entrypoint: arg parsing + dispatch; does not implement
 src/commands/        one file per subcommand; thin glue to plugins/config
-src/plugins/         plugin contract + registry (backends live in plugins/)
+src/plugins/         plugin contract + registry (backends live in plugins/),
+                     and host modules that sit below commands/
   types.ts           Plugin interface, manifest schema, shared types
   registry.ts        enumerates built-ins, filters by OS + PATH
   selection.ts       pin/skip resolver (pure)
@@ -172,6 +173,8 @@ src/plugins/         plugin contract + registry (backends live in plugins/)
                      the Backend batch, runBatch (ADR 0052)
   run.ts             the Install run / Update run: plan, then apply, in one
                      order for every surface (ADR 0087)
+  detect.ts          the detection pass `init` and `bundle create` share
+  mutation-report.ts the end-of-run install/update report and its renders
 plugins/             one file per backend (sibling of src/, not under it)
   brew.ts / npm.ts / pnpm.ts / pip.ts / go.ts / cargo.ts / appstore.ts /
   xcode.ts / system.ts (mas.ts is a shared helper, not a plugin)
@@ -179,6 +182,7 @@ src/commands/composite.ts  the `all` host surface: the list fan-out, and
                             install and update through the run, built over
                             the real backends rather than a plugin of its own
                             (ADR 0053)
+src/bundles/         bundle schema, catalog, state, and the bundle verbs
 src/config/          applist.yaml schema, XDG paths, backup/restore
 src/exec/            subprocess wrapper (run.ts) — central shell-out path
 src/ui/              output helpers, pickers, pager, the stream sink
@@ -194,6 +198,11 @@ Rules:
   help, completions, or conformance tests. A plugin that tracks packages
   also adds its applist key to `ApplistKeySchema` and `ApplistSchema` in
   `src/config/schema.ts`.
+- **`src/bundles/` never imports from `src/commands/`.** A helper both
+  layers need moves below `commands/`, as `detect.ts` and
+  `mutation-report.ts` did into `src/plugins/` (#399, #426), even where
+  the module imports `ui/` or `runtime`. `test/unit/bundles/layering.test.ts`
+  is the record of this rule and fails on an upward import.
 - **Config precedence is invariant:** CLI > env > default
   (`src/config/paths.ts`). Don't reorder.
 - **Backups before mutations:** any write to `applist.yaml` goes

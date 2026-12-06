@@ -26,13 +26,14 @@ describe('previewLines', () => {
       const deps = box.deps(await box.applist({}), new MachineRunner({ formulas: ['jq'] }));
       const plan = await planBundleInstall(by === 'name' ? 'a' : path, deps);
 
-      const where = '~/bundles/a.yaml';
+      // Where it is defined starts the line with a capital, as the Selected card's does.
+      const where = 'inline in ~/applist.yaml';
       const lines = previewLines({ verb: 'bundle-install', plan }, BUILTIN_PLUGINS, where).map(
         (l) => l.map((r) => r.text).join(''),
       );
 
       expect(lines[0]).toBe('  Install a  Tools');
-      expect(lines[1]).toBe(`  ${where}`);
+      expect(lines[1]).toBe('  Inline in ~/applist.yaml');
       expect(lines.some((l) => /brew +jq \(formula\) +already installed/.test(l))).toBe(true);
       expect(lines.some((l) => /brew +wget \(formula\) +planned/.test(l))).toBe(true);
       expect(lines.some((l) => l.includes('is a local path'))).toBe(warns);

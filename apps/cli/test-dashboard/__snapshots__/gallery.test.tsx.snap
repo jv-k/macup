@@ -1753,11 +1753,11 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
  │                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       D  
-24   SHORTCUTS    alt+c Theme  enter Open  type Filter      alt+? Help  alt+q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1778,11 +1778,11 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+x Back out      alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES          Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
+40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+x Back out      alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1803,11 +1803,11 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+o Output  alt+D Doctor  alt+S System    alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                           macup    Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
+60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+o Output  alt+D Doctor  alt+S System    alt+? Help  alt+q Quit 
 "
 `;
 

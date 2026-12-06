@@ -1,8 +1,8 @@
 // The gallery (#333): every view of the dashboard at 80x24, 120x40 and 200x60,
-// under the default theme (Monokai Modern), basic and mono, committed so a
-// change to any surface shows up as a diff a person can read. A theme sets
-// colours only, so basic draws the same characters as Monokai Modern, and mono
-// differs only where a key cap trades its background for brackets. The
+// under every theme (#447), committed so a change to any surface shows up as a
+// diff a person can read. A theme sets colours only, so every theme but mono
+// draws the same characters as Monokai Modern, the default, and mono differs
+// only where a key cap trades its background for brackets. The
 // snapshot keeps the Monokai Modern frame whole and, for mono, only the rows
 // that differ. The floating windows (#446) are scenes of their own: the
 // loading card, Doctor, System, Help, About and Update. So is the Dashboard
@@ -349,9 +349,6 @@ const SIZES = [
   [200, 60],
 ] as const;
 
-/** The themes the gallery draws in: the default, the terminal's own colours, and none. */
-const THEMES: readonly ThemeName[] = [DEFAULT_THEME, 'basic', 'mono'];
-
 /** `frame` with each run of identical rows kept as its first row and a count. */
 function collapse(frame: string): string {
   const rows = frame.trimEnd().split('\n');
@@ -383,19 +380,21 @@ describe('the gallery', () => {
   );
 
   it.each(cases)('draws $name at $size', async ({ options, steps, width, height }) => {
-    const frames: string[] = [];
-    for (const theme of THEMES) {
+    const frames = new Map<ThemeName, string>();
+    for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
       const view = await renderDashboard(width, height, { ...options, theme });
       try {
         await steps(view);
-        frames.push(view.captureCharFrame());
+        frames.set(theme, view.captureCharFrame());
       } finally {
         await view.dispose();
       }
     }
-    const [modern = '', basic = '', mono = ''] = frames;
+    const modern = frames.get(DEFAULT_THEME) ?? '';
+    const mono = frames.get('mono') ?? '';
 
-    expect(basic).toBe(modern);
+    for (const [theme, frame] of frames)
+      if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
     expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
   });
 });

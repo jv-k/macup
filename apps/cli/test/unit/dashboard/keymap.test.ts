@@ -546,6 +546,20 @@ describe('hints', () => {
         ...BUNDLE_VERBS,
       ],
     ],
+    // A bundle table with no bundle has nothing for Enter to open (#447).
+    [
+      'the bundle table with no bundle',
+      { ...BUNDLES, tab: { kind: 'bundles', open: false, empty: true } },
+      [
+        'tab Plugin 8',
+        'shift+tab Back 1',
+        'alt+1-9 Tab 2',
+        'alt+c Theme 9',
+        `${ARROW_KEYS} Move 9`,
+        'type Filter 10',
+        ...BUNDLE_VERBS,
+      ],
+    ],
     [
       'an open bundle',
       BUNDLE,

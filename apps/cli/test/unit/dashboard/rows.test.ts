@@ -257,10 +257,10 @@ describe('rowTags', () => {
   });
 });
 
-// #445: a tab's marker counts its tracked packages with an update, checks
-// when every one is current, and shows nothing for a failed check or a tab
-// that tracks nothing. #447: a backend with no applist keys, as Xcode, counts
-// every row its Tracked section shows, so ALL's marker agrees with Update all.
+// #445, #447: a tab's marker counts the rows of its Tracked section with an
+// update, which for a backend with no applist keys, as Xcode, is every row it
+// lists, so ALL's marker agrees with Update all. It checks when every one is
+// current, and shows nothing for a failed check or an empty section.
 describe('tabMark', () => {
   const applist = tempApplist();
   const loaded = (...statuses: PackageStatus[]): BackendCheck => ({ state: 'loaded', statuses });

@@ -1150,7 +1150,12 @@ export function Dashboard({
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
     tab: onBundles
-      ? { kind: 'bundles', open: bundleOpen, filtered: filter.value !== '' }
+      ? {
+          kind: 'bundles',
+          open: bundleOpen,
+          filtered: filter.value !== '',
+          empty: bundleView.rows.length === 0,
+        }
       : {
           kind: 'table',
           trackable,

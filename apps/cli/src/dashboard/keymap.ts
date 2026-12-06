@@ -154,8 +154,16 @@ export interface TableTab {
 /** The open tab: a package table or the bundles tab. */
 export type Tab =
   | TableTab
-  /** The bundles tab, on its bundle table or in the bundle Enter opened, and whether its filter holds text. */
-  | { readonly kind: 'bundles'; readonly open: boolean; readonly filtered?: boolean };
+  /**
+   * The bundles tab, on its bundle table or in the bundle Enter opened,
+   * whether its filter holds text, and whether its table shows no bundle.
+   */
+  | {
+      readonly kind: 'bundles';
+      readonly open: boolean;
+      readonly filtered?: boolean;
+      readonly empty?: boolean;
+    };
 
 /**
  * A floating window (#446). The loading card opens by itself, Update with a
@@ -372,6 +380,8 @@ const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
+/** Whether the bundle table shows a bundle for Enter to open. */
+const hasBundles = (mode: Mode): boolean => mode.tab.kind === 'bundles' && mode.tab.empty !== true;
 /** Whether the bundle table's filter holds text. An open bundle shows no filter. */
 const bundleFiltered = (mode: Mode): boolean =>
   mode.tab.kind === 'bundles' && !mode.tab.open && mode.tab.filtered === true;
@@ -835,7 +845,8 @@ const BINDINGS: readonly Binding[] = [
   },
   // The bundle table: the scroll keys move its cursor, Enter opens the bundle
   // at it, and a typed key filters it by name (#558). Enter ranks with the
-  // filter, so the one key into a bundle shows at 80 columns (#447).
+  // filter, so the one key into a bundle shows at 80 columns, and shows only
+  // while there is a bundle to open (#447).
   ...scrollBindings(
     'bundle-table',
     (move) => ({ kind: 'bundle-cursor', step: { kind: 'move', move } }),
@@ -846,7 +857,7 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'bundle-table',
     takes: isReturn,
-    live: always,
+    live: hasBundles,
     action: () => ({ kind: 'bundle-cursor', step: { kind: 'open' } }),
     hint: { cap: 'enter', word: 'Open', drop: 10 },
     help: HELP.open,

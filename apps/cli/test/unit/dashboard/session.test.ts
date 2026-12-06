@@ -24,6 +24,7 @@ import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../sr
 import { tempApplist } from '../../fixtures/applist';
 import { fakePlugin, fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
 import { lsappinfo } from '../../fixtures/open-apps';
+import { RecordingRunner } from '../../fixtures/recording-runner';
 
 const NPM_RECORDING = join(__dirname, '../../fixtures/recordings/npm.json');
 const SYSTEM_RECORDING = join(__dirname, '../../fixtures/recordings/system.json');
@@ -118,17 +119,13 @@ async function updateAll(
     ...(await loadFixtures(SYSTEM_RECORDING)),
   ];
   const fixtures = new FixtureExecRunner({ fixtures: recordings });
-  const commands: string[] = [];
-  const exec: ExecRunner = {
-    run: async (cmd, args) => {
-      commands.push(`${cmd} ${args.join(' ')}`);
-      // The recordings hold the bare command, so `sudo -n` answers as it would.
-      return cmd === 'sudo'
-        ? fixtures.run(args[1] as string, args.slice(2))
-        : fixtures.run(cmd, args);
-    },
+  const exec = new RecordingRunner({
+    // The recordings hold the bare command, so `sudo -n` answers as it would.
+    run: (cmd, args) =>
+      cmd === 'sudo' ? fixtures.run(args[1] as string, args.slice(2)) : fixtures.run(cmd, args),
     onPath: () => true,
-  };
+  });
+  const commands = exec.calls;
   const signal = new AbortController().signal;
   const plugins = [npmPlugin, systemPlugin];
   const check = (plugin: Plugin) => checkBackend(plugin, { exec, signal }, store);

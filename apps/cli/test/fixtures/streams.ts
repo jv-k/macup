@@ -3,6 +3,7 @@
 // stream object keeps it: that is not a stub of `process`.
 
 import { type MockInstance, vi } from 'vitest';
+import { settle } from './settle';
 
 /** What a body returned, and the text each stream received while it ran. */
 export interface Captured<T> {
@@ -68,14 +69,8 @@ export function captureStreams<T>(
     stderr: err.join(''),
   });
 
-  let result: T | Promise<T>;
-  try {
-    result = body();
-  } catch (error) {
-    restore();
-    throw error;
-  }
-  if (result instanceof Promise) return result.then(captured).finally(restore);
-  restore();
-  return captured(result);
+  return settle(() => {
+    const result = body();
+    return result instanceof Promise ? result.then(captured) : captured(result);
+  }, restore);
 }

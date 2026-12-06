@@ -327,7 +327,11 @@ export async function renderDashboard(width: number, height: number, options: Re
     await writeFile(path, options.state, 'utf8');
   }
   const inFlight: Promise<unknown>[] = [];
-  const signal = new AbortController().signal;
+  // The checks of hung backends, which answer only when their time runs out.
+  const hungFlight = new Set<Promise<unknown>>();
+  // Aborted on dispose, so a hung check stops with its view rather than run to its time limit.
+  const stop = new AbortController();
+  const signal = stop.signal;
   const check = (plugin: Plugin) => {
     // Behind the gate too, so a check that runs no command, as a missing
     // backend's does, still lands when the test lets it.
@@ -335,6 +339,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       .wait()
       .then(() => checkBackend(plugin, { exec: runner, signal }, store, options.checkTimeoutMs));
     inFlight.push(outcome);
+    if (options.hang?.includes(plugin.manifest.id)) hungFlight.add(outcome);
     return outcome;
   };
   const doctor = () => {
@@ -429,6 +434,14 @@ export async function renderDashboard(width: number, height: number, options: Re
       });
       await setup.renderOnce();
     },
+    /** Let every check but a hung backend's answer, then draw the frame, so a check still runs. */
+    async answerAllButHung() {
+      await act(async () => {
+        runner.open();
+        await Promise.all(inFlight.filter((outcome) => !hungFlight.has(outcome)));
+      });
+      await setup.renderOnce();
+    },
     /** Keep the next round of checks waiting until the next `answer()`. */
     hold() {
       runner.hold();
@@ -454,6 +467,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     async dispose() {
       // The renderer unmounts the tree as it closes, a React update like a key press.
       await act(() => setup.dispose());
+      stop.abort();
       await rm(dir, { recursive: true, force: true });
     },
   };

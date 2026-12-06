@@ -29,13 +29,13 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
  │ git   ◐ Checking        ╰──────────────────────────────────────────────────────────────────────────────────╯                           │ 
  │  TRACKED   BREW   FORMULA                                                                                                              │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                                                                                 
+                                                                                                                                            
                                                                                                                                   esc Close 
 "
 `;
 
 exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES     D   S   ?  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
@@ -73,13 +73,13 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
  │ git   ◐ Checking                                                                                                   │ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                                                             
+                                                                                                                        
                                                                                                               esc Close 
 "
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›            Doctor  
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 
@@ -101,13 +101,13 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
  │ git   ◐ Checking                                                           │ 
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                     
+                                                                                
                                                                       esc Close 
 "
 `;
 
 exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
-" ╭────────────────╮r  
+" ╭────────────────╮D  
  │                │   
  │  Checked 0 /   │─╮ 
  │                │i│s
@@ -117,13 +117,13 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
  │  ◐ app store   │ ┃ 
  │  ◐ system      │ │ 
  ╰────────────────╯─╯ 
- ◐ Checking 9 of 9…   
+                      
             esc Close 
 "
 `;
 
 exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐ ╭─ Checking for updates ─────────────────────────╮    Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐ ╭─ Checking for updates ─────────────────────────╮◐  SYSTEM ◐  BUNDLES     D   S   ?  
  ╭─ Showing from all plugins ─────│                                                │──────────────────────────────────╮ 
  │  Tracked 5  All installed 5    │  Checked 0 / 9 plugins                         │     Update   Update all 0  1 / 5 │ 
  │     Name                       │                                                │atest     Pin     State           │ 
@@ -135,7 +135,7 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
  │ git   ◐ Checking               │  ◐ xcode      Checking                         │                                  │ 
  │  TRACKED   BREW   FORMULA      │  ◐ system     Checking                         │                                  │ 
  ╰────────────────────────────────╰────────────────────────────────────────────────╯──────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                                                             
+                                                                                                                        
                                                                                                               esc Close 
 "
 `;

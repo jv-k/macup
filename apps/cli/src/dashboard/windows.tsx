@@ -115,7 +115,8 @@ export function FloatingWindow({
   children: ReactNode;
 }): ReactNode {
   const dim = seeThrough(colors, BACKDROP_ALPHA);
-  const shadow = seeThrough(colors, SHADOW_ALPHA);
+  // A window flush with the Dashboard card covers it to the edge, so it casts no shadow.
+  const shadow = box.flush === true ? undefined : seeThrough(colors, SHADOW_ALPHA);
   return (
     <>
       <box
@@ -287,8 +288,8 @@ export const windowButtonCells = (label: string): number => visualWidth(label) +
 
 /**
  * The System window (#446): the machine's facts as a card of two columns,
- * the labels muted and the values after them. While the doctor's checks
- * gather them, it says so.
+ * the labels muted and the values after them, as wide as the facts. While
+ * the doctor's checks gather them, it says so.
  */
 export function SystemWindow({
   lines,
@@ -307,8 +308,12 @@ export function SystemWindow({
 }): ReactNode {
   const shown: readonly ViewLine[] =
     lines.length > 0 ? lines : [[{ text: waiting, role: 'muted' }]];
+  // As wide as its longest line, up to the small windows' width.
+  const widest = Math.max(
+    ...shown.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
+  );
   const box = centredBox(
-    smallWindowWidth(screen.width),
+    Math.min(smallWindowWidth(screen.width), widest + WINDOW_FRAME_CELLS),
     shown.length + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP,
     screen.width,
     screen.height,
@@ -357,8 +362,15 @@ function RoundPill({
   ink,
 }: { text: string; fill: ColorInput | undefined; ink: ColorInput | undefined }): ReactNode {
   const body = `${spaces(PILL_PADDING)}${text}${spaces(PILL_PADDING)}`;
+  // With no fill there are no rounded ends to draw, so blanks keep their cells and the pill's place.
   if (fill === undefined)
-    return <span attributes={TextAttributes.INVERSE | TextAttributes.BOLD}>{body}</span>;
+    return (
+      <>
+        <span>{spaces(PILL_CAP_CELLS)}</span>
+        <span attributes={TextAttributes.INVERSE | TextAttributes.BOLD}>{body}</span>
+        <span>{spaces(PILL_CAP_CELLS)}</span>
+      </>
+    );
   return (
     <>
       <span fg={fill}>{GLYPHS.pillLeft}</span>
@@ -428,7 +440,7 @@ export function AboutWindow({
   const facts: readonly (readonly [string, string])[] = [
     ['Author', ABOUT.author],
     ['Homepage', ABOUT.homepage],
-    ['License', ABOUT.license],
+    ['Licence', ABOUT.license],
   ];
   const labelCells = Math.max(...facts.map(([label]) => visualWidth(label))) + LABEL_GAP;
   const rows =

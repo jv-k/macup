@@ -3,6 +3,7 @@
 // puts the run on the clipboard as plain text.
 
 import { describe, expect, it } from 'vitest';
+import { GLYPH_CELLS, WINDOW_LINE_INDENT } from '../../../src/dashboard/layout';
 import type { DrawerLine } from '../../../src/dashboard/session';
 import {
   type ViewLine,
@@ -62,11 +63,31 @@ describe('layoutLines', () => {
     expect(new Set(columns).size).toBe(1);
     expect(columns[0]).toBeGreaterThan((rows[2] as string).indexOf('Xcode tools') + 11);
   });
+  // Catches a key row whose key sits a cell right of the paragraphs (#446),
+  // and a fix under a result, as a failed doctor run has, that starts past
+  // the result's words.
+  it('starts each kind of line in the column the paragraphs share', () => {
+    const rows = layoutLines(
+      [
+        { kind: 'text', text: 'Para' },
+        { kind: 'key', key: 'y', text: 'Copy' },
+        { kind: 'result', tone: 'bad', text: 'Failed.' },
+        { kind: 'fix', text: 'Again' },
+      ],
+      40,
+    ).map(text);
+    expect(rows.map((row, i) => row.indexOf(['Para', 'y', '✖', '↳'][i] as string))).toEqual([
+      WINDOW_LINE_INDENT,
+      WINDOW_LINE_INDENT,
+      WINDOW_LINE_INDENT,
+      WINDOW_LINE_INDENT + GLYPH_CELLS,
+    ]);
+  });
 });
 
 describe('placeText', () => {
-  // Catches a status row that overflows a narrow window, and a counter shown
-  // when every line is in view.
+  // Catches a status row that overflows a narrow window, and a counter
+  // missing when every line is in view (#446).
   it.each([
     { first: 34, rows: 13, total: 47, room: 40, following: false, says: 'Lines 35 to 47 of 47' },
     {
@@ -78,7 +99,8 @@ describe('placeText', () => {
       says: 'Lines 35 to 47 of 47, following',
     },
     { first: 34, rows: 13, total: 47, room: 15, following: true, says: '35-47 of 47 ↓' },
-    { first: 0, rows: 13, total: 13, room: 40, following: false, says: '' },
+    { first: 0, rows: 13, total: 9, room: 40, following: false, says: 'Lines 1 to 9 of 9' },
+    { first: 0, rows: 13, total: 0, room: 40, following: false, says: '' },
   ])('says "$says"', ({ first, rows, total, room, following, says }) => {
     expect(placeText(first, rows, total, room, following)).toBe(says);
   });

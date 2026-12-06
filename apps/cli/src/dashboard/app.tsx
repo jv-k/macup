@@ -110,6 +110,7 @@ import {
   route,
 } from './keymap';
 import {
+  ACTIVITY_ROWS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
   DOUBLE_CLICK_MS,
@@ -123,7 +124,6 @@ import {
   TAG_PADDING,
   TITLE_GAP,
   WHEEL_ROWS,
-  WINDOW_BUTTONS_MIN_WIDTH,
   cardInner,
   screenInner,
   spaces,
@@ -238,7 +238,8 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
 
 /**
  * The top bar's window buttons, and the key each sends when clicked, as the
- * key map routes it. Doctor comes first, the one a narrow bar keeps.
+ * key map routes it. A narrow bar shows the keys alone, and keeps the first
+ * that fit.
  */
 const WINDOW_BUTTONS: readonly (readonly [label: string, cap: string])[] = [
   ['Doctor', WINDOW_KEYS.doctor],
@@ -1302,6 +1303,11 @@ export function Dashboard({
       : notice !== undefined
         ? { tone: 'warning', text: notice }
         : activityLine;
+  // The loading card and a running update's window say how the work goes, so
+  // the activity line under them says nothing rather than say it twice.
+  const windowSays =
+    shownActivity === activityLine &&
+    (shownWindow === 'loading' || (shownWindow === 'update' && running !== undefined));
 
   // The windows' screen, and closing the one on top.
   const screen = { width, height };
@@ -1323,7 +1329,7 @@ export function Dashboard({
       title={title}
       lines={laidOut}
       top={windowFirst}
-      following={following}
+      following={following && !runDone}
       status={status}
       button={button}
       colors={theme}
@@ -1369,7 +1375,8 @@ export function Dashboard({
           : {
               glyph: spinner,
               glyphColor: theme.accent,
-              text: `${lastStep.index} / ${lastStep.total}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
+              // The step reads as the heading rules do: `4 of 11`.
+              text: `${lastStep.index} of ${lastStep.total}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
             },
         runDone
           ? {
@@ -1429,10 +1436,11 @@ export function Dashboard({
           selected={selected}
           width={inner}
           badges={fit.badges}
-          buttons={WINDOW_BUTTONS.slice(
-            0,
-            width < WINDOW_BUTTONS_MIN_WIDTH ? 1 : WINDOW_BUTTONS.length,
-          ).map(([label, cap]) => ({ label, onPress: () => pressHint(cap) }))}
+          buttons={WINDOW_BUTTONS.map(([label, cap]) => ({
+            label,
+            cap,
+            onPress: () => pressHint(cap),
+          }))}
           colors={theme}
           onOpen={openTab}
         />
@@ -1620,12 +1628,16 @@ export function Dashboard({
             colors={theme}
           />
         ) : null}
-        <ActivityLine
-          line={shownActivity}
-          spinner={shownActivity.tone === 'checking' ? spinner : undefined}
-          width={inner}
-          colors={theme}
-        />
+        {windowSays ? (
+          <box height={ACTIVITY_ROWS} flexShrink={0} />
+        ) : (
+          <ActivityLine
+            line={shownActivity}
+            spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+            width={inner}
+            colors={theme}
+          />
+        )}
         <HintLine hints={hints} width={inner} colors={theme} onPress={pressHint} />
       </box>
       {window}

@@ -136,9 +136,6 @@ export const DIALOG_BUTTON_PADDING = 1;
 /** The packages a confirm dialog lists before it says how many more there are. */
 export const DIALOG_LIST_ROWS = 8;
 
-/** Terminal columns below which the top bar keeps only its Doctor button, so the tabs keep their room (#446). */
-export const WINDOW_BUTTONS_MIN_WIDTH = 100;
-
 /** Terminal columns below which the top bar's plugin count shows only its number (#445). */
 export const PLUGIN_COUNT_MIN_WIDTH = 100;
 

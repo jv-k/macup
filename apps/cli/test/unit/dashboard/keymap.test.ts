@@ -42,6 +42,14 @@ const win = (window: Extract<NonNullable<Mode['modal']>, { kind: 'window' }>['wi
   on({ modal: { kind: 'window', window } });
 const DOCTOR = win({ id: 'doctor', checking: false });
 const CHECKING = win({ id: 'doctor', checking: true });
+/** A paging window's keys in its hint line, `end` the hint G gives (#446). */
+const PAGER = (end: string): string[] => [
+  `${ARROW_KEYS} Scroll 5`,
+  'pgup pgdn Page 4',
+  'g Top 2',
+  end,
+  'space Page down 1',
+];
 const BUNDLES: Mode = { ...TABLE, tab: { kind: 'bundles', open: false } };
 const BUNDLE: Mode = { ...TABLE, tab: { kind: 'bundles', open: true } };
 /** A bundle's preview over the bundles tab: planned, or shown and waiting for its confirm key. */
@@ -370,8 +378,8 @@ const caps = (mode: Mode): string[] => hints(mode).map((h) => h.key);
 describe('hints', () => {
   // Catches a hint line that drifts from what its mode answers to: q missing
   // from the confirmation, o from the doctor, r offered while the doctor
-  // checks, and a focused drawer that hides the keys it passes down or ranks
-  // them above its own.
+  // checks, a paging window that hides g, G or space, and a focused drawer
+  // that hides the keys it passes down or ranks them above its own.
   it.each([
     [
       'the tracked view',
@@ -402,26 +410,15 @@ describe('hints', () => {
       on({ modal: { kind: 'confirm' } }),
       ['y Untrack -', 'esc Cancel -', 'q Quit -'],
     ],
-    [
-      'the help',
-      win({ id: 'help' }),
-      ['esc Close -', `${ARROW_KEYS} Scroll 2`, 'pgup pgdn Page 1'],
-    ],
-    [
-      'the doctor at rest',
-      DOCTOR,
-      ['esc Close -', 'r Run again 3', `${ARROW_KEYS} Scroll 2`, 'pgup pgdn Page 1'],
-    ],
-    [
-      'the doctor checking',
-      CHECKING,
-      ['esc Close -', `${ARROW_KEYS} Scroll 2`, 'pgup pgdn Page 1'],
-    ],
+    ['the help', win({ id: 'help' }), ['esc Close -', ...PAGER('G End 3')]],
+    ['the doctor at rest', DOCTOR, ['esc Close -', 'r Run again 6', ...PAGER('G End 3')]],
+    ['the doctor checking', CHECKING, ['esc Close -', ...PAGER('G End 3')]],
     [
       'a finished update',
       win({ id: 'update', done: true }),
-      ['esc Close -', 'y Copy 4', `${ARROW_KEYS} Scroll 2`, 'pgup pgdn Page 1'],
+      ['esc Close -', 'y Copy 7', ...PAGER('G End 3')],
     ],
+    ['a running update', win({ id: 'update' }), ['esc Close -', ...PAGER('G Follow 3')]],
     ['the loading card', win({ id: 'loading' }), ['esc Close -']],
     [
       'the focused drawer, a verb running',
@@ -558,9 +555,10 @@ describe('hints', () => {
 
 describe('helpGroups', () => {
   // Catches a help row lost, misgrouped, or listed twice where several
-  // layers share it, and the y row the hand-kept help lacked.
+  // layers share it, and a key listed in two rows (#446).
   it('lists each key once, by group', () => {
-    expect(helpGroups()).toEqual([
+    const groups = helpGroups();
+    expect(groups).toEqual([
       {
         head: 'Navigate',
         keys: [
@@ -571,16 +569,14 @@ describe('helpGroups', () => {
           ['pgup pgdn', 'Move a page'],
           ['home g', 'Jump to the top'],
           ['end G', 'Jump to the bottom'],
-          ['enter', 'Open actions or bundles'],
+          ['enter', 'Open actions or bundles, or track a search result'],
         ],
       },
       {
         head: 'Select',
         keys: [
-          ['space', 'Mark the row'],
-          ['esc', 'Clear the marks'],
+          ['space', 'Mark the row, or page down in a window'],
           ['/', 'Filter by name'],
-          ['enter', 'Track in the search'],
         ],
       },
       {
@@ -593,8 +589,7 @@ describe('helpGroups', () => {
           ['t', 'Track or untrack'],
           ['s', 'Search and track'],
           ['r', 'Check again, or run the doctor again'],
-          ['y', 'Confirm a question'],
-          ['y', 'Copy a finished update to the clipboard'],
+          ['y', 'Confirm a question, or copy a finished update'],
         ],
       },
       {
@@ -603,8 +598,8 @@ describe('helpGroups', () => {
           ['a', 'Tracked or all installed'],
           ['f', 'Bundle packages by supplier'],
           ['o', 'Show, scroll or hide output'],
-          ['esc', 'Go back or clear the filter'],
-          ['q', 'Quit, as ctrl+c does'],
+          ['esc', 'Close the window, go back, or clear the marks or the filter'],
+          ['q', 'Close the window, or quit as ctrl+c does'],
         ],
       },
       {
@@ -614,11 +609,11 @@ describe('helpGroups', () => {
           ['S', 'Show the facts about this Mac'],
           ['A', 'Show the version, the author and the homepage'],
           ['?', 'Show this help'],
-          ['space', 'Page down in a window'],
-          ['esc q', 'Close the window on top'],
         ],
       },
     ]);
+    const keys = groups.flatMap((g) => g.keys.flatMap(([cap]) => cap.split(' ')));
+    expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
   });
 });
 
@@ -640,9 +635,9 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('pageup'), cap: 'pgup pgdn', help: 'pgup' },
   { key: press('pagedown'), cap: 'pgup pgdn', help: 'pgdn' },
   { key: press('home'), help: 'home' },
-  { key: press('g'), help: 'g' },
+  { key: press('g'), cap: 'g', help: 'g' },
   { key: press('end'), cap: 'end', help: 'end' },
-  { key: press('g', { shift: true }), help: 'G' },
+  { key: press('g', { shift: true }), cap: 'G', help: 'G' },
   { key: press('space', { sequence: ' ' }), cap: 'space', help: 'space' },
   { key: press('/'), cap: '/', help: '/' },
   { key: press('a'), cap: 'a', help: 'a' },

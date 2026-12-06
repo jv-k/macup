@@ -116,14 +116,21 @@ function summary(report: DoctorReport): WindowLine {
   };
 }
 
+/** `text` as a sentence: a full stop at its end unless it ends in one already. */
+const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
+
 /**
  * The Doctor window's lines (#446): the summary, then each section of the
  * report under a heading rule that counts its checks, each check with its
  * glyph, its name and its message, and the fix under one that has a hint.
+ * A run that did not finish says why, with the fix under it.
  */
 export function doctorWindowLines(state: DoctorState): WindowLine[] {
   if (state.step === 'failed')
-    return [{ kind: 'result', tone: 'bad', text: `The checks did not finish. ${state.reason}` }];
+    return [
+      { kind: 'result', tone: 'bad', text: `The checks did not finish. ${sentence(state.reason)}` },
+      { kind: 'fix', text: 'Run the checks again.' },
+    ];
   if (state.step !== 'done') return [{ kind: 'result', tone: 'running', text: 'Checking' }];
   const { report } = state;
   return [

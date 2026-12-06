@@ -107,9 +107,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       glyph: spinner,
       role: 'muted',
       title: 'Checking',
-      why: all
-        ? `Waiting for ${checking} of ${checks.size} plugins to answer.`
-        : `Asking ${tab} what it has installed.`,
+      why: all ? 'Waiting for the plugins to answer.' : `Asking ${tab} what it has installed.`,
     };
   }
   if (!all && check !== undefined && isProblem(check)) return problem(check, tab);

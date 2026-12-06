@@ -25,6 +25,7 @@ import {
   HEAD_RULE_CELLS,
   HEAD_TITLE_GAP,
   LABEL_GAP,
+  PILL_PADDING,
   WINDOW_LINE_INDENT,
   spaces,
 } from './layout';
@@ -105,9 +106,13 @@ function hanging(
   ];
 }
 
-/** The cells a column of `labels` takes, its gap included, at most `max` before the gap. */
+/**
+ * The cells a column of `labels` takes, its gap included, at most `max`
+ * before the gap. None where there are no labels, so a fix under a result
+ * starts under the result's words.
+ */
 const columnCells = (labels: readonly string[], max: number): number =>
-  Math.min(max, Math.max(0, ...labels.map(visualWidth))) + LABEL_GAP;
+  labels.length === 0 ? 0 : Math.min(max, Math.max(...labels.map(visualWidth))) + LABEL_GAP;
 
 /** `text` cut or padded to `cells` cells. */
 const fit = (text: string, cells: number): string => {
@@ -231,11 +236,19 @@ export function layoutLines(
           line.role ?? 'text',
         );
       case 'key': {
-        const cap: LineRun = { text: ` ${line.key} `, role: 'text', bold: true, fill: 'cap' };
+        // The cap's padding sits left of the indent, so the key starts in the paragraphs' column.
+        const pad = spaces(PILL_PADDING);
+        const lead = spaces(Math.max(0, WINDOW_LINE_INDENT - PILL_PADDING));
+        const cap: LineRun = {
+          text: `${pad}${line.key}${pad}`,
+          role: 'text',
+          bold: true,
+          fill: 'cap',
+        };
         const after = spaces(Math.max(LABEL_GAP, keyCells - visualWidth(line.key)));
         return hanging(
-          [{ text: indent }, cap, { text: after }],
-          WINDOW_LINE_INDENT + visualWidth(cap.text) + visualWidth(after),
+          [{ text: lead }, cap, { text: after }],
+          visualWidth(lead) + visualWidth(cap.text) + visualWidth(after),
           line.text,
           width,
           'muted',
@@ -248,7 +261,8 @@ export function layoutLines(
 /**
  * Where a pager is in its lines, in at most `room` cells: `Lines 35 to 47 of
  * 47`, or `35-47 of 47` where that does not fit, with `, following` or `↓`
- * while it follows new output. Empty when every line is in view.
+ * while it follows new output. Shown when every line is in view too, and
+ * empty only when there are no lines.
  */
 export function placeText(
   first: number,
@@ -257,7 +271,7 @@ export function placeText(
   room: number,
   following: boolean,
 ): string {
-  if (total <= rows) return '';
+  if (total === 0) return '';
   const from = first + 1;
   const to = Math.min(total, first + rows);
   const wide = `Lines ${from} to ${to} of ${total}${following ? ', following' : ''}`;

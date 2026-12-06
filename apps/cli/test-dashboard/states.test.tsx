@@ -94,7 +94,7 @@ describe('the blank, loading and error states', () => {
       options: { applist: '' },
       // Escape closes the loading card over it (#446).
       steps: (view) => view.pressEscape(),
-      says: ['Checking', 'Waiting for 9 of 9 plugins to answer.'],
+      says: ['Checking', 'Waiting for the plugins to answer.'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -143,13 +143,20 @@ describe('the blank, loading and error states', () => {
   it('turns the spinner while the backends are checked', async () => {
     const view = await renderDashboard(120, 24);
     try {
+      // After the first load, a check that runs again shows on the activity line (#446).
+      await view.answer();
+      view.hold();
+      await view.press(() => view.mockInput.pressKey('r'));
       const before = activityLine(view.captureCharFrame());
       // Past one spinner frame: a still glyph would not have moved.
       await view.wait(SPINNER_FRAME_MS);
       const after = activityLine(view.captureCharFrame());
 
-      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 plugins`);
-      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 plugins`);
+      const frame = SPINNER_FRAMES.indexOf(before.charAt(0));
+      expect(before).toStartWith(`${SPINNER_FRAMES[frame]} Checking 9 of 9 plugins`);
+      expect(after).toStartWith(
+        `${SPINNER_FRAMES[(frame + 1) % SPINNER_FRAMES.length]} Checking 9 of 9 plugins`,
+      );
     } finally {
       await view.dispose();
     }

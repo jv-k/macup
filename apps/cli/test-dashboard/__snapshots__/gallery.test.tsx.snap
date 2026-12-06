@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the gallery draws loading card, checking at 80x24 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›            Doctor  
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -23,7 +23,7 @@ exports[`the gallery draws loading card, checking at 80x24 1`] = `
  │ ℹ Nothing selected                                                         │ 
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                     
+                                                                                
                                                                       esc Close
 
 mono:
@@ -32,13 +32,13 @@ mono:
 `;
 
 exports[`the gallery draws loading card, checking at 120x40 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES     D   S   ?  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │     ◐ Checking                                                                                                     │ 
- │       Waiting for 9 of 9 plugins to answer.                                                                        │ 
+ │       Waiting for the plugins to answer.                                                                           │ 
  │                                                                                                                    │ 
  │               ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                 │ 
  │               │                                                                                  │                 │ 
@@ -70,13 +70,11 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
  │ ℹ Nothing selected                                                                                                 │ 
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                                                             
+                                                                                                                        
                                                                                                               esc Close
 
 mono:
-27  │               │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
-28  │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
-29  │               │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
+28  │               │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛   v1.0.0      │                 │ 
 40                                                                                                             ⟨esc⟩ Close 
 "
 `;
@@ -88,7 +86,7 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
  │  Tracked 0  All installed 0                                                                                                                                                 Update   Update all 0  │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
  │     ◐ Checking                                                                                                                                                                                     │ 
- │       Waiting for 9 of 9 plugins to answer.                                                                                                                                                        │ 
+ │       Waiting for the plugins to answer.                                                                                                                                                           │ 
  │                                                                                                                                                                                                    │ 
   10 more rows the same as the one above
  │                                                       ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                                                         │ 
@@ -122,19 +120,153 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
  │ ℹ Nothing selected                                                                                                                                                                                 │ 
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ Checking 9 of 9 plugins…                                                                                                                                                                             
+                                                                                                                                                                                                        
                                                                                                                                                                                               esc Close
 
 mono:
-37  │                                                       │                                                     ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                                                         │ 
-38  │                                                       │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                                                         │ 
-39  │                                                       │                                                     ╹ ╹╹ ╹┗━╸┗━┛╹                │                                                         │ 
+38  │                                                       │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛   v1.0.0      │                                                         │ 
+60                                                                                                                                                                                             ⟨esc⟩ Close 
+"
+`;
+
+exports[`the gallery draws loading card, part answered at 80x24 1`] = `
+"  9  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›  D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 14                  Update   Update all 4  1 / 9 │ 
+ │     Name   ╭─ Checking for updates ─────────────────────────╮ate           │ 
+ │ ❯   git    │                                                │Outdated      │ 
+ │     ripgrep│  Checked 8 / 9 plugins                         │Current       │ 
+ │     iterm2 │                                                │Not installed │ 
+ │     typescr│  ✔ brew       1.3 s                            │Checking      │ 
+ │     turbo  │  ◑ npm        Checking                         │Failed        │ 
+ │     Xcode  │  ✖ pnpm       1.3 s  The pnpm check failed…    │Outdated      │ 
+ │     Command│  ✖ pip        1.3 s  The pip check failed…     │Current       │ 
+ │     macOS S│  ✖ go         1.3 s  The go check failed…      │Outdated      │ 
+ │     Safari1│  ✖ cargo      1.3 s  The cargo check failed…   │Outdated      │ 
+ │            │  ✔ app store  1.3 s                            │              │ 
+ │            │  ✔ xcode      1.3 s                            │              │ 
+ ╰────────────│  ✔ system     1.3 s                            │──────────────╯ 
+              │                                                │                
+ ╭─ Selected ─╰────────────────────────────────────────────────╯──────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                
+                                                                      esc Close
+
+mono:
+24                                                                     ⟨esc⟩ Close 
+"
+`;
+
+exports[`the gallery draws loading card, part answered at 120x40 1`] = `
+"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES              D   S   ?   A  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 14                                                          Update   Update all 4  1 / 9 │ 
+ │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                     brew                                                • Not installed │ 
+ │     typescript╭─ Checking for updates ───────────────────────────────────────────────────────────╮ ◐ Checking      │ 
+ │     turbo     │                                                                                  │ ✖ Failed        │ 
+ │     Xcode     │  Checked 8 / 9 plugins                                               _           │ ↓ Outdated      │ 
+ │     Command Li│                                                                   _/=:           │ ✔ Current       │ 
+ │     macOS Sequ│  ✔ brew       1.3 s                                             *~e:>            │ ↓ Outdated      │ 
+ │     Safari17.5│  ◑ npm        Checking                                         /={|              │ ↓ Outdated      │ 
+ │               │  ✖ pnpm       1.3 s  The pnpm check failed…           _.:*a=_       _]~lt._      │                 │ 
+ │               │  ✖ pip        1.3 s  The pip check failed…          [:@</}#o=>.:ry>\\*/(vr<._:(.  │                 │ 
+ │               │  ✖ go         1.3 s  The go check failed…         @#*-/do/@a=<)#/=><fr>|:ry"<    │                 │ 
+ │               │  ✖ cargo      1.3 s  The cargo check failed…      ://@[#0as#//@f>#.=*/et}/)\\~    │                 │ 
+ │               │  ✔ app store  1.3 s                               /# @r*@\\a=>@.#va>=>+do=@#(     │                 │ 
+ │               │  ✔ xcode      1.3 s                               ty#_(</do.3#3\\~*(<)_ 0#)+>     │                 │ 
+ │               │  ✔ system     1.3 s                               [fr(=#i=*a=>_->#ol:([+a)=#     │                 │ 
+ │               │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                 │ 
+ │               │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                 │ 
+ │               │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                 │ 
+ │               │                                                          "{<s "      ")}o"       │                 │ 
+ │               │                                                                                  │                 │ 
+ │               │                                                    ┏┳┓┏━┓┏━╸╻ ╻┏━┓               │                 │ 
+ │               │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0     │                 │ 
+ │               │                                                    ╹ ╹╹ ╹┗━╸┗━┛╹                 │                 │ 
+ │               │                                                                                  │                 │ 
+ │               ╰──────────────────────────────────────────────────────────────────────────────────╯                 │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+                                                                                                              esc Close
+
+mono:
+28  │               │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛   v1.0.0      │                 │ 
+40                                                                                                             ⟨esc⟩ Close 
+"
+`;
+
+exports[`the gallery draws loading card, part answered at 200x60 1`] = `
+"  9 PLUGINS  ALL ◐  BREW ↓1  NPM ◐  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                             Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 14                                                                                                                                          Update   Update all 4  1 / 9 │ 
+ │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
+ │ ❯   git                                                                                                                        brew      2.40.0                 2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                                                                                                     brew                                                • Not installed │ 
+ │     typescript                                                                                                                 npm       …                      …                  ◐ Checking      │ 
+ │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                                                                                                      xcode     15.2                   15.4               ↓ Outdated      │ 
+ │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  3 more rows the same as the one above
+ │                                                       ╭─ Checking for updates ───────────────────────────────────────────────────────────╮                                                         │ 
+ │                                                       │                                                                                  │                                                         │ 
+ │                                                       │  Checked 8 / 9 plugins                                               _           │                                                         │ 
+ │                                                       │                                                                   _/=:           │                                                         │ 
+ │                                                       │  ✔ brew       1.3 s                                             *~e:>            │                                                         │ 
+ │                                                       │  ◑ npm        Checking                                         /={|              │                                                         │ 
+ │                                                       │  ✖ pnpm       1.3 s  The pnpm check failed…           _.:*a=_       _]~lt._      │                                                         │ 
+ │                                                       │  ✖ pip        1.3 s  The pip check failed…          [:@</}#o=>.:ry>\\*/(vr<._:(.  │                                                         │ 
+ │                                                       │  ✖ go         1.3 s  The go check failed…         @#*-/do/@a=<)#/=><fr>|:ry"<    │                                                         │ 
+ │                                                       │  ✖ cargo      1.3 s  The cargo check failed…      ://@[#0as#//@f>#.=*/et}/)\\~    │                                                         │ 
+ │                                                       │  ✔ app store  1.3 s                               /# @r*@\\a=>@.#va>=>+do=@#(     │                                                         │ 
+ │                                                       │  ✔ xcode      1.3 s                               ty#_(</do.3#3\\~*(<)_ 0#)+>     │                                                         │ 
+ │                                                       │  ✔ system     1.3 s                               [fr(=#i=*a=>_->#ol:([+a)=#     │                                                         │ 
+ │                                                       │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                                                         │ 
+ │                                                       │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                                                         │ 
+ │                                                       │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                                                         │ 
+ │                                                       │                                                          "{<s "      ")}o"       │                                                         │ 
+ │                                                       │                                                                                  │                                                         │ 
+ │                                                       │                                                    ┏┳┓┏━┓┏━╸╻ ╻┏━┓               │                                                         │ 
+ │                                                       │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0     │                                                         │ 
+ │                                                       │                                                    ╹ ╹╹ ╹┗━╸┗━┛╹                 │                                                         │ 
+ │                                                       │                                                                                  │                                                         │ 
+ │                                                       ╰──────────────────────────────────────────────────────────────────────────────────╯                                                         │ 
+ │                                                                                                                                                                                                    │ 
+  10 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                                                                  │ 
+ │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+                                                                                                                                                                                              esc Close
+
+mono:
+38  │                                                       │                                                    ┃┃┃┣━┫┃  ┃ ┃┣━┛   v1.0.0      │                                                         │ 
 60                                                                                                                                                                                             ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws ALL, tracked at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -165,7 +297,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, tracked at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -227,7 +359,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                 Update   Update all 5  1 / 17 │ 
@@ -258,7 +390,7 @@ mono:
 `;
 
 exports[`the gallery draws ALL, all installed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                         Update   Update all 5  1 / 17 │ 
@@ -336,7 +468,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, tracked at 80x24 1`] = `
-"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Doctor  
+"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    
                                                                                 
  ╭─ BREW packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                   Update   Update all 1  1 / 3 │ 
@@ -361,7 +493,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 3 │ 
@@ -411,7 +543,7 @@ mono:
 `;
 
 exports[`the gallery draws NPM, tracked at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                   Update   Update all 1  1 / 1 │ 
@@ -434,7 +566,7 @@ mono:
 `;
 
 exports[`the gallery draws NPM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                           Update   Update all 1  1 / 1 │ 
@@ -480,7 +612,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ PNPM packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                   Update   Update all 0  1 / 1 │ 
@@ -503,7 +635,7 @@ mono:
 `;
 
 exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ PNPM packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 1                                                           Update   Update all 0  1 / 1 │ 
@@ -549,7 +681,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ PIP packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -573,7 +705,7 @@ mono:
 `;
 
 exports[`the gallery draws PIP, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ PIP packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -621,7 +753,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ GO packages ──────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -645,7 +777,7 @@ mono:
 `;
 
 exports[`the gallery draws GO, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ GO packages ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -693,7 +825,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ CARGO packages ───────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -717,7 +849,7 @@ mono:
 `;
 
 exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ CARGO packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -765,7 +897,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ APP STORE packages ───────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                         Update   Update all 0  │ 
@@ -790,7 +922,7 @@ mono:
 `;
 
 exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ APP STORE packages ───────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 2                                                                 Update   Update all 0  │ 
@@ -840,7 +972,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -864,7 +996,7 @@ mono:
 `;
 
 exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 1  1 / 2 │ 
@@ -912,7 +1044,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 2  1 / 2 │ 
@@ -936,7 +1068,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 2  1 / 2 │ 
@@ -984,7 +1116,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                           │ 
@@ -1007,7 +1139,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                                                                   │ 
@@ -1053,7 +1185,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, all installed at 80x24 1`] = `
-"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Doctor  
+"  9  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    
                                                                                 
  ╭─ BREW packages ────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                   Update   Update all 1  1 / 6 │ 
@@ -1081,7 +1213,7 @@ mono:
 `;
 
 exports[`the gallery draws BREW, all installed at 120x40 1`] = `
-"  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›    Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 3  All installed 6                                                           Update   Update all 1  1 / 6 │ 
@@ -1137,38 +1269,34 @@ mono:
 `;
 
 exports[`the gallery draws doctor window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
- ╭╭─ Doctor ─────────────────────────────────────────────────────────────────╮╮ 
- ││   ✖ 1 passed, 1 warning, 1 error                                         ││ 
- ││                                                                          ││ 
- ││  ── Environment ─────────────────────────────────────────── 2 checks ──  ││ 
- ││                                                                          ││ 
- ││   ✔ node  v22.11.0                                                       ││ 
- ││   ! PATH  Homebrew is not first on PATH                                  ││ 
- ││           ↳ Put /opt/homebrew/bin before /usr/bin                        ││ 
- ││                                                                          ││ 
- ││  ── Plugins ──────────────────────────────────────────────── 1 check ──  ││ 
- ││                                                                          ││ 
- ││   ✖ pnpm  list probe failed: exit 1                                      ││ 
- ││                                                                          ││ 
-  1 more row the same as the one above
- ╰│                                                                          │╯ 
-  │                                                                          │  
- ╭│                                                                          │╮ 
- ││  Ran 3 checks                                                            ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Doctor ───────────────────────────────────────────────────────────────────╮ 
+ │   ✖ 1 passed, 1 warning, 1 error                                           │ 
+ │                                                                            │ 
+ │  ── Environment ───────────────────────────────────────────── 2 checks ──  │ 
+ │                                                                            │ 
+ │   ✔ node  v22.11.0                                                         │ 
+ │   ! PATH  Homebrew is not first on PATH                                    │ 
+ │           ↳ Put /opt/homebrew/bin before /usr/bin                          │ 
+ │                                                                            │ 
+ │  ── Plugins ────────────────────────────────────────────────── 1 check ──  │ 
+ │                                                                            │ 
+ │   ✖ pnpm  list probe failed: exit 1                                        │ 
+ │                                                                            │ 
+  5 more rows the same as the one above
+ │  Ran 3 checks                                         Lines 1 to 11 of 11  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- r Run again  ↑↓ Scroll  pgup pgdn Page                               esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
 
 mono:
-24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                       ⟨esc⟩ Close 
+24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End     ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws doctor window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│   ✖ 1 passed, 1 warning, 1 error                                                                         │/ 9 │ 
@@ -1187,14 +1315,14 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  Ran 3 checks                                                                                            │    │ 
+ │ git│  Ran 3 checks                                                                       Lines 1 to 11 of 11  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page                                                                       esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
 
 mono:
-40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                               ⟨esc⟩ Close 
+40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                          ⟨esc⟩ Close 
 "
 `;
 
@@ -1218,45 +1346,42 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  Ran 3 checks                                                                                            │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  Ran 3 checks                                                                       Lines 1 to 11 of 11  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page                                                                                                                                                       esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
 
 mono:
-60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                               ⟨esc⟩ Close 
+60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                          ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws doctor window, failed at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
- ╭╭─ Doctor ─────────────────────────────────────────────────────────────────╮╮ 
- ││   ✖ The checks did not finish. The config check could not read the       ││ 
- ││     applist                                                              ││ 
- ││                                                                          ││ 
-  10 more rows the same as the one above
- ╰│                                                                          │╯ 
-  │                                                                          │  
- ╭│                                                                          │╮ 
- ││                                                                          ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Doctor ───────────────────────────────────────────────────────────────────╮ 
+ │   ✖ The checks did not finish. The config check could not read the         │ 
+ │     applist.                                                               │ 
+ │     ↳ Run the checks again.                                                │ 
+ │                                                                            │ 
+  13 more rows the same as the one above
+ │                                                         Lines 1 to 3 of 3  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- r Run again  ↑↓ Scroll  pgup pgdn Page                               esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
 
 mono:
-24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                       ⟨esc⟩ Close 
+24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End     ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws doctor window, failed at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Sh╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│   ✖ The checks did not finish. The config check could not read the applist                               │/ 9 │ 
- │    │                                                                                                          │    │ 
+ │  Tr│   ✖ The checks did not finish. The config check could not read the applist.                              │/ 9 │ 
+ │    │     ↳ Run the checks again.                                                                              │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │led │ 
@@ -1265,14 +1390,14 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│                                                                                                          │    │ 
+ │ git│                                                                                       Lines 1 to 2 of 2  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page                                                                       esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
 
 mono:
-40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                               ⟨esc⟩ Close 
+40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                          ⟨esc⟩ Close 
 "
 `;
 
@@ -1280,8 +1405,8 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   ✖ The checks did not finish. The config check could not read the applist                               │               Update   Update all 5  1 / 9 │ 
- │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
+ │  Tracked 9  All installed 17               │   ✖ The checks did not finish. The config check could not read the applist.                              │               Update   Update all 5  1 / 9 │ 
+ │     Name                                   │     ↳ Run the checks again.                                                                              │         Latest     Pin     State           │ 
  │ ❯   git                                    │                                                                                                          │         2.43.0             ↓ Outdated      │ 
  │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
  │     iterm2                                 │                                                                                                          │                            • Not installed │ 
@@ -1296,35 +1421,35 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                       Lines 1 to 2 of 2  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page                                                                                                                                                       esc Close
+ r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
 
 mono:
-60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                               ⟨esc⟩ Close 
+60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                          ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws system window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │ ╭─ System ─────────────────────────────────────────────────────────────╮   │ 
- │ │                                                                      │   │ 
- │ │  macOS     macOS 15.1 (24B83)                                        │ed │ 
- │ │  Model     Mac16,11                                                  │   │ 
- │ │  Chip      Apple M4 Pro (arm64)                                      │   │ 
- │ │  Memory    24 GB                                                     │   │ 
- │ │  Disk      412 GB free of 994 GB                                     │   │ 
- │ │  Shell     /bin/zsh                                                  │   │ 
- │ │  macup     1.0.0                                                     │   │ 
- │ │  Backends  brew 4.4.6, npm 10.9.0                                    │   │ 
- │ │                                                                      │   │ 
- ╰─╰──────────────────────────────────────────────────────────────────────╯───╯ 
+ │ ❯   git          ╭─ System ──────────────────────────╮     ↓ Outdated      │ 
+ │     ripgrep      │                                   │     ✔ Current       │ 
+ │     iterm2       │  OS       macOS 15.1 (24B83)      │     • Not installed │ 
+ │     typescript   │  Model    Mac16,11                │     ↓ Outdated      │ 
+ │     turbo        │  Chip     Apple M4 Pro (arm64)    │     ✖ Failed        │ 
+ │     Xcode        │  Memory   24 GB                   │     ↓ Outdated      │ 
+ │     Command Line…│  Disk     412 GB free of 994 GB   │     ✔ Current       │ 
+ │     macOS Sequoi…│  Shell    /bin/zsh                │     ↓ Outdated      │ 
+ │     Safari17.5-2…│  macup    1.0.0                   │     ↓ Outdated      │ 
+ │                  │  Plugins  brew 4.4.6, npm 10.9.0  │                     │ 
+ │                  │                                   │                     │ 
+ ╰──────────────────╰───────────────────────────────────╯─────────────────────╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated                                          │ 
@@ -1339,7 +1464,7 @@ mono:
 `;
 
 exports[`the gallery draws system window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1352,18 +1477,18 @@ exports[`the gallery draws system window at 120x40 1`] = `
  │     Xcode                                      xcode     15.2                   15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
  │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
- │     Safari17.5-20H30╭─ System ─────────────────────────────────────────────────────────────╮       ↓ Outdated      │ 
- │                     │                                                                      │                       │ 
- │                     │  macOS     macOS 15.1 (24B83)                                        │                       │ 
- │                     │  Model     Mac16,11                                                  │                       │ 
- │                     │  Chip      Apple M4 Pro (arm64)                                      │                       │ 
- │                     │  Memory    24 GB                                                     │                       │ 
- │                     │  Disk      412 GB free of 994 GB                                     │                       │ 
- │                     │  Shell     /bin/zsh                                                  │                       │ 
- │                     │  macup     1.0.0                                                     │                       │ 
- │                     │  Backends  brew 4.4.6, npm 10.9.0                                    │                       │ 
- │                     │                                                                      │                       │ 
- │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │     Safari17.5-20H30SafariSeed1      ╭─ System ──────────────────────────╮                         ↓ Outdated      │ 
+ │                                      │                                   │                                         │ 
+ │                                      │  OS       macOS 15.1 (24B83)      │                                         │ 
+ │                                      │  Model    Mac16,11                │                                         │ 
+ │                                      │  Chip     Apple M4 Pro (arm64)    │                                         │ 
+ │                                      │  Memory   24 GB                   │                                         │ 
+ │                                      │  Disk     412 GB free of 994 GB   │                                         │ 
+ │                                      │  Shell    /bin/zsh                │                                         │ 
+ │                                      │  macup    1.0.0                   │                                         │ 
+ │                                      │  Plugins  brew 4.4.6, npm 10.9.0  │                                         │ 
+ │                                      │                                   │                                         │ 
+ │                                      ╰───────────────────────────────────╯                                         │ 
  │                                                                                                                    │ 
   6 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -1397,18 +1522,18 @@ exports[`the gallery draws system window at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   8 more rows the same as the one above
- │                                                             ╭─ System ─────────────────────────────────────────────────────────────╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  macOS     macOS 15.1 (24B83)                                        │                                                               │ 
- │                                                             │  Model     Mac16,11                                                  │                                                               │ 
- │                                                             │  Chip      Apple M4 Pro (arm64)                                      │                                                               │ 
- │                                                             │  Memory    24 GB                                                     │                                                               │ 
- │                                                             │  Disk      412 GB free of 994 GB                                     │                                                               │ 
- │                                                             │  Shell     /bin/zsh                                                  │                                                               │ 
- │                                                             │  macup     1.0.0                                                     │                                                               │ 
- │                                                             │  Backends  brew 4.4.6, npm 10.9.0                                    │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                              ╭─ System ──────────────────────────╮                                                                                 │ 
+ │                                                                              │                                   │                                                                                 │ 
+ │                                                                              │  OS       macOS 15.1 (24B83)      │                                                                                 │ 
+ │                                                                              │  Model    Mac16,11                │                                                                                 │ 
+ │                                                                              │  Chip     Apple M4 Pro (arm64)    │                                                                                 │ 
+ │                                                                              │  Memory   24 GB                   │                                                                                 │ 
+ │                                                                              │  Disk     412 GB free of 994 GB   │                                                                                 │ 
+ │                                                                              │  Shell    /bin/zsh                │                                                                                 │ 
+ │                                                                              │  macup    1.0.0                   │                                                                                 │ 
+ │                                                                              │  Plugins  brew 4.4.6, npm 10.9.0  │                                                                                 │ 
+ │                                                                              │                                   │                                                                                 │ 
+ │                                                                              ╰───────────────────────────────────╯                                                                                 │ 
  │                                                                                                                                                                                                    │ 
   16 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -1426,7 +1551,7 @@ mono:
 `;
 
 exports[`the gallery draws about window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │ ╭─ About ──────────────────────────────────────────────────────────────╮ 9 │ 
@@ -1443,7 +1568,7 @@ exports[`the gallery draws about window at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
  ╰─│  • Homepage  https://github.com/jv-k/macup                           │───╯ 
-   │  • License   MIT                                                     │     
+   │  • Licence   MIT                                                     │     
  ╭─│                                                                      │───╮ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │  TRACKED   BREW   FORMULA                                                  │ 
@@ -1452,13 +1577,13 @@ exports[`the gallery draws about window at 80x24 1`] = `
                                                                       esc Close
 
 mono:
-10  │ │   macup   v1.0.0                                                     │   │ 
+10  │ │    macup     v1.0.0                                                  │   │ 
 24                                                                     ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws about window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -1483,7 +1608,7 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     │  • Author    John Valai <git@jvk.to>                                 │                       │ 
  │                     │  • Homepage  https://github.com/jv-k/macup                           │                       │ 
- │                     │  • License   MIT                                                     │                       │ 
+ │                     │  • Licence   MIT                                                     │                       │ 
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
@@ -1498,7 +1623,7 @@ exports[`the gallery draws about window at 120x40 1`] = `
                                                                                                               esc Close
 
 mono:
-18  │                     │   macup   v1.0.0                                                     │                       │ 
+18  │                     │    macup     v1.0.0                                                  │                       │ 
 40                                                                                                             ⟨esc⟩ Close 
 "
 `;
@@ -1534,7 +1659,7 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  • Author    John Valai <git@jvk.to>                                 │                                                               │ 
  │                                                             │  • Homepage  https://github.com/jv-k/macup                           │                                                               │ 
- │                                                             │  • License   MIT                                                     │                                                               │ 
+ │                                                             │  • Licence   MIT                                                     │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
@@ -1549,13 +1674,13 @@ exports[`the gallery draws about window at 200x60 1`] = `
                                                                                                                                                                                               esc Close
 
 mono:
-28  │                                                             │   macup   v1.0.0                                                     │                                                               │ 
+28  │                                                             │    macup     v1.0.0                                                  │                                                               │ 
 60                                                                                                                                                                                             ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     Bundle                 Source  Packages  Installed  State              │ 
@@ -1584,7 +1709,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -1642,7 +1767,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                │ 
@@ -1671,7 +1796,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 
@@ -1729,7 +1854,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                         Update   Update all 0  │ 
@@ -1754,7 +1879,7 @@ mono:
 `;
 
 exports[`the gallery draws nothing tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 4                                                                 Update   Update all 0  │ 
@@ -1804,7 +1929,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -1828,7 +1953,7 @@ mono:
 `;
 
 exports[`the gallery draws not available at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -1876,7 +2001,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 80x24 1`] = `
-"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Doctor  
+"  9  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D   S  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                         Update   Update all 0  │ 
@@ -1900,7 +2025,7 @@ mono:
 `;
 
 exports[`the gallery draws timed out at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES               D   S   ?   A  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 0  All installed 0                                                                 Update   Update all 0  │ 
@@ -1948,7 +2073,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────╮ 
  │                                                     Update   Update all 0  │ 
@@ -1972,7 +2097,7 @@ mono:
 `;
 
 exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ SYSTEM packages ──────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                             Update   Update all 0  │ 
@@ -2020,7 +2145,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17            /rip  Update   Update all 5  1 / 2 │ 
@@ -2044,7 +2169,7 @@ mono:
 `;
 
 exports[`the gallery draws filter at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                    /rip  Update   Update all 5  1 / 2 │ 
@@ -2092,7 +2217,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  /zzz  Update   Update all 5  │ 
@@ -2117,7 +2242,7 @@ mono:
 `;
 
 exports[`the gallery draws filter, no match at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          /zzz  Update   Update all 5  │ 
@@ -2167,7 +2292,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                               │ 
@@ -2186,7 +2311,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 
@@ -2224,7 +2349,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                │ 
@@ -2240,7 +2365,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -2272,7 +2397,7 @@ mono:
 `;
 
 exports[`the gallery draws search, results at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                │ 
@@ -2291,7 +2416,7 @@ mono:
 `;
 
 exports[`the gallery draws search, results at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -2329,7 +2454,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                 │ 
@@ -2347,7 +2472,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                                                         │ 
@@ -2383,7 +2508,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ Search ───────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                     │ 
@@ -2401,7 +2526,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                                                             │ 
@@ -2437,7 +2562,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 80x24 1`] = `
-"  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ XCODE packages ───────────────────────────────────────────────────────────╮ 
  │                                               Update   Update all 1  1 / 2 │ 
@@ -2461,7 +2586,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no target at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ XCODE packages ───────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │                                                                                       Update   Update all 1  1 / 2 │ 
@@ -2509,38 +2634,38 @@ mono:
 `;
 
 exports[`the gallery draws help window at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
- ╭╭─ Help ───────────────────────────────────────────────────────────────────╮╮ 
- ││  ── About macup ───────────────────────────────────────────────────────  ┃│ 
- ││                                                                          ┃│ 
- ││   One place to keep every package and app on your Mac up to date, and    ┃│ 
- ││   to install bundles of apps and tools for your workflows. Each source   ┃│ 
- ││   has a plugin: brew, npm, pnpm, pip, go, cargo, app store, xcode,       ││ 
- ││   system.                                                                ││ 
- ││                                                                          ││ 
- ││   You list the packages you care about in one file, the applist, and     ││ 
- ││   macup calls them tracked. It asks each plugin for the installed and    ││ 
- ││   the latest versions, shows what is out of date, and updates what you   ││ 
- ││   choose. A pin sets the highest version macup installs for a package,   ││ 
- ││   and a skip list leaves a package alone. A bundle is a named set of     ││ 
- ││   packages you install on a new Mac in one step.                         ││ 
- ╰│                                                                          │╯ 
-  │   This Dashboard shows the same packages as the command line and runs    │  
- ╭│                                                                          │╮ 
- ││  macup 1.0.0                                        Lines 1 to 15 of 64  ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
+ │  ── About macup ─────────────────────────────────────────────────────────  ┃ 
+ │                                                                            ┃ 
+ │   One place to keep every package and app on your Mac up to date, and to   ┃ 
+ │   install bundles of apps and tools for your workflows. Each source has a  ┃ 
+ │   plugin: brew, npm, pnpm, pip, go, cargo, app store, xcode, system.       │ 
+ │                                                                            │ 
+ │   You list the packages you care about in one file, the applist, and       │ 
+ │   macup calls them tracked. It asks each plugin for the installed and the  │ 
+ │   latest versions, shows what is out of date, and updates what you         │ 
+ │   choose. A pin sets the highest version macup installs for a package,     │ 
+ │   and a skip list leaves a package alone. A bundle is a named set of       │ 
+ │   packages you install on a new Mac in one step.                           │ 
+ │                                                                            │ 
+ │   This Dashboard shows the same packages as the command line and runs the  │ 
+ │   same installs and updates. Every action here is also a command, such     │ 
+ │   as macup brew update or macup doctor.                                    │ 
+ │                                                                            │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 58  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Scroll  pgup pgdn Page                                            esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down             esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                      ⟨esc⟩ Close 
+24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End                    ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws help window at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── About macup ───────────────────────────────────────────────────────────────────────────────────────  ┃/ 9 │ 
@@ -2559,30 +2684,30 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │                                                                                                          ┃    │ 
  │    │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
- │    │    tab         Next tab                                                                                  │    │ 
- │    │    shift+tab   Previous tab                                                                              │    │ 
- │    │    1-9         Open a tab by its place                                                                   │    │ 
- │    │    ↑↓ j k      Move the cursor                                                                           │    │ 
- │    │    pgup pgdn   Move a page                                                                               │    │ 
- │    │    home g      Jump to the top                                                                           │    │ 
- │    │    end G       Jump to the bottom                                                                        │    │ 
- │    │    enter       Open actions or bundles                                                                   │    │ 
+ │    │   tab         Next tab                                                                                   ┃    │ 
+ │    │   shift+tab   Previous tab                                                                               │    │ 
+ │    │   1-9         Open a tab by its place                                                                    │    │ 
+ │    │   ↑↓ j k      Move the cursor                                                                            │    │ 
+ │    │   pgup pgdn   Move a page                                                                                │    │ 
+ │    │   home g      Jump to the top                                                                            │    │ 
+ │    │   end G       Jump to the bottom                                                                         │    │ 
+ │    │   enter       Open actions or bundles, or track a search result                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
- │    │    space       Mark the row                                                                              │    │ 
- │    │    esc         Clear the marks                                                                           │    │ 
- ╰────│    /           Filter by name                                                                            │────╯ 
-      │    enter       Track in the search                                                                       │      
+ │    │   space       Mark the row, or page down in a window                                                     │    │ 
+ │    │   /           Filter by name                                                                             │    │ 
+ ╰────│                                                                                                          │────╯ 
+      │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 60  │    │ 
+ │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 55  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Scroll  pgup pgdn Page                                                                                    esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                     esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                              ⟨esc⟩ Close 
+40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                         ⟨esc⟩ Close 
 "
 `;
 
@@ -2606,128 +2731,128 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    tab         Next tab                                                                                  ┃                                            │ 
- │                                            │    shift+tab   Previous tab                                                                              ┃                                            │ 
- │                                            │    1-9         Open a tab by its place                                                                   ┃                                            │ 
- │                                            │    ↑↓ j k      Move the cursor                                                                           ┃                                            │ 
- │                                            │    pgup pgdn   Move a page                                                                               ┃                                            │ 
- │                                            │    home g      Jump to the top                                                                           ┃                                            │ 
- │                                            │    end G       Jump to the bottom                                                                        ┃                                            │ 
- │                                            │    enter       Open actions or bundles                                                                   ┃                                            │ 
+ │                                            │   tab         Next tab                                                                                   ┃                                            │ 
+ │                                            │   shift+tab   Previous tab                                                                               ┃                                            │ 
+ │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
+ │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
+ │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
+ │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
+ │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
+ │                                            │   enter       Open actions or bundles, or track a search result                                          ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    space       Mark the row                                                                              ┃                                            │ 
- │                                            │    esc         Clear the marks                                                                           ┃                                            │ 
- │                                            │    /           Filter by name                                                                            ┃                                            │ 
- │                                            │    enter       Track in the search                                                                       ┃                                            │ 
+ │                                            │   space       Mark the row, or page down in a window                                                     ┃                                            │ 
+ │                                            │   /           Filter by name                                                                             ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    u           Update                                                                                    ┃                                            │ 
- │                                            │    U           Update all outdated                                                                       ┃                                            │ 
- │                                            │    i           Install                                                                                   ┃                                            │ 
- │                                            │    x           Back out a bundle                                                                         ┃                                            │ 
- │                                            │    t           Track or untrack                                                                          ┃                                            │ 
- │                                            │    s           Search and track                                                                          ┃                                            │ 
- │                                            │    r           Check again, or run the doctor again                                                      ┃                                            │ 
- │                                            │    y           Confirm a question                                                                        ┃                                            │ 
- │                                            │    y           Copy a finished update to the clipboard                                                   ┃                                            │ 
+ │                                            │   u           Update                                                                                     ┃                                            │ 
+ │                                            │   U           Update all outdated                                                                        ┃                                            │ 
+ │                                            │   i           Install                                                                                    ┃                                            │ 
+ │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
+ │                                            │   t           Track or untrack                                                                           ┃                                            │ 
+ │                                            │   s           Search and track                                                                           ┃                                            │ 
+ │                                            │   r           Check again, or run the doctor again                                                       ┃                                            │ 
+ │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
+ │                                            │                                                                                                          ┃                                            │ 
+ │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
+ │                                            │                                                                                                          ┃                                            │ 
+ │                                            │   a           Tracked or all installed                                                                   ┃                                            │ 
+ │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
+ │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
+ │                                            │   esc         Close the window, go back, or clear the marks or the filter                                ┃                                            │ 
+ │                                            │   q           Close the window, or quit as ctrl+c does                                                   │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
- │                                            │                                                                                                          │                                            │ 
- │                                            │    a           Tracked or all installed                                                                  │                                            │ 
- │                                            │    f           Bundle packages by supplier                                                               │                                            │ 
- │                                            │    o           Show, scroll or hide output                                                               │                                            │ 
- ╰────────────────────────────────────────────│    esc         Go back or clear the filter                                                               │────────────────────────────────────────────╯ 
-                                              │    q           Quit, as ctrl+c does                                                                      │                                              
+ ╰────────────────────────────────────────────│  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  │────────────────────────────────────────────╯ 
+                                              │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 60  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 55  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Scroll  pgup pgdn Page                                                                                                                                                                    esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                                     esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                                              ⟨esc⟩ Close 
+60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                                         ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
- ╭╭─ Help ───────────────────────────────────────────────────────────────────╮╮ 
- ││                                                                          ││ 
- ││    a           Tracked or all installed                                  ││ 
- ││    f           Bundle packages by supplier                               ││ 
- ││    o           Show, scroll or hide output                               ││ 
- ││    esc         Go back or clear the filter                               ││ 
- ││    q           Quit, as ctrl+c does                                      ││ 
- ││                                                                          ││ 
- ││  ── Windows ───────────────────────────────────────────────────────────  ││ 
- ││                                                                          ││ 
- ││    D           Check the setup and show how to fix it                    ││ 
- ││    S           Show the facts about this Mac                             ││ 
- ││    A           Show the version, the author and the homepage             ┃│ 
- ││    ?           Show this help                                            ┃│ 
- ╰│    space       Page down in a window                                     ┃╯ 
-  │    esc q       Close the window on top                                   ┃  
- ╭│                                                                          │╮ 
- ││  macup 1.0.0                                       Lines 50 to 64 of 64  ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
+ │   y           Confirm a question, or copy a finished update                │ 
+ │                                                                            │ 
+ │  ── View ────────────────────────────────────────────────────────────────  │ 
+ │                                                                            │ 
+ │   a           Tracked or all installed                                     │ 
+ │   f           Bundle packages by supplier                                  │ 
+ │   o           Show, scroll or hide output                                  │ 
+ │   esc         Close the window, go back, or clear the marks or the filter  │ 
+ │   q           Close the window, or quit as ctrl+c does                     │ 
+ │                                                                            │ 
+ │  ── Windows ─────────────────────────────────────────────────────────────  │ 
+ │                                                                            │ 
+ │   D           Check the setup and show how to fix it                       ┃ 
+ │   S           Show the facts about this Mac                                ┃ 
+ │   A           Show the version, the author and the homepage                ┃ 
+ │   ?           Show this help                                               ┃ 
+ │                                                                            │ 
+ │  macup 1.0.0                                         Lines 43 to 58 of 58  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Scroll  pgup pgdn Page                                            esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down             esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                      ⟨esc⟩ Close 
+24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End                    ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│    /           Filter by name                                                                            │/ 9 │ 
- │    │    enter       Track in the search                                                                       │    │ 
+ │  Tr│                                                                                                          │/ 9 │ 
+ │    │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │ ❯  │                                                                                                          │    │ 
- │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
- │    │                                                                                                          │led │ 
- │    │    u           Update                                                                                    │    │ 
- │    │    U           Update all outdated                                                                       │    │ 
- │    │    i           Install                                                                                   │    │ 
- │    │    x           Back out a bundle                                                                         │    │ 
- │    │    t           Track or untrack                                                                          │    │ 
- │    │    s           Search and track                                                                          │    │ 
- │    │    r           Check again, or run the doctor again                                                      │    │ 
- │    │    y           Confirm a question                                                                        │    │ 
- │    │    y           Copy a finished update to the clipboard                                                   │    │ 
+ │    │   space       Mark the row, or page down in a window                                                     │    │ 
+ │    │   /           Filter by name                                                                             │led │ 
  │    │                                                                                                          │    │ 
+ │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   u           Update                                                                                     │    │ 
+ │    │   U           Update all outdated                                                                        │    │ 
+ │    │   i           Install                                                                                    │    │ 
+ │    │   x           Back out a bundle                                                                          │    │ 
+ │    │   t           Track or untrack                                                                           │    │ 
+ │    │   s           Search and track                                                                           │    │ 
+ │    │   r           Check again, or run the doctor again                                                       ┃    │ 
+ │    │   y           Confirm a question, or copy a finished update                                              ┃    │ 
+ │    │                                                                                                          ┃    │ 
  │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
- │    │    a           Tracked or all installed                                                                  ┃    │ 
- │    │    f           Bundle packages by supplier                                                               ┃    │ 
- │    │    o           Show, scroll or hide output                                                               ┃    │ 
- │    │    esc         Go back or clear the filter                                                               ┃    │ 
- │    │    q           Quit, as ctrl+c does                                                                      ┃    │ 
+ │    │   a           Tracked or all installed                                                                   ┃    │ 
+ │    │   f           Bundle packages by supplier                                                                ┃    │ 
+ │    │   o           Show, scroll or hide output                                                                ┃    │ 
+ │    │   esc         Close the window, go back, or clear the marks or the filter                                ┃    │ 
+ │    │   q           Close the window, or quit as ctrl+c does                                                   ┃    │ 
  │    │                                                                                                          ┃    │ 
  │    │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
- │    │    D           Check the setup and show how to fix it                                                    ┃    │ 
- │    │    S           Show the facts about this Mac                                                             ┃    │ 
- │    │    A           Show the version, the author and the homepage                                             ┃    │ 
- │    │    ?           Show this help                                                                            ┃    │ 
- ╰────│    space       Page down in a window                                                                     ┃────╯ 
-      │    esc q       Close the window on top                                                                   ┃      
+ │    │   D           Check the setup and show how to fix it                                                     ┃    │ 
+ │    │   S           Show the facts about this Mac                                                              ┃    │ 
+ ╰────│   A           Show the version, the author and the homepage                                              ┃────╯ 
+      │   ?           Show this help                                                                             ┃      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                       Lines 30 to 60 of 60  │    │ 
+ │ git│  macup 1.0.0                                                                       Lines 25 to 55 of 55  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Scroll  pgup pgdn Page                                                                                    esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                     esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                              ⟨esc⟩ Close 
+40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                         ⟨esc⟩ Close 
 "
 `;
 
@@ -2735,71 +2860,71 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                           Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │               Update   Update all 5  1 / 9 │ 
+ │  Tracked 9  All installed 17               │   xcode, system.                                                                                         │               Update   Update all 5  1 / 9 │ 
  │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
- │ ❯   git                                    │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   Every action here is also a command, such as macup brew update or macup doctor.                        │                            ✔ Current       │ 
- │     iterm2                                 │                                                                                                          │                            • Not installed │ 
- │     typescript                             │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │                                                                                                          │                            ✖ Failed        │ 
- │     Xcode                                  │    tab         Next tab                                                                                  │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │    shift+tab   Previous tab                                                                              ┃4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │    1-9         Open a tab by its place                                                                   ┃                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │    ↑↓ j k      Move the cursor                                                                           ┃                            ↓ Outdated      │ 
- │                                            │    pgup pgdn   Move a page                                                                               ┃                                            │ 
- │                                            │    home g      Jump to the top                                                                           ┃                                            │ 
- │                                            │    end G       Jump to the bottom                                                                        ┃                                            │ 
- │                                            │    enter       Open actions or bundles                                                                   ┃                                            │ 
+ │ ❯   git                                    │   You list the packages you care about in one file, the applist, and macup calls them tracked. It asks   │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │                            ✔ Current       │ 
+ │     iterm2                                 │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      ┃                            • Not installed │ 
+ │     typescript                             │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               ┃         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │                                                                                                          ┃                            ✖ Failed        │ 
+ │     Xcode                                  │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │                                                                                                          ┃                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃                            ↓ Outdated      │ 
+ │                                            │                                                                                                          ┃                                            │ 
+ │                                            │   tab         Next tab                                                                                   ┃                                            │ 
+ │                                            │   shift+tab   Previous tab                                                                               ┃                                            │ 
+ │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
+ │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
+ │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
+ │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
+ │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
+ │                                            │   enter       Open actions or bundles, or track a search result                                          ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    space       Mark the row                                                                              ┃                                            │ 
- │                                            │    esc         Clear the marks                                                                           ┃                                            │ 
- │                                            │    /           Filter by name                                                                            ┃                                            │ 
- │                                            │    enter       Track in the search                                                                       ┃                                            │ 
+ │                                            │   space       Mark the row, or page down in a window                                                     ┃                                            │ 
+ │                                            │   /           Filter by name                                                                             ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    u           Update                                                                                    ┃                                            │ 
- │                                            │    U           Update all outdated                                                                       ┃                                            │ 
- │                                            │    i           Install                                                                                   ┃                                            │ 
- │                                            │    x           Back out a bundle                                                                         ┃                                            │ 
- │                                            │    t           Track or untrack                                                                          ┃                                            │ 
- │                                            │    s           Search and track                                                                          ┃                                            │ 
- │                                            │    r           Check again, or run the doctor again                                                      ┃                                            │ 
- │                                            │    y           Confirm a question                                                                        ┃                                            │ 
- │                                            │    y           Copy a finished update to the clipboard                                                   ┃                                            │ 
+ │                                            │   u           Update                                                                                     ┃                                            │ 
+ │                                            │   U           Update all outdated                                                                        ┃                                            │ 
+ │                                            │   i           Install                                                                                    ┃                                            │ 
+ │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
+ │                                            │   t           Track or untrack                                                                           ┃                                            │ 
+ │                                            │   s           Search and track                                                                           ┃                                            │ 
+ │                                            │   r           Check again, or run the doctor again                                                       ┃                                            │ 
+ │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    a           Tracked or all installed                                                                  ┃                                            │ 
- │                                            │    f           Bundle packages by supplier                                                               ┃                                            │ 
- │                                            │    o           Show, scroll or hide output                                                               ┃                                            │ 
- │                                            │    esc         Go back or clear the filter                                                               ┃                                            │ 
- │                                            │    q           Quit, as ctrl+c does                                                                      ┃                                            │ 
+ │                                            │   a           Tracked or all installed                                                                   ┃                                            │ 
+ │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
+ │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
+ │                                            │   esc         Close the window, go back, or clear the marks or the filter                                ┃                                            │ 
+ │                                            │   q           Close the window, or quit as ctrl+c does                                                   ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │    D           Check the setup and show how to fix it                                                    ┃                                            │ 
- │                                            │    S           Show the facts about this Mac                                                             ┃                                            │ 
- │                                            │    A           Show the version, the author and the homepage                                             ┃                                            │ 
- │                                            │    ?           Show this help                                                                            ┃                                            │ 
- ╰────────────────────────────────────────────│    space       Page down in a window                                                                     ┃────────────────────────────────────────────╯ 
-                                              │    esc q       Close the window on top                                                                   ┃                                              
+ │                                            │   D           Check the setup and show how to fix it                                                     ┃                                            │ 
+ │                                            │   S           Show the facts about this Mac                                                              ┃                                            │ 
+ ╰────────────────────────────────────────────│   A           Show the version, the author and the homepage                                              ┃────────────────────────────────────────────╯ 
+                                              │   ?           Show this help                                                                             ┃                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                       Lines 10 to 60 of 60  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 5 to 55 of 55  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Scroll  pgup pgdn Page                                                                                                                                                                    esc Close
+ ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                                     esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                                              ⟨esc⟩ Close 
+60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                                         ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws drawer, no output at 80x24 1`] = `
-"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›                 Doctor  
+"  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                  Update   Update all 5  1 / 9 │ 
@@ -2830,7 +2955,7 @@ mono:
 `;
 
 exports[`the gallery draws drawer, no output at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›       Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 9  All installed 17                                                          Update   Update all 5  1 / 9 │ 
@@ -2906,28 +3031,24 @@ mono:
 `;
 
 exports[`the gallery draws update window, running at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
- ╭╭─ Updating ───────────────────────────────────────────────────────────────╮╮ 
- ││  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────── npm ──  ││ 
- ││                                                                          ││ 
-  11 more rows the same as the one above
- ╰│                                                                          │╯ 
-  │                                                                          │  
- ╭│                                                                          │╮ 
- ││  ◐ 1 / 1 Update typescript                                               ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Updating ─────────────────────────────────────────────────────────────────╮ 
+ │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ──────────────────── npm ──  │ 
+ │                                                                            │ 
+  15 more rows the same as the one above
+ │  ◐ 1 of 1 Update typescript                  Lines 1 to 1 of 1, following  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ◐ 1/1 Updating typescript…                                                     
- ↑↓ Scroll  pgup pgdn Page                                            esc Close
+                                                                                
+ ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down          esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                      ⟨esc⟩ Close 
+24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow                 ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws update window, running at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ NP╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
@@ -2938,14 +3059,14 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│  ◐ 1 / 1 Update typescript                                                                               │    │ 
+ │ typ│  ◐ 1 of 1 Update typescript                                                Lines 1 to 1 of 1, following  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ 1/1 Updating typescript…                                                                                             
- ↑↓ Scroll  pgup pgdn Page                                                                                    esc Close
+                                                                                                                        
+ ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                  esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                              ⟨esc⟩ Close 
+40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow  ⟨space⟩ Page down                                      ⟨esc⟩ Close 
 "
 `;
 
@@ -2961,48 +3082,44 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │  ◐ 1 / 1 Update typescript                                                                               │                                            │ 
+ │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │  ◐ 1 of 1 Update typescript                                                Lines 1 to 1 of 1, following  │                                            │ 
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ◐ 1/1 Updating typescript…                                                                                                                                                                             
- ↑↓ Scroll  pgup pgdn Page                                                                                                                                                                    esc Close
+                                                                                                                                                                                                        
+ ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                                  esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                                              ⟨esc⟩ Close 
+60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow  ⟨space⟩ Page down                                                                                                                      ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws update window, finished at 80x24 1`] = `
-"  9  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Doctor  
+"  9  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES       D  
                                                                                 
- ╭╭─ Update finished ────────────────────────────────────────────────────────╮╮ 
- ││  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────── npm ──  ││ 
- ││   │ updated typescript                                                   ││ 
- ││                                                                          ││ 
- ││   ✔ Updated: typescript                                                  ││ 
- ││                                                                          ││ 
- ││  ── Summary ───────────────────────────────────────────────────────────  ││ 
- ││                                                                          ││ 
- ││   ✔ Updated: 1 package                                                   ││ 
- ││                                                                          ││ 
-  4 more rows the same as the one above
- ╰│                                                                          │╯ 
-  │                                                                          │  
- ╭│                                                                          │╮ 
- ││                                                    Copy to clipboard     ││ 
- │╰──────────────────────────────────────────────────────────────────────────╯│ 
+ ╭─ Update finished ──────────────────────────────────────────────────────────╮ 
+ │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ──────────────────── npm ──  │ 
+ │   │ updated typescript                                                     │ 
+ │                                                                            │ 
+ │   ✔ Updated: typescript                                                    │ 
+ │                                                                            │ 
+ │  ── Summary ─────────────────────────────────────────────────────────────  │ 
+ │                                                                            │ 
+ │   ✔ Updated: 1 package                                                     │ 
+ │                                                                            │ 
+  8 more rows the same as the one above
+ │                                      Copy to clipboard  Lines 1 to 8 of 8  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
- y Copy  ↑↓ Scroll  pgup pgdn Page                                    esc Close
+ y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down     esc Close
 
 mono:
-20  ││                                                   ⟨Copy to clipboard⟩    ││ 
-24  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                            ⟨esc⟩ Close 
+21  │                                     ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │ 
+24  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End          ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws update window, finished at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES             D   S   ?   A  
                                                                                                                         
  ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
  │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
@@ -3018,15 +3135,15 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│                                                                                    Copy to clipboard     │    │ 
+ │ typ│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- y Copy  ↑↓ Scroll  pgup pgdn Page                                                                            esc Close
+ y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                             esc Close
 
 mono:
-36  │ typ│                                                                                   ⟨Copy to clipboard⟩    │    │ 
-40  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                    ⟨esc⟩ Close 
+36  │ typ│                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │    │ 
+40  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                               ⟨esc⟩ Close 
 "
 `;
 
@@ -3047,20 +3164,20 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ typescript  5.3.3   ✔ Current              │                                                                                    Copy to clipboard     │                                            │ 
+ │ typescript  5.3.3   ✔ Current              │                                                                    Copy to clipboard  Lines 1 to 8 of 8  │                                            │ 
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- y Copy  ↑↓ Scroll  pgup pgdn Page                                                                                                                                                            esc Close
+ y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                             esc Close
 
 mono:
-56  │ typescript  5.3.3   ✔ Current              │                                                                                   ⟨Copy to clipboard⟩    │                                            │ 
-60  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page                                                                                                                                                    ⟨esc⟩ Close 
+56  │ typescript  5.3.3   ✔ Current              │                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │                                            │ 
+60  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                               ⟨esc⟩ Close 
 "
 `;
 
 exports[`the gallery draws untrack, confirm at 80x24 1`] = `
-"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Doctor  
+"  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES      D  
                                                                                 
  ╭─ NPM packages ─────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                   Update   Update all 1  1 / 1 │ 
@@ -3083,7 +3200,7 @@ mono:
 `;
 
 exports[`the gallery draws untrack, confirm at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES            D   S   ?   A  
                                                                                                                         
  ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │  Tracked 1  All installed 4                                                           Update   Update all 1  1 / 1 │ 

@@ -262,6 +262,9 @@ const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 /** The window on top, when one is. */
 const openWindow = (mode: Mode): OpenWindow | undefined =>
   mode.modal?.kind === 'window' ? mode.modal.window : undefined;
+/** Whether the window on top is an update that still runs. */
+const updating = (mode: Mode): boolean =>
+  openWindow(mode)?.id === 'update' && openWindow(mode)?.done !== true;
 /** Whether the window on top pages its lines: Doctor, Help and Update. */
 const pages = (mode: Mode): boolean =>
   ['doctor', 'help', 'update'].includes(openWindow(mode)?.id ?? '');
@@ -278,11 +281,13 @@ const HELP = {
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
   start: { group: 'Navigate', keys: 'home g', says: 'Jump to the top' },
   end: { group: 'Navigate', keys: 'end G', says: 'Jump to the bottom' },
-  open: { group: 'Navigate', keys: 'enter', says: 'Open actions or bundles' },
-  mark: { group: 'Select', keys: 'space', says: 'Mark the row' },
-  unmark: { group: 'Select', keys: 'esc', says: 'Clear the marks' },
+  open: {
+    group: 'Navigate',
+    keys: 'enter',
+    says: 'Open actions or bundles, or track a search result',
+  },
+  mark: { group: 'Select', keys: 'space', says: 'Mark the row, or page down in a window' },
   filter: { group: 'Select', keys: '/', says: 'Filter by name' },
-  pick: { group: 'Select', keys: 'enter', says: 'Track in the search' },
   update: { group: 'Act', keys: 'u', says: 'Update' },
   updateAll: { group: 'Act', keys: 'U', says: 'Update all outdated' },
   install: { group: 'Act', keys: 'i', says: 'Install' },
@@ -290,19 +295,20 @@ const HELP = {
   track: { group: 'Act', keys: 't', says: 'Track or untrack' },
   search: { group: 'Act', keys: 's', says: 'Search and track' },
   check: { group: 'Act', keys: 'r', says: 'Check again, or run the doctor again' },
-  confirm: { group: 'Act', keys: 'y', says: 'Confirm a question' },
-  copy: { group: 'Act', keys: 'y', says: 'Copy a finished update to the clipboard' },
+  confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
   view: { group: 'View', keys: 'a', says: 'Tracked or all installed' },
   supplier: { group: 'View', keys: 'f', says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: 'o', says: 'Show, scroll or hide output' },
-  escape: { group: 'View', keys: 'esc', says: 'Go back or clear the filter' },
-  quit: { group: 'View', keys: 'q', says: 'Quit, as ctrl+c does' },
+  escape: {
+    group: 'View',
+    keys: 'esc',
+    says: 'Close the window, go back, or clear the marks or the filter',
+  },
+  quit: { group: 'View', keys: 'q', says: 'Close the window, or quit as ctrl+c does' },
   doctor: { group: 'Windows', keys: 'D', says: 'Check the setup and show how to fix it' },
   system: { group: 'Windows', keys: 'S', says: 'Show the facts about this Mac' },
   about: { group: 'Windows', keys: 'A', says: 'Show the version, the author and the homepage' },
   help: { group: 'Windows', keys: '?', says: 'Show this help' },
-  pageWindow: { group: 'Windows', keys: 'space', says: 'Page down in a window' },
-  close: { group: 'Windows', keys: 'esc q', says: 'Close the window on top' },
 } as const satisfies Record<string, HelpRow>;
 
 /** The key that runs each entry of the Actions menu inside it (`actions.ts`). */
@@ -617,7 +623,7 @@ const BINDINGS: readonly Binding[] = [
     takes: named('escape'),
     live: (mode) => table(mode)?.marked === true,
     action: () => ({ kind: 'clear-marks' }),
-    help: HELP.unmark,
+    help: HELP.escape,
   },
   quits('global'),
   // Ctrl-C quits from every mode, a modal one included.
@@ -782,7 +788,7 @@ const BINDINGS: readonly Binding[] = [
     live: always,
     action: () => ({ kind: 'close-window' }),
     hint: { cap: 'esc', word: 'Close' },
-    help: HELP.close,
+    help: HELP.escape,
   },
   {
     layer: 'window',
@@ -796,7 +802,7 @@ const BINDINGS: readonly Binding[] = [
     takes: named('r'),
     live: (mode) => openWindow(mode)?.id === 'doctor' && openWindow(mode)?.checking !== true,
     action: () => ({ kind: 'run-doctor' }),
-    hint: { cap: 'r', word: 'Run again', drop: 3 },
+    hint: { cap: 'r', word: 'Run again', drop: 6 },
     help: HELP.check,
   },
   {
@@ -804,15 +810,18 @@ const BINDINGS: readonly Binding[] = [
     takes: named(BUTTON_KEYS.copy),
     live: (mode) => openWindow(mode)?.id === 'update' && openWindow(mode)?.done === true,
     action: () => ({ kind: 'copy' }),
-    hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 4 },
-    help: HELP.copy,
+    hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 7 },
+    help: HELP.confirm,
   },
   ...scrollBindings(
     'window',
     (move) => ({ kind: 'scroll', pane: 'window', move }),
     {
-      row: { cap: ARROW_KEYS, word: 'Scroll', drop: 2 },
-      page: { cap: 'pgup pgdn', word: 'Page', drop: 1 },
+      row: { cap: ARROW_KEYS, word: 'Scroll', drop: 5 },
+      page: { cap: 'pgup pgdn', word: 'Page', drop: 4 },
+      start: { cap: 'g', word: 'Top', drop: 2 },
+      // A running update's window follows its output again on G.
+      end: { cap: 'G', word: (mode) => (updating(mode) ? 'Follow' : 'End'), drop: 3 },
     },
     pages,
   ),
@@ -821,7 +830,8 @@ const BINDINGS: readonly Binding[] = [
     takes: named('space'),
     live: pages,
     action: () => ({ kind: 'scroll', pane: 'window', move: 'page-down' }),
-    help: HELP.pageWindow,
+    hint: { cap: 'space', word: 'Page down', drop: 1 },
+    help: HELP.mark,
   },
   // A bundle's preview, while it is planned or shows. Once it shows, the key
   // PREVIEW_CONFIRM names runs it, Enter for an install and y for a back-out,
@@ -859,7 +869,7 @@ const BINDINGS: readonly Binding[] = [
     takes: always,
     live: always,
     action: () => ({ kind: 'search-key' }),
-    help: HELP.pick,
+    help: HELP.open,
   },
 ];
 

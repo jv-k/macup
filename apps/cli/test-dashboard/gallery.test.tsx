@@ -37,6 +37,16 @@ interface Scene {
 
 const SCENES: readonly Scene[] = [
   { name: 'loading card, checking', options: { applist: '' }, steps: async () => {} },
+  // The tracked rows under the card, and each plugin's result and time once
+  // it answers, while npm still checks.
+  {
+    name: 'loading card, part answered',
+    options: { hang: ['npm'] },
+    steps: async (view) => {
+      await view.wait(1300);
+      await view.answerAllButHung();
+    },
+  },
   { name: 'ALL, tracked', steps: (view) => view.answer() },
   {
     name: 'ALL, all installed',

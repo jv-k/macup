@@ -8,8 +8,9 @@
  * one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
  * tab. A click on a tab opens it. At the right end sit the buttons that open
- * the floating windows (#446): Doctor, System and About, each opened by a
- * click as its key opens it.
+ * the floating windows (#446): Doctor, System, Help and About, each opened by
+ * a click as its key opens it. They take only the room the tabs leave, and
+ * show their key caps where their words do not fit.
  *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
@@ -35,7 +36,7 @@ import {
 } from './layout';
 import { type Palette, selectedFill } from './pill';
 import type { TabMark } from './rows';
-import { tabWindow } from './size';
+import { type BarForm, topBarFit } from './size';
 import type { Tab } from './tabs';
 
 /** A marker's text and its colour's role. */
@@ -67,28 +68,21 @@ const markerText = (mark: TabMark | undefined, badges: boolean): string => {
 const tabCells = (tab: Tab, mark: TabMark | undefined, badges: boolean): number =>
   visualWidth(tab.label) + visualWidth(markerText(mark, badges)) + 2 * TAB_PADDING;
 
-/** The cells an overflow arrow and its gap take, for `hidden` tabs. */
-const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_GAP;
-
 /** The plugin count that opens the top bar: `9 PLUGINS`, or only the number when `short`. */
 const countText = (plugins: number, short: boolean): string =>
   `${spaces(PILL_PADDING)}${plugins}${short ? '' : ' PLUGINS'}${spaces(PILL_PADDING)}`;
 
-/** A button at the right end of the top bar, which opens a window. */
-export interface BarButton {
-  readonly label: string;
+/** A button at the right end of the top bar, which opens a window: its word, its key cap, and its press. */
+export interface BarButton extends BarForm {
   readonly onPress: () => void;
 }
 
-/** Cells the top bar's buttons take, each after a gap. */
-const buttonsCells = (buttons: readonly BarButton[]): number =>
-  buttons.reduce((sum, b) => sum + CONTROL_GAP + headerButtonCells(b.label), 0);
-
 /**
  * The top bar: the plugin count, then the tabs that fit around the open one,
- * then the window buttons at the right end, `width` cells in all, with the
- * hidden tabs counted at each end. A click on a tab, or on a count of hidden
- * tabs, calls `onOpen` with the tab's place.
+ * then the window buttons at the right end in the cells the tabs leave,
+ * `width` cells in all, with the hidden tabs counted at each end
+ * ({@link topBarFit}). A click on a tab, or on a count of hidden tabs, calls
+ * `onOpen` with the tab's place.
  */
 export function TabBar({
   tabs,
@@ -111,18 +105,15 @@ export function TabBar({
   selected: number;
   width: number;
   badges: boolean;
-  /** The window buttons at the right end, which show only where the bar has room for them. */
+  /** The window buttons at the right end, which show only in the room the tabs leave. */
   buttons?: readonly BarButton[];
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
   const count = countText(plugins, short);
-  const room = width - visualWidth(count) - CLIP_GAP - buttonsCells(buttons);
+  const room = width - visualWidth(count) - CLIP_GAP;
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges));
-  let [start, end] = tabWindow(cells, selected, room);
-  // A clipped bar keeps room for an arrow at each end, wide enough for any count.
-  if (start > 0 || end < tabs.length)
-    [start, end] = tabWindow(cells, selected, room - 2 * clipCells(tabs.length));
+  const { start, end, labels } = topBarFit(cells, selected, room, buttons);
   const pad = spaces(TAB_PADDING);
   // The count is a muted pill, filled where the theme gives it a fill and inverted where not.
   const fill =
@@ -169,18 +160,17 @@ export function TabBar({
     <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
       {parts}
       <box flexGrow={1} />
-      {buttons.map((button) => (
-        <box key={button.label} flexDirection="row" flexShrink={0}>
+      {labels.map((label, i) => (
+        <box key={label} flexDirection="row" flexShrink={0}>
           <text>{spaces(CONTROL_GAP)}</text>
-          <HeaderButton label={button.label} live colors={colors} onPress={button.onPress} />
+          <HeaderButton label={label} live colors={colors} onPress={() => buttons[i]?.onPress()} />
         </box>
       ))}
     </box>
   );
 }
 
-/** Cells a header button takes around its `label`: its padding. */
-export const headerButtonCells = (label: string): number => visualWidth(label) + 2 * BUTTON_PADDING;
+export { headerButtonCells } from './size';
 
 /**
  * A button in the package card's header: its word on the theme's faint

@@ -43,7 +43,8 @@ describe('the floating windows', () => {
   ])(
     'opens $name on $key and on its button, and closes it on esc, q and a click outside',
     async ({ name, key }) => {
-      const view = await renderDashboard(120, 40);
+      // Wide enough for the buttons' words.
+      const view = await renderDashboard(200, 60);
       try {
         await view.answer();
         const dashboard = view.captureCharFrame();
@@ -63,7 +64,7 @@ describe('the floating windows', () => {
         await gesture(view, (m) => m.click(button.x + 1, button.y));
         expect(view.captureCharFrame()).toContain(titled(name));
         // The screen's bottom left corner is outside every window.
-        await gesture(view, (m) => m.click(0, 39));
+        await gesture(view, (m) => m.click(0, 59));
         expect(view.captureCharFrame()).toBe(dashboard);
       } finally {
         await view.dispose();
@@ -212,16 +213,18 @@ describe('the floating windows', () => {
     }
   });
 
-  // Catches a narrow top bar that leaves no clickable way to the doctor.
-  it('keeps the Doctor button on a narrow screen, and a click on it opens the doctor', async () => {
+  // Catches a narrow top bar whose buttons hide a tab, or that leaves no
+  // clickable way to the doctor.
+  it('keeps the tabs on a narrow screen, and a click on the D button opens the doctor', async () => {
     const view = await renderDashboard(80, 24);
     try {
       await view.answer();
       const bar = view.captureCharFrame().split('\n')[0] ?? '';
-      expect(bar).toContain(' Doctor ');
-      expect(bar).not.toContain(' About ');
-      const button = locate(view, ' Doctor ');
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(bar).toContain('XCODE');
+      expect(bar).not.toContain(' Doctor ');
+      const x = bar.lastIndexOf(' D ');
+      expect(x).toBeGreaterThan(bar.indexOf('XCODE'));
+      await gesture(view, (m) => m.click(x + 1, 0));
       await view.answer();
       expect(view.captureCharFrame()).toContain(titled('Doctor'));
     } finally {

@@ -49,6 +49,20 @@ export type ViewLine = readonly LineRun[];
 /** How a result or a check came out, or that it still runs. */
 export type Tone = 'good' | 'warning' | 'bad' | 'running';
 
+/** A step's place in the run, as against a pager's place in its lines ({@link placeText}). */
+export interface StepPlace {
+  readonly index: number;
+  readonly total: number;
+}
+
+/**
+ * A step's place as it reads, `3 / 11`. Every surface that shows the place
+ * builds it here, so the screen and the clipboard cannot drift apart (#601).
+ */
+export function placeLabel({ index, total }: StepPlace): string {
+  return `${index} / ${total}`;
+}
+
 /** One line a window holds, before it is laid out at a width. */
 export type WindowLine =
   | { readonly kind: 'blank' }
@@ -56,8 +70,8 @@ export type WindowLine =
   | {
       readonly kind: 'head';
       readonly title: string;
-      /** The step's place in the run: `3 / 11`, on screen and on the clipboard. */
-      readonly place?: { readonly index: number; readonly total: number };
+      /** The step's place in the run, read through {@link placeLabel}. */
+      readonly place?: StepPlace;
       readonly right?: string;
     }
   /** A line of a tool's output, indented behind a faint gutter. */
@@ -125,10 +139,7 @@ const fit = (text: string, cells: number): string => {
 /** A heading rule across `width` cells. */
 function headLine(line: Extract<WindowLine, { kind: 'head' }>, width: number): ViewLine {
   const ends = GLYPHS.rule.repeat(HEAD_RULE_CELLS);
-  const lead =
-    line.place === undefined
-      ? ''
-      : `${line.place.index} / ${line.place.total}${spaces(HEAD_LEAD_GAP)}`;
+  const lead = line.place === undefined ? '' : `${placeLabel(line.place)}${spaces(HEAD_LEAD_GAP)}`;
   const gap = spaces(HEAD_TITLE_GAP);
   const right = line.right === undefined ? '' : `${gap}${line.right}${gap}`;
   const used =
@@ -296,7 +307,7 @@ export function plainText(lines: readonly WindowLine[]): string {
           return '';
         case 'head':
           return [
-            line.place === undefined ? undefined : `${line.place.index} / ${line.place.total}`,
+            line.place === undefined ? undefined : placeLabel(line.place),
             line.title,
             line.right === undefined ? undefined : `(${line.right})`,
           ]

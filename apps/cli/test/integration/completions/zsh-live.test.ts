@@ -16,12 +16,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
 import { completionScript } from '../../../src/completions';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
-import { onPath, stubEnv, stubMacup } from './fixture';
+import { runs, stubEnv, stubMacup } from './fixture';
 
 const run = promisify(execFile);
-
-// zsh is on PATH and can load the zpty module the capture needs.
-const zshWithZpty = (): boolean => onPath('zsh', ['-fc', 'zmodload zsh/zpty']);
 
 // Sourced by the zsh in the pty. compinit autoloads `_macup` from the fpath
 // the way an installed completion is found. The fpath is the fresh dir and
@@ -114,7 +111,8 @@ async function complete(line: string): Promise<string[]> {
     .filter(Boolean);
 }
 
-describe.skipIf(!zshWithZpty())("zsh's _macup", () => {
+// zsh is on PATH and can load the zpty module the capture needs.
+describe.skipIf(!runs('zsh', ['-fc', 'zmodload zsh/zpty']))("zsh's _macup", () => {
   it.each([
     [
       "a noun's flags past its first slot",

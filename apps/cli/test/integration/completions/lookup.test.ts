@@ -14,7 +14,7 @@ import { BUNDLE_NAME_LOOKUP } from '../../../src/cli/surface';
 import { completionScript } from '../../../src/completions';
 import { boundedLookup } from '../../../src/completions/lookup';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
-import { onPath, stubEnv, stubMacup } from './fixture';
+import { runs, stubEnv, stubMacup } from './fixture';
 
 const run = promisify(execFile);
 
@@ -54,7 +54,7 @@ describe('boundedLookup', () => {
     ['zsh', '_macup', 'compadd() { print -l -- "${(@P)2}"; }; _macup_bundle_names'],
     ['fish', 'macup.fish', '__macup_bundle_names'],
   ] as const)('%s offers what the bounded lookup prints', async ([shell, file, call], { skip }) => {
-    if (!onPath(shell)) skip();
+    if (!runs(shell)) skip();
     await stubMacup(dir, 'printf "base\\nweb\\n"');
     const script = join(dir, file);
     // zsh would run the completion function the script ends by calling.

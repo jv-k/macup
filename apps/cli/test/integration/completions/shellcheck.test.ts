@@ -9,7 +9,7 @@ import { renderFish } from '../../../src/completions/fish';
 import { renderZsh } from '../../../src/completions/zsh';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import { HOSTILE_MODEL } from '../../fixtures/completion-model';
-import { onPath } from './fixture';
+import { runs } from './fixture';
 
 // #52: the generated bash completion (including the per-subcommand flag cases)
 // must stay shellcheck-clean. This guards the real shipped output — built from
@@ -22,14 +22,9 @@ import { onPath } from './fixture';
 // context fails here as a syntax error.
 
 const checks = [
-  [
-    'bash',
-    onPath('shellcheck', ['--version']),
-    'shellcheck',
-    ['--shell=bash', '--severity=warning'],
-  ],
-  ['zsh', onPath('zsh'), 'zsh', ['-n']],
-  ['fish', onPath('fish'), 'fish', ['-n']],
+  ['bash', runs('shellcheck', ['--version']), 'shellcheck', ['--shell=bash', '--severity=warning']],
+  ['zsh', runs('zsh'), 'zsh', ['-n']],
+  ['fish', runs('fish'), 'fish', ['-n']],
 ] as const;
 
 const scripts = {

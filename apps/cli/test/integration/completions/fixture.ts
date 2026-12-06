@@ -5,8 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { chmod, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-/** Whether `bin` is on PATH and exits 0 for `args`. */
-export function onPath(bin: string, args: readonly string[] = ['-c', 'true']): boolean {
+/** Whether `bin` is found on PATH and exits 0 for `args`: the probe a test skips on. */
+export function runs(bin: string, args: readonly string[] = ['-c', 'true']): boolean {
   try {
     execFileSync(bin, args, { stdio: 'ignore' });
     return true;
@@ -22,7 +22,11 @@ export async function stubMacup(dir: string, body: string): Promise<void> {
   await chmod(path, 0o755);
 }
 
-/** The test process's env with `dir`, where the stub lives, first on PATH. */
+/**
+ * The test process's env with `dir`, where the stub lives, first on PATH. The
+ * real PATH stays behind it, because the shells and the bounded lookup run
+ * system tools such as `sleep` that the stub dir does not hold.
+ */
 export function stubEnv(dir: string): NodeJS.ProcessEnv {
   return { ...process.env, PATH: `${dir}:${process.env.PATH ?? ''}` };
 }

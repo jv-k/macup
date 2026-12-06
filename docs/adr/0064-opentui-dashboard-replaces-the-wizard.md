@@ -257,7 +257,7 @@ Alternatives considered: rank `alt+c Theme` lower to make room for the bundle ke
 
 The top bar amendment showed the `macup` pill only in the cells the tabs and buttons left. With all nine plugin tabs, those cells are too few at 120 columns, so the owner's #445 design showed no brand at 120x40 (#570).
 
-- At 100 columns and over, the pill takes its room from the tabs, after the buttons have theirs. Where the tabs leave too little, they clip one more tab behind the `‹` and `›` arrows to make it, the way they clip for the buttons' words.
+- At 100 columns and over, the pill takes its room from the tabs, after the buttons have theirs. Where the tabs leave too little, as many tabs as it needs clip behind the `‹` and `›` arrows to make it, the way they clip for the buttons' words.
 - The buttons show what they showed without the pill: their words wherever their words fit, and at least the key cap of Doctor, the button the bar keeps longest.
 - The selected tab still always shows. Where it alone leaves no room beside the buttons, the pill hides.
 - Under 100 columns the pill still hides, as the top bar amendment sets.

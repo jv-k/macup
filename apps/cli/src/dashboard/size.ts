@@ -338,9 +338,10 @@ export interface TopBarOptions {
  * `buttons`. While Alt is held (`alt`), each word takes its Alt key cap's
  * cells too (#535), and a key cap alone needs none, since it already shows
  * the key. The macup pill (`brandCells`) takes its room from the tabs, after
- * the buttons have theirs (#570): where the tabs leave too little, they clip
- * one more tab behind the arrows, so the pill never costs a button its word
- * or its key cap. It hides only where the selected tab alone leaves no room.
+ * the buttons have theirs (#570): where the tabs leave too little, as many
+ * as it needs clip behind the arrows, so the pill never costs a button its
+ * word or its key cap. It hides only where the selected tab alone leaves no
+ * room.
  */
 export function topBarFit(
   widths: readonly number[],
@@ -374,9 +375,9 @@ export function topBarFit(
       // window hides no more tabs at either end, so its arrows take no more.
       [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
     }
-    const tabs =
+    const tabCells =
       widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
-    return { start, end, cells: tabs + arrowsOf(start, end) };
+    return { start, end, cells: tabCells + arrowsOf(start, end) };
   };
   const tabs = fitTabs(room - reserve);
   const left = room - tabs.cells;

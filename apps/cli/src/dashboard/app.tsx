@@ -1549,7 +1549,7 @@ export function Dashboard({
           : {
               glyph: spinner,
               glyphColor: theme.accent,
-              // The step reads as the design gives it (#446, #548): `4 / 11`.
+              // The step reads as the design gives it (#446, #548).
               text: `${placeLabel(lastStep)}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
             },
         runDone

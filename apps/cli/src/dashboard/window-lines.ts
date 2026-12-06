@@ -49,17 +49,17 @@ export type ViewLine = readonly LineRun[];
 /** How a result or a check came out, or that it still runs. */
 export type Tone = 'good' | 'warning' | 'bad' | 'running';
 
-/** A step's place in the run. */
-export interface Place {
+/** A step's place in the run, as against a pager's place in its lines ({@link placeText}). */
+export interface StepPlace {
   readonly index: number;
   readonly total: number;
 }
 
 /**
- * A step's place as it reads on screen and on the clipboard: `3 / 11`. The
- * Update window's heading, its copied text and its status row all say it.
+ * A step's place as it reads, `3 / 11`. Every surface that shows the place
+ * builds it here, so the screen and the clipboard cannot drift apart (#601).
  */
-export function placeLabel({ index, total }: Place): string {
+export function placeLabel({ index, total }: StepPlace): string {
   return `${index} / ${total}`;
 }
 
@@ -70,8 +70,8 @@ export type WindowLine =
   | {
       readonly kind: 'head';
       readonly title: string;
-      /** The step's place in the run: `3 / 11`, on screen and on the clipboard. */
-      readonly place?: Place;
+      /** The step's place in the run, read through {@link placeLabel}. */
+      readonly place?: StepPlace;
       readonly right?: string;
     }
   /** A line of a tool's output, indented behind a faint gutter. */

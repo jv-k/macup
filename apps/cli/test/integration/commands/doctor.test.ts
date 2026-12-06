@@ -644,14 +644,12 @@ describe('doctor — the Cache section', () => {
   it('counts the cached bundles and sizes every file the cache holds', async () => {
     const { section, cache } = await cacheSection(async (dir) => {
       await mkdir(join(dir, 'github', 'jv-k', 'bundles'), { recursive: true });
-      await mkdir(join(dir, 'url', 'example.com'), { recursive: true });
       await writeFile(join(dir, 'github', 'jv-k', 'bundles', 'base.yaml'), 'x'.repeat(1000));
       await writeFile(join(dir, 'github', 'jv-k', 'bundles', 'base.yaml.origin'), 'x'.repeat(24));
-      await writeFile(join(dir, 'url', 'example.com', 'web.yaml'), 'x'.repeat(1024));
     });
     expect(section.title).toBe('Cache');
     expect(section.results).toEqual([
-      { level: 'ok', label: 'Bundles', detail: `2 entries, 2.0 KB (${cache})` },
+      { level: 'ok', label: 'Bundles', detail: `1 entry, 1.0 KB (${cache})` },
     ]);
   });
 

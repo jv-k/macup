@@ -100,6 +100,14 @@ export function buildReport(
   return { version, ...(system ? { system } : {}), sections, summary };
 }
 
+/** `bytes` as B, KB or MB, one decimal past B: the Backups and Cache sizes. */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
 /** Warnings never fail the exit — only errors do (issue #42). */
 export function exitCodeFor(report: DoctorReport): 0 | 1 {
   return report.summary.errors > 0 ? 1 : 0;

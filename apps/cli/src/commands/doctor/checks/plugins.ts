@@ -78,18 +78,20 @@ async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult
         detail,
         hint: `list probe timed out after ${Math.round(deps.probeTimeoutMs / 1000)}s`,
       };
-    case 'failed':
+    case 'failed': {
       // A backend's message names the command and what the tool said, its
       // stderr often more than one line, so each line is a detail line.
+      const lines = outcome.message
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line !== '');
       return {
         level: 'error',
         label: m.id,
         detail: 'list probe failed',
-        detailLines: outcome.message
-          .split('\n')
-          .map((line) => line.trim())
-          .filter((line) => line !== ''),
+        ...(lines.length === 0 ? {} : { detailLines: lines }),
       };
+    }
   }
 }
 

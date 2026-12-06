@@ -1502,7 +1502,7 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │  ── Cache ────────────────────────────────────────────────────────────────────────────────── 1 check ──  │    │ 
  │    │                                                                                                          │    │ 
- │    │   ✔ Bundles       3 entries, 48.0 KB                                                                     │    │ 
+ │    │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │    │ 
  │    │                                                                                                          │    │ 
   6 more rows the same as the one above
  ╰────│                                                                                                          │────╯ 
@@ -1545,7 +1545,7 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  │                                            │  ── Cache ────────────────────────────────────────────────────────────────────────────────── 1 check ──  │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- │                                            │   ✔ Bundles       3 entries, 48.0 KB                                                                     │                                            │ 
+ │                                            │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │                                            │ 
  │                                            │                                                                                                          │                                            │ 
   26 more rows the same as the one above
  ╰────────────────────────────────────────────│                                                                                                          │────────────────────────────────────────────╯ 

@@ -11,8 +11,7 @@ import { join } from 'node:path';
 import { isCachedBody } from '../../../bundles/remote';
 import { bundleCacheDir } from '../../../config/paths';
 import { errorMessage } from '../../../plugins/probe';
-import type { CheckDeps, CheckResult, Section } from '../report';
-import { formatBytes } from './config';
+import { type CheckDeps, type CheckResult, type Section, formatBytes } from '../report';
 
 async function bundleCache(dir: string): Promise<CheckResult> {
   let entries: string[];

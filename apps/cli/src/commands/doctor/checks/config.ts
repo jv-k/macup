@@ -15,15 +15,7 @@ import { backupFileRe, backupPrefixFor } from '../../../config/backup';
 import { selectorLabel } from '../../../config/paths';
 import { errorMessage } from '../../../plugins/probe';
 import { buildConfigReport } from '../../config';
-import type { CheckDeps, CheckResult, Section } from '../report';
-
-/** `bytes` as B, KB or MB, one decimal past B: the Backups and Cache sizes. */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toFixed(1)} KB`;
-  return `${(kb / 1024).toFixed(1)} MB`;
-}
+import { type CheckDeps, type CheckResult, type Section, formatBytes } from '../report';
 
 function checkConfigDir(deps: CheckDeps): CheckResult {
   const dir = deps.paths.configDir;

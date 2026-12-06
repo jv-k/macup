@@ -249,7 +249,13 @@ const DOCTOR_REPORT: DoctorReport = buildReport(
     },
     {
       title: 'Cache',
-      results: [{ level: 'ok', label: 'Bundles', detail: '3 entries, 48.0 KB' }],
+      results: [
+        {
+          level: 'ok',
+          label: 'Bundles',
+          detail: '3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)',
+        },
+      ],
     },
   ],
   {

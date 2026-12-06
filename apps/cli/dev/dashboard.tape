@@ -10,6 +10,10 @@
 # system updates. The finished frame is also saved as a still
 # (img/dashboard-final.png) via Screenshot. The dashboard runs under Bun
 # (ADR 0065), so the sandbox shim needs `bun` on PATH.
+#
+# vhs sends Alt as a plain letter, and typing filters the table (#558), so the
+# dashboard runs inside tmux and dev/dashboard-keys.sh sends its keys with
+# `tmux send-keys`. This tape types `macup` and records. It needs tmux.
 
 Output img/dashboard.gif
 
@@ -30,8 +34,14 @@ Set WindowBarSize 40
 Set TypingSpeed 45ms
 Set PlaybackSpeed 1.0
 
-# Boot the fake-brew sandbox off-camera — the viewer only sees the dashboard.
+# Start the key driver, then tmux and the fake-brew sandbox, off-camera: the
+# viewer only sees the dashboard.
 Hide
+Type "(./apps/cli/dev/dashboard-keys.sh &)"
+Enter
+Type "tmux -L macup-screenshots -f /dev/null new-session -s dashboard \; set -g status off \; set -sg escape-time 200"
+Enter
+Sleep 1500ms
 Type "./apps/cli/dev/sandbox.sh -q --fake-brew"
 Enter
 Sleep 2s
@@ -40,34 +50,23 @@ Enter
 Sleep 500ms
 Show
 
-# Open the dashboard: the ALL tab, every backend checking in parallel.
+# Open the dashboard: the ALL tab, every plugin checking in parallel. Then
+# dev/dashboard-keys.sh moves to the Homebrew tab, marks the two outdated
+# formulas, git and jq, and updates them with alt+u.
 Type "macup"
 Sleep 500ms
 Enter
-Sleep 3s
-
-# Over to the Homebrew tab once its check has answered.
-Tab
-Sleep 1500ms
-
-# Mark the two outdated formulas, git and jq.
-Down
-Sleep 400ms
-Space
-Sleep 400ms
-Down
-Sleep 400ms
-Space
-Sleep 800ms
-
-# Update the marked rows with Alt-u, since typing filters the table (#558);
-# the drawer streams the fake brew's output.
-Alt+u
-Sleep 5s
-
-Screenshot img/dashboard-final.png
+Wait+Screen@180s /Update finished/
 Sleep 1s
 
-# Quit with Alt-q: the session's report prints to scrollback.
-Alt+q
+Screenshot img/dashboard-final.png
+
+# The driver quits with alt+q: the session's report prints to scrollback.
+Wait+Screen@30s /2 updated/
 Sleep 2s
+
+# Close tmux off-camera.
+Hide
+Type "tmux -L macup-screenshots kill-server"
+Enter
+Sleep 500ms

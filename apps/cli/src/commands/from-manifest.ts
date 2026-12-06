@@ -18,7 +18,7 @@
  */
 
 import { type CommandDef, defineCommand } from 'citty';
-import type { TrackedOpener, TrackedUse } from '../bundles/tracked-store';
+import type { TrackedOpener } from '../bundles/tracked-store';
 import { type Verb, type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import type { RecordRun } from '../config/runs';
 import type { ConfigStore } from '../config/store';
@@ -64,6 +64,7 @@ import { mutationNotificationText, notifyIfAsked } from './notify';
 import { type Asker, offerQuit } from './open-apps';
 import { renderList } from './render-list';
 import { type SpinnerDeps, withSpinner, withUserActionSpinner } from './spinner';
+import { openTracked } from './tracked';
 import { readVerbArgs } from './verb-args';
 
 /** What the generated per-plugin commands need. @see {@link commandsFromManifest} */
@@ -114,19 +115,6 @@ function authorizeFor(deps: CommandDeps): Authorize {
   const interactive = deps.interactive ?? process.stdin.isTTY === true;
   return (plugins, verb) =>
     authorizeRun(plugins, verb, exec, { dryRun: false, interactive, signal: deps.signal });
-}
-
-/**
- * The store a read or plan path opens: the literal store with the adopted
- * bundles over it, when the host built the view. The applist verbs open
- * `getStore` instead, so they never see a bundle's package as a literal
- * entry.
- */
-export function openTracked(deps: CommandDeps, use: TrackedUse): () => Promise<PolicyStore> {
-  return async () => {
-    const literal = await deps.getStore();
-    return deps.trackedView === undefined ? literal : deps.trackedView(literal, use);
-  };
 }
 
 /** Exported for the unit test proving the shared-vs-fallback behaviour (#136). */

@@ -82,13 +82,13 @@ describe('tab bar', () => {
     try {
       await view.answer();
       const bar = () => view.captureCharFrame().split('\n')[0] as string;
-      expect(bar()).toMatch(/ 2› +D +$/);
+      expect(bar()).toMatch(/ 3› +D +S +\? +$/);
 
       await act(async () => view.mockInput.pressKey('9'));
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
       // The count of plugins opens the bar, only its number under 100 columns.
-      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹2 NPM `));
+      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹3 PNPM `));
     } finally {
       await view.dispose();
     }
@@ -182,7 +182,8 @@ function openTab(view: Awaited<ReturnType<typeof renderDashboard>>): string | un
       .trim()
       // The plugin count's pointed end sits between two blanks.
       .split(new RegExp(`[\\s${GLYPHS.pillPoint}]{2,}`))
-      .map((tab) => tab.split(' ')[0] as string)
+      // A clipped bar's arrow comes before the first tab's label: `‹1 BREW`.
+      .flatMap((tab) => tab.split(' '))
       .find(
         (label) =>
           /^[A-Z]+$/.test(label) &&

@@ -34,7 +34,7 @@ import { defineCommand } from 'citty';
 import { buildCompositeCommand } from '../commands/composite';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { nounCommands } from '../commands/nouns';
-import { MacupError } from '../errors';
+import { ErrUsage, MacupError } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
@@ -258,6 +258,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
      * Handles a bare `macup` with no subcommand: rejects an unknown top-level
      * flag, opens the dashboard at a terminal, or prints a one-line hint.
      *
+     * @throws {ErrUsage} When argv carries a top-level flag macup does not know.
      * @throws {MacupError} When the dashboard would open outside the compiled binary.
      */
     async run({ rawArgs }) {
@@ -279,9 +280,9 @@ function buildCommandTree(deps: CliDeps): CommandDef {
         const didYouMean = (topLevelSubCommands as Record<string, unknown>)[asCommand]
           ? `\n${logui.trace(`\`${flag}\` is now a command: try \`macup ${asCommand}\`.`)}`
           : '';
-        logui.printErr(`error: unknown option ${flag}${didYouMean}`);
-        process.exitCode = 1;
-        return;
+        // The root run sits inside the error boundary, which prints the
+        // message after `error:` and takes the exit code from the error.
+        throw new ErrUsage(`unknown option ${flag}${didYouMean}`);
       }
 
       // A pipe or CI has nobody to drive a full-screen view, so it gets a

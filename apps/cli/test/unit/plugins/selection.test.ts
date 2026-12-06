@@ -44,47 +44,23 @@ describe('resolveSelection', () => {
     expect(r.skipped).toEqual([]);
   });
 
-  it('does not crash with non-semver pin when using default comparator', () => {
+  it('surfaces a non-semver pin it cannot order as pinUnenforceable, without throwing or upgrading', () => {
     // Brew/mas/etc. ship date-based or build-id versions that aren't valid
-    // semver. The default comparator must fall back gracefully instead of
-    // throwing — the pin is surfaced as unenforceable, not silently applied.
+    // semver. The default comparator can't order latest vs pin, so it must
+    // fall back instead of throwing, and the pin can't be enforced. It must be
+    // surfaced (ADR 0034), not dropped into upgradable as though the ceiling
+    // had been honored.
     const s = status('coolapp', '2024-01-01', '2024-06-15', true);
-    expect(() =>
-      resolveSelection(
-        [s],
-        {
-          pinned: new Map([['coolapp', '2024-03-01']]),
-          skipped: new Set(),
-        },
-        ownName,
-      ),
-    ).not.toThrow();
-    const r = resolveSelection(
-      [s],
-      {
-        pinned: new Map([['coolapp', '2024-03-01']]),
-        skipped: new Set(),
-      },
-      ownName,
-    );
-    expect(r.pinUnenforceable.map((x) => x.ref.name)).toEqual(['coolapp']);
-  });
-
-  it('surfaces a pin that cannot be ordered as pinUnenforceable, not silent upgradable', () => {
-    // Both sides non-semver: the default comparator can't order latest vs pin,
-    // so the pin can't be enforced. It must be surfaced (ADR 0034), not dropped
-    // into upgradable as though the ceiling had been honored.
-    const s = status('coolapp', '2024-01-01', '2024-06-15', true);
-    const r = resolveSelection(
-      [s],
-      {
-        pinned: new Map([['coolapp', '2024-03-01']]),
-        skipped: new Set(),
-      },
-      ownName,
-    );
-    expect(r.pinUnenforceable.map((x) => x.ref.name)).toEqual(['coolapp']);
-    expect(r.upgradable).toEqual([]);
+    const policy: SelectionPolicy = {
+      pinned: new Map([['coolapp', '2024-03-01']]),
+      skipped: new Set(),
+    };
+    let r: SelectionResult | undefined;
+    expect(() => {
+      r = resolveSelection([s], policy, ownName);
+    }).not.toThrow();
+    expect(r?.pinUnenforceable.map((x) => x.ref.name)).toEqual(['coolapp']);
+    expect(r?.upgradable).toEqual([]);
   });
 
   it('routes skipped names to the skipped bucket regardless of outdated state', () => {

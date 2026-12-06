@@ -51,7 +51,7 @@ import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
 import type { TableView } from './rows';
-import { type Overlay, found, overlayHints } from './search';
+import { type Overlay, overlayHints } from './search';
 import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
 
@@ -205,6 +205,11 @@ export interface Mode {
     readonly focused: boolean;
   };
   readonly tab: Tab;
+  /**
+   * Whether Info has something to show, as `hasInfo` in `info.ts` decides it
+   * for alt+I and the Info button alike (#597).
+   */
+  readonly info: boolean;
   /** Whether a verb runs. One verb runs at a time, and a check again waits for it too. */
   readonly running: boolean;
 }
@@ -890,16 +895,16 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap('o'), word: 'Output', drop: 2 },
     help: HELP.output,
   },
-  // Alt with I shows the Info sidebar on a package table or in an open
-  // bundle, or its window where the screen is too narrow, and hides it again
-  // (#497, #561). The bundle table selects no package, so it has no Info. Its
-  // hint shares Doctor's rank and outranks System's, and a tie keeps the order
-  // of this list, so a narrowing line drops Doctor and System, to its right,
-  // first, and keeps alt+U All, to its left, as long as before (#555).
+  // Alt with I shows the Info sidebar, or its window where the screen is too
+  // narrow, and hides it again, wherever `hasInfo` in `info.ts` says Info
+  // has something to show (#497, #561, #597). Its hint shares Doctor's rank
+  // and outranks System's, and a tie keeps the order of this list, so a
+  // narrowing line drops Doctor and System, to its right, first, and keeps
+  // alt+U All, to its left, as long as before (#555).
   {
     layer: 'global',
     takes: alt(INFO_KEY),
-    live: (mode) => table(mode) !== undefined || (mode.tab.kind === 'bundles' && mode.tab.open),
+    live: (mode) => mode.info,
     action: () => ({ kind: 'info' }),
     hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 4 },
     help: HELP.info,
@@ -1164,11 +1169,11 @@ const BINDINGS: readonly Binding[] = [
   },
   quits('preview'),
   // Alt with I shows or hides the Info sidebar for the highlighted search
-  // result, once there are results to highlight (#561).
+  // result, once there is a result highlighted (#561, #597).
   {
     layer: 'overlay',
     takes: alt(INFO_KEY),
-    live: (mode) => mode.modal?.kind === 'overlay' && found(mode.modal.overlay) !== undefined,
+    live: (mode) => mode.info,
     action: () => ({ kind: 'info' }),
     help: HELP.info,
   },

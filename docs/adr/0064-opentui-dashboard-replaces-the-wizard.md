@@ -229,3 +229,13 @@ The owner's #445 Round 10 pick (2026-12-05) widens the Info sidebar by about a f
 - Below 110 columns, `I` opens the Info lines as a floating window. The line was 100 columns.
 
 Alternatives considered: none beyond the sizes it replaces. The owner set these in #445 Round 10, and the issue records no other option.
+
+## Amendment: Info shows the selection on the bundles tab and in the search (2026-12-06)
+
+The owner's decision on #561 (2026-12-06): Info shows the selection. The Info sidebar amendment kept it to the package tables, so on the bundles tab and in the search overlay the Info button did nothing.
+
+- In an open bundle, `I` and the Info button show the info of the package at the cursor, and it follows the cursor as a table's does.
+- In the search overlay, they show the info of the highlighted result once there are results, and it follows the highlight. A click on the Info button there leaves the overlay open.
+- The bundle table, a bundle's preview and a search with no results select no package. The top bar draws no Info button there, `I` does nothing, and a sidebar opened elsewhere hides until there is a package to show again.
+
+Alternatives considered: info about a bundle itself on the bundle table. The owner's decision hides the button there instead, and #561 puts new info content for a bundle out of scope.

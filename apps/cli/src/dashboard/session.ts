@@ -214,6 +214,12 @@ export type InfoOutcome =
   | { readonly kind: 'failed'; readonly reason: string };
 
 /**
+ * The package the Info sidebar shows (#497, #561): a table's row, an open
+ * bundle's, or a search result, by what its info command needs.
+ */
+export type InfoSubject = Pick<Row, 'key' | 'backend' | 'name' | 'subtype'>;
+
+/**
  * A row's info command worked out (#497, ADR 0094): the command line to show
  * while it runs, and the call that runs it. Or, as an outcome, that the
  * backend has no info command, or why the command could not be worked out.
@@ -450,12 +456,15 @@ export class DashboardSession {
   /**
    * Work out the info command of `row`'s backend (#497), for the ref the
    * listing in `checks` drew the row from, or the ref its name and subtype
-   * make when no listing holds it. The command runs only when the resolution's
+   * make when no listing holds it, as for a search result (#561). The command runs only when the resolution's
    * `run` is called, so the Info sidebar shows it first (ADR 0094). Runs beside
    * a verb, since it changes nothing. Never rejects: a backend with no info
    * command, or one that cannot name the package, says so.
    */
-  resolveInfo(row: Row, checks: ReadonlyMap<string, BackendCheck>): Promise<InfoResolution> {
+  resolveInfo(
+    row: InfoSubject,
+    checks: ReadonlyMap<string, BackendCheck>,
+  ): Promise<InfoResolution> {
     const plugin = this.plugin(row.backend);
     if (plugin?.infoCommand === undefined) return Promise.resolve({ kind: 'none' });
     const listed = loadedStatuses(checks, row.backend).find(

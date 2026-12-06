@@ -26,7 +26,7 @@
  * @module
  */
 
-import { TextAttributes } from '@opentui/core';
+import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
@@ -92,7 +92,8 @@ const BRAND = 'macup';
 
 /** A button at the right end of the top bar, which opens a window: its word, its key cap, and its press. */
 export interface BarButton extends BarForm {
-  readonly onPress: () => void;
+  /** The press, with the click, which it may keep from the screen behind the bar. */
+  readonly onPress: (event: MouseEvent) => void;
 }
 
 /**
@@ -205,7 +206,7 @@ export function TabBar({
               cap={alt && cap !== label ? cap : undefined}
               live
               colors={colors}
-              onPress={() => button?.onPress()}
+              onPress={(event) => button?.onPress(event)}
             />
           </box>
         );
@@ -233,7 +234,7 @@ export function HeaderButton({
   cap?: string | undefined;
   live: boolean;
   colors: Palette;
-  onPress: () => void;
+  onPress: (event: MouseEvent) => void;
 }): ReactNode {
   const pad = spaces(BUTTON_PADDING);
   return (

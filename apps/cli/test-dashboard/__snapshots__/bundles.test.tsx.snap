@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, extends, counts and state, and the strip follows the cursor 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 

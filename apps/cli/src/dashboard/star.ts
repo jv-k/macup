@@ -28,8 +28,6 @@ export type StarOutcome =
 
 /** Open macup's GitHub page in the browser. Never rejects. */
 export async function openGitHub(deps: StarDeps): Promise<StarOutcome> {
-  const run = await runSettled(deps.exec, 'open', [GITHUB_URL], {
-    ...(deps.signal === undefined ? {} : { signal: deps.signal }),
-  });
-  return run.ok ? { opened: true } : { opened: false, reason: run.reason };
+  const settled = await runSettled(deps.exec, 'open', [GITHUB_URL], { signal: deps.signal });
+  return settled.ok ? { opened: true } : { opened: false, reason: settled.reason };
 }

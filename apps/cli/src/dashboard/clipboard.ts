@@ -29,9 +29,6 @@ export type CopyOutcome =
 /** Put `text` on the clipboard: OSC 52, else `pbcopy`. Never rejects. */
 export async function copyText(text: string, deps: ClipboardDeps): Promise<CopyOutcome> {
   if (deps.osc52(text)) return { via: 'osc52' };
-  const run = await runSettled(deps.exec, 'pbcopy', [], {
-    input: text,
-    ...(deps.signal === undefined ? {} : { signal: deps.signal }),
-  });
-  return run.ok ? { via: 'pbcopy' } : { via: 'none', reason: run.reason };
+  const settled = await runSettled(deps.exec, 'pbcopy', [], { input: text, signal: deps.signal });
+  return settled.ok ? { via: 'pbcopy' } : { via: 'none', reason: settled.reason };
 }

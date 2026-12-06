@@ -5,15 +5,20 @@ import { describe, expect, it } from 'vitest';
 import { runSettled } from '../../../src/dashboard/run-settled';
 import type { ExecResult, ExecRunOptions, ExecRunner } from '../../../src/plugins/types';
 
-/** A runner that answers every call with `outcome` and keeps the options it was given. */
-function stub(
-  outcome: ExecResult | (() => never),
-): ExecRunner & { readonly opts: ExecRunOptions[] } {
-  const opts: ExecRunOptions[] = [];
+/** One call the stub runner saw. */
+interface Call {
+  readonly cmd: string;
+  readonly args: readonly string[];
+  readonly opts: ExecRunOptions;
+}
+
+/** A runner that answers every call with `outcome` and keeps each call it was given. */
+function stub(outcome: ExecResult | (() => never)): ExecRunner & { readonly calls: Call[] } {
+  const calls: Call[] = [];
   return {
-    opts,
-    async run(_cmd: string, _args: readonly string[], o: ExecRunOptions = {}) {
-      opts.push(o);
+    calls,
+    async run(cmd: string, args: readonly string[], opts: ExecRunOptions = {}) {
+      calls.push({ cmd, args, opts });
       return typeof outcome === 'function' ? outcome() : outcome;
     },
     onPath: () => true,
@@ -21,14 +26,24 @@ function stub(
 }
 
 describe('runSettled', () => {
-  // Catches a button command run as an action rather than a query, or one
-  // that drops its stdin or the quit signal.
-  it('runs the command as a query with its input and signal, and exit 0 is success', async () => {
+  // Catches a button command run as an action rather than a query, one run
+  // with the wrong command or arguments, or one that drops its stdin or the
+  // quit signal.
+  it('runs the command as a query with its arguments, input and signal, and exit 0 is success', async () => {
     const exec = stub({ stdout: '', stderr: '', exitCode: 0 });
     const signal = new AbortController().signal;
-    const outcome = await runSettled(exec, 'pbcopy', [], { input: 'text', signal });
+    const outcome = await runSettled(exec, 'open', ['https://example.com'], {
+      input: 'text',
+      signal,
+    });
     expect(outcome).toEqual({ ok: true });
-    expect(exec.opts).toEqual([{ kind: 'query', input: 'text', signal }]);
+    expect(exec.calls).toEqual([
+      {
+        cmd: 'open',
+        args: ['https://example.com'],
+        opts: { kind: 'query', input: 'text', signal },
+      },
+    ]);
   });
 
   // Catches a failed run read as success, a rejection that escapes to the

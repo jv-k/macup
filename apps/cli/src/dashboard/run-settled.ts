@@ -9,13 +9,10 @@
  * @module
  */
 
-import type { ExecRunner } from '../plugins/types';
+import type { ExecRunOptions, ExecRunner } from '../plugins/types';
 
 /** What a run may pass on: the child's stdin, and the signal that stops it on quit. */
-export interface RunSettledOptions {
-  readonly input?: string;
-  readonly signal?: AbortSignal;
-}
+export type RunSettledOptions = Pick<ExecRunOptions, 'input' | 'signal'>;
 
 /** Whether the command succeeded, and why not when it did not. */
 export type RunSettledOutcome =

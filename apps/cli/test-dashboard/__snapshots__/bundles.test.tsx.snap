@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, extends, counts and state, and the strip follows the cursor 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          I   D   S   ?   A  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -30,12 +30,12 @@ exports[`bundles tab lists each bundle with its source, extends, counts and stat
  │ 2 of 2 installed, 1 outdated                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor        ? Help  q Quit 
+  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit 
 "
 `;
 
 exports[`bundles tab opens a bundle on Enter, steps f through its suppliers in resolve order, and goes back on Escape 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           D   S   ?   A   I  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES          I   D   S   ?   A  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 
@@ -64,6 +64,6 @@ exports[`bundles tab opens a bundle on Enter, steps f through its suppliers in r
  │ 6 of 6 packages, from every supplier                                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out     ? Help  q Quit 
+  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out    ? Help  q Quit 
 "
 `;

@@ -34,6 +34,8 @@ import {
   HINT_ROWS,
   PAGER_STATUS_GAP,
   PAGER_STATUS_ROWS,
+  PILL_CAP,
+  PILL_PADDING,
   RESULT_NAME_SHARE,
   SCREEN_PADDING,
   SHADOW_OFFSET_CELLS,
@@ -286,6 +288,10 @@ export const clipCells = (hidden: number): number => 1 + String(hidden).length +
 export const altCapCells = (cap: string | undefined, gap = false): number =>
   cap === undefined ? 0 : visualWidth(cap) + 2 * ALT_CAP_PADDING + (gap ? ALT_CAP_GAP : 0);
 
+/** Cells a pointed pill takes around `text`: its padding, and its pointed or square right end (#533). */
+export const pointedPillCells = (text: string): number =>
+  visualWidth(text) + 2 * PILL_PADDING + PILL_CAP;
+
 /** Cells a header button takes around its `label`: its padding, and its Alt key cap when it shows one. */
 export const headerButtonCells = (label: string, cap?: string): number =>
   altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING;
@@ -303,22 +309,38 @@ const buttonsCells = (
 ): number =>
   labels.reduce((sum, label, i) => sum + CONTROL_GAP + headerButtonCells(label, caps[i]), 0);
 
+/** How the top bar fits its right group, past the tabs and the buttons in display order. */
+export interface TopBarOptions {
+  /** Whether Alt is held, so each word takes its Alt key cap's cells too (#535). */
+  readonly alt?: boolean;
+  /**
+   * The buttons' labels in the order a narrow bar keeps them, longest first
+   * (#533). The display order when absent.
+   */
+  readonly keep?: readonly string[];
+  /** Cells the macup pill takes with its gap, or none where it hides (#533). */
+  readonly brand?: number;
+}
+
 /**
  * The top bar's fit in `room` cells (#446): the tabs that show, as
  * {@link tabWindow} gives them with the overflow arrows a clipped bar
  * needs, then the window buttons in the cells the tabs leave. Tabs come
  * first, so a button never hides a tab. The buttons show their words where
- * all fit, else their key caps, else the first caps that fit. While Alt is
- * held (`alt`), each word takes its Alt key cap's cells too (#535), and a
- * key cap alone needs none, since it already shows the key.
+ * all fit, else their key caps, else the caps that fit, dropped in reverse
+ * `keep` order, and `shown` gives each shown one's place in `buttons`. While
+ * Alt is held (`alt`), each word takes its Alt key cap's cells too (#535),
+ * and a key cap alone needs none, since it already shows the key. The macup
+ * pill (`brand`) shows only in the cells the tabs and buttons leave, so it
+ * never costs a button its word (#533).
  */
 export function topBarFit(
   widths: readonly number[],
   selected: number,
   room: number,
   buttons: readonly BarForm[],
-  alt = false,
-): { start: number; end: number; labels: string[] } {
+  { alt = false, keep, brand = 0 }: TopBarOptions = {},
+): { start: number; end: number; labels: string[]; shown: number[]; brand: boolean } {
   let [start, end] = tabWindow(widths, selected, room);
   // A clipped bar keeps room for an arrow at each end, wide enough for any count.
   if (start > 0 || end < widths.length)
@@ -328,12 +350,29 @@ export function topBarFit(
   const arrows =
     (start > 0 ? clipCells(start) : 0) + (end < widths.length ? clipCells(widths.length - end) : 0);
   const left = room - tabs - arrows;
+  const all = buttons.map((_, i) => i);
   const words = buttons.map((b) => b.label);
   const altCaps = alt ? buttons.map((b) => b.cap) : [];
-  if (buttonsCells(words, altCaps) <= left) return { start, end, labels: words };
-  const caps = buttons.map((b) => b.cap);
-  while (caps.length > 0 && buttonsCells(caps) > left) caps.pop();
-  return { start, end, labels: caps };
+  const wordCells = buttonsCells(words, altCaps);
+  if (wordCells <= left)
+    return { start, end, labels: words, shown: all, brand: brand > 0 && wordCells + brand <= left };
+  const rank = (i: number) => {
+    const at = keep?.indexOf(buttons[i]?.label ?? '') ?? -1;
+    return at < 0 ? i : at;
+  };
+  const kept = [...all].sort((a, b) => rank(a) - rank(b));
+  const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
+  const showing = () => all.filter((i) => kept.includes(i));
+  while (kept.length > 0 && buttonsCells(capsOf(showing())) > left) kept.pop();
+  const shown = showing();
+  const capCells = buttonsCells(capsOf(shown));
+  return {
+    start,
+    end,
+    labels: capsOf(shown),
+    shown,
+    brand: brand > 0 && capCells + brand <= left,
+  };
 }
 
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */

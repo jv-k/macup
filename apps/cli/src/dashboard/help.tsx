@@ -6,9 +6,9 @@
  * and `q Quit` show at every width. While a window is open it shows that
  * window's keys (#446). The Help window lists every key (`window-lines.ts`).
  *
- * The bar opens with a SHORTCUTS pill in the muted pill's style, as the top
- * bar's PLUGINS pill, and the pill gives way where it would crowd out the
- * hints that never drop (#543). The hints are quiet: each key in bold in the
+ * The bar opens with a SHORTCUTS pill, pointed as the top bar's PLUGINS pill
+ * is and in its muted fill (#533), and the pill gives way where it would
+ * crowd out the hints that never drop (#543). The hints are quiet: each key in bold in the
  * muted colour with no cap fill, and its action dimmer still (#445, round 8).
  * The card borders it sits under are the muted colour, so there is no colour
  * between them to take, and the action takes the muted colour dimmed.
@@ -19,12 +19,12 @@
 import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { type KeyHint, fitHints, fixedCells } from '../ui/hints';
-import { visualWidth } from '../ui/width';
-import { CAP_GAP, HINT_GAP, HINT_ROWS, PILL_PADDING, spaces } from './layout';
-import { type Palette, mutedFill } from './pill';
+import { CAP_GAP, HINT_GAP, HINT_ROWS, spaces } from './layout';
+import { type Palette, PointedPill } from './pill';
+import { pointedPillCells } from './size';
 
 /** The pill that opens the bar. */
-const SHORTCUTS = `${spaces(PILL_PADDING)}SHORTCUTS${spaces(PILL_PADDING)}`;
+const SHORTCUTS = 'SHORTCUTS';
 
 /** One hint: its key in muted bold, then its action dimmed. */
 function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
@@ -77,22 +77,30 @@ const hintRun = (
 export function HintLine({
   hints,
   width,
+  roundPills,
   colors,
   onPress,
 }: {
   hints: readonly KeyHint[];
   width: number;
+  /** Whether the pill ends in the Powerline arrow, or square where the terminal draws no caps. */
+  roundPills: boolean;
   colors: Palette;
   onPress?: (cap: string) => void;
 }): ReactNode {
-  const lead = visualWidth(SHORTCUTS) + HINT_GAP;
+  const lead = pointedPillCells(SHORTCUTS) + HINT_GAP;
   const pill = fixedCells(hints, true) <= width - lead;
   const { start, fill, end } = fitHints(hints, pill ? width - lead : width, true);
   return (
     <box flexDirection="row" height={HINT_ROWS} flexShrink={0}>
       {pill ? (
         <text wrapMode="none">
-          <span {...mutedFill(colors)}>{SHORTCUTS}</span>
+          <PointedPill
+            text={SHORTCUTS}
+            fill={colors.muted}
+            roundPills={roundPills}
+            colors={colors}
+          />
           <span>{spaces(HINT_GAP)}</span>
         </text>
       ) : null}

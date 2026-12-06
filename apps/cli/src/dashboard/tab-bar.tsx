@@ -7,10 +7,13 @@
  * when N tracked packages have an update, `✔` in the good colour when every
  * one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
- * tab. A click on a tab opens it. At the right end sit the buttons that open
- * the floating windows (#446): Doctor, System, Help and About, each opened by
- * a click as its key opens it. They take only the room the tabs leave, and
- * show their key caps where their words do not fit.
+ * tab. A click on a tab opens it. At the right end sit the macup pill and
+ * the buttons that open the floating windows (#446, #533): Info, Doctor,
+ * System, Help and About, each opened by a click as its key opens it. They
+ * take only the room the tabs leave, and show their key caps where their
+ * words do not fit. The pill shows only in the room the buttons leave, and
+ * hides where the plugin count is short. The plugin count and the macup
+ * pill are pointed pills (`PointedPill`).
  *
  * While Alt is held (#535), each tab shows its number key, and each button
  * its key, as a bright cap to the left of its label (`AltCap`), and the bar
@@ -33,15 +36,14 @@ import {
   CARD_HEADER_ROWS,
   CLIP_GAP,
   CONTROL_GAP,
-  PILL_PADDING,
   TAB_BAR_ROWS,
   TAB_GAP,
   TAB_PADDING,
   spaces,
 } from './layout';
-import { AltCap, type Palette, mutedFill, selectedFill } from './pill';
+import { AltCap, type Palette, PointedPill, selectedFill } from './pill';
 import type { TabMark } from './rows';
-import { type BarForm, altCapCells, topBarFit } from './size';
+import { type BarForm, altCapCells, pointedPillCells, topBarFit } from './size';
 import type { Tab } from './tabs';
 
 /** A marker's text and its colour's role. */
@@ -83,7 +85,10 @@ const tabCells = (
 
 /** The plugin count that opens the top bar: `9 PLUGINS`, or only the number when `short`. */
 const countText = (plugins: number, short: boolean): string =>
-  `${spaces(PILL_PADDING)}${plugins}${short ? '' : ' PLUGINS'}${spaces(PILL_PADDING)}`;
+  short ? String(plugins) : `${plugins} PLUGINS`;
+
+/** The brand pill's word, before the window buttons (#533). */
+const BRAND = 'macup';
 
 /** A button at the right end of the top bar, which opens a window: its word, its key cap, and its press. */
 export interface BarButton extends BarForm {
@@ -92,10 +97,10 @@ export interface BarButton extends BarForm {
 
 /**
  * The top bar: the plugin count, then the tabs that fit around the open one,
- * then the window buttons at the right end in the cells the tabs leave,
- * `width` cells in all, with the hidden tabs counted at each end
- * ({@link topBarFit}). A click on a tab, or on a count of hidden tabs, calls
- * `onOpen` with the tab's place.
+ * then the macup pill and the window buttons at the right end in the cells
+ * the tabs leave, `width` cells in all, with the hidden tabs counted at each
+ * end ({@link topBarFit}). A click on a tab, or on a count of hidden tabs,
+ * calls `onOpen` with the tab's place.
  */
 export function TabBar({
   tabs,
@@ -106,7 +111,9 @@ export function TabBar({
   width,
   badges,
   buttons = [],
+  keep,
   alt = false,
+  roundPills,
   colors,
   onOpen,
 }: {
@@ -119,24 +126,29 @@ export function TabBar({
   selected: number;
   width: number;
   badges: boolean;
-  /** The window buttons at the right end, which show only in the room the tabs leave. */
+  /** The window buttons at the right end, in display order, which show only in the room the tabs leave. */
   buttons?: readonly BarButton[];
+  /** The buttons' labels in the order a narrow bar keeps them, longest first (#533). */
+  keep?: readonly string[];
   /** Whether Alt is held, so each tab and button shows its key (#535). */
   alt?: boolean;
+  /** Whether the pills end in the Powerline arrow, or square where the terminal draws no caps. */
+  roundPills: boolean;
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
   const count = countText(plugins, short);
-  const room = width - visualWidth(count) - CLIP_GAP;
+  const room = width - pointedPillCells(count) - CLIP_GAP;
   const capOf = (i: number) => (alt ? tabKey(i) : undefined);
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges, capOf(i)));
-  const { start, end, labels } = topBarFit(cells, selected, room, buttons, alt);
+  const brandCells = short ? 0 : CONTROL_GAP + pointedPillCells(BRAND);
+  const fit = topBarFit(cells, selected, room, buttons, { alt, keep, brand: brandCells });
+  const { start, end, labels, shown } = fit;
   const pad = spaces(TAB_PADDING);
-  // The count is present but not the point, so it takes the muted pill, as SHORTCUTS does below.
-  const fill = mutedFill(colors);
+  // The count is present but not the point, so it takes the muted fill, as SHORTCUTS does below.
   const parts: ReactNode[] = [
     <text key="count" wrapMode="none">
-      <span {...fill}>{count}</span>
+      <PointedPill text={count} fill={colors.muted} roundPills={roundPills} colors={colors} />
       <span>{spaces(CLIP_GAP)}</span>
     </text>,
   ];
@@ -175,9 +187,16 @@ export function TabBar({
     <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
       {parts}
       <box flexGrow={1} />
+      {fit.brand ? (
+        <text key="brand" wrapMode="none" flexShrink={0}>
+          <span>{spaces(CONTROL_GAP)}</span>
+          <PointedPill text={BRAND} fill={colors.good} roundPills={roundPills} colors={colors} />
+        </text>
+      ) : null}
       {labels.map((label, i) => {
+        const button = buttons[shown[i] ?? -1];
         // A button that shows only its key needs no cap to show it again.
-        const cap = buttons[i]?.cap;
+        const cap = button?.cap;
         return (
           <box key={label} flexDirection="row" flexShrink={0}>
             <text>{spaces(CONTROL_GAP)}</text>
@@ -186,7 +205,7 @@ export function TabBar({
               cap={alt && cap !== label ? cap : undefined}
               live
               colors={colors}
-              onPress={() => buttons[i]?.onPress()}
+              onPress={() => button?.onPress()}
             />
           </box>
         );

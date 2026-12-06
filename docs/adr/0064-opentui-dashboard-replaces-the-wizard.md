@@ -207,6 +207,16 @@ The owner's design pick for #444 adds a sidebar that shows what a backend says a
 - When the cursor moves, the sidebar runs the command for the new row. Each row keeps its result for the session, and a result that arrives after the cursor left its row is dropped, so the row runs its command again when the cursor comes back. A row whose backend has no info command says so.
 - The sidebar scrolls with the wheel, and draws a scroll track on its right border when its lines do not fit.
 - Below 100 columns, `I` opens the same lines as a floating window, which esc, q, `I` and a click outside close.
-- The top bar's Info button comes after About, so a narrow bar that keeps only its first button keeps Doctor.
+- A narrow top bar drops the Info button first, so one that keeps a single button keeps Doctor. The top bar amendment below puts Info first in the drawn order.
 
 Alternatives considered: replace the Selected card with the info. Rejected because the Selected card's tags read at a glance, and the info is a page. Run every row's command as the checks land. Rejected because each command is a query a person may never look at, and `mas info` and `npm view` go to the network.
+
+## Amendment: the top bar's macup pill, pointed pills and the button order (2026-12-06)
+
+The review of #532 found that the top bar did not match the owner's settled design on #445: the `macup` pill was missing, the buttons ran Doctor to Info, and the PLUGINS and SHORTCUTS pills had square ends in white letters. #533 makes these changes.
+
+- The top bar's right group reads, left to right: the `macup` pill, then the buttons Info, Doctor, System, Help and About. This replaces the order in the floating windows amendment and the Info sidebar amendment. A narrow bar still drops Info first, then About, Help and System, so it keeps Doctor longest. The fit takes each button's place in the drawn order apart from its place in that keep order.
+- The `macup` pill is bold dark letters on the theme's good colour, with a square left edge. It shows only in the cells the tabs and buttons leave, so it never costs a tab or a button's word its room, and it hides under 100 columns, where the plugin count shows only its number. It is a label and takes no click.
+- The `macup` pill, the PLUGINS pill and the SHORTCUTS pill are pointed: the right end is the Powerline arrow U+E0B0 in the pill's fill. Where the terminal draws no powerline caps, by the same `roundPills` decision as the round caps, or where the theme gives no fill, as `mono` does, the end is a blank cell in the fill, the same width. The PLUGINS and SHORTCUTS pills are dark letters on the theme's muted colour, quieter than the brand pill. The command line's muted pill keeps its own colours.
+
+Alternatives considered: give the `macup` pill its room before the buttons. Rejected because it would turn the buttons' words into keys at widths where they show today, and how the tabs and buttons share a narrow bar is #547's. Make the theme's muted pill fill and its text the dark-on-grey pair. Rejected because the command line's section pills and the Selected card's tags read on that fill too, and the tags' coloured words would lose their contrast on a light grey.

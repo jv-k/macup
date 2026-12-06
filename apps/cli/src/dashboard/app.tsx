@@ -269,18 +269,20 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
 }
 
 /**
- * The top bar's window buttons, and the key each sends when clicked, as the
- * key map routes it. A narrow bar shows the keys alone, and keeps the first
- * that fit.
+ * The top bar's window buttons in the order it draws them (#533), and the
+ * key each sends when clicked, as the key map routes it. A narrow bar shows
+ * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
 const WINDOW_BUTTONS: readonly (readonly [label: string, cap: string])[] = [
+  ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
   ['Help', WINDOW_KEYS.help],
   ['About', WINDOW_KEYS.about],
-  // Last, so a narrow bar keeps Doctor, and Info stays a key away (#497).
-  ['Info', INFO_KEY],
 ];
+
+/** The order a narrow top bar keeps its buttons in, longest first: Doctor stays, and Info goes first (#497). */
+const WINDOW_BUTTONS_KEPT: readonly string[] = ['Doctor', 'System', 'Help', 'About', 'Info'];
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
 const COPIED_MS = 2000;
@@ -1755,7 +1757,9 @@ export function Dashboard({
             cap,
             onPress: () => pressHint(cap),
           }))}
+          keep={WINDOW_BUTTONS_KEPT}
           alt={alt}
+          roundPills={roundPills}
           colors={theme}
           onOpen={openTab}
         />
@@ -1793,7 +1797,13 @@ export function Dashboard({
             colors={theme}
           />
         )}
-        <HintLine hints={hints} width={inner} colors={theme} onPress={pressHint} />
+        <HintLine
+          hints={hints}
+          width={inner}
+          roundPills={roundPills}
+          colors={theme}
+          onPress={pressHint}
+        />
       </box>
       {window}
       {shownWindow === undefined && infoFloats ? (

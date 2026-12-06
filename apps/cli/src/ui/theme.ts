@@ -74,6 +74,8 @@ export const GLYPHS = {
   /** Powerline half-circles that close a round pill's ends. */
   pillLeft: '',
   pillRight: '',
+  /** The Powerline arrow that ends a pointed pill on its right (#533). */
+  pillPoint: '\uE0B0',
   /** The faint gutter before a line of a tool's output in the Update window (#446). */
   gutter: '│',
 } as const;

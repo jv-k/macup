@@ -274,7 +274,7 @@ describe('topBarFit', () => {
     { case: 'beside the words', room: 35, labels: ['Doctor', 'Help'], brand: true },
     { case: 'not in place of a word', room: 34, labels: ['Doctor', 'Help'], brand: false },
   ])('shows the macup pill only in the room left: $case', ({ room, labels, brand }) => {
-    const fit = topBarFit(TWO, 0, room, BUTTONS, { brand: 9 });
+    const fit = topBarFit(TWO, 0, room, BUTTONS, { brandCells: 9 });
     expect(fit.labels).toEqual(labels);
     expect(fit.brand).toBe(brand);
   });

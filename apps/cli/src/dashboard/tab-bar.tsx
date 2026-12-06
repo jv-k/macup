@@ -128,7 +128,7 @@ export function TabBar({
   badges: boolean;
   /** The window buttons at the right end, in display order, which show only in the room the tabs leave. */
   buttons?: readonly BarButton[];
-  /** The buttons' labels in the order a narrow bar keeps them, longest first (#533). */
+  /** The buttons' labels in the order a narrow bar keeps them, the one kept longest first (#533). */
   keep?: readonly string[];
   /** Whether Alt is held, so each tab and button shows its key (#535). */
   alt?: boolean;
@@ -142,12 +142,12 @@ export function TabBar({
   const capOf = (i: number) => (alt ? tabKey(i) : undefined);
   const cells = tabs.map((t, i) => tabCells(t, marks[i], badges, capOf(i)));
   const brandCells = short ? 0 : CONTROL_GAP + pointedPillCells(BRAND);
-  const fit = topBarFit(cells, selected, room, buttons, { alt, keep, brand: brandCells });
+  const fit = topBarFit(cells, selected, room, buttons, { alt, keep, brandCells });
   const { start, end, labels, shown } = fit;
   const pad = spaces(TAB_PADDING);
-  // The count is present but not the point, so it takes the muted fill, as SHORTCUTS does below.
   const parts: ReactNode[] = [
     <text key="count" wrapMode="none">
+      {/* The count is present but not the point, so it takes the muted fill, as SHORTCUTS does below. */}
       <PointedPill text={count} fill={colors.muted} roundPills={roundPills} colors={colors} />
       <span>{spaces(CLIP_GAP)}</span>
     </text>,

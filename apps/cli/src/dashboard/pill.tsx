@@ -77,9 +77,9 @@ export const brightFill = (colors: Palette, fill: ColorInput | undefined) =>
 /**
  * A pointed pill (#533): `text` in bold dark letters on `fill`, as
  * {@link brightFill} draws them, with a square left edge and the Powerline
- * arrow on its right in the fill's colour. Where the terminal draws no
- * powerline caps (`roundPills`), or the theme gives no fill, as `mono` does,
- * the right end is a blank cell in the fill, the same width
+ * arrow on its right in the fill's colour. Where `roundPills` is false,
+ * because the terminal draws no powerline glyphs, or the theme gives no fill,
+ * as `mono` does, the right end is a blank cell in the fill, the same width
  * (`pointedPillCells` in `size.ts`). The top bar's macup pill takes the good
  * colour, and its PLUGINS pill and the bottom bar's SHORTCUTS pill the muted
  * one, quieter than the brand (#445).
@@ -92,6 +92,7 @@ export function PointedPill({
 }: {
   text: string;
   fill: ColorInput | undefined;
+  /** Whether the terminal draws powerline glyphs: the round caps' decision, which the arrow shares. */
   roundPills: boolean;
   colors: Palette;
 }): ReactNode {

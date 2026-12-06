@@ -314,12 +314,13 @@ export interface TopBarOptions {
   /** Whether Alt is held, so each word takes its Alt key cap's cells too (#535). */
   readonly alt?: boolean;
   /**
-   * The buttons' labels in the order a narrow bar keeps them, longest first
-   * (#533). The display order when absent.
+   * The buttons' labels in the order a narrow bar keeps them, the one kept
+   * longest first (#533). A label it leaves out goes before any it names.
+   * The display order when absent.
    */
   readonly keep?: readonly string[];
   /** Cells the macup pill takes with its gap, or none where it hides (#533). */
-  readonly brand?: number;
+  readonly brandCells?: number;
 }
 
 /**
@@ -331,15 +332,15 @@ export interface TopBarOptions {
  * `keep` order, and `shown` gives each shown one's place in `buttons`. While
  * Alt is held (`alt`), each word takes its Alt key cap's cells too (#535),
  * and a key cap alone needs none, since it already shows the key. The macup
- * pill (`brand`) shows only in the cells the tabs and buttons leave, so it
- * never costs a button its word (#533).
+ * pill (`brandCells`) shows only in the cells the tabs and buttons leave, so
+ * it never costs a button its word (#533).
  */
 export function topBarFit(
   widths: readonly number[],
   selected: number,
   room: number,
   buttons: readonly BarForm[],
-  { alt = false, keep, brand = 0 }: TopBarOptions = {},
+  { alt = false, keep = [], brandCells = 0 }: TopBarOptions = {},
 ): { start: number; end: number; labels: string[]; shown: number[]; brand: boolean } {
   let [start, end] = tabWindow(widths, selected, room);
   // A clipped bar keeps room for an arrow at each end, wide enough for any count.
@@ -353,26 +354,24 @@ export function topBarFit(
   const all = buttons.map((_, i) => i);
   const words = buttons.map((b) => b.label);
   const altCaps = alt ? buttons.map((b) => b.cap) : [];
-  const wordCells = buttonsCells(words, altCaps);
-  if (wordCells <= left)
-    return { start, end, labels: words, shown: all, brand: brand > 0 && wordCells + brand <= left };
-  const rank = (i: number) => {
-    const at = keep?.indexOf(buttons[i]?.label ?? '') ?? -1;
-    return at < 0 ? i : at;
-  };
-  const kept = [...all].sort((a, b) => rank(a) - rank(b));
   const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
-  const showing = () => all.filter((i) => kept.includes(i));
-  while (kept.length > 0 && buttonsCells(capsOf(showing())) > left) kept.pop();
-  const shown = showing();
-  const capCells = buttonsCells(capsOf(shown));
-  return {
-    start,
-    end,
-    labels: capsOf(shown),
-    shown,
-    brand: brand > 0 && capCells + brand <= left,
-  };
+  let shown = all;
+  let labels = words;
+  let used = buttonsCells(words, altCaps);
+  if (used > left) {
+    // A label `keep` leaves out drops before any it names, then in reverse `keep` order.
+    const rank = (i: number) => {
+      const at = keep.indexOf(buttons[i]?.label ?? '');
+      return at < 0 ? keep.length + i : at;
+    };
+    const kept = [...all].sort((a, b) => rank(a) - rank(b));
+    const showing = () => all.filter((i) => kept.includes(i));
+    while (kept.length > 0 && buttonsCells(capsOf(showing())) > left) kept.pop();
+    shown = showing();
+    labels = capsOf(shown);
+    used = buttonsCells(labels);
+  }
+  return { start, end, labels, shown, brand: brandCells > 0 && used + brandCells <= left };
 }
 
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */

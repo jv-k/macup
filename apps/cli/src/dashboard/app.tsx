@@ -273,16 +273,25 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
  * key each sends when clicked, as the key map routes it. A narrow bar shows
  * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
-const WINDOW_BUTTONS: readonly (readonly [label: string, cap: string])[] = [
+const WINDOW_BUTTONS = [
   ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
   ['Help', WINDOW_KEYS.help],
   ['About', WINDOW_KEYS.about],
-];
+] as const satisfies readonly (readonly [label: string, cap: string])[];
 
-/** The order a narrow top bar keeps its buttons in, longest first: Doctor stays, and Info goes first (#497). */
-const WINDOW_BUTTONS_KEPT: readonly string[] = ['Doctor', 'System', 'Help', 'About', 'Info'];
+/**
+ * The order a narrow top bar keeps its buttons in, the one kept longest
+ * first: Doctor stays, and Info drops first (#497).
+ */
+const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
+  'Doctor',
+  'System',
+  'Help',
+  'About',
+  'Info',
+];
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
 const COPIED_MS = 2000;

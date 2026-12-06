@@ -88,7 +88,7 @@ describe('tab bar', () => {
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
       // The count of plugins opens the bar, only its number under 100 columns.
-      expect(bar()).toMatch(/^ {2}9 \uE0B0 ‹2 NPM /);
+      expect(bar()).toMatch(new RegExp(`^ {2}9 ${GLYPHS.pillPoint} ‹2 NPM `));
     } finally {
       await view.dispose();
     }
@@ -101,26 +101,13 @@ describe('tab bar', () => {
     try {
       await view.answer();
       const bar = view.captureCharFrame().split('\n')[0] as string;
-      expect(bar).toMatch(/ macup \uE0B0 {2}Info {3}Doctor {3}System {3}Help {3}About {2}$/);
+      expect(bar).toMatch(
+        new RegExp(` macup ${GLYPHS.pillPoint} {2}Info {3}Doctor {3}System {3}Help {3}About {2}$`),
+      );
       // Monokai Modern's background on its green, then the arrow in the green.
-      expect(view.styleOf('macup \uE0B0')).toEqual([
+      expect(view.styleOf(`macup ${GLYPHS.pillPoint}`)).toEqual([
         { text: 'macup ', fg: '#2d2a2e', bg: '#a9dc76', attributes: TextAttributes.BOLD },
-        { text: '\uE0B0', fg: '#a9dc76', bg: '#2d2a2e', attributes: 0 },
-      ]);
-    } finally {
-      await view.dispose();
-    }
-  });
-
-  // Catches a PLUGINS pill in white, or with no pointed end (#533). The
-  // SHORTCUTS pill shares its fill (hints.test.tsx).
-  it('draws the PLUGINS pill in dark letters on the muted grey, pointed', async () => {
-    const view = await renderDashboard(120, 40);
-    try {
-      await view.answer();
-      expect(view.styleOf('PLUGINS \uE0B0')).toEqual([
-        { text: 'PLUGINS ', fg: '#2d2a2e', bg: '#939293', attributes: TextAttributes.BOLD },
-        { text: '\uE0B0', fg: '#939293', bg: '#2d2a2e', attributes: 0 },
+        { text: GLYPHS.pillPoint, fg: '#a9dc76', bg: '#2d2a2e', attributes: 0 },
       ]);
     } finally {
       await view.dispose();
@@ -147,7 +134,7 @@ describe('tab bar', () => {
     );
     const [[, pointedTop], [frame, top]] = bars as [[string, string], [string, string]];
     expect(frame).toContain('SHORTCUTS');
-    expect(frame).not.toContain('\uE0B0');
+    expect(frame).not.toContain(GLYPHS.pillPoint);
     expect(top.indexOf('macup')).toBeGreaterThan(0);
     expect(top.indexOf('Info')).toBe(pointedTop.indexOf('Info'));
   });

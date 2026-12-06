@@ -164,11 +164,12 @@ import {
 } from './rows';
 import { scrollTo, useMovableWindow } from './scroll';
 import { cursorInView, topForDrag } from './scrollbar';
-import { searchTargets } from './search';
+import { highlighted, searchTargets } from './search';
 import {
   type DashboardSession,
   type DrawerLine,
   type DrawerTone,
+  type InfoSubject,
   RUNNING,
   type VerbRequest,
   canRemove,
@@ -879,37 +880,49 @@ export function Dashboard({
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
   const onBundles = tabId === BUNDLES_TAB;
-  // The Info sidebar shows on a package table, docked where the screen has
-  // room for it and floating where it does not (#497). It works out the info
-  // command of the row at the cursor, shows it, then runs it, once a session
-  // for each row. A step that lands after the cursor left its row is dropped,
-  // and a command worked out for such a row does not run (ADR 0094).
-  const atRow = rows[at];
-  const infoOn = infoShown && !onBundles && search.overlay === undefined;
-  const infoDocked = infoOn && infoDocks(width);
-  const infoFloats = infoOn && !infoDocked;
-  const infoKey = infoOn ? atRow?.key : undefined;
-  const currentInfoKey = useRef<string | undefined>(undefined);
-  currentInfoKey.current = infoKey;
-  useEffect(() => {
-    if (infoKey === undefined || atRow === undefined || infoCache.has(infoKey)) return;
-    void loadInfo(
-      infoKey,
-      () => session.resolveInfo(atRow, checks),
-      () => currentInfoKey.current,
-      setInfoCache,
-    );
-  }, [infoKey, atRow, infoCache, session, checks]);
-  // A new row's info starts at its top.
-  useEffect(() => {
-    if (infoKey !== undefined) setInfoTop(0);
-  }, [infoKey]);
   const { state: bundleState, run: readBundlesAgain } = bundleLoad;
   useEffect(() => {
     if (onBundles && bundleState.step === 'idle') readBundlesAgain();
   }, [onBundles, bundleState.step, readBundlesAgain]);
   const bundleView = bundleTab.view;
   const bundleOpen = bundleView.open !== undefined;
+  // The Info sidebar shows the selection (#497, #561): the row at a package
+  // table's cursor, the package at an open bundle's, or the search result
+  // highlighted. The bundle table, a bundle's preview and a search with no
+  // results select no package, so Info has nothing to show there.
+  // It docks where the screen has room for it and floats where it does not.
+  // It works out the info command of its package, shows it, then runs it,
+  // once a session for each package. A step that lands after the selection
+  // moved on is dropped, and a command worked out for a package no longer
+  // selected does not run (ADR 0094).
+  const infoSubject: InfoSubject | undefined = onBundles
+    ? previewing === undefined
+      ? bundleView.packages[bundleView.packageAt]
+      : undefined
+    : search.overlay === undefined
+      ? rows[at]
+      : highlighted(search.overlay, plugins);
+  // A package table has Info even while it has no rows, as it always had.
+  const infoHere = infoSubject !== undefined || (!onBundles && search.overlay === undefined);
+  const infoOn = infoShown && infoHere;
+  const infoDocked = infoOn && infoDocks(width);
+  const infoFloats = infoOn && !infoDocked;
+  const infoKey = infoOn ? infoSubject?.key : undefined;
+  const currentInfoKey = useRef<string | undefined>(undefined);
+  currentInfoKey.current = infoKey;
+  useEffect(() => {
+    if (infoKey === undefined || infoSubject === undefined || infoCache.has(infoKey)) return;
+    void loadInfo(
+      infoKey,
+      () => session.resolveInfo(infoSubject, checks),
+      () => currentInfoKey.current,
+      setInfoCache,
+    );
+  }, [infoKey, infoSubject, infoCache, session, checks]);
+  // A new package's info starts at its top.
+  useEffect(() => {
+    if (infoKey !== undefined) setInfoTop(0);
+  }, [infoKey]);
   // The bundles tab draws no header row, so its body takes that row too.
   const bundleArea =
     split.table +
@@ -1159,8 +1172,9 @@ export function Dashboard({
         return openWindow(action.window);
       case 'close-window':
         return closeWindow();
+      // Where Info has no package to show, I leaves it as it was (#561).
       case 'info':
-        return setInfoShown((shown) => !shown);
+        return infoHere ? setInfoShown((shown) => !shown) : undefined;
       case 'copy':
         return copyRun();
       case 'star':
@@ -1371,7 +1385,8 @@ export function Dashboard({
   const detail = fit.detail && !overlay;
   const hints = keyMapHints(mode);
   // The docked Info sidebar takes its cells and its gap from the package and
-  // Selected cards, and the table fits its columns to what is left (#497).
+  // Selected cards, and the table, an open bundle or the search results fit
+  // what is left (#497, #561).
   const sideCells = infoDocked ? infoCells(width) : 0;
   const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
@@ -1610,7 +1625,7 @@ export function Dashboard({
             tracked={tracked}
             spinner={spinner}
             rows={split.table}
-            width={content}
+            width={tableContent}
             roundPills={roundPills}
             colors={theme}
           />
@@ -1618,7 +1633,7 @@ export function Dashboard({
           <BundlePreviewBody
             state={previewing}
             rows={bundleArea}
-            width={content}
+            width={tableContent}
             spinner={spinner}
             colors={theme}
           />
@@ -1628,7 +1643,7 @@ export function Dashboard({
             view={bundleView}
             first={bundleFirst}
             rows={bundleArea}
-            width={content}
+            width={tableContent}
             spinner={spinner}
             roundPills={roundPills}
             colors={theme}
@@ -1726,7 +1741,7 @@ export function Dashboard({
           colors={theme}
         >
           {onBundles ? (
-            <BundleStrip view={bundleView} width={content} colors={theme} />
+            <BundleStrip view={bundleView} width={tableContent} colors={theme} />
           ) : (
             <DetailStrip
               row={rows[at]}
@@ -1741,9 +1756,9 @@ export function Dashboard({
   );
 
   // The Info sidebar's card, or its window where the screen is too narrow
-  // (#497): the row's name in its title, then what its command printed,
+  // (#497): the package's name in its title, then what its command printed,
   // scrolled by the wheel and its thumb when it is longer than the card.
-  const infoTitle = `Info ${atRow?.name ?? ''}`.trimEnd();
+  const infoTitle = `Info ${infoSubject?.name ?? ''}`.trimEnd();
   const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
   // The window is as wide as the small windows, and as tall as its lines,
   // short of the top bar and the bottom bar.
@@ -1805,11 +1820,18 @@ export function Dashboard({
           selected={selected}
           width={inner}
           badges={fit.badges}
-          buttons={WINDOW_BUTTONS.map(([label, cap]) => ({
-            label,
-            cap,
-            onPress: () => pressButton(cap),
-          }))}
+          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
+            ([label, cap]) => ({
+              label,
+              cap,
+              onPress: (event: MouseEvent) => {
+                // Info shows beside the search results, so its click is
+                // not one outside them that closes them (#561).
+                if (cap === INFO_KEY) event.stopPropagation();
+                pressButton(cap);
+              },
+            }),
+          )}
           keep={WINDOW_BUTTONS_KEPT}
           alt={alt}
           roundPills={roundPills}

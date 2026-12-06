@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
 import type { FixtureEntry } from '../src/exec/fixtures';
 import { GLYPHS } from '../src/ui/theme';
-import { TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
+import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard, searchNpm } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
 async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
@@ -232,6 +232,95 @@ describe('the Info sidebar (#497)', () => {
       // The screen's bottom left corner is outside the window.
       await gesture(view, (m) => m.click(0, 23));
       expect(view.captureCharFrame()).toBe(dashboard);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches I or the Info button doing nothing in an open bundle (#561), and
+  // a sidebar that keeps the first package's info after the cursor moves.
+  it("shows the info of an open bundle's package at the cursor, on I and on the Info button", async () => {
+    const view = await renderDashboard(200, 60, BUNDLED);
+    try {
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      // stack is the fifth bundle, and git its first package.
+      await view.press(() => {
+        for (let i = 0; i < 4; i++) view.mockInput.pressArrow('down');
+      });
+      await view.press(() => view.mockInput.pressEnter());
+      const bundle = view.captureCharFrame();
+      const button = locate(view, ' Info ');
+
+      await pressAlt(view, 'I');
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Info git'));
+      expect(view.captureCharFrame()).toContain('$ brew info git');
+      await view.press(() => view.mockInput.pressArrow('down'));
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Info ripgrep'));
+      expect(view.captureCharFrame()).toContain('$ brew info ripgrep');
+      await pressAlt(view, 'I');
+      await view.press(() => view.mockInput.pressArrow('up'));
+      expect(view.captureCharFrame()).toBe(bundle);
+
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(view.captureCharFrame()).toContain('$ brew info git');
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(view.captureCharFrame()).toBe(bundle);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an Info button drawn over the bundle table, which selects no
+  // package (#561), and a sidebar there left showing a table's package.
+  it('draws no Info button on the bundle table, where I shows no sidebar', async () => {
+    const view = await renderDashboard(200, 60, BUNDLED);
+    try {
+      await view.answer();
+      await pressAlt(view, 'I');
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Info git'));
+
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      const bundles = view.captureCharFrame();
+      expect(bundles).not.toContain('Info');
+      await pressAlt(view, 'I');
+      expect(view.captureCharFrame()).toBe(bundles);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches I or the Info button doing nothing over the search results
+  // (#561), and a sidebar that stays on one result as the highlight moves.
+  it('shows the info of the highlighted search result, on I and on the Info button', async () => {
+    const view = await renderDashboard(200, 60);
+    try {
+      await searchNpm(view, 'prettier');
+      // typescript is the third result.
+      for (let i = 0; i < 2; i++) await view.press(() => view.mockInput.pressArrow('down'));
+      const results = view.captureCharFrame();
+      const button = locate(view, ' Info ');
+
+      await pressAlt(view, 'I');
+      await view.answer();
+      expect(view.captureCharFrame()).toContain(titled('Info typescript'));
+      expect(view.captureCharFrame()).toContain('$ npm view typescript');
+      await view.press(() => view.mockInput.pressArrow('up'));
+      expect(view.captureCharFrame()).toContain(titled('Info eslint-config-prettier'));
+      await view.answer();
+      await view.press(() => view.mockInput.pressArrow('down'));
+      await pressAlt(view, 'I');
+      expect(view.captureCharFrame()).toBe(results);
+
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(view.captureCharFrame()).toContain(titled('Search'));
+      expect(view.captureCharFrame()).toContain('typescript@5.4.5');
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(view.captureCharFrame()).toBe(results);
     } finally {
       await view.dispose();
     }

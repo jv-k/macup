@@ -1,7 +1,8 @@
 /**
  * The Info sidebar (#497): what the backend's own info command says about the
- * row at the cursor, in a card on the right of the package card, or in a
- * floating window where the screen is too narrow for it. This module is its
+ * selected package, a table's row, an open bundle's or a search result
+ * (#561), in a card on the right of the package card, or in a floating
+ * window where the screen is too narrow for it. This module is its
  * pure part: how wide the card is, whether it docks, the result each row
  * keeps for the session, and the lines the card draws.
  *

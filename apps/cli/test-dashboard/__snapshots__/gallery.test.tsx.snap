@@ -1307,7 +1307,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
-"  9 PLUGINS  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                                                                   │ 
@@ -1326,13 +1326,13 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit
 
 mono:
- 1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     ℹ No bundles                                                                                                                                                                                   │ 
@@ -1351,7 +1351,7 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
   SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup    Doctor   System   Help   About  
 60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
 "
 `;
@@ -2148,7 +2148,7 @@ mono:
 `;
 
 exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -2173,13 +2173,13 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit
 
 mono:
- 1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES           Doctor   System   Help   About  
 40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State              │ 
@@ -2204,7 +2204,7 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
   SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
 
 mono:
- 1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                    macup    Doctor   System   Help   About  
 60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
 "
 `;
@@ -2797,7 +2797,7 @@ mono:
 `;
 
 exports[`the gallery draws search, pick a backend at 120x40 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›      Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 
@@ -2811,13 +2811,13 @@ exports[`the gallery draws search, pick a backend at 120x40 1`] = `
   SHORTCUTS   ↑↓ Move  enter Choose                                                                          esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›      Doctor   System   Help   About  
 40   SHORTCUTS    ↑↓ Move  enter Choose                                                                          esc Close 
 "
 `;
 
 exports[`the gallery draws search, pick a backend at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                                                                                                       │ 
@@ -2831,7 +2831,7 @@ exports[`the gallery draws search, pick a backend at 200x60 1`] = `
   SHORTCUTS   ↑↓ Move  enter Choose                                                                                                                                                          esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup    Doctor   System   Help   About  
 60   SHORTCUTS    ↑↓ Move  enter Choose                                                                                                                                                          esc Close 
 "
 `;
@@ -2854,7 +2854,7 @@ mono:
 `;
 
 exports[`the gallery draws search, query at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -2865,13 +2865,13 @@ exports[`the gallery draws search, query at 120x40 1`] = `
   SHORTCUTS   enter Search                                                                                   esc Close
 
 mono:
- 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
 40   SHORTCUTS    enter Search                                                                                   esc Close 
 "
 `;
 
 exports[`the gallery draws search, query at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                                                                                                        │ 
@@ -2882,7 +2882,7 @@ exports[`the gallery draws search, query at 200x60 1`] = `
   SHORTCUTS   enter Search                                                                                                                                                                   esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup    Doctor   System   Help   About  
 60   SHORTCUTS    enter Search                                                                                                                                                                   esc Close 
 "
 `;
@@ -2967,7 +2967,7 @@ mono:
 `;
 
 exports[`the gallery draws search, no results at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                                                         │ 
@@ -2980,13 +2980,13 @@ exports[`the gallery draws search, no results at 120x40 1`] = `
   SHORTCUTS                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
 40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
 
 exports[`the gallery draws search, no results at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  nothing                                                                                                                                                                         │ 
@@ -2999,7 +2999,7 @@ exports[`the gallery draws search, no results at 200x60 1`] = `
   SHORTCUTS                                                                                                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup    Doctor   System   Help   About  
 60   SHORTCUTS                                                                                                                                                                                   esc Close 
 "
 `;
@@ -3024,7 +3024,7 @@ mono:
 `;
 
 exports[`the gallery draws search, failed at 120x40 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                                                             │ 
@@ -3037,13 +3037,13 @@ exports[`the gallery draws search, failed at 120x40 1`] = `
   SHORTCUTS                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES        Doctor   System   Help   About  
 40   SHORTCUTS                                                                                                   esc Close 
 "
 `;
 
 exports[`the gallery draws search, failed at 200x60 1`] = `
-"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  zzz                                                                                                                                                                             │ 
@@ -3056,7 +3056,7 @@ exports[`the gallery draws search, failed at 200x60 1`] = `
   SHORTCUTS                                                                                                                                                                                  esc Close
 
 mono:
- 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
+ 1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                                 macup    Doctor   System   Help   About  
 60   SHORTCUTS                                                                                                                                                                                   esc Close 
 "
 `;

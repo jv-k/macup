@@ -11,10 +11,11 @@
  * @module
  */
 
+import { explicitRef } from '../plugins/operations';
 import type { Plugin } from '../plugins/types';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
-import { canTrack } from './rows';
-import type { SearchOutcome } from './session';
+import { canTrack, rowKey } from './rows';
+import type { InfoSubject, SearchOutcome } from './session';
 import { ALL_TAB } from './tabs';
 
 /** One backend, and one of its subtypes, that the overlay can search and track into. */
@@ -69,6 +70,25 @@ export const found = (overlay: Overlay): (SearchOutcome & { kind: 'found' }) | u
   overlay.outcome.results.length > 0
     ? overlay.outcome
     : undefined;
+
+/**
+ * The highlighted result, for the Info sidebar (#561), keyed as the package
+ * table keys the package, so a result already listed shares its info. None
+ * while the overlay shows no results.
+ */
+export function highlighted(overlay: Overlay, plugins: readonly Plugin[]): InfoSubject | undefined {
+  if (overlay.step !== 'results') return undefined;
+  const result = found(overlay)?.results[overlay.cursor];
+  const { backend, subtype } = overlay.target;
+  const plugin = plugins.find((p) => p.manifest.id === backend);
+  if (result === undefined || plugin === undefined) return undefined;
+  return {
+    key: rowKey(backend, explicitRef(plugin, result.name, subtype).kind, result.name),
+    backend,
+    name: result.name,
+    ...(subtype === undefined ? {} : { subtype }),
+  };
+}
 
 /** The keys the overlay answers to where it is now, for the key map's hint line (`keymap.ts`). */
 export function overlayHints(overlay: Overlay): Hints {

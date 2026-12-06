@@ -51,7 +51,7 @@ import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
 import type { TableView } from './rows';
-import { type Overlay, overlayHints } from './search';
+import { type Overlay, found, overlayHints } from './search';
 import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
 
@@ -208,7 +208,7 @@ export type Action =
   | { readonly kind: 'open-window'; readonly window: OpenableWindow }
   /** esc or q, Alt with q, or a click outside it: close the window on top. */
   | { readonly kind: 'close-window' }
-  /** Alt with I, or the Info button: show or hide the Info sidebar for the row at the cursor (#497). */
+  /** Alt with I, or the Info button: show or hide the Info sidebar for the selected package (#497, #561). */
   | { readonly kind: 'info' }
   /** y in a finished Update window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
@@ -870,12 +870,13 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap('o'), word: 'Output', drop: 2 },
     help: HELP.output,
   },
-  // Alt with I shows the Info sidebar on a package table, or its window where
-  // the screen is too narrow, and hides it again (#497).
+  // Alt with I shows the Info sidebar on a package table or in an open
+  // bundle, or its window where the screen is too narrow, and hides it again
+  // (#497, #561). The bundle table selects no package, so it has no Info.
   {
     layer: 'global',
     takes: alt(INFO_KEY),
-    live: (mode) => table(mode) !== undefined,
+    live: (mode) => table(mode) !== undefined || (mode.tab.kind === 'bundles' && mode.tab.open),
     action: () => ({ kind: 'info' }),
     hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 2 },
     help: HELP.info,
@@ -1139,8 +1140,17 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.escape,
   },
   quits('preview'),
-  // The search overlay takes every key but Ctrl-C, and its hook reads it.
-  // Its hint line follows its step ({@link overlayHints}).
+  // Alt with I shows or hides the Info sidebar for the highlighted search
+  // result, once there are results to highlight (#561).
+  {
+    layer: 'overlay',
+    takes: alt(INFO_KEY),
+    live: (mode) => mode.modal?.kind === 'overlay' && found(mode.modal.overlay) !== undefined,
+    action: () => ({ kind: 'info' }),
+    help: HELP.info,
+  },
+  // The search overlay takes every other key but Ctrl-C, and its hook reads
+  // it. Its hint line follows its step ({@link overlayHints}).
   {
     layer: 'overlay',
     takes: always,

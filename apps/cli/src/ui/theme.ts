@@ -557,8 +557,8 @@ export function stepTheme(name: ThemeName, step: 1 | -1): ThemeName {
 
 /**
  * Whether the terminal draws 24-bit colour, as `COLORTERM` says. Apple's
- * Terminal sets no `COLORTERM` and draws 256 colours, so the Dashboard gives
- * it {@link fallback256}.
+ * Terminal sets no `COLORTERM` and draws 256 colours, so the command line and
+ * the Dashboard give it {@link fallback256}.
  */
 export function trueColor(env: NodeJS.ProcessEnv = process.env): boolean {
   return /^(truecolor|24bit)$/i.test(env.COLORTERM ?? '');
@@ -635,10 +635,12 @@ export const PILL_STYLES = ['auto', 'round', 'square'] as const;
 /** @see {@link PILL_STYLES} */
 export type PillStyle = (typeof PILL_STYLES)[number];
 
-// The run's theme and pill style: module state like the colour decision,
-// set once at startup from the flag and the applist, read on every paint.
+// The run's theme, pill style and colour depth: module state like the colour
+// decision, set once at startup from the flag, the applist and the
+// environment, read on every paint.
 let activeTheme: ThemeName = DEFAULT_THEME;
 let pillStyle: PillStyle = 'auto';
+let activeTrueColor = true;
 
 /** Select the theme every later paint uses. */
 export function setTheme(name: ThemeName): void {
@@ -648,6 +650,11 @@ export function setTheme(name: ThemeName): void {
 /** The theme later paints use, for a surface that draws without `paint()`, such as the dashboard. */
 export function currentTheme(): ThemeName {
   return activeTheme;
+}
+
+/** Select whether later paints use 24-bit colour, or the theme's {@link fallback256} (#551). */
+export function setTrueColor(truecolor: boolean): void {
+  activeTrueColor = truecolor;
 }
 
 /** Select how later pills end: `auto`, `round` or `square`. */
@@ -717,7 +724,7 @@ export function pillEnd(
   enabled: boolean = useColor(),
   theme: ThemeName = activeTheme,
 ): Style {
-  return enabled ? colour(asForeground(THEMES[theme].colors[fill])) : identity;
+  return enabled ? colour(asForeground(themeColors(theme, activeTrueColor)[fill])) : identity;
 }
 
 /** Whether the theme gives `fill` a colour, or leaves the pill to invert the terminal's own pair. */
@@ -737,10 +744,10 @@ const painters = new Map<string, Painter>();
  * `useColor()` answer. With colour off every style is the identity.
  */
 export function paint(enabled: boolean = useColor(), theme: ThemeName = activeTheme): Painter {
-  const key = `${enabled}:${theme}`;
+  const key = `${enabled}:${theme}:${activeTrueColor}`;
   const cached = painters.get(key);
   if (cached) return cached;
-  const colors = THEMES[theme].colors as Record<Role, string>;
+  const colors = themeColors(theme, activeTrueColor);
   const roles = Object.fromEntries(
     ROLES.map((role) => [role, enabled ? colour(colors[role]) : identity]),
   ) as Record<Role, Style>;

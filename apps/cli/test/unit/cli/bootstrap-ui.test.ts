@@ -9,7 +9,17 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type BootstrapInput, bootstrap } from '../../../src/cli/bootstrap';
 import { ErrInvalidConfig, ErrUsage } from '../../../src/errors';
-import { DEFAULT_THEME, paint, roundPills, setPillStyle, setTheme } from '../../../src/ui/theme';
+import { dimmedHeader } from '../../../src/ui/log';
+import {
+  DEFAULT_THEME,
+  THEMES,
+  fallback256,
+  paint,
+  roundPills,
+  setPillStyle,
+  setTheme,
+  setTrueColor,
+} from '../../../src/ui/theme';
 
 let workDir: string;
 let applist: string;
@@ -22,11 +32,20 @@ beforeEach(async () => {
 afterEach(async () => {
   setTheme(DEFAULT_THEME);
   setPillStyle('auto');
+  setTrueColor(true);
   await rm(workDir, { recursive: true, force: true });
 });
 
+// A terminal that draws 24-bit colour, unless a test says otherwise.
 const boot = (over: Partial<BootstrapInput> = {}) =>
-  bootstrap({ debug: false, verbose: false, home: workDir, env: {}, applist, ...over });
+  bootstrap({
+    debug: false,
+    verbose: false,
+    home: workDir,
+    env: { COLORTERM: 'truecolor' },
+    applist,
+    ...over,
+  });
 
 // The colour the good role paints in, as the SGR parameters a renderer emits.
 const good = (): string => paint(true).good('x').split('x')[0] as string;
@@ -78,5 +97,19 @@ describe('the ui block and --theme (#248)', () => {
     expect(err).toBeInstanceOf(ErrInvalidConfig);
     expect((err as ErrInvalidConfig).exitCode).toBe(1);
     expect((err as ErrInvalidConfig).message).toMatch(/ui\.theme: unknown theme "neon"/);
+  });
+
+  // #551: the reports' own 256-colour run is the regression suite's
+  // (reports-take-256-colour-fallback). A muted pill's round ends draw
+  // through their own path, so they get the fallback here too, or a 24-bit
+  // cap would sit beside a 256-colour body.
+  it("gives a muted pill's round ends the 256-colour fallback on a terminal that does not draw 24-bit colour", async () => {
+    await writeFile(applist, 'npm: []\n');
+    boot({ env: {} });
+    setPillStyle('round');
+    const pill = dimmedHeader('doctor', undefined, true);
+    const muted = fallback256(THEMES[DEFAULT_THEME].colors).pillMuted;
+    expect(pill).toContain(`\x1b[${muted.replace(/^48/, '38')}m`);
+    expect(pill).not.toMatch(/[34]8;2;/);
   });
 });

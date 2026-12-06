@@ -41,6 +41,8 @@ import {
   isThemeName,
   setPillStyle,
   setTheme,
+  setTrueColor,
+  trueColor,
   unknownThemeMessage,
 } from '../ui/theme';
 import { getVersion } from '../version';
@@ -275,10 +277,12 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   logSink?.(runRecordLine({ version: getVersion(), argv: input.argv ?? [], applist: applistPath }));
 
   // The look is module state, like the colour decision, so it is set here,
-  // once, before any command prints (ADR 0064).
+  // once, before any command prints (ADR 0064). A terminal that draws 256
+  // colours gets the theme's fallback, as the Dashboard does (#551).
   const ui = resolveUiSettings(input.theme, applistPath);
   setTheme(ui.theme);
   setPillStyle(ui.pills);
+  setTrueColor(trueColor(env));
   for (const line of ui.ignored) console.warn(logui.warning(`applist setting ignored: ${line}`));
 
   const getStore = async (): Promise<ConfigStore> => {

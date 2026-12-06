@@ -52,14 +52,14 @@ describe('regression: the old flag spellings are gone', () => {
   });
 
   it('names the command to use instead, rather than only rejecting', async () => {
-    const { status, stderr } = await run(['--restore']);
+    const { stderr } = await run(['--restore']);
 
     // Muscle memory and old aliases deserve the one-word answer. The error
     // is pinned whole, from its `error:` on (the plugin-unavailable warnings
     // come first): the rejection is an ErrUsage the error boundary prints
     // (#507), so a doubled `error:` prefix or a hint dropped on the way
-    // through the boundary would still pass a `toContain`.
-    expect(status).toBe(1);
+    // through the boundary would still pass a `toContain`. The exit code is
+    // the `it.each` above's.
     expect(stderr.slice(stderr.indexOf('error:'))).toBe(
       'error: unknown option --restore\n    ↳ `--restore` is now a command: try `macup restore`.\n',
     );

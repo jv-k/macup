@@ -24,7 +24,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- enter Search                                                                                                 esc Close 
+  SHORTCUTS   enter Search                                                                                    esc Close 
 "
 `;
 
@@ -52,7 +52,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Move  space Mark  enter Track                                                                             esc Close 
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                                esc Close 
 "
 `;
 
@@ -80,6 +80,6 @@ exports[`the search and track overlay asks for a backend first on the ALL tab, t
  │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Move  enter Choose                                                                                        esc Close 
+  SHORTCUTS   ↑↓ Move  enter Choose                                                                           esc Close 
 "
 `;

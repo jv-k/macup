@@ -24,10 +24,10 @@ exports[`the gallery draws loading card, checking at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -71,10 +71,10 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -120,10 +120,10 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -151,10 +151,10 @@ exports[`the gallery draws loading card, part answered at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -198,10 +198,10 @@ exports[`the gallery draws loading card, part answered at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -254,10 +254,10 @@ exports[`the gallery draws loading card, part answered at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -285,10 +285,10 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -316,10 +316,10 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -347,10 +347,10 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -378,10 +378,10 @@ exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -409,10 +409,10 @@ exports[`the gallery draws ALL, Alt held at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -440,10 +440,10 @@ exports[`the gallery draws ALL, Alt held at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -471,10 +471,10 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Track       ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -510,10 +510,10 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track  s Search  a View  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track       ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Track                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -549,10 +549,10 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output                    ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System   ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Track  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -574,10 +574,10 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -599,10 +599,10 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -624,10 +624,10 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -647,10 +647,10 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
  │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -670,10 +670,10 @@ exports[`the gallery draws NPM, tracked at 120x40 1`] = `
  │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -693,10 +693,10 @@ exports[`the gallery draws NPM, tracked at 200x60 1`] = `
  │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -716,10 +716,10 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
  │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture…   │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -739,10 +739,10 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
  │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture…  │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -762,10 +762,10 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
  │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output                            ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -786,10 +786,10 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -810,10 +810,10 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -834,10 +834,10 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output                            ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -858,10 +858,10 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -882,10 +882,10 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -906,10 +906,10 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output                            ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -930,10 +930,10 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -954,10 +954,10 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -978,10 +978,10 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output                            ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1003,10 +1003,10 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1028,10 +1028,10 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1053,10 +1053,10 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output                            ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1077,10 +1077,10 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
  │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  c Theme    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1101,10 +1101,10 @@ exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
  │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨enter⟩ Actions  ⟨c⟩ Theme           ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1125,10 +1125,10 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output                                               ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨r⟩ Check  ⟨o⟩ Output                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1149,10 +1149,10 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
  │  UNTRACKED   SYSTEM                                                        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  c Theme    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1173,10 +1173,10 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
  │  UNTRACKED   SYSTEM                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨enter⟩ Actions  ⟨c⟩ Theme           ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1197,10 +1197,10 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
  │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output                                               ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨r⟩ Check  ⟨o⟩ Output                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1220,10 +1220,10 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  c Theme  ↑↓ Move  i Install  u Update  x Back out   ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install  u Update  ? Help  q Quit
 
 mono:
-24  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨i⟩ Install             ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1243,10 +1243,10 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output   ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor        ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1266,10 +1266,10 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output                                                                   ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                  ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                         ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1294,10 +1294,10 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Track       ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1322,10 +1322,10 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track  s Search  a View  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track       ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Track                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1350,10 +1350,10 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output                    ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System   ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Track  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View  ⟨o⟩ Output  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1377,10 +1377,10 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
  │  Ran 3 checks                                         Lines 1 to 11 of 11  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End    esc Close
 
 mono:
-24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1408,10 +1408,10 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                           esc Close
 
 mono:
-40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                          ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1439,10 +1439,10 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                           esc Close
 
 mono:
-60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                          ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1458,10 +1458,10 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  │                                                         Lines 1 to 3 of 3  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End    esc Close
 
 mono:
-24  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1483,10 +1483,10 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                           esc Close
 
 mono:
-40  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                          ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1514,10 +1514,10 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
+  SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                           esc Close
 
 mono:
-60  ⟨r⟩ Run again  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                          ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1545,10 +1545,10 @@ exports[`the gallery draws system window at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1587,10 +1587,10 @@ exports[`the gallery draws system window at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1632,10 +1632,10 @@ exports[`the gallery draws system window at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1663,10 +1663,10 @@ exports[`the gallery draws about window at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1708,10 +1708,10 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1758,10 +1758,10 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -1787,10 +1787,10 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
  │ 2 of 2 installed, 1 outdated                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  c Theme  ↑↓ Move  i Install  u Update  x Back out   ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install  u Update  ? Help  q Quit
 
 mono:
-24  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨i⟩ Install             ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1816,10 +1816,10 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
  │ 2 of 2 installed, 1 outdated                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output   ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor        ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1845,10 +1845,10 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
  │ 2 of 2 installed, 1 outdated                                                                                                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output                                                                   ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                  ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨c⟩ Theme  ⟨↑↓⟩ Move  ⟨enter⟩ Open  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                                         ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1874,10 +1874,10 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
  │ 6 of 6 packages, from every supplier                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  c Theme  esc Back  ↑↓ Move  i Install  u Update     ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  i Install  ? Help  q Quit
 
 mono:
-24  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨esc⟩ Back  ⟨↑↓⟩ Move              ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1903,10 +1903,10 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
  │ 6 of 6 packages, from every supplier                                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check         ? Help  q Quit
+  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨c⟩ Theme  ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1932,10 +1932,10 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
  │ 6 of 6 packages, from every supplier                                                                                                                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output                                                      ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                     ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨c⟩ Theme  ⟨esc⟩ Back  ⟨↑↓⟩ Move  ⟨f⟩ Supplied by  ⟨i⟩ Install  ⟨u⟩ Update  ⟨x⟩ Back out  ⟨r⟩ Check  ⟨o⟩ Output                          ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1957,10 +1957,10 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -1982,10 +1982,10 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2007,10 +2007,10 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2031,10 +2031,10 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go…       
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2055,10 +2055,10 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                        
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2079,10 +2079,10 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                                                                                                        
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2103,10 +2103,10 @@ exports[`the gallery draws timed out at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out…  
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2127,10 +2127,10 @@ exports[`the gallery draws timed out at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                     
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2151,10 +2151,10 @@ exports[`the gallery draws timed out at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                                                                                                     
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2175,10 +2175,10 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.               
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  c Theme    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2199,10 +2199,10 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨enter⟩ Actions  ⟨c⟩ Theme           ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2223,10 +2223,10 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output                                               ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨r⟩ Check  ⟨o⟩ Output                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2247,10 +2247,10 @@ exports[`the gallery draws filter at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- enter Keep                                                           esc Clear
+  SHORTCUTS   enter Keep                                              esc Clear
 
 mono:
-24  ⟨enter⟩ Keep                                                       ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2271,10 +2271,10 @@ exports[`the gallery draws filter at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- enter Keep                                                                                                   esc Clear
+  SHORTCUTS   enter Keep                                                                                      esc Clear
 
 mono:
-40  ⟨enter⟩ Keep                                                                                               ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2295,10 +2295,10 @@ exports[`the gallery draws filter at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- enter Keep                                                                                                                                                                                   esc Clear
+  SHORTCUTS   enter Keep                                                                                                                                                                      esc Clear
 
 mono:
-60  ⟨enter⟩ Keep                                                                                                                                                                               ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2320,10 +2320,10 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- enter Keep                                                           esc Clear
+  SHORTCUTS   enter Keep                                              esc Clear
 
 mono:
-24  ⟨enter⟩ Keep                                                       ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2345,10 +2345,10 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- enter Keep                                                                                                   esc Clear
+  SHORTCUTS   enter Keep                                                                                      esc Clear
 
 mono:
-40  ⟨enter⟩ Keep                                                                                               ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2370,10 +2370,10 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- enter Keep                                                                                                                                                                                   esc Clear
+  SHORTCUTS   enter Keep                                                                                                                                                                      esc Clear
 
 mono:
-60  ⟨enter⟩ Keep                                                                                                                                                                               ⟨esc⟩ Clear 
+
 "
 `;
 
@@ -2389,10 +2389,10 @@ exports[`the gallery draws search, pick a backend at 80x24 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  enter Choose                                                esc Close
+  SHORTCUTS   ↑↓ Move  enter Choose                                   esc Close
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨enter⟩ Choose                                          ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2408,10 +2408,10 @@ exports[`the gallery draws search, pick a backend at 120x40 1`] = `
   29 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Move  enter Choose                                                                                        esc Close
+  SHORTCUTS   ↑↓ Move  enter Choose                                                                           esc Close
 
 mono:
-40  ⟨↑↓⟩ Move  ⟨enter⟩ Choose                                                                                  ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2427,10 +2427,10 @@ exports[`the gallery draws search, pick a backend at 200x60 1`] = `
   49 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Move  enter Choose                                                                                                                                                                        esc Close
+  SHORTCUTS   ↑↓ Move  enter Choose                                                                                                                                                           esc Close
 
 mono:
-60  ⟨↑↓⟩ Move  ⟨enter⟩ Choose                                                                                                                                                                  ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2443,10 +2443,10 @@ exports[`the gallery draws search, query at 80x24 1`] = `
   16 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- enter Search                                                         esc Close
+  SHORTCUTS   enter Search                                            esc Close
 
 mono:
-24  ⟨enter⟩ Search                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2459,10 +2459,10 @@ exports[`the gallery draws search, query at 120x40 1`] = `
   32 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- enter Search                                                                                                 esc Close
+  SHORTCUTS   enter Search                                                                                    esc Close
 
 mono:
-40  ⟨enter⟩ Search                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2475,10 +2475,10 @@ exports[`the gallery draws search, query at 200x60 1`] = `
   52 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- enter Search                                                                                                                                                                                 esc Close
+  SHORTCUTS   enter Search                                                                                                                                                                    esc Close
 
 mono:
-60  ⟨enter⟩ Search                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2494,10 +2494,10 @@ exports[`the gallery draws search, results at 80x24 1`] = `
   13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  enter Track                                     esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track                        esc Close
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨enter⟩ Track                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2513,10 +2513,10 @@ exports[`the gallery draws search, results at 120x40 1`] = `
   29 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Move  space Mark  enter Track                                                                             esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                                esc Close
 
 mono:
-40  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨enter⟩ Track                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2532,10 +2532,10 @@ exports[`the gallery draws search, results at 200x60 1`] = `
   49 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Move  space Mark  enter Track                                                                                                                                                             esc Close
+  SHORTCUTS   ↑↓ Move  space Mark  enter Track                                                                                                                                                esc Close
 
 mono:
-60  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨enter⟩ Track                                                                                                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2550,10 +2550,10 @@ exports[`the gallery draws search, no results at 80x24 1`] = `
   14 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2568,10 +2568,10 @@ exports[`the gallery draws search, no results at 120x40 1`] = `
   30 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2586,10 +2586,10 @@ exports[`the gallery draws search, no results at 200x60 1`] = `
   50 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2604,10 +2604,10 @@ exports[`the gallery draws search, failed at 80x24 1`] = `
   14 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-                                                                      esc Close
+  SHORTCUTS                                                           esc Close
 
 mono:
-24                                                                     ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2622,10 +2622,10 @@ exports[`the gallery draws search, failed at 120x40 1`] = `
   30 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-                                                                                                              esc Close
+  SHORTCUTS                                                                                                   esc Close
 
 mono:
-40                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2640,10 +2640,10 @@ exports[`the gallery draws search, failed at 200x60 1`] = `
   50 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-                                                                                                                                                                                              esc Close
+  SHORTCUTS                                                                                                                                                                                   esc Close
 
 mono:
-60                                                                                                                                                                                             ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2664,10 +2664,10 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
  │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                  
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  c Theme    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2688,10 +2688,10 @@ exports[`the gallery draws search, no target at 120x40 1`] = `
  │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                                                          
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨enter⟩ Actions  ⟨c⟩ Theme           ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2712,10 +2712,10 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! XCODE has no search. Press s on a tab that tracks packages.                                                                                                                                          
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output                                               ? Help  q Quit
+  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  D Doctor  S System              ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨shift+tab⟩ Back  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨r⟩ Check  ⟨o⟩ Output                 ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -2743,10 +2743,10 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │  macup 1.0.0                                          Lines 1 to 16 of 59  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down             esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End                    ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2790,10 +2790,10 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                     esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                         ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2857,10 +2857,10 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                                     esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                                         ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2888,10 +2888,10 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │  macup 1.0.0                                         Lines 44 to 59 of 59  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down             esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                 esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End                    ⟨esc⟩ Close 
+
 "
 `;
 
@@ -2935,10 +2935,10 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                     esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                        esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                         ⟨esc⟩ Close 
+
 "
 `;
 
@@ -3002,10 +3002,10 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                                     esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                        esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                                         ⟨esc⟩ Close 
+
 "
 `;
 
@@ -3033,10 +3033,10 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
- ↑↓ Move  space Mark  / Filter  u Update  c Theme  t Untrack     ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme   ? Help  q Quit
 
 mono:
-24  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -3071,10 +3071,10 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
   9 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack     ? Help  q Quit
 
 mono:
-40  ⟨tab⟩ Plugin  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨c⟩ Theme  ⟨t⟩ Untrack               ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -3109,10 +3109,10 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
   19 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  o Output                  ? Help  q Quit
+  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System           ? Help  q Quit
 
 mono:
-60  ⟨tab⟩ Plugin  ⟨1-9⟩ Tab  ⟨↑↓⟩ Move  ⟨space⟩ Mark  ⟨/⟩ Filter  ⟨u⟩ Update  ⟨U⟩ All  ⟨i⟩ Install  ⟨enter⟩ Actions  ⟨c⟩ Theme  ⟨t⟩ Untrack  ⟨s⟩ Search  ⟨r⟩ Check  ⟨a⟩ View            ⟨?⟩ Help  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -3126,10 +3126,10 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
  │  ◐ 1 of 1 Update typescript                  Lines 1 to 1 of 1, following  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
- ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down          esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow              esc Close
 
 mono:
-24  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow                 ⟨esc⟩ Close 
+
 "
 `;
 
@@ -3149,10 +3149,10 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
- ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                  esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                     esc Close
 
 mono:
-40  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow  ⟨space⟩ Page down                                      ⟨esc⟩ Close 
+
 "
 `;
 
@@ -3172,10 +3172,10 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
- ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                                  esc Close
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                     esc Close
 
 mono:
-60  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ Follow  ⟨space⟩ Page down                                                                                                                      ⟨esc⟩ Close 
+
 "
 `;
 
@@ -3196,11 +3196,10 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
  │                                      Copy to clipboard  Lines 1 to 8 of 8  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
- y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down     esc Close
+  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End         esc Close
 
 mono:
 21  │                                     ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │ 
-24  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End          ⟨esc⟩ Close 
 "
 `;
 
@@ -3225,11 +3224,10 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                             esc Close
+  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                esc Close
 
 mono:
 36  │ typ│                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │    │ 
-40  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                               ⟨esc⟩ Close 
 "
 `;
 
@@ -3254,11 +3252,10 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
- y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                             esc Close
+  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                esc Close
 
 mono:
 56  │ typescript  5.3.3   ✔ Current              │                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │                                            │ 
-60  ⟨y⟩ Copy  ⟨↑↓⟩ Scroll  ⟨pgup pgdn⟩ Page  ⟨g⟩ Top  ⟨G⟩ End  ⟨space⟩ Page down                                                                                                               ⟨esc⟩ Close 
 "
 `;
 
@@ -3278,10 +3275,10 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
  │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                  
-                                                  y Untrack  esc Cancel  q Quit
+  SHORTCUTS                                       y Untrack  esc Cancel  q Quit
 
 mono:
-24                                             ⟨y⟩ Untrack  ⟨esc⟩ Cancel  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -3301,10 +3298,10 @@ exports[`the gallery draws untrack, confirm at 120x40 1`] = `
  │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                                                          
-                                                                                          y Untrack  esc Cancel  q Quit
+  SHORTCUTS                                                                               y Untrack  esc Cancel  q Quit
 
 mono:
-40                                                                                     ⟨y⟩ Untrack  ⟨esc⟩ Cancel  ⟨q⟩ Quit 
+
 "
 `;
 
@@ -3324,9 +3321,9 @@ exports[`the gallery draws untrack, confirm at 200x60 1`] = `
  │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Untrack typescript? Nothing is uninstalled.                                                                                                                                                          
-                                                                                                                                                                          y Untrack  esc Cancel  q Quit
+  SHORTCUTS                                                                                                                                                               y Untrack  esc Cancel  q Quit
 
 mono:
-60                                                                                                                                                                     ⟨y⟩ Untrack  ⟨esc⟩ Cancel  ⟨q⟩ Quit 
+
 "
 `;

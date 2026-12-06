@@ -90,6 +90,11 @@ export interface BundleTab {
   readonly view: BundleTabView;
   /** Move the cursors by one step the key map routed, with `page` rows in view. */
   step(step: CursorStep, page: number): void;
+  /**
+   * Put the cursor on row `index` of the list in view, the bundles or an open
+   * bundle's packages, as the wheel does to keep it in the view it moves to (#543).
+   */
+  place(index: number): void;
 }
 
 /** The tab's cursors over the read in `load`, with each package judged by `checks`. */
@@ -104,17 +109,20 @@ export function useBundleTab(
   latest.current = cursor;
   const entries = load.state.step === 'done' ? load.state.entries : [];
   const view = tabView(entries, cursor, plugins, checks);
-  const step = (taken: CursorStep, page: number) => {
-    const next = stepCursor(
-      latest.current,
-      tabView(entries, latest.current, plugins, checks),
-      taken,
-      page,
-    );
+  const move = (next: Cursor) => {
     latest.current = next;
     setCursor(next);
   };
-  return { view, step };
+  const step = (taken: CursorStep, page: number) =>
+    move(
+      stepCursor(latest.current, tabView(entries, latest.current, plugins, checks), taken, page),
+    );
+  const place = (index: number) => {
+    const now = latest.current;
+    const open = tabView(entries, now, plugins, checks).open !== undefined;
+    move(open ? { ...now, packageAt: index } : { ...now, at: index });
+  };
+  return { view, step, place };
 }
 
 const bundleStateText = (row: BundleRow): string =>

@@ -32,6 +32,17 @@ export const selectedFill = (colors: Palette) =>
     ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
     : { fg: colors.pillSelectedText, bg: colors.pillSelected, attributes: TextAttributes.BOLD };
 
+/**
+ * The style of a muted pill, for what is present but not the point: white in
+ * bold on the theme's grey, or the terminal's own pair inverted where the
+ * theme gives no fill. The top bar's PLUGINS pill and the bottom bar's
+ * SHORTCUTS pill share it (#445, #543).
+ */
+export const mutedFill = (colors: Palette) =>
+  colors.pillMuted === undefined
+    ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
+    : { fg: colors.pillMutedText, bg: colors.pillMuted, attributes: TextAttributes.BOLD };
+
 /** `text` as a selected pill. */
 export function Pill({
   text,

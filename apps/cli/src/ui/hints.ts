@@ -1,9 +1,10 @@
 /**
- * The key hint line, the one look every surface gives its keys (#327): the
- * dashboard's hint line, its search overlay and the pager's status line. Each
- * key is a cap: the key on the theme's cap background, or in bold between thin
- * brackets where the theme gives the cap none, then its action in the muted
- * role. Hints sit {@link HINT_GAP} cells apart.
+ * The key hint line (#327): the dashboard's bottom bar, its search overlay and
+ * the pager's status line. On the command line each key is a cap: the key on
+ * the theme's cap background, or in bold between thin brackets where the
+ * theme gives the cap none, then its action in the muted role. The
+ * dashboard's bar draws its keys bare and quieter (`dashboard/help.tsx`,
+ * #543). Hints sit {@link HINT_GAP} cells apart.
  *
  * The line fits its width. Hints drop in their fixed order as the width falls,
  * a hint never shows cut, and the hints that never drop sit at the right end.
@@ -44,7 +45,7 @@ const hintCells = (hint: KeyHint, background: boolean): number =>
   capText(hint.key, background).length + CAP_GAP + hint.action.length;
 
 /** Cells a run of hints takes, gaps included. */
-const runCells = (hints: readonly KeyHint[], background: boolean): number =>
+export const runCells = (hints: readonly KeyHint[], background: boolean): number =>
   hints.reduce((sum, h, i) => sum + hintCells(h, background) + (i > 0 ? HINT_GAP : 0), 0);
 
 /** The hints a line of a given width shows. */

@@ -30,7 +30,7 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                              │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                             
-                                                                                                                                  esc Close 
+  SHORTCUTS                                                                                                                       esc Close 
 "
 `;
 
@@ -74,7 +74,7 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
-                                                                                                              esc Close 
+  SHORTCUTS                                                                                                   esc Close 
 "
 `;
 
@@ -102,7 +102,7 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
-                                                                      esc Close 
+  SHORTCUTS                                                           esc Close 
 "
 `;
 
@@ -136,6 +136,6 @@ exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
  │  TRACKED   BREW   FORMULA      │  ◐ system     Checking                         │                                  │ 
  ╰────────────────────────────────╰────────────────────────────────────────────────╯──────────────────────────────────╯ 
                                                                                                                         
-                                                                                                              esc Close 
+  SHORTCUTS                                                                                                   esc Close 
 "
 `;

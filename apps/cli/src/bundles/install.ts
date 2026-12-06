@@ -208,14 +208,19 @@ function previewOf(targets: readonly InstallTarget[], dryRun: boolean): InstallR
   );
 }
 
+// A target the install phase runs: it probed, and has an absent package.
+function places(
+  target: InstallTarget,
+): target is InstallTarget & { readonly probe: Extract<TargetProbe, { status: 'ok' }> } {
+  return target.probe.status === 'ok' && target.absent.length > 0;
+}
+
 /**
  * The plugins a plan installs with: each target that probed and has an
  * absent package. The set the run's one authorization covers (ADR 0040).
  */
 export function placingPlugins(plan: BundleInstallPlan): Plugin[] {
-  return plan.targets
-    .filter((t) => t.probe.status === 'ok' && t.absent.length > 0)
-    .map((t) => t.plugin);
+  return plan.targets.filter(places).map((t) => t.plugin);
 }
 
 /**
@@ -324,10 +329,8 @@ async function installRun(
 ): Promise<ReadonlyMap<string, PluginRun>> {
   const refs = new Map<string, PackageRef[]>();
   const listings = new Map<string, readonly PackageStatus[]>();
-  const placing: Plugin[] = [];
-  for (const { plugin, probe, absent } of plan.targets) {
-    if (probe.status !== 'ok' || absent.length === 0) continue;
-    placing.push(plugin);
+  const placing = plan.targets.filter(places);
+  for (const { plugin, probe, absent } of placing) {
     refs.set(
       plugin.manifest.id,
       absent.map((row) => row.ref),
@@ -339,7 +342,7 @@ async function installRun(
   // applist. The tracked view stands behind it all the same.
   const openStore = async () => trackedView(deps.store, plan.set, pluginsOf(deps));
   const run = await planInstallRun(
-    placing,
+    placing.map((t) => t.plugin),
     { refs, listings },
     { dryRun: plan.dryRun },
     { ctx: () => deps.ctx, openStore },
@@ -370,10 +373,10 @@ function placeTarget(
 } {
   const { plugin } = target;
   const present = target.present.map((row) => bundleEntry(target, row, 'already-present'));
-  if (target.probe.status !== 'ok') {
-    return { entries: strandedEntries(target), summary: summaryOf(target), state };
+  // A target that never probed has no present rows, and one that probed has no stranded rows.
+  if (!places(target)) {
+    return { entries: [...present, ...strandedEntries(target)], summary: summaryOf(target), state };
   }
-  if (target.absent.length === 0) return { entries: present, summary: summaryOf(target), state };
   // The run leaves out a backend without the verb, which a target must not be.
   if (run === undefined) throw new Error(`Plugin ${plugin.manifest.id} has no install()`);
 

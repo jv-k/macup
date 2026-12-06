@@ -991,6 +991,7 @@ function shortcutCopy(id: string, isDefault: boolean, subtypeDefault: SubtypeDef
 function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault): ArgsDef {
   const subtypes = manifest.subtypes ?? [];
   if (subtypes.length <= 1) return {};
+  const defaultId = defaultSubtypeId(subtypes, subtypeDefault);
   return {
     subtype: {
       type: 'string',
@@ -1003,11 +1004,7 @@ function subtypeArgsFor(manifest: PluginManifest, subtypeDefault: SubtypeDefault
           e.flag,
           {
             type: 'boolean' as const,
-            description: shortcutCopy(
-              e.id,
-              e.id === defaultSubtypeId(subtypes, subtypeDefault),
-              subtypeDefault,
-            ),
+            description: shortcutCopy(e.id, e.id === defaultId, subtypeDefault),
           },
         ]),
     ),

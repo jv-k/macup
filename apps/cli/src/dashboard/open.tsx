@@ -26,7 +26,7 @@ import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
-import { type ThemeName, currentTheme, roundPills, themeColors, trueColor } from '../ui/theme';
+import { type ThemeName, currentTheme, roundPills, themeColors } from '../ui/theme';
 import { Dashboard } from './app';
 import { loadBundles } from './bundles';
 import { checkBackend } from './checks';
@@ -102,9 +102,10 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
     bundles: bundleDeps,
   });
   // A terminal without 24-bit colour, Apple's Terminal among them, gets the
-  // theme's 256-colour fallback (#446). Without colour, every theme draws as mono.
-  const truecolor = trueColor(deps.env);
-  const colorsFor = (theme: ThemeName) => themeColors(deps.color ? theme : 'mono', truecolor);
+  // theme's 256-colour fallback (#446), at the depth bootstrap decided for the
+  // run (#581), which themeColors reads when it is given no depth. Without
+  // colour, every theme draws as mono.
+  const colorsFor = (theme: ThemeName) => themeColors(deps.color ? theme : 'mono');
   // Copy to clipboard goes through OSC 52, but for Apple's Terminal, which
   // does not take it, where pbcopy runs through the runner (#446).
   const appleTerminal = deps.env.TERM_PROGRAM === 'Apple_Terminal';

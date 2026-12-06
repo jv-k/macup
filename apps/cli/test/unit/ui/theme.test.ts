@@ -19,7 +19,9 @@ import {
   paint,
   setPillStyle,
   setTheme,
+  setTrueColor,
   stepTheme,
+  themeColors,
 } from '../../../src/ui/theme';
 import { fakeTerminal } from '../../fixtures/terminal';
 
@@ -75,6 +77,7 @@ function contrast(a: ColorSpec, b: ColorSpec): number {
 afterEach(() => {
   setTheme(DEFAULT_THEME);
   setPillStyle('auto');
+  setTrueColor(true);
   vi.unstubAllEnvs();
 });
 
@@ -165,6 +168,18 @@ describe('the theme set', () => {
         if (was && now) expect(contrast(was, now), `${theme}.${role}`).toBeLessThan(1.6);
       }
     }
+  });
+
+  // #581: bootstrap decides the run's colour depth once, and themeColors
+  // with no depth, as the Dashboard calls it, reads that back. Catches a
+  // default that decides the depth afresh from COLORTERM.
+  it.each([
+    [true, THEMES[DEFAULT_THEME].colors],
+    [false, fallback256(THEMES[DEFAULT_THEME].colors)],
+  ])('reads back the colour depth the run set (24-bit: %s)', (truecolor, colors) => {
+    vi.stubEnv('COLORTERM', truecolor ? '' : 'truecolor');
+    setTrueColor(truecolor);
+    expect(themeColors(DEFAULT_THEME)).toEqual(colors);
   });
 
   it('keeps the pill inverted and bold in the no-colour theme, with no colour at all', () => {

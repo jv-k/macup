@@ -562,8 +562,8 @@ export function stepTheme(name: ThemeName, step: 1 | -1): ThemeName {
 
 /**
  * Whether the terminal draws 24-bit colour, as `COLORTERM` says. Apple's
- * Terminal sets no `COLORTERM` and draws 256 colours, so the command line and
- * the Dashboard give it {@link fallback256}.
+ * Terminal sets no `COLORTERM` and draws 256 colours, so it gets
+ * {@link fallback256}. Bootstrap asks once, for the run (#581).
  */
 export function trueColor(env: NodeJS.ProcessEnv = process.env): boolean {
   return /^(truecolor|24bit)$/i.test(env.COLORTERM ?? '');
@@ -616,10 +616,14 @@ export function fallback256(colors: Readonly<Record<Role, string>>): Record<Role
   ) as Record<Role, string>;
 }
 
-/** The colours of `theme`: 24-bit on a terminal that draws them, else {@link fallback256}. */
+/**
+ * The colours of `theme`: 24-bit on a terminal that draws them, else
+ * {@link fallback256}. The depth defaults to the run's, as
+ * {@link setTrueColor} set it, so nothing decides it afresh (#581).
+ */
 export function themeColors(
   theme: ThemeName,
-  truecolor: boolean = trueColor(),
+  truecolor: boolean = activeTrueColor,
 ): Readonly<Record<Role, string>> {
   const colors = THEMES[theme].colors as Readonly<Record<Role, string>>;
   return truecolor ? colors : fallback256(colors);

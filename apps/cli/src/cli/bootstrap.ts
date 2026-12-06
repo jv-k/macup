@@ -278,7 +278,8 @@ export function bootstrap(input: BootstrapInput): CliDeps {
 
   // The look is module state, like the colour decision, so it is set here,
   // once, before any command prints (ADR 0064). A terminal that draws 256
-  // colours gets the theme's fallback, as the Dashboard does (#551).
+  // colours gets the theme's fallback (#551). This is the one place the run's
+  // colour depth is decided: the Dashboard reads it back (#581).
   const ui = resolveUiSettings(input.theme, applistPath);
   setTheme(ui.theme);
   setPillStyle(ui.pills);

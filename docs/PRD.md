@@ -146,7 +146,7 @@ Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a ful
 6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
 7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.
 
-The dashboard runs only in the compiled binary, under Bun (ADR 0065). When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0081).
+The dashboard runs only under Bun: in the compiled binary (ADR 0065), or from source with `bun`. When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0081).
 
 ### 5.5 Selective updates
 

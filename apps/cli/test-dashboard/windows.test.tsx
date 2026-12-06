@@ -8,7 +8,7 @@ import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
-import { GLYPHS } from '../src/ui/theme';
+import { DEFAULT_THEME, GLYPHS } from '../src/ui/theme';
 import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
@@ -256,4 +256,70 @@ describe('the floating windows', () => {
       await view.dispose();
     }
   });
+});
+
+/**
+ * The rows inside the rounded box whose top edge holds `title`: each row's
+ * cells between the box's sides, from under the top edge down to the bottom.
+ */
+function insideBox(frame: string, title: string): string[] {
+  const lines = frame.split('\n');
+  const top = lines.findIndex((line) => line.includes(title));
+  const edge = lines[top] ?? '';
+  const left = edge.lastIndexOf('╭', edge.indexOf(title));
+  const right = edge.indexOf('╮', left);
+  const rows: string[] = [];
+  for (let y = top + 1; y < lines.length && lines[y]?.[left] !== '╰'; y++)
+    rows.push((lines[y] ?? '').slice(left + 1, right));
+  return rows;
+}
+
+describe('the Actions menu and the Update all dialog', () => {
+  // Catches a menu or dialog that takes the table's place rather than float
+  // over it, one whose blank cells let the rows under it show through, a
+  // theme without a painted background that leaves the box unfilled, and a
+  // click outside that no longer closes it.
+  it.each([
+    { what: 'menu', width: 80, height: 24, theme: DEFAULT_THEME },
+    { what: 'menu', width: 120, height: 40, theme: DEFAULT_THEME },
+    { what: 'menu', width: 80, height: 24, theme: 'mono' },
+    { what: 'dialog', width: 80, height: 24, theme: DEFAULT_THEME },
+    { what: 'dialog', width: 120, height: 40, theme: DEFAULT_THEME },
+    { what: 'dialog', width: 120, height: 40, theme: 'basic' },
+  ] as const)(
+    'floats the $what over the table at $width x $height in $theme',
+    async ({ what, width, height, theme }) => {
+      const view = await renderDashboard(width, height, { theme });
+      try {
+        await view.answer();
+        const dashboard = view.captureCharFrame();
+        if (what === 'menu') await view.press(() => view.mockInput.pressEnter());
+        else await pressKey(view, 'U');
+        const frame = view.captureCharFrame();
+        const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
+        // The table stays drawn under the window.
+        expect(frame).toContain('Showing from all plugins');
+        expect(frame).toContain('ripgrep');
+        const said =
+          what === 'menu'
+            ? ['', 'Update 1 package', 'Untrack 1 package']
+            : [
+                '',
+                'Update 5 outdated packages in every plugin?',
+                `git  brew  2.40.0 ${GLYPHS.arrow} 2.43.0`,
+                `typescript  npm  5.3.3 ${GLYPHS.arrow} 5.4.0`,
+                `Xcode  xcode  15.2 ${GLYPHS.arrow} 15.4`,
+                'macOS Sequoia 15.4-24E5228e  system',
+                'Safari17.5-20H30SafariSeed1  system',
+                'Update 5 packages    Cancel',
+              ];
+        // Each row inside the box is the window's own words or blank: no row text shows through.
+        for (const row of insideBox(frame, title)) expect(said).toContain(row.trim());
+        await gesture(view, (m) => m.click(0, height - 1));
+        expect(view.captureCharFrame()).toBe(dashboard);
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
 });

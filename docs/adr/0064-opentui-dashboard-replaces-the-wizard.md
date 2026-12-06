@@ -185,3 +185,13 @@ The owner's review rounds on #445 asked for three more changes, which #535 makes
 - The version is a plain square tag, ` v1.0.0 ` in dark text on the good colour, in the About window and on the loading card, with no rounded or pointed ends. About drops the `macup` pill beside it, since the wordmark above it names macup.
 
 Alternatives considered: read Alt from the Escape prefix a terminal without the protocol sends. Rejected because such a terminal never says when Alt goes up, so the caps could not clear on their own. Show the keys on a toggle key instead of Alt. Rejected because the caps would stay until the key was pressed again. Save the theme on quit rather than on each pick. Rejected because a Dashboard closed by a crash would lose it. Saves run one after another, and a save that changes nothing writes nothing.
+
+## Amendment: the Actions menu and the Update all dialog float (2026-12-06)
+
+The Actions menu and Update all's confirm dialog took the package table's place while they were open, so neither floated over the cards as #445 asked. Drawn over the table, a plain box let the rows show through its blank cells. #536 moves both onto the floating windows' layer.
+
+- The menu and the dialog are floating windows, centred on the screen over the cards, with the same dimmed backdrop and drop shadow. The table, the Selected card and the activity line stay drawn under them.
+- The window fills with the theme's panel colour, or the terminal's own background where the theme paints none, as `basic`, `mono` and `NO_COLOR` do, so no row text shows through. No new theme role is needed.
+- Their keys do not change. A click outside the window lands on the backdrop and closes it as Escape does: the menu closes, and the dialog cancels.
+
+Alternatives considered: keep each one inside the package card and paint its own fill there. Rejected because it would be a second floating layer beside the windows' one, with its own fill and its own click outside.

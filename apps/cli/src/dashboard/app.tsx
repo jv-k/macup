@@ -35,7 +35,9 @@
  * answered, Doctor on D, System on S, About on A, Help on ?, and Update,
  * which u and U open with the run's output. The top bar's buttons open
  * Doctor, System and About too. Only the window on top takes keys, and esc,
- * q or a click outside it closes it.
+ * q or a click outside it closes it. The Actions menu on enter and Update
+ * all's confirm dialog float on the same layer (#536, `dialog.tsx`), and esc
+ * or a click outside closes them too.
  *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
@@ -1198,18 +1200,15 @@ export function Dashboard({
 
   // A click outside an overlay in the package card's place, or outside the
   // question on the activity line, closes it as Escape does. A click in the
-  // package card goes no further while one is open.
+  // package card goes no further while one is open. The Actions menu and
+  // Update all's dialog float, so their backdrop takes such a click.
   const layered = mode.modal !== undefined && mode.modal.kind !== 'filter';
   const closeLayer = () => {
     const esc = hintKey('esc');
     if (layered && esc !== undefined) press(esc as KeyEvent);
   };
   const keepLayer = (event: MouseEvent) => {
-    const inCard =
-      search.overlay !== undefined ||
-      previewing !== undefined ||
-      menu !== undefined ||
-      updatingAll !== undefined;
+    const inCard = search.overlay !== undefined || previewing !== undefined;
     if (layered && inCard) event.stopPropagation();
   };
 
@@ -1274,7 +1273,7 @@ export function Dashboard({
     short,
   );
   // The package table: a header row, the column heads, then the rows.
-  const table = !overlay && !onBundles && updatingAll === undefined && menu === undefined;
+  const table = !overlay && !onBundles;
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
@@ -1501,34 +1500,7 @@ export function Dashboard({
               }
             : {})}
         >
-          {menu !== undefined ? (
-            <ActionsMenu
-              title={
-                marks.marked.size > 0
-                  ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
-                  : `Actions for: ${rows[at]?.name ?? ''}`
-              }
-              entries={entries}
-              cursor={menu.cursor}
-              alt={alt}
-              width={content}
-              height={cardRows}
-              colors={theme}
-              onRun={runEntry}
-            />
-          ) : updatingAll !== undefined ? (
-            <UpdateAllDialog
-              rows={outdated}
-              where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
-              focus={updatingAll.focus}
-              alt={alt}
-              width={content}
-              height={cardRows}
-              colors={theme}
-              onYes={updateAll}
-              onNo={() => setUpdatingAll(undefined)}
-            />
-          ) : overlay ? (
+          {overlay ? (
             <SearchOverlayView
               search={search}
               tracked={tracked}
@@ -1679,6 +1651,33 @@ export function Dashboard({
         <HintLine hints={hints} width={inner} colors={theme} onPress={pressHint} />
       </box>
       {window}
+      {menu !== undefined ? (
+        <ActionsMenu
+          title={
+            marks.marked.size > 0
+              ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
+              : `Actions for: ${rows[at]?.name ?? ''}`
+          }
+          entries={entries}
+          cursor={menu.cursor}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onRun={runEntry}
+          onClose={() => setMenu(undefined)}
+        />
+      ) : updatingAll !== undefined ? (
+        <UpdateAllDialog
+          rows={outdated}
+          where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
+          focus={updatingAll.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={updateAll}
+          onNo={() => setUpdatingAll(undefined)}
+        />
+      ) : null}
       {themes.flash === undefined ? null : (
         <ThemeFlash change={themes.flash} screen={screen} colors={theme} />
       )}

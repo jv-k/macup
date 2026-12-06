@@ -53,6 +53,11 @@ import type { TrackedRound } from '../bundles/tracked-store';
 import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
 import { withElevation } from '../commands/bundle-confirm';
 import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
+import type { RecordRun } from '../config/runs';
+import type { ApplistKey } from '../config/schema';
+import type { UiSink } from '../exec/streaming';
+import type { Elevation } from '../plugins/elevation';
+import { filterOutdated } from '../plugins/helpers';
 import {
   type MutationMode,
   type PackageOutcome,
@@ -61,12 +66,7 @@ import {
   outcomeWord,
   renderText,
   withheldLines,
-} from '../commands/mutation-report';
-import type { RecordRun } from '../config/runs';
-import type { ApplistKey } from '../config/schema';
-import type { UiSink } from '../exec/streaming';
-import type { Elevation } from '../plugins/elevation';
-import { filterOutdated } from '../plugins/helpers';
+} from '../plugins/mutation-report';
 import {
   type ApplistGroup,
   type ApplistStore,

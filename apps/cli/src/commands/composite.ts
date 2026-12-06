@@ -29,6 +29,11 @@
 import { type CommandDef, defineCommand } from 'citty';
 import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import {
+  type MutationMode,
+  buildMutationReport,
+  printMutationReport,
+} from '../plugins/mutation-report';
+import {
   MUTATE_VERBS,
   type RowMarker,
   type TrackedStore,
@@ -56,7 +61,6 @@ import {
   rejectFlagBeforeVerb,
   runAdapters,
 } from './from-manifest';
-import { type MutationMode, buildMutationReport, printMutationReport } from './mutation-report';
 import { mutationNotificationText, notifyIfAsked } from './notify';
 import { offerQuit } from './open-apps';
 import { renderList } from './render-list';
@@ -312,7 +316,7 @@ export function buildCompositeCommand(
           queryWarnings.length > 0 ? { error: queryWarnings.join('; '), packages } : packages;
         log.printDocument(payload);
       } else {
-        log.print(renderList(manifest.displayName, statuses, onlyOutdated, undefined, markers));
+        log.print(renderList(manifest.displayName, statuses, onlyOutdated, { markers }));
       }
     },
   });

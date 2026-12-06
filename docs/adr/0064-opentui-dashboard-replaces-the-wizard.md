@@ -142,3 +142,19 @@ The choice is this key map (#331):
 The table marks a row tracked from the tracked packages the dashboard holds, not from `ListResult.tracked`. A track or untrack rewrites those packages without checking the backend again, so the names a check returned would be stale after the first applist write.
 
 Alternatives considered: keep `/` for search and give the filter another key. Rejected because `/` filters in the pager, in less and in k9s, which is where a person reaches for it. Ask before tracking as well as before untracking. Rejected because tracking only adds a name to the applist and is undone with one key, while an untrack drops a name the person chose before.
+
+## Amendment: cards, the section control and mouse input (2026-12-05)
+
+The owner's review of the Dashboard (#444) found the layout hard to read: one frame around everything, a tab bar of pills whose open tab looked like the rest, no visible way between the tracked packages and everything installed, and output with no grouping (#445).
+
+The choice changes the Layout:
+
+- Each region is a card: a box with a rounded border and a title in its top edge. The package table and the column heads are one card, the detail strip is the Selected card, and the output drawer is a third. The rounded frame around the screen goes, so the cards are the only borders. The focused card has the accent border, the others the muted one. The top bar, the cards and the hint line share one left edge, and the spacing between and inside the cards is named in `layout.ts`.
+- The tab bar draws each label in capitals. The open tab is its label in the accent colour, underlined, so it reads without colour too. A tab's marker is `↓N` in the warning colour when N tracked packages have an update, or `✔` in the good colour when every one is current. A tab whose check failed, or that tracks nothing, shows none. When tabs overflow, `‹N` and `N›` count the hidden tabs at each end. The keys `1` to `9` open a tab by its place.
+- The package card's header holds a section control, `Tracked N` and `All installed N`, with the active half filled as a selected pill is, and the cursor's place as `X / Y`. `a` and a click on a half switch it.
+- A card that scrolls draws a scroll track on its right border, with a thumb whose size and place show the part in view. It replaces the "12–30 of 214" text in the rule.
+- The size rule keeps its order, with the cards in place of the frame: Pin goes first, then the Plugin column, then State shortens to its glyph, then Latest, then the Selected card, then the tab markers. Short of height, the gap between the cards goes before the gap under the top bar, and both go before the table drops under its floor.
+
+Mouse input is on, through OpenTUI's own events (`onMouseDown`, `onMouseScroll`, `onMouseDrag`). A click opens a tab, moves the cursor to a row, picks a half of the section control, or runs a hint's key through the key map, so a click and its key cannot drift apart. A double click on a row runs its verb: update when it is outdated, install when it is missing, track when it is untracked. The wheel scrolls the package card three rows a notch, and a drag on the thumb moves its view, and either keeps the cursor in the view it lands on. Every key still does what it did.
+
+Alternatives considered: OpenTUI's `scrollbox` for the scroll track. Rejected for the reason `scroll.ts` gives for the window: it keeps its own offset and measures rows the size rule already counts. Draw the track over the card's own right border with an absolutely placed box. Rejected because the card's side is then two renderables in one cell, and the thumb's hit testing would depend on which one draws last. The card draws its right side itself, a cell at a time.

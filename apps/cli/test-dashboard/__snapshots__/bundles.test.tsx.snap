@@ -1,69 +1,69 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, extends, counts and state, and the strip follows the cursor 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Bundle                               Source  Extends         Packages  Installed  Outdated  State               │
-│  ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted       │
-│      cli                                  file    base            3         3/3        ↑1        ○ Not adopted       │
-│      editors                              inline                  1         1/1                  ✔ Fully realized    │
-│      editors                              file                    1         1/1        ↑1        • Shadowed          │
-│      stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed     │
-│      team                                 file                    2         1/2                  ! Moved +1 −1       │
-│      web                                  file    base            4         3/4        ↑2        ○ Not adopted       │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  base  Tools for every machine   ○ Not adopted                                                                       │
-│  ~/config/macup/bundles/base.yaml                                                                                    │
-│  2 of 2 installed, 1 outdated                                                                                        │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  shift+tab Back  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output     ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                      
+                                                                                                                        
+ ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                              inline                  1         1/1                  ✔ Fully realized   │ 
+ │     editors                              file                    1         1/1        ↑1        • Shadowed         │ 
+ │     stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                                 file                    2         1/2                  ! Moved +1 −1      │ 
+ │     web                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ base  Tools for every machine   ○ Not adopted                                                                      │ 
+ │ ~/config/macup/bundles/base.yaml                                                                                   │ 
+ │ 2 of 2 installed, 1 outdated                                                                                       │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ tab Plugin  1-9 Tab  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output            ? Help  q Quit 
 "
 `;
 
 exports[`bundles tab opens a bundle on Enter, steps f through its suppliers in resolve order, and goes back on Escape 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …   NPM 0    PNPM 0 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM   BUNDLES   DOCTOR        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                         │
-│      Name                                Target         Installed  Latest     Pin     Supplied by   State            │
-│  ❯   git                                 brew formulas  2.40.0     2.43.0             base          ↑ Outdated       │
-│      ripgrep                             brew formulas  14.0.0                        base          ✔ Current        │
-│      jq                                  brew formulas  1.6                           cli           ✔ Current        │
-│      typescript                          npm            5.3.3      5.4.0      5.3     web           ↑ Outdated       │
-│      prettier                            npm                                          web           • Not installed  │
-│      eslint                              npm            9.39.2     10.2.0             stack         ↑ Outdated       │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
-│  Brew formulas, supplied by base                                                                                     │
-│  6 of 6 packages, from every supplier                                                                                │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output        ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                      
+                                                                                                                        
+ ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 
+ │     Name                                Target         Installed  Latest     Pin     Supplied by   State           │ 
+ │ ❯   git                                 brew formulas  2.40.0     2.43.0             base          ↓ Outdated      │ 
+ │     ripgrep                             brew formulas  14.0.0                        base          ✔ Current       │ 
+ │     jq                                  brew formulas  1.6                           cli           ✔ Current       │ 
+ │     typescript                          npm            5.3.3      5.4.0      5.3     web           ↓ Outdated      │ 
+ │     prettier                            npm                                          web           • Not installed │ 
+ │     eslint                              npm            9.39.2     10.2.0             stack         ↓ Outdated      │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
+ │ Brew formulas, supplied by base                                                                                    │ 
+ │ 6 of 6 packages, from every supplier                                                                               │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ tab Plugin  1-9 Tab  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check         ? Help  q Quit 
 "
 `;

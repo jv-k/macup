@@ -1,29 +1,29 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`verbs opens the drawer with the output of the verb it runs 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ …  NPM 1   PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES    DOCTOR        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                             Installed  Latest     Pin     State            │
-│  ❯   typescript                                                       5.3.3                         ✔ Current        │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  typescript  5.3.3   ✔ Current                                                                                       │
-│  Tracked in the applist under npm                                                                                    │
-│                                                                                                                      │
-│ ── Output ────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  → 1/1 Updating typescript…                                                                                          │
-│    updated typescript                                                                                                │
-│  ✔ Updated: typescript                                                                                               │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ! Checked 5 backends, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES  DOCTOR                    
+                                                                                                                        
+ ╭─ NPM packages ─────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 1  All installed 4                                                           Update   Update all 0  1 / 1 │ 
+ │     Name                                                             Installed  Latest     Pin     State           │ 
+ │ ❯   typescript                                                       5.3.3                         ✔ Current       │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ typescript  5.3.3   ✔ Current                                                                                      │ 
+ │  TRACKED   NPM                                                                                                     │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ → 1/1 Updating typescript…                                                                                         │ 
+ │   updated typescript                                                                                               │ 
+ │ ✔ Updated: typescript                                                                                              │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
 "
 `;

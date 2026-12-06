@@ -233,7 +233,7 @@ export function SearchOverlayView({
         <text wrapMode="none">
           <span>{indent}</span>
           <Pill text="SEARCH" roundPills={roundPills} colors={colors} />
-          <span fg={colors.muted}>{`${spaces(HEAD_GAP)}Which backend?`}</span>
+          <span fg={colors.muted}>{`${spaces(HEAD_GAP)}Which plugin?`}</span>
         </text>
         {overlay.targets.slice(first, first + shown).map((target, i) => (
           <ListRow

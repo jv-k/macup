@@ -98,7 +98,7 @@ export const STATES: Readonly<
 > = {
   checking: [GLYPHS.activity, 'Checking', 'muted'],
   current: [GLYPHS.success, 'Current', 'good'],
-  outdated: [GLYPHS.up, 'Outdated', 'accent'],
+  outdated: [GLYPHS.down, 'Outdated', 'accent'],
   uncheckable: [GLYPHS.question, 'Uncheckable', 'muted'],
   'not-installed': [GLYPHS.bullet, 'Not installed', 'muted'],
   unavailable: [GLYPHS.warning, 'Unavailable', 'warning'],
@@ -256,26 +256,39 @@ export function tableRows(
     .flatMap((p) => rowsFor(p, tracked, checks.get(p.manifest.id) ?? CHECKING, view));
 }
 
-/** The check state a tab shows after its badge, or none once its checks loaded. */
-export type TabMark = 'checking' | 'failed' | 'unavailable' | 'timed-out';
+/**
+ * The marker after a tab's label (#445): checking while its check runs, the
+ * count of tracked packages with an update, or a check when every tracked
+ * package is current.
+ */
+export type TabMark =
+  | { readonly kind: 'checking' }
+  | { readonly kind: 'outdated'; readonly count: number }
+  | { readonly kind: 'current' };
 
 /**
- * A backend tab shows its own check while it is not loaded. The ALL tab shows
- * checking while any backend is, then failed while any one failed, then timed
- * out while any one timed out. Any other tab shows nothing.
+ * A backend tab reads its own check, and the ALL tab every backend's. The tab
+ * shows checking while one runs, then how many tracked packages have an
+ * update, then a check when every one is current. A tab whose check failed,
+ * or that tracks nothing, shows no marker, and nor do the tabs with no check.
  */
 export function tabMark(
   tab: string,
+  plugins: readonly Plugin[],
+  tracked: readonly TrackedPackage[],
   checks: ReadonlyMap<string, BackendCheck>,
 ): TabMark | undefined {
-  if (tab === ALL_TAB) {
-    const states = new Set([...checks.values()].map((c) => c.state));
-    if (states.has('checking')) return 'checking';
-    if (states.has('failed')) return 'failed';
-    return states.has('timed-out') ? 'timed-out' : undefined;
-  }
-  const state = checks.get(tab)?.state;
-  return state === undefined || state === 'loaded' ? undefined : state;
+  const own =
+    tab === ALL_TAB
+      ? [...checks.values()]
+      : [checks.get(tab)].filter((c): c is BackendCheck => c !== undefined);
+  if (own.length === 0) return undefined;
+  if (own.some((c) => c.state === 'checking')) return { kind: 'checking' };
+  const rows = tableRows(plugins, tracked, checks, tab).filter((r) => r.tracked);
+  if (rows.length === 0) return undefined;
+  const count = rows.filter((r) => r.state === 'outdated').length;
+  if (count > 0) return { kind: 'outdated', count };
+  return rows.every((r) => r.state === 'current') ? { kind: 'current' } : undefined;
 }
 
 /** The activity line: what the checks are doing or did, and how it reads. */
@@ -295,7 +308,7 @@ export function activity(
   if (checking > 0) {
     return {
       tone: 'checking',
-      text: `Checking ${checking} of ${all.length} backends${GLYPHS.ellipsis}`,
+      text: `Checking ${checking} of ${all.length} plugins${GLYPHS.ellipsis}`,
     };
   }
   const outdated = rows.filter((r) => r.state === 'outdated').length;
@@ -304,7 +317,7 @@ export function activity(
   const timedOut = inState('timed-out').map(([id]) => id);
   const loaded = inState('loaded').length;
   const counts = [
-    `Checked ${loaded} ${loaded === 1 ? 'backend' : 'backends'}`,
+    `Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`,
     `${outdated} outdated`,
   ];
   if (unavailable > 0) counts.push(`${unavailable} unavailable`);
@@ -323,6 +336,27 @@ export const columnText = (text: string, width: number, last: boolean): string =
 /** Where a row's package comes from: its backend, and its subtype when it has one. */
 export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
   row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
+
+/** One of the Selected card's tags: a short word in capitals, and its role. */
+export type RowTag = readonly [word: string, role: Role];
+
+/**
+ * The facts the Selected card shows about `row` as tags (#445): tracked or
+ * not, first, then how many rows are `marked`, the plugin, the kind, and the
+ * pin's ceiling. An applist key names its kind in the plural, and a tag says
+ * one.
+ */
+export function rowTags(row: Row, marked: number): RowTag[] {
+  return [
+    row.tracked ? ['TRACKED', 'good'] : ['UNTRACKED', 'muted'],
+    ...(marked > 0 ? [[`${marked} MARKED`, 'accent'] as const] : []),
+    [row.backend.toUpperCase(), 'text'],
+    ...(row.subtype === undefined
+      ? []
+      : [[row.subtype.replace(/s$/, '').toUpperCase(), 'text'] as const]),
+    ...(row.pin === undefined ? [] : [[`PIN ${GLYPHS.ceiling} ${row.pin}`, 'warning'] as const]),
+  ];
+}
 
 /**
  * `text` in exactly `width` terminal cells: padded with spaces, or cut with an

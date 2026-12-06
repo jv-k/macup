@@ -25,7 +25,7 @@ const SPINNER_FRAME_MS = 150;
 /** The activity line: two rows above the frame's foot, without the frame's side. */
 const activityLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 3] ?? '').slice(1).trim();
+  return (rows[rows.length - 2] ?? '').slice(1).trim();
 };
 
 describe('the blank, loading and error states', () => {
@@ -88,13 +88,13 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.system);
       },
-      says: ['No updates available', 'The system backend has nothing pending.'],
+      says: ['No updates available', 'The system plugin has nothing pending.'],
     },
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
       steps: async () => {},
-      says: ['Checking', 'Waiting for 9 of 9 backends to answer.'],
+      says: ['Checking', 'Waiting for 9 of 9 plugins to answer.'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -161,8 +161,8 @@ describe('the blank, loading and error states', () => {
       await view.wait(SPINNER_FRAME_MS);
       const after = activityLine(view.captureCharFrame());
 
-      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 backends`);
-      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 backends`);
+      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 plugins`);
+      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 plugins`);
     } finally {
       await view.dispose();
     }
@@ -182,11 +182,10 @@ describe('the check time limit', () => {
       await view.answer();
       const again = view.captureCharFrame();
 
-      expect(timedOut).toContain('NPM 1 ◷');
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
       expect(activityLine(timedOut)).toContain('1 timed out: npm');
-      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↑ Outdated/);
+      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
     } finally {
       await view.dispose();
@@ -220,7 +219,7 @@ describe('the doctor tab', () => {
         expect(report).toContain(text);
       expect(running).toContain('Running checks');
       expect(running).toContain(
-        'Checking the environment, the config, every backend and the shell.',
+        'Checking the environment, the config, every plugin and the shell.',
       );
       expect(view.captureCharFrame()).toBe(report);
     } finally {

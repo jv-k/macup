@@ -13,7 +13,7 @@
  * @module
  */
 
-import { TextAttributes } from '@opentui/core';
+import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { type KeyHint, capText, fitHints } from '../ui/hints';
 import { GLYPHS } from '../ui/theme';
@@ -25,6 +25,7 @@ import {
   HELP_COLUMN_GAP,
   HELP_KEY_GAP,
   HINT_GAP,
+  HINT_ROWS,
   OVERLAY_HEAD_ROWS,
   spaces,
 } from './layout';
@@ -53,32 +54,56 @@ function Hint({ hint, colors }: { hint: KeyHint; colors: Palette }): ReactNode {
   );
 }
 
-/** A run of the hint line's hints, {@link HINT_GAP} cells apart. */
-const hintRun = (hints: readonly KeyHint[], colors: Palette): ReactNode[] =>
+/**
+ * A run of the hint line's hints, {@link HINT_GAP} cells apart. Each hint is
+ * its own text, so a click on it can send its key (#445).
+ */
+const hintRun = (
+  hints: readonly KeyHint[],
+  colors: Palette,
+  onPress: ((cap: string) => void) | undefined,
+): ReactNode[] =>
   hints.map((hint, i) => (
-    <span key={hint.key}>
+    <text
+      key={hint.key}
+      wrapMode="none"
+      {...(onPress === undefined
+        ? {}
+        : {
+            // The hint's key is the whole of the click, so nothing under it takes it too.
+            onMouseDown: (event: MouseEvent) => {
+              event.stopPropagation();
+              onPress(hint.key);
+            },
+          })}
+    >
       {i > 0 ? spaces(HINT_GAP) : ''}
       <Hint hint={hint} colors={colors} />
-    </span>
+    </text>
   ));
 
-/** The hint line, `width` cells wide: the hints that fit, then the ones that never drop at its right end. */
+/**
+ * The hint line, `width` cells wide: the hints that fit, then the ones that
+ * never drop at its right end. A click on a hint calls `onPress` with its cap.
+ */
 export function HintLine({
   hints,
   width,
   colors,
+  onPress,
 }: {
   hints: readonly KeyHint[];
   width: number;
   colors: Palette;
+  onPress?: (cap: string) => void;
 }): ReactNode {
   const { start, fill, end } = fitHints(hints, width, capBackground(colors));
   return (
-    <text wrapMode="none">
-      {hintRun(start, colors)}
-      <span>{spaces(fill)}</span>
-      {hintRun(end, colors)}
-    </text>
+    <box flexDirection="row" height={HINT_ROWS} flexShrink={0}>
+      {hintRun(start, colors, onPress)}
+      <text>{spaces(fill)}</text>
+      {hintRun(end, colors, onPress)}
+    </box>
   );
 }
 

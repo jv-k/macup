@@ -12,10 +12,12 @@ import xcodePlugin from '../../../plugins/xcode';
 import type { ApplistKey } from '../../../src/config/schema';
 import { type BackendCheck, CHECKING } from '../../../src/dashboard/checks';
 import {
+  type Row,
   type TableStore,
   activity,
   fitCell,
   fitWords,
+  rowTags,
   tabMark,
   tableRows,
   trackedPackages,
@@ -206,21 +208,58 @@ describe('tableRows', () => {
   });
 });
 
+// #445: the Selected card's tags, the tracked one first.
+describe('rowTags', () => {
+  const row = (extra: Partial<Row>): Row =>
+    ({ key: 'k', backend: 'brew', name: 'git', state: 'current', tracked: true, ...extra }) as Row;
+
+  it.each([
+    {
+      case: 'a tracked, pinned formula with rows marked',
+      row: row({ subtype: 'formulas', pin: '0.10' }),
+      marked: 3,
+      words: ['TRACKED', '3 MARKED', 'BREW', 'FORMULA', 'PIN ≤ 0.10'],
+    },
+    {
+      case: 'an untracked package',
+      row: row({ tracked: false }),
+      marked: 0,
+      words: ['UNTRACKED', 'BREW'],
+    },
+  ])('tags $case', ({ row, marked, words }) => {
+    expect(rowTags(row, marked).map(([word]) => word)).toEqual(words);
+  });
+});
+
+// #445: a tab's marker counts its tracked packages with an update, checks
+// when every one is current, and shows nothing for a failed check or a tab
+// that tracks nothing.
 describe('tabMark', () => {
-  const loaded: BackendCheck = { state: 'loaded', statuses: [] };
+  const applist = tempApplist();
+  const loaded = (...statuses: PackageStatus[]): BackendCheck => ({ state: 'loaded', statuses });
+  const outdated = { updateStatus: 'outdated', latestVersion: '9.0.0' } as const;
+  const brewOutdated = loaded(
+    status('formula', 'git', outdated),
+    status('cask', 'iterm2', outdated),
+  );
+  const npmCurrent = loaded(status('npm', 'typescript'));
   const failed: BackendCheck = { state: 'failed', reason: 'x' };
 
   it.each([
-    { tab: 'npm', npm: CHECKING, brew: loaded, mark: 'checking' },
-    { tab: 'npm', npm: failed, brew: loaded, mark: 'failed' },
-    { tab: 'npm', npm: { state: 'unavailable', reason: 'x' }, brew: loaded, mark: 'unavailable' },
-    { tab: 'npm', npm: loaded, brew: CHECKING, mark: undefined },
-    // ALL is checking while any backend is, then failed while any one failed.
-    { tab: 'all', npm: loaded, brew: CHECKING, mark: 'checking' },
-    { tab: 'all', npm: failed, brew: loaded, mark: 'failed' },
-    { tab: 'doctor', npm: failed, brew: CHECKING, mark: undefined },
-  ] as const)('marks $tab $mark', ({ tab, npm, brew, mark }) => {
-    expect(tabMark(tab, checks({ npm, brew, xcode: loaded }))).toBe(mark);
+    { tab: 'npm', npm: CHECKING, brew: brewOutdated, mark: { kind: 'checking' } },
+    { tab: 'brew', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 2 } },
+    { tab: 'npm', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'current' } },
+    { tab: 'npm', npm: failed, brew: brewOutdated, mark: undefined },
+    // Xcode tracks nothing in the applist.
+    { tab: 'xcode', npm: npmCurrent, brew: brewOutdated, mark: undefined },
+    // ALL counts across every backend, and checks while any one does.
+    { tab: 'all', npm: npmCurrent, brew: brewOutdated, mark: { kind: 'outdated', count: 2 } },
+    { tab: 'all', npm: CHECKING, brew: brewOutdated, mark: { kind: 'checking' } },
+    { tab: 'doctor', npm: npmCurrent, brew: brewOutdated, mark: undefined },
+  ] as const)('marks $tab $mark.kind', async ({ tab, npm, brew, mark }) => {
+    const tracked = trackedPackages(PLUGINS, await applist.store(APPLIST));
+    const all = checks({ npm, brew, xcode: loaded(status('xcode-clt', 'Command Line Tools')) });
+    expect(tabMark(tab, PLUGINS, tracked, all)).toEqual(mark);
   });
 });
 
@@ -232,7 +271,7 @@ describe('activity', () => {
       case: 'checking',
       entries: { npm: { state: 'loaded', statuses: [] } },
       tone: 'checking',
-      text: 'Checking 2 of 3 backends…',
+      text: 'Checking 2 of 3 plugins…',
     },
     {
       case: 'all answered',
@@ -245,7 +284,7 @@ describe('activity', () => {
         xcode: { state: 'unavailable', reason: 'x' },
       },
       tone: 'good',
-      text: 'Checked 2 backends, 1 outdated, 1 unavailable.',
+      text: 'Checked 2 plugins, 1 outdated, 1 unavailable.',
     },
     {
       case: 'one failed and one timed out',
@@ -255,7 +294,7 @@ describe('activity', () => {
         xcode: { state: 'loaded', statuses: [] },
       },
       tone: 'warning',
-      text: 'Checked 1 backend, 0 outdated. 1 failed: brew. 1 timed out: npm.',
+      text: 'Checked 1 plugin, 0 outdated. 1 failed: brew. 1 timed out: npm.',
     },
   ])('says what the checks did when $case', async ({ entries, tone, text }) => {
     const all = checks(entries);

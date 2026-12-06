@@ -10,35 +10,88 @@
  * @module
  */
 
-/** Cells between the frame's border and what it holds, each side. */
-export const FRAME_PADDING = 1;
-
-/** Cells, or rows, the rounded frame's border takes on each side. */
-const FRAME_BORDER = 1;
-
-/** Cells the rounded frame and its padding take from the terminal's width. */
-const FRAME_WIDTH = 2 * (FRAME_BORDER + FRAME_PADDING);
-
-/** Rows the rounded frame takes from the terminal's height: its top and bottom border. */
-export const FRAME_ROWS = 2 * FRAME_BORDER;
-
 /**
- * Cells of padding inside every panel, each side: the table, the detail
- * strip and the drawer. The search overlay draws in place of the table, so it
- * sits inside the same padding.
+ * Cells between the terminal's sides and what the screen holds, each side.
+ * The top bar, the cards and the hint bar share this one left edge. There is
+ * no frame around the screen: the cards are the only borders (#445).
  */
-export const PANEL_PADDING = 1;
+export const SCREEN_PADDING = 1;
 
-/** Blank rows between two panels, while the height allows them. */
-export const PANEL_GAP = 1;
+/** Cells, or rows, a card's rounded border takes on each side. */
+const CARD_BORDER = 1;
 
-/** Rows the rule along the top of a panel takes. */
-export const RULE_ROWS = 1;
+/** Rows a card's border takes from the height: its top edge, with the title, and its bottom edge. */
+export const CARD_BORDER_ROWS = 2 * CARD_BORDER;
 
 /**
- * Cells between two tabs in the tab bar, past the blank ends every tab
- * keeps where a pill's cap and padding go. Those ends already part the
- * tabs, so the bar adds none of its own.
+ * Cells of padding inside every card, each side: the package card, the
+ * Selected card and the output drawer. The search overlay and the help draw
+ * in the package card's place, so they sit inside the same padding.
+ */
+export const CARD_PADDING = 1;
+
+/** Blank rows between two stacked cards, while the height allows them. */
+export const CARD_GAP = 1;
+
+/** Blank rows between the top bar and the first card, while the height allows them. */
+export const BAR_GAP = 1;
+
+/** Rows the package card's header takes: the section control, the filter and the counter. */
+export const CARD_HEADER_ROWS = 1;
+
+/**
+ * Cells of padding a tab keeps for each side of its label in the top bar,
+ * both drawn after it so the first tab sits on the shared left edge, and
+ * the cells between its label and its marker.
+ */
+export const TAB_PADDING = 1;
+
+/** Cells between two tags in the Selected card. */
+export const TAG_GAP = 1;
+
+/** Cells of padding either side of a tag's word, inside its fill. */
+export const TAG_PADDING = 1;
+
+/** Cells between two controls in a row: the header's buttons, its filter and its counter. */
+export const CONTROL_GAP = 1;
+
+/** Cells of padding either side of a button's word, inside its fill. */
+export const BUTTON_PADDING = 1;
+
+/** Cells, or rows, a floating window's border takes from its size: one each side. */
+export const WINDOW_BORDER = 2;
+
+/** Cells between a floating window's border and what it holds, each side. */
+export const WINDOW_PADDING = 2;
+
+/** Cells a floating window keeps clear of the screen's sides at the least. */
+export const WINDOW_MARGIN = 2;
+
+/** Cells between the two buttons of a confirm dialog. */
+export const DIALOG_BUTTON_GAP = 2;
+
+/** Rows a dialog's row of buttons takes. */
+export const DIALOG_BUTTON_ROWS = 1;
+
+/** Cells of padding either side of a dialog button's words, inside its fill. */
+export const DIALOG_BUTTON_PADDING = 1;
+
+/** The packages a confirm dialog lists before it says how many more there are. */
+export const DIALOG_LIST_ROWS = 8;
+
+/** Terminal columns below which the top bar's plugin count shows only its number (#445). */
+export const PLUGIN_COUNT_MIN_WIDTH = 100;
+
+/** Rows the wheel moves a card's list for each notch. */
+export const WHEEL_ROWS = 3;
+
+/** Milliseconds between two presses on one row that make a double click. */
+export const DOUBLE_CLICK_MS = 400;
+
+/**
+ * Cells between two tabs in the top bar, past the {@link TAB_PADDING} every
+ * tab keeps either side of its label. That padding already parts the tabs,
+ * so the bar adds none of its own. The bundles tab's supplier tabs share it.
  */
 export const TAB_GAP = 0;
 
@@ -48,18 +101,8 @@ export const PILL_PADDING = 1;
 /** Cells each end of a pill takes: a round cap, or a square pill's blank end. */
 export const PILL_CAP = 1;
 
-/** Cells a pill takes around text `cells` wide: its padding and its ends. */
-export const pillCells = (cells: number): number => cells + 2 * (PILL_PADDING + PILL_CAP);
-
-/**
- * Cells between a clipped tab bar's ellipsis and the tab beside it. The bar
- * keeps no gap of its own, and a selected pill's cap has no blank end, so the
- * mark keeps its own.
- */
+/** Cells between a clipped top bar's overflow arrow, `‹N` or `N›`, and the tab beside it. */
 export const CLIP_GAP = 1;
-
-/** Cells the ellipsis and its gap take on each cut side of a clipped tab bar. */
-export const CLIP_MARK = 1 + CLIP_GAP;
 
 /** Cells between two table columns. */
 export const COLUMN_GAP = 2;
@@ -100,11 +143,8 @@ export const RESULT_NAME_SHARE = 0.5;
 /** Rows the search overlay's head takes above its results, and the help's above its keys. */
 export const OVERLAY_HEAD_ROWS = 1;
 
-/** Cells either side of the words set into a panel's rule. */
+/** Cells either side of the words set into a card's top edge. */
 export const TITLE_GAP = 1;
-
-/** Cells between two parts of the words set into the table's rule: its view, its filter and its position. */
-export const TITLE_PART_GAP = 2;
 
 /** Cells between a box's side and what it holds, as in the doctor tab's system box. */
 export const BOX_PADDING = 1;
@@ -124,20 +164,21 @@ export const SCROLL_CONTEXT = 2;
 /** Rows the table's column heads take. */
 export const TABLE_HEAD_ROWS = 1;
 
-/** Rows the tab bar takes at the top of the frame. */
+/** Rows the top bar takes: the plugin count, the tabs and the buttons. */
 export const TAB_BAR_ROWS = 1;
 
 /** Rows the activity line takes under the table. */
 export const ACTIVITY_ROWS = 1;
 
-/** Rows the key hints take at the foot of the frame. */
+/** Rows the bottom bar takes at the foot of the screen. */
 export const HINT_ROWS = 1;
 
-/** Cells inside the frame of a terminal `width` columns wide. */
-export const frameInner = (width: number): number => width - FRAME_WIDTH;
+/** Cells inside the screen's padding in a terminal `width` columns wide. */
+export const screenInner = (width: number): number => width - 2 * SCREEN_PADDING;
 
-/** Cells inside a panel's padding in a terminal `width` columns wide. */
-export const panelInner = (width: number): number => frameInner(width) - 2 * PANEL_PADDING;
+/** Cells inside a card's border and padding in a terminal `width` columns wide. */
+export const cardInner = (width: number): number =>
+  screenInner(width) - 2 * (CARD_BORDER + CARD_PADDING);
 
 /** `cells` blank cells, for a gap inside a line of text. */
 export const spaces = (cells: number): string => ' '.repeat(cells);

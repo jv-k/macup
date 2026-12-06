@@ -1,5 +1,5 @@
-// The dashboard's size rule (ADR 0064, #260): as the terminal shrinks it drops
-// table columns first, then the detail strip, then the tab badges. Pure
+// The dashboard's size rule (ADR 0064, #260, #445): as the terminal shrinks it
+// drops table columns first, then the Selected card, then the tab markers. Pure
 // arithmetic, so it is proved here under vitest and not in the render suite
 // (ADR 0066).
 
@@ -21,98 +21,119 @@ describe('fitView', () => {
       width: 120,
       height: 40,
       columns: 6,
+      shortState: false,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 27,
     },
+    {
+      size: '80x24',
+      width: 80,
+      height: 24,
+      columns: 6,
+      shortState: false,
+      detail: true,
+      gap: 1,
+      barGap: 1,
+      badges: true,
+      rows: 11,
+    },
+    // Pin goes first, then the Plugin column.
     {
       size: '72x40',
       width: 72,
       height: 40,
       columns: 5,
+      shortState: false,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 27,
     },
+    // Then State keeps only its glyph, before Latest goes.
     {
       size: '52x40',
       width: 52,
       height: 40,
-      columns: 3,
+      columns: 4,
+      shortState: true,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 27,
     },
     {
       size: '42x40',
       width: 42,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: true,
       gap: 1,
+      barGap: 1,
       badges: true,
-      rows: 29,
+      rows: 27,
     },
-    // Without the strip the table takes its rows, and no blank row stands under it.
+    // Without the Selected card the table takes its rows.
     {
       size: '30x40',
       width: 30,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: true,
-      rows: 33,
+      rows: 32,
     },
     {
       size: '20x40',
       width: 20,
       height: 40,
-      columns: 2,
+      columns: 3,
+      shortState: true,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: false,
-      rows: 33,
+      rows: 32,
     },
     {
       size: '120x12',
       width: 120,
       height: 12,
       columns: 6,
+      shortState: false,
       detail: false,
       gap: 0,
+      barGap: 1,
       badges: true,
-      rows: 5,
+      rows: 4,
     },
-    // Short of height, the blank row goes before the table drops under its floor.
+    // Short of height, the gaps go before the table drops under its floor.
     {
-      size: '120x13',
+      size: '120x14',
       width: 120,
-      height: 13,
+      height: 14,
       columns: 6,
+      shortState: false,
       detail: true,
       gap: 0,
+      barGap: 0,
       badges: true,
       rows: 3,
     },
-  ])(
-    'at $size keeps $columns columns, detail $detail, gap $gap, badges $badges, $rows rows',
-    (c) => {
-      const fit = fitView(c.width, c.height);
-      expect([fit.columns.length, fit.detail, fit.gap, fit.badges, fit.rows]).toEqual([
-        c.columns,
-        c.detail,
-        c.gap,
-        c.badges,
-        c.rows,
-      ]);
-      // The name and state columns are never dropped.
-      expect(fit.columns).toEqual(expect.arrayContaining(['name', 'state']));
-    },
-  );
+  ])('fits the view at $size', ({ size: _size, width, height, columns, ...want }) => {
+    const { columns: kept, ...fit } = fitView(width, height);
+    expect({ columns: kept.length, ...fit }).toEqual({ columns, ...want });
+    // The name, installed and state columns are never dropped.
+    expect(kept).toEqual(expect.arrayContaining(['name', 'installed', 'state']));
+  });
 });
 
 describe('columnWidths', () => {
@@ -186,27 +207,27 @@ describe('tabWindow', () => {
 
 describe('drawerSplit', () => {
   it.each([
-    // A blank row, a rule, then half of what is left, and the table keeps the other half.
-    { rows: 30, drawer: 14, gap: 1, table: 14 },
+    // A blank row, the card's border, then half of what is left, and the table keeps the other half.
+    { rows: 30, drawer: 13, gap: 1, table: 14 },
     // The blank row goes first, before the table drops under its floor.
-    { rows: 6, drawer: 2, gap: 0, table: 3 },
-    { rows: 3, drawer: 1, gap: 0, table: 1 },
-    // No room for a rule, a line and a row: the drawer stays shut.
-    { rows: 2, drawer: 0, gap: 0, table: 2 },
+    { rows: 7, drawer: 2, gap: 0, table: 3 },
+    { rows: 4, drawer: 1, gap: 0, table: 1 },
+    // No room for a border, a line and a row: the drawer stays shut.
+    { rows: 3, drawer: 0, gap: 0, table: 3 },
   ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, gap, table }) => {
     expect(drawerSplit(rows)).toEqual({ drawer, gap, table });
   });
 });
 
 // #399 part 4: the help overlay and the doctor tab take the table's place and
-// hide the detail strip, so they get every row between the rule under the tab
-// bar and the activity line: the terminal less the frame (2), the tab bar,
-// its rule, the activity line and the key hints, whether or not the strip
+// hide the Selected card, so they get every row inside the package card's
+// border: the terminal less the top bar and its gap, the card's border (2),
+// the activity line and the bottom bar, whether or not the Selected card
 // would have shown.
 describe('overlayRows', () => {
   it.each([
-    { size: '120x40, strip shown', width: 120, height: 40, detail: true, rows: 34 },
-    { size: '120x12, strip dropped', width: 120, height: 12, detail: false, rows: 6 },
+    { size: '120x40, Selected shown', width: 120, height: 40, detail: true, rows: 34 },
+    { size: '120x12, Selected dropped', width: 120, height: 12, detail: false, rows: 6 },
   ])('fills the body at $size', ({ width, height, detail, rows }) => {
     const fit = fitView(width, height);
     expect(fit.detail).toBe(detail);

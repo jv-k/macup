@@ -7,10 +7,10 @@ import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { renderDashboard } from './harness';
 
-/** The hint line: the last row inside the frame, without the frame's side. */
+/** The hint line: the screen's last row, without the screen's padding. */
 const hintLine = (frame: string): string => {
   const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 2] ?? '').slice(1, -1).trimEnd();
+  return (rows[rows.length - 1] ?? '').slice(1).trimEnd();
 };
 
 describe('the key hints', () => {
@@ -23,7 +23,6 @@ describe('the key hints', () => {
     const view = await renderDashboard(width, height);
     try {
       await view.answer();
-      // The tab bar's frames hold the rest of the view at these sizes.
       const line = hintLine(view.captureCharFrame());
       expect(line).toEndWith('? Help  q Quit');
       expect(line).toMatchSnapshot();
@@ -59,7 +58,7 @@ describe('the key hints', () => {
 
       expect(help).toMatchSnapshot();
       for (const group of ['Navigate', 'Select', 'Act', 'View']) expect(help).toContain(group);
-      expect(hintLine(help)).toStartWith(' esc Close');
+      expect(hintLine(help)).toStartWith('esc Close');
       expect(hintLine(help)).toEndWith('? Help  q Quit');
       expect(closed).toBe(table);
       expect(view.captureCharFrame()).toBe(table);

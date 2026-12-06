@@ -1,141 +1,141 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐    SYSTEM ◐    BUNDLES   …     │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                                       Backend   Installed  Latest     Pin     State            │
-│  ❯   git                                                                        brew      …          …                  ◐ Checking       │
-│      ripgrep                                                                    brew      …          …                  ◐ Checking       │
-│      iterm2                                                                     brew      …          …                  ◐ Checking       │
-│      typescript                                                                 npm       …          …                  ◐ Checking       │
-│      turbo                                                                      pnpm      …          …                  ◐ Checking       │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│                                                                                                                                          │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ Checking                                                                                                                        │
-│  Tracked in the applist under brew formulas                                                                                              │
-│ ◐ Checking 9 of 9 backends…                                                                                                              │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  s Search  r Check  a Installed  o Output  ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR                            
+                                                                                                                                            
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 5  All installed 5                                                                               Update   Update all 0  1 / 5 │ 
+ │     Name                                                                       Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git                                                                        brew      …          …                  ◐ Checking      │ 
+ │     ripgrep                                                                    brew      …          …                  ◐ Checking      │ 
+ │     iterm2                                                                     brew      …          …                  ◐ Checking      │ 
+ │     typescript                                                                 npm       …          …                  ◐ Checking      │ 
+ │     turbo                                                                      pnpm      …          …                  ◐ Checking      │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ │                                                                                                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                            
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git   ◐ Checking                                                                                                                       │ 
+ │  TRACKED   BREW   FORMULA                                                                                                              │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ◐ Checking 9 of 9 plugins…                                                                                                                 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  t Untrack  s Search  r Check  a View  ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                   Backend   Installed  Latest     Pin     State            │
-│  ❯   git                                                    brew      …          …                  ◐ Checking       │
-│      ripgrep                                                brew      …          …                  ◐ Checking       │
-│      iterm2                                                 brew      …          …                  ◐ Checking       │
-│      typescript                                             npm       …          …                  ◐ Checking       │
-│      turbo                                                  pnpm      …          …                  ◐ Checking       │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ Checking                                                                                                    │
-│  Tracked in the applist under brew formulas                                                                          │
-│ ◐ Checking 9 of 9 backends…                                                                                          │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR        
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git                                                    brew      …          …                  ◐ Checking      │ 
+ │     ripgrep                                                brew      …          …                  ◐ Checking      │ 
+ │     iterm2                                                 brew      …          …                  ◐ Checking      │ 
+ │     typescript                                             npm       …          …                  ◐ Checking      │ 
+ │     turbo                                                  pnpm      …          …                  ◐ Checking      │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git   ◐ Checking                                                                                                   │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ◐ Checking 9 of 9 plugins…                                                                                             
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐   …        │
-│ ──────────────────────────────────────────────────────────────────────────── │
-│      Name           Backend   Installed  Latest     Pin     State            │
-│  ❯   git            brew      …          …                  ◐ Checking       │
-│      ripgrep        brew      …          …                  ◐ Checking       │
-│      iterm2         brew      …          …                  ◐ Checking       │
-│      typescript     npm       …          …                  ◐ Checking       │
-│      turbo          pnpm      …          …                  ◐ Checking       │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│ ──────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ Checking                                                            │
-│  Tracked in the applist under brew formulas                                  │
-│ ◐ Checking 9 of 9 backends…                                                  │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────╯
+"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   4›       
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git            brew      …          …                  ◐ Checking      │ 
+ │     ripgrep        brew      …          …                  ◐ Checking      │ 
+ │     iterm2         brew      …          …                  ◐ Checking      │ 
+ │     typescript     npm       …          …                  ◐ Checking      │ 
+ │     turbo          pnpm      …          …                  ◐ Checking      │ 
+ │                                                                            │ 
+ │                                                                            │ 
+ │                                                                            │ 
+ │                                                                            │ 
+ │                                                                            │ 
+ │                                                                            │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ git   ◐ Checking                                                           │ 
+ │  TRACKED   BREW   FORMULA                                                  │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ◐ Checking 9 of 9 plugins…                                                     
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  t Untrack  ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
-"╭────────────────────╮
-│  ALL  …          │
-│ ────────────────── │
-│      Name          │
-│  ❯   git           │
-│      ripgrep       │
-│      iterm2        │
-│      typescript    │
-│      turbo         │
-│ ◐ Checking 9 of 9… │
-│     ? Help  q Quit │
-╰────────────────────╯
+"  9  ALL ◐   11›      
+                      
+ ╭──────────────────╮ 
+ │  Tracked 5  All i│s
+ │     Name         │ 
+ │ ❯   git          ┃ 
+ │     ripgrep      ┃ 
+ │     iterm2       ┃ 
+ │     typescript   │ 
+ ╰──────────────────╯ 
+ ◐ Checking 9 of 9…   
+       ? Help  q Quit 
 "
 `;
 
 exports[`tab bar draws the bar in a short terminal (120x14) 1`] = `
-"╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────── 1–3 of 5 ── │
-│      Name                                                   Backend   Installed  Latest     Pin     State            │
-│  ❯   git                                                    brew      …          …                  ◐ Checking       │
-│      ripgrep                                                brew      …          …                  ◐ Checking       │
-│      iterm2                                                 brew      …          …                  ◐ Checking       │
-│                                                                                                                      │
-│ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  git   ◐ Checking                                                                                                    │
-│  Tracked in the applist under brew formulas                                                                          │
-│ ◐ Checking 9 of 9 backends…                                                                                          │
-│ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES  DOCTOR        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git                                                    brew      …          …                  ◐ Checking      ┃ 
+ │     ripgrep                                                brew      …          …                  ◐ Checking      ┃ 
+ │     iterm2                                                 brew      …          …                  ◐ Checking      │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ git   ◐ Checking                                                                                                   │ 
+ │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ◐ Checking 9 of 9 plugins…                                                                                             
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
 "
 `;

@@ -82,7 +82,7 @@ export function problemText(
     const missing = requires.find((bin) => !onPath(bin));
     const [what, fix] =
       missing === undefined
-        ? [`The ${id} backend is not available (${err.reason}).`, 'Fix that']
+        ? [`The ${id} plugin is not available (${err.reason}).`, 'Fix that']
         : [`The ${missing} command is not installed.`, 'Install it'];
     const todo =
       configKeys.length === 0

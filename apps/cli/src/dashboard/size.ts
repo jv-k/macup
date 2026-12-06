@@ -1,11 +1,12 @@
 /**
- * The dashboard's size rule (ADR 0064, Layout): the view keeps working at any
- * terminal size by dropping table columns, then the detail strip, then the tab
- * badges. Each step has a smaller width floor than the one before it, so the
- * order holds as a terminal narrows. Height decides the detail strip and the
- * blank rows between panels, because they are the parts that cost rows the
- * table could use. The blank rows go first: a panel keeps its gap only while
- * the table keeps its floor.
+ * The dashboard's size rule (ADR 0064, Layout, amended by #445): the view
+ * keeps working at any terminal size by dropping table columns (Pin, then
+ * Plugin, then State down to its glyph, then Latest), then the Selected card,
+ * then the tab markers. Each step has a smaller width floor than the one
+ * before it, so the order holds as a terminal narrows. Height decides the
+ * Selected card and the blank rows between the cards, because they are the
+ * parts that cost rows the table could use. The blank rows go first: a card
+ * keeps its gap only while the table keeps its floor.
  *
  * Pure arithmetic over the terminal's size, so it is tested under vitest and
  * not in the render suite (ADR 0066). It imports nothing from OpenTUI.
@@ -16,17 +17,19 @@
 import { visualWidth } from '../ui/width';
 import {
   ACTIVITY_ROWS,
+  BAR_GAP,
+  CARD_BORDER_ROWS,
+  CARD_GAP,
+  CARD_HEADER_ROWS,
   COLUMN_GAP,
-  FRAME_ROWS,
+  GLYPH_CELLS,
   HINT_ROWS,
-  PANEL_GAP,
   RESULT_NAME_SHARE,
-  RULE_ROWS,
   TABLE_HEAD_ROWS,
   TAB_BAR_ROWS,
   TAB_GAP,
-  frameInner,
-  panelInner,
+  cardInner,
+  screenInner,
 } from './layout';
 
 /** A package table column. */
@@ -48,6 +51,9 @@ export const COLUMN_WIDTHS: Readonly<Record<ColumnId, number>> = {
   state: 15,
 };
 
+/** Cells the State column takes once it shows only its glyph. */
+export const SHORT_STATE_CELLS = GLYPH_CELLS;
+
 /** The columns that grow to fit their longest text, in the order they get the room. */
 const GROW_ORDER: readonly ColumnId[] = ['name', 'installed', 'latest'];
 
@@ -61,77 +67,104 @@ const DISPLAY_ORDER: readonly ColumnId[] = [
   'state',
 ];
 
-/** The columns the rule may drop, the first one first. `name` and `state` always stay. */
-const DROP_ORDER: readonly ColumnId[] = ['pin', 'backend', 'installed', 'latest'];
+/**
+ * The steps the rule takes while the row is too wide, the first one first:
+ * drop a column, or shorten State to its glyph. `name`, `installed` and
+ * `state` always stay.
+ */
+const DROP_ORDER: readonly (ColumnId | 'short-state')[] = [
+  'pin',
+  'backend',
+  'short-state',
+  'latest',
+];
 
 /** The cursor and mark cells at the start of every row. */
 export const ROW_MARKER = 4;
 
 /**
- * Rows the view spends around the table body: the frame, the tab bar and the
- * rule under it, the column heads, the activity line and the key hints.
+ * Rows the view spends around the table body: the top bar, the package
+ * card's border and header, the column heads, the activity line and the
+ * bottom bar.
  */
 const ROWS_AROUND_TABLE =
-  FRAME_ROWS + TAB_BAR_ROWS + RULE_ROWS + TABLE_HEAD_ROWS + ACTIVITY_ROWS + HINT_ROWS;
+  TAB_BAR_ROWS + CARD_BORDER_ROWS + CARD_HEADER_ROWS + TABLE_HEAD_ROWS + ACTIVITY_ROWS + HINT_ROWS;
 
-/** Package rows the table keeps before the detail strip gives up its rows. */
+/** Package rows the table keeps before the Selected card gives up its rows. */
 const TABLE_FLOOR = 3;
 
-/** Rows the detail strip takes: a rule and two lines. */
-export const DETAIL_ROWS = RULE_ROWS + 2;
+/** Lines inside the Selected card: the package line and its facts. */
+export const DETAIL_LINES = 2;
 
-/** Below this inner width the tab bar drops its badges: a badged tab would fill it alone. */
+/** Rows the Selected card takes: its border and its lines. */
+export const DETAIL_ROWS = CARD_BORDER_ROWS + DETAIL_LINES;
+
+/** Below this inner width the tab bar drops its markers: a marked tab would fill it alone. */
 const BADGE_MIN_WIDTH = 20;
 
 /** What fits at one terminal size. */
 export interface Fit {
   /** The table columns that fit, in display order. */
   readonly columns: readonly ColumnId[];
-  /** Whether the detail strip shows. */
+  /** Whether the State column shows only its glyph. */
+  readonly shortState: boolean;
+  /** Whether the Selected card shows. */
   readonly detail: boolean;
-  /** Blank rows between the table and the detail strip. */
+  /** Blank rows between the package card and the Selected card. */
   readonly gap: number;
-  /** Whether the tabs carry their badges. */
+  /** Blank rows between the top bar and the package card. */
+  readonly barGap: number;
+  /** Whether the tabs carry their markers. */
   readonly badges: boolean;
-  /** Package rows the table body holds, after the detail strip and its gap when it shows. */
+  /** Package rows the table body holds, after the Selected card and the gaps. */
   readonly rows: number;
 }
 
-const rowWidth = (columns: readonly ColumnId[]): number =>
-  columns.reduce((sum, id) => sum + COLUMN_WIDTHS[id], ROW_MARKER);
+const rowWidth = (columns: readonly ColumnId[], shortState = false): number =>
+  columns.reduce(
+    (sum, id) => sum + (id === 'state' && shortState ? SHORT_STATE_CELLS : COLUMN_WIDTHS[id]),
+    ROW_MARKER,
+  );
 
 /** What the dashboard shows in a terminal `width` columns wide and `height` rows tall. */
 export function fitView(width: number, height: number): Fit {
-  const inner = panelInner(width);
+  const inner = cardInner(width);
   let columns = DISPLAY_ORDER;
-  for (const drop of DROP_ORDER) {
-    if (rowWidth(columns) <= inner) break;
-    columns = columns.filter((id) => id !== drop);
+  let shortState = false;
+  for (const step of DROP_ORDER) {
+    if (rowWidth(columns, shortState) <= inner) break;
+    if (step === 'short-state') shortState = true;
+    else columns = columns.filter((id) => id !== step);
   }
-  // Once the table is down to its last columns and still too wide, the strip
-  // goes next. It would be narrower than the row it describes.
+  // Once the table is down to its last columns and still too wide, the
+  // Selected card goes next. It would be narrower than the row it describes.
   const detail =
-    rowWidth(columns) <= inner && height >= ROWS_AROUND_TABLE + TABLE_FLOOR + DETAIL_ROWS;
-  const rows = Math.max(0, height - ROWS_AROUND_TABLE - (detail ? DETAIL_ROWS : 0));
-  const gap = detail && rows - PANEL_GAP >= TABLE_FLOOR ? PANEL_GAP : 0;
-  // The tab bar sits in the frame, outside any panel's padding.
-  const badges = frameInner(width) >= BADGE_MIN_WIDTH;
-  return { columns, detail, gap, badges, rows: rows - gap };
+    rowWidth(columns, shortState) <= inner &&
+    height >= ROWS_AROUND_TABLE + TABLE_FLOOR + DETAIL_ROWS;
+  let rows = Math.max(0, height - ROWS_AROUND_TABLE - (detail ? DETAIL_ROWS : 0));
+  // The gap between the cards goes first, then the one under the top bar.
+  const gap = detail && rows - CARD_GAP >= TABLE_FLOOR ? CARD_GAP : 0;
+  rows -= gap;
+  const barGap = rows - BAR_GAP >= TABLE_FLOOR ? BAR_GAP : 0;
+  rows -= barGap;
+  // The top bar sits on the screen's padding, outside any card.
+  const badges = screenInner(width) >= BADGE_MIN_WIDTH;
+  return { columns, shortState, detail, gap, barGap, badges, rows };
 }
 
 /**
- * Rows a view drawn in the table's place may use when it hides the detail
- * strip, as the help overlay and the doctor tab do: the `table` body rows,
- * the column heads' row, and the strip's rows and gap when the strip would
- * show at this size.
+ * Rows a view drawn in the table's place may use when it hides the Selected
+ * card, as the help overlay and the doctor tab do: the `table` body rows,
+ * the card header's and the column heads' rows, and the Selected card's rows
+ * and gap when it would show at this size.
  */
 export function overlayRows(fit: Fit, table: number): number {
-  return table + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
+  return table + CARD_HEADER_ROWS + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
 }
 
 /** What the open drawer takes from the table body, and what the table keeps. */
 export interface DrawerSplit {
-  /** Lines the drawer shows under its rule. Zero when there is no room for it. */
+  /** Lines the drawer card shows inside its border. Zero when there is no room for it. */
   readonly drawer: number;
   /** Blank rows between the table and the drawer. */
   readonly gap: number;
@@ -141,15 +174,15 @@ export interface DrawerSplit {
 
 /**
  * How the drawer shares `rows` table rows with the table when a verb opens
- * it: a blank row, a rule, then half of what is left, so the package being
- * changed stays in view above the output. The blank row goes first when the
- * table would drop under its floor. Below a rule, a line and a row, the
- * drawer stays shut.
+ * it: a blank row, the drawer card's border, then half of what is left, so
+ * the package being changed stays in view above the output. The blank row
+ * goes first when the table would drop under its floor. Below a border, a
+ * line and a row, the drawer stays shut.
  */
 export function drawerSplit(rows: number): DrawerSplit {
-  for (const gap of [PANEL_GAP, 0]) {
-    const drawer = Math.floor((rows - gap - RULE_ROWS) / 2);
-    const table = rows - gap - RULE_ROWS - drawer;
+  for (const gap of [CARD_GAP, 0]) {
+    const drawer = Math.floor((rows - gap - CARD_BORDER_ROWS) / 2);
+    const table = rows - gap - CARD_BORDER_ROWS - drawer;
     if (drawer >= 1 && (table >= TABLE_FLOOR || gap === 0)) return { drawer, gap, table };
   }
   return { drawer: 0, gap: 0, table: rows };
@@ -162,15 +195,17 @@ export type ColumnWants = Readonly<Partial<Record<ColumnId, number>>>;
  * Cells each of `columns` takes in a row `inner` cells wide. Past the
  * floors, the room left over goes first to `name`, then to each version,
  * each up to what its longest text in `wants` needs, so a wide terminal cuts
- * no name and no version. What is still left goes to `name`.
+ * no name and no version. What is still left goes to `name`. A `shortState`
+ * State column takes only its glyph's cells.
  */
 export function columnWidths(
   columns: readonly ColumnId[],
   inner: number,
   wants: ColumnWants,
+  shortState = false,
 ): Readonly<Record<ColumnId, number>> {
-  const widths = { ...COLUMN_WIDTHS };
-  let spare = inner - rowWidth(columns);
+  const widths = { ...COLUMN_WIDTHS, ...(shortState ? { state: SHORT_STATE_CELLS } : {}) };
+  let spare = inner - rowWidth(columns, shortState);
   for (const id of GROW_ORDER) {
     if (!columns.includes(id)) continue;
     const grow = Math.min(spare, (wants[id] ?? 0) + COLUMN_GAP - widths[id]);

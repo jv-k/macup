@@ -13,7 +13,7 @@
  * @module
  */
 
-import type { SubtypeDefault, Verb } from '../cli/surface';
+import { type SubtypeDefault, type Verb, defaultSubtypeId } from '../cli/surface';
 import { ErrUsage } from '../errors';
 import type { Plugin } from '../plugins/types';
 
@@ -70,7 +70,7 @@ export function readSubtypeArgs(
   if (subtypes.length < 2) return undefined;
   const named = explicit ?? shortcuts[0]?.id;
   if (named !== undefined) return named;
-  return subtypeDefault === 'first' ? subtypes[0]?.id : undefined;
+  return defaultSubtypeId(subtypes, subtypeDefault);
 }
 
 // Every subtype entry that declared a shortcut flag, in manifest order.

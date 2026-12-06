@@ -97,29 +97,38 @@ export interface BundleTab {
   place(index: number): void;
 }
 
-/** The tab's cursors over the read in `load`, with each package judged by `checks`. */
+/**
+ * The tab's cursors over the read in `load`, with each package judged by
+ * `checks`, and the bundle table kept to the names that hold `filter` (#558).
+ */
 export function useBundleTab(
   load: BundleLoad,
   plugins: readonly Plugin[],
   checks: ReadonlyMap<string, BackendCheck>,
+  filter: string,
 ): BundleTab {
   const [cursor, setCursor] = useState<Cursor>({ at: 0, packageAt: 0, supplier: 0 });
   // Keys that land in one frame each move the cursor the one before left.
   const latest = useRef(cursor);
   latest.current = cursor;
   const entries = load.state.step === 'done' ? load.state.entries : [];
-  const view = tabView(entries, cursor, plugins, checks);
+  const view = tabView(entries, cursor, plugins, checks, filter);
   const move = (next: Cursor) => {
     latest.current = next;
     setCursor(next);
   };
   const step = (taken: CursorStep, page: number) =>
     move(
-      stepCursor(latest.current, tabView(entries, latest.current, plugins, checks), taken, page),
+      stepCursor(
+        latest.current,
+        tabView(entries, latest.current, plugins, checks, filter),
+        taken,
+        page,
+      ),
     );
   const place = (index: number) => {
     const now = latest.current;
-    const open = tabView(entries, now, plugins, checks).open !== undefined;
+    const open = tabView(entries, now, plugins, checks, filter).open !== undefined;
     move(open ? { ...now, packageAt: index } : { ...now, at: index });
   };
   return { view, step, place };

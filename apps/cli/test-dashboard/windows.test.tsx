@@ -10,7 +10,15 @@ import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
 import { KEPT_NOTE } from '../src/dashboard/dialog';
 import { DEFAULT_THEME, GLYPHS, SPINNER_FRAMES } from '../src/ui/theme';
-import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
+import {
+  TAB,
+  type View,
+  openDoctor,
+  openTab,
+  pressAlt,
+  pressKey,
+  renderDashboard,
+} from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
 async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
@@ -52,13 +60,13 @@ describe('the floating windows', () => {
         await view.answer();
         const dashboard = view.captureCharFrame();
 
-        await pressKey(view, key);
+        await pressAlt(view, key);
         await view.answer();
         expect(view.captureCharFrame()).toContain(titled(name));
         await view.pressEscape();
         expect(view.captureCharFrame()).toBe(dashboard);
 
-        await pressKey(view, key);
+        await pressAlt(view, key);
         await pressKey(view, 'q');
         expect(view.captureCharFrame()).toBe(dashboard);
         expect(view.quits).toEqual([]);
@@ -89,7 +97,7 @@ describe('the floating windows', () => {
       expect(view.captureCharFrame()).not.toContain('Checking for updates');
 
       view.hold();
-      await pressKey(view, 'r');
+      await pressAlt(view, 'r');
       const again = view.captureCharFrame();
       expect(again).not.toContain('Checking for updates');
       expect(again).toContain('Checking 9 of 9 plugins');
@@ -134,7 +142,7 @@ describe('the floating windows', () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.npm);
-      await pressKey(view, 'u');
+      await pressAlt(view, 'u');
       await view.answer();
       const done = view.captureCharFrame();
       expect(done).toContain(titled('Update finished'));
@@ -162,7 +170,7 @@ describe('the floating windows', () => {
     try {
       await openTab(view, TAB.npm);
       view.hold();
-      await pressKey(view, 'u');
+      await pressAlt(view, 'u');
       // Any spinner frame, so the check does not hang on which frame is drawn.
       const spinner = `[${SPINNER_FRAMES.join('')}]`;
       expect(statusRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
@@ -178,7 +186,7 @@ describe('the floating windows', () => {
     const view = await renderDashboard(80, 24);
     try {
       await view.answer();
-      await pressKey(view, '?');
+      await pressAlt(view, '?');
       const first = statusRow(view);
       const [, rows = '0', total = '0'] = first.match(/(?:Lines 1 to |1-)(\d+) of (\d+)/) ?? [];
       expect(first).toMatch(/(Lines 1 to \d+ of \d+|1-\d+ of \d+)/);
@@ -219,7 +227,7 @@ describe('the floating windows', () => {
     try {
       if (window === 'Update finished') {
         await openTab(view, TAB.npm);
-        await pressKey(view, 'u');
+        await pressAlt(view, 'u');
         await view.answer();
       }
       expect(view.captureCharFrame()).toContain(titled(window));
@@ -239,7 +247,7 @@ describe('the floating windows', () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
-      await pressKey(view, 'A');
+      await pressAlt(view, 'A');
       const tag = ` v${ABOUT.version} `;
       const row =
         view
@@ -332,10 +340,10 @@ describe('the Actions menu and the Update all dialog', () => {
       try {
         await view.answer();
         // Every installed package, so table rows lie under the window at both sizes.
-        await pressKey(view, 'a');
+        await pressAlt(view, 'a');
         const dashboard = view.captureCharFrame();
         if (what === 'menu') await view.press(() => view.mockInput.pressEnter());
-        else await pressKey(view, 'U');
+        else await pressAlt(view, 'U');
         const frame = view.captureCharFrame();
         const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
         // The table stays drawn under the window.

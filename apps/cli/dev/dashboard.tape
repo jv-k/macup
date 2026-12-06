@@ -60,13 +60,14 @@ Sleep 400ms
 Space
 Sleep 800ms
 
-# Update the marked rows; the drawer streams the fake brew's output.
-Type "u"
+# Update the marked rows with Alt-u, since typing filters the table (#558);
+# the drawer streams the fake brew's output.
+Alt+u
 Sleep 5s
 
 Screenshot img/dashboard-final.png
 Sleep 1s
 
-# Quit: the session's report prints to scrollback.
-Type "q"
+# Quit with Alt-q: the session's report prints to scrollback.
+Alt+q
 Sleep 2s

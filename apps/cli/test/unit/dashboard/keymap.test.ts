@@ -22,6 +22,11 @@ const press = (name: string, mods: Partial<Key> = {}): Key => ({
   sequence: name.length === 1 ? name : '',
   ...mods,
 });
+/** The key that types `char`, as a terminal names it: a capital is its letter with shift. */
+const typing = (char: string, mods: Partial<Key> = {}): Key =>
+  press(char.toLowerCase(), { sequence: char, shift: char !== char.toLowerCase(), ...mods });
+/** Alt with the key that types `char`, as the kitty protocol reports it (#558). */
+const alt = (char: string): Key => typing(char, { meta: true });
 
 /** The ALL tab at rest: tracks, searches, the tracked view, no filter, no drawer, no verb. */
 const TABLE: Mode = {
@@ -74,76 +79,88 @@ describe('route', () => {
     ['ctrl+c quits', TABLE, press('c', { ctrl: true }), { kind: 'quit' }],
     // The search takes every other key, so Ctrl-C sits above every modal layer.
     ['ctrl+c quits from the search', FOUND, press('c', { ctrl: true }), { kind: 'quit' }],
-    ['q quits', TABLE, press('q'), { kind: 'quit' }],
-    ['? opens the help', TABLE, press('?'), { kind: 'open-window', window: 'help' }],
+    // #558: every shortcut at a table is Alt with the key it had.
+    ['alt+q quits', TABLE, alt('q'), { kind: 'quit' }],
+    ['alt+? opens the help', TABLE, alt('?'), { kind: 'open-window', window: 'help' }],
     // #446: the windows the top bar's buttons open, on capitals, past a and s.
+    ['alt+D opens the doctor', TABLE, alt('D'), { kind: 'open-window', window: 'doctor' }],
+    ['alt+S opens the system facts', TABLE, alt('S'), { kind: 'open-window', window: 'system' }],
+    ['alt+A opens about', TABLE, alt('A'), { kind: 'open-window', window: 'about' }],
+    ['alt+I shows the info', TABLE, alt('I'), { kind: 'info' }],
+    ['alt+o shows a closed drawer', TABLE, alt('o'), { kind: 'output', to: 'open' }],
     [
-      'D opens the doctor',
-      TABLE,
-      press('d', { shift: true, sequence: 'D' }),
-      { kind: 'open-window', window: 'doctor' },
-    ],
-    [
-      'S opens the system facts',
-      TABLE,
-      press('s', { shift: true, sequence: 'S' }),
-      { kind: 'open-window', window: 'system' },
-    ],
-    [
-      'A opens about',
-      TABLE,
-      press('a', { shift: true, sequence: 'A' }),
-      { kind: 'open-window', window: 'about' },
-    ],
-    ['o shows a closed drawer', TABLE, press('o'), { kind: 'output', to: 'open' }],
-    [
-      'o gives an open drawer with room the scroll keys',
+      'alt+o gives an open drawer with room the scroll keys',
       on({ drawer: DRAWER }),
-      press('o'),
+      alt('o'),
       { kind: 'output', to: 'focus' },
     ],
     [
-      'o hides an open drawer with no room',
+      'alt+o hides an open drawer with no room',
       on({ drawer: { open: true, room: false, focused: false } }),
-      press('o'),
+      alt('o'),
       { kind: 'output', to: 'close' },
     ],
     ['tab moves to the next tab', TABLE, press('tab'), { kind: 'tab', step: 1 }],
-    // #535: c and C step through the themes, on every tab.
-    ['c picks the next theme', BUNDLES, press('c'), { kind: 'theme', step: 1 }],
-    [
-      'C picks the previous theme',
-      TABLE,
-      press('c', { shift: true, sequence: 'C' }),
-      { kind: 'theme', step: -1 },
-    ],
+    // #535: alt+c and alt+C step through the themes, on every tab.
+    ['alt+c picks the next theme', BUNDLES, alt('c'), { kind: 'theme', step: 1 }],
+    ['alt+C picks the previous theme', TABLE, alt('C'), { kind: 'theme', step: -1 }],
     ['shift+tab moves back a tab', TABLE, press('tab', { shift: true }), { kind: 'tab', step: -1 }],
-    ['3 opens the third tab', TABLE, press('3'), { kind: 'open-tab', index: 2 }],
+    ['alt+3 opens the third tab', TABLE, alt('3'), { kind: 'open-tab', index: 2 }],
+    // A terminal without the kitty protocol sends Alt as an Escape before the key.
     [
-      'esc clears a kept filter',
+      'alt+u from a terminal without the kitty protocol updates',
+      TABLE,
+      press('u', { meta: true, sequence: '\x1bu' }),
+      { kind: 'update' },
+    ],
+    // #558: Escape steps back, to the filter, then the marks, then quitting.
+    [
+      'esc clears the filter',
       on({}, { filtered: true }),
       press('escape'),
       { kind: 'clear-filter' },
     ],
+    [
+      'esc clears the filter before the marks',
+      on({}, { filtered: true, marked: true }),
+      press('escape'),
+      { kind: 'clear-filter' },
+    ],
     ['esc clears the marks', on({}, { marked: true }), press('escape'), { kind: 'clear-marks' }],
+    ['esc quits from a table at rest', TABLE, press('escape'), { kind: 'quit' }],
+    [
+      "esc clears the bundle table's filter",
+      { ...BUNDLES, tab: { kind: 'bundles', open: false, filtered: true } },
+      press('escape'),
+      { kind: 'clear-filter' },
+    ],
+    ['esc quits from the bundle table', BUNDLES, press('escape'), { kind: 'quit' }],
+    [
+      'backspace edits the filter',
+      on({}, { filtered: true }),
+      press('backspace'),
+      { kind: 'type' },
+    ],
     ['enter opens the actions', TABLE, press('return'), { kind: 'open-actions' }],
     ...(
       [
-        ['down', { kind: 'actions-move', step: 1 }],
-        ['k', { kind: 'actions-move', step: -1 }],
-        ['return', { kind: 'actions-run' }],
-        ['x', { kind: 'actions-key', id: 'untrack' }],
-        // r and d act only inside the menu: on the table r checks again (#534).
-        ['r', { kind: 'actions-key', id: 'reinstall' }],
-        ['d', { kind: 'actions-key', id: 'uninstall' }],
-        ['escape', { kind: 'actions-close' }],
+        ['down', press('down'), { kind: 'actions-move', step: 1 }],
+        ['k', typing('k'), { kind: 'actions-move', step: -1 }],
+        ['return', press('return'), { kind: 'actions-run' }],
+        ['x', typing('x'), { kind: 'actions-key', id: 'untrack' }],
+        // A modal layer keeps its bare keys, and Alt with one acts the same (#558).
+        ['alt+x', alt('x'), { kind: 'actions-key', id: 'untrack' }],
+        // r and d act only inside the menu: on the table alt+r checks again (#534).
+        ['r', typing('r'), { kind: 'actions-key', id: 'reinstall' }],
+        ['d', typing('d'), { kind: 'actions-key', id: 'uninstall' }],
+        ['escape', press('escape'), { kind: 'actions-close' }],
       ] as const
     ).map(
-      ([key, action]) =>
+      ([name, key, action]) =>
         [
-          `the Actions menu takes ${key}`,
+          `the Actions menu takes ${name}`,
           on({ modal: { kind: 'actions' } }),
-          press(key),
+          key,
           action,
         ] as const,
     ),
@@ -168,44 +185,23 @@ describe('route', () => {
           [`the ${kind} dialog takes ${key}`, on({ modal: { kind } }), press(key), action] as const,
       ),
     ),
-    [
-      'esc clears a kept filter before the marks',
-      on({}, { filtered: true, marked: true }),
-      press('escape'),
-      { kind: 'clear-filter' },
-    ],
-    ['j moves the cursor down', TABLE, press('j'), { kind: 'move', move: 'row-down' }],
+    ['down moves the cursor down', TABLE, press('down'), { kind: 'move', move: 'row-down' }],
     ['pgup moves a page up', TABLE, press('pageup'), { kind: 'move', move: 'page-up' }],
-    ['G jumps to the bottom', TABLE, press('g', { shift: true }), { kind: 'move', move: 'end' }],
-    ['/ starts the filter', TABLE, press('/'), { kind: 'filter' }],
-    ['a switches the view', TABLE, press('a'), { kind: 'view' }],
-    ['r checks again', TABLE, press('r'), { kind: 'check' }],
-    ['s opens the search', TABLE, press('s'), { kind: 'search' }],
+    ['end jumps to the bottom', TABLE, press('end'), { kind: 'move', move: 'end' }],
+    ['alt+a switches the view', TABLE, alt('a'), { kind: 'view' }],
+    ['alt+r checks again', TABLE, alt('r'), { kind: 'check' }],
+    ['alt+s opens the search', TABLE, alt('s'), { kind: 'search' }],
     [
-      's says a tab has no search',
+      'alt+s says a tab has no search',
       on({}, { searchable: false }),
-      press('s'),
+      alt('s'),
       { kind: 'no-search' },
     ],
     ['space marks the row', TABLE, press('space', { sequence: ' ' }), { kind: 'mark' }],
-    ['u updates', TABLE, press('u'), { kind: 'update' }],
-    ['U updates every outdated', TABLE, press('u', { shift: true }), { kind: 'update-all' }],
-    ['i installs', TABLE, press('i'), { kind: 'install' }],
-    ['t tracks or untracks', TABLE, press('t'), { kind: 'track' }],
-    // The filter being typed takes every key: Return keeps it, Escape clears it.
-    [
-      'the filter keeps on Return',
-      on({ modal: { kind: 'filter' } }),
-      press('return'),
-      { kind: 'keep-filter' },
-    ],
-    [
-      'the filter clears on Escape',
-      on({ modal: { kind: 'filter' } }),
-      press('escape'),
-      { kind: 'clear-filter' },
-    ],
-    ['the filter types q', on({ modal: { kind: 'filter' } }), press('q'), { kind: 'type' }],
+    ['alt+u updates', TABLE, alt('u'), { kind: 'update' }],
+    ['alt+U updates every outdated', TABLE, alt('U'), { kind: 'update-all' }],
+    ['alt+i installs', TABLE, alt('i'), { kind: 'install' }],
+    ['alt+t tracks or untracks', TABLE, alt('t'), { kind: 'track' }],
     // An untrack waiting to be confirmed: y untracks, q quits, any other key cancels.
     [
       'the confirmation untracks on y',
@@ -229,7 +225,7 @@ describe('route', () => {
     ['a window closes on Escape', win({ id: 'system' }), press('escape'), { kind: 'close-window' }],
     ['a window closes on q', win({ id: 'loading' }), press('q'), { kind: 'close-window' }],
     ['the help closes on ?', win({ id: 'help' }), press('?'), { kind: 'close-window' }],
-    // The drawer with the scroll keys takes them, Escape and o, and passes the rest down.
+    // The drawer with the scroll keys takes them, Escape and alt+o, and passes the rest down.
     [
       'the focused drawer scrolls on down',
       on({ drawer: FOCUSED }),
@@ -243,21 +239,21 @@ describe('route', () => {
       { kind: 'scroll', pane: 'drawer', move: 'end' },
     ],
     [
-      'the focused drawer gives the keys back on Escape, before a kept filter',
+      'the focused drawer gives the keys back on Escape, before the filter',
       on({ drawer: FOCUSED }, { filtered: true }),
       press('escape'),
       { kind: 'output', to: 'release' },
     ],
     [
-      'the focused drawer hides on o',
+      'the focused drawer hides on alt+o',
       on({ drawer: FOCUSED }),
-      press('o'),
+      alt('o'),
       { kind: 'output', to: 'close' },
     ],
     [
-      'the focused drawer passes u to the table',
+      'the focused drawer passes alt+u to the table',
       on({ drawer: FOCUSED }),
-      press('u'),
+      alt('u'),
       { kind: 'update' },
     ],
     // A window that pages: the scroll keys and space move its lines, r runs
@@ -277,7 +273,7 @@ describe('route', () => {
     [
       'the update goes to its end on G',
       win({ id: 'update', done: false }),
-      press('g', { shift: true }),
+      typing('G'),
       { kind: 'scroll', pane: 'window', move: 'end' },
     ],
     ['the doctor runs again on r', DOCTOR, press('r'), { kind: 'run-doctor' }],
@@ -289,9 +285,9 @@ describe('route', () => {
     ],
     // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
     [
-      'the bundle table moves on j',
+      'the bundle table moves on down',
       BUNDLES,
-      press('j'),
+      press('down'),
       { kind: 'bundle-cursor', step: { kind: 'move', move: 'row-down' } },
     ],
     [
@@ -300,7 +296,8 @@ describe('route', () => {
       press('return'),
       { kind: 'bundle-cursor', step: { kind: 'open' } },
     ],
-    // An open bundle: the scroll keys move through its packages, Escape goes back, f steps the supplier.
+    // An open bundle: the scroll keys move through its packages, Escape goes
+    // back, alt+f steps the supplier.
     [
       'an open bundle moves on end',
       BUNDLE,
@@ -314,26 +311,27 @@ describe('route', () => {
       { kind: 'bundle-cursor', step: { kind: 'back' } },
     ],
     [
-      'an open bundle steps its supplier on f',
+      'an open bundle steps its supplier on alt+f',
       BUNDLE,
-      press('f'),
+      alt('f'),
       { kind: 'bundle-cursor', step: { kind: 'supplier' } },
     ],
-    // i, u and x act on the open bundle, else the one at the cursor, and r reads the bundles again.
-    ['i installs a bundle', BUNDLES, press('i'), { kind: 'bundle-verb', verb: 'bundle-install' }],
+    // alt+i, alt+u and alt+x act on the open bundle, else the one at the
+    // cursor, and alt+r reads the bundles again.
+    ['alt+i installs a bundle', BUNDLES, alt('i'), { kind: 'bundle-verb', verb: 'bundle-install' }],
     [
-      'u updates the open bundle',
+      'alt+u updates the open bundle',
       BUNDLE,
-      press('u'),
+      alt('u'),
       { kind: 'bundle-verb', verb: 'bundle-update' },
     ],
     [
-      'x backs out a bundle',
+      'alt+x backs out a bundle',
       BUNDLES,
-      press('x'),
+      alt('x'),
       { kind: 'bundle-verb', verb: 'bundle-uninstall' },
     ],
-    ['r reads the bundles again', BUNDLES, press('r'), { kind: 'read-bundles' }],
+    ['alt+r reads the bundles again', BUNDLES, alt('r'), { kind: 'read-bundles' }],
     // A bundle's preview: q quits, Escape drops it, and once it shows the scroll
     // keys scroll it and the key from PREVIEW_CONFIRM runs it (ADR 0039).
     ['the preview quits on q', preview('bundle-install', false), press('q'), { kind: 'quit' }],
@@ -362,6 +360,19 @@ describe('route', () => {
     expect(route(mode, key)).toEqual(action);
   });
 
+  // Catches a table that runs a shortcut from its old bare key, or holds back
+  // a character the filter needs (#558): each types into the filter, on a
+  // package table, the bundle table, and past a drawer that has the scroll keys.
+  it.each(
+    [TABLE, BUNDLES, on({ drawer: FOCUSED })].flatMap((mode) =>
+      ['u', 'U', 'q', 'j', 'G', '/', '?', '@', '.', '-', '1', 'ü'].map(
+        (char) => [char, mode.tab.kind, mode] as const,
+      ),
+    ),
+  )('%s types into the filter on the %s tab', (char, _tab, mode) => {
+    expect(route(mode, typing(char))).toEqual({ kind: 'type' });
+  });
+
   // Catches a key map that lets a key through a layer that holds it, or
   // reach a binding of another tab or step.
   it.each([
@@ -369,12 +380,15 @@ describe('route', () => {
     ['the doctor does not run again while it checks', CHECKING, press('r')],
     ['an update still running does not copy', win({ id: 'update', done: false }), press('y')],
     ['the system window does not scroll', win({ id: 'system' }), press('down')],
-    ['the bundles tab offers no U', BUNDLES, press('u', { shift: true })],
+    ['the bundles tab offers no alt+U', BUNDLES, alt('U')],
     ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
+    ['an open bundle takes no filter', BUNDLE, typing('x')],
+    ['backspace edits no empty filter', TABLE, press('backspace')],
+    ['alt with a key no binding names does nothing', TABLE, alt('z')],
     // A bare Enter must not delete software (ADR 0039).
     ['a back-out ignores Enter', preview('bundle-uninstall'), press('return')],
     ['a planned preview does not run', preview('bundle-install', false), press('return')],
-    // #535: a Ctrl or Super chord is not its key, though Alt with a key is.
+    // #535: a Ctrl or Super chord is not its key.
     ['ctrl+u does not update', TABLE, press('u', { ctrl: true })],
     ['super+u does not update', TABLE, press('u', { super: true })],
   ] as const)('answers nothing: %s', (_case, mode, key) => {
@@ -409,22 +423,34 @@ describe('altHeld', () => {
 
 /** The keys a verb runs from, which do nothing while one runs. */
 const VERB_KEYS = [
-  press('r'),
-  press('s'),
+  alt('r'),
+  alt('s'),
   press('space', { sequence: ' ' }),
-  press('u', { shift: true }),
-  press('u'),
-  press('i'),
-  press('t'),
+  alt('U'),
+  alt('u'),
+  alt('i'),
+  alt('t'),
 ];
 const caps = (mode: Mode): string[] => hints(mode).map((h) => h.key);
 
+/** The keys at the end of every main hint line, from Alt with o on. */
+const TAIL = ['alt+o Output 2', 'alt+D Doctor 4', 'alt+S System 3', 'alt+? Help -', 'alt+q Quit -'];
+/** The bundles tab's verb keys, under either of its layers. */
+const BUNDLE_VERBS = [
+  'alt+i Install 7',
+  'alt+u Update 6',
+  'alt+x Back out 5',
+  'alt+r Check 3',
+  ...TAIL,
+];
+
 describe('hints', () => {
   // Catches a hint line that drifts from what its mode answers to: q missing
-  // from the confirmation, o from the doctor, r offered while the doctor
-  // checks, a paging window that hides g, G or space, and a focused drawer
-  // that hides the keys it passes down or ranks them above its own, and a
-  // main bar without the D and S windows the top bar also opens (#543).
+  // from the confirmation, alt+o from the doctor, r offered while the doctor
+  // checks, a paging window that hides g, G or space, a focused drawer that
+  // hides the keys it passes down or ranks them above its own, a main bar
+  // without the D and S windows the top bar also opens (#543), and a table
+  // that names a bare shortcut where its key types into the filter (#558).
   it.each([
     [
       'the tracked view',
@@ -432,28 +458,41 @@ describe('hints', () => {
       [
         'tab Plugin 8',
         'shift+tab Back 1',
-        '1-9 Tab 2',
+        'alt+1-9 Tab 2',
         `${ARROW_KEYS} Move 13`,
         'space Mark 12',
-        '/ Filter 10',
-        'u Update 11',
-        'U All 4',
-        'i Install 5',
+        'type Filter 10',
+        'alt+u Update 11',
+        'alt+U All 4',
+        'alt+i Install 5',
         'enter Actions 7',
-        'c Theme 9',
-        't Untrack 9',
-        's Search 6',
-        'r Check 3',
-        'a View 7',
-        'o Output 2',
-        'I Info 2',
-        'D Doctor 4',
-        'S System 3',
-        '? Help -',
-        'q Quit -',
+        'alt+c Theme 9',
+        'alt+t Untrack 9',
+        'alt+s Search 6',
+        'alt+r Check 3',
+        'alt+a View 7',
+        'alt+o Output 2',
+        'alt+I Info 2',
+        ...TAIL.slice(1),
       ],
     ],
-    ['the filter being typed', on({ modal: { kind: 'filter' } }), ['enter Keep 1', 'esc Clear -']],
+    [
+      'a filter typed, a verb running',
+      on({ running: true }, { filtered: true }),
+      [
+        'tab Plugin 8',
+        'shift+tab Back 1',
+        'alt+1-9 Tab 2',
+        `${ARROW_KEYS} Move 13`,
+        'type Filter 10',
+        'esc Clear 10',
+        'alt+c Theme 9',
+        'alt+a View 7',
+        'alt+o Output 2',
+        'alt+I Info 2',
+        ...TAIL.slice(1),
+      ],
+    ],
     [
       'an untrack to confirm',
       on({ modal: { kind: 'confirm' } }),
@@ -477,39 +516,30 @@ describe('hints', () => {
         'pgup pgdn Page 22',
         'end Follow 23',
         'esc Back 21',
-        'o Hide 24',
+        'alt+o Hide 24',
         'tab Plugin 8',
         'shift+tab Back 1',
-        '1-9 Tab 2',
-        '/ Filter 10',
-        'c Theme 9',
-        'a View 7',
-        'I Info 2',
-        'D Doctor 4',
-        'S System 3',
-        '? Help -',
-        'q Quit -',
+        'alt+1-9 Tab 2',
+        'type Filter 10',
+        'alt+c Theme 9',
+        'alt+a View 7',
+        'alt+I Info 2',
+        ...TAIL.slice(1),
       ],
     ],
     [
-      'the bundle table',
-      BUNDLES,
+      'the bundle table, a filter typed',
+      { ...BUNDLES, tab: { kind: 'bundles', open: false, filtered: true } },
       [
         'tab Plugin 8',
         'shift+tab Back 1',
-        '1-9 Tab 2',
-        'c Theme 9',
+        'alt+1-9 Tab 2',
+        'alt+c Theme 9',
         `${ARROW_KEYS} Move 9`,
         'enter Open 4',
-        'i Install 7',
-        'u Update 6',
-        'x Back out 5',
-        'r Check 3',
-        'o Output 2',
-        'D Doctor 4',
-        'S System 3',
-        '? Help -',
-        'q Quit -',
+        'type Filter 10',
+        'esc Clear 10',
+        ...BUNDLE_VERBS,
       ],
     ],
     [
@@ -518,20 +548,12 @@ describe('hints', () => {
       [
         'tab Plugin 8',
         'shift+tab Back 1',
-        '1-9 Tab 2',
-        'c Theme 9',
+        'alt+1-9 Tab 2',
+        'alt+c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
-        'f Supplied by 4',
-        'i Install 7',
-        'u Update 6',
-        'x Back out 5',
-        'r Check 3',
-        'o Output 2',
-        'D Doctor 4',
-        'S System 3',
-        '? Help -',
-        'q Quit -',
+        'alt+f Supplied by 4',
+        ...BUNDLE_VERBS,
       ],
     ],
     ['a preview being planned', preview('bundle-install', false), ['esc Cancel -', 'q Quit -']],
@@ -569,13 +591,14 @@ describe('hints', () => {
     expect(hints(mode).map((h) => `${h.key} ${h.action} ${h.drop ?? '-'}`)).toEqual(line);
   });
 
-  // Catches a hint word that ignores the mode: t and a name what they do in the view on show.
-  // The owner's bar (#445): t follows the view, and a always reads View.
-  it('words t and a for everything installed', () => {
+  // Catches a hint word that ignores the mode: alt+t and alt+a name what they
+  // do in the view on show. The owner's bar (#445): alt+t follows the view,
+  // and alt+a always reads View.
+  it('words alt+t and alt+a for everything installed', () => {
     const words = hints(on({}, { view: 'installed' })).filter(
-      (h) => h.key === 't' || h.key === 'a',
+      (h) => h.key === 'alt+t' || h.key === 'alt+a',
     );
-    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['t Track', 'a View']);
+    expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['alt+t Track', 'alt+a View']);
   });
 
   // Catches the dead hints of the gallery's "drawer, a verb running": the
@@ -586,13 +609,40 @@ describe('hints', () => {
       'the table',
       on({ running: true, drawer: DRAWER }),
       VERB_KEYS,
-      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'c', 'a', 'o', 'I', 'D', 'S', '?', 'q'],
+      [
+        'tab',
+        'shift+tab',
+        'alt+1-9',
+        ARROW_KEYS,
+        'type',
+        'alt+c',
+        'alt+a',
+        'alt+o',
+        'alt+I',
+        'alt+D',
+        'alt+S',
+        'alt+?',
+        'alt+q',
+      ],
     ],
     [
       'an open bundle',
       { ...BUNDLE, running: true },
-      [press('r'), press('i'), press('u'), press('x')],
-      ['tab', 'shift+tab', '1-9', 'c', 'esc', ARROW_KEYS, 'f', 'o', 'D', 'S', '?', 'q'],
+      [alt('r'), alt('i'), alt('u'), alt('x')],
+      [
+        'tab',
+        'shift+tab',
+        'alt+1-9',
+        'alt+c',
+        'esc',
+        ARROW_KEYS,
+        'alt+f',
+        'alt+o',
+        'alt+D',
+        'alt+S',
+        'alt+?',
+        'alt+q',
+      ],
     ],
   ] as const)(
     'hides the verb keys on %s while a verb runs, and keeps the rest',
@@ -602,20 +652,21 @@ describe('hints', () => {
     },
   );
 
-  // Catches a tab that cannot track (Xcode, System) offering a or t.
-  it('offers neither a nor t on a tab that cannot track', () => {
+  // Catches a tab that cannot track (Xcode, System) offering alt+a or alt+t.
+  it('offers neither alt+a nor alt+t on a tab that cannot track', () => {
     const mode = on({}, { trackable: false });
-    expect(route(mode, press('a'))).toBeUndefined();
-    expect(route(mode, press('t'))).toBeUndefined();
-    expect(caps(mode)).not.toContain('a');
-    expect(caps(mode)).not.toContain('t');
+    expect(route(mode, alt('a'))).toBeUndefined();
+    expect(route(mode, alt('t'))).toBeUndefined();
+    expect(caps(mode)).not.toContain('alt+a');
+    expect(caps(mode)).not.toContain('alt+t');
   });
 });
 
 describe('helpGroups', () => {
   // Catches a help row lost, misgrouped, or listed twice where several
-  // layers share it, a key listed in two rows (#446), and the install
-  // preview's Enter left out of the help (#480).
+  // layers share it, a key listed in two rows (#446), the install
+  // preview's Enter left out of the help (#480), and a shortcut named bare
+  // where a table types it into the filter (#558).
   it('lists each key once, by group', () => {
     const groups = helpGroups();
     expect(groups).toEqual([
@@ -624,11 +675,15 @@ describe('helpGroups', () => {
         keys: [
           ['tab', 'Next tab'],
           ['shift+tab', 'Previous tab'],
-          ['1-9', 'Open a tab by its place'],
-          [`${ARROW_KEYS} j k`, 'Move the cursor'],
+          ['alt+1-9', 'Open a tab by its place'],
+          [ARROW_KEYS, 'Move the cursor'],
           ['pgup pgdn', 'Move a page'],
-          ['home g', 'Jump to the top'],
-          ['end G', 'Jump to the bottom'],
+          ['home', 'Jump to the top'],
+          ['end', 'Jump to the bottom'],
+          [
+            'j k g G',
+            'Move a row, or jump to the top or the bottom, in a window, a menu or a preview',
+          ],
           ['enter', 'Open actions or bundles, track a search result, or run a preview'],
         ],
       },
@@ -636,19 +691,19 @@ describe('helpGroups', () => {
         head: 'Select',
         keys: [
           ['space', 'Mark the row, or page down in a window'],
-          ['/', 'Filter by name'],
+          ['type backspace', 'Filter the table by name as you type, and take a character off it'],
         ],
       },
       {
         head: 'Act',
         keys: [
-          ['u', 'Update'],
-          ['U', 'Update all outdated'],
-          ['i', 'Install'],
-          ['x', 'Back out a bundle'],
-          ['t', 'Track or untrack'],
-          ['s', 'Search and track'],
-          ['r', 'Check again, run the doctor again, or reinstall in the actions'],
+          ['alt+u', 'Update'],
+          ['alt+U', 'Update all outdated'],
+          ['alt+i', 'Install'],
+          ['alt+x', 'Back out a bundle'],
+          ['alt+t', 'Track or untrack'],
+          ['alt+s', 'Search and track'],
+          ['alt+r', 'Check again, run the doctor again, or reinstall in the actions'],
           ['y', 'Confirm a question, or copy a finished update'],
           ['d', 'Uninstall, in the actions'],
         ],
@@ -656,22 +711,22 @@ describe('helpGroups', () => {
       {
         head: 'View',
         keys: [
-          ['a', 'Tracked or all installed'],
-          ['f', 'Bundle packages by supplier'],
-          ['o', 'Show, scroll or hide output'],
-          ['c C', 'Next or previous theme'],
-          ['I', 'Show or hide what the backend says about the package'],
-          ['esc', 'Close the window, go back, or clear the marks or the filter'],
-          ['q', 'Close the window, or quit as ctrl+c does'],
+          ['alt+a', 'Tracked or all installed'],
+          ['alt+f', 'Bundle packages by supplier'],
+          ['alt+o', 'Show, scroll or hide output'],
+          ['alt+c alt+C', 'Next or previous theme'],
+          ['alt+I', 'Show or hide what the backend says about the package'],
+          ['esc', 'Close the window or menu, go back, clear the filter or the marks, or quit'],
+          ['alt+q', 'Close the window, or quit as esc and ctrl+c do'],
         ],
       },
       {
         head: 'Windows',
         keys: [
-          ['D', 'Check the setup and show how to fix it'],
-          ['S', 'Show the facts about this Mac'],
-          ['A', 'Show the version, the author and the homepage'],
-          ['?', 'Show this help'],
+          ['alt+D', 'Check the setup and show how to fix it'],
+          ['alt+S', 'Show the facts about this Mac'],
+          ['alt+A', 'Show the version, the author and the homepage'],
+          ['alt+?', 'Show this help'],
         ],
       },
     ]);
@@ -680,56 +735,71 @@ describe('helpGroups', () => {
   });
 });
 
-/** The finite key set: each key, the hint cap that names it, and the word its help row lists. */
+/**
+ * The finite key set: each key, the hint cap that names it, and the word its
+ * help row lists. A bare key that acts only in a modal layer shares the row
+ * of Alt with it, which acts the same there (#558).
+ */
 const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
-  // ctrl+c shares q's help row, which names it.
-  { key: press('c', { ctrl: true }), help: 'q' },
-  { key: press('q'), cap: 'q', help: 'q' },
-  { key: press('?'), cap: '?', help: '?' },
-  { key: press('o'), cap: 'o', help: 'o' },
+  // ctrl+c shares alt+q's help row, which names it.
+  { key: press('c', { ctrl: true }), help: 'alt+q' },
+  { key: typing('q'), cap: 'q', help: 'alt+q' },
+  { key: alt('q'), cap: 'alt+q', help: 'alt+q' },
+  { key: typing('?'), help: 'alt+?' },
+  { key: alt('?'), cap: 'alt+?', help: 'alt+?' },
+  { key: alt('o'), cap: 'alt+o', help: 'alt+o' },
   { key: press('tab'), cap: 'tab', help: 'tab' },
   { key: press('tab', { shift: true }), cap: 'shift+tab', help: 'shift+tab' },
   { key: press('escape'), cap: 'esc', help: 'esc' },
   { key: press('return'), cap: 'enter', help: 'enter' },
   { key: press('up'), cap: ARROW_KEYS, help: ARROW_KEYS },
   { key: press('down'), cap: ARROW_KEYS, help: ARROW_KEYS },
-  { key: press('j'), help: 'j' },
-  { key: press('k'), help: 'k' },
+  { key: typing('j'), help: 'j' },
+  { key: typing('k'), help: 'k' },
   { key: press('pageup'), cap: 'pgup pgdn', help: 'pgup' },
   { key: press('pagedown'), cap: 'pgup pgdn', help: 'pgdn' },
   { key: press('home'), help: 'home' },
-  { key: press('g'), cap: 'g', help: 'g' },
+  { key: typing('g'), cap: 'g', help: 'g' },
   { key: press('end'), cap: 'end', help: 'end' },
-  { key: press('g', { shift: true }), cap: 'G', help: 'G' },
+  { key: typing('G'), cap: 'G', help: 'G' },
   { key: press('space', { sequence: ' ' }), cap: 'space', help: 'space' },
-  { key: press('/'), cap: '/', help: '/' },
-  { key: press('a'), cap: 'a', help: 'a' },
-  { key: press('r'), cap: 'r', help: 'r' },
-  { key: press('d'), help: 'd' },
-  { key: press('s'), cap: 's', help: 's' },
-  { key: press('u', { shift: true }), cap: 'U', help: 'U' },
-  { key: press('u'), cap: 'u', help: 'u' },
-  { key: press('i'), cap: 'i', help: 'i' },
-  { key: press('t'), cap: 't', help: 't' },
-  { key: press('y'), cap: 'y', help: 'y' },
-  { key: press('x'), cap: 'x', help: 'x' },
-  { key: press('f'), cap: 'f', help: 'f' },
-  { key: press('1'), cap: '1-9', help: '1-9' },
-  { key: press('9'), cap: '1-9', help: '1-9' },
-  { key: press('d', { shift: true, sequence: 'D' }), cap: 'D', help: 'D' },
-  { key: press('s', { shift: true, sequence: 'S' }), cap: 'S', help: 'S' },
-  { key: press('i', { shift: true, sequence: 'I' }), cap: 'I', help: 'I' },
-  { key: press('a', { shift: true, sequence: 'A' }), help: 'A' },
-  { key: press('c'), cap: 'c', help: 'c' },
-  { key: press('c', { shift: true, sequence: 'C' }), help: 'C' },
+  { key: press('backspace'), help: 'backspace' },
+  // The cap names every key that types, so a click on it sends none.
+  { key: typing('/'), cap: 'type', help: 'type' },
+  { key: typing('z'), cap: 'type', help: 'type' },
+  { key: alt('a'), cap: 'alt+a', help: 'alt+a' },
+  { key: typing('r'), cap: 'r', help: 'alt+r' },
+  { key: alt('r'), cap: 'alt+r', help: 'alt+r' },
+  { key: typing('d'), help: 'd' },
+  { key: alt('s'), cap: 'alt+s', help: 'alt+s' },
+  { key: alt('U'), cap: 'alt+U', help: 'alt+U' },
+  { key: typing('u'), help: 'alt+u' },
+  { key: alt('u'), cap: 'alt+u', help: 'alt+u' },
+  { key: typing('i'), help: 'alt+i' },
+  { key: alt('i'), cap: 'alt+i', help: 'alt+i' },
+  { key: typing('t'), help: 'alt+t' },
+  { key: alt('t'), cap: 'alt+t', help: 'alt+t' },
+  { key: typing('y'), cap: 'y', help: 'y' },
+  { key: typing('x'), help: 'alt+t' },
+  { key: alt('x'), cap: 'alt+x', help: 'alt+x' },
+  { key: alt('f'), cap: 'alt+f', help: 'alt+f' },
+  { key: alt('1'), cap: 'alt+1-9', help: 'alt+1-9' },
+  { key: alt('9'), cap: 'alt+1-9', help: 'alt+1-9' },
+  { key: alt('D'), cap: 'alt+D', help: 'alt+D' },
+  { key: alt('S'), cap: 'alt+S', help: 'alt+S' },
+  { key: typing('I'), help: 'alt+I' },
+  { key: alt('I'), cap: 'alt+I', help: 'alt+I' },
+  { key: alt('A'), help: 'alt+A' },
+  { key: alt('c'), cap: 'alt+c', help: 'alt+c' },
+  { key: alt('C'), help: 'alt+C' },
 ];
 
 /**
  * A key no binding names. Only a layer that takes any key routes it, and a
  * key that routes as it does is that layer's "any key", which needs no help
- * row of its own: the filter types it, the confirmation cancels on it.
+ * row of its own: a table's filter types it, the confirmation cancels on it.
  */
-const ANY = press('z');
+const ANY = typing('z');
 
 const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],
@@ -738,13 +808,17 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ["Uninstall's dialog", on({ modal: { kind: 'confirm-uninstall' } })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
-  ['a kept filter', on({}, { filtered: true })],
+  ['a filter typed', on({}, { filtered: true })],
   ['a verb running', on({ running: true })],
   ['a verb running, the drawer open', on({ running: true, drawer: DRAWER })],
   ['the drawer open, no room', on({ drawer: { open: true, room: false, focused: false } })],
   ['the drawer focused', on({ drawer: FOCUSED })],
-  ['the drawer focused, a kept filter', on({ drawer: FOCUSED }, { filtered: true })],
+  ['the drawer focused, a filter typed', on({ drawer: FOCUSED }, { filtered: true })],
   ['the bundle table', BUNDLES],
+  [
+    'the bundle table, a filter typed',
+    { ...BUNDLES, tab: { kind: 'bundles', open: false, filtered: true } },
+  ],
   ['an open bundle', BUNDLE],
   ['an open bundle, a verb running', { ...BUNDLE, running: true }],
   ['the bundle table, the drawer focused', { ...BUNDLES, drawer: FOCUSED }],
@@ -756,11 +830,10 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the doctor window', DOCTOR],
   ['the doctor checking, a verb running', { ...CHECKING, running: true }],
   ['the help window', win({ id: 'help' })],
+  ['the info window', win({ id: 'info' })],
   ['a finished update window', win({ id: 'update', done: true })],
   ['the loading card', win({ id: 'loading' })],
-  ...(['confirm', 'filter'] as const).map(
-    (kind) => [`the ${kind} open`, on({ modal: { kind } })] as const,
-  ),
+  ['the confirm open', on({ modal: { kind: 'confirm' } })],
 ];
 
 describe('the sweep over every mode and key', () => {

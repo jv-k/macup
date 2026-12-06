@@ -1,6 +1,6 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`tracking from the full list switches a tab to everything installed on a, with a bullet on the tracked rows, and back 1`] = `
+exports[`tracking from the full list switches a tab to everything installed on alt+a, with a bullet on the tracked rows, and back 1`] = `
 "  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ BREW packages ────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -24,15 +24,15 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit 
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
 "
 `;
 
-exports[`tracking from the full list filters the table by a part of the name, shows the filter in the rule, and Escape clears it 1`] = `
+exports[`tracking from the full list filters the table at once as you type, shows the filter in the header, and Escape clears it 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                    /RIP  Update   Update all 5  1 / 2 │ 
+ │  Tracked 9  All installed 17                                             Filter: RIP  Update   Update all 5  1 / 2 │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep                                                brew      14.0.0                        ✔ Current       │ 
  │     typescript                                             npm       5.3.3      5.4.0              ↓ Outdated      │ 
@@ -52,6 +52,6 @@ exports[`tracking from the full list filters the table by a part of the name, sh
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
 "
 `;

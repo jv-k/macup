@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'bun:test';
 import { parse } from 'yaml';
 import { THEME_FLASH_MS } from '../src/dashboard/layout';
-import { APPLIST, type View, pressKey, renderDashboard } from './harness';
+import { APPLIST, type View, pressAlt, renderDashboard } from './harness';
 
 /** The colour the hint line draws q's key in, which follows the theme. */
 const keyInk = (view: View): string | undefined => view.styleOf('q Quit')[0]?.fg;
@@ -51,7 +51,7 @@ describe('theme cycling', () => {
     const view = await renderDashboard(120, 40, options);
     try {
       await view.answer();
-      await view.press(() => view.mockInput.pressKey('C'));
+      await pressAlt(view, 'C');
       const mono = view.captureCharFrame();
       expect(mono).toContain('Mono');
       expect(mono).toContain(note);
@@ -63,7 +63,7 @@ describe('theme cycling', () => {
       await view.wait(THEME_FLASH_MS);
       expect(view.captureCharFrame()).not.toContain(note);
 
-      await pressKey(view, 'c');
+      await pressAlt(view, 'c');
       const modern = view.captureCharFrame();
       expect(modern).toContain('Monokai Modern');
       expect(keyInk(view)).toBe(ink ?? monoInk);

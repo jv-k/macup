@@ -1,8 +1,8 @@
 // The key hints (#327, #543): the bottom bar opens with a pointed SHORTCUTS pill (#533),
 // each key is drawn in the muted colour with its action dimmer still, the
 // hint line fits its width by dropping hints in a fixed order, and
-// `? help  q quit` stays whole at its right end at every width. The Help
-// window that ? opens is in windows.test.tsx (#446).
+// `alt+? Help  alt+q Quit` stays whole at its right end at every width. The
+// Help window that alt+? opens is in windows.test.tsx (#446).
 
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
@@ -16,20 +16,20 @@ const hintLine = (frame: string): string => {
 };
 
 describe('the key hints', () => {
-  // The pill gives way at 22 columns, where it would crowd out ? Help and q Quit.
+  // The pill gives way at 25 columns, where it would crowd out alt+? Help and alt+q Quit.
   it.each([
-    [22, 12, false],
+    [25, 12, false],
     [80, 24, true],
     [120, 24, true],
     [200, 24, true],
   ])(
-    'fits the hint line to %i columns, ending with ? help and q quit',
+    'fits the hint line to %i columns, ending with alt+? Help and alt+q Quit',
     async (width, height, pill) => {
       const view = await renderDashboard(width, height);
       try {
         await view.answer();
         const line = hintLine(view.captureCharFrame());
-        expect(line).toEndWith('? Help  q Quit');
+        expect(line).toEndWith('alt+? Help  alt+q Quit');
         expect(line.startsWith(` SHORTCUTS ${GLYPHS.pillPoint} `)).toBe(pill);
         expect(line).toMatchSnapshot();
       } finally {
@@ -49,8 +49,8 @@ describe('the key hints', () => {
         { text: ' SHORTCUTS ', fg: '#2d2a2e', bg: '#939293', attributes: TextAttributes.BOLD },
         { text: GLYPHS.pillPoint, fg: '#939293', bg: '#2d2a2e', attributes: 0 },
       ]);
-      expect(view.styleOf('q Quit')).toEqual([
-        { text: 'q', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },
+      expect(view.styleOf('alt+q Quit')).toEqual([
+        { text: 'alt+q', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },
         { text: ' Quit', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.DIM },
       ]);
     } finally {

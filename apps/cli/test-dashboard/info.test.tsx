@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
 import type { FixtureEntry } from '../src/exec/fixtures';
 import { GLYPHS } from '../src/ui/theme';
-import { TAB, type View, openTab, pressKey, renderDashboard } from './harness';
+import { TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
 async function gesture(view: View, run: (mouse: View['mockMouse']) => Promise<void>) {
@@ -84,14 +84,14 @@ describe('the Info sidebar (#497)', () => {
       const button = locate(view, ' Info ');
       expect(heads(view)).toContain('Plugin');
 
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
       const frame = view.captureCharFrame();
       expect(frame).toContain(titled('Info git'));
       expect(frame).toContain('$ brew info git');
       expect(frame).toContain('==> Dependencies');
       expect(heads(view)).not.toContain('Plugin');
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(dashboard);
 
       await gesture(view, (m) => m.click(button.x + 1, button.y));
@@ -111,7 +111,7 @@ describe('the Info sidebar (#497)', () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
 
       view.hold();
@@ -157,7 +157,7 @@ describe('the Info sidebar (#497)', () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
       const command = locate(view, '$ brew info git');
       const before = sideThumbRows(view);
@@ -181,7 +181,7 @@ describe('the Info sidebar (#497)', () => {
       await openTab(view, TAB.go);
       await view.answer();
       view.hold();
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toContain(titled('Info golang.org/x/tools/gopls'));
       expect(view.captureCharFrame()).toContain('Running');
       expect(view.captureCharFrame()).not.toContain('$ go');
@@ -201,7 +201,7 @@ describe('the Info sidebar (#497)', () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.xcode);
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
       expect(view.captureCharFrame()).toContain('This backend has no info command.');
     } finally {
@@ -217,18 +217,18 @@ describe('the Info sidebar (#497)', () => {
       await view.answer();
       const dashboard = view.captureCharFrame();
 
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       await view.answer();
       expect(view.captureCharFrame()).toContain(titled('Info git'));
       expect(view.captureCharFrame()).toContain('$ brew info git');
       await view.pressEscape();
       expect(view.captureCharFrame()).toBe(dashboard);
 
-      await pressKey(view, 'I');
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
+      await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(dashboard);
 
-      await pressKey(view, 'I');
+      await pressAlt(view, 'I');
       // The screen's bottom left corner is outside the window.
       await gesture(view, (m) => m.click(0, 23));
       expect(view.captureCharFrame()).toBe(dashboard);

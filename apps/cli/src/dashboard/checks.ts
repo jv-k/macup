@@ -91,7 +91,7 @@ export function problemText(
     return `${what} ${todo}`;
   }
   // What to do comes before the backend's message, so a cut line keeps it.
-  const again = doing === 'check' ? ' Press r to check again.' : '';
+  const again = doing === 'check' ? ' Press alt+r to check again.' : '';
   return `The ${id} ${doing} failed.${again} ${errorMessage(err)}`;
 }
 
@@ -123,7 +123,7 @@ export async function checkBackend(
     if (err instanceof ProbeTimeoutError) {
       // No backend message to relay: the time limit is the whole story.
       const what = `The ${plugin.manifest.id} check took longer than ${seconds(timeoutMs)}.`;
-      return { state: 'timed-out', reason: `${what} Press r to check again.`, detail: what };
+      return { state: 'timed-out', reason: `${what} Press alt+r to check again.`, detail: what };
     }
     const state = err instanceof ErrPluginUnavailable ? 'unavailable' : 'failed';
     const reason = problemText(plugin, err, (cmd) => deps.exec.onPath(cmd));

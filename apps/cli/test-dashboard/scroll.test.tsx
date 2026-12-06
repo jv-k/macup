@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
-import { renderDashboard } from './harness';
+import { pressAlt, renderDashboard } from './harness';
 
 const names = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);
@@ -38,12 +38,12 @@ describe('scrolling', () => {
       await view.pressEscape();
       const long = `Long ${'output '.repeat(30)}finish`;
       await say([...Array.from({ length: 599 }, (_, i) => `Line ${i + 1}`), long]);
-      await view.press(() => view.mockInput.pressKey('o'));
+      await pressAlt(view, 'o');
       // The newest line wraps rather than being cut.
       expect(view.captureCharFrame()).toContain('finish');
 
       // o again scrolls the output, and Home goes back to the oldest line it keeps.
-      await view.press(() => view.mockInput.pressKey('o'));
+      await pressAlt(view, 'o');
       await view.press(() => view.mockInput.pressKey('HOME'));
       const oldest = view.captureCharFrame();
       expect(oldest).toMatch(/Line 101 /);
@@ -67,7 +67,7 @@ describe('scrolling', () => {
       expect(tail).not.toContain('new lines');
 
       // o a third time hides the drawer.
-      await view.press(() => view.mockInput.pressKey('o'));
+      await pressAlt(view, 'o');
       expect(view.captureCharFrame()).not.toContain('Newer 3');
     } finally {
       await view.dispose();

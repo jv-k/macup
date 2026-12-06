@@ -9,7 +9,7 @@ import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
 import { ABOUT } from '../src/dashboard/brand';
 import { KEPT_NOTE } from '../src/dashboard/dialog';
-import { DEFAULT_THEME, GLYPHS } from '../src/ui/theme';
+import { DEFAULT_THEME, GLYPHS, SPINNER_FRAMES } from '../src/ui/theme';
 import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
@@ -163,8 +163,9 @@ describe('the floating windows', () => {
       await openTab(view, TAB.npm);
       view.hold();
       await pressKey(view, 'u');
-      const row = statusRow(view);
-      expect(row).toMatch(/[◐◓◑◒] 1 \/ 1 Update typescript/);
+      // Any spinner frame, so the check does not hang on which frame is drawn.
+      const spinner = `[${SPINNER_FRAMES.join('')}]`;
+      expect(statusRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
       await view.answer();
     } finally {
       await view.dispose();

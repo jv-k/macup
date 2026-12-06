@@ -295,8 +295,11 @@ interface Binding {
     readonly word: string | ((mode: Mode) => string);
     readonly drop?: number;
   };
-  /** The help row, from {@link HELP}. Bindings that do one thing in several places share one row. */
-  readonly help?: HelpRow;
+  /**
+   * The help row, from {@link HELP}. Required, so every key that acts has one
+   * (ADR 0091). Bindings that do one thing in several places share one row.
+   */
+  readonly help: HelpRow;
 }
 
 /** The table, when the open tab is one. */
@@ -348,7 +351,7 @@ const HELP = {
   open: {
     group: 'Navigate',
     keys: 'enter',
-    says: 'Open actions or bundles, or track a search result',
+    says: 'Open actions or bundles, track a search result, or run a preview',
   },
   mark: { group: 'Select', keys: 'space', says: 'Mark the row, or page down in a window' },
   filter: { group: 'Select', keys: '/', says: 'Filter by name' },
@@ -384,16 +387,17 @@ const HELP = {
 
 /**
  * The key that runs each entry of the Actions menu inside it (`actions.ts`),
- * and the help row of the keys that act only there: on the table r checks
- * again, and d does nothing (#534).
+ * and its help row. An entry that does what its key does on the table shares
+ * that key's row. On the table r checks again and d does nothing, so their
+ * rows name the menu too (#534).
  */
-const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help?: HelpRow }>> = {
-  update: { key: 'u' },
-  install: { key: 'i' },
+const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help: HelpRow }>> = {
+  update: { key: 'u', help: HELP.update },
+  install: { key: 'i', help: HELP.install },
   reinstall: { key: 'r', help: HELP.check },
-  track: { key: 't' },
-  untrack: { key: 'x' },
-  info: { key: 'I' },
+  track: { key: 't', help: HELP.track },
+  untrack: { key: 'x', help: HELP.track },
+  info: { key: 'I', help: HELP.info },
   uninstall: { key: 'd', help: HELP.uninstall },
 };
 
@@ -468,6 +472,19 @@ const quits = (layer: LayerId): Binding => ({
   help: HELP.quit,
 });
 
+/**
+ * The matcher and help row for each key that runs a preview, in one place so
+ * neither can be missed. Enter shares the row of what it does elsewhere, so
+ * the help lists it once (#446), and a back-out's y shares the untrack's row.
+ */
+const PREVIEW_KEYS = {
+  enter: { takes: isReturn, help: HELP.open },
+  y: { takes: named('y'), help: HELP.confirm },
+} as const satisfies Record<
+  (typeof PREVIEW_CONFIRM)[BundlePreview['verb']],
+  Pick<Binding, 'takes' | 'help'>
+>;
+
 /** The preview open, when one is. */
 const previewing = (mode: Mode) => (mode.modal?.kind === 'preview' ? mode.modal : undefined);
 
@@ -526,6 +543,7 @@ const dialog = (
     takes: (key) => ['left', 'right', 'up', 'down', 'tab'].includes(key.name),
     live: always,
     action: () => ({ kind: 'dialog-focus' }),
+    help: HELP.row,
   },
   quits(layer),
 ];
@@ -841,7 +859,14 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.escape,
   },
   quits('confirm'),
-  { layer: 'confirm', takes: always, live: always, action: () => ({ kind: 'cancel' }) },
+  // The catch-all cancels as Escape does, so it shares Escape's row.
+  {
+    layer: 'confirm',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'cancel' }),
+    help: HELP.escape,
+  },
   // The Actions menu (#445): it holds every key but these. Its esc comes
   // first, so a narrow hint line keeps it.
   {
@@ -881,7 +906,7 @@ const BINDINGS: readonly Binding[] = [
       takes: typed(key),
       live: always,
       action: () => ({ kind: 'actions-key', id }),
-      ...(help === undefined ? {} : { help }),
+      help,
     }),
   ),
   quits('actions'),
@@ -981,11 +1006,10 @@ const BINDINGS: readonly Binding[] = [
   ...(Object.keys(PREVIEW_CONFIRM) as BundlePreview['verb'][]).map(
     (verb): Binding => ({
       layer: 'preview',
-      takes: PREVIEW_CONFIRM[verb] === 'enter' ? isReturn : named(PREVIEW_CONFIRM[verb]),
+      ...PREVIEW_KEYS[PREVIEW_CONFIRM[verb]],
       live: (mode) => previewing(mode)?.verb === verb && previewing(mode)?.shows === true,
       action: () => ({ kind: 'run-preview' }),
       hint: { cap: PREVIEW_CONFIRM[verb], word: PREVIEW_ACTION[verb] },
-      ...(PREVIEW_CONFIRM[verb] === 'y' ? { help: HELP.confirm } : {}),
     }),
   ),
   ...scrollBindings(
@@ -1080,7 +1104,7 @@ export function hints(mode: Mode): readonly KeyHint[] {
 
 /** Every key the Dashboard answers to, by group, each row once, in {@link HELP}'s order. */
 export function helpGroups(): readonly HelpGroup[] {
-  const used = new Set<HelpRow>(BINDINGS.flatMap((b) => (b.help === undefined ? [] : [b.help])));
+  const used = new Set<HelpRow>(BINDINGS.map((b) => b.help));
   const rows: readonly HelpRow[] = Object.values(HELP).filter((row) => used.has(row));
   return HEADS.map((head) => ({
     head,

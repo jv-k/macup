@@ -107,7 +107,7 @@ Backend verbs that act on the machine: install puts a package on the machine thr
 _Avoid_: upgrade (for update)
 
 **Install run / Update run**:
-One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface.
+One install or update across one or more backends, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each backend. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
 _Avoid_: mutation run, job, constituent
 
 **Backend batch**:

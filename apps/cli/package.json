@@ -41,7 +41,7 @@
   "homepage": "https://github.com/jv-k/macup",
   "scripts": {
     "build": "tsup",
-    "dev": "tsx src/cli.ts",
+    "dev": "bun src/cli.ts",
     "dev:watch": "tsup --watch --onSuccess 'echo built'",
     "test": "vitest run && bun test",
     "test:dashboard": "bun test",

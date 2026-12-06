@@ -17,7 +17,7 @@
 
 import { type AdoptedSet, claimsOn, openAdoptedSet, recordNames } from '../../../bundles/adopted';
 import { recordFor } from '../../../bundles/package';
-import { type ResidueRecord, samePackage, statePath } from '../../../bundles/state';
+import { type ResidueRecord, samePackage } from '../../../bundles/state';
 import { ConfigStore, adoptedSource } from '../../../config/store';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
@@ -176,16 +176,17 @@ export async function check(deps: CheckDeps): Promise<Section> {
     plugins: deps.plugins,
   });
   const results: CheckResult[] = [];
-  if (set.state === 'damaged') {
+  const { path, read } = set.state;
+  if (read.status === 'damaged') {
     results.push({
       level: 'error',
       label: 'state.yaml',
-      detail: `does not parse or fails its schema: ${set.stateIssues.join('; ')}`,
-      hint: `delete the file: ${statePath(deps.env, deps.home)}`,
+      detail: `does not parse or fails its schema: ${read.issues.join('; ')}`,
+      hint: `delete the file: ${path}`,
     });
   }
   results.push(...shadowFindings(set));
-  if (set.state !== 'damaged') {
+  if (read.status !== 'damaged') {
     results.push(
       ...danglingFindings(set),
       ...driftFindings(set),

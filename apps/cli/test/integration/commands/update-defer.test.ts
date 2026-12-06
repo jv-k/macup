@@ -3,7 +3,7 @@
 // the app. What the run holds back, dry or wet, is proven at the Update run
 // (test/integration/plugins/run.test.ts), which apps are open and how the
 // quit loop waits at the operations (test/integration/plugins/open-apps.test.ts),
-// and the deferred entry at the report (test/unit/commands/mutation-report.test.ts).
+// and the deferred entry at the report (test/unit/plugins/mutation-report.test.ts).
 // These cases own the verb's wiring: what it prints, what it asks, and what
 // it runs. The applist is a real one on disk and every subprocess is a fixture.
 

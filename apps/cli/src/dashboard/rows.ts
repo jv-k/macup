@@ -16,12 +16,7 @@
  */
 
 import type { ConfigStore } from '../config/store';
-import {
-  type TrackedStore,
-  identityRule,
-  sameTracked,
-  trackedMatches,
-} from '../plugins/operations';
+import { type TrackedStore, identityRule, sameTracked } from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
 import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
@@ -65,8 +60,9 @@ export function trackedPackages(plugins: readonly Plugin[], store: TableStore): 
       const subtype = manifest.subtypes?.find((s) => s.configKey === key)?.id;
       const kind = kindForConfigKey(manifest, key);
       for (const name of store.list(key)) {
-        const pin = pinFor(policy, name, subtype, identity);
+        // The id the tracked view gives a bundle label, so a pin on the app id holds its row (#485).
         const id = store.id?.(key, name);
+        const pin = pinFor(policy, { name, subtype, id }, identity);
         out.push({
           backend: manifest.id,
           name,
@@ -195,18 +191,20 @@ function rowsFor(
   const identity = identityRule(plugin.manifest);
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
-    // A listed name is tracked as `untrack` matches it, so brew's `foo` is the
-    // tracked `user/tap/foo` (#268). Of two entries it answers to, the row
-    // takes the first, and untracking it asks for the full spelling.
+    // A listed row is tracked as the tracked view finds it, through
+    // `sameTracked` (#486): by id where both carry one, so a bundle's
+    // relabelled App Store app is tracked, else by Package identity, so brew's
+    // `foo` is the tracked `user/tap/foo` (#268). The row takes the id match,
+    // else the entry `untrack` names first: the same spelling, else the first
+    // in file order, whose untrack asks for the full spelling. Untrack names
+    // the listed name either way.
     return check.statuses.map((status) => {
-      const { kind, name } = status.ref;
-      const ofKind = mine.filter((p) => p.kind === kind);
-      const [spelling] = trackedMatches(
-        ofKind.map((p) => p.name),
-        name,
-        identity,
-      );
-      const t = ofKind.find((p) => p.name === spelling);
+      const { kind, name, id } = status.ref;
+      const matches = mine.filter((p) => p.kind === kind && sameTracked(p, status.ref, identity));
+      const t =
+        matches.find((p) => p.id !== undefined && p.id === id) ??
+        matches.find((p) => p.name === name) ??
+        matches[0];
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
       return fromStatus(base(kind, name, t, subtype), status);

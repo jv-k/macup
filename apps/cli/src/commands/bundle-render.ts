@@ -16,10 +16,6 @@ import type { BundleInstallPlan } from '../bundles/install';
 import type { BundleSource } from '../bundles/resolve';
 import type { PackageRecord } from '../bundles/state';
 import type { BundleUpdateResult } from '../bundles/update';
-import { refKey } from '../plugins/operations';
-import type { Plugin } from '../plugins/types';
-import * as logui from '../ui/log';
-import { visualWidth } from '../ui/width';
 import {
   type MutationReport,
   type PackageOutcomeEntry,
@@ -27,7 +23,11 @@ import {
   type RenderOptions,
   renderTable,
   renderText,
-} from './mutation-report';
+} from '../plugins/mutation-report';
+import { refKey } from '../plugins/operations';
+import type { Plugin } from '../plugins/types';
+import * as logui from '../ui/log';
+import { visualWidth } from '../ui/width';
 
 /** `text` padded with spaces to `width` terminal columns, for a column of a bundle table. */
 export const pad = (text: string, width: number): string =>

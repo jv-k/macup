@@ -53,6 +53,11 @@ import type { TrackedRound } from '../bundles/tracked-store';
 import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
 import { withElevation } from '../commands/bundle-confirm';
 import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
+import type { RecordRun } from '../config/runs';
+import type { ApplistKey } from '../config/schema';
+import type { UiSink } from '../exec/streaming';
+import { type Elevation, elevating } from '../plugins/elevation';
+import { filterOutdated } from '../plugins/helpers';
 import {
   type MutationMode,
   type PackageOutcome,
@@ -64,14 +69,10 @@ import {
   outcomeWord,
   renderText,
   withheldLines,
-} from '../commands/mutation-report';
-import type { RecordRun } from '../config/runs';
-import type { ApplistKey } from '../config/schema';
-import type { UiSink } from '../exec/streaming';
-import { type Elevation, elevating } from '../plugins/elevation';
-import { filterOutdated } from '../plugins/helpers';
+} from '../plugins/mutation-report';
 import {
   type AfterLister,
+  type ApplistGroup,
   type ApplistStore,
   type ApplyOptions,
   type BatchResult,
@@ -84,11 +85,10 @@ import {
   planInstall,
   refKey,
   resolveInfoCommand,
-  resolveUntrack,
   runBatch,
   runInfoCommand,
-  trackPackages,
-  untrackPackages,
+  trackGroups,
+  untrackGroups,
 } from '../plugins/operations';
 import type { DeferredPackage, PluginRun } from '../plugins/plugin-run';
 import { errorMessage } from '../plugins/probe';
@@ -285,13 +285,6 @@ interface ApplistChange {
   readonly verb: 'track' | 'untrack';
   readonly key: ApplistKey;
   readonly names: readonly string[];
-}
-
-/** The rows of one backend and subtype: one applist key, one call to the operation. */
-interface Group {
-  readonly plugin: Plugin;
-  readonly subtype: string | undefined;
-  readonly names: string[];
 }
 
 /** What each verb is doing while it runs, as the drawer and the activity line say it. */
@@ -558,8 +551,8 @@ export class DashboardSession {
   }
 
   // The rows of each backend and subtype, in table order.
-  private groups(rows: readonly Row[]): Group[] {
-    const out = new Map<string, Group>();
+  private groups(rows: readonly Row[]): ApplistGroup[] {
+    const out = new Map<string, ApplistGroup & { names: string[] }>();
     for (const row of rows) {
       const plugin = this.plugin(row.backend);
       if (plugin === undefined) continue;
@@ -618,34 +611,22 @@ export class DashboardSession {
         );
         return this.apply(plan, changing);
       }
+      // A selection's groups save once together, so a failed save or an
+      // ambiguous name in one group leaves every group as it was (#408, #441).
       case 'untrack': {
         const groups = this.groups(request.rows.filter((r) => r.tracked));
-        // Each write is one group's, so every group resolves first: an
-        // ambiguous name in a later group would otherwise stop the selection
-        // after an earlier group had saved (#408).
-        for (const { plugin, subtype, names } of groups) {
-          resolveUntrack(plugin, this.deps.store, names, subtype);
-        }
-        let wrote = false;
-        for (const { plugin, subtype, names } of groups) {
-          wrote = (await this.write('untrack', plugin, names, subtype)) || wrote;
-        }
-        return this.afterWrite(wrote);
+        return this.afterWrite(await this.write('untrack', groups));
       }
       case 'track': {
         if ('rows' in request) {
           const untracked = request.rows.filter((r) => !r.tracked);
-          let wrote = false;
-          for (const { plugin, subtype, names } of this.groups(untracked)) {
-            if (!canTrack(plugin)) continue;
-            wrote = (await this.write('track', plugin, names, subtype)) || wrote;
-          }
-          return this.afterWrite(wrote);
+          const groups = this.groups(untracked).filter((g) => canTrack(g.plugin));
+          return this.afterWrite(await this.write('track', groups));
         }
         const plugin = this.plugin(request.backend);
         const wrote =
           plugin !== undefined &&
-          (await this.write('track', plugin, request.names, request.subtype));
+          (await this.write('track', [{ plugin, subtype: request.subtype, names: request.names }]));
         return this.afterWrite(wrote);
       }
       case 'uninstall':
@@ -1017,29 +998,31 @@ export class DashboardSession {
     }
   }
 
-  // One applist write, recorded when it changed the applist. True when it did.
+  // One applist save over these groups, each group's change recorded when it
+  // changed the applist. True when any did.
   private async write(
     verb: 'track' | 'untrack',
-    plugin: Plugin,
-    names: readonly string[],
-    subtype: string | undefined,
+    groups: readonly ApplistGroup[],
   ): Promise<boolean> {
+    if (groups.length === 0) return false;
     const { store } = this.deps;
     const result =
-      verb === 'track'
-        ? await trackPackages(plugin, store, names, subtype)
-        : await untrackPackages(plugin, store, names, subtype);
+      verb === 'track' ? await trackGroups(store, groups) : await untrackGroups(store, groups);
     if (!result.saved) {
       this.say('bad', `Could not save the applist: ${errorMessage(result.error)}`);
       return false;
     }
-    const { key } = result.change;
-    const done = 'added' in result.change ? result.change.added : result.change.removed;
-    if (!result.changed || done.length === 0) return false;
-    const change: ApplistChange = { verb, key, names: done };
-    this.writes.push(change);
-    this.say('good', writeText(change));
-    return true;
+    if (!result.changed) return false;
+    let wrote = false;
+    for (const staged of result.change) {
+      const done = 'added' in staged ? staged.added : staged.removed;
+      if (done.length === 0) continue;
+      const change: ApplistChange = { verb, key: staged.key, names: done };
+      this.writes.push(change);
+      this.say('good', writeText(change));
+      wrote = true;
+    }
+    return wrote;
   }
 }
 

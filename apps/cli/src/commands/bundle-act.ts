@@ -44,6 +44,7 @@ import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { type ApplistRead, ConfigStore } from '../config/store';
 import { ErrUsage, MacupError } from '../errors';
 import { type Elevation, dryRunElevationNote } from '../plugins/elevation';
+import { exitCodeFor, withheldLines } from '../plugins/mutation-report';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { configKeyForSubtype } from '../plugins/subtype-table';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
@@ -61,7 +62,6 @@ import {
   surplusSection,
   updateTable,
 } from './bundle-render';
-import { exitCodeFor, withheldLines } from './mutation-report';
 import { readSubtypeArgs } from './verb-args';
 
 /** A bundle verb's handler: its parsed args, the run's deps, and how it asks. */

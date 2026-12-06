@@ -36,6 +36,7 @@ import { printErr } from '../ui/log';
 import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
+import { keepExitCode, viewOver } from './tracked';
 
 // `rc=$?` (not `status=$?`): $status is read-only in zsh and the
 // POSIX-ish body is shared between the zsh and bash snippets.
@@ -124,9 +125,7 @@ export function buildInitCommand(deps: CliDeps) {
           force: args.force === true,
           prune: args.prune === true,
         });
-        // The tracked view may already have failed the run (ADR 0080), and a
-        // clean scaffold must not undo that.
-        process.exitCode = Math.max(code, Number(process.exitCode ?? 0));
+        keepExitCode(code);
         return;
       }
 
@@ -187,7 +186,7 @@ async function runInitScaffoldAction(
   // applist (#433). It opens as a verb that acts, so a dangling bundle's line
   // prints once, with its fix. The prompt guard still counts literal names.
   const store = await deps.getStore();
-  const tracked = deps.trackedView ? await deps.trackedView(store, 'act') : store;
+  const tracked = await viewOver(deps, store, 'act');
   const trackedAlready = ApplistKeySchema.options.reduce((n, key) => n + store.list(key).length, 0);
 
   return runInitScaffold({

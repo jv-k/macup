@@ -614,7 +614,8 @@ describe('hints', () => {
 
 describe('helpGroups', () => {
   // Catches a help row lost, misgrouped, or listed twice where several
-  // layers share it, and a key listed in two rows (#446).
+  // layers share it, a key listed in two rows (#446), and the install
+  // preview's Enter left out of the help (#480).
   it('lists each key once, by group', () => {
     const groups = helpGroups();
     expect(groups).toEqual([
@@ -628,7 +629,7 @@ describe('helpGroups', () => {
           ['pgup pgdn', 'Move a page'],
           ['home g', 'Jump to the top'],
           ['end G', 'Jump to the bottom'],
-          ['enter', 'Open actions or bundles, or track a search result'],
+          ['enter', 'Open actions or bundles, track a search result, or run a preview'],
         ],
       },
       {

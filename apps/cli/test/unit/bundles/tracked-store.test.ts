@@ -13,6 +13,7 @@ import type { ApplistKey } from '../../../src/config/schema';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import type { PolicyStore } from '../../../src/plugins/operations';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
+import { ownName, pinFor } from '../../../src/plugins/selection';
 import { bundleSandbox } from '../../fixtures/bundle-sandbox';
 
 const FORMULAS = 'brew.formulas' as ApplistKey;
@@ -33,10 +34,7 @@ function bundle(ref: string, names: string[], over: Partial<AdoptedBundle> = {})
 function adopted(bundles: AdoptedBundle[], literal: string[] = []): AdoptedSet {
   return {
     bundles,
-    state: 'valid',
-    stateIssues: [],
-    stateFile: emptyState(),
-    statePath: '/nowhere/state.yaml',
+    state: { path: '/nowhere/state.yaml', read: { status: 'valid', state: emptyState() } },
     literal: literal.map(formula),
     stateOnly: [],
     noState: [],
@@ -46,10 +44,13 @@ function adopted(bundles: AdoptedBundle[], literal: string[] = []): AdoptedSet {
 }
 
 // The literal store, as a live object the test can write to after the view opens.
-function applistOf(tracked: Partial<Record<ApplistKey, string[]>>): PolicyStore {
+function applistOf(
+  tracked: Partial<Record<ApplistKey, string[]>>,
+  pins: Record<string, string> = {},
+): PolicyStore {
   return {
     list: (key) => tracked[key] ?? [],
-    selectionFor: () => ({ pinned: new Map(), skipped: new Set<string>() }),
+    selectionFor: () => ({ pinned: new Map(Object.entries(pins)), skipped: new Set<string>() }),
   };
 }
 
@@ -166,5 +167,25 @@ describe('trackedView selectionFor', () => {
     const policy = view.selectionFor('brew');
     expect([...policy.pinned]).toEqual([['git', '2.40']]);
     expect([...(policy.bySubtype?.keys() ?? [])]).toEqual(['casks']);
+  });
+
+  // #485: a bundle lists an App Store app by id under a label, so its pin on
+  // the label holds the app `mas list` prints under another name, and an
+  // applist pin on that id still wins.
+  it.each<{ case: string; applist: Record<string, string>; pin: string }>([
+    { case: 'the bundle pin on its label', applist: {}, pin: '13.0.0' },
+    {
+      case: 'an applist pin on its id, over the bundle pin',
+      applist: { '409183694': '12.0.0' },
+      pin: '12.0.0',
+    },
+  ])('holds the relabelled app at $case', ({ applist, pin }) => {
+    const slides = { target: 'appstore', name: 'Slides', id: '409183694' };
+    const pins = [{ target: 'appstore', name: 'Slides', version: '13.0.0' }];
+    const set = adopted([bundle('dev', [], { packages: [slides], pins })]);
+    const view = trackedView(applistOf({}, applist), set);
+
+    const keynote = { name: 'Keynote', id: '409183694' };
+    expect(pinFor(view.selectionFor('appstore'), keynote, ownName)).toBe(pin);
   });
 });

@@ -3051,7 +3051,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 62  │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 63  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3089,7 +3089,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   pgup pgdn   Move a page                                                                                │    │ 
  │    │   home g      Jump to the top                                                                            │    │ 
  │    │   end G       Jump to the bottom                                                                         │    │ 
- │    │   enter       Open actions or bundles, or track a search result                                          │    │ 
+ │    │   enter       Open actions or bundles, track a search result, or run a preview                           │    │ 
  │    │                                                                                                          │    │ 
  │    │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
@@ -3137,7 +3137,7 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
  │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
  │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
- │                                            │   enter       Open actions or bundles, or track a search result                                          ┃                                            │ 
+ │                                            │   enter       Open actions or bundles, track a search result, or run a preview                           ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -3199,7 +3199,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   A           Show the version, the author and the homepage                ┃ 
  │   ?           Show this help                                               ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 47 to 62 of 62  │ 
+ │  macup 1.0.0                                         Lines 48 to 63 of 63  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3278,7 +3278,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
  │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
  │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
- │                                            │   enter       Open actions or bundles, or track a search result                                          ┃                                            │ 
+ │                                            │   enter       Open actions or bundles, track a search result, or run a preview                           ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 

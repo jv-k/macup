@@ -800,8 +800,9 @@ export function Dashboard({
   const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
   // The confirm dialog while one is open, as its key layer, and the button
   // with the focus: 0 for yes. Update all's opens on yes, and Uninstall's
-  // (#534) holds the rows it removes and opens on Cancel.
-  const [asking, setAsking] = useState<
+  // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
+  // activity line instead, through `confirming` above.
+  const [dialog, setDialog] = useState<
     | { readonly kind: 'confirm-all'; readonly focus: 0 | 1 }
     | { readonly kind: 'confirm-uninstall'; readonly rows: readonly Row[]; readonly focus: 0 | 1 }
     | undefined
@@ -1060,19 +1061,19 @@ export function Dashboard({
     if (entry.id === 'info') return setInfoShown(true);
     if (entry.id === 'untrack') return setConfirming(entry.rows);
     if (entry.id === 'uninstall')
-      return setAsking({ kind: 'confirm-uninstall', rows: entry.rows, focus: 1 });
+      return setDialog({ kind: 'confirm-uninstall', rows: entry.rows, focus: 1 });
     start({ verb: entry.id, rows: entry.rows });
   };
   const uninstall = () => {
-    setAsking(undefined);
-    if (asking?.kind === 'confirm-uninstall') start({ verb: 'uninstall', rows: asking.rows });
+    setDialog(undefined);
+    if (dialog?.kind === 'confirm-uninstall') start({ verb: 'uninstall', rows: dialog.rows });
   };
 
   // The tracked packages on the tab with an update, which Update all updates.
   const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
   const outdated = trackedRows.filter((r) => r.state === 'outdated');
   const updateAll = () => {
-    setAsking(undefined);
+    setDialog(undefined);
     if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
     start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
   };
@@ -1142,8 +1143,8 @@ export function Dashboard({
             }
           : menu !== undefined
             ? { kind: 'actions' }
-            : asking !== undefined
-              ? { kind: asking.kind }
+            : dialog !== undefined
+              ? { kind: dialog.kind }
               : confirming !== undefined
                 ? { kind: 'confirm' }
                 : undefined;
@@ -1241,19 +1242,19 @@ export function Dashboard({
       // Alt with U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
         if (outdated.length === 0) return setNotice('Every tracked package here is current');
-        return setAsking({ kind: 'confirm-all', focus: 0 });
+        return setDialog({ kind: 'confirm-all', focus: 0 });
       case 'confirm-all':
         return updateAll();
       case 'press-dialog':
-        if (asking?.focus === 1) return setAsking(undefined);
-        return asking?.kind === 'confirm-uninstall' ? uninstall() : updateAll();
+        if (dialog?.focus === 1) return setDialog(undefined);
+        return dialog?.kind === 'confirm-uninstall' ? uninstall() : updateAll();
       case 'dialog-focus':
-        return setAsking((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
+        return setDialog((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
       case 'uninstall':
         return uninstall();
       case 'cancel-all':
       case 'cancel-uninstall':
-        return setAsking(undefined);
+        return setDialog(undefined);
       case 'open-actions':
         if (entries.length === 0) return setNotice('Nothing to do for this row');
         return setMenu({ cursor: runnable[0] ?? -1 });
@@ -1913,26 +1914,26 @@ export function Dashboard({
           onRun={runEntry}
           onClose={() => setMenu(undefined)}
         />
-      ) : asking?.kind === 'confirm-uninstall' ? (
+      ) : dialog?.kind === 'confirm-uninstall' ? (
         <UninstallDialog
-          rows={asking.rows}
-          focus={asking.focus}
+          rows={dialog.rows}
+          focus={dialog.focus}
           alt={alt}
           screen={screen}
           colors={theme}
           onYes={uninstall}
-          onNo={() => setAsking(undefined)}
+          onNo={() => setDialog(undefined)}
         />
-      ) : asking?.kind === 'confirm-all' ? (
+      ) : dialog?.kind === 'confirm-all' ? (
         <UpdateAllDialog
           rows={outdated}
           where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
-          focus={asking.focus}
+          focus={dialog.focus}
           alt={alt}
           screen={screen}
           colors={theme}
           onYes={updateAll}
-          onNo={() => setAsking(undefined)}
+          onNo={() => setDialog(undefined)}
         />
       ) : null}
       {themes.flash === undefined ? null : (

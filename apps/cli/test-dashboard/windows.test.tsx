@@ -475,6 +475,8 @@ describe('the Actions menu and the Update all dialog', () => {
       dialog: 'Update all',
       open: (view: View) => pressAlt(view, 'U'),
       pressed: 'Cancel',
+      // Cancel closes it with nothing run.
+      after: (frame: string, dashboard: string) => expect(frame).toBe(dashboard),
     },
     {
       dialog: 'Uninstall',
@@ -483,10 +485,11 @@ describe('the Actions menu and the Update all dialog', () => {
         await pressKey(view, 'd');
       },
       pressed: 'Uninstall',
+      after: (frame: string) => expect(frame).toContain(`Uninstalling${GLYPHS.ellipsis}`),
     },
   ])(
     'moves the $dialog dialog focus on an arrow, so enter presses $pressed',
-    async ({ dialog, open, pressed }) => {
+    async ({ dialog, open, after }) => {
       const view = await renderDashboard(120, 40);
       try {
         await view.answer();
@@ -496,8 +499,7 @@ describe('the Actions menu and the Update all dialog', () => {
         await view.press(() => view.mockInput.pressArrow('right'));
         view.hold();
         await view.press(() => view.mockInput.pressEnter());
-        if (pressed === 'Cancel') expect(view.captureCharFrame()).toBe(dashboard);
-        else expect(view.captureCharFrame()).toContain(`Uninstalling${GLYPHS.ellipsis}`);
+        after(view.captureCharFrame(), dashboard);
         await view.answer();
       } finally {
         await view.dispose();

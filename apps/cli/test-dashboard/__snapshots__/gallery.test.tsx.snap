@@ -1467,7 +1467,7 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
  │                                                                            │ 
  │   ✖ pnpm          list probe failed                                        │ 
  │                                                                            │ 
- │  Ran 5 checks                                         Lines 1 to 16 of 21  │ 
+ │  Ran 5 checks                                           Lines 1 → 16 / 21  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
@@ -1509,7 +1509,7 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  Ran 5 checks                                                                       Lines 1 to 21 of 21  │────┤ 
+ ├────│  Ran 5 checks                                                                         Lines 1 → 21 / 21  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -1552,7 +1552,7 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  Ran 5 checks                                                                       Lines 1 to 21 of 21  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  Ran 5 checks                                                                         Lines 1 → 21 / 21  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -1573,7 +1573,7 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  │     ↳ Run the checks again.                                                │ 
  │                                                                            │ 
   13 more rows the same as the one above
- │                                                         Lines 1 to 3 of 3  │ 
+ │                                                           Lines 1 → 3 / 3  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
@@ -1599,7 +1599,7 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ git│                                                                                                          │    │ 
- ├────│                                                                                       Lines 1 to 2 of 2  │────┤ 
+ ├────│                                                                                         Lines 1 → 2 / 2  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -1632,7 +1632,7 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│                                                                                       Lines 1 to 2 of 2  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│                                                                                         Lines 1 → 2 / 2  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3160,7 +3160,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 82  │ 
+ │  macup 1.0.0                                            Lines 1 → 16 / 82  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3207,7 +3207,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
       │   alt+1-9          Open a tab by its place                                                               │      
  ╭─ Se│   ↑↓               Move the cursor                                                                       │────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  macup 1.0.0                                                                        Lines 1 to 31 of 71  │────┤ 
+ ├────│  macup 1.0.0                                                                          Lines 1 → 31 / 71  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3275,7 +3275,7 @@ exports[`the gallery draws help window at 200x60 1`] = `
                                               │   alt+s            Search and track                                                                      │                                              
  ╭─ Selected ─────────────────────────────────│   alt+r            Check again, run the doctor again, or reinstall in the actions                        │────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  macup 1.0.0                                                                        Lines 1 to 51 of 71  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                          Lines 1 → 51 / 71  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3308,7 +3308,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   s                Star macup on GitHub, in About                          ┃ 
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 67 to 82 of 82  │ 
+ │  macup 1.0.0                                           Lines 67 → 82 / 82  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3355,7 +3355,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
       │   s                Star macup on GitHub, in About                                                        ┃      
  ╭─ Se│   alt+?            Show this help                                                                        ┃────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  macup 1.0.0                                                                       Lines 41 to 71 of 71  │────┤ 
+ ├────│  macup 1.0.0                                                                         Lines 41 → 71 / 71  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3423,7 +3423,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
                                               │   s                Star macup on GitHub, in About                                                        ┃                                              
  ╭─ Selected ─────────────────────────────────│   alt+?            Show this help                                                                        ┃────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  macup 1.0.0                                                                       Lines 21 to 71 of 71  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                         Lines 21 → 71 / 71  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3551,10 +3551,10 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
 "  9  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     D   S  
                                                                                 
  ╭─ Updating ─────────────────────────────────────────────────────────────────╮ 
- │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ──────────────────── npm ──  │ 
+ │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ───────────────────── npm ──  │ 
  │                                                                            │ 
   15 more rows the same as the one above
- │  ◐ 1 / 1 Update typescript                   Lines 1 to 1 of 1, following  │ 
+ │  ◐ 1 / 1 Update typescript                     Lines 1 → 1 / 1, following  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
@@ -3569,7 +3569,7 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
 "  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ NP╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
+ │  Tr│  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │/ 1 │ 
  │    │                                                                                                          │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
@@ -3578,7 +3578,7 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ typ│                                                                                                          │    │ 
- ├────│  ◐ 1 / 1 Update typescript                                                 Lines 1 to 1 of 1, following  │────┤ 
+ ├────│  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
@@ -3594,7 +3594,7 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────╭─ Updating ───────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 1  All installed 4                │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │               Update   Update all 1  1 / 1 │ 
+ │  Tracked 1  All installed 4                │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │               Update   Update all 1  1 / 1 │ 
  │     Name                                   │                                                                                                          │stalled  Latest     Pin     State           │ 
  │ ❯   typescript                             │                                                                                                          │3.3      5.4.0              ◐ Updating…     │ 
  │                                            │                                                                                                          │                                            │ 
@@ -3603,7 +3603,7 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
  │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  ◐ 1 / 1 Update typescript                                                 Lines 1 to 1 of 1, following  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │────────────────────────────────────────────┤ 
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
@@ -3619,7 +3619,7 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
 "  9  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›  D   S   ?  
                                                                                 
  ╭─ Update finished ──────────────────────────────────────────────────────────╮ 
- │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ──────────────────── npm ──  │ 
+ │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ───────────────────── npm ──  │ 
  │   │ updated typescript                                                     │ 
  │                                                                            │ 
  │   ✔ Updated: typescript                                                    │ 
@@ -3629,14 +3629,14 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
  │   ✔ Updated: 1 package                                                     │ 
  │                                                                            │ 
   8 more rows the same as the one above
- │                                      Copy to clipboard  Lines 1 to 8 of 8  │ 
+ │                                        Copy to clipboard  Lines 1 → 8 / 8  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close
 
 mono:
  1   9   ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›  D   S   ?  
-21  │                                     ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │ 
+21  │                                       ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │ 
 24   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close 
 "
 `;
@@ -3645,7 +3645,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
 "  9 PLUGINS  ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ NP╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │/ 1 │ 
+ │  Tr│  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │/ 1 │ 
  │    │   │ updated typescript                                                                                   │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │   ✔ Updated: typescript                                                                                  │    │ 
@@ -3659,7 +3659,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
  │ typ│                                                                                                          │    │ 
- ├────│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │────┤ 
+ ├────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3667,7 +3667,7 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
 
 mono:
  1   9 PLUGINS   ‹2 NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›      Info   Doctor   System   Help   About  
-36  ├────│                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │────┤ 
+36  ├────│                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │────┤ 
 40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;
@@ -3676,7 +3676,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                           macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ NPM packages ─────────────────────────────╭─ Update finished ────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 1  All installed 4                │  ── 1 of 1   Update typescript  5.3.3 → 5.4.0 ────────────────────────────────────────────────── npm ──  │               Update   Update all 0  1 / 1 │ 
+ │  Tracked 1  All installed 4                │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │               Update   Update all 0  1 / 1 │ 
  │     Name                                   │   │ updated typescript                                                                                   │stalled  Latest     Pin     State           │ 
  │ ❯   typescript                             │                                                                                                          │3.3                         ✔ Current       │ 
  │                                            │   ✔ Updated: typescript                                                                                  │                                            │ 
@@ -3690,7 +3690,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
  │ typescript  5.3.3   ✔ Current              │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│                                                                    Copy to clipboard  Lines 1 to 8 of 8  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────────────────────────────────────────────┤ 
  │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3698,7 +3698,7 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM ✔  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                           macup    Info   Doctor   System   Help   About  
-56  ├────────────────────────────────────────────│                                                                   ⟨Copy to clipboard⟩ Lines 1 to 8 of 8  │────────────────────────────────────────────┤ 
+56  ├────────────────────────────────────────────│                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │────────────────────────────────────────────┤ 
 60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
 "
 `;

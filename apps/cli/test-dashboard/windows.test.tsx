@@ -41,7 +41,7 @@ const titled = (title: string) => `─ ${title} ─`;
 const statusRow = (view: View): string =>
   [...view.captureCharFrame().split('\n')]
     .reverse()
-    .find((line) => /Lines \d+ to \d+ of \d+|\d+-\d+ of \d+/.test(line)) ?? '';
+    .find((line) => /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line)) ?? '';
 
 describe('the floating windows', () => {
   // Catches a window that one of its ways out cannot close, a top bar button
@@ -155,7 +155,7 @@ describe('the floating windows', () => {
       await view.answer();
       const done = view.captureCharFrame();
       expect(done).toContain(titled('Update finished'));
-      expect(done).toMatch(/── 1 of 1 {3}Update typescript {2}5\.3\.3 → 5\.4\.0 ─+ npm ──/);
+      expect(done).toMatch(/── 1 \/ 1 {3}Update typescript {2}5\.3\.3 → 5\.4\.0 ─+ npm ──/);
       expect(done).toContain(`${GLYPHS.success} Updated: typescript`);
       expect(done).toContain('── Summary ');
       expect(done).toContain('Copy to clipboard');
@@ -197,26 +197,24 @@ describe('the floating windows', () => {
       await view.answer();
       await pressAlt(view, '?');
       const first = statusRow(view);
-      const [, rows = '0', total = '0'] = first.match(/(?:Lines 1 to |1-)(\d+) of (\d+)/) ?? [];
-      expect(first).toMatch(/(Lines 1 to \d+ of \d+|1-\d+ of \d+)/);
+      const [, rows = '0', total = '0'] = first.match(/(?:Lines 1 → |1→)(\d+) \/ (\d+)/) ?? [];
+      expect(first).toMatch(/(Lines 1 → \d+ \/ \d+|1→\d+ \/ \d+)/);
       expect(Number(total)).toBeGreaterThan(Number(rows));
 
       await view.press(() => view.mockInput.pressKey(' '));
       expect(statusRow(view)).toMatch(
-        new RegExp(`(Lines ${Number(rows) + 1} to|${Number(rows) + 1}-)`),
+        new RegExp(`(Lines ${Number(rows) + 1} →|${Number(rows) + 1}→)`),
       );
       await view.press(() => view.mockInput.pressKey('G'));
-      expect(statusRow(view)).toMatch(
-        new RegExp(`(to ${total} of ${total}|-${total} of ${total})`),
-      );
+      expect(statusRow(view)).toMatch(new RegExp(`→ ?${total} / ${total}`));
       await view.press(() => view.mockInput.pressKey('g'));
       expect(statusRow(view)).toBe(first);
 
       const body = locate(view, 'About macup');
       await gesture(view, (m) => m.scroll(body.x, body.y + 2, 'down'));
-      expect(statusRow(view)).toMatch(/(Lines 4 to|4-)/);
+      expect(statusRow(view)).toMatch(/(Lines 4 →|4→)/);
       await view.press(() => view.mockInput.pressArrow('up'));
-      expect(statusRow(view)).toMatch(/(Lines 3 to|3-)/);
+      expect(statusRow(view)).toMatch(/(Lines 3 →|3→)/);
     } finally {
       await view.dispose();
     }

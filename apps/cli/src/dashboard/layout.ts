@@ -94,7 +94,7 @@ export const PAGER_STATUS_ROWS = 1;
 /** Cells a window line starts in from the window's padding: its glyph or its text (#446). */
 export const WINDOW_LINE_INDENT = 1;
 
-/** Cells between a heading rule's step count and its title, as in `── 3 of 11   Upgrade fd`. */
+/** Cells between a heading rule's step count and its title, as in `── 3 / 11   Upgrade fd`. */
 export const HEAD_LEAD_GAP = 3;
 
 /** Rule cells at either end of a heading rule. */

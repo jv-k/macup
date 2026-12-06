@@ -10,7 +10,8 @@
  * (`window-lines.ts`): a status row under the lines says where the view is.
  * System is a card of the machine's facts, About the wordmark and the
  * package's facts, and the loading card lists each plugin's check while the
- * first checks run, beside the Apple logo and the wordmark.
+ * first checks run, beside the Apple logo and the wordmark. Both draw the
+ * version as a plain square tag, dark text on the good colour (#535).
  *
  * Colours come from the theme's roles, the panel's fill and the shadow
  * included. A theme that paints no background fills a window with the
@@ -46,17 +47,17 @@ import {
   LOADING_LIST_CELLS,
   PAGER_STATUS_GAP,
   PAGER_STATUS_ROWS,
-  PILL_CAP_CELLS,
   PILL_PADDING,
   SHADOW_OFFSET_CELLS,
   SHADOW_OFFSET_ROWS,
   SMALL_WINDOW_MAX_WIDTH,
+  TAG_PADDING,
   WINDOW_BLOCK_GAP,
   WINDOW_BORDER,
   WINDOW_PADDING,
   spaces,
 } from './layout';
-import type { Palette } from './pill';
+import { AltCap, type Palette, altCapCells, brightFill } from './pill';
 import { fitWords } from './rows';
 import {
   WINDOW_FRAME_CELLS,
@@ -261,19 +262,26 @@ export function PagerWindow({
   );
 }
 
-/** A window button, as Copy to clipboard: its word on the cap's fill, or in brackets where there is none. */
+/**
+ * A window button, as Copy to clipboard: its word on the cap's fill, or in
+ * brackets where there is none, after its Alt key cap while Alt is held.
+ */
 export function WindowButton({
   label,
+  cap,
   colors,
   onPress,
 }: {
   label: string;
+  /** The key that presses it, shown while Alt is held (#535). */
+  cap?: string | undefined;
   colors: Palette;
   onPress: () => void;
 }): ReactNode {
   const pad = spaces(PILL_PADDING);
   return (
     <text wrapMode="none" onMouseDown={onPress}>
+      <AltCap cap={cap} colors={colors} />
       <span fg={colors.text} bg={colors.cap} attributes={TextAttributes.BOLD}>
         {colors.cap === undefined
           ? `${GLYPHS.capLeft}${label}${GLYPHS.capRight}`
@@ -283,8 +291,9 @@ export function WindowButton({
   );
 }
 
-/** Cells a {@link WindowButton} takes. */
-export const windowButtonCells = (label: string): number => visualWidth(label) + 2 * PILL_PADDING;
+/** Cells a {@link WindowButton} takes, its Alt key cap included when it shows one. */
+export const windowButtonCells = (label: string, cap?: string): number =>
+  altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
 
 /**
  * The System window (#446): the machine's facts as a card of two columns,
@@ -355,48 +364,26 @@ function BrandRow({
   );
 }
 
-/** A pill rounded at both ends, its words on `fill` in `ink`, or inverted where there is no fill. */
-function RoundPill({
-  text,
-  fill,
-  ink,
-}: { text: string; fill: ColorInput | undefined; ink: ColorInput | undefined }): ReactNode {
-  const body = `${spaces(PILL_PADDING)}${text}${spaces(PILL_PADDING)}`;
-  // With no fill there are no rounded ends to draw, so blanks keep their cells and the pill's place.
-  if (fill === undefined)
-    return (
-      <>
-        <span>{spaces(PILL_CAP_CELLS)}</span>
-        <span attributes={TextAttributes.INVERSE | TextAttributes.BOLD}>{body}</span>
-        <span>{spaces(PILL_CAP_CELLS)}</span>
-      </>
-    );
-  return (
-    <>
-      <span fg={fill}>{GLYPHS.pillLeft}</span>
-      <span fg={ink} bg={fill} attributes={TextAttributes.BOLD}>
-        {body}
-      </span>
-      <span fg={fill}>{GLYPHS.pillRight}</span>
-    </>
-  );
+/** The version, as its tag shows it. */
+const versionText = `v${ABOUT.version}`;
+
+/**
+ * The version tag (#535): the version on a plain square fill of the good
+ * colour in dark text, with no rounded or pointed ends, or inverted where
+ * the theme has no colour.
+ */
+function VersionTag({ colors }: { colors: Palette }): ReactNode {
+  const pad = spaces(TAG_PADDING);
+  return <span {...brightFill(colors, colors.good)}>{`${pad}${versionText}${pad}`}</span>;
 }
 
-/** Cells a {@link RoundPill} takes. */
-const roundPillCells = (text: string): number =>
-  visualWidth(text) + 2 * PILL_PADDING + 2 * PILL_CAP_CELLS;
-
-/** The version pill: the version in the good colour's fill, rounded at both ends. */
-const versionText = `v${ABOUT.version}`;
+/** Cells the {@link VersionTag} takes. */
+const VERSION_TAG_CELLS = visualWidth(versionText) + 2 * TAG_PADDING;
 
 /** Whether the theme has colour, so the brand draws its own colours. Under `mono` it is plain. */
 const hasColour = (colors: Palette): boolean => colors.good !== undefined;
 
-/** The ink on a filled pill: the screen's colour, or the selected pill's text where there is none. */
-const pillInk = (colors: Palette): ColorInput | undefined =>
-  colors.screen ?? colors.pillSelectedText;
-
-/** The wordmark with the version pill to its right, its middle row level with the pill. */
+/** The wordmark with the version tag to its right, its middle row level with the tag. */
 function WordmarkWithVersion({ colors }: { colors: Palette }): ReactNode {
   const rows = wordmark();
   return (
@@ -408,7 +395,7 @@ function WordmarkWithVersion({ colors }: { colors: Palette }): ReactNode {
           {y === 1 ? (
             <text wrapMode="none">
               {spaces(CONTROL_GAP)}
-              <RoundPill text={versionText} fill={colors.good} ink={pillInk(colors)} />
+              <VersionTag colors={colors} />
             </text>
           ) : null}
         </box>
@@ -417,13 +404,14 @@ function WordmarkWithVersion({ colors }: { colors: Palette }): ReactNode {
   );
 }
 
-/** Cells the wordmark and its version pill take. */
-const WORDMARK_ROW_CELLS = WORDMARK_WIDTH + CONTROL_GAP + roundPillCells(versionText);
+/** Cells the wordmark and its version tag take. */
+const WORDMARK_ROW_CELLS = WORDMARK_WIDTH + CONTROL_GAP + VERSION_TAG_CELLS;
 
 /**
- * The About window (#446): the wordmark, a `macup` pill and a version pill,
- * the package's description, then the author, the homepage and the licence
- * as bullet rows.
+ * The About window (#446): the wordmark, the version tag under it, the
+ * package's description, then the author, the homepage and the licence as
+ * bullet rows. The wordmark names macup, so no pill beside the tag says it
+ * again (#535).
  */
 export function AboutWindow({
   screen,
@@ -466,9 +454,7 @@ export function AboutWindow({
       ))}
       <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
       <text wrapMode="none">
-        <RoundPill text={ABOUT.name} fill={colors.pillSelected} ink={colors.pillSelectedText} />
-        {spaces(CONTROL_GAP)}
-        <RoundPill text={versionText} fill={colors.good} ink={pillInk(colors)} />
+        <VersionTag colors={colors} />
       </text>
       <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
       {description.map((line) => (

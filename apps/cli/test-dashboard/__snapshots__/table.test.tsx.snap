@@ -2,26 +2,26 @@
 
 exports[`package table draws the table checking 1`] = `
 "  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐  XCODE ◐  SYSTEM ◐  BUNDLES     D   S   ?  
-                   ╭─ Checking for updates ───────────────────────────────────────────────────────╮                     
- ╭─ Showing from al│                                                                              │───────────────────╮ 
- │  Tracked 5  All │  Checked 0 / 9 plugins                                            _.         │pdate all 0  1 / 5 │ 
- │     Name        │                                                                //s@:         │   State           │ 
- │ ❯   git         │  ◐ brew       Checking                                        (!~+           │   ◐ Checking      │ 
- │     ripgrep     │  ◐ npm        Checking                                _.+a=_     _.@lt.      │   ◐ Checking      │ 
- │     iterm2      │  ◐ pnpm       Checking                              [:@<>#o=><ty>\\:[vr<+:(.  │   ◐ Checking      │ 
- │     typescript  │  ◐ pip        Checking                             @/-/d.@a=<]>=><o#|:r=<    │   ◐ Checking      │ 
- │     turbo       │  ◐ go         Checking                            fo)/1#r:/*/(d_/"@/10)*     │   ◐ Checking      │ 
- │                 │  ◐ cargo      Checking                            tr@_(<>o.3#\\=*(<)+0#)1     │                   │ 
- │                 │  ◐ app store  Checking                             [o(=#n*a=>@\`#ol//+a)@     │                   │ 
- │                 │  ◐ xcode      Checking                              d=\\#\\<-)1())+lt:+=/f([   │                   │ 
- │                 │  ◐ system     Checking                               \\=e_<#_\\~_@+i#L#|@~r/s  │                   │ 
- │                 │                                                        {<(.r(#/s)*<>}a*      │                   │ 
- │                 │                                                                              │                   │ 
- ╰─────────────────│                                                  ┏┳┓┏━┓┏━╸╻ ╻┏━┓             │───────────────────╯ 
-                   │                                                  ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0   │                     
- ╭─ Selected ──────│                                                  ╹ ╹╹ ╹┗━╸┗━┛╹               │───────────────────╮ 
- │ git   ◐ Checking│                                                                              │                   │ 
- │  TRACKED   BREW ╰──────────────────────────────────────────────────────────────────────────────╯                   │ 
+                   ╭─ Checking for updates ──────────────────────────────────────────────────────╮                      
+ ╭─ Showing from al│                                                                             │────────────────────╮ 
+ │  Tracked 5  All │  Checked 0 / 9 plugins                                           _.         │Update all 0  1 / 5 │ 
+ │     Name        │                                                               //s@:         │    State           │ 
+ │ ❯   git         │  ◐ brew       Checking                                       (!~+           │    ◐ Checking      │ 
+ │     ripgrep     │  ◐ npm        Checking                               _.+a=_     _.@lt.      │    ◐ Checking      │ 
+ │     iterm2      │  ◐ pnpm       Checking                             [:@<>#o=><ty>\\:[vr<+:(.  │    ◐ Checking      │ 
+ │     typescript  │  ◐ pip        Checking                            @/-/d.@a=<]>=><o#|:r=<    │    ◐ Checking      │ 
+ │     turbo       │  ◐ go         Checking                           fo)/1#r:/*/(d_/"@/10)*     │    ◐ Checking      │ 
+ │                 │  ◐ cargo      Checking                           tr@_(<>o.3#\\=*(<)+0#)1     │                    │ 
+ │                 │  ◐ app store  Checking                            [o(=#n*a=>@\`#ol//+a)@     │                    │ 
+ │                 │  ◐ xcode      Checking                             d=\\#\\<-)1())+lt:+=/f([   │                    │ 
+ │                 │  ◐ system     Checking                              \\=e_<#_\\~_@+i#L#|@~r/s  │                    │ 
+ │                 │                                                       {<(.r(#/s)*<>}a*      │                    │ 
+ │                 │                                                                             │                    │ 
+ ╰─────────────────│                                                   ┏┳┓┏━┓┏━╸╻ ╻┏━┓           │────────────────────╯ 
+                   │                                                   ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0   │                      
+ ╭─ Selected ──────│                                                   ╹ ╹╹ ╹┗━╸┗━┛╹             │────────────────────╮ 
+ │ git   ◐ Checking│                                                                             │                    │ 
+ │  TRACKED   BREW ╰─────────────────────────────────────────────────────────────────────────────╯                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
                                                                                                               esc Close 
@@ -52,7 +52,7 @@ exports[`package table draws the table loaded 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  t Untrack  s Search  a View         ? Help  q Quit 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit 
 "
 `;
 
@@ -80,6 +80,6 @@ exports[`package table draws the table failed 1`] = `
  │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture…  │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
- tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  t Untrack  a View        ? Help  q Quit 
+ tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack  a View          ? Help  q Quit 
 "
 `;

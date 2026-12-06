@@ -150,6 +150,7 @@ such as `Lines 35 to 47 of 47`. The arrow keys, `j` and `k`, `pgup` and
 | `s`           | Search the backend's registry and track what you find        |
 | `a`           | Switch between tracked packages and everything installed     |
 | `o`           | Open the output drawer, scroll it, then close it             |
+| `c` `C`       | Switch to the next or the previous colour theme              |
 | `r`           | Check every backend again, or run the doctor again           |
 | `D`           | Open the Doctor window                                       |
 | `S`           | Open the System window                                       |
@@ -164,6 +165,12 @@ terminal's width. As the terminal narrows, hints leave it in a fixed order,
 and `? help` and `q quit` always stay at its right end. Each key is drawn as a
 key cap on a slight background. The `mono` theme draws it in bold between
 brackets instead.
+
+Hold `Alt` to see every key at once: each tab, button and menu entry shows the
+key that presses it, such as `1` on the `ALL` tab and `u` on Update, and `Alt`
+with a key presses it. This needs a terminal that speaks the kitty keyboard
+protocol, such as kitty, Ghostty or WezTerm. Other
+terminals show nothing while `Alt` is held.
 
 One verb runs at a time. While it runs, the table moves its cursor to the
 package being changed. An update streams the backend's output into the Update
@@ -184,6 +191,11 @@ The Monokai themes, Dracula and Tokyo Night paint their own background, so
 their text keeps a contrast of 4.5:1 or more on any terminal. The others draw
 on the terminal's background. On a terminal without 24-bit colour, the
 dashboard picks the nearest of the 256 colours.
+
+Press `c` in the dashboard for the next theme and `C` for the previous one.
+The new theme's name shows in the middle of the screen, and the dashboard saves
+it as `ui.theme` in the applist. A theme chosen with `--theme` lasts for that
+run only, so the dashboard saves nothing then.
 
 ## Track what you already have
 

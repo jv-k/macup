@@ -30,6 +30,11 @@
 // A frame can be read for its style as well as its characters: `styleOf`
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
+//
+// A dashboard can take its keys over the kitty keyboard protocol, as the
+// Dashboard asks a terminal for it, so a test can hold Alt down and let it go
+// (#535). A theme that c or C picks is saved through the same store, unless
+// the test says --theme chose the run's theme.
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -45,9 +50,11 @@ import { bundlesDir } from '../src/config/paths';
 import { Dashboard } from '../src/dashboard/app';
 import { loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
+import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
 import { DashboardSession } from '../src/dashboard/session';
 import { buildTabs } from '../src/dashboard/tabs';
+import { themeSaver } from '../src/dashboard/theme-flash';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
@@ -290,7 +297,15 @@ export interface RenderOptions {
   readonly bundles?: Readonly<Record<string, string>>;
   /** The text of `state.yaml`. No state file when absent. */
   readonly state?: string;
+  /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own. */
+  readonly kitty?: boolean;
+  /** Whether `--theme` chose the run's theme, so c and C save nothing. */
+  readonly themeForRun?: boolean;
 }
+
+/** The kitty protocol's left Alt key, pressed and let go. */
+const ALT_DOWN = '\x1b[57443;3u';
+const ALT_UP = '\x1b[57443;1:3u';
 
 /** The dashboard at `width` by `height`, after its first frame. Dispose it when done. */
 export async function renderDashboard(width: number, height: number, options: RenderOptions = {}) {
@@ -388,6 +403,13 @@ export async function renderDashboard(width: number, height: number, options: Re
     copies.push(text);
     return { via: 'osc52' } as const;
   };
+  // A theme save is in flight until the next `answer()`, as a check is.
+  const save = themeSaver(store);
+  const saveTheme = (theme: ThemeName) => {
+    const saved = save(theme);
+    inFlight.push(saved);
+    return saved;
+  };
   // The renderer's timers run on this clock, so a test moves time on rather than waiting.
   const clock = new ManualClock();
   const setup = await testRender(
@@ -400,11 +422,18 @@ export async function renderDashboard(width: number, height: number, options: Re
       copy={copy}
       bundles={bundles}
       session={session}
-      colors={THEMES[options.theme ?? DEFAULT_THEME].colors}
+      theme={options.theme ?? DEFAULT_THEME}
+      colorsFor={(theme) => THEMES[theme].colors}
+      {...(options.themeForRun ? {} : { saveTheme })}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
     />,
-    { width, height, clock },
+    {
+      width,
+      height,
+      clock,
+      ...(options.kitty ? { kittyKeyboard: true, useKittyKeyboard: KITTY_KEYBOARD } : {}),
+    },
   );
   await setup.renderOnce();
   return {
@@ -454,6 +483,13 @@ export async function renderDashboard(width: number, height: number, options: Re
     /** Press keys, then draw the frame. */
     async press(keys: () => void) {
       await act(async () => keys());
+      await setup.renderOnce();
+    },
+    /** Hold Alt down, or let it go, over the kitty protocol, then draw the frame. */
+    async alt(down: boolean) {
+      await act(async () => {
+        setup.renderer.stdin.emit('data', Buffer.from(down ? ALT_DOWN : ALT_UP));
+      });
       await setup.renderOnce();
     },
     /** Press a lone Escape, move the clock past the escape-sequence wait, then draw the frame. */

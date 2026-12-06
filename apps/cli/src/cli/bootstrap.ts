@@ -329,6 +329,7 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     verbose: input.verbose,
     debug: input.debug,
     color,
+    themeForRun: input.theme !== undefined,
     registry,
     resolvePaths,
     getStore,

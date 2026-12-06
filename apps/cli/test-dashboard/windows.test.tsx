@@ -5,7 +5,9 @@
 // the run and copies it, and the large windows page their lines.
 
 import { describe, expect, it } from 'bun:test';
+import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
+import { ABOUT } from '../src/dashboard/brand';
 import { GLYPHS } from '../src/ui/theme';
 import { TAB, type View, openDoctor, openTab, pressKey, renderDashboard } from './harness';
 
@@ -208,6 +210,29 @@ describe('the floating windows', () => {
       else await gesture(view, (m) => m.click(0, 39));
       expect(view.captureCharFrame()).not.toContain(titled(window));
       expect(view.quits).toEqual([]);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a version drawn as a rounded pill, or with a macup pill beside
+  // it again under the wordmark that already names macup (#535).
+  it('draws the version in About as a plain square tag, dark text on green', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      await pressKey(view, 'A');
+      const tag = ` v${ABOUT.version} `;
+      const row =
+        view
+          .captureCharFrame()
+          .split('\n')
+          .find((line) => line.includes(tag)) ?? '';
+      expect(row.replace(/│/g, '').trim()).toBe(tag.trim());
+      // Monokai Modern's background under its green, in bold.
+      expect(view.styleOf(tag)).toEqual([
+        { text: tag, fg: '#2d2a2e', bg: '#a9dc76', attributes: TextAttributes.BOLD },
+      ]);
     } finally {
       await view.dispose();
     }

@@ -103,9 +103,6 @@ export const HEAD_TITLE_GAP = 1;
 /** Rows one line of text takes, such as a pill row or the loading card's count (#446). */
 export const LINE_ROWS = 1;
 
-/** Cells each rounded end of a pill takes (#446). */
-export const PILL_CAP_CELLS = 1;
-
 /** The longest a check's name column grows in the Doctor window, past which a name is cut. */
 export const CHECK_NAME_MAX = 18;
 
@@ -144,6 +141,15 @@ export const WHEEL_ROWS = 3;
 
 /** Milliseconds between two presses on one row that make a double click. */
 export const DOUBLE_CLICK_MS = 400;
+
+/** Milliseconds a changed theme shows its name in the middle of the screen (#535). */
+export const THEME_FLASH_MS = 1500;
+
+/** Cells of padding either side of the key on an Alt key cap (#535). */
+export const ALT_CAP_PADDING = 1;
+
+/** Cells between an Alt key cap and the label whose key it shows (#535). */
+export const ALT_CAP_GAP = 1;
 
 /**
  * Cells between two tabs in the top bar, past the {@link TAB_PADDING} every

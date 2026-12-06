@@ -73,7 +73,7 @@ import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
 import type { Plugin } from '../plugins/types';
-import { GLYPHS, type Role } from '../ui/theme';
+import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
 import { Blank, NOTHING_SELECTED, NO_OUTPUT, tableBlank } from './blank';
@@ -104,8 +104,10 @@ import {
   type Mode,
   WINDOW_KEYS,
   type WindowId,
+  altHeld,
   helpGroups,
   hintKey,
+  isModifier,
   hints as keyMapHints,
   route,
 } from './keymap';
@@ -174,6 +176,7 @@ import {
 } from './size';
 import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
+import { ThemeFlash, useThemeCycle } from './theme-flash';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 import {
   type WindowLine,
@@ -212,8 +215,15 @@ export interface DashboardProps {
   readonly bundles: () => Promise<readonly BundleEntry[]>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
   readonly session: DashboardSession;
-  /** The theme's colour for each role, as SGR parameters from the theme tokens. */
-  readonly colors: Readonly<Record<Role, string>>;
+  /** The theme the Dashboard opens in, which c and C step from (#535). */
+  readonly theme: ThemeName;
+  /** A theme's colour for each role, as SGR parameters from the theme tokens. */
+  readonly colorsFor: (theme: ThemeName) => Readonly<Record<Role, string>>;
+  /**
+   * Save the theme c or C picked as the applist's `ui.theme` (#535). Absent
+   * when `--theme` chose the run's theme, so a pick lasts for this run only.
+   */
+  readonly saveTheme?: (theme: ThemeName) => Promise<void>;
   /** Whether pills get rounded powerline caps (`roundPills()`). */
   readonly roundPills: boolean;
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
@@ -699,7 +709,9 @@ export function Dashboard({
   copy,
   bundles: readBundles,
   session,
-  colors,
+  theme: firstTheme,
+  colorsFor,
+  saveTheme,
   roundPills,
   onQuit,
 }: DashboardProps): ReactNode {
@@ -739,6 +751,10 @@ export function Dashboard({
   // The verb running now, and the row key of the package it is changing.
   const [running, setRunning] = useState<VerbRequest['verb'] | undefined>();
   const [changing, setChanging] = useState<string | undefined>();
+  // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
+  const [alt, setAlt] = useState(false);
+  // The theme c and C step through, and the change flashing on screen (#535).
+  const themes = useThemeCycle(firstTheme, saveTheme, clock, setNotice);
   // The doctor's checks, for the Doctor and System windows.
   const doctor = useDoctor(runDoctor);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.
@@ -777,7 +793,7 @@ export function Dashboard({
       bundleLoad.state.step === 'loading',
     clock,
   );
-  const theme = palette(colors);
+  const theme = palette(colorsFor(themes.name));
   const tabId = tabs[selected]?.id ?? ALL_TAB;
   // The ALL tab can track when any backend can. Xcode, System and doctor cannot.
   const tracks = (backend: string): boolean =>
@@ -1054,6 +1070,8 @@ export function Dashboard({
         return clearFilter();
       case 'open-tab':
         return openTab(action.index);
+      case 'theme':
+        return themes.step(action.step);
       case 'move':
         return setCursor(scrollTo(action.move, at, rows.length, split.table));
       case 'scroll':
@@ -1164,7 +1182,15 @@ export function Dashboard({
     if (action?.kind !== 'search-key') setNotice(undefined);
     if (action !== undefined) dispatch(action, key);
   };
-  useKeyboard(press);
+  // Every key event says whether Alt is held, its release too. A modifier on
+  // its own, which the kitty protocol sends as a key, acts as nothing (#535).
+  useKeyboard(
+    (key) => {
+      setAlt(altHeld(key));
+      if (key.eventType !== 'release' && !isModifier(key)) press(key);
+    },
+    { release: true },
+  );
 
   // A click outside an overlay in the package card's place, or outside the
   // question on the activity line, closes it as Escape does. A click in the
@@ -1279,13 +1305,15 @@ export function Dashboard({
   ];
   const updateLabel = marks.marked.size > 0 ? `Update ${marks.marked.size} marked` : 'Update';
   const updateAllLabel = `Update all ${outdated.length}`;
+  // While Alt is held, each button shows the key that presses it (#535).
+  const capFor = (key: string): string | undefined => (alt ? key : undefined);
   const showCounter =
     counterText !== '' &&
     (trackable ? segmentCells(segments) : 0) +
       (filterText === '' ? 0 : visualWidth(filterText) + CONTROL_GAP) +
-      headerButtonCells(updateLabel) +
+      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
       CONTROL_GAP +
-      headerButtonCells(updateAllLabel) +
+      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)) +
       CONTROL_GAP +
       visualWidth(counterText) <=
       content;
@@ -1383,11 +1411,12 @@ export function Dashboard({
               node: (
                 <WindowButton
                   label={copyLabel}
+                  cap={capFor(BUTTON_KEYS.copy)}
                   colors={theme}
                   onPress={() => pressHint(BUTTON_KEYS.copy)}
                 />
               ),
-              cells: windowButtonCells(copyLabel),
+              cells: windowButtonCells(copyLabel, capFor(BUTTON_KEYS.copy)),
             }
           : undefined,
       )
@@ -1441,6 +1470,7 @@ export function Dashboard({
             cap,
             onPress: () => pressHint(cap),
           }))}
+          alt={alt}
           colors={theme}
           onOpen={openTab}
         />
@@ -1476,6 +1506,7 @@ export function Dashboard({
               }
               entries={entries}
               cursor={menu.cursor}
+              alt={alt}
               width={content}
               height={cardRows}
               colors={theme}
@@ -1486,6 +1517,7 @@ export function Dashboard({
               rows={outdated}
               where={tabId === ALL_TAB ? 'in every plugin' : `in ${label}`}
               focus={updatingAll.focus}
+              alt={alt}
               width={content}
               height={cardRows}
               colors={theme}
@@ -1540,6 +1572,7 @@ export function Dashboard({
                 )}
                 <HeaderButton
                   label={updateLabel}
+                  cap={capFor(BUTTON_KEYS.update)}
                   live={canUpdate}
                   colors={theme}
                   onPress={() => pressHint(BUTTON_KEYS.update)}
@@ -1547,6 +1580,7 @@ export function Dashboard({
                 <text>{spaces(CONTROL_GAP)}</text>
                 <HeaderButton
                   label={updateAllLabel}
+                  cap={capFor(BUTTON_KEYS.updateAll)}
                   live={outdated.length > 0 && running === undefined}
                   colors={theme}
                   onPress={() => pressHint(BUTTON_KEYS.updateAll)}
@@ -1641,6 +1675,9 @@ export function Dashboard({
         <HintLine hints={hints} width={inner} colors={theme} onPress={pressHint} />
       </box>
       {window}
+      {themes.flash === undefined ? null : (
+        <ThemeFlash change={themes.flash} screen={screen} colors={theme} />
+      )}
     </box>
   );
 }

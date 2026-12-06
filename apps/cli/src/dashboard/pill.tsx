@@ -7,13 +7,16 @@
  * theme with no colour leaves the pill to the terminal, inverted. The tab bar
  * and the overlays share it.
  *
+ * Here too is the Alt key cap (#535): the key that presses a button, tab or
+ * menu item, drawn to the left of its label while Alt is held.
+ *
  * @module
  */
 
 import { type ColorInput, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS, type Role } from '../ui/theme';
-import { PILL_CAP, PILL_PADDING, spaces } from './layout';
+import { ALT_CAP_GAP, ALT_CAP_PADDING, PILL_CAP, PILL_PADDING, spaces } from './layout';
 
 /** The theme's colour for each role, as the renderer takes it. */
 export type Palette = Readonly<Record<Role, ColorInput | undefined>>;
@@ -52,6 +55,47 @@ export function Pill({
       <span fg={fill}>{GLYPHS.pillLeft}</span>
       <span {...style}>{body}</span>
       <span fg={fill}>{GLYPHS.pillRight}</span>
+    </>
+  );
+}
+
+/** The ink on a filled tag or cap: the screen's colour, or the selected pill's text where there is none. */
+export const fillInk = (colors: Palette): ColorInput | undefined =>
+  colors.screen ?? colors.pillSelectedText;
+
+/**
+ * The style of a fill in `fill`, dark text in bold on it, or the terminal's
+ * own pair inverted where the theme gives no colour, as `mono` does. The Alt
+ * key caps and the version tag share it.
+ */
+export const brightFill = (colors: Palette, fill: ColorInput | undefined) =>
+  fill === undefined
+    ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
+    : { fg: fillInk(colors), bg: fill, attributes: TextAttributes.BOLD };
+
+export { altCapCells } from './size';
+
+/**
+ * The Alt key cap (#535): `cap` in bold on the accent, or inverted under a
+ * theme with no colour, then a gap before a bare label when `gap` asks for
+ * it ({@link altCapCells}). Nothing where there is no cap, so a caller passes
+ * the cap only while Alt is held.
+ */
+export function AltCap({
+  cap,
+  gap = false,
+  colors,
+}: {
+  cap: string | undefined;
+  gap?: boolean;
+  colors: Palette;
+}): ReactNode {
+  if (cap === undefined) return null;
+  const pad = spaces(ALT_CAP_PADDING);
+  return (
+    <>
+      <span {...brightFill(colors, colors.accent)}>{`${pad}${cap}${pad}`}</span>
+      {gap ? <span>{spaces(ALT_CAP_GAP)}</span> : null}
     </>
   );
 }

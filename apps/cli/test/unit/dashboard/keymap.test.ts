@@ -3,8 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  type AltKey,
   type Key,
   type Mode,
+  altHeld,
   helpGroups,
   hintKey,
   hints,
@@ -107,6 +109,14 @@ describe('route', () => {
       { kind: 'output', to: 'close' },
     ],
     ['tab moves to the next tab', TABLE, press('tab'), { kind: 'tab', step: 1 }],
+    // #535: c and C step through the themes, on every tab.
+    ['c picks the next theme', BUNDLES, press('c'), { kind: 'theme', step: 1 }],
+    [
+      'C picks the previous theme',
+      TABLE,
+      press('c', { shift: true, sequence: 'C' }),
+      { kind: 'theme', step: -1 },
+    ],
     ['shift+tab moves back a tab', TABLE, press('tab', { shift: true }), { kind: 'tab', step: -1 }],
     ['3 opens the third tab', TABLE, press('3'), { kind: 'open-tab', index: 2 }],
     [
@@ -358,8 +368,36 @@ describe('route', () => {
     // A bare Enter must not delete software (ADR 0039).
     ['a back-out ignores Enter', preview('bundle-uninstall'), press('return')],
     ['a planned preview does not run', preview('bundle-install', false), press('return')],
+    // #535: a Ctrl or Super chord is not its key, though Alt with a key is.
+    ['ctrl+u does not update', TABLE, press('u', { ctrl: true })],
+    ['super+u does not update', TABLE, press('u', { super: true })],
   ] as const)('answers nothing: %s', (_case, mode, key) => {
     expect(route(mode, key)).toBeUndefined();
+  });
+});
+
+describe('altHeld', () => {
+  const kitty = (name: string, mods: Partial<AltKey> = {}): AltKey => ({
+    ...press(name),
+    option: false,
+    eventType: 'press',
+    source: 'kitty',
+    ...mods,
+  });
+
+  // Catches an Alt release that leaves the caps on, a key without Alt that
+  // keeps them, and a terminal without the kitty protocol, which never says
+  // when Alt goes up, lighting them on an Escape-prefixed key (#535).
+  it.each([
+    ['an Alt press shows them', kitty('leftalt'), true],
+    ['the right Alt held down shows them', kitty('rightalt', { eventType: 'repeat' }), true],
+    ['an Alt release hides them', kitty('leftalt', { eventType: 'release', option: true }), false],
+    ['a key with Alt keeps them', kitty('u', { option: true }), true],
+    ['a key without Alt hides them', kitty('u'), false],
+    ['a release without Alt hides them', kitty('u', { eventType: 'release' }), false],
+    ['Alt from a terminal without the protocol shows none', kitty('u', { source: 'raw' }), false],
+  ] as const)('%s', (_case, key, held) => {
+    expect(altHeld(key)).toBe(held);
   });
 });
 
@@ -395,6 +433,7 @@ describe('hints', () => {
         'U All 4',
         'i Install 5',
         'enter Actions 7',
+        'c Theme 9',
         't Untrack 9',
         's Search 6',
         'r Check 3',
@@ -433,6 +472,7 @@ describe('hints', () => {
         'shift+tab Back 1',
         '1-9 Tab 2',
         '/ Filter 10',
+        'c Theme 9',
         'a View 7',
         '? Help -',
         'q Quit -',
@@ -445,6 +485,7 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
+        'c Theme 9',
         `${ARROW_KEYS} Move 9`,
         'enter Open 4',
         'i Install 7',
@@ -463,6 +504,7 @@ describe('hints', () => {
         'tab Plugin 8',
         'shift+tab Back 1',
         '1-9 Tab 2',
+        'c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
         'f Supplied by 4',
@@ -527,13 +569,13 @@ describe('hints', () => {
       'the table',
       on({ running: true, drawer: DRAWER }),
       VERB_KEYS,
-      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'a', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', ARROW_KEYS, '/', 'c', 'a', 'o', '?', 'q'],
     ],
     [
       'an open bundle',
       { ...BUNDLE, running: true },
       [press('r'), press('i'), press('u'), press('x')],
-      ['tab', 'shift+tab', '1-9', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
+      ['tab', 'shift+tab', '1-9', 'c', 'esc', ARROW_KEYS, 'f', 'o', '?', 'q'],
     ],
   ] as const)(
     'hides the verb keys on %s while a verb runs, and keeps the rest',
@@ -598,6 +640,7 @@ describe('helpGroups', () => {
           ['a', 'Tracked or all installed'],
           ['f', 'Bundle packages by supplier'],
           ['o', 'Show, scroll or hide output'],
+          ['c C', 'Next or previous theme'],
           ['esc', 'Close the window, go back, or clear the marks or the filter'],
           ['q', 'Close the window, or quit as ctrl+c does'],
         ],
@@ -655,7 +698,8 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: press('d', { shift: true, sequence: 'D' }), help: 'D' },
   { key: press('s', { shift: true, sequence: 'S' }), help: 'S' },
   { key: press('a', { shift: true, sequence: 'A' }), help: 'A' },
-  { key: press('c') },
+  { key: press('c'), cap: 'c', help: 'c' },
+  { key: press('c', { shift: true, sequence: 'C' }), help: 'C' },
 ];
 
 /**
@@ -663,7 +707,7 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
  * key that routes as it does is that layer's "any key", which needs no help
  * row of its own: the filter types it, the confirmation cancels on it.
  */
-const ANY = press('c');
+const ANY = press('z');
 
 const MODES: readonly (readonly [string, Mode])[] = [
   ['the table', TABLE],

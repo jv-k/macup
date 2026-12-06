@@ -10,6 +10,7 @@
  */
 
 import type { ExecRunner } from '../plugins/types';
+import { runSettled } from './run-settled';
 
 /** macup's page on GitHub, which the button opens. */
 export const GITHUB_URL = 'https://github.com/jv-k/macup';
@@ -27,14 +28,8 @@ export type StarOutcome =
 
 /** Open macup's GitHub page in the browser. Never rejects. */
 export async function openGitHub(deps: StarDeps): Promise<StarOutcome> {
-  try {
-    const result = await deps.exec.run('open', [GITHUB_URL], {
-      kind: 'query',
-      ...(deps.signal === undefined ? {} : { signal: deps.signal }),
-    });
-    if (result.exitCode === 0) return { opened: true };
-    return { opened: false, reason: result.stderr.trim() || `open exited ${result.exitCode}` };
-  } catch (err) {
-    return { opened: false, reason: err instanceof Error ? err.message : String(err) };
-  }
+  const run = await runSettled(deps.exec, 'open', [GITHUB_URL], {
+    ...(deps.signal === undefined ? {} : { signal: deps.signal }),
+  });
+  return run.ok ? { opened: true } : { opened: false, reason: run.reason };
 }

@@ -48,13 +48,12 @@ describe('copyText', () => {
   });
 
   // Catches a pbcopy that failed read as a copy, so the button says Copied
-  // when nothing reached the clipboard.
-  it.each([
-    { case: 'exits with a message', stderr: 'no pasteboard', exitCode: 1, says: 'no pasteboard' },
-    { case: 'exits without one', stderr: '', exitCode: 1, says: 'pbcopy exited 1' },
-  ])('says why when pbcopy $case', async ({ stderr, exitCode, says }) => {
-    const exec = recording([{ ...PBCOPY, result: { stdout: '', stderr, exitCode } }]);
+  // when nothing reached the clipboard. The reason's wording is runSettled's.
+  it('says why when pbcopy fails', async () => {
+    const exec = recording([
+      { ...PBCOPY, result: { stdout: '', stderr: 'no pasteboard', exitCode: 1 } },
+    ]);
     const outcome = await copyText('✔ Updated: git', { osc52: () => false, exec });
-    expect(outcome).toEqual({ via: 'none', reason: says });
+    expect(outcome).toEqual({ via: 'none', reason: 'no pasteboard' });
   });
 });

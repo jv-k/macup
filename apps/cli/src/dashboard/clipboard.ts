@@ -11,6 +11,7 @@
  */
 
 import type { ExecRunner } from '../plugins/types';
+import { runSettled } from './run-settled';
 
 /** What a copy needs: the terminal's OSC 52 write, and the runner for the fallback. */
 export interface ClipboardDeps {
@@ -28,15 +29,9 @@ export type CopyOutcome =
 /** Put `text` on the clipboard: OSC 52, else `pbcopy`. Never rejects. */
 export async function copyText(text: string, deps: ClipboardDeps): Promise<CopyOutcome> {
   if (deps.osc52(text)) return { via: 'osc52' };
-  try {
-    const result = await deps.exec.run('pbcopy', [], {
-      input: text,
-      kind: 'query',
-      ...(deps.signal === undefined ? {} : { signal: deps.signal }),
-    });
-    if (result.exitCode === 0) return { via: 'pbcopy' };
-    return { via: 'none', reason: result.stderr.trim() || `pbcopy exited ${result.exitCode}` };
-  } catch (err) {
-    return { via: 'none', reason: err instanceof Error ? err.message : String(err) };
-  }
+  const run = await runSettled(deps.exec, 'pbcopy', [], {
+    input: text,
+    ...(deps.signal === undefined ? {} : { signal: deps.signal }),
+  });
+  return run.ok ? { via: 'pbcopy' } : { via: 'none', reason: run.reason };
 }

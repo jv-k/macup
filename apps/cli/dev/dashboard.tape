@@ -45,6 +45,11 @@ Sleep 1500ms
 Type "./apps/cli/dev/sandbox.sh -q --fake-brew"
 Enter
 Sleep 2s
+# The subshell's rc files can put the real Homebrew first on PATH, as the CI
+# runner's do, so put the sandbox's bin, with its fake brew, back in front.
+Type `export PATH="$(dirname "$(command -v macup)"):$PATH"`
+Enter
+Sleep 300ms
 Type "clear"
 Enter
 Sleep 500ms

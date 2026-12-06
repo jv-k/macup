@@ -115,23 +115,17 @@ export function useBundleTab(
   const latest = useRef(cursor);
   latest.current = cursor;
   const entries = load.state.step === 'done' ? load.state.entries : [];
-  const view = tabView(entries, cursor, plugins, checks, filter);
+  const viewAt = (current: Cursor) => tabView(entries, current, plugins, checks, filter);
+  const view = viewAt(cursor);
   const move = (next: Cursor) => {
     latest.current = next;
     setCursor(next);
   };
   const step = (taken: CursorStep, page: number) =>
-    move(
-      stepCursor(
-        latest.current,
-        tabView(entries, latest.current, plugins, checks, filter),
-        taken,
-        page,
-      ),
-    );
+    move(stepCursor(latest.current, viewAt(latest.current), taken, page));
   const place = (index: number) => {
     const now = latest.current;
-    const open = tabView(entries, now, plugins, checks, filter).open !== undefined;
+    const open = viewAt(now).open !== undefined;
     move(open ? { ...now, packageAt: index } : { ...now, at: index });
   };
   return { view, step, place };

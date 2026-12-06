@@ -32,14 +32,14 @@ import { packageLine } from './bundle-render';
  */
 export interface BundlePrompts {
   /** True when a person can answer a prompt ({@link canPrompt}). */
-  readonly tty: () => boolean;
+  readonly canPrompt: () => boolean;
   readonly multiselect: typeof multiselect;
   readonly confirm: typeof confirm;
 }
 
 /** The live terminal and prompts. */
 export const LIVE_PROMPTS: BundlePrompts = {
-  tty: () => canPrompt(),
+  canPrompt: () => canPrompt(),
   multiselect,
   confirm,
 };
@@ -89,7 +89,7 @@ export function authorizeBundle(
 ): Promise<Elevation | undefined> {
   return authorizeRun(plugins, operation, deps.pluginContext.exec, {
     dryRun: false,
-    interactive: prompts.tty(),
+    interactive: prompts.canPrompt(),
     signal: deps.signal,
   });
 }
@@ -118,7 +118,7 @@ export async function confirmRemoval(
   if (consent.yes) {
     if (zap !== undefined) logui.print(logui.warning(zap));
   } else {
-    if (!prompts.tty()) {
+    if (!prompts.canPrompt()) {
       throw new MacupError(
         `\`macup ${consent.command}\` would remove ${rows.length} ${rows.length === 1 ? 'package' : 'packages'}, and there is no terminal to confirm it. Pass --yes to remove them.`,
       );

@@ -79,7 +79,7 @@ describe('update defers a package whose app is open (#254)', () => {
   ])('--no-defer $when updates every package, and quits the app only after a yes', async (row) => {
     const p = plugin();
     const { exec, run } = queuedRunner([lsappinfo(ITERM), lsappinfo()]);
-    const ask: Asker = { isTerminal: () => row.terminal, confirm: vi.fn(async () => row.answer) };
+    const ask: Asker = { canPrompt: () => row.terminal, confirm: vi.fn(async () => row.answer) };
     await runCommand(commandFor(p, applist, { exec, ask }), {
       rawArgs: ['--all', '--no-defer', ...row.args],
     });
@@ -116,7 +116,7 @@ describe('update defers a package whose app is open (#254)', () => {
       error: () => {},
       debug: () => {},
     };
-    const ask: Asker = { isTerminal: () => true, confirm: vi.fn(async () => true) };
+    const ask: Asker = { canPrompt: () => true, confirm: vi.fn(async () => true) };
     await runCommand(commandFor(p, applist, { exec, ask, log }), {
       rawArgs: ['--all', '--dry-run', '--no-defer', ...row.args],
     });

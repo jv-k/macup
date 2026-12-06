@@ -202,11 +202,11 @@ Alternatives considered: keep each one inside the package card and paint its own
 The owner's design pick for #444 adds a sidebar that shows what a backend says about the package at the cursor (#497). The info operation and the `info` verb it runs are ADR 0094's.
 
 - `I`, or the Info button in the top bar, shows or hides the Info sidebar. It is hidden at start. `i` stays Install. The key map owns the key, its hint and its help row, and the Actions menu offers "Show the info" when one row is its target.
-- The sidebar is a card on the right of the package card and the Selected card, a third of the width, from 36 to 48 columns. Its title is `Info <name>`, and its first line is the command after a faint `$`. A spinner shows while the command runs. The output follows a blank line, its `==>` heading lines in the accent colour. A long line wraps between words, and the rest of it sits two columns in, so a path or a URL that fits a row stays whole.
+- The sidebar is a card on the right of the package card and the Selected card, 41% of the width, from 43 to 58 columns. The owner widened it from a third, 36 to 48, in #445 Round 10 (2026-12-05). Its title is `Info <name>`, and its first line is the command after a faint `$`. A spinner shows while the command runs. The output follows a blank line, its `==>` heading lines in the accent colour. A long line wraps between words, and the rest of it sits two columns in, so a path or a URL that fits a row stays whole.
 - The table drops its Plugin column while the sidebar is open, and fits its other columns to the width left.
 - When the cursor moves, the sidebar runs the command for the new row. Each row keeps its result for the session, and a result that arrives after the cursor left its row is dropped, so the row runs its command again when the cursor comes back. A row whose backend has no info command says so.
 - The sidebar scrolls with the wheel, and draws a scroll track on its right border when its lines do not fit.
-- Below 100 columns, `I` opens the same lines as a floating window, which esc, q, `I` and a click outside close.
+- Below 110 columns (100 before #445 Round 10), `I` opens the same lines as a floating window, which esc, q, `I` and a click outside close.
 - A narrow top bar drops the Info button first, so one that keeps a single button keeps Doctor. The top bar amendment below puts Info first in the drawn order.
 
 Alternatives considered: replace the Selected card with the info. Rejected because the Selected card's tags read at a glance, and the info is a page. Run every row's command as the checks land. Rejected because each command is a query a person may never look at, and `mas info` and `npm view` go to the network.

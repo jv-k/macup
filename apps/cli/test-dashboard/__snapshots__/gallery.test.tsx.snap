@@ -1915,36 +1915,35 @@ mono:
 exports[`the gallery draws info sidebar at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
- ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
- │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
- │     Name                         Installed     Latest     State           │ │                                      │ 
- │ ❯   git                          2.40.0        2.43.0     ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled),    │ 
- │     ripgrep                      14.0.0                   ✔ Current       │ │   HEAD                               │ 
- │     iterm2                                                • Not installed │ │ Distributed revision control system  │ 
- │     typescript                   5.3.3         5.4.0      ↓ Outdated      │ │ https://git-scm.com                  │ 
- │     turbo                                                 ✖ Failed        │ │ Installed                            │ 
- │     Xcode                        15.2          15.4       ↓ Outdated      │ │ /opt/homebrew/Cellar/git/2.40.0      │ 
- │     Command Line Tools           15.0.0.0.1.…             ✔ Current       │ │   (1,671 files, 53.9MB) *            │ 
- │     macOS Sequoia 15.4-24E5228e                           ↓ Outdated      │ │   Poured from bottle using the       │ 
- │     Safari17.5-20H30SafariSeed1                           ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 │ 
- │                                                                           │ │   at 10:12:01                        │ 
- │                                                                           │ │ From:                                │ 
- │                                                                           │ │   https://github.com/Homebrew/homebr │ 
- │                                                                           │ │   ew-core/blob/HEAD/Formula/g/git.rb │ 
- │                                                                           │ │ License: GPL-2.0-only                │ 
- │                                                                           │ │ ==> Dependencies                     │ 
- │                                                                           │ │ Required: gettext ✔, pcre2 ✔         │ 
- │                                                                           │ │ ==> Analytics                        │ 
- │                                                                           │ │ install: 152,331 (30 days)           │ 
- │                                                                           │ │                                      │ 
-  7 more rows the same as the one above
- ╰───────────────────────────────────────────────────────────────────────────╯ │                                      │ 
-                                                                               │                                      │ 
- ╭─ Selected ────────────────────────────────────────────────────────────────╮ │                                      │ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                         │ │                                      │ 
- ├───────────────────────────────────────────────────────────────────────────┤ │                                      │ 
- │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
- ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
+ ╭─ Showing from all plugins ───────────────────────────────────────╮ ╭─ Info git ────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17        Update   Update all 5  1 / 9 │ │ $ brew info git                               │ 
+ │     Name                   Installed  Latest     State           │ │                                               │ 
+ │ ❯   git                    2.40.0     2.43.0     ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled), HEAD        │ 
+ │     ripgrep                14.0.0                ✔ Current       │ │ Distributed revision control system           │ 
+ │     iterm2                                       • Not installed │ │ https://git-scm.com                           │ 
+ │     typescript             5.3.3      5.4.0      ↓ Outdated      │ │ Installed                                     │ 
+ │     turbo                                        ✖ Failed        │ │ /opt/homebrew/Cellar/git/2.40.0 (1,671 files, │ 
+ │     Xcode                  15.2       15.4       ↓ Outdated      │ │   53.9MB) *                                   │ 
+ │     Command Line Tools     15.0.0.0…             ✔ Current       │ │   Poured from bottle using the                │ 
+ │     macOS Sequoia 15.4-2…                        ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 at       │ 
+ │     Safari17.5-20H30Safa…                        ↓ Outdated      │ │   10:12:01                                    │ 
+ │                                                                  │ │ From:                                         │ 
+ │                                                                  │ │   https://github.com/Homebrew/homebrew-core/b │ 
+ │                                                                  │ │   lob/HEAD/Formula/g/git.rb                   │ 
+ │                                                                  │ │ License: GPL-2.0-only                         │ 
+ │                                                                  │ │ ==> Dependencies                              │ 
+ │                                                                  │ │ Required: gettext ✔, pcre2 ✔                  │ 
+ │                                                                  │ │ ==> Analytics                                 │ 
+ │                                                                  │ │ install: 152,331 (30 days)                    │ 
+ │                                                                  │ │                                               │ 
+  8 more rows the same as the one above
+ ╰──────────────────────────────────────────────────────────────────╯ │                                               │ 
+                                                                      │                                               │ 
+ ╭─ Selected ───────────────────────────────────────────────────────╮ │                                               │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                │ │                                               │ 
+ ├──────────────────────────────────────────────────────────────────┤ │                                               │ 
+ │  TRACKED   BREW   FORMULA                                        │ │                                               │ 
+ ╰──────────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
@@ -1957,35 +1956,34 @@ mono:
 exports[`the gallery draws info sidebar at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
- ╭─ Showing from all plugins ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                                         Update   Update all 5  1 / 9 │ │ $ brew info git                              │ 
- │     Name                                                                                Installed              Latest     Pin     State           │ │                                              │ 
- │ ❯   git                                                                                 2.40.0                 2.43.0             ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled), HEAD       │ 
- │     ripgrep                                                                             14.0.0                                    ✔ Current       │ │ Distributed revision control system          │ 
- │     iterm2                                                                                                                        • Not installed │ │ https://git-scm.com                          │ 
- │     typescript                                                                          5.3.3                  5.4.0              ↓ Outdated      │ │ Installed                                    │ 
- │     turbo                                                                                                                         ✖ Failed        │ │ /opt/homebrew/Cellar/git/2.40.0 (1,671       │ 
- │     Xcode                                                                               15.2                   15.4               ↓ Outdated      │ │   files, 53.9MB) *                           │ 
- │     Command Line Tools                                                                  15.0.0.0.1.1694021235                     ✔ Current       │ │   Poured from bottle using the               │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                   ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 at      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                   ↓ Outdated      │ │   10:12:01                                   │ 
- │                                                                                                                                                   │ │ From:                                        │ 
- │                                                                                                                                                   │ │   https://github.com/Homebrew/homebrew-core/ │ 
- │                                                                                                                                                   │ │   blob/HEAD/Formula/g/git.rb                 │ 
- │                                                                                                                                                   │ │ License: GPL-2.0-only                        │ 
- │                                                                                                                                                   │ │ ==> Dependencies                             │ 
- │                                                                                                                                                   │ │ Required: gettext ✔, pcre2 ✔                 │ 
- │                                                                                                                                                   │ │ ==> Analytics                                │ 
- │                                                                                                                                                   │ │ install: 152,331 (30 days)                   │ 
- │                                                                                                                                                   │ │                                              │ 
-  28 more rows the same as the one above
- ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                              │ 
-                                                                                                                                                       │                                              │ 
- ╭─ Selected ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                              │ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                 │ │                                              │ 
- ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │                                              │ 
- │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
- ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
+ ╭─ Showing from all plugins ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ─────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                                               Update   Update all 5  1 / 9 │ │ $ brew info git                                        │ 
+ │     Name                                                                      Installed              Latest     Pin     State           │ │                                                        │ 
+ │ ❯   git                                                                       2.40.0                 2.43.0             ↓ Outdated      │ │ ==> git: stable 2.43.0 (bottled), HEAD                 │ 
+ │     ripgrep                                                                   14.0.0                                    ✔ Current       │ │ Distributed revision control system                    │ 
+ │     iterm2                                                                                                              • Not installed │ │ https://git-scm.com                                    │ 
+ │     typescript                                                                5.3.3                  5.4.0              ↓ Outdated      │ │ Installed                                              │ 
+ │     turbo                                                                                                               ✖ Failed        │ │ /opt/homebrew/Cellar/git/2.40.0 (1,671 files, 53.9MB)  │ 
+ │     Xcode                                                                     15.2                   15.4               ↓ Outdated      │ │   *                                                    │ 
+ │     Command Line Tools                                                        15.0.0.0.1.1694021235                     ✔ Current       │ │   Poured from bottle using the formulae.brew.sh API on │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                         ↓ Outdated      │ │   2026-03-02 at 10:12:01                               │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                         ↓ Outdated      │ │ From:                                                  │ 
+ │                                                                                                                                         │ │   https://github.com/Homebrew/homebrew-core/blob/HEAD/ │ 
+ │                                                                                                                                         │ │   Formula/g/git.rb                                     │ 
+ │                                                                                                                                         │ │ License: GPL-2.0-only                                  │ 
+ │                                                                                                                                         │ │ ==> Dependencies                                       │ 
+ │                                                                                                                                         │ │ Required: gettext ✔, pcre2 ✔                           │ 
+ │                                                                                                                                         │ │ ==> Analytics                                          │ 
+ │                                                                                                                                         │ │ install: 152,331 (30 days)                             │ 
+ │                                                                                                                                         │ │                                                        │ 
+  29 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                                        │ 
+                                                                                                                                             │                                                        │ 
+ ╭─ Selected ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                                        │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                       │ │                                                        │ 
+ ├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │                                                        │ 
+ │  TRACKED   BREW   FORMULA                                                                                                               │ │                                                        │ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
@@ -2030,27 +2028,27 @@ mono:
 exports[`the gallery draws info sidebar, running at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
- ╭─ Showing from all plugins ────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────╮ 
- │  Tracked 9  All installed 17                 Update   Update all 5  1 / 9 │ │ $ brew info git                      │ 
- │     Name                         Installed     Latest     State           │ │                                      │ 
- │ ❯   git                          2.40.0        2.43.0     ↓ Outdated      │ │ ◐ Running                            │ 
- │     ripgrep                      14.0.0                   ✔ Current       │ │                                      │ 
- │     iterm2                                                • Not installed │ │                                      │ 
- │     typescript                   5.3.3         5.4.0      ↓ Outdated      │ │                                      │ 
- │     turbo                                                 ✖ Failed        │ │                                      │ 
- │     Xcode                        15.2          15.4       ↓ Outdated      │ │                                      │ 
- │     Command Line Tools           15.0.0.0.1.…             ✔ Current       │ │                                      │ 
- │     macOS Sequoia 15.4-24E5228e                           ↓ Outdated      │ │                                      │ 
- │     Safari17.5-20H30SafariSeed1                           ↓ Outdated      │ │                                      │ 
- │                                                                           │ │                                      │ 
+ ╭─ Showing from all plugins ───────────────────────────────────────╮ ╭─ Info git ────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17        Update   Update all 5  1 / 9 │ │ $ brew info git                               │ 
+ │     Name                   Installed  Latest     State           │ │                                               │ 
+ │ ❯   git                    2.40.0     2.43.0     ↓ Outdated      │ │ ◐ Running                                     │ 
+ │     ripgrep                14.0.0                ✔ Current       │ │                                               │ 
+ │     iterm2                                       • Not installed │ │                                               │ 
+ │     typescript             5.3.3      5.4.0      ↓ Outdated      │ │                                               │ 
+ │     turbo                                        ✖ Failed        │ │                                               │ 
+ │     Xcode                  15.2       15.4       ↓ Outdated      │ │                                               │ 
+ │     Command Line Tools     15.0.0.0…             ✔ Current       │ │                                               │ 
+ │     macOS Sequoia 15.4-2…                        ↓ Outdated      │ │                                               │ 
+ │     Safari17.5-20H30Safa…                        ↓ Outdated      │ │                                               │ 
+ │                                                                  │ │                                               │ 
   16 more rows the same as the one above
- ╰───────────────────────────────────────────────────────────────────────────╯ │                                      │ 
-                                                                               │                                      │ 
- ╭─ Selected ────────────────────────────────────────────────────────────────╮ │                                      │ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                         │ │                                      │ 
- ├───────────────────────────────────────────────────────────────────────────┤ │                                      │ 
- │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
- ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
+ ╰──────────────────────────────────────────────────────────────────╯ │                                               │ 
+                                                                      │                                               │ 
+ ╭─ Selected ───────────────────────────────────────────────────────╮ │                                               │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                │ │                                               │ 
+ ├──────────────────────────────────────────────────────────────────┤ │                                               │ 
+ │  TRACKED   BREW   FORMULA                                        │ │                                               │ 
+ ╰──────────────────────────────────────────────────────────────────╯ ╰───────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
@@ -2063,27 +2061,27 @@ mono:
 exports[`the gallery draws info sidebar, running at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
- ╭─ Showing from all plugins ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ───────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                                         Update   Update all 5  1 / 9 │ │ $ brew info git                              │ 
- │     Name                                                                                Installed              Latest     Pin     State           │ │                                              │ 
- │ ❯   git                                                                                 2.40.0                 2.43.0             ↓ Outdated      │ │ ◐ Running                                    │ 
- │     ripgrep                                                                             14.0.0                                    ✔ Current       │ │                                              │ 
- │     iterm2                                                                                                                        • Not installed │ │                                              │ 
- │     typescript                                                                          5.3.3                  5.4.0              ↓ Outdated      │ │                                              │ 
- │     turbo                                                                                                                         ✖ Failed        │ │                                              │ 
- │     Xcode                                                                               15.2                   15.4               ↓ Outdated      │ │                                              │ 
- │     Command Line Tools                                                                  15.0.0.0.1.1694021235                     ✔ Current       │ │                                              │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                   ↓ Outdated      │ │                                              │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                   ↓ Outdated      │ │                                              │ 
- │                                                                                                                                                   │ │                                              │ 
+ ╭─ Showing from all plugins ──────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ ╭─ Info git ─────────────────────────────────────────────╮ 
+ │  Tracked 9  All installed 17                                                                               Update   Update all 5  1 / 9 │ │ $ brew info git                                        │ 
+ │     Name                                                                      Installed              Latest     Pin     State           │ │                                                        │ 
+ │ ❯   git                                                                       2.40.0                 2.43.0             ↓ Outdated      │ │ ◐ Running                                              │ 
+ │     ripgrep                                                                   14.0.0                                    ✔ Current       │ │                                                        │ 
+ │     iterm2                                                                                                              • Not installed │ │                                                        │ 
+ │     typescript                                                                5.3.3                  5.4.0              ↓ Outdated      │ │                                                        │ 
+ │     turbo                                                                                                               ✖ Failed        │ │                                                        │ 
+ │     Xcode                                                                     15.2                   15.4               ↓ Outdated      │ │                                                        │ 
+ │     Command Line Tools                                                        15.0.0.0.1.1694021235                     ✔ Current       │ │                                                        │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                         ↓ Outdated      │ │                                                        │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                         ↓ Outdated      │ │                                                        │ 
+ │                                                                                                                                         │ │                                                        │ 
   36 more rows the same as the one above
- ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                              │ 
-                                                                                                                                                       │                                              │ 
- ╭─ Selected ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                              │ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                                 │ │                                              │ 
- ├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │                                              │ 
- │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
- ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │                                                        │ 
+                                                                                                                                             │                                                        │ 
+ ╭─ Selected ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │                                                        │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                                       │ │                                                        │ 
+ ├─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ │                                                        │ 
+ │  TRACKED   BREW   FORMULA                                                                                                               │ │                                                        │ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 

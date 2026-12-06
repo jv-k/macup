@@ -15,7 +15,8 @@
 # spells the same scripts).
 #
 # Requires: vhs (https://github.com/charmbracelet/vhs).  Install: brew install vhs
-# The dashboard recording also needs bun, the runtime OpenTUI runs under.
+# The dashboard recording also needs bun, the runtime OpenTUI runs under, and
+# tmux, which carries its Alt keys (dev/dashboard-keys.sh).
 # Also builds dist/cli.mjs first so the sandbox shim has something to invoke.
 
 set -eo pipefail

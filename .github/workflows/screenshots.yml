@@ -46,9 +46,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Install vhs + JetBrains Mono font
+      # tmux carries the dashboard demo's Alt keys, which vhs cannot send.
+      - name: Install vhs, tmux + JetBrains Mono font
         run: |
-          brew install vhs
+          brew install vhs tmux
           brew install --cask font-jetbrains-mono
 
       - uses: pnpm/action-setup@v4

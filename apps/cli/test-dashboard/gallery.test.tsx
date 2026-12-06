@@ -9,11 +9,25 @@
 // with Alt held, its keys shown on its tabs and buttons (#535), and the Info
 // sidebar (#497), a floating window at 80x24.
 //
+// The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
+// each theme's frame is checked against Monokai Modern's, character for
+// character, and each part of the sidebar against the colour its role takes
+// in that theme. The snapshot lists those colours, a row a theme.
+//
 // A frame's run of identical rows, the empty part of a tall table, is kept
 // as its first row and a count, so the tall frames stay short enough to read.
 
 import { describe, expect, it } from 'bun:test';
-import { DEFAULT_THEME, type ThemeName } from '../src/ui/theme';
+import { RGBA } from '@opentui/core';
+import { sgrColor } from '../src/dashboard/colors';
+import { INFO_DOCK_MIN_WIDTH } from '../src/dashboard/layout';
+import {
+  DEFAULT_THEME,
+  type Role,
+  THEME_NAMES,
+  type ThemeName,
+  themeColors,
+} from '../src/ui/theme';
 import {
   BREW_ONLY,
   BUNDLED,
@@ -293,4 +307,69 @@ describe('the gallery', () => {
     expect(basic).toBe(modern);
     expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
   });
+});
+
+/**
+ * The parts of the Info sidebar for git (#497) at `width`, each with the theme
+ * role it is drawn in: the title (muted on the docked card, accent on the
+ * floating window, as every card and window titles itself), the faint `$` and
+ * the command after it, a `==>` heading in the accent colour, and an output
+ * line in the muted colour.
+ */
+const infoParts = (width: number): readonly { part: string; text: string; role: Role }[] => [
+  { part: 'title', text: 'Info git', role: width < INFO_DOCK_MIN_WIDTH ? 'accent' : 'muted' },
+  { part: '$', text: '$', role: 'muted' },
+  { part: 'command', text: 'brew info git', role: 'text' },
+  { part: '==> heading', text: '==> git: stable', role: 'accent' },
+  { part: 'output', text: 'Distributed revision', role: 'muted' },
+];
+
+/**
+ * The ink a role draws in: the theme's colour, or the terminal's own (white in
+ * the test renderer) where the theme leaves it unset. A theme that paints its
+ * own background draws body text in its own ink (#446).
+ */
+function ink(theme: ThemeName, role: Role): string {
+  const colors = themeColors(theme, true);
+  const paints = colors.screen !== '' && colors.ink !== '';
+  const colour = role === 'text' && paints ? colors.ink : colors[role];
+  const spec = sgrColor(colour);
+  if (spec === undefined) return '#ffffff';
+  const rgba = 'rgb' in spec ? RGBA.fromInts(...spec.rgb) : RGBA.fromIndex(spec.index);
+  const [r, g, b] = rgba.toInts();
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+
+describe('the Info sidebar under every theme', () => {
+  const scene = SCENES.find((s) => s.name === 'info sidebar');
+  if (scene === undefined) throw new Error('the gallery has no info sidebar scene');
+
+  it.each(SIZES.map(([width, height]) => ({ size: `${width}x${height}`, width, height })))(
+    'draws the same characters, each part in its role colour, at $size',
+    async ({ width, height }) => {
+      let modern = '';
+      const rows: string[] = [];
+      for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
+        const view = await renderDashboard(width, height, { ...scene.options, theme });
+        try {
+          await scene.steps(view);
+          const frame = view.captureCharFrame();
+          if (theme === DEFAULT_THEME) modern = frame;
+          // mono trades a key cap's fill for brackets, so only its differing rows are kept.
+          const differs = rowsThatDiffer(modern, frame);
+          if (theme !== 'mono') expect(differs).toBe('');
+          const inks = infoParts(width).map(({ part, text, role }) => {
+            const runs = view.styleOf(text);
+            for (const run of runs) expect(run.fg).toBe(ink(theme, role));
+            return `${part} ${runs[0]?.fg}`;
+          });
+          rows.push(`${theme}: ${inks.join(', ')}${differs === '' ? '' : `\n${differs}`}`);
+        } finally {
+          await view.dispose();
+        }
+      }
+      expect(rows).toHaveLength(THEME_NAMES.length);
+      expect(`${rows.join('\n')}\n`).toMatchSnapshot();
+    },
+  );
 });

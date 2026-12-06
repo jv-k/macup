@@ -446,6 +446,12 @@ export async function renderDashboard(width: number, height: number, options: Re
   streaming.setSink(session.sink);
   const quits: number[] = [];
   const copies: string[] = [];
+  // Each press of About's Star on GitHub button, which opens nothing here.
+  const stars: number[] = [];
+  const star = async () => {
+    stars.push(1);
+    return { opened: true } as const;
+  };
   const copy = async (text: string) => {
     if (options.copyFails) return { via: 'none', reason: 'pbcopy was not found' } as const;
     copies.push(text);
@@ -468,6 +474,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       check={check}
       doctor={doctor}
       copy={copy}
+      star={star}
       bundles={bundles}
       session={session}
       theme={options.theme ?? DEFAULT_THEME}
@@ -490,6 +497,8 @@ export async function renderDashboard(width: number, height: number, options: Re
     quits,
     /** What Copy to clipboard copied, each copy in turn. */
     copies,
+    /** Each press of About's Star on GitHub button. */
+    stars,
     session,
     /** Let every hung command answer from now on. */
     unhang() {

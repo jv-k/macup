@@ -264,6 +264,34 @@ describe('the floating windows', () => {
     }
   });
 
+  // Catches a Star on GitHub button drawn anywhere but last in About (#564),
+  // and an s or a click on it that does not open the page.
+  it('ends About with Star on GitHub, which s and a click both press', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      await pressAlt(view, 'A');
+      const frame = view.captureCharFrame().split('\n');
+      const button = locate(view, `${GLYPHS.star} Star on GitHub`);
+      // The window's left side, and its bottom edge under the button.
+      const left = (frame[button.y] as string).lastIndexOf('│', button.x);
+      const bottom = frame.findIndex((line, y) => y > button.y && line[left] === '╰');
+      const inside = (line: string) => line.slice(left + 1, line.indexOf('│', left + 1)).trim();
+      expect(frame.slice(button.y + 1, bottom).map(inside)).toEqual(
+        Array(bottom - button.y - 1).fill(''),
+      );
+      expect(locate(view, 'Licence').y).toBeLessThan(button.y);
+
+      await pressKey(view, 's');
+      expect(view.stars).toHaveLength(1);
+      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      expect(view.stars).toHaveLength(2);
+      expect(view.captureCharFrame()).toContain(titled('About'));
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a top bar that drops every window button on a tab other than
   // ALL (#547), one that shows only key caps at 120 columns where the tabs
   // can clip to give the words room, on the loading card or after it, and a

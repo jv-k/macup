@@ -8,10 +8,11 @@
  *
  * Doctor, Help and Update are large windows that page their lines
  * (`window-lines.ts`): a status row under the lines says where the view is.
- * System is a card of the machine's facts, About the wordmark and the
- * package's facts, and the loading card lists each plugin's check while the
- * first checks run, beside the Apple logo and the wordmark. Both draw the
- * version as a plain square tag, dark text on the good colour (#535).
+ * System is a card of the machine's facts, About the wordmark, the
+ * package's facts and a Star on GitHub button (#564), and the loading card
+ * lists each plugin's check while the first checks run, beside the Apple
+ * logo and the wordmark. Both draw the version as a plain square tag, dark
+ * text on the good colour (#535).
  *
  * Colours come from the theme's roles, the panel's fill and the shadow
  * included. A theme that paints no background fills a window with the
@@ -417,19 +418,27 @@ function WordmarkWithVersion({ colors }: { colors: Palette }): ReactNode {
 /** Cells the wordmark and its version tag take. */
 const WORDMARK_ROW_CELLS = WORDMARK_WIDTH + CONTROL_GAP + VERSION_TAG_CELLS;
 
+/** The About window's button (#564). */
+const STAR_LABEL = `${GLYPHS.star} Star on GitHub`;
+
 /**
  * The About window (#446): the wordmark, the version tag under it, the
  * package's description, then the author, the homepage and the licence as
- * bullet rows. The wordmark names macup, so no pill beside the tag says it
- * again (#535).
+ * bullet rows, and last the Star on GitHub button (#564). The wordmark names
+ * macup, so no pill beside the tag says it again (#535).
  */
 export function AboutWindow({
   screen,
   colors,
+  cap,
+  onStar,
   onClose,
 }: {
   screen: Screen;
   colors: Palette;
+  /** The key that presses Star on GitHub, shown while Alt is held (#535). */
+  cap?: string | undefined;
+  onStar: () => void;
   onClose: () => void;
 }): ReactNode {
   const width = smallWindowWidth(screen.width);
@@ -448,7 +457,9 @@ export function AboutWindow({
     WINDOW_BLOCK_GAP +
     description.length +
     WINDOW_BLOCK_GAP +
-    facts.length;
+    facts.length +
+    WINDOW_BLOCK_GAP +
+    LINE_ROWS;
   const box = centredBox(
     width,
     rows + WINDOW_BORDER + 2 * WINDOW_BLOCK_GAP,
@@ -482,6 +493,8 @@ export function AboutWindow({
           </span>
         </text>
       ))}
+      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <WindowButton label={STAR_LABEL} cap={cap} colors={colors} onPress={onStar} />
     </FloatingWindow>
   );
 }

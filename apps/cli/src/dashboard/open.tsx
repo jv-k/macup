@@ -35,6 +35,7 @@ import { authorizeOnNormalScreen } from './elevate';
 import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
 import { DashboardSession } from './session';
+import { openGitHub } from './star';
 import { buildTabs } from './tabs';
 import { themeSaver } from './theme-cycle';
 
@@ -113,6 +114,8 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
       exec: deps.exec,
       signal,
     });
+  // About's Star on GitHub button opens the page with open, through the runner (#564).
+  const star = () => openGitHub({ exec: deps.exec, signal });
   const restoreStream = deps.streamTo?.(session.sink);
   const root = createRoot(renderer);
   try {
@@ -131,6 +134,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           check={check}
           doctor={doctor}
           copy={copy}
+          star={star}
           bundles={bundles}
           session={session}
           theme={currentTheme()}

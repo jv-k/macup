@@ -212,6 +212,8 @@ export type Action =
   | { readonly kind: 'info' }
   /** y in a finished Update window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
+  /** s in About, or its Star on GitHub button: open macup's GitHub page (#564). */
+  | { readonly kind: 'star' }
   /**
    * Alt with o shows the drawer, then gives it the scroll keys, or hides it when it
    * has no room or has them. Escape gives them back and leaves it shown.
@@ -450,6 +452,7 @@ const HELP = {
     keys: altCap('A'),
     says: 'Show the version, the author and the homepage',
   },
+  star: { group: 'Windows', keys: 's', says: 'Star macup on GitHub, in About' },
   help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
 
@@ -477,10 +480,11 @@ export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /**
- * The keys of the package card's Update and Update all buttons and the Update
- * window's Copy button. A click sends Alt with the key ({@link altCap}).
+ * The keys of the package card's Update and Update all buttons, the Update
+ * window's Copy button and About's Star on GitHub button (#564). A click
+ * sends Alt with the key ({@link altCap}).
  */
-export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y' } as const;
+export const BUTTON_KEYS = { update: 'u', updateAll: 'U', copy: 'y', star: 's' } as const;
 
 /**
  * The keys that open each window with Alt, which its top bar button sends
@@ -1034,9 +1038,10 @@ const BINDINGS: readonly Binding[] = [
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }),
   // The window on top holds every other key (#446). esc and q close it, ?
   // closes the help too, a pager's scroll keys and space move through its
-  // lines, r runs the doctor again, and y copies a finished update. Each
-  // stays bare, and Alt with it acts the same (#558). The bottom bar shows
-  // these keys, since no window shows hints of its own.
+  // lines, r runs the doctor again, y copies a finished update, and s in
+  // About opens macup's GitHub page (#564). Each stays bare, and Alt with
+  // it acts the same (#558). The bottom bar shows these keys, since no
+  // window shows hints of its own.
   {
     layer: 'window',
     takes: (key) => key.name === 'escape' || key.name === 'q',
@@ -1074,6 +1079,15 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'copy' }),
     hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 7 },
     help: HELP.confirm,
+  },
+  {
+    layer: 'window',
+    // Typed, so S, which opens System with Alt elsewhere, does not star.
+    takes: typed(BUTTON_KEYS.star),
+    live: (mode) => openWindow(mode)?.id === 'about',
+    action: () => ({ kind: 'star' }),
+    hint: { cap: BUTTON_KEYS.star, word: 'Star on GitHub' },
+    help: HELP.star,
   },
   ...scrollBindings(
     'window',

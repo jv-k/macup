@@ -1746,32 +1746,33 @@ mono:
 exports[`the gallery draws about window at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
- ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
- │ ╭─ About ──────────────────────────────────────────────────────────────╮ 9 │ 
- │ │                                                                      │   │ 
+ ╭─╭─ About ──────────────────────────────────────────────────────────────╮───╮ 
+ │ │                                                                      │ 9 │ 
  │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │   │ 
  │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │   │ 
- │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │ed │ 
- │ │                                                                      │   │ 
+ │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │   │ 
+ │ │                                                                      │ed │ 
  │ │   v1.0.0                                                             │   │ 
  │ │                                                                      │   │ 
  │ │  A plugin-based CLI that keeps the developer packages on your Mac    │   │ 
  │ │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │   │ 
  │ │  with pins, skip lists and a full-screen dashboard.                  │   │ 
  │ │                                                                      │   │ 
- ╰─│  • Author    John Valai <git@jvk.to>                                 │───╯ 
-   │  • Homepage  https://github.com/jv-k/macup                           │     
- ╭─│  • Licence   MIT                                                     │───╮ 
- │ │                                                                      │   │ 
- ├─╰──────────────────────────────────────────────────────────────────────╯───┤ 
- │  TRACKED   BREW   FORMULA                                                  │ 
+ │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
+ ╰─│  • Homepage  https://github.com/jv-k/macup                           │───╯ 
+   │  • Licence   MIT                                                     │     
+ ╭─│                                                                      │───╮ 
+ │ │   ★ Star on GitHub                                                   │   │ 
+ ├─│                                                                      │───┤ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS                                                          esc Close
+  SHORTCUTS                                        esc Close  s Star on GitHub
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS                                                           esc Close 
+19  │ │  ⟨★ Star on GitHub⟩                                                  │   │ 
+24   SHORTCUTS                                         esc Close  s Star on GitHub 
 "
 `;
 
@@ -1786,11 +1787,10 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │     iterm2                                     brew                                                • Not installed │ 
  │     typescript                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
  │     turbo                                      pnpm                                                ✖ Failed        │ 
- │     Xcode                                      xcode     15.2                   15.4               ↓ Outdated      │ 
- │     Command Line Too╭─ About ──────────────────────────────────────────────────────────────╮       ✔ Current       │ 
- │     macOS Sequoia 15│                                                                      │       ↓ Outdated      │ 
- │     Safari17.5-20H30│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ↓ Outdated      │ 
- │                     │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │                       │ 
+ │     Xcode           ╭─ About ──────────────────────────────────────────────────────────────╮       ↓ Outdated      │ 
+ │     Command Line Too│                                                                      │       ✔ Current       │ 
+ │     macOS Sequoia 15│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ↓ Outdated      │ 
+ │     Safari17.5-20H30│  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │       ↓ Outdated      │ 
  │                     │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                       │ 
  │                     │                                                                      │                       │ 
  │                     │   v1.0.0                                                             │                       │ 
@@ -1803,9 +1803,11 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │                     │  • Homepage  https://github.com/jv-k/macup                           │                       │ 
  │                     │  • Licence   MIT                                                     │                       │ 
  │                     │                                                                      │                       │ 
+ │                     │   ★ Star on GitHub                                                   │                       │ 
+ │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  2 more rows the same as the one above
+  1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -1814,11 +1816,12 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS                                                                                                  esc Close
+  SHORTCUTS                                                                                esc Close  s Star on GitHub
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS                                                                                                   esc Close 
+27  │                     │  ⟨★ Star on GitHub⟩                                                  │                       │ 
+40   SHORTCUTS                                                                                 esc Close  s Star on GitHub 
 "
 `;
 
@@ -1838,7 +1841,7 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  6 more rows the same as the one above
+  5 more rows the same as the one above
  │                                                             ╭─ About ──────────────────────────────────────────────────────────────╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │                                                               │ 
@@ -1855,9 +1858,11 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │                                                             │  • Homepage  https://github.com/jv-k/macup                           │                                                               │ 
  │                                                             │  • Licence   MIT                                                     │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
+ │                                                             │   ★ Star on GitHub                                                   │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  12 more rows the same as the one above
+  11 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
@@ -1866,11 +1871,12 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS                                                                                                                                                                                  esc Close
+  SHORTCUTS                                                                                                                                                                esc Close  s Star on GitHub
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS                                                                                                                                                                                   esc Close 
+37  │                                                             │  ⟨★ Star on GitHub⟩                                                  │                                                               │ 
+60   SHORTCUTS                                                                                                                                                                 esc Close  s Star on GitHub 
 "
 `;
 
@@ -3131,7 +3137,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 81  │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 82  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3178,7 +3184,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
       │   alt+1-9          Open a tab by its place                                                               │      
  ╭─ Se│   ↑↓               Move the cursor                                                                       │────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  macup 1.0.0                                                                        Lines 1 to 31 of 70  │────┤ 
+ ├────│  macup 1.0.0                                                                        Lines 1 to 31 of 71  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3246,7 +3252,7 @@ exports[`the gallery draws help window at 200x60 1`] = `
                                               │   alt+s            Search and track                                                                      │                                              
  ╭─ Selected ─────────────────────────────────│   alt+r            Check again, run the doctor again, or reinstall in the actions                        │────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  macup 1.0.0                                                                        Lines 1 to 51 of 70  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                        Lines 1 to 51 of 71  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3262,7 +3268,6 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
- │                                                                            │ 
  │   alt+a            Tracked or all installed                                │ 
  │   alt+f            Bundle packages by supplier                             │ 
  │   alt+o            Show, scroll or hide output                             │ 
@@ -3275,11 +3280,12 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │  ── Windows ─────────────────────────────────────────────────────────────  │ 
  │                                                                            │ 
  │   alt+D            Check the setup and show how to fix it                  │ 
- │   alt+S            Show the facts about this Mac                           ┃ 
+ │   alt+S            Show the facts about this Mac                           │ 
  │   alt+A            Show the version, the author and the homepage           ┃ 
+ │   s                Star macup on GitHub, in About                          ┃ 
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 66 to 81 of 81  │ 
+ │  macup 1.0.0                                         Lines 67 to 82 of 82  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3294,12 +3300,11 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│   space            Mark the row, or page down in a window                                                │/ 9 │ 
- │    │   type backspace   Filter the table by name as you type, and take a character off it                     │    │ 
- │ ❯  │                                                                                                          │    │ 
- │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
- │    │                                                                                                          │led │ 
- │    │   alt+u            Update                                                                                │    │ 
+ │  Tr│   type backspace   Filter the table by name as you type, and take a character off it                     │/ 9 │ 
+ │    │                                                                                                          │    │ 
+ │ ❯  │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   alt+u            Update                                                                                │led │ 
  │    │   alt+U            Update all outdated                                                                   │    │ 
  │    │   alt+i            Install                                                                               │    │ 
  │    │   alt+x            Back out a bundle                                                                     │    │ 
@@ -3311,7 +3316,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
- │    │   alt+a            Tracked or all installed                                                              ┃    │ 
+ │    │   alt+a            Tracked or all installed                                                              │    │ 
  │    │   alt+f            Bundle packages by supplier                                                           ┃    │ 
  │    │   alt+o            Show, scroll or hide output                                                           ┃    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
@@ -3322,11 +3327,12 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
  │    │   alt+D            Check the setup and show how to fix it                                                ┃    │ 
- ╰────│   alt+S            Show the facts about this Mac                                                         ┃────╯ 
-      │   alt+A            Show the version, the author and the homepage                                         ┃      
+ │    │   alt+S            Show the facts about this Mac                                                         ┃    │ 
+ ╰────│   alt+A            Show the version, the author and the homepage                                         ┃────╯ 
+      │   s                Star macup on GitHub, in About                                                        ┃      
  ╭─ Se│   alt+?            Show this help                                                                        ┃────╮ 
  │ git│                                                                                                          │    │ 
- ├────│  macup 1.0.0                                                                       Lines 40 to 70 of 70  │────┤ 
+ ├────│  macup 1.0.0                                                                       Lines 41 to 71 of 71  │────┤ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3342,21 +3348,20 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   quits.                                                                                                 │               Update   Update all 5  1 / 9 │ 
- │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
- │ ❯   git                                    │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │                            ✔ Current       │ 
- │     iterm2                                 │   Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.   │                            • Not installed │ 
- │     typescript                             │                                                                                                          │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │                            ✖ Failed        │ 
- │     Xcode                                  │                                                                                                          │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │   tab              Next tab                                                                              │4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │   shift+tab        Previous tab                                                                          │                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │   alt+1-9          Open a tab by its place                                                               │                            ↓ Outdated      │ 
- │                                            │   ↑↓               Move the cursor                                                                       │                                            │ 
+ │  Tracked 9  All installed 17               │                                                                                                          │               Update   Update all 5  1 / 9 │ 
+ │     Name                                   │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.   │                            ✔ Current       │ 
+ │     iterm2                                 │                                                                                                          │                            • Not installed │ 
+ │     typescript                             │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │                                                                                                          │                            ✖ Failed        │ 
+ │     Xcode                                  │   tab              Next tab                                                                              │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │   shift+tab        Previous tab                                                                          │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │   alt+1-9          Open a tab by its place                                                               │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   ↑↓               Move the cursor                                                                       │                            ↓ Outdated      │ 
  │                                            │   pgup pgdn        Move a page                                                                           │                                            │ 
  │                                            │   home             Jump to the top                                                                       │                                            │ 
- │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
+ │                                            │   end              Jump to the bottom                                                                    │                                            │ 
  │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        ┃                                            │ 
  │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -3390,11 +3395,12 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │   alt+D            Check the setup and show how to fix it                                                ┃                                            │ 
- ╰────────────────────────────────────────────│   alt+S            Show the facts about this Mac                                                         ┃────────────────────────────────────────────╯ 
-                                              │   alt+A            Show the version, the author and the homepage                                         ┃                                              
+ │                                            │   alt+S            Show the facts about this Mac                                                         ┃                                            │ 
+ ╰────────────────────────────────────────────│   alt+A            Show the version, the author and the homepage                                         ┃────────────────────────────────────────────╯ 
+                                              │   s                Star macup on GitHub, in About                                                        ┃                                              
  ╭─ Selected ─────────────────────────────────│   alt+?            Show this help                                                                        ┃────────────────────────────────────────────╮ 
  │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
- ├────────────────────────────────────────────│  macup 1.0.0                                                                       Lines 20 to 70 of 70  │────────────────────────────────────────────┤ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                       Lines 21 to 71 of 71  │────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       

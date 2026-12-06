@@ -206,7 +206,9 @@ describe('the floating windows', () => {
         new RegExp(`(Lines ${Number(rows) + 1} →|${Number(rows) + 1}→)`),
       );
       await view.press(() => view.mockInput.pressKey('G'));
-      expect(statusRow(view)).toMatch(new RegExp(`→ ?${total} / ${total}`));
+      expect(statusRow(view)).toMatch(
+        new RegExp(`(Lines \\d+ → ${total} / ${total}|\\d+→${total} / ${total})`),
+      );
       await view.press(() => view.mockInput.pressKey('g'));
       expect(statusRow(view)).toBe(first);
 

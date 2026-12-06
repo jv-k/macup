@@ -84,9 +84,7 @@ describe('layoutLines', () => {
       WINDOW_LINE_INDENT + GLYPH_CELLS,
     ]);
   });
-});
 
-describe('layoutLines head', () => {
   // Catches a step heading that reads `3 of 11` where #445 Round 7 says `3 / 11`.
   it('leads a step heading with its place as index / total', () => {
     const [row] = layoutLines(

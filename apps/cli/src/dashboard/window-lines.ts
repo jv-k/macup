@@ -263,10 +263,10 @@ export function layoutLines(
 }
 
 /**
- * Where a pager is in its lines, in at most `room` cells: `Lines 90 → 131 /
- * 200`, or `90→131 / 200` where that does not fit (#445 Round 7), with
- * `, following` or `↓` while it follows new output. Shown when every line is in view too, and
- * empty only when there are no lines.
+ * Where a pager is in its lines, in at most `room` cells (#445 Round 7):
+ * `Lines 90 → 131 / 200`, or `90→131 / 200` where that does not fit, with
+ * `, following` or `↓` while it follows new output. Shown when every line
+ * is in view too, and empty only when there are no lines.
  */
 export function placeText(
   first: number,

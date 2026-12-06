@@ -616,10 +616,14 @@ export function fallback256(colors: Readonly<Record<Role, string>>): Record<Role
   ) as Record<Role, string>;
 }
 
-/** The colours of `theme`: 24-bit on a terminal that draws them, else {@link fallback256}. */
+/**
+ * The colours of `theme`: 24-bit on a terminal that draws them, else
+ * {@link fallback256}. The depth defaults to the run's, as
+ * {@link setTrueColor} set it, so nothing decides it afresh (#581).
+ */
 export function themeColors(
   theme: ThemeName,
-  truecolor: boolean = trueColor(),
+  truecolor: boolean = activeTrueColor,
 ): Readonly<Record<Role, string>> {
   const colors = THEMES[theme].colors as Readonly<Record<Role, string>>;
   return truecolor ? colors : fallback256(colors);
@@ -660,6 +664,11 @@ export function currentTheme(): ThemeName {
 /** Select whether later paints use 24-bit colour, or the theme's {@link fallback256} (#551). */
 export function setTrueColor(truecolor: boolean): void {
   activeTrueColor = truecolor;
+}
+
+/** Whether the run draws 24-bit colour, for a surface that draws without `paint()`, such as the dashboard (#581). */
+export function currentTrueColor(): boolean {
+  return activeTrueColor;
 }
 
 /** Select how later pills end: `auto`, `round` or `square`. */

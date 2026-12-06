@@ -50,7 +50,7 @@ describe('checkBackend', () => {
       plugin: npmPlugin,
       recorded: false,
       onPath: ['npm'],
-      reason: /^The npm check failed\. Press r to check again\. Fixture miss: [^—]+\.$/,
+      reason: /^The npm check failed\. Press alt\+r to check again\. Fixture miss: [^—]+\.$/,
     },
     {
       outcome: 'unavailable',

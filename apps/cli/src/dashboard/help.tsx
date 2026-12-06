@@ -2,8 +2,8 @@
  * The dashboard's hint line (#327, #331), the bottom bar under the activity
  * line. Which keys it shows comes from the key map (`keymap.ts`, ADR 0091),
  * and this module only draws them. The hint line drops hints in a fixed order
- * as the width falls (the rule is `fitHints` in `ui/hints.ts`), so `? Help`
- * and `q Quit` show at every width. While a window is open it shows that
+ * as the width falls (the rule is `fitHints` in `ui/hints.ts`), so `alt+? Help`
+ * and `alt+q Quit` show at every width. While a window is open it shows that
  * window's keys (#446). The Help window lists every key (`window-lines.ts`).
  *
  * The bar opens with a SHORTCUTS pill, pointed as the top bar's PLUGINS pill

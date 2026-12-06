@@ -406,9 +406,17 @@ export function helpWindowLines(
     'You list the packages you care about in one file, the applist, and macup calls them tracked. It asks each plugin for the installed and the latest versions, shows what is out of date, and updates what you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a package alone. A bundle is a named set of packages you install on a new Mac in one step.',
     'This Dashboard shows the same packages as the command line and runs the same installs and updates. Every action here is also a command, such as macup brew update or macup doctor.',
   ];
+  // How the keys work (#558), and the setting a Mac terminal needs for Alt.
+  const keys = [
+    'Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt. esc steps back: it closes the window or menu on top, then clears the filter, then quits.',
+    'Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta. In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.',
+  ];
   return [
     { kind: 'head', title: 'About macup' },
     ...about.flatMap((text): WindowLine[] => [{ kind: 'blank' }, { kind: 'text', text }]),
+    { kind: 'blank' },
+    { kind: 'head', title: 'Keys' },
+    ...keys.flatMap((text): WindowLine[] => [{ kind: 'blank' }, { kind: 'text', text }]),
     ...groups.flatMap((group): WindowLine[] => [
       { kind: 'blank' },
       { kind: 'head', title: group.head },

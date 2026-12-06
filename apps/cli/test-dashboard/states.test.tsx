@@ -13,6 +13,7 @@ import {
   type RenderOptions,
   TAB,
   type View,
+  pressAlt,
   renderDashboard,
   searchNpm,
   tabTo,
@@ -102,9 +103,9 @@ describe('the blank, loading and error states', () => {
       steps: async (view) => {
         await view.answer();
         await tabTo(view, TAB.xcode);
-        await view.press(() => view.mockInput.pressKey('s'));
+        await pressAlt(view, 's');
       },
-      says: ['XCODE has no search. Press s on a tab that tracks packages.'],
+      says: ['XCODE has no search. Press alt+s on a tab that tracks packages.'],
     },
     {
       state: 'search with no results',
@@ -124,7 +125,7 @@ describe('the blank, loading and error states', () => {
       options: {},
       steps: async (view) => {
         await view.answer();
-        await view.press(() => view.mockInput.pressKey('o'));
+        await pressAlt(view, 'o');
       },
       says: ['No output yet', 'What a verb prints shows here while it runs.'],
     },
@@ -146,7 +147,7 @@ describe('the blank, loading and error states', () => {
       // After the first load, a check that runs again shows on the activity line (#446).
       await view.answer();
       view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
+      await pressAlt(view, 'r');
       const before = activityLine(view.captureCharFrame());
       // Past one spinner frame: a still glyph would not have moved.
       await view.wait(SPINNER_FRAME_MS);
@@ -164,7 +165,7 @@ describe('the blank, loading and error states', () => {
 });
 
 describe('the check time limit', () => {
-  it('times out a hanging backend apart from a failure, and r checks it again', async () => {
+  it('times out a hanging backend apart from a failure, and alt+r checks it again', async () => {
     const view = await renderDashboard(120, 24, { hang: ['npm'], checkTimeoutMs: 20 });
     try {
       await view.answer();
@@ -172,7 +173,7 @@ describe('the check time limit', () => {
       const timedOut = view.captureCharFrame();
       view.unhang();
       view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
+      await pressAlt(view, 'r');
       await view.answer();
       const again = view.captureCharFrame();
 

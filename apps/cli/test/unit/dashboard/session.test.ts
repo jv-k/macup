@@ -208,7 +208,7 @@ describe('DashboardSession', () => {
       store,
       check: async () => ({
         state: 'failed',
-        reason: 'The npm check failed. Press r to check again. npm ERR! boom',
+        reason: 'The npm check failed. Press alt+r to check again. npm ERR! boom',
         detail: 'npm ERR! boom',
       }),
       authorize: async () => undefined,

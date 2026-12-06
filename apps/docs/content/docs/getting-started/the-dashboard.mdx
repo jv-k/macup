@@ -6,7 +6,10 @@ description: The full-screen view macup opens when you run it with no arguments 
 # The dashboard
 
 Run `macup` with no arguments in a terminal and it opens the dashboard: every
-package you track, across every backend, with the verbs one key away.
+package you track, across every backend, with the verbs one key away. Typing
+filters the table at once, so every shortcut is `Alt` with a key, such as
+`alt+u` to update. See [Keys](#keys) for the one setting Terminal.app and
+iTerm2 need.
 
 ```bash
 # Open the dashboard
@@ -44,14 +47,14 @@ In scripts, call a command directly instead.
   the number of packages it tracks. Tab and Shift-Tab move between them. Buttons
   at the bar's right end open the Doctor, System, Help and About windows. They
   take only the room the tabs leave, and show their keys alone (`D`, `S`, `?`,
-  `A`) where their names do not fit. A mark after a tab's count says how its check went: `◐` while
+  `A`, each pressed with `Alt`) where their names do not fit. A mark after a tab's count says how its check went: `◐` while
   it runs, `✖` when it failed, `◷` when it timed out, and `!` when the
   backend's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
   while any backend is checking, failed or timed out.
 - **The package table.** One row for each tracked package: its name, the
   installed version, the latest version when it is outdated, its pin, and its
-  state. The `ALL` tab adds a backend column. Press `a` to show everything the
-  backend has installed instead, tracked or not.
+  state. The `ALL` tab adds a backend column. Press `alt+a` to show everything
+  the backend has installed instead, tracked or not.
 - **The detail strip.** The package at the cursor, its version change, and
   where it is tracked.
 - **The activity line.** What macup is doing now. Once the checks answer, it
@@ -64,9 +67,9 @@ A table longer than the terminal scrolls only when the cursor would leave the
 view, and keeps two rows in view above and below the cursor. Its top rule then
 says which rows show, such as `12–30 of 214`.
 
-The drawer follows the newest output until you scroll it. Press `o` to open
-it, press `o` again to scroll it with the same keys that move the cursor, and
-press `o` a third time to close it. While it is scrolled back, it holds its
+The drawer follows the newest output until you scroll it. Press `alt+o` to
+open it, press `alt+o` again to scroll it with the same keys that move the
+cursor, and press `alt+o` a third time to close it. While it is scrolled back, it holds its
 place as output arrives, its last row counts the lines that arrived since, such
 as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
 
@@ -88,14 +91,15 @@ A panel with nothing in it says why, and names the key that helps:
 - **Checking.** The backend has not answered yet. Its rows show at once from
   the applist, and the tab fills in when the check lands.
 - **Nothing tracked.** The applist tracks no package for this backend yet.
-  Press `a` to see what is installed, or `s` to search for something to track.
+  Press `alt+a` to see what is installed, or `alt+s` to search for something
+  to track.
 - **Not available.** The backend's command is not on `PATH`. Install it, or
   remove the backend from the applist.
 - **Check failed.** The check ran and failed. The panel says what failed,
   then the backend's own message.
 - **Timed out.** The check took longer than its limit: 90 seconds for
   Homebrew, whose check asks the network about every package, and 30 seconds
-  for every other backend. A timed-out check is not a failure, and `r`
+  for every other backend. A timed-out check is not a failure, and `alt+r`
   checks it again.
 - **No updates available.** The System tab has nothing pending.
 
@@ -107,20 +111,21 @@ nothing to show, such as `No results` or `No output yet`.
 Doctor, System, Help, About and Update open in floating windows: cards
 centred over the dashboard, with a shadow and the dashboard dimmed behind
 them. `esc`, `q` or a click outside a window closes it, and only the top window
-takes keys. The hint line at the foot shows the open window's keys.
+takes keys. A window takes no filter text, so its keys need no `Alt`. The hint
+line at the foot shows the open window's keys.
 
-- Doctor (`D`) runs the same checks as `macup doctor`. A summary line
+- Doctor (`alt+D`) runs the same checks as `macup doctor`. A summary line
   comes first, then each section of the report under a heading that counts its
   checks, with a fix under each finding that has one. `r` runs the checks
   again.
-- System (`S`) lists the machine's facts: macOS, the model and chip,
+- System (`alt+S`) lists the machine's facts: macOS, the model and chip,
   memory, free disk, the shell, the macup version, and the version of each
   backend.
-- Help (`?`) starts with a few paragraphs about macup, then lists every
-  key, grouped as the key map groups them.
-- About (`A`) shows macup's version, its author, its homepage and its
+- Help (`alt+?`) starts with a few paragraphs about macup and how the keys
+  work, then lists every key, grouped as the key map groups them.
+- About (`alt+A`) shows macup's version, its author, its homepage and its
   licence.
-- Update opens when `u` or `U` starts an update. Each step has a heading
+- Update opens when `alt+u` or `alt+U` starts an update. Each step has a heading
   with its place in the run, the package, the version change and the backend,
   then the backend's output, then the result. A summary closes the run. The
   window follows new output until you scroll back, and `G` follows it again.
@@ -133,44 +138,72 @@ such as `Lines 35 to 47 of 47`. The arrow keys, `j` and `k`, `pgup` and
 
 ## Keys
 
-| Key           | Action                                                       |
-| ------------- | ------------------------------------------------------------ |
-| `tab`         | Next tab                                                     |
-| `shift+tab`   | Previous tab                                                 |
-| `↑↓` `j` `k`  | Move the cursor                                              |
-| `pgup` `pgdn` | Move the cursor a page                                       |
-| `home` `g`    | Jump to the first row                                        |
-| `end` `G`     | Jump to the last row                                         |
-| `space`       | Mark the row at the cursor, or unmark it                     |
-| `u`           | Update the marked rows, or the row at the cursor             |
-| `U`           | Update everything on this tab (`ALL` updates every backend)  |
-| `i`           | Install the marked rows, or the row at the cursor            |
-| `t`           | Track the marked rows, or untrack them after you confirm     |
-| `/`           | Filter the table by a part of the package name               |
-| `s`           | Search the backend's registry and track what you find        |
-| `a`           | Switch between tracked packages and everything installed     |
-| `o`           | Open the output drawer, scroll it, then close it             |
-| `c` `C`       | Switch to the next or the previous colour theme              |
-| `r`           | Check every backend again, or run the doctor again           |
-| `D`           | Open the Doctor window                                       |
-| `S`           | Open the System window                                       |
-| `A`           | Open the About window                                        |
-| `?`           | Open or close the Help window, which lists every key         |
-| `y`           | Copy a finished update's output                              |
-| `esc`         | Close a window or the search, clear the filter, or go back   |
-| `q`           | Quit                                                         |
+Typing filters the table at once: on a backend's tab, the `ALL` tab or the
+bundle table, any key that types a character, `/` and `?` included, narrows
+the rows to the names that hold what you typed. So every shortcut is `Alt`
+with a key. Only the keys that type nothing stay bare.
+
+| Key                 | Action                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| `tab`               | Next tab                                                     |
+| `shift+tab`         | Previous tab                                                 |
+| `alt+1`-`alt+9`     | Open a tab by its place                                      |
+| `↑↓`                | Move the cursor                                              |
+| `pgup` `pgdn`       | Move the cursor a page                                       |
+| `home`              | Jump to the first row                                        |
+| `end`               | Jump to the last row                                         |
+| `enter`             | Open the actions for the row, or open a bundle               |
+| `space`             | Mark the row at the cursor, or unmark it                     |
+| type                | Filter the table by a part of the name                       |
+| `backspace`         | Take the last character off the filter                       |
+| `alt+u`             | Update the marked rows, or the row at the cursor             |
+| `alt+U`             | Update everything on this tab (`ALL` updates every backend)  |
+| `alt+i`             | Install the marked rows, or the row at the cursor            |
+| `alt+x`             | Back out a bundle                                            |
+| `alt+t`             | Track the marked rows, or untrack them after you confirm     |
+| `alt+s`             | Search the backend's registry and track what you find        |
+| `alt+a`             | Switch between tracked packages and everything installed     |
+| `alt+f`             | Show an open bundle's packages by supplier                   |
+| `alt+o`             | Open the output drawer, scroll it, then close it             |
+| `alt+c` `alt+C`     | Switch to the next or the previous colour theme              |
+| `alt+r`             | Check every backend again                                    |
+| `alt+I`             | Show or hide what the backend says about the package         |
+| `alt+D`             | Open the Doctor window                                       |
+| `alt+S`             | Open the System window                                       |
+| `alt+A`             | Open the About window                                        |
+| `alt+?`             | Open the Help window, which lists every key                  |
+| `alt+q`             | Close the window on top, or quit                             |
+| `esc`               | Go back one step: close the window or menu on top, then clear the filter, then the marks, then quit |
+| `ctrl+c`            | Quit from anywhere                                           |
+
+A window, the actions menu, a confirm dialog, a bundle's preview and the
+search take no filter text, so their own keys stay bare inside them: `y` and
+`n` answer a dialog, `r` runs the doctor again, `y` copies a finished update,
+and `j`, `k`, `g` and `G` move through a window's lines. `Alt` with one of
+these keys does the same.
 
 The hint line at the foot of the dashboard shows the keys that fit the
 terminal's width. As the terminal narrows, hints leave it in a fixed order,
-and `? help` and `q quit` always stay at its right end. Each key is drawn as a
-key cap on a slight background. The `mono` theme draws it in bold between
-brackets instead.
+and `alt+? Help` and `alt+q Quit` always stay at its right end. Each key is
+drawn as a key cap on a slight background. The `mono` theme draws it in bold
+between brackets instead.
 
 Hold `Alt` to see every key at once: each tab, button and menu entry shows the
-key that presses it, such as `1` on the `ALL` tab and `u` on Update, and `Alt`
-with a key presses it. This needs a terminal that speaks the kitty keyboard
-protocol, such as kitty, Ghostty or WezTerm. Other
-terminals show nothing while `Alt` is held.
+key that presses it with `Alt`, such as `1` on the `ALL` tab and `u` on
+Update. Showing the keys needs a terminal that speaks the kitty keyboard
+protocol, such as kitty, Ghostty or WezTerm. Other terminals show nothing while
+`Alt` is held, though `Alt` with a key still works.
+
+### Alt on a Mac terminal
+
+Kitty, Ghostty and WezTerm report `Alt` by themselves. On macOS Terminal.app
+and iTerm2, `Option` with a key types a character such as `ü` or `ø`, which
+the filter takes, unless `Option` is set to act as Meta:
+
+- **Terminal.app:** Settings, Profiles, Keyboard, then turn on **Use Option as
+  Meta key**.
+- **iTerm2:** Settings, Profiles, Keys, then set **Left Option key** (or the
+  right one) to **Esc+**.
 
 One verb runs at a time. While it runs, the table moves its cursor to the
 package being changed. An update streams the backend's output into the Update
@@ -192,35 +225,38 @@ their text keeps a contrast of 4.5:1 or more on any terminal. The others draw
 on the terminal's background. On a terminal without 24-bit colour, the
 dashboard picks the nearest of the 256 colours.
 
-Press `c` in the dashboard for the next theme and `C` for the previous one.
+Press `alt+c` in the dashboard for the next theme and `alt+C` for the
+previous one.
 The new theme's name shows in the middle of the screen, and the dashboard saves
 it as `ui.theme` in the applist. A theme chosen with `--theme` lasts for that
 run only, so the dashboard saves nothing then.
 
 ## Track what you already have
 
-Press `a` on the `ALL` tab or on a backend's tab to see everything the backend
-has installed, tracked or not. A bullet marks the rows the applist tracks, as
-`macup <backend> list --all` marks them. Press `a` again to go back to the
-tracked packages. Xcode and System track nothing, so their tabs do not offer
-`a` or `t`.
+Press `alt+a` on the `ALL` tab or on a backend's tab to see everything the
+backend has installed, tracked or not. A bullet marks the rows the applist
+tracks, as `macup <backend> list --all` marks them. Press `alt+a` again to go
+back to the tracked packages. Xcode and System track nothing, so their tabs do
+not offer `alt+a` or `alt+t`.
 
-Mark untracked rows with `space` and press `t` to track them in
+Mark untracked rows with `space` and press `alt+t` to track them in
 `applist.yaml`, each under the key for its kind, such as Homebrew's formulas
-or casks. Mark tracked rows and press `t` to untrack them: the activity line
+or casks. Mark tracked rows and press `alt+t` to untrack them: the activity line
 asks first, and `y` confirms. Untracking never uninstalls anything. A mark
 that holds both tracked and untracked rows changes nothing, and the activity
 line says to mark only one kind.
 
 ## Filter the table
 
-Press `/` and type a part of a package name to narrow the table to the rows
-that match, in either view. The filter shows in the table's top rule. Press
-Enter to keep it and move through the rows, or `esc` to clear it.
+Type a part of a package name to narrow the table to the rows that match, in
+either view. Nothing opens the filter first: the first key you type starts it.
+The filter shows in the table's header, the arrow keys still move through the
+rows, `backspace` takes a character off, and `esc` clears it. On the bundles
+tab, typing narrows the bundle table by bundle name the same way.
 
 ## Search and track
 
-Press `s` to open the search overlay. On the `ALL` tab, or on a backend with
+Press `alt+s` to open the search overlay. On the `ALL` tab, or on a backend with
 subtypes such as Homebrew's formulas and casks, it first asks where to search.
 Type a name and press Enter, and the results replace the table, each name
 with its description beside it, or `Tracked` when the applist already tracks

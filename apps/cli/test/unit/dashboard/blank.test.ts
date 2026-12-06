@@ -69,7 +69,7 @@ describe('the blank states', () => {
       'a backend that timed out',
       npmCheck({
         state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press r to check again.',
+        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
         detail: 'The npm check took longer than 30 seconds.',
       }),
     ],
@@ -77,18 +77,18 @@ describe('the blank states', () => {
       'a backend that timed out, with no message',
       npmCheck({
         state: 'timed-out',
-        reason: 'The npm check took longer than 30 seconds. Press r to check again.',
+        reason: 'The npm check took longer than 30 seconds. Press alt+r to check again.',
       }),
     ],
     [
       'a backend whose check failed, with no message',
-      npmCheck({ state: 'failed', reason: 'The npm check failed. Press r to check again.' }),
+      npmCheck({ state: 'failed', reason: 'The npm check failed. Press alt+r to check again.' }),
     ],
     [
       'a backend whose check failed',
       npmCheck({
         state: 'failed',
-        reason: 'The npm check failed. Press r to check again. Fixture miss',
+        reason: 'The npm check failed. Press alt+r to check again. Fixture miss',
         detail: 'Fixture miss',
       }),
     ],

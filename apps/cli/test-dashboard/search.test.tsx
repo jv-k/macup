@@ -3,7 +3,7 @@
 // tracked. On the ALL tab, the overlay first asks which backend to search.
 
 import { describe, expect, it } from 'bun:test';
-import { renderDashboard } from './harness';
+import { pressAlt, renderDashboard } from './harness';
 
 /** The tabs in bar order: ALL, then the backends, so NPM is two to the right. */
 const NPM_TAB = 2;
@@ -16,7 +16,7 @@ describe('the search and track overlay', () => {
       await view.press(() => {
         for (let i = 0; i < NPM_TAB; i++) view.mockInput.pressTab();
       });
-      await view.press(() => view.mockInput.pressKey('s'));
+      await pressAlt(view, 's');
       for (const char of 'prettier') await view.press(() => view.mockInput.pressKey(char));
       const query = view.captureCharFrame();
       view.hold();
@@ -40,7 +40,7 @@ describe('the search and track overlay', () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
-      await view.press(() => view.mockInput.pressKey('s'));
+      await pressAlt(view, 's');
       const pick = view.captureCharFrame();
       // brew casks is the second target.
       await view.press(() => view.mockInput.pressArrow('down'));

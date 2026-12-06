@@ -238,6 +238,13 @@ describe('tabView', () => {
   ])('%s', (_case, cursor, expected) => {
     expect(shown(cursor)).toEqual(expected);
   });
+
+  // Catches a typed filter (#558) that leaves the bundle table whole, or
+  // matches only in the case it was typed.
+  it('keeps the bundles whose name holds the filter, in any case', () => {
+    const rows = tabView(ENTRIES, at({}), PLUGINS, CHECKS, 'STA').rows;
+    expect(rows.map((r) => r.entry.name)).toEqual(['stack']);
+  });
 });
 
 describe('stepCursor', () => {

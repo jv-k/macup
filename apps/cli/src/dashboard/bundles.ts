@@ -476,16 +476,23 @@ export interface BundleTabView {
 
 const last = (length: number): number => Math.max(0, length - 1);
 
-/** The view `cursor` gives over `entries`, each package judged by `checks`. */
+/**
+ * The view `cursor` gives over `entries`, each package judged by `checks`.
+ * The bundle table keeps the bundles whose name holds `filter`, in any case
+ * (#558).
+ */
 export function tabView(
   entries: readonly BundleEntry[],
   cursor: Cursor,
   plugins: readonly Plugin[],
   checks: ReadonlyMap<string, BackendCheck>,
+  filter = '',
 ): BundleTabView {
-  const rows = bundleRows(entries, plugins, checks);
+  const every = bundleRows(entries, plugins, checks);
+  const needle = filter.toLowerCase();
+  const rows = every.filter((r) => r.entry.name.toLowerCase().includes(needle));
   const at = Math.min(cursor.at, last(rows.length));
-  const open = rows.find((r) => r.entry.key === cursor.opened);
+  const open = every.find((r) => r.entry.key === cursor.opened);
   if (open === undefined)
     return { rows, at, suppliers: [], supplier: undefined, packages: [], packageAt: 0 };
   const suppliers = supplierOrder(open.entry);

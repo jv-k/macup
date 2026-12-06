@@ -291,11 +291,11 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -323,11 +323,11 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -355,11 +355,11 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -387,11 +387,11 @@ exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9    1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   5›    D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -419,11 +419,11 @@ exports[`the gallery draws ALL, Alt held at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS    1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   7  CARGO   8  APP STORE   3›  D   S   ?  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -451,11 +451,11 @@ exports[`the gallery draws ALL, Alt held at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS    1  ALL ↓2   2  BREW ↓1   3  NPM ↓1   4  PNPM   5  PIP   6  GO   7  CARGO   8  APP STORE   9  XCODE  SYSTEM  BUNDLES       macup    I  Info   D  Doctor   S  System   ?  Help   A  About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -483,11 +483,11 @@ exports[`the gallery draws ALL, all installed at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -523,11 +523,11 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
 "
 `;
 
@@ -563,11 +563,11 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -589,11 +589,11 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -615,11 +615,11 @@ exports[`the gallery draws BREW, tracked at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -641,11 +641,11 @@ exports[`the gallery draws BREW, tracked at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -665,11 +665,11 @@ exports[`the gallery draws NPM, tracked at 80x24 1`] = `
  │  TRACKED   NPM                                                             │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -689,11 +689,11 @@ exports[`the gallery draws NPM, tracked at 120x40 1`] = `
  │  TRACKED   NPM                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›     Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -713,11 +713,11 @@ exports[`the gallery draws NPM, tracked at 200x60 1`] = `
  │  TRACKED   NPM                                                                                                                                                                                     │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -734,14 +734,14 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                           │ 
- │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture…   │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again…        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -758,14 +758,14 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                   │ 
- │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture…  │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again. Fixture miss: pnpm list -g --json. Add a…      │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -782,14 +782,14 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
                                                                                                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ turbo   ✖ Failed                                                                                                                                                                                   │ 
- │  TRACKED   PNPM  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                               │ 
+ │  TRACKED   PNPM  The pnpm check failed. Press alt+r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.                                                           │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -810,11 +810,11 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -835,11 +835,11 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -860,11 +860,11 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -885,11 +885,11 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -910,11 +910,11 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -935,11 +935,11 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -960,11 +960,11 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -985,11 +985,11 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1010,11 +1010,11 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1036,11 +1036,11 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1062,11 +1062,11 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1088,11 +1088,11 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  r Check  a View  o Output  I Info  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+D Doctor         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1113,11 +1113,11 @@ exports[`the gallery draws XCODE, tracked at 80x24 1`] = `
  │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1138,11 +1138,11 @@ exports[`the gallery draws XCODE, tracked at 120x40 1`] = `
  │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1163,11 +1163,11 @@ exports[`the gallery draws XCODE, tracked at 200x60 1`] = `
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1188,11 +1188,11 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
  │  UNTRACKED   SYSTEM                                                        │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1213,11 +1213,11 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
  │  UNTRACKED   SYSTEM                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1238,11 +1238,11 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
  │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1262,11 +1262,11 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1286,11 +1286,11 @@ exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1310,11 +1310,11 @@ exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                 ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                 ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1339,11 +1339,11 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1368,11 +1368,11 @@ exports[`the gallery draws BREW, all installed at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›    Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Track      ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1397,11 +1397,11 @@ exports[`the gallery draws BREW, all installed at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System  ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Track  s Search  r Check  a View  o Output  D Doctor  S System  ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Track  alt+s Search  alt+a View           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1890,11 +1890,11 @@ exports[`the gallery draws info sidebar at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
  ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1930,11 +1930,11 @@ exports[`the gallery draws info sidebar at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -1994,11 +1994,11 @@ exports[`the gallery draws info sidebar, running at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                 │ │                                      │ 
  ╰───────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2026,11 +2026,11 @@ exports[`the gallery draws info sidebar, running at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                         │ │                                              │ 
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2056,11 +2056,11 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
  │ 2 of 2 installed, 1 outdated                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit
+  SHORTCUTS   alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
-24   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  i Install           ? Help  q Quit 
+24   SHORTCUTS    alt+c Theme  ↑↓ Move  type Filter         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2086,11 +2086,11 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
  │ 2 of 2 installed, 1 outdated                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  D Doctor       ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  type Filter  alt+i Install  alt+u Update        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2116,11 +2116,11 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
  │ 2 of 2 installed, 1 outdated                                                                                                                                                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                 ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  c Theme  ↑↓ Move  enter Open  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                                 ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2146,11 +2146,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
  │ 6 of 6 packages, from every supplier                                       │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move            ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
-24   SHORTCUTS    tab Plugin  c Theme  esc Back  ↑↓ Move            ? Help  q Quit 
+24   SHORTCUTS    tab Plugin  alt+c Theme  esc Back         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2176,11 +2176,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
  │ 6 of 6 packages, from every supplier                                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out    ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+u Update           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out    ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+u Update           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2206,11 +2206,11 @@ exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
  │ 6 of 6 packages, from every supplier                                                                                                                                                               │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                    ? Help  q Quit
+  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  alt+f Supplied by  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System  alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  c Theme  esc Back  ↑↓ Move  f Supplied by  i Install  u Update  x Back out  r Check  o Output  D Doctor  S System                    ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  alt+f Supplied by  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System  alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2232,11 +2232,11 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2258,11 +2258,11 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2284,11 +2284,11 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2309,11 +2309,11 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go…       
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2334,11 +2334,11 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                        
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2359,11 +2359,11 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo.                                                                                                                        
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2384,11 +2384,11 @@ exports[`the gallery draws timed out at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out…  
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES    D   S  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2409,11 +2409,11 @@ exports[`the gallery draws timed out at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                     
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹2 NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM   1›        Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2434,11 +2434,11 @@ exports[`the gallery draws timed out at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm.                                                                                                                     
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓1  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2459,11 +2459,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2484,11 +2484,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2509,11 +2509,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2521,7 +2521,7 @@ exports[`the gallery draws filter at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17            /rip  Update   Update all 5  1 / 2 │ 
+ │  Tracked 9  All installed 17     Filter: rip  Update   Update all 5  1 / 2 │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep        brew      14.0.0                        ✔ Current       │ 
  │     typescript     npm       5.3.3      5.4.0              ↓ Outdated      │ 
@@ -2534,11 +2534,11 @@ exports[`the gallery draws filter at 80x24 1`] = `
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   enter Keep                                             esc Clear
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS    enter Keep                                             esc Clear 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2546,7 +2546,7 @@ exports[`the gallery draws filter at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                    /rip  Update   Update all 5  1 / 2 │ 
+ │  Tracked 9  All installed 17                                             Filter: rip  Update   Update all 5  1 / 2 │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep                                                brew      14.0.0                        ✔ Current       │ 
  │     typescript                                             npm       5.3.3      5.4.0              ↓ Outdated      │ 
@@ -2559,11 +2559,11 @@ exports[`the gallery draws filter at 120x40 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   enter Keep                                                                                     esc Clear
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    enter Keep                                                                                     esc Clear 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2571,7 +2571,7 @@ exports[`the gallery draws filter at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                                                                                    /rip  Update   Update all 5  1 / 2 │ 
+ │  Tracked 9  All installed 17                                                                                                                             Filter: rip  Update   Update all 5  1 / 2 │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep                                                                                                                                brew      14.0.0                        ✔ Current       │ 
  │     typescript                                                                                                                             npm       5.3.3      5.4.0              ↓ Outdated      │ 
@@ -2584,11 +2584,11 @@ exports[`the gallery draws filter at 200x60 1`] = `
  │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   enter Keep                                                                                                                                                                     esc Clear
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    enter Keep                                                                                                                                                                     esc Clear 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2596,7 +2596,7 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                  /zzz  Update   Update all 5  │ 
+ │  Tracked 9  All installed 17           Filter: zzz  Update   Update all 5  │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
  │     ℹ No match                                                             │ 
  │       No package matches "zzz".                                            │ 
@@ -2610,11 +2610,11 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
  │   The package at the cursor shows here.                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   enter Keep                                             esc Clear
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS    enter Keep                                             esc Clear 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2622,7 +2622,7 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                          /zzz  Update   Update all 5  │ 
+ │  Tracked 9  All installed 17                                                   Filter: zzz  Update   Update all 5  │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │     ℹ No match                                                                                                     │ 
  │       No package matches "zzz".                                                                                    │ 
@@ -2636,11 +2636,11 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
  │   The package at the cursor shows here.                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   enter Keep                                                                                     esc Clear
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    enter Keep                                                                                     esc Clear 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2648,7 +2648,7 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17                                                                                                                                          /zzz  Update   Update all 5  │ 
+ │  Tracked 9  All installed 17                                                                                                                                   Filter: zzz  Update   Update all 5  │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
  │     ℹ No match                                                                                                                                                                                     │ 
  │       No package matches "zzz".                                                                                                                                                                    │ 
@@ -2662,11 +2662,11 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
  │   The package at the cursor shows here.                                                                                                                                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   enter Keep                                                                                                                                                                     esc Clear
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    enter Keep                                                                                                                                                                     esc Clear 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2971,12 +2971,12 @@ exports[`the gallery draws search, no target at 80x24 1`] = `
  │ Xcode  15.2 → 15.4   ↓ Outdated                                            │ 
  │  UNTRACKED   XCODE                                                         │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press s on a tab that tracks packages.                  
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+ ! XCODE has no search. Press alt+s on a tab that tracks packages.              
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES     D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2996,12 +2996,12 @@ exports[`the gallery draws search, no target at 120x40 1`] = `
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                    │ 
  │  UNTRACKED   XCODE                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press s on a tab that tracks packages.                                                          
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit
+ ! XCODE has no search. Press alt+s on a tab that tracks packages.                                                      
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES         Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  i Install  enter Actions  c Theme    ? Help  q Quit 
+40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3021,12 +3021,12 @@ exports[`the gallery draws search, no target at 200x60 1`] = `
  │ Xcode  15.2 → 15.4   ↓ Outdated                                                                                                                                                                    │ 
  │  UNTRACKED   XCODE                                                                                                                                                                                 │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! XCODE has no search. Press s on a tab that tracks packages.                                                                                                                                          
-  SHORTCUTS   tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit
+ ! XCODE has no search. Press alt+s on a tab that tracks packages.                                                                                                                                      
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  shift+tab Back  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  r Check  o Output  I Info  D Doctor  S System     ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3037,7 +3037,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │  ── About macup ─────────────────────────────────────────────────────────  ┃ 
  │                                                                            ┃ 
  │   One place to keep every package and app on your Mac up to date, and to   ┃ 
- │   install bundles of apps and tools for your workflows. Each source has a  ┃ 
+ │   install bundles of apps and tools for your workflows. Each source has a  │ 
  │   plugin: brew, npm, pnpm, pip, go, cargo, app store, xcode, system.       │ 
  │                                                                            │ 
  │   You list the packages you care about in one file, the applist, and       │ 
@@ -3051,7 +3051,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 63  │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 81  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3080,25 +3080,25 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃    │ 
  │    │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃    │ 
  │    │                                                                                                          ┃    │ 
- │    │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
- │    │                                                                                                          ┃    │ 
- │    │   tab         Next tab                                                                                   ┃    │ 
- │    │   shift+tab   Previous tab                                                                               │    │ 
- │    │   1-9         Open a tab by its place                                                                    │    │ 
- │    │   ↑↓ j k      Move the cursor                                                                            │    │ 
- │    │   pgup pgdn   Move a page                                                                                │    │ 
- │    │   home g      Jump to the top                                                                            │    │ 
- │    │   end G       Jump to the bottom                                                                         │    │ 
- │    │   enter       Open actions or bundles, track a search result, or run a preview                           │    │ 
+ │    │  ── Keys ──────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
- │    │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │   Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is    │    │ 
+ │    │   Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt.  │    │ 
+ │    │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               │    │ 
  │    │                                                                                                          │    │ 
- │    │   space       Mark the row, or page down in a window                                                     │    │ 
- │    │   /           Filter by name                                                                             │    │ 
- ╰────│                                                                                                          │────╯ 
-      │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │      
+ │    │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │    │ 
+ │    │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │    │ 
+ │    │   Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.   │    │ 
+ │    │                                                                                                          │    │ 
+ │    │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   tab              Next tab                                                                              │    │ 
+ │    │   shift+tab        Previous tab                                                                          │    │ 
+ │    │   alt+1-9          Open a tab by its place                                                               │    │ 
+ ╰────│   ↑↓               Move the cursor                                                                       │────╯ 
+      │   pgup pgdn        Move a page                                                                           │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 58  │    │ 
+ │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 69  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3128,45 +3128,45 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃                                            │ 
  │                                            │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
+ │                                            │  ── Keys ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
+ │                                            │                                                                                                          ┃                                            │ 
+ │                                            │   Typing filters the table at once, and Backspace takes a character off the filter. Every shortcut is    ┃                                            │ 
+ │                                            │   Alt with a key, as alt+u updates. Inside a window, a menu or a dialog, its own keys work without Alt.  ┃                                            │ 
+ │                                            │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               ┃                                            │ 
+ │                                            │                                                                                                          ┃                                            │ 
+ │                                            │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  ┃                                            │ 
+ │                                            │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    ┃                                            │ 
+ │                                            │   Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.   ┃                                            │ 
+ │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   tab         Next tab                                                                                   ┃                                            │ 
- │                                            │   shift+tab   Previous tab                                                                               ┃                                            │ 
- │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
- │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
- │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
- │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
- │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
- │                                            │   enter       Open actions or bundles, track a search result, or run a preview                           ┃                                            │ 
+ │                                            │   tab              Next tab                                                                              ┃                                            │ 
+ │                                            │   shift+tab        Previous tab                                                                          ┃                                            │ 
+ │                                            │   alt+1-9          Open a tab by its place                                                               ┃                                            │ 
+ │                                            │   ↑↓               Move the cursor                                                                       ┃                                            │ 
+ │                                            │   pgup pgdn        Move a page                                                                           ┃                                            │ 
+ │                                            │   home             Jump to the top                                                                       ┃                                            │ 
+ │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
+ │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        ┃                                            │ 
+ │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   space       Mark the row, or page down in a window                                                     ┃                                            │ 
- │                                            │   /           Filter by name                                                                             ┃                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
- │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
- │                                            │   u           Update                                                                                     ┃                                            │ 
- │                                            │   U           Update all outdated                                                                        ┃                                            │ 
- │                                            │   i           Install                                                                                    ┃                                            │ 
- │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
- │                                            │   t           Track or untrack                                                                           ┃                                            │ 
- │                                            │   s           Search and track                                                                           ┃                                            │ 
- │                                            │   r           Check again, run the doctor again, or reinstall in the actions                             ┃                                            │ 
- │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
- │                                            │   d           Uninstall, in the actions                                                                  ┃                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
- │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
- │                                            │                                                                                                          ┃                                            │ 
- │                                            │   a           Tracked or all installed                                                                   ┃                                            │ 
- │                                            │   f           Bundle packages by supplier                                                                │                                            │ 
- │                                            │   o           Show, scroll or hide output                                                                │                                            │ 
- │                                            │   c C         Next or previous theme                                                                     │                                            │ 
- │                                            │   I           Show or hide what the backend says about the package                                       │                                            │ 
- ╰────────────────────────────────────────────│   esc         Close the window, go back, or clear the marks or the filter                                │────────────────────────────────────────────╯ 
-                                              │   q           Close the window, or quit as ctrl+c does                                                   │                                              
+ │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
+ │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ │                                            │   alt+u            Update                                                                                │                                            │ 
+ │                                            │   alt+U            Update all outdated                                                                   │                                            │ 
+ │                                            │   alt+i            Install                                                                               │                                            │ 
+ │                                            │   alt+x            Back out a bundle                                                                     │                                            │ 
+ │                                            │   alt+t            Track or untrack                                                                      │                                            │ 
+ │                                            │   alt+s            Search and track                                                                      │                                            │ 
+ ╰────────────────────────────────────────────│   alt+r            Check again, run the doctor again, or reinstall in the actions                        │────────────────────────────────────────────╯ 
+                                              │   y                Confirm a question, or copy a finished update                                         │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 58  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 69  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3182,24 +3182,24 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
                                                                                 
  ╭─ Help ─────────────────────────────────────────────────────────────────────╮ 
- │  ── View ────────────────────────────────────────────────────────────────  │ 
  │                                                                            │ 
- │   a           Tracked or all installed                                     │ 
- │   f           Bundle packages by supplier                                  │ 
- │   o           Show, scroll or hide output                                  │ 
- │   c C         Next or previous theme                                       │ 
- │   I           Show or hide what the backend says about the package         │ 
- │   esc         Close the window, go back, or clear the marks or the filter  │ 
- │   q           Close the window, or quit as ctrl+c does                     │ 
+ │   alt+a            Tracked or all installed                                │ 
+ │   alt+f            Bundle packages by supplier                             │ 
+ │   alt+o            Show, scroll or hide output                             │ 
+ │   alt+c alt+C      Next or previous theme                                  │ 
+ │   alt+I            Show or hide what the backend says about the package    │ 
+ │   esc              Close the window or menu, go back, clear the filter or  │ 
+ │                    the marks, or quit                                      │ 
+ │   alt+q            Close the window, or quit as esc and ctrl+c do          │ 
  │                                                                            │ 
  │  ── Windows ─────────────────────────────────────────────────────────────  │ 
  │                                                                            │ 
- │   D           Check the setup and show how to fix it                       ┃ 
- │   S           Show the facts about this Mac                                ┃ 
- │   A           Show the version, the author and the homepage                ┃ 
- │   ?           Show this help                                               ┃ 
+ │   alt+D            Check the setup and show how to fix it                  │ 
+ │   alt+S            Show the facts about this Mac                           ┃ 
+ │   alt+A            Show the version, the author and the homepage           ┃ 
+ │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 48 to 63 of 63  │ 
+ │  macup 1.0.0                                         Lines 66 to 81 of 81  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3214,39 +3214,39 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│   space       Mark the row, or page down in a window                                                     │/ 9 │ 
- │    │   /           Filter by name                                                                             │    │ 
+ │  Tr│   space            Mark the row, or page down in a window                                                │/ 9 │ 
+ │    │   type backspace   Filter the table by name as you type, and take a character off it                     │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │led │ 
- │    │   u           Update                                                                                     │    │ 
- │    │   U           Update all outdated                                                                        │    │ 
- │    │   i           Install                                                                                    │    │ 
- │    │   x           Back out a bundle                                                                          │    │ 
- │    │   t           Track or untrack                                                                           │    │ 
- │    │   s           Search and track                                                                           │    │ 
- │    │   r           Check again, run the doctor again, or reinstall in the actions                             │    │ 
- │    │   y           Confirm a question, or copy a finished update                                              │    │ 
- │    │   d           Uninstall, in the actions                                                                  │    │ 
- │    │                                                                                                          ┃    │ 
- │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
- │    │                                                                                                          ┃    │ 
- │    │   a           Tracked or all installed                                                                   ┃    │ 
- │    │   f           Bundle packages by supplier                                                                ┃    │ 
- │    │   o           Show, scroll or hide output                                                                ┃    │ 
- │    │   c C         Next or previous theme                                                                     ┃    │ 
- │    │   I           Show or hide what the backend says about the package                                       ┃    │ 
- │    │   esc         Close the window, go back, or clear the marks or the filter                                ┃    │ 
- │    │   q           Close the window, or quit as ctrl+c does                                                   ┃    │ 
+ │    │   alt+u            Update                                                                                │    │ 
+ │    │   alt+U            Update all outdated                                                                   │    │ 
+ │    │   alt+i            Install                                                                               │    │ 
+ │    │   alt+x            Back out a bundle                                                                     │    │ 
+ │    │   alt+t            Track or untrack                                                                      │    │ 
+ │    │   alt+s            Search and track                                                                      │    │ 
+ │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │    │ 
+ │    │   y                Confirm a question, or copy a finished update                                         │    │ 
+ │    │   d                Uninstall, in the actions                                                             │    │ 
+ │    │                                                                                                          │    │ 
+ │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │    │ 
+ │    │   alt+a            Tracked or all installed                                                              ┃    │ 
+ │    │   alt+f            Bundle packages by supplier                                                           ┃    │ 
+ │    │   alt+o            Show, scroll or hide output                                                           ┃    │ 
+ │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
+ │    │   alt+I            Show or hide what the backend says about the package                                  ┃    │ 
+ │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
+ │    │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃    │ 
  │    │                                                                                                          ┃    │ 
  │    │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
- │    │   D           Check the setup and show how to fix it                                                     ┃    │ 
- │    │   S           Show the facts about this Mac                                                              ┃    │ 
- ╰────│   A           Show the version, the author and the homepage                                              ┃────╯ 
-      │   ?           Show this help                                                                             ┃      
+ │    │   alt+D            Check the setup and show how to fix it                                                ┃    │ 
+ │    │   alt+S            Show the facts about this Mac                                                         ┃    │ 
+ ╰────│   alt+A            Show the version, the author and the homepage                                         ┃────╯ 
+      │   alt+?            Show this help                                                                        ┃      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                       Lines 28 to 58 of 58  │    │ 
+ │ git│  macup 1.0.0                                                                       Lines 39 to 69 of 69  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3262,59 +3262,59 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │               Update   Update all 5  1 / 9 │ 
- │     Name                                   │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      │         Latest     Pin     State           │ 
- │ ❯   git                                    │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
- │     iterm2                                 │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     │                            • Not installed │ 
- │     typescript                             │   Every action here is also a command, such as macup brew update or macup doctor.                        │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │                                                                                                          ┃                            ✖ Failed        │ 
- │     Xcode                                  │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │                                                                                                          ┃4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │   tab         Next tab                                                                                   ┃                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │   shift+tab   Previous tab                                                                               ┃                            ↓ Outdated      │ 
- │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
- │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
- │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
- │                                            │   home g      Jump to the top                                                                            ┃                                            │ 
- │                                            │   end G       Jump to the bottom                                                                         ┃                                            │ 
- │                                            │   enter       Open actions or bundles, track a search result, or run a preview                           ┃                                            │ 
+ │  Tracked 9  All installed 17               │   esc steps back: it closes the window or menu on top, then clears the filter, then quits.               │               Update   Update all 5  1 / 9 │ 
+ │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   Terminal.app and iTerm2 type a character such as ü for Option with a key, unless Option acts as Meta.  │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   In Terminal.app, turn on Use Option as Meta key in Settings, Profiles, Keyboard. In iTerm2, set the    │                            ✔ Current       │ 
+ │     iterm2                                 │   Option key to Esc+ in Settings, Profiles, Keys. Ghostty, kitty and WezTerm report Alt by themselves.   │                            • Not installed │ 
+ │     typescript                             │                                                                                                          │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │                            ✖ Failed        │ 
+ │     Xcode                                  │                                                                                                          │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │   tab              Next tab                                                                              │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │   shift+tab        Previous tab                                                                          │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   alt+1-9          Open a tab by its place                                                               │                            ↓ Outdated      │ 
+ │                                            │   ↑↓               Move the cursor                                                                       │                                            │ 
+ │                                            │   pgup pgdn        Move a page                                                                           │                                            │ 
+ │                                            │   home             Jump to the top                                                                       ┃                                            │ 
+ │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
+ │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        ┃                                            │ 
+ │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   space       Mark the row, or page down in a window                                                     ┃                                            │ 
- │                                            │   /           Filter by name                                                                             ┃                                            │ 
+ │                                            │   space            Mark the row, or page down in a window                                                ┃                                            │ 
+ │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   u           Update                                                                                     ┃                                            │ 
- │                                            │   U           Update all outdated                                                                        ┃                                            │ 
- │                                            │   i           Install                                                                                    ┃                                            │ 
- │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
- │                                            │   t           Track or untrack                                                                           ┃                                            │ 
- │                                            │   s           Search and track                                                                           ┃                                            │ 
- │                                            │   r           Check again, run the doctor again, or reinstall in the actions                             ┃                                            │ 
- │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
- │                                            │   d           Uninstall, in the actions                                                                  ┃                                            │ 
+ │                                            │   alt+u            Update                                                                                ┃                                            │ 
+ │                                            │   alt+U            Update all outdated                                                                   ┃                                            │ 
+ │                                            │   alt+i            Install                                                                               ┃                                            │ 
+ │                                            │   alt+x            Back out a bundle                                                                     ┃                                            │ 
+ │                                            │   alt+t            Track or untrack                                                                      ┃                                            │ 
+ │                                            │   alt+s            Search and track                                                                      ┃                                            │ 
+ │                                            │   alt+r            Check again, run the doctor again, or reinstall in the actions                        ┃                                            │ 
+ │                                            │   y                Confirm a question, or copy a finished update                                         ┃                                            │ 
+ │                                            │   d                Uninstall, in the actions                                                             ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   a           Tracked or all installed                                                                   ┃                                            │ 
- │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
- │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
- │                                            │   c C         Next or previous theme                                                                     ┃                                            │ 
- │                                            │   I           Show or hide what the backend says about the package                                       ┃                                            │ 
- │                                            │   esc         Close the window, go back, or clear the marks or the filter                                ┃                                            │ 
- │                                            │   q           Close the window, or quit as ctrl+c does                                                   ┃                                            │ 
+ │                                            │   alt+a            Tracked or all installed                                                              ┃                                            │ 
+ │                                            │   alt+f            Bundle packages by supplier                                                           ┃                                            │ 
+ │                                            │   alt+o            Show, scroll or hide output                                                           ┃                                            │ 
+ │                                            │   alt+c alt+C      Next or previous theme                                                                ┃                                            │ 
+ │                                            │   alt+I            Show or hide what the backend says about the package                                  ┃                                            │ 
+ │                                            │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃                                            │ 
+ │                                            │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Windows ───────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
- │                                            │   D           Check the setup and show how to fix it                                                     ┃                                            │ 
- │                                            │   S           Show the facts about this Mac                                                              ┃                                            │ 
- ╰────────────────────────────────────────────│   A           Show the version, the author and the homepage                                              ┃────────────────────────────────────────────╯ 
-                                              │   ?           Show this help                                                                             ┃                                              
+ │                                            │   alt+D            Check the setup and show how to fix it                                                ┃                                            │ 
+ │                                            │   alt+S            Show the facts about this Mac                                                         ┃                                            │ 
+ ╰────────────────────────────────────────────│   alt+A            Show the version, the author and the homepage                                         ┃────────────────────────────────────────────╯ 
+                                              │   alt+?            Show this help                                                                        ┃                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 8 to 58 of 58  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                       Lines 19 to 69 of 69  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3350,11 +3350,11 @@ exports[`the gallery draws drawer, no output at 80x24 1`] = `
   1 more row the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
-  SHORTCUTS   ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
 
 mono:
  1   9   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-24   SHORTCUTS    ↑↓ Move  space Mark  / Filter  u Update  c Theme  ? Help  q Quit 
+24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3389,11 +3389,11 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
   9 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
-  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit
+  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3428,11 +3428,11 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
   19 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
-  SHORTCUTS   tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit
+  SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
 
 mono:
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3694,7 +3694,7 @@ basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #8
 high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
 mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›      Info   Doctor   System   Help   About  
-40   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  / Filter  u Update  enter Actions  c Theme  t Untrack    ? Help  q Quit 
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
 
@@ -3713,6 +3713,6 @@ basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #8
 high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
 mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
  1   9 PLUGINS   ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  1-9 Tab  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  enter Actions  c Theme  t Untrack  s Search  r Check  a View  D Doctor  S System          ? Help  q Quit 
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;

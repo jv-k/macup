@@ -47,11 +47,12 @@
  * Enter must not delete software, ADR 0039), Escape drops it with nothing
  * run, and the preview takes every other key but q while it shows.
  *
- * a, or the section control in the package card's header, switches a tab
- * that can track between its tracked packages and everything installed,
- * where a bullet marks the tracked rows as `list --all` marks them. / filters
- * the table by a part of the name, the filter shows in the card's header, and
- * Escape clears it (#331).
+ * Alt with a, or the section control in the package card's header, switches
+ * a tab that can track between its tracked packages and everything
+ * installed, where a bullet marks the tracked rows as `list --all` marks
+ * them. Typing filters the table, or the bundle table, by a part of the name
+ * at once (#331, #558): the filter shows in the card's header, Backspace
+ * edits it, and Escape clears it.
  *
  * What each key does in each mode, and its hint, come from the key map
  * (`keymap.ts`, ADR 0091). The key handler sends each key through its
@@ -109,6 +110,7 @@ import {
   type Mode,
   WINDOW_KEYS,
   type WindowId,
+  altCap,
   altHeld,
   helpGroups,
   hintKey,
@@ -779,9 +781,8 @@ export function Dashboard({
   const versionsAtStart = useRef<ReadonlyMap<string, string>>(new Map());
   // The tabs that show everything installed rather than what the applist tracks.
   const [installedTabs, setInstalledTabs] = useState<ReadonlySet<string>>(() => new Set());
-  // The table's filter, and whether keys go to it while it is typed.
+  // The table's filter, or the bundle table's, which typing fills (#558).
   const filter = useFilterInput();
-  const [filtering, setFiltering] = useState(false);
   // A line the activity line says until the next key, and the rows an untrack waits to untrack.
   const [notice, setNotice] = useState<string | undefined>();
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
@@ -809,7 +810,7 @@ export function Dashboard({
   const doctor = useDoctor(runDoctor);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.
   const bundleLoad = useBundleLoad(readBundles);
-  const bundleTab = useBundleTab(bundleLoad, plugins, checks);
+  const bundleTab = useBundleTab(bundleLoad, plugins, checks, filter.value);
   // An install or back-out's preview, while it is planned or shows. A plan
   // that fails says why on the activity line.
   const bundleAction = useBundleAction(session, plugins, setNotice);
@@ -935,11 +936,8 @@ export function Dashboard({
     setFollowing(shownWindow === 'update' && top >= lastWindowTop);
   };
 
-  // Clear the filter and stop typing it, wherever the cursor is.
-  const dropFilter = useCallback(() => {
-    filter.clear();
-    setFiltering(false);
-  }, [filter.clear]);
+  // Clear the filter, wherever the cursor is.
+  const dropFilter = filter.clear;
 
   // Follow the package being changed: the cursor moves to its row, on the ALL
   // tab when the open tab does not hold it.
@@ -1023,7 +1021,7 @@ export function Dashboard({
     const untracked = picked.filter((r) => !r.tracked).length;
     if (untracked === picked.length) return start({ verb: 'track', rows: picked });
     if (untracked > 0)
-      return setNotice('Mark only tracked or only untracked packages, then press t again');
+      return setNotice('Mark only tracked or only untracked packages, then press alt+t again');
     setConfirming(picked);
   };
 
@@ -1117,14 +1115,12 @@ export function Dashboard({
                 ? { kind: 'confirm-uninstall' }
                 : confirming !== undefined
                   ? { kind: 'confirm' }
-                  : filtering
-                    ? { kind: 'filter' }
-                    : undefined;
+                  : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
     tab: onBundles
-      ? { kind: 'bundles', open: bundleOpen }
+      ? { kind: 'bundles', open: bundleOpen, filtered: filter.value !== '' }
       : {
           kind: 'table',
           trackable,
@@ -1170,15 +1166,13 @@ export function Dashboard({
         if (action.pane === 'drawer') return drawer.scroll(action.move);
         if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
         return windowTo(scrollTo(action.move, windowFirst, lastWindowTop + 1, pageRows));
-      case 'filter':
-        return setFiltering(true);
+      // A typed key or Backspace edits the filter, and the cursor goes back to the first row.
       case 'type':
         filter.key(key);
-        return setCursor(0);
-      case 'keep-filter':
-        return setFiltering(false);
+        return onBundles ? bundleTab.place(0) : setCursor(0);
       case 'clear-filter':
-        return clearFilter();
+        clearFilter();
+        return onBundles ? bundleTab.place(0) : undefined;
       case 'clear-marks':
         return marks.clear();
       case 'view':
@@ -1196,7 +1190,7 @@ export function Dashboard({
         return search.open(tabId);
       case 'no-search': {
         const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-        return setNotice(`${label} has no search. Press s on a tab that tracks packages.`);
+        return setNotice(`${label} has no search. Press alt+s on a tab that tracks packages.`);
       }
       // space marks the row and moves on to the next, so a run of rows marks in one go.
       case 'mark': {
@@ -1204,7 +1198,7 @@ export function Dashboard({
         if (row !== undefined) marks.toggle(row.key);
         return setCursor(scrollTo('row-down', at, rows.length, split.table));
       }
-      // U asks first, in a dialog that lists what it will update (#445).
+      // Alt with U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
         if (outdated.length === 0) return setNotice('Every tracked package here is current');
         return setUpdatingAll({ focus: 0 });
@@ -1295,7 +1289,7 @@ export function Dashboard({
   // package card goes no further while one is open. The Actions menu and
   // Update all's dialog float, so their backdrop closes them, and only a
   // click on the bottom bar beside its hints reaches here.
-  const layered = mode.modal !== undefined && mode.modal.kind !== 'filter';
+  const layered = mode.modal !== undefined;
   const closeLayer = () => {
     const esc = hintKey('esc');
     if (layered && esc !== undefined) press(esc as KeyEvent);
@@ -1310,6 +1304,8 @@ export function Dashboard({
     const key = hintKey(cap);
     if (key !== undefined) press(key as KeyEvent);
   };
+  // A click on a button sends Alt with its key, as a table needs (#558).
+  const pressButton = (key: string) => pressHint(altCap(key));
 
   // The wheel over the package card, or a drag on its thumb, moves its view,
   // and the cursor stays in the view it lands on.
@@ -1393,15 +1389,17 @@ export function Dashboard({
   const cardTitle = overlay
     ? 'Search'
     : onBundles
-      ? bundleLength > bundlePage
-        ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
-        : 'Bundles'
+      ? `${
+          bundleLength > bundlePage
+            ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
+            : 'Bundles'
+        }${bundleOpen || filter.value === '' ? '' : `  Filter: ${filter.value}`}`
       : tabId === ALL_TAB
         ? 'Showing from all plugins'
         : `${label} packages`;
   // The header's right end: the filter, the two update buttons, and the
   // cursor's place in the list, which hides when the header has no room for it.
-  const filterText = filtering || filter.value !== '' ? `/${filter.value}` : '';
+  const filterText = filter.value !== '' ? `Filter: ${filter.value}` : '';
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
   const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
@@ -1521,7 +1519,7 @@ export function Dashboard({
                   label={copyLabel}
                   cap={capFor(BUTTON_KEYS.copy)}
                   colors={theme}
-                  onPress={() => pressHint(BUTTON_KEYS.copy)}
+                  onPress={() => pressButton(BUTTON_KEYS.copy)}
                 />
               ),
               cells: windowButtonCells(copyLabel, capFor(BUTTON_KEYS.copy)),
@@ -1622,7 +1620,7 @@ export function Dashboard({
               ) : null}
               <box flexGrow={1} />
               {filterText === '' ? null : (
-                <text wrapMode="none" fg={filtering ? theme.selection : theme.muted}>
+                <text wrapMode="none" fg={theme.selection}>
                   {`${filterText}${spaces(CONTROL_GAP)}`}
                 </text>
               )}
@@ -1631,7 +1629,7 @@ export function Dashboard({
                 cap={capFor(BUTTON_KEYS.update)}
                 live={canUpdate}
                 colors={theme}
-                onPress={() => pressHint(BUTTON_KEYS.update)}
+                onPress={() => pressButton(BUTTON_KEYS.update)}
               />
               <text>{spaces(CONTROL_GAP)}</text>
               <HeaderButton
@@ -1639,7 +1637,7 @@ export function Dashboard({
                 cap={capFor(BUTTON_KEYS.updateAll)}
                 live={outdated.length > 0 && running === undefined}
                 colors={theme}
-                onPress={() => pressHint(BUTTON_KEYS.updateAll)}
+                onPress={() => pressButton(BUTTON_KEYS.updateAll)}
               />
               {showCounter ? (
                 <text wrapMode="none" fg={theme.muted}>
@@ -1783,7 +1781,7 @@ export function Dashboard({
           buttons={WINDOW_BUTTONS.map(([label, cap]) => ({
             label,
             cap,
-            onPress: () => pressHint(cap),
+            onPress: () => pressButton(cap),
           }))}
           keep={WINDOW_BUTTONS_KEPT}
           alt={alt}

@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
 import { GLYPHS } from '../src/ui/theme';
-import { BREW_ONLY, BUNDLED, TAB, openTab, renderDashboard } from './harness';
+import { BREW_ONLY, BUNDLED, TAB, openTab, pressAlt, renderDashboard } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
 
@@ -143,7 +143,7 @@ describe('the mouse', () => {
       await view.pressEscape();
       const lines = Array.from({ length: 600 }, (_, i) => `Line ${i + 1}`);
       await view.press(() => view.session.sink.onUserAction(`${lines.join('\n')}\n`, 'stdout'));
-      await view.press(() => view.mockInput.pressKey('o'));
+      await pressAlt(view, 'o');
       // The drawer follows the tail, so its thumb sits at the foot of its track.
       const tail = locate(view, 'Line 600');
       expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([tail.y]);
@@ -203,7 +203,7 @@ describe('the mouse', () => {
       await gesture(view, (m) => m.click(cancel.x + 1, cancel.y));
       expect(view.captureCharFrame()).not.toContain('outdated packages in every plugin?');
       expect(view.captureCharFrame()).not.toMatch(/─ Updat(ing|e finished) ─/);
-      await view.press(() => view.mockInput.pressKey('U'));
+      await pressAlt(view, 'U');
       // The bottom bar stays clear of the dialog's backdrop (#536), so a
       // click on its y hint answers, as the key does.
       const yes = locate(view, 'y Update');

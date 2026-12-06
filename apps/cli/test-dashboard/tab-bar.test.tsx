@@ -84,7 +84,7 @@ describe('tab bar', () => {
       const bar = () => view.captureCharFrame().split('\n')[0] as string;
       expect(bar()).toMatch(/ 2› +D +$/);
 
-      await act(async () => view.mockInput.pressKey('9'));
+      await act(async () => view.mockInput.pressKey('9', { meta: true }));
       await view.renderOnce();
       expect(openTab(view)).toBe('XCODE');
       // The count of plugins opens the bar, only its number under 100 columns.

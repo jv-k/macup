@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { APPLIST, renderDashboard } from './harness';
+import { APPLIST, pressAlt, renderDashboard } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -56,12 +56,12 @@ describe('package table', () => {
     }
   });
 
-  it('checks every backend again on r, back to checking until they answer', async () => {
+  it('checks every backend again on alt+r, back to checking until they answer', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
       view.hold();
-      await view.press(() => view.mockInput.pressKey('r'));
+      await pressAlt(view, 'r');
       expect(view.captureCharFrame()).toContain('Checking 9 of 9 plugins');
       expect(view.captureCharFrame()).not.toContain('Outdated');
 

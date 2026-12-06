@@ -1,6 +1,6 @@
 // The Alt key caps (#535): over the kitty keyboard protocol, holding Alt
 // shows each tab's, button's and menu entry's key as a cap to the left of its
-// label, Alt with a key acts as that key, and a key without Alt drops the
+// label, Alt with a key runs that key's shortcut (#558), and a key without Alt drops the
 // caps. Which key event shows or drops them is the key map's rule, tested in
 // test/unit/dashboard/keymap.test.ts.
 

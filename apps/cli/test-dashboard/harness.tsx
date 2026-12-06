@@ -651,10 +651,14 @@ export async function openTab(view: View, tabs: number): Promise<void> {
 export const pressKey = (view: View, name: string) =>
   view.press(() => view.mockInput.pressKey(name));
 
+/** Press Alt with a key, one frame: a table's shortcuts take Alt, since typing filters (#558). */
+export const pressAlt = (view: View, name: string) =>
+  view.press(() => view.mockInput.pressKey(name, { meta: true }));
+
 /** Let the first checks answer, so the loading card closes, then open the Doctor window and let its checks answer. */
 export async function openDoctor(view: View): Promise<void> {
   await view.answer();
-  await pressKey(view, 'D');
+  await pressAlt(view, 'D');
   await view.answer();
 }
 
@@ -666,7 +670,7 @@ export async function typeText(view: View, text: string): Promise<void> {
 /** Search npm for `query` from its tab, and let the search answer. */
 export async function searchNpm(view: View, query: string): Promise<void> {
   await openTab(view, TAB.npm);
-  await view.press(() => view.mockInput.pressKey('s'));
+  await pressAlt(view, 's');
   await typeText(view, query);
   view.hold();
   await view.press(() => view.mockInput.pressEnter());

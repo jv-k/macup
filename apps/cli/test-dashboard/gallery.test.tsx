@@ -42,7 +42,9 @@ import {
   typeText,
 } from './harness';
 
-const key = (view: View, name: string) => view.press(() => view.mockInput.pressKey(name));
+/** Alt with a key, as a table's shortcuts take it (#558). */
+const key = (view: View, name: string) =>
+  view.press(() => view.mockInput.pressKey(name, { meta: true }));
 
 /** One view: how to reach it, and the applist and backends it starts from. */
 interface Scene {
@@ -178,7 +180,6 @@ const SCENES: readonly Scene[] = [
     name: 'filter',
     steps: async (view) => {
       await view.answer();
-      await key(view, '/');
       await typeText(view, 'rip');
     },
   },
@@ -186,7 +187,6 @@ const SCENES: readonly Scene[] = [
     name: 'filter, no match',
     steps: async (view) => {
       await view.answer();
-      await key(view, '/');
       await typeText(view, 'zzz');
     },
   },
@@ -227,7 +227,7 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await view.answer();
       await key(view, '?');
-      await key(view, 'G');
+      await view.press(() => view.mockInput.pressKey('G'));
     },
   },
   {

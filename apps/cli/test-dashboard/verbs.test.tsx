@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
-import { renderDashboard } from './harness';
+import { pressAlt, renderDashboard } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
 
@@ -25,7 +25,7 @@ describe('verbs', () => {
       await view.press(() => {
         for (let i = 0; i < NPM_TAB; i++) view.mockInput.pressTab();
       });
-      await view.press(() => view.mockInput.pressKey('u'));
+      await pressAlt(view, 'u');
       await view.answer();
       expect(view.captureCharFrame()).toMatchSnapshot();
     } finally {
@@ -52,7 +52,7 @@ describe('verbs', () => {
       for (const key of keys) await view.press(() => press(view, key));
       // The verb waits behind the gate, so the frame is taken while it runs.
       view.hold();
-      await view.press(() => view.mockInput.pressKey('u'));
+      await pressAlt(view, 'u');
       // Escape closes the Update window over the table while the update runs.
       await view.pressEscape();
       const frame = view.captureCharFrame();

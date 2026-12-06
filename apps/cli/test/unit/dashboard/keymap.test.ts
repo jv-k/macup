@@ -719,7 +719,7 @@ describe('helpGroups', () => {
           ['alt+f', 'Bundle packages by supplier'],
           ['alt+o', 'Show, scroll or hide output'],
           ['alt+c alt+C', 'Next or previous theme'],
-          ['alt+I', 'Show or hide what the backend says about the package'],
+          ['alt+I', 'Show or hide what the plugin says about the package'],
           ['esc', 'Close the window or menu, go back, clear the filter or the marks, or quit'],
           ['alt+q', 'Close the window, or quit as esc and ctrl+c do'],
         ],

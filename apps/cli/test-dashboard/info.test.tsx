@@ -197,13 +197,13 @@ describe('the Info sidebar (#497)', () => {
   });
 
   // Catches a backend with no info command left on the spinner, or shown an error.
-  it('says so for a row whose backend has no info command', async () => {
+  it('says so for a row whose plugin has no info command', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.xcode);
       await pressAlt(view, 'I');
       await view.answer();
-      expect(view.captureCharFrame()).toContain('This backend has no info command.');
+      expect(view.captureCharFrame()).toContain('This plugin has no info command.');
     } finally {
       await view.dispose();
     }

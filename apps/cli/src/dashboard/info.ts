@@ -53,7 +53,7 @@ export type InfoEntry =
 export type InfoCache = ReadonlyMap<string, InfoEntry>;
 
 /** What the card says for a row whose backend has no info command. */
-export const NO_INFO = 'This backend has no info command.';
+export const NO_INFO = 'This plugin has no info command.';
 
 /** Cells a tab in a backend's output takes, so the columns `go version -m` prints stay apart. */
 const TAB_CELLS = 4;

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type BootstrapInput, bootstrap } from '../../../src/cli/bootstrap';
 import { ErrInvalidConfig, ErrUsage } from '../../../src/errors';
-import { dimmedHeader, header } from '../../../src/ui/log';
+import { dimmedHeader } from '../../../src/ui/log';
 import {
   DEFAULT_THEME,
   THEMES,
@@ -99,17 +99,17 @@ describe('the ui block and --theme (#248)', () => {
     expect((err as ErrInvalidConfig).message).toMatch(/ui\.theme: unknown theme "neon"/);
   });
 
-  // #551: Apple's Terminal sets no COLORTERM and draws 256 colours, so the
-  // command line's reports take the theme's 256-colour fallback, as the
-  // Dashboard does, the pills' fills and round ends among them.
-  it('paints with the 256-colour fallback on a terminal that does not draw 24-bit colour', async () => {
+  // #551: the reports' own 256-colour run is the regression suite's
+  // (reports-take-256-colour-fallback). A muted pill's round ends draw
+  // through their own path, so they get the fallback here too, or a 24-bit
+  // cap would sit beside a 256-colour body.
+  it("gives a muted pill's round ends the 256-colour fallback on a terminal that does not draw 24-bit colour", async () => {
     await writeFile(applist, 'npm: []\n');
     boot({ env: {} });
     setPillStyle('round');
-    const fallback = fallback256(THEMES[DEFAULT_THEME].colors);
-    expect(good()).toBe(`\x1b[${fallback.good}m`);
-    const out = `${header('list', 2, true)}\n${dimmedHeader('doctor', undefined, true)}`;
-    expect(out).toContain(`\x1b[${fallback.pillMuted}m`);
-    expect(out).not.toMatch(/[34]8;2;/);
+    const pill = dimmedHeader('doctor', undefined, true);
+    const muted = fallback256(THEMES[DEFAULT_THEME].colors).pillMuted;
+    expect(pill).toContain(`\x1b[${muted.replace(/^48/, '38')}m`);
+    expect(pill).not.toMatch(/[34]8;2;/);
   });
 });

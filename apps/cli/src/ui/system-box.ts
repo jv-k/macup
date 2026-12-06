@@ -56,8 +56,8 @@ export interface SystemFact {
 
 /**
  * The box's rows from collected facts, each value as runs in their roles, so
- * the command line paints them and the dashboard's doctor tab draws them in
- * its own spans.
+ * the command line paints them and the Dashboard's System window draws them
+ * in its own spans.
  */
 export function systemFacts(info: SystemInfo): readonly SystemFact[] {
   const value = (fact: string | null, missing = UNKNOWN): FactPart =>
@@ -67,7 +67,8 @@ export function systemFacts(info: SystemInfo): readonly SystemFact[] {
   if (build !== null) osParts.push(`(${build})`);
 
   return [
-    { label: 'macOS', value: [value(osParts.length > 0 ? osParts.join(' ') : null)] },
+    // The value names the system, so the label does not repeat it.
+    { label: 'OS', value: [value(osParts.length > 0 ? osParts.join(' ') : null)] },
     { label: 'Model', value: [value(info.model)] },
     {
       label: 'Chip',
@@ -90,7 +91,8 @@ export function systemFacts(info: SystemInfo): readonly SystemFact[] {
     { label: 'Shell', value: [value(info.shell)] },
     { label: 'macup', value: [value(info.macupVersion)] },
     {
-      label: 'Backends',
+      // The word every other surface uses for a backend.
+      label: 'Plugins',
       value:
         info.backends.length === 0
           ? [{ text: 'None available', role: 'muted' }]

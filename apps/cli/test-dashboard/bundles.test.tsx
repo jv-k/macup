@@ -186,7 +186,8 @@ describe('bundles tab', () => {
   it('says it is reading until the read answers, then that there are no bundles', async () => {
     const view = await renderDashboard(120, 30);
     try {
-      await view.press(() => view.mockInput.pressTab({ shift: true }));
+      // Escape closes the loading card, then BUNDLES is the last tab (#446).
+      await view.pressEscape();
       await view.press(() => view.mockInput.pressTab({ shift: true }));
       expect(view.captureCharFrame()).toContain('Reading bundles');
 

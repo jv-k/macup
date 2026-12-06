@@ -18,16 +18,30 @@ import { visualWidth } from '../ui/width';
 import {
   ACTIVITY_ROWS,
   BAR_GAP,
+  BIG_WINDOW_FOOT_GAP,
+  BIG_WINDOW_MAX_WIDTH,
+  BIG_WINDOW_TOP_GAP,
+  BUTTON_PADDING,
   CARD_BORDER_ROWS,
   CARD_GAP,
   CARD_HEADER_ROWS,
+  CLIP_GAP,
   COLUMN_GAP,
+  CONTROL_GAP,
   GLYPH_CELLS,
   HINT_ROWS,
+  PAGER_STATUS_GAP,
+  PAGER_STATUS_ROWS,
   RESULT_NAME_SHARE,
+  SCREEN_PADDING,
+  SHADOW_OFFSET_CELLS,
+  SHADOW_OFFSET_ROWS,
   TABLE_HEAD_ROWS,
   TAB_BAR_ROWS,
   TAB_GAP,
+  WINDOW_BORDER,
+  WINDOW_MARGIN,
+  WINDOW_PADDING,
   cardInner,
   screenInner,
 } from './layout';
@@ -259,6 +273,51 @@ export function tabWindow(
   }
 }
 
+/** The cells an overflow arrow and its gap take, for `hidden` tabs: `‹2 ` or ` 2›`. */
+export const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_GAP;
+
+/** Cells a header button takes around its `label`: its padding. */
+export const headerButtonCells = (label: string): number => visualWidth(label) + 2 * BUTTON_PADDING;
+
+/** A window button in the top bar: its word, and its key cap, the short form a narrow bar shows. */
+export interface BarForm {
+  readonly label: string;
+  readonly cap: string;
+}
+
+/** Cells `labels` take as top bar buttons, each after a gap. */
+const buttonsCells = (labels: readonly string[]): number =>
+  labels.reduce((sum, label) => sum + CONTROL_GAP + headerButtonCells(label), 0);
+
+/**
+ * The top bar's fit in `room` cells (#446): the tabs that show, as
+ * {@link tabWindow} gives them with the overflow arrows a clipped bar
+ * needs, then the window buttons in the cells the tabs leave. Tabs come
+ * first, so a button never hides a tab. The buttons show their words where
+ * all fit, else their key caps, else the first caps that fit.
+ */
+export function topBarFit(
+  widths: readonly number[],
+  selected: number,
+  room: number,
+  buttons: readonly BarForm[],
+): { start: number; end: number; labels: string[] } {
+  let [start, end] = tabWindow(widths, selected, room);
+  // A clipped bar keeps room for an arrow at each end, wide enough for any count.
+  if (start > 0 || end < widths.length)
+    [start, end] = tabWindow(widths, selected, room - 2 * clipCells(widths.length));
+  const tabs =
+    widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
+  const arrows =
+    (start > 0 ? clipCells(start) : 0) + (end < widths.length ? clipCells(widths.length - end) : 0);
+  const left = room - tabs - arrows;
+  const words = buttons.map((b) => b.label);
+  if (buttonsCells(words) <= left) return { start, end, labels: words };
+  const caps = buttons.map((b) => b.cap);
+  while (caps.length > 0 && buttonsCells(caps) > left) caps.pop();
+  return { start, end, labels: caps };
+}
+
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */
 export interface FixedColumn<Id extends string> {
   readonly id: Id;
@@ -285,3 +344,77 @@ export function fitColumns<Id extends string>(
   const spare = Math.max(0, inner - width());
   return kept.map((c, i) => (i === 0 ? { ...c, cells: c.cells + spare } : c));
 }
+
+/** Where a floating window sits on the screen, its border included (#446). */
+export interface WindowBox {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+  /** Whether the window sits on the Dashboard card's border, so it casts no shadow. */
+  readonly flush?: boolean;
+}
+
+/**
+ * The box of a large window, Update, Doctor or Help, on a screen `width` by
+ * `height`: as wide as fits up to its most, from one free row under the top
+ * bar down to a row above the activity line, which its shadow takes, so the
+ * activity line and the bottom bar stay in sight. Where that would leave its
+ * side less than {@link WINDOW_MARGIN} cells inside the Dashboard card's, so
+ * two borders would stand side by side, it takes the card's own sides and
+ * bottom row instead, and casts no shadow.
+ */
+export function bigWindowBox(width: number, height: number): WindowBox {
+  const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
+  const top = TAB_BAR_ROWS + BIG_WINDOW_TOP_GAP;
+  const left = Math.max(0, Math.floor((width - boxWidth) / 2));
+  const cardRight = width - SCREEN_PADDING;
+  const room = HINT_ROWS + ACTIVITY_ROWS;
+  if (left - SCREEN_PADDING <= WINDOW_MARGIN || cardRight - (left + boxWidth) <= WINDOW_MARGIN)
+    return {
+      left: SCREEN_PADDING,
+      top,
+      width: screenInner(width),
+      height: Math.max(0, height - top - room),
+      flush: true,
+    };
+  return {
+    left,
+    top,
+    width: boxWidth,
+    height: Math.max(0, height - top - BIG_WINDOW_FOOT_GAP - room),
+  };
+}
+
+/**
+ * A window `boxWidth` by `boxHeight` in the middle of the screen, cut to the
+ * screen less its margins and the room its shadow takes.
+ */
+export function centredBox(
+  boxWidth: number,
+  boxHeight: number,
+  width: number,
+  height: number,
+): WindowBox {
+  const w = Math.max(0, Math.min(boxWidth, width - 2 * WINDOW_MARGIN));
+  const h = Math.max(0, Math.min(boxHeight, height - 2 * SHADOW_OFFSET_ROWS));
+  return {
+    left: Math.max(0, Math.floor((width - w - SHADOW_OFFSET_CELLS) / 2)),
+    top: Math.max(0, Math.floor((height - h - SHADOW_OFFSET_ROWS) / 2)),
+    width: w,
+    height: h,
+  };
+}
+
+/** Cells a window's lines take inside its border and padding. */
+export const windowInner = (box: WindowBox): number => innerCells(box.width);
+
+/** Cells a floating window's border and padding take from its width, both sides. */
+export const WINDOW_FRAME_CELLS = WINDOW_BORDER + 2 * WINDOW_PADDING;
+
+/** Cells inside a floating window `width` cells wide, its border and padding taken off. */
+export const innerCells = (width: number): number => Math.max(0, width - WINDOW_FRAME_CELLS);
+
+/** Rows of lines a pager shows in `box`: inside the border, above its gap and its status row. */
+export const pagerRows = (box: WindowBox): number =>
+  Math.max(0, box.height - WINDOW_BORDER - PAGER_STATUS_GAP - PAGER_STATUS_ROWS);

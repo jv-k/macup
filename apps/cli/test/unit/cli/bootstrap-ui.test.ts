@@ -56,7 +56,7 @@ describe('the ui block and --theme (#248)', () => {
       expect(err).toBeInstanceOf(ErrUsage);
       expect((err as ErrUsage).exitCode).toBe(1);
       expect((err as ErrUsage).message).toMatch(
-        /unknown theme "neon" \(choose one of: monokai, nord, .*mono\)/,
+        /unknown theme "neon" \(choose one of: monokai-modern, monokai, .*mono\)/,
       );
     }
   });

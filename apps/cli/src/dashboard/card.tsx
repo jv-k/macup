@@ -115,6 +115,7 @@ export function Card({
   focused,
   rows,
   gap = 0,
+  padding = CARD_PADDING,
   track,
   mouse,
   onMouseDown,
@@ -126,6 +127,8 @@ export function Card({
   focused: boolean;
   rows: number;
   gap?: number;
+  /** Cells between the border and what the card holds, each side: a floating window's is wider. */
+  padding?: number;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
   /** A press anywhere on the card. */
@@ -158,8 +161,8 @@ export function Card({
         border={['top', 'left', 'bottom']}
         borderStyle="rounded"
         borderColor={border}
-        paddingLeft={CARD_PADDING}
-        paddingRight={CARD_PADDING}
+        paddingLeft={padding}
+        paddingRight={padding}
         {...(title === undefined
           ? {}
           : {

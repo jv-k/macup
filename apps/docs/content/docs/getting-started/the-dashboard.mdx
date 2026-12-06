@@ -40,9 +40,11 @@ In scripts, call a command directly instead.
 
 ## The layout
 
-- **The tab bar.** An `ALL` tab, one tab for each available backend with the
-  number of packages it tracks, and a `DOCTOR` tab. Tab and Shift-Tab move
-  between them. A mark after a tab's count says how its check went: `◐` while
+- **The tab bar.** An `ALL` tab, and one tab for each available backend with
+  the number of packages it tracks. Tab and Shift-Tab move between them. Buttons
+  at the bar's right end open the Doctor, System, Help and About windows. They
+  take only the room the tabs leave, and show their keys alone (`D`, `S`, `?`,
+  `A`) where their names do not fit. A mark after a tab's count says how its check went: `◐` while
   it runs, `✖` when it failed, `◷` when it timed out, and `!` when the
   backend's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
   while any backend is checking, failed or timed out.
@@ -55,7 +57,7 @@ In scripts, call a command directly instead.
 - **The activity line.** What macup is doing now. Once the checks answer, it
   counts the backends checked and the outdated packages, then names each
   backend that failed or timed out, such as
-  `Checked 5 backends, 5 outdated. 1 failed: pnpm.` While a verb runs it
+  `Checked 5 backends, 5 outdated. 1 failed: pnpm.` While an install runs it
   opens into a drawer that shows the backend's own output.
 
 A table longer than the terminal scrolls only when the cursor would leave the
@@ -70,7 +72,9 @@ as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the las
 
 Your tracked packages show at once, read from the applist. Every backend is
 then checked in parallel, and each tab shows that it is checking until its
-backend answers.
+backend answers. While the first checks run, a loading card lists each
+backend with a spinner, then the time its check took, and closes by itself
+once every backend has answered. Escape closes it sooner.
 
 The dashboard fits the terminal you give it. As the terminal gets smaller it
 drops table columns first, then the detail strip, then the tab badges. As it
@@ -98,15 +102,34 @@ A panel with nothing in it says why, and names the key that helps:
 The search, the filter and the output drawer say the same when they have
 nothing to show, such as `No results` or `No output yet`.
 
-## The doctor tab
+## Windows
 
-The `DOCTOR` tab runs the same checks as `macup doctor` and shows the result
-in place of the table. A box at the top lists the machine's facts: macOS, the
-model and chip, memory, free disk, the shell, the macup version, and the
-version of each backend. Under it, each section of the doctor's report lists
-its findings, with a hint under a finding that has one, and a last line
-counts them. The arrow keys scroll a report taller than the terminal, and `r`
-runs the checks again.
+Doctor, System, Help, About and Update open in floating windows: cards
+centred over the dashboard, with a shadow and the dashboard dimmed behind
+them. `esc`, `q` or a click outside a window closes it, and only the top window
+takes keys. The hint line at the foot shows the open window's keys.
+
+- Doctor (`D`) runs the same checks as `macup doctor`. A summary line
+  comes first, then each section of the report under a heading that counts its
+  checks, with a fix under each finding that has one. `r` runs the checks
+  again.
+- System (`S`) lists the machine's facts: macOS, the model and chip,
+  memory, free disk, the shell, the macup version, and the version of each
+  backend.
+- Help (`?`) starts with a few paragraphs about macup, then lists every
+  key, grouped as the key map groups them.
+- About (`A`) shows macup's version, its author, its homepage and its
+  licence.
+- Update opens when `u` or `U` starts an update. Each step has a heading
+  with its place in the run, the package, the version change and the backend,
+  then the backend's output, then the result. A summary closes the run. The
+  window follows new output until you scroll back, and `G` follows it again.
+  When the run ends, `y` or the Copy to clipboard button copies the run as
+  plain text.
+
+Doctor, Help and Update page their lines. A status row says which lines show,
+such as `Lines 35 to 47 of 47`. The arrow keys, `j` and `k`, `pgup` and
+`pgdn`, `space`, `g`, `G` and the mouse wheel move through them.
 
 ## Keys
 
@@ -127,9 +150,13 @@ runs the checks again.
 | `s`           | Search the backend's registry and track what you find        |
 | `a`           | Switch between tracked packages and everything installed     |
 | `o`           | Open the output drawer, scroll it, then close it             |
-| `r`           | Check every backend again, or run the doctor tab again       |
-| `?`           | Open or close the help, which lists every key                |
-| `esc`         | Close the search or the help, clear the filter, or go back   |
+| `r`           | Check every backend again, or run the doctor again           |
+| `D`           | Open the Doctor window                                       |
+| `S`           | Open the System window                                       |
+| `A`           | Open the About window                                        |
+| `?`           | Open or close the Help window, which lists every key         |
+| `y`           | Copy a finished update's output                              |
+| `esc`         | Close a window or the search, clear the filter, or go back   |
 | `q`           | Quit                                                         |
 
 The hint line at the foot of the dashboard shows the keys that fit the
@@ -139,7 +166,24 @@ key cap on a slight background. The `mono` theme draws it in bold between
 brackets instead.
 
 One verb runs at a time. While it runs, the table moves its cursor to the
-package being changed, and the drawer streams the backend's output.
+package being changed. An update streams the backend's output into the Update
+window, and an install into the drawer.
+
+## Colour themes
+
+The dashboard draws in Monokai Modern by default, on its own dark background.
+Pass `--theme <name>`, or set `ui.theme` in the applist, to choose another:
+
+- `monokai-modern`, `monokai` (Monokai Classic), `monokai-machine`,
+  `monokai-octagon` and `monokai-ristretto`
+- `dracula` and `tokyo-night`
+- `nord`, `one-dark`, `solarized-dark` and `high-contrast`
+- `basic`, which uses the terminal's own colours, and `mono`, which uses none
+
+The Monokai themes, Dracula and Tokyo Night paint their own background, so
+their text keeps a contrast of 4.5:1 or more on any terminal. The others draw
+on the terminal's background. On a terminal without 24-bit colour, the
+dashboard picks the nearest of the 256 colours.
 
 ## Track what you already have
 

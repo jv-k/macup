@@ -1,12 +1,12 @@
 /**
- * The doctor tab (#332): the system box, then each section of the doctor's
- * report and its summary, from the same checks and report types `macup
- * doctor` prints (`commands/doctor/report.ts`). The checks run the first time
- * the tab opens, and r runs them again. While they run the tab says so, and
+ * The doctor in the Dashboard (#332, #446): the checks `macup doctor` runs,
+ * from the same checks and report types it prints
+ * (`commands/doctor/report.ts`). D opens them in the Doctor window, which
+ * runs them the first time, and r runs them again. The System window shows
+ * the report's machine facts. While the checks run the window says so, and
  * when they do not finish it says why.
  *
- * The report is longer than most terminals, so it is drawn as lines the
- * scroll keys move through, the way the pager moves through text.
+ * The report is longer than most terminals, so the Doctor window pages it.
  *
  * @module
  */
@@ -15,19 +15,11 @@ import { TextAttributes } from '@opentui/core';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 import type { CheckLevel, DoctorReport } from '../commands/doctor/report';
 import { errorMessage } from '../plugins/probe';
-import { type FactPart, SYSTEM_TITLE, systemFacts } from '../ui/system-box';
-import { GLYPHS, type Role } from '../ui/theme';
+import { type FactPart, systemFacts } from '../ui/system-box';
 import { clipToWidth, visualWidth } from '../ui/width';
-import {
-  BLOCK_GAP,
-  BOX_PADDING,
-  FACT_GAP,
-  GLYPH_CELLS,
-  GLYPH_GAP,
-  TITLE_GAP,
-  spaces,
-} from './layout';
+import { FACT_GAP } from './layout';
 import type { Palette } from './pill';
+import type { LineRun, Tone, ViewLine, WindowLine } from './window-lines';
 
 /** Where the doctor's checks are: not run yet, running, done, or stopped short. */
 export type DoctorState =
@@ -43,7 +35,7 @@ export interface Doctor {
 }
 
 /**
- * The doctor tab's checks. `check` runs them and resolves with the report. A
+ * The doctor's checks. `check` runs them and resolves with the report. A
  * run that answers after a newer one started is dropped.
  */
 export function useDoctor(check: () => Promise<DoctorReport>): Doctor {
@@ -64,27 +56,13 @@ export function useDoctor(check: () => Promise<DoctorReport>): Doctor {
   return { state, run };
 }
 
-/**
- * One run of a line {@link DoctorView} draws: its text, its role, and whether
- * it is bold. The doctor report's lines and a bundle preview's share it.
- */
-export interface LineRun {
-  readonly text: string;
-  readonly role?: Role;
-  readonly bold?: boolean;
-}
+export type { LineRun, ViewLine } from './window-lines';
 
-/** One line {@link DoctorView} draws: the doctor tab's, or a bundle preview's. An empty line is a gap. */
-export type ViewLine = readonly LineRun[];
-
-const LEVELS: Readonly<Record<CheckLevel, readonly [glyph: string, role: Role]>> = {
-  ok: [GLYPHS.success, 'good'],
-  warn: [GLYPHS.warning, 'warning'],
-  error: [GLYPHS.error, 'bad'],
+const TONES: Readonly<Record<CheckLevel, Tone>> = {
+  ok: 'good',
+  warn: 'warning',
+  error: 'bad',
 };
-
-/** The blank lines between two blocks of the report. */
-const gap = (): ViewLine[] => Array.from({ length: BLOCK_GAP }, () => []);
 
 const cells = (parts: readonly FactPart[]): number =>
   parts.reduce((sum, part) => sum + visualWidth(part.text), 0);
@@ -109,105 +87,72 @@ function wrapParts(parts: readonly FactPart[], room: number): FactPart[][] {
   return out;
 }
 
-/** The system box in `width` cells: a rounded frame with its title in the top border. */
-function systemBox(report: DoctorReport, width: number): ViewLine[] {
+/**
+ * The System window's card (#446): each fact's label in a muted column, then
+ * its value, a long value wrapped under its own column, `width` cells wide.
+ */
+export function systemLines(report: DoctorReport, width: number): ViewLine[] {
   if (report.system === undefined) return [];
   const facts = systemFacts(report.system);
   const labelCells = Math.max(...facts.map((f) => f.label.length)) + FACT_GAP;
-  const natural = labelCells + Math.max(...facts.map((f) => cells(f.value)));
-  const edge = visualWidth(GLYPHS.side) + BOX_PADDING;
-  const inner = Math.max(labelCells + 1, Math.min(natural, width - 2 * edge));
-  const side: LineRun = { text: GLYPHS.side, role: 'muted' };
-  const pad = spaces(BOX_PADDING);
-  const body = facts.flatMap(({ label, value }) =>
-    wrapParts(value, inner - labelCells).map(
+  return facts.flatMap(({ label, value }) =>
+    wrapParts(value, Math.max(1, width - labelCells)).map(
       (parts, i): ViewLine => [
-        side,
-        { text: `${pad}${(i === 0 ? label : '').padEnd(labelCells)}`, role: 'muted' },
-        ...parts.map((part): LineRun => (part.role === undefined ? { text: part.text } : part)),
-        { text: `${spaces(inner - labelCells - cells(parts))}${pad}` },
-        side,
+        { text: (i === 0 ? label : '').padEnd(labelCells), role: 'muted' },
+        ...parts.map((part): LineRun => ({ text: part.text, role: part.role ?? 'text' })),
       ],
     ),
   );
-  // The title sits in the top border after one rule segment: `╭─ SYSTEM ───╮`.
-  const lead = `${GLYPHS.cornerTopLeft}${GLYPHS.rule}`;
-  const title = `${spaces(TITLE_GAP)}${SYSTEM_TITLE}${spaces(TITLE_GAP)}`;
-  const across = inner + 2 * BOX_PADDING;
-  const rule = (n: number) => GLYPHS.rule.repeat(Math.max(0, n));
-  return [
-    [
-      { text: lead, role: 'muted' },
-      { text: title, role: 'section', bold: true },
-      {
-        text: `${rule(across - (visualWidth(lead) - visualWidth(GLYPHS.cornerTopLeft)) - title.length)}${GLYPHS.cornerTopRight}`,
-        role: 'muted',
-      },
-    ],
-    ...body,
-    [
-      {
-        text: `${GLYPHS.cornerBottomLeft}${rule(across)}${GLYPHS.cornerBottomRight}`,
-        role: 'muted',
-      },
-    ],
-  ];
 }
 
-/** The report's sections: each head, its findings with a hint under any that has one. */
-function sections(report: DoctorReport): ViewLine[] {
-  return report.sections.flatMap((section) => {
-    const pad = Math.max(...section.results.map((r) => r.label.length)) + FACT_GAP;
-    return [
-      ...gap(),
-      [{ text: section.title.toUpperCase(), role: 'section', bold: true }],
-      ...section.results.flatMap((r): ViewLine[] => {
-        const [glyph, role] = LEVELS[r.level];
-        return [
-          [
-            { text: `${glyph}${spaces(GLYPH_GAP)}`, role },
-            { text: r.label.padEnd(pad), role: 'text' },
-            { text: r.detail ?? '', role: 'muted' },
-          ],
-          ...(r.hint === undefined
-            ? []
-            : [
-                [
-                  {
-                    text: `${spaces(GLYPH_CELLS)}${GLYPHS.trace}${spaces(GLYPH_GAP)}${r.hint}`,
-                    role: 'muted' as const,
-                  },
-                ],
-              ]),
-        ];
-      }),
-    ];
-  });
-}
-
-/** The summary line: how many findings at each level, in the role of the worst. */
-function summary(report: DoctorReport): ViewLine {
+/** The summary at the top of the Doctor window: how many checks came out each way. */
+function summary(report: DoctorReport): WindowLine {
   const { ok, warnings, errors } = report.summary;
-  const level: CheckLevel = errors > 0 ? 'error' : warnings > 0 ? 'warn' : 'ok';
-  const [glyph, role] = LEVELS[level];
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return {
+    kind: 'result',
+    tone: errors > 0 ? 'bad' : warnings > 0 ? 'warning' : 'good',
+    text: `${ok} passed, ${plural(warnings, 'warning')}, ${plural(errors, 'error')}`,
+  };
+}
+
+/** `text` as a sentence: a full stop at its end unless it ends in one already. */
+const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+/**
+ * The Doctor window's lines (#446): the summary, then each section of the
+ * report under a heading rule that counts its checks, each check with its
+ * glyph, its name and its message, and the fix under one that has a hint.
+ * A run that did not finish says why, with the fix under it.
+ */
+export function doctorWindowLines(state: DoctorState): WindowLine[] {
+  if (state.step === 'failed')
+    return [
+      { kind: 'result', tone: 'bad', text: `The checks did not finish. ${sentence(state.reason)}` },
+      { kind: 'fix', text: 'Run the checks again.' },
+    ];
+  if (state.step !== 'done') return [{ kind: 'result', tone: 'running', text: 'Checking' }];
+  const { report } = state;
   return [
-    { text: `${glyph}${spaces(GLYPH_GAP)}`, role },
-    {
-      text: `${ok} ok, ${plural(warnings, 'warning')}, ${plural(errors, 'error')}`,
-      role,
-      bold: true,
-    },
+    summary(report),
+    ...report.sections.flatMap((section): WindowLine[] => [
+      { kind: 'blank' },
+      {
+        kind: 'head',
+        title: section.title,
+        right: `${section.results.length} ${section.results.length === 1 ? 'check' : 'checks'}`,
+      },
+      { kind: 'blank' },
+      ...section.results.flatMap((r): WindowLine[] => [
+        { kind: 'check', tone: TONES[r.level], name: r.label, text: r.detail ?? '' },
+        ...(r.hint === undefined ? [] : [{ kind: 'fix' as const, text: r.hint }]),
+      ]),
+    ]),
   ];
 }
 
-/** The whole report as lines `width` cells wide: the system box, the sections, then the summary. */
-export function doctorLines(report: DoctorReport, width: number): ViewLine[] {
-  return [...systemBox(report, width), ...sections(report), ...gap(), summary(report)];
-}
-
-/** `rows` lines of the report from `top`. */
-export function DoctorView({
+/** `rows` of `lines` from `top`: a bundle preview's, or a window's. */
+export function LinesView({
   lines,
   top,
   rows,
@@ -228,6 +173,7 @@ export function DoctorView({
               // biome-ignore lint/suspicious/noArrayIndexKey: the runs of a line never reorder
               key={j}
               fg={run.role === undefined ? undefined : colors[run.role]}
+              {...(run.fill === undefined ? {} : { bg: colors[run.fill] })}
               attributes={run.bold ? TextAttributes.BOLD : 0}
             >
               {run.text}

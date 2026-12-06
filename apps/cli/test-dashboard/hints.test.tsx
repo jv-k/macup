@@ -1,7 +1,7 @@
-// The key hints and the help overlay (#327): each key is a key cap on the
-// theme's cap background, the hint line fits its width by dropping hints in a
-// fixed order, `? help  q quit` stays whole at its right end at every width,
-// and ? opens a help that lists every key, which Escape or ? closes.
+// The key hints (#327): each key is a key cap on the theme's cap background,
+// the hint line fits its width by dropping hints in a fixed order, and
+// `? help  q quit` stays whole at its right end at every width. The Help
+// window that ? opens is in windows.test.tsx (#446).
 
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
@@ -34,34 +34,13 @@ describe('the key hints', () => {
   it('draws each key in bold on the cap background, its action in the muted role', async () => {
     const view = await renderDashboard(80, 24);
     try {
-      // Monokai's line background under the key, its comment colour after it.
-      expect(view.styleOf('q Quit')).toEqual([
-        { text: 'q', fg: '#ffffff', bg: '#3e3d32', attributes: TextAttributes.BOLD },
-        { text: ' Quit', fg: '#75715e', bg: '#00000000', attributes: 0 },
-      ]);
-    } finally {
-      await view.dispose();
-    }
-  });
-
-  it('opens the help on ?, and closes it on Escape or ?', async () => {
-    const view = await renderDashboard(80, 24);
-    try {
       await view.answer();
-      const table = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('?'));
-      const help = view.captureCharFrame();
-      await view.pressEscape();
-      const closed = view.captureCharFrame();
-      await view.press(() => view.mockInput.pressKey('?'));
-      await view.press(() => view.mockInput.pressKey('?'));
-
-      expect(help).toMatchSnapshot();
-      for (const group of ['Navigate', 'Select', 'Act', 'View']) expect(help).toContain(group);
-      expect(hintLine(help)).toStartWith('esc Close');
-      expect(hintLine(help)).toEndWith('? Help  q Quit');
-      expect(closed).toBe(table);
-      expect(view.captureCharFrame()).toBe(table);
+      // Monokai Modern's line colour under the key in its text colour, its
+      // comment colour after it, all on its own background (#446).
+      expect(view.styleOf('q Quit')).toEqual([
+        { text: 'q', fg: '#fcfcfa', bg: '#403e41', attributes: TextAttributes.BOLD },
+        { text: ' Quit', fg: '#939293', bg: '#2d2a2e', attributes: 0 },
+      ]);
     } finally {
       await view.dispose();
     }

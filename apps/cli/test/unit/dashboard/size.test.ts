@@ -5,6 +5,13 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  ACTIVITY_ROWS,
+  HINT_ROWS,
+  SCREEN_PADDING,
+  WINDOW_MARGIN,
+} from '../../../src/dashboard/layout';
+import {
+  bigWindowBox,
   columnWidths,
   drawerSplit,
   fitColumns,
@@ -12,6 +19,7 @@ import {
   overlayRows,
   resultNameCells,
   tabWindow,
+  topBarFit,
 } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
@@ -203,6 +211,69 @@ describe('tabWindow', () => {
   ])('$case', (c) => {
     expect(tabWindow(c.widths, c.selected, c.room)).toEqual(c.window);
   });
+});
+
+describe('topBarFit', () => {
+  // Catches window buttons that push a tab out of the bar (#446), a bar that
+  // drops a button it had room for, and one that mixes labels and caps.
+  const BUTTONS = [
+    { label: 'Doctor', cap: 'D' },
+    { label: 'Help', cap: '?' },
+  ];
+  const TWO = [5, 5];
+  it.each([
+    // Two tabs of 5 cells, then Doctor and Help, each after a gap and padded a cell each side: 9 + 7.
+    {
+      case: 'full labels where they fit',
+      tabs: TWO,
+      room: 26,
+      window: [0, 2],
+      labels: ['Doctor', 'Help'],
+    },
+    {
+      case: 'key caps where labels do not',
+      tabs: TWO,
+      room: 25,
+      window: [0, 2],
+      labels: ['D', '?'],
+    },
+    { case: 'the first caps that fit', tabs: TWO, room: 17, window: [0, 2], labels: ['D'] },
+    { case: 'no button before a tab', tabs: TWO, room: 13, window: [0, 2], labels: [] },
+    // Clipped to one tab and its ` 2›` arrow, 8 cells, as the bar with no buttons shows it.
+    {
+      case: 'the tabs a clipped bar shows',
+      tabs: [5, 5, 5],
+      room: 14,
+      window: [0, 1],
+      labels: ['D'],
+    },
+  ])('$case', ({ tabs, room, window, labels }) => {
+    const fit = topBarFit(tabs, 0, room, BUTTONS);
+    expect([fit.start, fit.end]).toEqual(window);
+    expect(fit.labels).toEqual(labels);
+  });
+});
+
+describe('bigWindowBox', () => {
+  // Catches a large window whose side runs one cell from the Dashboard
+  // card's side, so two borders stand side by side (#446), at a width the
+  // gallery does not draw.
+  it.each([80, 100, 110, 111, 113, 115, 116, 120, 200])(
+    'draws one border at %i columns',
+    (width) => {
+      const height = 40;
+      const box = bigWindowBox(width, height);
+      const right = box.left + box.width - 1;
+      const cardRight = width - SCREEN_PADDING - 1;
+      // On the card: its sides and its bottom row are the card's own.
+      const onCard =
+        box.left === SCREEN_PADDING &&
+        right === cardRight &&
+        box.top + box.height === height - ACTIVITY_ROWS - HINT_ROWS;
+      const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
+      expect(onCard || clear, JSON.stringify(box)).toBe(true);
+    },
+  );
 });
 
 describe('drawerSplit', () => {

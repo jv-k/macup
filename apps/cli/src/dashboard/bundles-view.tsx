@@ -43,7 +43,7 @@ import {
   tabView,
 } from './bundles';
 import type { BackendCheck } from './checks';
-import { DoctorView, type ViewLine } from './doctor';
+import { LinesView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
@@ -51,6 +51,7 @@ import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './
 import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
+import type { ViewLine } from './window-lines';
 
 /** Where the read of the bundles is: not run yet, running, done, or stopped short. */
 export type BundleLoadState =
@@ -613,5 +614,5 @@ export function BundlePreviewBody({
       />
     );
   }
-  return <DoctorView lines={state.lines} top={state.top} rows={rows} colors={colors} />;
+  return <LinesView lines={state.lines} top={state.top} rows={rows} colors={colors} />;
 }

@@ -19,9 +19,9 @@
 import { bundleRenderOptions, sourceLine } from '../commands/bundle-render';
 import { type ReportRow, renderRows } from '../commands/mutation-report';
 import type { Plugin } from '../plugins/types';
-// A type import, erased at run time, so OpenTUI stays out of this module.
-import type { ViewLine } from './doctor';
 import type { BundlePreview } from './session';
+// A type import, erased at run time, so OpenTUI stays out of this module.
+import type { ViewLine } from './window-lines';
 
 /** What the confirm key does on each preview, as its title and its hint say it. */
 export const PREVIEW_ACTION: Readonly<Record<BundlePreview['verb'], string>> = {

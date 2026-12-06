@@ -36,6 +36,8 @@ describe('package table', () => {
     );
     const view = await renderDashboard(80, 24, { applist });
     try {
+      // Escape closes the loading card over the rows while they are checked (#446).
+      await view.pressEscape();
       const lines = view.captureCharFrame().split('\n');
       // Columns measured in terminal cells, by Bun's own width table.
       const cellsTo = (line: string, text: string) =>
@@ -86,6 +88,7 @@ describe('package table', () => {
     const view = await renderDashboard(120, 24);
     try {
       // XCODE has no applist keys, so its table is empty until its check answers.
+      await view.pressEscape();
       await view.press(() => {
         for (let i = 0; i < 8; i++) view.mockInput.pressTab();
       });

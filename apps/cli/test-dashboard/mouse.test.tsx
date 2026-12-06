@@ -105,6 +105,8 @@ describe('the mouse', () => {
     // At 120 by 24 the table holds 11 of the 300 rows.
     const view = await renderDashboard(120, 24, { applist: `npm: [${names(300).join(', ')}]\n` });
     try {
+      // Escape closes the loading card, which holds the mouse as well as the keys (#446).
+      await view.pressEscape();
       const row = locate(view, 'pkg-001');
       await gesture(view, (m) => m.scroll(row.x, row.y, 'down'));
       // Three rows a notch, and the cursor stays in view, past its context rows.
@@ -138,10 +140,11 @@ describe('the mouse', () => {
       const cancel = locate(view, ' Cancel ');
       await gesture(view, (m) => m.click(cancel.x + 1, cancel.y));
       expect(view.captureCharFrame()).not.toContain('outdated packages in every plugin?');
-      expect(view.captureCharFrame()).not.toContain('Output');
+      expect(view.captureCharFrame()).not.toMatch(/─ Updat(ing|e finished) ─/);
       await view.press(() => view.mockInput.pressKey('U'));
       await view.press(() => view.mockInput.pressKey('y'));
-      expect(view.captureCharFrame()).toContain('Output');
+      // The run opens in the Update window (#446).
+      expect(view.captureCharFrame()).toMatch(/─ Updat(ing|e finished) ─/);
       await view.answer();
     } finally {
       await view.dispose();
@@ -171,7 +174,7 @@ describe('the mouse', () => {
       // u inside the menu updates the row.
       await view.press(() => view.mockInput.pressEnter());
       await view.press(() => view.mockInput.pressKey('u'));
-      expect(view.captureCharFrame()).toContain('Output');
+      expect(view.captureCharFrame()).toMatch(/─ Updat(ing|e finished) ─/);
       await view.answer();
     } finally {
       await view.dispose();

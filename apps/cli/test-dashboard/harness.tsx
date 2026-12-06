@@ -19,8 +19,9 @@
 //
 // A backend can be made to hang, so its check runs out of time, and to come
 // back, so r can check it again. A command can be taken off the checks' PATH,
-// so its backend's check finds it missing. The doctor tab answers with a
-// fixed report behind the same gate, or fails when asked to.
+// so its backend's check finds it missing. The doctor answers with a fixed
+// report behind the same gate, or fails when asked to. Copy to clipboard
+// keeps what it copied, and copies nothing when asked not to.
 //
 // The bundles tab reads bundle files and a state file written into the same
 // sandbox, with XDG_CONFIG_HOME, XDG_STATE_HOME and XDG_CACHE_HOME inside it,
@@ -51,7 +52,7 @@ import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
-import { THEMES, type ThemeName } from '../src/ui/theme';
+import { DEFAULT_THEME, THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
 /**
@@ -267,7 +268,7 @@ class GatedRunner implements ExecRunner {
 
 /** How a render test may vary the dashboard: the theme, the pill style and the applist. */
 export interface RenderOptions {
-  /** The theme the dashboard draws in. Monokai, the default theme, when absent. */
+  /** The theme the dashboard draws in. Monokai Modern, the default theme, when absent. */
   readonly theme?: ThemeName;
   /** Whether pills get round caps. Round when absent. */
   readonly roundPills?: boolean;
@@ -281,6 +282,8 @@ export interface RenderOptions {
   readonly missing?: readonly string[];
   /** Whether the doctor's checks fail rather than answer with their report. */
   readonly doctorFails?: boolean;
+  /** Whether Copy to clipboard fails, as it does where neither OSC 52 nor pbcopy works. */
+  readonly copyFails?: boolean;
   /** Answers that take the place of the recordings' for the same command. */
   readonly fixtures?: readonly FixtureEntry[];
   /** Bundle files by name, written into the bundles directory. None when absent. */
@@ -324,7 +327,11 @@ export async function renderDashboard(width: number, height: number, options: Re
     await writeFile(path, options.state, 'utf8');
   }
   const inFlight: Promise<unknown>[] = [];
-  const signal = new AbortController().signal;
+  // The checks of hung backends, which answer only when their time runs out.
+  const hungFlight = new Set<Promise<unknown>>();
+  // Aborted on dispose, so a hung check stops with its view rather than run to its time limit.
+  const stop = new AbortController();
+  const signal = stop.signal;
   const check = (plugin: Plugin) => {
     // Behind the gate too, so a check that runs no command, as a missing
     // backend's does, still lands when the test lets it.
@@ -332,6 +339,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       .wait()
       .then(() => checkBackend(plugin, { exec: runner, signal }, store, options.checkTimeoutMs));
     inFlight.push(outcome);
+    if (options.hang?.includes(plugin.manifest.id)) hungFlight.add(outcome);
     return outcome;
   };
   const doctor = () => {
@@ -374,6 +382,12 @@ export async function renderDashboard(width: number, height: number, options: Re
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];
+  const copies: string[] = [];
+  const copy = async (text: string) => {
+    if (options.copyFails) return { via: 'none', reason: 'pbcopy was not found' } as const;
+    copies.push(text);
+    return { via: 'osc52' } as const;
+  };
   // The renderer's timers run on this clock, so a test moves time on rather than waiting.
   const clock = new ManualClock();
   const setup = await testRender(
@@ -383,9 +397,10 @@ export async function renderDashboard(width: number, height: number, options: Re
       tracked={trackedPackages(registry, store)}
       check={check}
       doctor={doctor}
+      copy={copy}
       bundles={bundles}
       session={session}
-      colors={THEMES[options.theme ?? 'monokai'].colors}
+      colors={THEMES[options.theme ?? DEFAULT_THEME].colors}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
     />,
@@ -395,6 +410,8 @@ export async function renderDashboard(width: number, height: number, options: Re
   return {
     ...setup,
     quits,
+    /** What Copy to clipboard copied, each copy in turn. */
+    copies,
     session,
     /** Let every hung command answer from now on. */
     unhang() {
@@ -414,6 +431,14 @@ export async function renderDashboard(width: number, height: number, options: Re
         runner.open();
         await session.settled();
         await Promise.all(inFlight);
+      });
+      await setup.renderOnce();
+    },
+    /** Let every check but a hung backend's answer, then draw the frame, so a check still runs. */
+    async answerAllButHung() {
+      await act(async () => {
+        runner.open();
+        await Promise.all(inFlight.filter((outcome) => !hungFlight.has(outcome)));
       });
       await setup.renderOnce();
     },
@@ -442,6 +467,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     async dispose() {
       // The renderer unmounts the tree as it closes, a React update like a key press.
       await act(() => setup.dispose());
+      stop.abort();
       await rm(dir, { recursive: true, force: true });
     },
   };
@@ -450,7 +476,7 @@ export async function renderDashboard(width: number, height: number, options: Re
 /** A dashboard {@link renderDashboard} drew, with its keys and its frames. */
 export type View = Awaited<ReturnType<typeof renderDashboard>>;
 
-/** The tabs in bar order: ALL, the backends in registry order, then BUNDLES and DOCTOR. */
+/** The tabs in bar order: ALL, the backends in registry order, then BUNDLES. */
 export const TAB = {
   brew: 1,
   npm: 2,
@@ -536,9 +562,14 @@ export async function openTab(view: View, tabs: number): Promise<void> {
   await tabTo(view, tabs);
 }
 
-/** Open the DOCTOR tab, the last, and let its checks answer. */
+/** Press a key, one frame. */
+export const pressKey = (view: View, name: string) =>
+  view.press(() => view.mockInput.pressKey(name));
+
+/** Let the first checks answer, so the loading card closes, then open the Doctor window and let its checks answer. */
 export async function openDoctor(view: View): Promise<void> {
-  await view.press(() => view.mockInput.pressTab({ shift: true }));
+  await view.answer();
+  await pressKey(view, 'D');
   await view.answer();
 }
 

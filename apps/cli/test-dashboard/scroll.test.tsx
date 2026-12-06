@@ -16,6 +16,8 @@ describe('scrolling', () => {
     // At 120 by 24 the table holds 11 rows.
     const view = await renderDashboard(120, 24, { applist: `npm: [${names(300).join(', ')}]\n` });
     try {
+      // Escape closes the loading card, which holds the keys while it shows (#446).
+      await view.pressEscape();
       expect(view.captureCharFrame()).toContain('1 / 300');
 
       await view.press(() => view.mockInput.pressKey('END'));
@@ -33,6 +35,7 @@ describe('scrolling', () => {
     const say = (lines: readonly string[]) =>
       view.press(() => view.session.sink.onUserAction(`${lines.join('\n')}\n`, 'stdout'));
     try {
+      await view.pressEscape();
       const long = `Long ${'output '.repeat(30)}finish`;
       await say([...Array.from({ length: 599 }, (_, i) => `Line ${i + 1}`), long]);
       await view.press(() => view.mockInput.pressKey('o'));

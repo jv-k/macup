@@ -14,6 +14,7 @@ import {
 } from '../../../src/ui/log';
 import { paint } from '../../../src/ui/theme';
 import { stripAnsi, visualWidth } from '../../../src/ui/width';
+import { settle } from '../../fixtures/settle';
 import { fakeTerminal } from '../../fixtures/terminal';
 
 // The width dial is module state (ADR 0060), so every test restores it: a
@@ -169,20 +170,10 @@ describe('hanging formatters at a set width', () => {
 function withTty<T>(fn: () => T): T {
   const restoreTerminal = fakeTerminal({ stdout: true });
   vi.stubEnv('NO_COLOR', undefined);
-  const restore = () => {
+  return settle(fn, () => {
     restoreTerminal();
     vi.unstubAllEnvs();
-  };
-  let out: T;
-  try {
-    out = fn();
-  } catch (err) {
-    restore();
-    throw err;
-  }
-  if (out instanceof Promise) return out.finally(restore) as T;
-  restore();
-  return out;
+  });
 }
 
 describe('a coloured notice body', () => {

@@ -441,7 +441,7 @@ describe('DashboardSession', () => {
           → cancelled
         ✖ fake  failed: cancelled
 
-        1 updated, 1 failed, 1 backend failed"
+        1 updated, 1 failed, 1 plugin failed"
     `);
   });
 

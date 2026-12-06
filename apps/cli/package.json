@@ -1,7 +1,7 @@
 {
   "name": "macup",
   "version": "1.0.0",
-  "description": "A plugin-based CLI that keeps the developer packages on your Mac up to date: Homebrew, npm, App Store, Xcode and system updates, with pins, skip lists and a full-screen dashboard.",
+  "description": "Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place: Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode, and macOS updates.",
   "private": true,
   "type": "module",
   "bin": {

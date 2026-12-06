@@ -159,7 +159,7 @@ describe('macup diff', () => {
     expect(code).toBe(0);
     expect(stdout).toMatch(/brew\s+failed: brew leaves exited 1: tap broke/);
     expect(stdout).not.toContain('wget');
-    expect(stdout).toContain('No drift among the backends that answered.');
+    expect(stdout).toContain('No drift among the plugins that answered.');
   });
 });
 

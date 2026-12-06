@@ -18,7 +18,7 @@ import { runMain } from '../fixtures/run-main';
 
 /** How each shell's script offers `all` as the first word. */
 const OFFERS_ALL: Record<Shell, RegExp> = {
-  zsh: /^\s*plugins=\(.*'all:All backends'/m,
+  zsh: /^\s*plugins=\(.*'all:All plugins'/m,
   bash: /COMPREPLY=\( \$\(compgen -W "(?:[^"]* )?all [^"]*--[^"]*" -- "\$cur"\) \)/,
   fish: /-n "__fish_use_subcommand" -a "all"/,
 };

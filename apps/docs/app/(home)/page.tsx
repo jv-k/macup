@@ -28,7 +28,7 @@ const pillars = [
   {
     href: '/docs/guides/checking-outdated',
     title: 'One outdated view',
-    body: 'Every backend in a single command.',
+    body: 'Every plugin in a single command.',
   },
   {
     href: '/docs/guides/configuration',

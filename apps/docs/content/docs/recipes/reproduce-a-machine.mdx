@@ -26,7 +26,7 @@ instead. See [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-f
 ### Track the packages you want to keep
 
 `track` records a package in `applist.yaml`. It installs nothing. Run it per
-backend for the packages you care about:
+plugin for the packages you care about:
 
 ```bash
 macup brew track git jq ripgrep
@@ -91,7 +91,7 @@ binary onto the machine.
 ### Install the tracked set
 
 Each per-plugin `install` installs that plugin's tracked-but-not-installed
-packages. Run them backend by backend:
+packages. Run them plugin by plugin:
 
 ```bash
 macup brew install
@@ -100,7 +100,7 @@ macup pnpm install
 macup appstore install
 ```
 
-Or install across every backend in one command. `macup all install` walks each
+Or install across every plugin in one command. `macup all install` walks each
 plugin and installs its own tracked-but-not-installed set:
 
 ```bash
@@ -108,7 +108,7 @@ macup all install
 ```
 
 `all install` ignores any package names you pass: each constituent installs its
-own tracked set. A backend that is missing or not signed in is skipped, not
+own tracked set. A plugin that is missing or not signed in is skipped, not
 fatal. See [how it works](/docs/concepts/how-it-works) for the composite model.
 
 </Step>

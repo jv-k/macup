@@ -84,7 +84,8 @@ function catalogue(): string[] {
     log.streamLine('==> Pouring ripgrep'),
     log.splashBlock({
       version: '1.2.3',
-      description: 'A plugin-based CLI for tracking and updating developer packages on macOS.',
+      description:
+        'Install bundles of apps and tools for your workflows, and keep every package and app on your Mac up to date from one place.',
       author: 'Someone',
       homepage: 'https://example.com',
       color: false,

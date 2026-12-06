@@ -1769,18 +1769,18 @@ mono:
 
 exports[`the gallery draws about window at 80x24 1`] = `
 "  9  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›   D  
-                                                                                
- ╭─╭─ About ──────────────────────────────────────────────────────────────╮───╮ 
- │ │                                                                      │ 9 │ 
- │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │   │ 
+   ╭─ About ──────────────────────────────────────────────────────────────╮     
+ ╭─│                                                                      │───╮ 
+ │ │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │ 9 │ 
  │ │  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │   │ 
  │ │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │   │ 
- │ │                                                                      │ed │ 
- │ │   v1.0.0                                                             │   │ 
  │ │                                                                      │   │ 
- │ │  A plugin-based CLI that keeps the developer packages on your Mac    │   │ 
- │ │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │   │ 
- │ │  with pins, skip lists and a full-screen dashboard.                  │   │ 
+ │ │   v1.0.0                                                             │ed │ 
+ │ │                                                                      │   │ 
+ │ │  Install bundles of apps and tools for your workflows, and keep      │   │ 
+ │ │  every package and app on your Mac up to date from one place:        │   │ 
+ │ │  Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode, and      │   │ 
+ │ │  macOS updates.                                                      │   │ 
  │ │                                                                      │   │ 
  │ │  • Author    John Valai <git@jvk.to>                                 │   │ 
  ╰─│  • Homepage  https://github.com/jv-k/macup                           │───╯ 
@@ -1810,18 +1810,18 @@ exports[`the gallery draws about window at 120x40 1`] = `
  │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
  │     iterm2                                     brew                                                • Not installed │ 
  │     typescript                                 npm       5.3.3                  5.4.0              ↓ Outdated      │ 
- │     turbo                                      pnpm                                                ✖ Failed        │ 
- │     Xcode           ╭─ About ──────────────────────────────────────────────────────────────╮       ↓ Outdated      │ 
- │     Command Line Too│                                                                      │       ✔ Current       │ 
- │     macOS Sequoia 15│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ↓ Outdated      │ 
- │     Safari17.5-20H30│  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │       ↓ Outdated      │ 
- │                     │  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │                       │ 
+ │     turbo           ╭─ About ──────────────────────────────────────────────────────────────╮       ✖ Failed        │ 
+ │     Xcode           │                                                                      │       ↓ Outdated      │ 
+ │     Command Line Too│  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │       ✔ Current       │ 
+ │     macOS Sequoia 15│  ┃┃┃┣━┫┃  ┃ ┃┣━┛                                                     │       ↓ Outdated      │ 
+ │     Safari17.5-20H30│  ╹ ╹╹ ╹┗━╸┗━┛╹                                                       │       ↓ Outdated      │ 
  │                     │                                                                      │                       │ 
  │                     │   v1.0.0                                                             │                       │ 
  │                     │                                                                      │                       │ 
- │                     │  A plugin-based CLI that keeps the developer packages on your Mac    │                       │ 
- │                     │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │                       │ 
- │                     │  with pins, skip lists and a full-screen dashboard.                  │                       │ 
+ │                     │  Install bundles of apps and tools for your workflows, and keep      │                       │ 
+ │                     │  every package and app on your Mac up to date from one place:        │                       │ 
+ │                     │  Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode, and      │                       │ 
+ │                     │  macOS updates.                                                      │                       │ 
  │                     │                                                                      │                       │ 
  │                     │  • Author    John Valai <git@jvk.to>                                 │                       │ 
  │                     │  • Homepage  https://github.com/jv-k/macup                           │                       │ 
@@ -1865,7 +1865,7 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  5 more rows the same as the one above
+  4 more rows the same as the one above
  │                                                             ╭─ About ──────────────────────────────────────────────────────────────╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ┏┳┓┏━┓┏━╸╻ ╻┏━┓                                                     │                                                               │ 
@@ -1874,9 +1874,10 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             │   v1.0.0                                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  A plugin-based CLI that keeps the developer packages on your Mac    │                                                               │ 
- │                                                             │  up to date: Homebrew, npm, App Store, Xcode and system updates,     │                                                               │ 
- │                                                             │  with pins, skip lists and a full-screen dashboard.                  │                                                               │ 
+ │                                                             │  Install bundles of apps and tools for your workflows, and keep      │                                                               │ 
+ │                                                             │  every package and app on your Mac up to date from one place:        │                                                               │ 
+ │                                                             │  Homebrew, npm, pnpm, pip, Go, Cargo, the App Store, Xcode, and      │                                                               │ 
+ │                                                             │  macOS updates.                                                      │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  • Author    John Valai <git@jvk.to>                                 │                                                               │ 
  │                                                             │  • Homepage  https://github.com/jv-k/macup                           │                                                               │ 

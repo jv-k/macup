@@ -175,7 +175,7 @@ const trackEach = (under: readonly DriftEntry[]): Remedies => ({
 // step while a backend or a bundle could not take part.
 function noDriftLine(report: DriftReport): string {
   const among = [
-    ...(report.backends.some((b) => b.status !== 'ok') ? ['the backends that answered'] : []),
+    ...(report.backends.some((b) => b.status !== 'ok') ? ['the plugins that answered'] : []),
     ...(report.unresolved.length > 0 ? ['the bundles that resolved'] : []),
   ];
   return among.length > 0 ? `No drift among ${among.join(' and ')}.` : 'No drift.';
@@ -307,7 +307,7 @@ export function buildDiffCommand(deps: CliDeps) {
         print: log.print,
         color: deps.color,
         dropped,
-        during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
+        during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning plugins…', work),
       });
       keepExitCode(code);
     },

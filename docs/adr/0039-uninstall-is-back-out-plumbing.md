@@ -169,3 +169,26 @@ The default-no rule above binds the dashboard too. On the BUNDLES tab, `x` opens
 preview, and the preview runs the back-out only on an explicit `y`. A bare Enter does nothing there,
 because a bare Enter must not delete software. The install preview keeps Enter, since an install is
 recoverable. The hint line names the key each preview takes.
+
+## Amendment: the dashboard's Actions menu uninstalls and reinstalls (2026-12-06, #534)
+
+The first line of the decision, that `uninstall` exists for the back-out and for nothing else, no
+longer holds. The owner's round 9 for the dashboard (#445) puts Reinstall and Uninstall in its
+Actions menu, and both call the plugin's `uninstall`. The rest stands: there is still no
+`macup <plugin> uninstall`, `PluginCapabilities` gets no flag, and presence of the method is the
+signal. A plugin with no `uninstall` shows both entries faint, and they take no key or click.
+
+The rules that bound the dashboard's use:
+
+- Uninstall always asks first. Its dialog lists each package with its installed version, opens
+  with Cancel focused, and draws its yes button in the theme's bad colour. Enter presses the
+  focused button, so a bare Enter cancels, as on the back-out preview.
+- Uninstall leaves the applist as it is. A tracked package stays tracked, the dialog says so, and
+  a later Install puts it back. Tracking still never installs, and untracking never uninstalls.
+- Reinstall removes a package and installs the same ref again. `install` takes no version and
+  brings the newest, so Reinstall offers only rows that are current, where the newest is the
+  version on disk. An outdated row is Update's.
+- Both pass no widening flag: no `--zap` and no `--force`. Root is asked for once, before the
+  first command, and only where a backend declares `uninstall` in `elevates` (ADR 0040).
+- Neither reads nor writes `state.yaml`. A package a bundle installed and the dashboard then
+  removed reads as gone at the next back-out, which handles that case already.

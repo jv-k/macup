@@ -4,16 +4,30 @@
  * rows it changes, and an entry that would change none is left out. Update
  * all is not here: it acts on the whole tab, so it stays a button and `U`.
  *
+ * Reinstall and Uninstall (#534) act only through the plugin's `uninstall`.
+ * Where the rows they would change belong to a plugin with none, each is
+ * still listed, faint, and takes no key or click. Reinstall puts back the
+ * version on disk, and an install brings the newest one, so it offers only
+ * the rows that are current: an outdated row would come back updated.
+ *
  * Pure, so it is tested under vitest (ADR 0066). It imports nothing from
  * OpenTUI.
  *
  * @module
  */
 
-import type { Row } from './rows';
+import { GLYPHS } from '../ui/theme';
+import type { Row, RowState } from './rows';
 
 /** What an entry does. `info` shows the Info sidebar for the one row, and changes nothing (#497). */
-export type ActionId = 'update' | 'install' | 'track' | 'untrack' | 'info';
+export type ActionId =
+  | 'update'
+  | 'install'
+  | 'reinstall'
+  | 'track'
+  | 'untrack'
+  | 'info'
+  | 'uninstall';
 
 /** The entries that run a verb: every one but `info`. */
 export type VerbActionId = Exclude<ActionId, 'info'>;
@@ -23,52 +37,72 @@ export interface ActionEntry {
   readonly id: ActionId;
   readonly label: string;
   readonly rows: readonly Row[];
+  /** Drawn faint, taking no key or click: the plugin of its rows cannot uninstall (#534). */
+  readonly faint?: boolean;
 }
 
-/** Each entry's verb, in the menu's order. */
-const ENTRIES: readonly (readonly [VerbActionId, verb: string])[] = [
+/** The states of a row whose package is on disk, which Uninstall can remove. */
+const INSTALLED: ReadonlySet<RowState> = new Set(['current', 'outdated', 'uncheckable']);
+
+/** Each entry's verb, in the menu's order, with `info` in its place. */
+const ENTRIES: readonly (readonly [ActionId, verb: string])[] = [
   ['update', 'Update'],
   ['install', 'Install'],
+  ['reinstall', 'Reinstall'],
   ['track', 'Track'],
   ['untrack', 'Untrack'],
+  ['info', 'Show the info'],
+  ['uninstall', 'Uninstall'],
 ];
 
 /**
  * The entries for `rows`: update the outdated ones, install the ones not
- * installed, track the untracked ones and untrack the tracked ones, the last
- * two only where `tracks` says the row's plugin can track. When `rows` is one
- * row, Show the info closes the list (#497).
+ * installed, reinstall the current ones, track the untracked ones and untrack
+ * the tracked ones, the last two only where `tracks` says the row's plugin
+ * can track, and uninstall the installed ones. Reinstall and Uninstall take
+ * only the rows whose plugin `removes` says can uninstall, and are faint when
+ * none can. When `rows` is one row, Show the info comes before Uninstall
+ * (#497).
  */
 export function actionsFor(
   rows: readonly Row[],
   tracks: (backend: string) => boolean,
+  removes: (backend: string) => boolean,
 ): ActionEntry[] {
-  const changes: Readonly<Record<VerbActionId, (row: Row) => boolean>> = {
+  const applies: Readonly<Record<VerbActionId, (row: Row) => boolean>> = {
     update: (row) => row.state === 'outdated',
     install: (row) => row.state === 'not-installed',
+    reinstall: (row) => row.state === 'current',
     track: (row) => !row.tracked && tracks(row.backend),
     untrack: (row) => row.tracked && tracks(row.backend),
+    uninstall: (row) => INSTALLED.has(row.state),
   };
-  const verbs = ENTRIES.flatMap(([id, verb]): ActionEntry[] => {
-    const changed = rows.filter(changes[id]);
-    if (changed.length === 0) return [];
-    const noun = changed.length === 1 ? 'package' : 'packages';
-    return [{ id, label: `${verb} ${changed.length} ${noun}`, rows: changed }];
+  return ENTRIES.flatMap(([id, verb]): ActionEntry[] => {
+    if (id === 'info') return rows.length === 1 ? [{ id, label: verb, rows }] : [];
+    const applied = rows.filter(applies[id]);
+    const removing = id === 'reinstall' || id === 'uninstall';
+    const changed = removing ? applied.filter((row) => removes(row.backend)) : applied;
+    const shown = changed.length > 0 ? changed : applied;
+    if (shown.length === 0) return [];
+    const noun = shown.length === 1 ? 'package' : 'packages';
+    const asks = id === 'uninstall' ? GLYPHS.ellipsis : '';
+    const label = `${verb} ${shown.length} ${noun}${asks}`;
+    return [{ id, label, rows: changed, ...(changed.length === 0 ? { faint: true } : {}) }];
   });
-  return rows.length === 1 ? [...verbs, { id: 'info', label: 'Show the info', rows }] : verbs;
 }
 
 /**
  * What a double click on `row` runs: the menu's first entry for it, an update,
- * an install or a track, but never an untrack, which asks first, nor the
- * info, which changes nothing. A row with none of these does nothing.
+ * an install or a track, but never an untrack, a reinstall or an uninstall,
+ * which ask first or remove software, nor the info, which changes nothing. A
+ * row with none of these does nothing.
  */
 export function primaryAction(
   row: Row,
   tracks: (backend: string) => boolean,
-): (ActionEntry & { readonly id: VerbActionId }) | undefined {
-  return actionsFor([row], tracks).find(
-    (entry): entry is ActionEntry & { readonly id: VerbActionId } =>
-      entry.id !== 'untrack' && entry.id !== 'info',
+): (ActionEntry & { readonly id: 'update' | 'install' | 'track' }) | undefined {
+  return actionsFor([row], tracks, () => false).find(
+    (entry): entry is ActionEntry & { readonly id: 'update' | 'install' | 'track' } =>
+      entry.id === 'update' || entry.id === 'install' || entry.id === 'track',
   );
 }

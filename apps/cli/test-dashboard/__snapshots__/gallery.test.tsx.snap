@@ -2955,7 +2955,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   same installs and updates. Every action here is also a command, such     │ 
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                          Lines 1 to 16 of 60  │ 
+ │  macup 1.0.0                                          Lines 1 to 16 of 62  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3002,7 +3002,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  ╰────│                                                                                                          │────╯ 
       │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 57  │    │ 
+ │ git│  macup 1.0.0                                                                        Lines 1 to 31 of 58  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3056,21 +3056,21 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
  │                                            │   t           Track or untrack                                                                           ┃                                            │ 
  │                                            │   s           Search and track                                                                           ┃                                            │ 
- │                                            │   r           Check again, or run the doctor again                                                       ┃                                            │ 
+ │                                            │   r           Check again, run the doctor again, or reinstall in the actions                             ┃                                            │ 
  │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
+ │                                            │   d           Uninstall, in the actions                                                                  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │   a           Tracked or all installed                                                                   ┃                                            │ 
- │                                            │   f           Bundle packages by supplier                                                                ┃                                            │ 
- │                                            │   o           Show, scroll or hide output                                                                ┃                                            │ 
+ │                                            │   f           Bundle packages by supplier                                                                │                                            │ 
+ │                                            │   o           Show, scroll or hide output                                                                │                                            │ 
  │                                            │   c C         Next or previous theme                                                                     │                                            │ 
  │                                            │   I           Show or hide what the backend says about the package                                       │                                            │ 
- │                                            │   esc         Close the window, go back, or clear the marks or the filter                                │                                            │ 
- ╰────────────────────────────────────────────│   q           Close the window, or quit as ctrl+c does                                                   │────────────────────────────────────────────╯ 
-                                              │                                                                                                          │                                              
+ ╰────────────────────────────────────────────│   esc         Close the window, go back, or clear the marks or the filter                                │────────────────────────────────────────────╯ 
+                                              │   q           Close the window, or quit as ctrl+c does                                                   │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 57  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 1 to 51 of 58  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
@@ -3103,7 +3103,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   A           Show the version, the author and the homepage                ┃ 
  │   ?           Show this help                                               ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                         Lines 45 to 60 of 60  │ 
+ │  macup 1.0.0                                         Lines 47 to 62 of 62  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
@@ -3118,20 +3118,20 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES       I   D   S   ?   A  
                                                                                                                         
  ╭─ Sh╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────╮ 
- │  Tr│                                                                                                          │/ 9 │ 
- │    │   space       Mark the row, or page down in a window                                                     │    │ 
- │ ❯  │   /           Filter by name                                                                             │    │ 
- │    │                                                                                                          │    │ 
- │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │led │ 
- │    │                                                                                                          │    │ 
+ │  Tr│   space       Mark the row, or page down in a window                                                     │/ 9 │ 
+ │    │   /           Filter by name                                                                             │    │ 
+ │ ❯  │                                                                                                          │    │ 
+ │    │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
+ │    │                                                                                                          │led │ 
  │    │   u           Update                                                                                     │    │ 
  │    │   U           Update all outdated                                                                        │    │ 
  │    │   i           Install                                                                                    │    │ 
  │    │   x           Back out a bundle                                                                          │    │ 
  │    │   t           Track or untrack                                                                           │    │ 
  │    │   s           Search and track                                                                           │    │ 
- │    │   r           Check again, or run the doctor again                                                       │    │ 
+ │    │   r           Check again, run the doctor again, or reinstall in the actions                             │    │ 
  │    │   y           Confirm a question, or copy a finished update                                              │    │ 
+ │    │   d           Uninstall, in the actions                                                                  │    │ 
  │    │                                                                                                          ┃    │ 
  │    │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -3150,7 +3150,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  ╰────│   A           Show the version, the author and the homepage                                              ┃────╯ 
       │   ?           Show this help                                                                             ┃      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                       Lines 27 to 57 of 57  │    │ 
+ │ git│  macup 1.0.0                                                                       Lines 28 to 58 of 58  │    │ 
  │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
@@ -3166,18 +3166,17 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓2  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM  BUNDLES                                                          macup   Info   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Showing from all plugins ─────────────────╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────────────╮────────────────────────────────────────────╮ 
- │  Tracked 9  All installed 17               │   You list the packages you care about in one file, the applist, and macup calls them tracked. It asks   │               Update   Update all 5  1 / 9 │ 
- │     Name                                   │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │         Latest     Pin     State           │ 
- │ ❯   git                                    │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │                            ✔ Current       │ 
- │     iterm2                                 │                                                                                                          │                            • Not installed │ 
- │     typescript                             │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃                            ✖ Failed        │ 
- │     Xcode                                  │                                                                                                          ┃         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │                                                                                                          ┃                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │   tab         Next tab                                                                                   ┃                            ↓ Outdated      │ 
- │                                            │   shift+tab   Previous tab                                                                               ┃                                            │ 
+ │  Tracked 9  All installed 17               │   each plugin for the installed and the latest versions, shows what is out of date, and updates what     │               Update   Update all 5  1 / 9 │ 
+ │     Name                                   │   you choose. A pin sets the highest version macup installs for a package, and a skip list leaves a      │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │                                                                                                          │                            ✔ Current       │ 
+ │     iterm2                                 │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     │                            • Not installed │ 
+ │     typescript                             │   Every action here is also a command, such as macup brew update or macup doctor.                        │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │                                                                                                          ┃                            ✖ Failed        │ 
+ │     Xcode                                  │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  ┃         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │                                                                                                          ┃4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │   tab         Next tab                                                                                   ┃                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   shift+tab   Previous tab                                                                               ┃                            ↓ Outdated      │ 
  │                                            │   1-9         Open a tab by its place                                                                    ┃                                            │ 
  │                                            │   ↑↓ j k      Move the cursor                                                                            ┃                                            │ 
  │                                            │   pgup pgdn   Move a page                                                                                ┃                                            │ 
@@ -3198,8 +3197,9 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   x           Back out a bundle                                                                          ┃                                            │ 
  │                                            │   t           Track or untrack                                                                           ┃                                            │ 
  │                                            │   s           Search and track                                                                           ┃                                            │ 
- │                                            │   r           Check again, or run the doctor again                                                       ┃                                            │ 
+ │                                            │   r           Check again, run the doctor again, or reinstall in the actions                             ┃                                            │ 
  │                                            │   y           Confirm a question, or copy a finished update                                              ┃                                            │ 
+ │                                            │   d           Uninstall, in the actions                                                                  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── View ──────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -3218,7 +3218,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  ╰────────────────────────────────────────────│   A           Show the version, the author and the homepage                                              ┃────────────────────────────────────────────╯ 
                                               │   ?           Show this help                                                                             ┃                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 7 to 57 of 57  │                                            │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                        Lines 8 to 58 of 58  │                                            │ 
  │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       

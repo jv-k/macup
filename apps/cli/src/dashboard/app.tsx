@@ -80,20 +80,20 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
-import { Blank, NOTHING_SELECTED, NO_OUTPUT, tableBlank } from './blank';
+import { Blank, NOTHING_SELECTED, NO_OUTPUT, blankRows, tableBlank } from './blank';
 import { ABOUT } from './brand';
 import type { BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
   BundlePreviewBody,
-  BundleStrip,
   BundleTabBody,
   bundleBodyRows,
+  bundleStrip,
   useBundleAction,
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
-import { Card, Divider, scrollable } from './card';
+import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
@@ -124,7 +124,6 @@ import {
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
-  DIVIDER_ROWS,
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -177,7 +176,6 @@ import {
 import {
   type ColumnId,
   type ColumnWants,
-  DETAIL_DIVIDER,
   DETAIL_LINES,
   DETAIL_ROWS,
   ROW_MARKER,
@@ -495,28 +493,18 @@ function confirmText(rows: readonly Row[]): string {
 }
 
 /**
- * The Selected card: the package line for the row at the cursor, then its
- * facts as tags on the faint fill (`rowTags`), as many as fit, and a failed
- * check's reason after them.
+ * The rows of the Selected card: the package line for the row at the cursor
+ * as the head, then its facts as tags on the faint fill (`rowTags`), as many
+ * as fit, and a failed check's reason after them.
  */
-function DetailStrip({
+function detailStrip({
   row,
   marked,
   width,
   colors,
-}: { row: Row | undefined; marked: number; width: number; colors: Palette }): ReactNode {
-  const divider = <Divider width={width} focused={false} colors={colors} />;
+}: { row: Row | undefined; marked: number; width: number; colors: Palette }): SelectedRows {
   if (row === undefined) {
-    return (
-      <Blank
-        state={NOTHING_SELECTED}
-        rows={DETAIL_LINES}
-        width={width}
-        indent={0}
-        divider={divider}
-        colors={colors}
-      />
-    );
+    return blankRows({ state: NOTHING_SELECTED, rows: DETAIL_LINES, width, indent: 0, colors });
   }
   const pad = spaces(TAG_PADDING);
   let room = width;
@@ -535,16 +523,15 @@ function DetailStrip({
     );
   }
   const reason = row.reason === undefined ? '' : fitWords(` ${row.reason}`, room).trimEnd();
-  return (
-    <>
-      <PackageLine row={row} colors={colors} />
-      {divider}
+  return {
+    head: <PackageLine row={row} colors={colors} />,
+    rest: (
       <text wrapMode="none">
         {tags}
         <span fg={colors.muted}>{reason}</span>
       </text>
-    </>
-  );
+    ),
+  };
 }
 
 const ACTIVITY: Readonly<Record<Activity['tone'], readonly [glyph: string, role: Role]>> = {
@@ -1590,6 +1577,11 @@ export function Dashboard({
       />
     ) : null;
 
+  // The Selected card's rows: the bundle or package at the cursor.
+  const selectedRows = onBundles
+    ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
+    : detailStrip({ row: rows[at], marked: marks.marked.size, width: tableContent, colors: theme });
+
   // The package card and the Selected card under it.
   const cards = (
     <>
@@ -1738,25 +1730,14 @@ export function Dashboard({
         )}
       </Card>
       {detail ? (
-        <Card
-          title="Selected"
-          focused={false}
-          rows={(onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES) + DIVIDER_ROWS}
-          divider={DETAIL_DIVIDER}
+        <SelectedCard
+          lines={onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES}
+          width={tableContent}
           gap={fit.gap}
           colors={theme}
-        >
-          {onBundles ? (
-            <BundleStrip view={bundleView} width={tableContent} colors={theme} />
-          ) : (
-            <DetailStrip
-              row={rows[at]}
-              marked={marks.marked.size}
-              width={tableContent}
-              colors={theme}
-            />
-          )}
-        </Card>
+          head={selectedRows.head}
+          rest={selectedRows.rest}
+        />
       ) : null}
     </>
   );

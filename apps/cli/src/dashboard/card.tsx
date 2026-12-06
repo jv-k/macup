@@ -19,6 +19,7 @@ import {
   CARD_BORDER,
   CARD_BORDER_ROWS,
   CARD_PADDING,
+  DIVIDER_ROWS,
   TITLE_GAP,
   WHEEL_ROWS,
   spaces,
@@ -147,9 +148,10 @@ const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined 
  * A rule across a card `width` cells wide inside its padding (#560), in the
  * border's colour: it runs over the padding to the left border and joins it
  * with ├. It takes one of the card's rows, which the card names as its
- * `divider` so its right side joins the rule with ┤.
+ * `divider` so its right side joins the rule with ┤. Only
+ * {@link SelectedCard} draws one, placing both.
  */
-export function Divider({
+function Divider({
   width,
   focused,
   colors,
@@ -255,5 +257,54 @@ export function Card({
         colors={colors}
       />
     </box>
+  );
+}
+
+/** What the Selected card holds: its one top row, and the rows under its rule. */
+export interface SelectedRows {
+  /** The one row above the rule. A taller head is cut to that row, so the joins stay level. */
+  head: ReactNode;
+  /** The rows under the rule. */
+  rest: ReactNode;
+}
+
+/** Rows above the Selected card's rule: its head's one row. */
+const HEAD_ROWS = 1;
+
+/**
+ * The Selected card: `lines` rows `width` cells wide inside its border, with
+ * a rule between its `head` and the `rest` (#560). It places the rule and
+ * names the row it takes, so the rule's ├ and the side's ┤ cannot drift
+ * apart (#586).
+ */
+export function SelectedCard({
+  lines,
+  width,
+  gap,
+  colors,
+  head,
+  rest,
+}: SelectedRows & {
+  /** Rows the head and the rest take, past the rule. */
+  lines: number;
+  width: number;
+  gap: number;
+  colors: Palette;
+}): ReactNode {
+  return (
+    <Card
+      title="Selected"
+      focused={false}
+      rows={lines + DIVIDER_ROWS}
+      divider={HEAD_ROWS}
+      gap={gap}
+      colors={colors}
+    >
+      <box height={HEAD_ROWS} flexShrink={0} overflow="hidden">
+        {head}
+      </box>
+      <Divider width={width} focused={false} colors={colors} />
+      {rest}
+    </Card>
   );
 }

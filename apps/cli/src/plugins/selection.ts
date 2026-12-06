@@ -134,11 +134,18 @@ export const semverCompare: VersionComparator = (a, b) => {
 };
 
 /**
- * Classifies package statuses into three buckets:
- *  - skipped: package name, its id, or a spelling with its `identity`, is in the skip set (wins over all)
- *  - pinnedBlocked: outdated, pin exists, latestVersion exceeds pin
- *  - upgradable: outdated and not otherwise blocked
- * Non-outdated statuses land in none of the buckets.
+ * Classifies package statuses into the five {@link SelectionResult} buckets,
+ * deciding them in this order:
+ *  - skipped: the name, its id, or a spelling with the same `identity` is in the flat or subtype skip set (wins over all)
+ *  - uncheckable: updateStatus is 'unknown' (ADR 0036)
+ *  - pinnedBlocked: outdated, a pin is in force ({@link pinFor}), and `compare` orders latestVersion above it
+ *  - pinUnenforceable: outdated, a pin is in force, and `compare` cannot order latestVersion against it (ADR 0034)
+ *  - upgradable: outdated, with no pin, no latestVersion, or a latestVersion at or below the pin
+ * Any other status lands in none of the buckets. A status sorted by its pin carries it as `pinnedAt`.
+ *
+ * `identity` is the plugin's Package identity rule, required and passed by the
+ * caller: a skip or pin key matches a listed package by the same spelling,
+ * then by its id, then by a spelling with the same identity (ADR 0074).
  */
 export function resolveSelection(
   statuses: readonly PackageStatus[],

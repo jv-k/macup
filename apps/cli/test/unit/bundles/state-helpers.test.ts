@@ -118,9 +118,8 @@ describe('state helpers', () => {
       packages: [],
       pins: [],
     });
-    expect(writableState({ path, read: { status: 'missing', state: emptyState() } })).toEqual(
-      emptyState(),
-    );
+    const empty = emptyState();
+    expect(writableState({ path, read: { status: 'missing', state: empty } })).toBe(empty);
     expect(writableState({ path, read: { status: 'valid', state } })).toBe(state);
 
     const damaged = { path, read: { status: 'damaged', issues: ['bad', 'worse'] } } as const;

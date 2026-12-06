@@ -15,7 +15,6 @@ import {
   keepReasonOf,
   lastKnownOf,
   openAdoptedSet,
-  stateForWrite,
   viewWithFresh,
   viewWithout,
 } from '../../../src/bundles/adopted';
@@ -23,7 +22,6 @@ import type { BundleBody } from '../../../src/bundles/body';
 import { type LastKnownSet, type State, statePath, writeState } from '../../../src/bundles/state';
 import { bundlesDir } from '../../../src/config/paths';
 import { InlineBundleSchema } from '../../../src/config/schema';
-import { ErrInvalidConfig } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 
@@ -150,19 +148,6 @@ describe('openAdoptedSet', () => {
     ]);
     expect(set.bundles[1]?.packages).toEqual([]);
     expect(set.noState).toEqual([]);
-    // A writer's plan stops here, with the message the read under the lock gives (ADR 0080).
-    const refused = (() => {
-      try {
-        stateForWrite(set);
-      } catch (err) {
-        return err;
-      }
-    })();
-    expect(refused).toBeInstanceOf(ErrInvalidConfig);
-    expect(refused).toMatchObject({
-      exitCode: 1,
-      message: expect.stringMatching(/state\.yaml is damaged, so no bundle verb can write it/),
-    });
   });
 
   it('marks a bundle moved when it adds one package and drops one, and not when only a pin changed', async () => {

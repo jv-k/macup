@@ -77,7 +77,7 @@ describe('package table', () => {
     try {
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
-      const strip = view.captureCharFrame().split('\n').at(-6);
+      const strip = view.captureCharFrame().split('\n').at(-7);
       expect(strip).toContain('ripgrep  14.0.0   ✔ Current');
     } finally {
       await view.dispose();

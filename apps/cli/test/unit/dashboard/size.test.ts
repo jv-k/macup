@@ -34,7 +34,7 @@ describe('fitView', () => {
       gap: 1,
       barGap: 1,
       badges: true,
-      rows: 27,
+      rows: 26,
     },
     {
       size: '80x24',
@@ -46,7 +46,7 @@ describe('fitView', () => {
       gap: 1,
       barGap: 1,
       badges: true,
-      rows: 11,
+      rows: 10,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -59,7 +59,7 @@ describe('fitView', () => {
       gap: 1,
       barGap: 1,
       badges: true,
-      rows: 27,
+      rows: 26,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -72,7 +72,7 @@ describe('fitView', () => {
       gap: 1,
       barGap: 1,
       badges: true,
-      rows: 27,
+      rows: 26,
     },
     {
       size: '42x40',
@@ -84,7 +84,7 @@ describe('fitView', () => {
       gap: 1,
       barGap: 1,
       badges: true,
-      rows: 27,
+      rows: 26,
     },
     // Without the Selected card the table takes its rows.
     {
@@ -124,10 +124,24 @@ describe('fitView', () => {
       rows: 4,
     },
     // Short of height, the gaps go before the table drops under its floor.
+    // The Selected card's divider is one of its rows (#560), so one row
+    // less and the card goes whole.
     {
       size: '120x14',
       width: 120,
       height: 14,
+      columns: 6,
+      shortState: false,
+      detail: false,
+      gap: 0,
+      barGap: 1,
+      badges: true,
+      rows: 6,
+    },
+    {
+      size: '120x15',
+      width: 120,
+      height: 15,
       columns: 6,
       shortState: false,
       detail: true,

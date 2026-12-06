@@ -93,7 +93,7 @@ import {
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
-import { Card, scrollable } from './card';
+import { Card, Divider, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
@@ -124,6 +124,7 @@ import {
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
+  DIVIDER_ROWS,
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -175,6 +176,7 @@ import {
 import {
   type ColumnId,
   type ColumnWants,
+  DETAIL_DIVIDER,
   DETAIL_LINES,
   DETAIL_ROWS,
   ROW_MARKER,
@@ -499,6 +501,7 @@ function DetailStrip({
   width,
   colors,
 }: { row: Row | undefined; marked: number; width: number; colors: Palette }): ReactNode {
+  const divider = <Divider width={width} focused={false} colors={colors} />;
   if (row === undefined) {
     return (
       <Blank
@@ -506,6 +509,7 @@ function DetailStrip({
         rows={DETAIL_LINES}
         width={width}
         indent={0}
+        divider={divider}
         colors={colors}
       />
     );
@@ -530,6 +534,7 @@ function DetailStrip({
   return (
     <>
       <PackageLine row={row} colors={colors} />
+      {divider}
       <text wrapMode="none">
         {tags}
         <span fg={colors.muted}>{reason}</span>
@@ -1696,14 +1701,22 @@ export function Dashboard({
         <Card
           title="Selected"
           focused={false}
-          rows={BUNDLE_DETAIL_LINES}
+          rows={BUNDLE_DETAIL_LINES + DIVIDER_ROWS}
+          divider={DETAIL_DIVIDER}
           gap={fit.gap}
           colors={theme}
         >
           <BundleStrip view={bundleView} width={content} colors={theme} />
         </Card>
       ) : detail ? (
-        <Card title="Selected" focused={false} rows={DETAIL_LINES} gap={fit.gap} colors={theme}>
+        <Card
+          title="Selected"
+          focused={false}
+          rows={DETAIL_LINES + DIVIDER_ROWS}
+          divider={DETAIL_DIVIDER}
+          gap={fit.gap}
+          colors={theme}
+        >
           <DetailStrip
             row={rows[at]}
             marked={marks.marked.size}

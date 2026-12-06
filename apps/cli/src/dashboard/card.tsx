@@ -15,7 +15,14 @@
 import type { ColorInput, MouseEvent } from '@opentui/core';
 import { type ReactNode, useRef } from 'react';
 import { GLYPHS } from '../ui/theme';
-import { CARD_BORDER_ROWS, CARD_PADDING, TITLE_GAP, WHEEL_ROWS, spaces } from './layout';
+import {
+  CARD_BORDER,
+  CARD_BORDER_ROWS,
+  CARD_PADDING,
+  TITLE_GAP,
+  WHEEL_ROWS,
+  spaces,
+} from './layout';
 import type { Palette } from './pill';
 import { type Thumb, thumb, topForDrag } from './scrollbar';
 
@@ -56,10 +63,19 @@ export const scrollable = (
   },
 });
 
-/** One cell of the right side: a corner, the plain side, the track, or the thumb. */
-function sideCell(row: number, rows: number, track: Track | undefined, at: Thumb | undefined) {
+/** One cell of the right side: a corner, a divider's join, the plain side, the track, or the thumb. */
+function sideCell(
+  row: number,
+  rows: number,
+  divider: number | undefined,
+  track: Track | undefined,
+  at: Thumb | undefined,
+) {
   if (row === 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
   if (row === rows - 1) return { glyph: GLYPHS.cornerBottomRight, part: 'side' as const };
+  if (divider !== undefined && row === CARD_BORDER + divider) {
+    return { glyph: GLYPHS.joinRight, part: 'side' as const };
+  }
   if (track === undefined || at === undefined) return { glyph: GLYPHS.side, part: 'side' as const };
   const cell = row - 1 - track.offset;
   if (cell < 0 || cell >= track.size) return { glyph: GLYPHS.side, part: 'side' as const };
@@ -72,12 +88,14 @@ function sideCell(row: number, rows: number, track: Track | undefined, at: Thumb
 function Side({
   rows,
   border,
+  divider,
   track,
   mouse,
   colors,
 }: {
   rows: number;
   border: ColorInput | undefined;
+  divider: number | undefined;
   track: Track | undefined;
   mouse: CardMouse | undefined;
   colors: Palette;
@@ -86,7 +104,7 @@ function Side({
   // Where a drag on the thumb started: the row pressed and the view then.
   const pressed = useRef<{ y: number; from: number } | undefined>(undefined);
   const drag = mouse?.drag;
-  const cells = Array.from({ length: rows }, (_, row) => sideCell(row, rows, track, at));
+  const cells = Array.from({ length: rows }, (_, row) => sideCell(row, rows, divider, track, at));
   return (
     <box flexDirection="column" width={1} flexShrink={0}>
       {cells.map(({ glyph, part }, row) => (
@@ -121,10 +139,46 @@ function Side({
   );
 }
 
+/** A card's border colour: the accent when it is focused, the muted colour when not. */
+const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined =>
+  focused ? colors.accent : colors.muted;
+
+/**
+ * A rule across a card `width` cells wide inside its padding (#560), in the
+ * border's colour: it runs over the padding to the left border and joins it
+ * with ├. It takes one of the card's rows, which the card names as its
+ * `divider` so its right side joins the rule with ┤.
+ */
+export function Divider({
+  width,
+  focused,
+  padding = CARD_PADDING,
+  colors,
+}: {
+  width: number;
+  /** Whether the card is focused, as the card was told. */
+  focused: boolean;
+  padding?: number;
+  colors: Palette;
+}): ReactNode {
+  return (
+    <text
+      wrapMode="none"
+      fg={borderColor(focused, colors)}
+      flexShrink={0}
+      marginLeft={-(CARD_BORDER + padding)}
+      marginRight={-padding}
+    >
+      {`${GLYPHS.joinLeft}${GLYPHS.rule.repeat(width + 2 * padding)}`}
+    </text>
+  );
+}
+
 /**
  * A card `rows` rows tall inside its border, `gap` blank rows below what is
  * above it. Its `title` sits in the top edge. `focused` draws the border in
- * the accent colour.
+ * the accent colour. `divider` names the row inside the border a
+ * {@link Divider} takes, which the right side joins.
  */
 export function Card({
   title,
@@ -133,6 +187,7 @@ export function Card({
   rows,
   gap = 0,
   padding = CARD_PADDING,
+  divider,
   track,
   mouse,
   onMouseDown,
@@ -146,6 +201,8 @@ export function Card({
   gap?: number;
   /** Cells between the border and what the card holds, each side: a floating window's is wider. */
   padding?: number;
+  /** The row inside the border a {@link Divider} takes, from 0. */
+  divider?: number | undefined;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
   /** A press anywhere on the card. */
@@ -153,7 +210,7 @@ export function Card({
   colors: Palette;
   children: ReactNode;
 }): ReactNode {
-  const border = focused ? colors.accent : colors.muted;
+  const border = borderColor(focused, colors);
   const wheel = mouse?.wheel;
   return (
     <box
@@ -193,6 +250,7 @@ export function Card({
       <Side
         rows={rows + CARD_BORDER_ROWS}
         border={border}
+        divider={divider}
         track={track}
         mouse={mouse}
         colors={colors}

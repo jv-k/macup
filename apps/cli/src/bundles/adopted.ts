@@ -259,7 +259,8 @@ export function stateForWrite(set: AdoptedSet): State {
   return read.state;
 }
 
-// The parsed state, or undefined when the file is damaged.
+// The parsed state, or undefined when the file is damaged: a damaged file
+// proves no provenance or last-known set, so its readers see none (ADR 0080).
 function parsedState({ read }: StateAt): State | undefined {
   return read.status === 'damaged' ? undefined : read.state;
 }
@@ -448,8 +449,8 @@ export async function openAdoptedSet(
   const plugins = machine.plugins ?? BUILTIN_PLUGINS;
   const identity = identityRuleFor(plugins);
   const path = statePath(machine.env, machine.home);
-  const at: StateAt = { path, read: await readState(path) };
-  const state = parsedState(at);
+  const stateAt: StateAt = { path, read: await readState(path) };
+  const state = parsedState(stateAt);
   const ctx = offlineContext(source.bundleDefinitions(), machine);
   const entries: Unjudged[] = [];
   for (const ref of source.adoptedBundles()) {
@@ -458,7 +459,7 @@ export async function openAdoptedSet(
   }
   return judge(
     {
-      state: at,
+      state: stateAt,
       literal: literalRecords(plugins, source),
       residue: state?.residue ?? [],
       identity,

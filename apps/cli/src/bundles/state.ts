@@ -85,7 +85,7 @@ export type StateRead =
   | { readonly status: 'valid'; readonly state: State }
   | { readonly status: 'damaged'; readonly issues: readonly string[] };
 
-/** A read of `state.yaml` and where the file is, to name in a writer's error. */
+/** A read of `state.yaml` and where the file is, to name in an error or a hint. */
 export interface StateAt {
   readonly path: string;
   readonly read: StateRead;

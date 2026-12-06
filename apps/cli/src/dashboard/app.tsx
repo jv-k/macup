@@ -101,7 +101,15 @@ import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
-import { type InfoCache, infoCells, infoDocks, infoLines, infoWindowRows, loadInfo } from './info';
+import {
+  type InfoCache,
+  hasInfo,
+  infoCells,
+  infoDocks,
+  infoLines,
+  infoWindowRows,
+  loadInfo,
+} from './info';
 import {
   type Action,
   BUTTON_KEYS,
@@ -878,8 +886,8 @@ export function Dashboard({
   const bundleOpen = bundleView.open !== undefined;
   // The Info sidebar shows the selection (#497, #561): the row at a package
   // table's cursor, the package at an open bundle's, or the search result
-  // highlighted. The bundle table, a bundle's preview and a search with no
-  // results select no package, so Info has nothing to show there.
+  // highlighted. `hasInfo` decides where it has something to show, once for
+  // alt+I, through the mode, and the Info button alike (#597).
   // It docks where the screen has room for it and floats where it does not.
   // It works out the info command of its package, shows it, then runs it,
   // once a session for each package. A step that lands after the selection
@@ -892,8 +900,11 @@ export function Dashboard({
     : search.overlay === undefined
       ? rows[at]
       : highlighted(search.overlay, plugins);
-  // A package table has Info even while it has no rows, as it always had.
-  const infoHere = infoSubject !== undefined || (!onBundles && search.overlay === undefined);
+  const infoHere = hasInfo({
+    tab: onBundles ? 'bundles' : 'table',
+    searching: search.overlay !== undefined,
+    selected: infoSubject !== undefined,
+  });
   const infoOn = infoShown && infoHere;
   const infoDocked = infoOn && infoDocks(width);
   const infoFloats = infoOn && !infoDocked;
@@ -1153,6 +1164,7 @@ export function Dashboard({
           filtered: filter.value !== '',
           marked: marks.marked.size > 0,
         },
+    info: infoHere,
     running: running !== undefined,
   };
 

@@ -32,6 +32,7 @@ const alt = (char: string): Key => typing(char, { meta: true });
 const TABLE: Mode = {
   drawer: { open: false, room: false, focused: false },
   tab: { kind: 'table', trackable: true, searchable: true, view: 'tracked', filtered: false },
+  info: true,
   running: false,
 };
 
@@ -57,7 +58,8 @@ const PAGER = (end: string): string[] => [
   end,
   'space Page down 1',
 ];
-const BUNDLES: Mode = { ...TABLE, tab: { kind: 'bundles', open: false } };
+/** The bundle table selects no package, so it has no Info, and an open bundle selects one. */
+const BUNDLES: Mode = { ...TABLE, tab: { kind: 'bundles', open: false }, info: false };
 const BUNDLE: Mode = { ...TABLE, tab: { kind: 'bundles', open: true } };
 /** A bundle's preview over the bundles tab: planned, or shown and waiting for its confirm key. */
 const preview = (verb: 'bundle-install' | 'bundle-uninstall', shows = true): Mode => ({
@@ -65,14 +67,22 @@ const preview = (verb: 'bundle-install' | 'bundle-uninstall', shows = true): Mod
   modal: { kind: 'preview', verb, shows },
 });
 const NPM = { backend: 'npm', label: 'npm' };
-const overlay = (at: Overlay): Mode => ({ ...TABLE, modal: { kind: 'overlay', overlay: at } });
-const FOUND = overlay({
-  step: 'results',
-  target: NPM,
-  query: 'prettier',
-  outcome: { kind: 'found', results: [{ name: 'prettier' }] },
-  cursor: 0,
+/** The search at `at`, with Info once a result is highlighted. */
+const overlay = (at: Overlay, info = false): Mode => ({
+  ...TABLE,
+  modal: { kind: 'overlay', overlay: at },
+  info,
 });
+const FOUND = overlay(
+  {
+    step: 'results',
+    target: NPM,
+    query: 'prettier',
+    outcome: { kind: 'found', results: [{ name: 'prettier' }] },
+    cursor: 0,
+  },
+  true,
+);
 
 describe('route', () => {
   it.each([
@@ -86,7 +96,6 @@ describe('route', () => {
     ['alt+D opens the doctor', TABLE, alt('D'), { kind: 'open-window', window: 'doctor' }],
     ['alt+S opens the system facts', TABLE, alt('S'), { kind: 'open-window', window: 'system' }],
     ['alt+A opens about', TABLE, alt('A'), { kind: 'open-window', window: 'about' }],
-    ['alt+I shows the info', TABLE, alt('I'), { kind: 'info' }],
     ['alt+o shows a closed drawer', TABLE, alt('o'), { kind: 'output', to: 'open' }],
     [
       'alt+o gives an open drawer with room the scroll keys',
@@ -396,6 +405,19 @@ describe('route', () => {
     ['super+u does not update', TABLE, press('u', { super: true })],
   ] as const)('answers nothing: %s', (_case, mode, key) => {
     expect(route(mode, key)).toBeUndefined();
+  });
+
+  // Catches alt+I deciding Info for itself, apart from the Info button,
+  // which reads the same `info` (#597): the key, and its hint where the line
+  // has one, follow it on every tab and in the search.
+  it.each(
+    [TABLE, BUNDLES, BUNDLE, FOUND].flatMap((mode) =>
+      [true, false].map((info) => [mode.modal?.kind ?? mode.tab.kind, info, mode] as const),
+    ),
+  )('alt+I on the %s follows info=%s', (_where, info, mode) => {
+    const at: Mode = { ...mode, info };
+    expect(route(at, alt('I'))?.kind === 'info').toBe(info);
+    if (at.modal === undefined) expect(caps(at).includes('alt+I')).toBe(info);
   });
 });
 

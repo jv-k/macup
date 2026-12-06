@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type InfoCache,
+  hasInfo,
   infoArrived,
   infoCells,
   infoDocks,
@@ -18,6 +19,23 @@ import type { InfoOutcome, InfoResolution } from '../../../src/dashboard/session
 const shown = (command: string, lines: string[]): InfoOutcome => ({
   kind: 'shown',
   info: { command, lines },
+});
+
+describe('hasInfo', () => {
+  // Catches Info that changes where it is offered as it moves to one
+  // decision for alt+I and the Info button (#597): a selected package has it
+  // anywhere, a package table has it even with no rows, and the bundle table,
+  // a bundle's preview and a search with no result highlighted do not.
+  it.each([
+    ['a package table at a row', 'table', false, true, true],
+    ['a package table with no rows', 'table', false, false, true],
+    ['the search at a result', 'table', true, true, true],
+    ['the search with no result', 'table', true, false, false],
+    ['an open bundle at a package', 'bundles', false, true, true],
+    ['the bundle table, or a preview', 'bundles', false, false, false],
+  ] as const)('%s', (_case, tab, searching, selected, info) => {
+    expect(hasInfo({ tab, searching, selected })).toBe(info);
+  });
 });
 
 describe('infoCells', () => {

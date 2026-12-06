@@ -56,6 +56,20 @@ export type InfoCache = ReadonlyMap<string, InfoEntry>;
 /** What the card says for a row whose backend has no info command. */
 export const NO_INFO = 'This plugin has no info command.';
 
+/**
+ * Whether Info has something to show (#561), the one decision alt+I and the
+ * Info button both read (#597): a package `selected`, at a package table's
+ * cursor, an open bundle's or a search result highlighted, or a package
+ * table with no search open, which has Info even while it has no rows. The
+ * bundle table, a bundle's preview and a search with no result highlighted
+ * select no package, so Info has nothing to show there.
+ */
+export const hasInfo = (at: {
+  readonly tab: 'table' | 'bundles';
+  readonly searching: boolean;
+  readonly selected: boolean;
+}): boolean => at.selected || (at.tab === 'table' && !at.searching);
+
 /** Cells a tab in a backend's output takes, so the columns `go version -m` prints stay apart. */
 const TAB_CELLS = 4;
 

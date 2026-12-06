@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { type MainDeps, main } from '../../src/cli/main';
 import { type FixtureEntry, FixtureExecRunner } from '../../src/exec/fixtures';
 import { BUILTIN_PLUGINS, buildRegistry } from '../../src/plugins/registry';
-import type { ExecRunner } from '../../src/plugins/types';
+import type { ExecRunner, Plugin } from '../../src/plugins/types';
 import { setJsonOutput } from '../../src/ui/log';
 import { captureStreams } from './streams';
 import { fakeTerminal } from './terminal';
@@ -40,6 +40,11 @@ export interface MainEnv {
   readonly onPath?: readonly string[];
   /** A runner in place of the one built from `fixtures`, so a test can watch its calls. */
   readonly exec?: ExecRunner;
+  /**
+   * The plugins the run sees, in place of the built-ins `onPath` filters, so a
+   * test can drive a synthetic plugin no built-in resembles.
+   */
+  readonly registry?: readonly Plugin[];
   /**
    * Fake a terminal on both streams for the run: `process.stdout.isTTY` and
    * `process.stderr.isTTY` read true, and are put back when it ends. Off by
@@ -71,10 +76,12 @@ export async function runMain(args: readonly string[], sandbox: MainEnv): Promis
     cwd: sandbox.cwd,
     home: sandbox.home ?? '/nonexistent-home',
     exec,
-    registry: buildRegistry(BUILTIN_PLUGINS, {
-      platform: 'darwin',
-      onPath: (bin) => exec.onPath(bin),
-    }),
+    registry:
+      sandbox.registry ??
+      buildRegistry(BUILTIN_PLUGINS, {
+        platform: 'darwin',
+        onPath: (bin) => exec.onPath(bin),
+      }),
   };
   const restoreTerminal = sandbox.tty ? fakeTerminal() : () => {};
   try {

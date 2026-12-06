@@ -196,18 +196,22 @@ function rowsFor(
   const identity = identityRule(plugin.manifest);
   // Until the check answers, the installed view can name only the tracked rows.
   if (view === 'installed' && check.state === 'loaded') {
-    // A listed name is tracked as `untrack` matches it, so brew's `foo` is the
-    // tracked `user/tap/foo` (#268). Of two entries it answers to, the row
-    // takes the first, and untracking it asks for the full spelling.
+    // A listed row is tracked as the tracked view finds it (#486): first by
+    // id, so a bundle's relabelled App Store app is tracked, then as `untrack`
+    // matches a name, so brew's `foo` is the tracked `user/tap/foo` (#268). Of
+    // two entries a name answers to, the row takes the first, and untracking
+    // it asks for the full spelling. Untrack names the listed name either way.
     return check.statuses.map((status) => {
-      const { kind, name } = status.ref;
+      const { kind, name, id } = status.ref;
       const ofKind = mine.filter((p) => p.kind === kind);
       const [spelling] = trackedMatches(
         ofKind.map((p) => p.name),
         name,
         identity,
       );
-      const t = ofKind.find((p) => p.name === spelling);
+      const t =
+        (id === undefined ? undefined : ofKind.find((p) => p.id === id)) ??
+        ofKind.find((p) => p.name === spelling);
       const subtype =
         t?.subtype ?? status.ref.subtype ?? subtypes?.find((s) => s.kind === kind)?.id;
       return fromStatus(base(kind, name, t, subtype), status);

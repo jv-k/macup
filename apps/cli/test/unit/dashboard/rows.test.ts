@@ -146,6 +146,7 @@ describe('tableRows', () => {
 
   // #429: the tracked row finds its listed row as `list` scopes to it. #485:
   // a pin on the App Store id the tracked view gives a label holds its row.
+  // #486: the installed view marks the listed row tracked by the same match.
   it.each<
     [string, Plugin, ApplistKey, string, string | undefined, PackageStatus, string | undefined]
   >([
@@ -178,17 +179,13 @@ describe('tableRows', () => {
     };
     const loaded: BackendCheck = { state: 'loaded', statuses: [listed] };
     const tab = plugin.manifest.id;
+    const view = (v: 'tracked' | 'installed') =>
+      tableRows([plugin], trackedPackages([plugin], store), new Map([[tab, loaded]]), tab, v).map(
+        (r) => [r.name, r.tracked, r.state, r.installed, r.pin],
+      );
 
-    const rows = tableRows(
-      [plugin],
-      trackedPackages([plugin], store),
-      new Map([[tab, loaded]]),
-      tab,
-    );
-
-    expect(rows.map((r) => [r.name, r.state, r.installed, r.pin])).toEqual([
-      [name, 'current', '1.0.0', pin],
-    ]);
+    expect(view('tracked')).toEqual([[name, true, 'current', '1.0.0', pin]]);
+    expect(view('installed')).toEqual([[listed.ref.name, true, 'current', '1.0.0', pin]]);
   });
 
   it('lists what a backend with no applist keys reports, once its check answers', async () => {

@@ -154,12 +154,22 @@ export async function readState(path: string): Promise<StateRead> {
   return { status: 'valid', state: parsed.data };
 }
 
-/** Why no bundle verb writes a damaged state file: a writer never treats it as empty (ADR 0080). */
-export function damagedForWrite(path: string, issues: readonly string[]): ErrInvalidConfig {
+// Why no bundle verb writes a damaged state file: a writer never treats it as empty (ADR 0080).
+function damagedForWrite(path: string, issues: readonly string[]): ErrInvalidConfig {
   return new ErrInvalidConfig(
     path,
     `state.yaml is damaged, so no bundle verb can write it (${issues.join('; ')}). Run \`macup doctor\`.`,
   );
+}
+
+/**
+ * The state a read found, for a writer: a missing file's empty state or a
+ * valid file's own (ADR 0080).
+ * @throws ErrInvalidConfig when the read is damaged: a writer never treats it as empty.
+ */
+export function writableState({ path, read }: StateAt): State {
+  if (read.status === 'damaged') throw damagedForWrite(path, read.issues);
+  return read.state;
 }
 
 /**

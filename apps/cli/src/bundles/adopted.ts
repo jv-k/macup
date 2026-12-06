@@ -43,11 +43,11 @@ import {
   type ResidueRecord,
   type State,
   type StateAt,
-  damagedForWrite,
   hasProvenance,
   readState,
   samePackage,
   statePath,
+  writableState,
 } from './state';
 
 /** What an adopted bundle moved by since its last-known set: packages only, never pins (ADR 0080). */
@@ -254,9 +254,7 @@ export function keepReasonOf(set: AdoptedSet, pkg: PackageRecord): string | unde
  * @throws ErrInvalidConfig when the file is damaged: a writer never treats it as empty.
  */
 export function stateForWrite(set: AdoptedSet): State {
-  const { path, read } = set.state;
-  if (read.status === 'damaged') throw damagedForWrite(path, read.issues);
-  return read.state;
+  return writableState(set.state);
 }
 
 // The parsed state, or undefined when the file is damaged: a damaged file

@@ -27,10 +27,10 @@ import {
   type IdentityRule,
   type State,
   type StateLockDeps,
-  damagedForWrite,
   readState,
   statePath,
   takeStateLock,
+  writableState,
   writeState,
 } from './state';
 
@@ -114,9 +114,7 @@ export function resolveRef(
 // (ADR 0080).
 async function readStateForWrite(deps: BundleDeps): Promise<State> {
   const path = statePath(deps.env, deps.home);
-  const read = await readState(path);
-  if (read.status === 'damaged') throw damagedForWrite(path, read.issues);
-  return read.state;
+  return writableState({ path, read: await readState(path) });
 }
 
 /**

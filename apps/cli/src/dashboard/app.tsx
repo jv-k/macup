@@ -895,7 +895,7 @@ export function Dashboard({
   // once a session for each package. A step that lands after the selection
   // moved on is dropped, and a command worked out for a package no longer
   // selected does not run (ADR 0094).
-  const infoRow: InfoSubject | undefined = onBundles
+  const infoSubject: InfoSubject | undefined = onBundles
     ? previewing === undefined
       ? bundleView.packages[bundleView.packageAt]
       : undefined
@@ -903,22 +903,22 @@ export function Dashboard({
       ? rows[at]
       : highlighted(search.overlay, plugins);
   // A package table has Info even while it has no rows, as it always had.
-  const infoHere = infoRow !== undefined || (!onBundles && search.overlay === undefined);
+  const infoHere = infoSubject !== undefined || (!onBundles && search.overlay === undefined);
   const infoOn = infoShown && infoHere;
   const infoDocked = infoOn && infoDocks(width);
   const infoFloats = infoOn && !infoDocked;
-  const infoKey = infoOn ? infoRow?.key : undefined;
+  const infoKey = infoOn ? infoSubject?.key : undefined;
   const currentInfoKey = useRef<string | undefined>(undefined);
   currentInfoKey.current = infoKey;
   useEffect(() => {
-    if (infoKey === undefined || infoRow === undefined || infoCache.has(infoKey)) return;
+    if (infoKey === undefined || infoSubject === undefined || infoCache.has(infoKey)) return;
     void loadInfo(
       infoKey,
-      () => session.resolveInfo(infoRow, checks),
+      () => session.resolveInfo(infoSubject, checks),
       () => currentInfoKey.current,
       setInfoCache,
     );
-  }, [infoKey, infoRow, infoCache, session, checks]);
+  }, [infoKey, infoSubject, infoCache, session, checks]);
   // A new package's info starts at its top.
   useEffect(() => {
     if (infoKey !== undefined) setInfoTop(0);
@@ -1172,8 +1172,9 @@ export function Dashboard({
         return openWindow(action.window);
       case 'close-window':
         return closeWindow();
+      // Where Info has no package to show, I leaves it as it was (#561).
       case 'info':
-        return setInfoShown((shown) => !shown);
+        return infoHere ? setInfoShown((shown) => !shown) : undefined;
       case 'copy':
         return copyRun();
       case 'star':
@@ -1755,9 +1756,9 @@ export function Dashboard({
   );
 
   // The Info sidebar's card, or its window where the screen is too narrow
-  // (#497): the row's name in its title, then what its command printed,
+  // (#497): the package's name in its title, then what its command printed,
   // scrolled by the wheel and its thumb when it is longer than the card.
-  const infoTitle = `Info ${infoRow?.name ?? ''}`.trimEnd();
+  const infoTitle = `Info ${infoSubject?.name ?? ''}`.trimEnd();
   const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
   // The window is as wide as the small windows, and as tall as its lines,
   // short of the top bar and the bottom bar.
@@ -1819,7 +1820,7 @@ export function Dashboard({
           selected={selected}
           width={inner}
           badges={fit.badges}
-          buttons={WINDOW_BUTTONS.filter(([label]) => label !== 'Info' || infoHere).map(
+          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
             ([label, cap]) => ({
               label,
               cap,

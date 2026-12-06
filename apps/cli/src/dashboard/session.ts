@@ -454,23 +454,24 @@ export class DashboardSession {
   }
 
   /**
-   * Work out the info command of `row`'s backend (#497), for the ref the
-   * listing in `checks` drew the row from, or the ref its name and subtype
-   * make when no listing holds it, as for a search result (#561). The command runs only when the resolution's
-   * `run` is called, so the Info sidebar shows it first (ADR 0094). Runs beside
-   * a verb, since it changes nothing. Never rejects: a backend with no info
-   * command, or one that cannot name the package, says so.
+   * Work out the info command of `subject`'s backend (#497), for the ref the
+   * listing in `checks` drew it from, or the ref its name and subtype make
+   * when no listing holds it, as for a search result (#561). The command
+   * runs only when the resolution's `run` is called, so the Info sidebar
+   * shows it first (ADR 0094). Runs beside a verb, since it changes nothing.
+   * Never rejects: a backend with no info command, or one that cannot name
+   * the package, says so.
    */
   resolveInfo(
-    row: InfoSubject,
+    subject: InfoSubject,
     checks: ReadonlyMap<string, BackendCheck>,
   ): Promise<InfoResolution> {
-    const plugin = this.plugin(row.backend);
+    const plugin = this.plugin(subject.backend);
     if (plugin?.infoCommand === undefined) return Promise.resolve({ kind: 'none' });
-    const listed = loadedStatuses(checks, row.backend).find(
-      (s) => rowKey(row.backend, s.ref.kind, s.ref.name) === row.key,
+    const listed = loadedStatuses(checks, subject.backend).find(
+      (s) => rowKey(subject.backend, s.ref.kind, s.ref.name) === subject.key,
     )?.ref;
-    const ref = listed ?? explicitRef(plugin, row.name, row.subtype);
+    const ref = listed ?? explicitRef(plugin, subject.name, subject.subtype);
     const failed = (err: unknown): Extract<InfoOutcome, { kind: 'failed' }> => {
       const onPath = (cmd: string) => this.deps.exec.onPath(cmd);
       return { kind: 'failed', reason: problemText(plugin, err, onPath, 'info') };

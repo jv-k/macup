@@ -1169,12 +1169,14 @@ const BINDINGS: readonly Binding[] = [
   },
   quits('preview'),
   // Alt with I shows or hides the Info sidebar for the highlighted search
-  // result, once there is a result highlighted (#561, #597).
+  // result, once there is a result highlighted (#561, #597). Its hint drops
+  // before the results' own, which `overlayHints` ranks from 2 (#598).
   {
     layer: 'overlay',
     takes: alt(INFO_KEY),
     live: (mode) => mode.info,
     action: () => ({ kind: 'info' }),
+    hint: { cap: altCap(INFO_KEY), word: 'Info', drop: 1 },
     help: HELP.info,
   },
   // The search overlay takes every other key but Ctrl-C, and its hook reads
@@ -1228,30 +1230,35 @@ export function route(mode: Mode, key: Key): Action | undefined {
   return undefined;
 }
 
+/** A binding's hint as the line shows it in `mode`. */
+const keyHint = (hint: Hint, mode: Mode): KeyHint => ({
+  key: hint.cap,
+  action: typeof hint.word === 'string' ? hint.word : hint.word(mode),
+  ...(hint.drop === undefined ? {} : { drop: hint.drop }),
+});
+
 /**
  * The hint line for `mode`: every live binding with a hint that a key can
  * reach, in the table's order. The drawer's hints come first while it has the
  * scroll keys, and a cap shows once, from the top layer that has it, since
- * that layer takes its key. The search overlay's line follows its step.
+ * that layer takes its key. The search overlay's line starts with its step's
+ * hints, then its live bindings' hints, such as alt+I Info (#598).
  */
 export function hints(mode: Mode): readonly KeyHint[] {
-  if (mode.modal?.kind === 'overlay') return overlayHints(mode.modal.overlay);
+  const own = mode.modal?.kind === 'overlay' ? overlayHints(mode.modal.overlay) : [];
   const reached = new Set(stack(mode).map((l) => l.id));
   const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
   ).sort((a, b) => Number(b.layer === 'drawer') - Number(a.layer === 'drawer'));
-  const shown = new Set<string>();
-  return hinted.flatMap(({ hint }) => {
-    if (hint === undefined || shown.has(hint.cap)) return [];
-    shown.add(hint.cap);
-    return [
-      {
-        key: hint.cap,
-        action: typeof hint.word === 'string' ? hint.word : hint.word(mode),
-        ...(hint.drop === undefined ? {} : { drop: hint.drop }),
-      },
-    ];
-  });
+  const shown = new Set<string>(own.map((h) => h.key));
+  return [
+    ...own,
+    ...hinted.flatMap(({ hint }) => {
+      if (hint === undefined || shown.has(hint.cap)) return [];
+      shown.add(hint.cap);
+      return [keyHint(hint, mode)];
+    }),
+  ];
 }
 
 /** Every key the Dashboard answers to, by group, each row once, in {@link HELP}'s order. */

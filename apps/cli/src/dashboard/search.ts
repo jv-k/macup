@@ -95,10 +95,11 @@ export function overlayHints(overlay: Overlay): Hints {
   if (overlay.step === 'pick') return [MOVE, { key: 'enter', action: 'Choose', drop: 2 }, CLOSE];
   if (overlay.step === 'query') return [{ key: 'enter', action: 'Search', drop: 1 }, CLOSE];
   if (found(overlay) === undefined) return CLOSE_ONLY;
+  // Ranked from 2: the key map's alt+I Info, at 1, drops first (#598).
   return [
-    MOVE,
-    { key: 'space', action: 'Mark', drop: 2 },
-    { key: 'enter', action: 'Track', drop: 3 },
+    { ...MOVE, drop: 2 },
+    { key: 'space', action: 'Mark', drop: 3 },
+    { key: 'enter', action: 'Track', drop: 4 },
     CLOSE,
   ];
 }

@@ -252,6 +252,32 @@ describe('topBarFit', () => {
     expect([fit.start, fit.end]).toEqual(window);
     expect(fit.labels).toEqual(labels);
   });
+
+  // Catches a bar that drops the button drawn last rather than the one kept
+  // least (#533): Info shows first, yet a narrow bar keeps Doctor longest.
+  it.each([
+    // Info, Doctor and Help as words: 7 + 9 + 7 after the two tabs' 10.
+    { room: 33, labels: ['Info', 'Doctor', 'Help'], shown: [0, 1, 2] },
+    // Caps alone, 4 cells each: Info goes first, then Help.
+    { room: 18, labels: ['D', '?'], shown: [1, 2] },
+    { room: 14, labels: ['D'], shown: [1] },
+  ])('keeps the buttons in their keep order in $room cells', ({ room, labels, shown }) => {
+    const buttons = [{ label: 'Info', cap: 'I' }, ...BUTTONS];
+    const fit = topBarFit(TWO, 0, room, buttons, { keep: ['Doctor', 'Help', 'Info'] });
+    expect(fit.labels).toEqual(labels);
+    expect(fit.shown).toEqual(shown);
+  });
+
+  // Catches a macup pill that takes a button's room, or overlaps the buttons
+  // where the bar has no room for it (#533). Doctor and Help as words take 16.
+  it.each([
+    { case: 'beside the words', room: 35, labels: ['Doctor', 'Help'], brand: true },
+    { case: 'not in place of a word', room: 34, labels: ['Doctor', 'Help'], brand: false },
+  ])('shows the macup pill only in the room left: $case', ({ room, labels, brand }) => {
+    const fit = topBarFit(TWO, 0, room, BUTTONS, { brandCells: 9 });
+    expect(fit.labels).toEqual(labels);
+    expect(fit.brand).toBe(brand);
+  });
 });
 
 describe('bigWindowBox', () => {

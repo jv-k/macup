@@ -1,4 +1,4 @@
-// The key hints (#327, #543): the bottom bar opens with a SHORTCUTS pill,
+// The key hints (#327, #543): the bottom bar opens with a pointed SHORTCUTS pill (#533),
 // each key is drawn in the muted colour with its action dimmer still, the
 // hint line fits its width by dropping hints in a fixed order, and
 // `? help  q quit` stays whole at its right end at every width. The Help
@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
+import { GLYPHS } from '../src/ui/theme';
 import { renderDashboard } from './harness';
 
 /** The hint line: the screen's last row, without the screen's padding. */
@@ -29,7 +30,7 @@ describe('the key hints', () => {
         await view.answer();
         const line = hintLine(view.captureCharFrame());
         expect(line).toEndWith('? Help  q Quit');
-        expect(line.startsWith(' SHORTCUTS  ')).toBe(pill);
+        expect(line.startsWith(` SHORTCUTS ${GLYPHS.pillPoint} `)).toBe(pill);
         expect(line).toMatchSnapshot();
       } finally {
         await view.dispose();
@@ -37,14 +38,16 @@ describe('the key hints', () => {
     },
   );
 
-  it('draws the SHORTCUTS pill on the muted fill, each key in muted bold with no cap fill, and its action dimmed', async () => {
+  it('draws the SHORTCUTS pill pointed and in dark letters on the muted grey, each key in muted bold with no cap fill, and its action dimmed', async () => {
     const view = await renderDashboard(80, 24);
     try {
       await view.answer();
-      // Monokai Modern's white on its dim grey, as the PLUGINS pill, then its
-      // comment colour on its own background (#446).
-      expect(view.styleOf(' SHORTCUTS ')).toEqual([
-        { text: ' SHORTCUTS ', fg: '#ffffff', bg: '#5b595c', attributes: TextAttributes.BOLD },
+      // Monokai Modern's background on its comment colour, as the PLUGINS
+      // pill, ending in the arrow (#533), then the comment colour on its own
+      // background (#446).
+      expect(view.styleOf(` SHORTCUTS ${GLYPHS.pillPoint}`)).toEqual([
+        { text: ' SHORTCUTS ', fg: '#2d2a2e', bg: '#939293', attributes: TextAttributes.BOLD },
+        { text: GLYPHS.pillPoint, fg: '#939293', bg: '#2d2a2e', attributes: 0 },
       ]);
       expect(view.styleOf('q Quit')).toEqual([
         { text: 'q', fg: '#939293', bg: '#2d2a2e', attributes: TextAttributes.BOLD },

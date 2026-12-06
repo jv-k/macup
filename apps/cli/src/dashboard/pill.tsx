@@ -5,7 +5,8 @@
  * elsewhere, the same width either way (ADR 0064, Look). The caps take the
  * pill's fill as their foreground, so they meet the body with no seam. A
  * theme with no colour leaves the pill to the terminal, inverted. The tab bar
- * and the overlays share it.
+ * and the overlays share it. The top and bottom bars' pills are pointed
+ * instead: a square left edge, and a Powerline arrow on the right (#533).
  *
  * Here too is the Alt key cap (#535): the key that presses a button, tab or
  * menu item, drawn to the left of its label while Alt is held.
@@ -31,17 +32,6 @@ export const selectedFill = (colors: Palette) =>
   colors.pillSelected === undefined
     ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
     : { fg: colors.pillSelectedText, bg: colors.pillSelected, attributes: TextAttributes.BOLD };
-
-/**
- * The style of a muted pill, for what is present but not the point: white in
- * bold on the theme's grey, or the terminal's own pair inverted where the
- * theme gives no fill. The top bar's PLUGINS pill and the bottom bar's
- * SHORTCUTS pill share it (#445, #543).
- */
-export const mutedFill = (colors: Palette) =>
-  colors.pillMuted === undefined
-    ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
-    : { fg: colors.pillMutedText, bg: colors.pillMuted, attributes: TextAttributes.BOLD };
 
 /** `text` as a selected pill. */
 export function Pill({
@@ -83,6 +73,40 @@ export const brightFill = (colors: Palette, fill: ColorInput | undefined) =>
   fill === undefined
     ? { attributes: TextAttributes.INVERSE | TextAttributes.BOLD }
     : { fg: fillInk(colors), bg: fill, attributes: TextAttributes.BOLD };
+
+/**
+ * A pointed pill (#533): `text` in bold dark letters on `fill`, as
+ * {@link brightFill} draws them, with a square left edge and the Powerline
+ * arrow on its right in the fill's colour. Where `roundPills` is false,
+ * because the terminal draws no powerline glyphs, or the theme gives no fill,
+ * as `mono` does, the right end is a blank cell in the fill, the same width
+ * (`pointedPillCells` in `size.ts`). The top bar's macup pill takes the good
+ * colour, and its PLUGINS pill and the bottom bar's SHORTCUTS pill the muted
+ * one, quieter than the brand (#445).
+ */
+export function PointedPill({
+  text,
+  fill,
+  roundPills,
+  colors,
+}: {
+  text: string;
+  fill: ColorInput | undefined;
+  /** Whether the terminal draws powerline glyphs: the round caps' decision, which the arrow shares. */
+  roundPills: boolean;
+  colors: Palette;
+}): ReactNode {
+  const style = brightFill(colors, fill);
+  const body = `${spaces(PILL_PADDING)}${text}${spaces(PILL_PADDING)}`;
+  if (!roundPills || fill === undefined)
+    return <span {...style}>{`${body}${spaces(PILL_CAP)}`}</span>;
+  return (
+    <>
+      <span {...style}>{body}</span>
+      <span fg={fill}>{GLYPHS.pillPoint}</span>
+    </>
+  );
+}
 
 /**
  * The Alt key cap (#535): `cap` in bold on the accent, or inverted under a

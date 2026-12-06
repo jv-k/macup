@@ -61,9 +61,10 @@ Sleep 1s
 
 Screenshot img/dashboard-final.png
 
-# The driver quits with alt+q: the session's report prints to scrollback.
-Wait+Screen@30s /2 updated/
-Sleep 2s
+# The driver closes the window and quits with alt+q, about 4s after the
+# update finishes. A fixed pause, not a wait on the report's text: a CI
+# runner's screen after the quit need not show the report.
+Sleep 6s
 
 # Close tmux off-camera.
 Hide

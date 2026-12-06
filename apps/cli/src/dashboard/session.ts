@@ -73,7 +73,10 @@ import { filterOutdated } from '../plugins/helpers';
 import {
   type AfterLister,
   type ApplistStore,
+  type ApplyOptions,
   type BatchResult,
+  MUTATE_VERBS,
+  type MutateVerb,
   type PolicyStore,
   explicitRef,
   failureForRef,
@@ -301,6 +304,13 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   'not-reverted': 'warning',
   removed: 'good',
   kept: 'stream',
+};
+
+/** What each batch verb does to a package, as a step's heading says it. */
+const STEP_ACTION: Readonly<Record<MutateVerb, string>> = {
+  install: 'Install',
+  update: 'Update',
+  uninstall: 'Uninstall',
 };
 
 /** One applist write, as the drawer and the exit report say it. */
@@ -782,33 +792,13 @@ export class DashboardSession {
         ctx: () => this.ctx,
         authorize: this.deps.authorize,
         ...(this.deps.recordRun ? { recordRun: this.deps.recordRun } : {}),
-        listAfter: async (plugin) => {
-          const checked = await this.deps.check(plugin);
-          fresh.set(plugin.manifest.id, checked);
-          return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
-        },
+        listAfter: this.listAfter(fresh),
         progress: {
           begin: () => {
             begun = true;
           },
-          onAttempt: async (plugin, ref, index, total, attempt) => {
-            const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
-            changing(key);
-            this.say(
-              'step',
-              `${index}/${total} ${RUNNING[verb]} ${ref.name}${log.GLYPHS.ellipsis}`,
-              {
-                index,
-                total,
-                action: verb === 'install' ? 'Install' : 'Update',
-                name: ref.name,
-                backend: plugin.manifest.id,
-                kind: ref.kind,
-                key,
-              },
-            );
-            await attempt();
-          },
+          onAttempt: (plugin, ref, index, total, attempt) =>
+            this.attempt(plugin, verb, changing)(ref, index, total, attempt),
           onRun: (run) => {
             ended.add(run.pluginId);
             if (run.refs.length > 0) this.record(verb, run);
@@ -856,17 +846,13 @@ export class DashboardSession {
     const removing = await this.elevation(plugins, 'uninstall');
     const placing = verb === 'reinstall' ? await this.elevation(plugins, 'install') : undefined;
     const fresh = new Map<string, BackendCheck>();
-    const listAfter: AfterLister = async (plugin) => {
-      const checked = await this.deps.check(plugin);
-      fresh.set(plugin.manifest.id, checked);
-      return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
-    };
+    const listAfter = this.listAfter(fresh);
     for (const { plugin, refs } of targets) {
       const id = plugin.manifest.id;
       const removed = await runBatch(plugin, this.ctx, 'uninstall', refs, {
         before: listing(id),
         listAfter,
-        onAttempt: this.attempt(plugin, 'Uninstall', changing),
+        onAttempt: this.attempt(plugin, 'uninstall', changing),
         ...(removing === undefined ? {} : { elevation: removing }),
       });
       const gone = this.recordRemoval(id, refs, removed);
@@ -875,7 +861,7 @@ export class DashboardSession {
         before: removed.after ?? [],
         listAfter,
         healthCheck: false,
-        onAttempt: this.attempt(plugin, 'Install', changing),
+        onAttempt: this.attempt(plugin, 'install', changing),
         ...(placing === undefined ? {} : { elevation: placing }),
       });
       this.record('install', placed.run);
@@ -893,25 +879,40 @@ export class DashboardSession {
     return needRoot.length > 0 ? this.deps.authorize(needRoot, verb) : undefined;
   }
 
-  // Each package's step of a removal or reinstall, said in the drawer as it starts.
+  // Lists a backend after its batch through the dashboard's own check, so the
+  // backend is listed once and the check is the one the table shows next,
+  // which `fresh` keeps.
+  private listAfter(fresh: Map<string, BackendCheck>): AfterLister {
+    return async (plugin) => {
+      const checked = await this.deps.check(plugin);
+      fresh.set(plugin.manifest.id, checked);
+      return checked.state === 'loaded' ? checked.statuses : { error: reasonOf(checked) };
+    };
+  }
+
+  // Each package's step of a batch, said in the drawer as it starts, and the
+  // row it changes, which the cursor follows.
   private attempt(
     plugin: Plugin,
-    action: 'Uninstall' | 'Install',
+    verb: MutateVerb,
     changing: (key: string) => void,
-  ): NonNullable<Parameters<typeof runBatch>[4]['onAttempt']> {
-    const label = action === 'Uninstall' ? 'Uninstalling' : 'Installing';
+  ): NonNullable<ApplyOptions['onAttempt']> {
     return async (ref, index, total, run) => {
       const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
       changing(key);
-      this.say('step', `${index}/${total} ${label} ${ref.name}${log.GLYPHS.ellipsis}`, {
-        index,
-        total,
-        action,
-        name: ref.name,
-        backend: plugin.manifest.id,
-        kind: ref.kind,
-        key,
-      });
+      this.say(
+        'step',
+        `${index}/${total} ${MUTATE_VERBS[verb].label} ${ref.name}${log.GLYPHS.ellipsis}`,
+        {
+          index,
+          total,
+          action: STEP_ACTION[verb],
+          name: ref.name,
+          backend: plugin.manifest.id,
+          kind: ref.kind,
+          key,
+        },
+      );
       await run();
     };
   }
@@ -1001,9 +1002,9 @@ export class DashboardSession {
   }
 }
 
-/** Whether the Dashboard can uninstall and reinstall `plugin`'s packages: it has both verbs (#534). */
+/** Whether the Dashboard can uninstall and reinstall `plugin`'s packages: it has `uninstall` (#534). */
 export function canRemove(plugin: Plugin): boolean {
-  return plugin.uninstall !== undefined && plugin.install !== undefined;
+  return plugin.uninstall !== undefined;
 }
 
 /** What backend `id`'s check listed, or nothing while it loads or once it failed. */

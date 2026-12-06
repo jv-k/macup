@@ -393,4 +393,28 @@ describe('the Actions menu and the Update all dialog', () => {
       await view.dispose();
     }
   });
+
+  // Catches a faint entry that still answers to its key or a click, and a
+  // cursor that lands on one (#534): Xcode has no uninstall.
+  it('draws Uninstall faint for a plugin with no uninstall, and it takes no key or click', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.xcode);
+      await view.press(() => view.mockInput.pressEnter());
+      const faint = `Uninstall 1 package${GLYPHS.ellipsis}`;
+      const menu = view.captureCharFrame();
+      expect(menu).toContain(faint);
+      expect(view.styleOf(faint)[0]?.fg).not.toBe('#ff6188');
+
+      await pressKey(view, 'd');
+      const entry = locate(view, faint);
+      await gesture(view, (m) => m.click(entry.x, entry.y));
+      // The cursor passes it too: down from the first entry wraps past it.
+      await view.press(() => view.mockInput.pressArrow('down'));
+      await view.press(() => view.mockInput.pressArrow('down'));
+      expect(view.captureCharFrame()).toBe(menu);
+    } finally {
+      await view.dispose();
+    }
+  });
 });

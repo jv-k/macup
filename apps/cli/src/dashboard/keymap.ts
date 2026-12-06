@@ -387,18 +387,18 @@ const HELP = {
  * and the help row of the keys that act only there: on the table r checks
  * again, and d does nothing (#534).
  */
-const ACTION_KEYS: Readonly<Record<ActionId, readonly [key: string, help?: HelpRow]>> = {
-  update: ['u'],
-  install: ['i'],
-  reinstall: ['r', HELP.check],
-  track: ['t'],
-  untrack: ['x'],
-  info: ['I'],
-  uninstall: ['d', HELP.uninstall],
+const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help?: HelpRow }>> = {
+  update: { key: 'u' },
+  install: { key: 'i' },
+  reinstall: { key: 'r', help: HELP.check },
+  track: { key: 't' },
+  untrack: { key: 'x' },
+  info: { key: 'I' },
+  uninstall: { key: 'd', help: HELP.uninstall },
 };
 
 /** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
-export const actionKey = (id: ActionId): string => ACTION_KEYS[id][0];
+export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
 
 /** The keys of Update all's and Uninstall's dialogs: yes runs it, no closes it. */
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
@@ -876,9 +876,9 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.open,
   },
   ...(Object.entries(ACTION_KEYS) as [ActionId, (typeof ACTION_KEYS)[ActionId]][]).map(
-    ([id, [cap, help]]): Binding => ({
+    ([id, { key, help }]): Binding => ({
       layer: 'actions',
-      takes: typed(cap),
+      takes: typed(key),
       live: always,
       action: () => ({ kind: 'actions-key', id }),
       ...(help === undefined ? {} : { help }),

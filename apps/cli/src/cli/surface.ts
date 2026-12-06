@@ -699,11 +699,12 @@ export type VerbName =
   | 'pin'
   | 'unpin'
   | 'skip'
-  | 'unskip';
+  | 'unskip'
+  | 'info';
 
 /**
  * What in a manifest admits a verb: a declared capability of the same name
- * (`list`, `install`, `update`, `track`, `untrack`), or the presence of applist
+ * (`list`, `install`, `update`, `track`, `untrack`, `info`), or the presence of applist
  * keys (`pin`, `unpin`, `skip`, `unskip`, available to any plugin that tracks
  * packages). The help screen's PLUGINS rows list the first kind; the PIN / SKIP
  * section covers the second once for every plugin.
@@ -879,6 +880,21 @@ const VERBS: readonly VerbSpec[] = [
       packages: { type: 'positional', required: true, description: 'Package name(s).' },
     },
   },
+  {
+    name: 'info',
+    admittedBy: 'capability',
+    // With no subtype flag, the backend's own command finds the name in any
+    // subtype, as `brew info` finds a cask.
+    subtypeDefault: 'every',
+    description: (m) => `Show what ${m.displayName} says about one package.`,
+    args: {
+      name: { type: 'positional', required: true, description: 'Package name.' },
+      json: {
+        type: 'boolean',
+        description: 'Output as JSON: { name, command, lines }.',
+      },
+    },
+  },
 ];
 
 /** One verb a manifest admits, with everything a renderer shows for it. */
@@ -994,8 +1010,9 @@ function scopedArgs(args: ArgsDef, manifest: PluginManifest): ArgsDef {
 
 function admits(spec: VerbSpec, manifest: PluginManifest): boolean {
   if (spec.admittedBy === 'configKeys') return manifest.configKeys.length > 0;
-  // The capability verbs share their name with the capability that admits them.
-  return manifest.capabilities[spec.name as keyof PluginManifest['capabilities']];
+  // The capability verbs share their name with the capability that admits
+  // them. `info` is optional in a manifest, and absent means false.
+  return manifest.capabilities[spec.name as keyof PluginManifest['capabilities']] === true;
 }
 
 /**

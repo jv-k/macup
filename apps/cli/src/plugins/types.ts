@@ -95,6 +95,13 @@ export interface PluginCapabilities {
   readonly untrack: boolean;
   /** Can report which packages are behind, so this backend appears in `macup outdated`. */
   readonly outdated: boolean;
+  /**
+   * Can describe one package with the backend's own info command, so the
+   * plugin offers `macup <plugin> info` and the Dashboard's Info sidebar runs
+   * it. Absent means false, as a backend with no such command declares it.
+   * Paired with {@link Plugin.info}.
+   */
+  readonly info?: boolean;
 }
 
 /**
@@ -341,6 +348,17 @@ export interface SearchResult {
 }
 
 /**
+ * What a backend's own info command printed about one package, for
+ * `macup <plugin> info` and the Dashboard's Info sidebar.
+ */
+export interface PackageInfo {
+  /** The command that ran, as a person would type it: `brew info --cask iterm2`. */
+  readonly command: string;
+  /** What it printed on stdout, one entry a line, with the trailing blank lines dropped. */
+  readonly lines: readonly string[];
+}
+
+/**
  * Where to read what changed in one outdated package, for
  * `macup outdated --changes` (#12). macup shows this and fetches nothing
  * further: release notes stay on the page they link to. A backend with no page
@@ -416,6 +434,14 @@ export interface Plugin {
    * the capability signal, the rule ADR 0039 sets for `search`.
    */
   kindForName?(name: string): PackageKind | undefined;
+  /**
+   * Optional: run the backend's own info command for one package (`brew info`,
+   * `npm view`, `pip show`) and answer what it printed. A query: it runs in a
+   * dry run too, and changes nothing. Present exactly when the manifest
+   * declares the `info` capability, as `install` is.
+   * @throws Error naming the command when it exits non-zero.
+   */
+  info?(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo>;
   /**
    * Optional: search the backend's registry for packages matching `query`.
    * Powers the dashboard's search and track overlay so a user who can't recall an

@@ -8,10 +8,11 @@
 
 import { ErrMutateFailed, type MutateFailure } from '../src/errors';
 import { defaultCheck } from '../src/plugins/defaults';
-import { boundFailureText, filterOutdated, mutateRefs } from '../src/plugins/helpers';
+import { boundFailureText, filterOutdated, mutateRefs, runInfo } from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -146,6 +147,7 @@ const go: Plugin = {
       untrack: true,
       // No registry to diff against, so currency is never computed (ADR 0036).
       outdated: false,
+      info: true,
     },
   },
 
@@ -202,6 +204,18 @@ const go: Plugin = {
       failures.sort((a, b) => refs.indexOf(a.ref) - refs.indexOf(b.ref));
       throw new ErrMutateFailed(failures);
     }
+  },
+
+  /**
+   * `go version -m` on the binary `go install` put in the install directory
+   * for the import path: its toolchain, module and build settings.
+   * @throws Error when no binary there has the import path, or when `go env`
+   * or `go version -m` fails, as `list()` does.
+   */
+  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+    const bin = (await installedBinaries(ctx)).find((b) => b.path === ref.name);
+    if (bin === undefined) throw new Error(`No binary for ${ref.name} in the go install directory`);
+    return runInfo(ctx, [GO, ['version', '-m', bin.file]]);
   },
 };
 

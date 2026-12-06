@@ -7,11 +7,18 @@
 
 import { npmViewChanges } from '../src/plugins/changes';
 import { defaultCheck } from '../src/plugins/defaults';
-import { filterOutdated, mutateRefs, runUnlessDryRun, safeParseJson } from '../src/plugins/helpers';
+import {
+  filterOutdated,
+  mutateRefs,
+  runInfo,
+  runUnlessDryRun,
+  safeParseJson,
+} from '../src/plugins/helpers';
 import type {
   ListOptions,
   MutateOptions,
   PackageChanges,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -76,6 +83,7 @@ const npm: Plugin = {
       track: true,
       untrack: true,
       outdated: true,
+      info: true,
     },
   },
 
@@ -118,6 +126,11 @@ const npm: Plugin = {
     opts: MutateOptions,
   ): Promise<void> {
     await mutateRefs(ctx, [ref], opts, (r) => ['npm', ['install', '-g', `${r.name}@${version}`]]);
+  },
+
+  /** @throws Error when `npm view` fails, as it does for a name the registry lacks. */
+  async info(ctx: PluginContext, ref: PackageRef): Promise<PackageInfo> {
+    return runInfo(ctx, ['npm', ['view', ref.name]]);
   },
 
   async search(ctx: PluginContext, query: string): Promise<SearchResult[]> {

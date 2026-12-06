@@ -19,7 +19,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`. The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the backend has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:

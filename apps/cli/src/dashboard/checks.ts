@@ -66,7 +66,7 @@ const seconds = (ms: number): string => {
 const SILENT: Logger = { info() {}, warn() {}, error() {}, debug() {} };
 
 /**
- * What a backend's failed check or search says: what happened, then what to
+ * What a backend's failed check, search or info command says: what happened, then what to
  * do, then the backend's own message as it gave it. An unavailable backend
  * names the command it misses, read again from `onPath`, and a backend with
  * no applist key has nothing to remove.
@@ -75,7 +75,7 @@ export function problemText(
   plugin: Plugin,
   err: unknown,
   onPath: (cmd: string) => boolean,
-  doing: 'check' | 'search' = 'check',
+  doing: 'check' | 'search' | 'info' = 'check',
 ): string {
   const { id, requires, configKeys } = plugin.manifest;
   if (err instanceof ErrPluginUnavailable) {

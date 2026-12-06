@@ -99,6 +99,16 @@ const SCENES: Record<string, Scene> = {
     setup: (cli) => brewMachine(cli),
     human: () => 'UPDATING HOMEBREW (1)',
   },
+  '<plugin> info': {
+    args: ['brew', 'info', 'git', '--json'],
+    async setup() {
+      const info = { stdout: '==> git: stable 2.43.0\n', stderr: '', exitCode: 0 };
+      return new MachineRunner({
+        fixtures: [{ cmd: 'brew', args: ['info', 'git'], result: info }],
+      });
+    },
+    human: () => NPM_MISSING,
+  },
   'all list': {
     args: ['all', 'list', '--json'],
     setup: (cli) => brewMachine(cli),

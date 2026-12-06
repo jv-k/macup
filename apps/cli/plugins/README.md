@@ -153,6 +153,16 @@ implements it with `brew leaves` for formulas and the names-only cask listing
 for casks, and turns a non-zero exit into a throw so `init` records a failed
 backend rather than an empty list.
 
+## Info
+
+A backend with a command that describes one package implements the optional
+`info(ctx, ref)` method and declares `info: true` in its capabilities, which
+offers `macup <plugin> info <name>` and lets the Dashboard's Info sidebar run
+it (ADR 0094). Build it on `runInfo` with the backend's argv, which runs it as
+a query and answers the command line and its stdout as lines, and throws
+naming the command on a non-zero exit. A backend with no such command leaves
+both out. The conformance suite holds the flag and the method together.
+
 ## Rollback
 
 A backend that can install a named earlier version implements the optional

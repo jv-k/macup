@@ -33,6 +33,7 @@ import { configKeyForSubtype, kindForConfigKey, packageRefForSubtype } from './s
 import type {
   ListOptions,
   MutateOptions,
+  PackageInfo,
   PackageRef,
   PackageStatus,
   Plugin,
@@ -484,12 +485,34 @@ export async function planInstall(
   return refs.length > 0 ? { refs } : { refs, emptyKey: keys[0] };
 }
 
-// An explicit name's ref: the kind the plugin names for it, when it names one
-// (#213), else the subtype table's.
-function explicitRef(plugin: Plugin, name: string, subtype: string | undefined): PackageRef {
+/**
+ * The ref of a name typed on the command line: the kind the plugin names for
+ * it, when it names one (#213), else the subtype table's.
+ */
+export function explicitRef(plugin: Plugin, name: string, subtype: string | undefined): PackageRef {
   const ref = packageRefForSubtype(plugin.manifest, name, subtype);
   const kind = plugin.kindForName?.(name);
   return kind === undefined ? ref : { ...ref, kind };
+}
+
+/**
+ * What the plugin's own info command prints about `ref`, for
+ * `macup <plugin> info` and the Dashboard's Info sidebar (#497). A query: it
+ * runs in a dry run too, and changes nothing.
+ * @throws Error when the plugin has no info command, `ErrPluginUnavailable`
+ * from `check()` when its backend is missing, and the plugin's own error when
+ * the command fails.
+ */
+export async function packageInfo(
+  plugin: Plugin,
+  ctx: PluginContext,
+  ref: PackageRef,
+): Promise<PackageInfo> {
+  if (plugin.info === undefined) {
+    throw new Error(`${plugin.manifest.displayName} has no info command`);
+  }
+  await plugin.check(ctx);
+  return plugin.info(ctx, ref);
 }
 
 /**

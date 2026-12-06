@@ -15,7 +15,7 @@
 // as a live backend's output would arrive, and once a verb has run, a listing
 // in AFTER_VERB answers in place of its recording, so the listing that judges
 // the verb sees the package changed. A search answers from SEARCHES, behind
-// the same gate.
+// the same gate, as does an info command, from INFO.
 //
 // A backend can be made to hang, so its check runs out of time, and to come
 // back, so r can check it again. A command can be taken off the checks' PATH,
@@ -111,6 +111,52 @@ const SEARCHES: readonly FixtureEntry[] = [
     cmd: 'brew',
     args: ['search', '--cask', 'iterm'],
     result: { stdout: 'iterm2\niterm2@beta\n', stderr: '', exitCode: 0 },
+  },
+];
+
+/** What the backends' info commands print (#497): brew's for git and ripgrep, and npm's for typescript. */
+const INFO: readonly FixtureEntry[] = [
+  {
+    cmd: 'brew',
+    args: ['info', 'git'],
+    result: {
+      stdout: [
+        '==> git: stable 2.43.0 (bottled), HEAD',
+        'Distributed revision control system',
+        'https://git-scm.com',
+        'Installed',
+        '/opt/homebrew/Cellar/git/2.40.0 (1,671 files, 53.9MB) *',
+        '  Poured from bottle using the formulae.brew.sh API on 2026-03-02 at 10:12:01',
+        'From: https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/g/git.rb',
+        'License: GPL-2.0-only',
+        '==> Dependencies',
+        'Required: gettext ✔, pcre2 ✔',
+        '==> Analytics',
+        'install: 152,331 (30 days)',
+        '',
+      ].join('\n'),
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'brew',
+    args: ['info', 'ripgrep'],
+    result: {
+      stdout:
+        '==> ripgrep: stable 14.1.0 (bottled)\nSearch tool like grep and The Silver Searcher\n',
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'npm',
+    args: ['view', 'typescript'],
+    result: {
+      stdout: 'typescript@5.4.5 | Apache-2.0 | deps: none | versions: 3253\n',
+      stderr: '',
+      exitCode: 0,
+    },
   },
 ];
 
@@ -318,7 +364,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     ),
   );
   const fixtures = new FixtureExecRunner({
-    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES],
+    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES, ...INFO],
     // Every built-in backend on the fake PATH, so the bar holds all of them.
     onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
   });

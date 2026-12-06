@@ -96,12 +96,14 @@ import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
 import { ActionsMenu, UpdateAllDialog } from './dialog';
-import { doctorWindowLines, systemLines, useDoctor } from './doctor';
+import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
+import { type InfoCache, infoArrived, infoCells, infoDocks, infoLines, infoStarted } from './info';
 import {
   type Action,
   BUTTON_KEYS,
+  INFO_KEY,
   type Modal,
   type Mode,
   WINDOW_KEYS,
@@ -115,11 +117,15 @@ import {
 } from './keymap';
 import {
   ACTIVITY_ROWS,
+  CARD_BORDER_ROWS,
+  CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
+  INFO_GAP,
+  INFO_WINDOW_ROOM,
   LABEL_GAP,
   PLUGIN_COUNT_MIN_WIDTH,
   SCREEN_PADDING,
@@ -167,11 +173,14 @@ import {
   type ColumnId,
   type ColumnWants,
   DETAIL_LINES,
+  DETAIL_ROWS,
   ROW_MARKER,
   bigWindowBox,
+  centredBox,
   columnWidths,
   drawerSplit,
   fitView,
+  innerCells,
   overlayRows,
   pagerRows,
   windowInner,
@@ -190,6 +199,7 @@ import {
 } from './window-lines';
 import {
   AboutWindow,
+  FloatingWindow,
   LoadingCard,
   type LoadingLine,
   type PagerStatus,
@@ -261,6 +271,8 @@ const WINDOW_BUTTONS: readonly (readonly [label: string, cap: string])[] = [
   ['System', WINDOW_KEYS.system],
   ['Help', WINDOW_KEYS.help],
   ['About', WINDOW_KEYS.about],
+  // Last, so a narrow bar keeps Doctor, and Info stays a key away (#497).
+  ['Info', INFO_KEY],
 ];
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
@@ -767,6 +779,11 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
+  // Whether I has shown the Info sidebar, what each row's info command came
+  // to this session, and the sidebar's first line in view (#497).
+  const [infoShown, setInfoShown] = useState(false);
+  const [infoCache, setInfoCache] = useState<InfoCache>(() => new Map());
+  const [infoTop, setInfoTop] = useState(0);
   // The theme c and C step through, and the change flashing on screen (#535).
   const themes = useThemeCycle(firstTheme, saveTheme, plain, clock, setNotice);
   // The doctor's checks, for the Doctor and System windows.
@@ -833,6 +850,30 @@ export function Dashboard({
   // The bundles tab reads its bundles the first time it opens. Its strip has
   // a line more than a backend tab's, taken from the table.
   const onBundles = tabId === BUNDLES_TAB;
+  // The Info sidebar shows on a package table, docked where the screen has
+  // room for it and floating where it does not (#497). It runs the info
+  // command of the row at the cursor, once a session for each row, and a
+  // result that lands after the cursor left its row is dropped.
+  const atRow = rows[at];
+  const infoOn = infoShown && !onBundles && search.overlay === undefined;
+  const infoDocked = infoOn && infoDocks(width);
+  const infoFloats = infoOn && !infoDocks(width);
+  const infoKey = infoOn ? atRow?.key : undefined;
+  const selectedInfo = useRef<string | undefined>(undefined);
+  selectedInfo.current = infoKey;
+  useEffect(() => {
+    if (infoKey === undefined || atRow === undefined || infoCache.has(infoKey)) return;
+    setInfoCache((cache) => infoStarted(cache, infoKey));
+    void session
+      .info(atRow, checks)
+      .then((outcome) =>
+        setInfoCache((cache) => infoArrived(cache, infoKey, selectedInfo.current, outcome)),
+      );
+  }, [infoKey, atRow, infoCache, session, checks]);
+  // A new row's info starts at its top.
+  useEffect(() => {
+    if (infoKey !== undefined) setInfoTop(0);
+  }, [infoKey]);
   const { state: bundleState, run: readBundlesAgain } = bundleLoad;
   useEffect(() => {
     if (onBundles && bundleState.step === 'idle') readBundlesAgain();
@@ -973,6 +1014,7 @@ export function Dashboard({
     const entry = entries[index];
     if (entry === undefined) return;
     setMenu(undefined);
+    if (entry.id === 'info') return setInfoShown(true);
     if (entry.id === 'untrack') return setConfirming(entry.rows);
     start({ verb: entry.id, rows: entry.rows });
   };
@@ -1016,13 +1058,19 @@ export function Dashboard({
     });
   };
 
+  // The window on top: one a key opened, or else Info where it floats.
+  const onTop: WindowId | undefined = shownWindow ?? (infoFloats ? 'info' : undefined);
+  // Close the window on top. Closing the Info window hides the sidebar too.
+  const closeWindow = () =>
+    shownWindow === undefined ? setInfoShown(false) : setShownWindow(undefined);
+
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
   // The window on top takes the keys before anything under it.
   const modal: Modal | undefined =
-    shownWindow !== undefined
+    onTop !== undefined
       ? {
           kind: 'window',
-          window: { id: shownWindow, checking: doctorState.step === 'running', done: runDone },
+          window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
         }
       : search.overlay !== undefined
         ? { kind: 'overlay', overlay: search.overlay }
@@ -1066,7 +1114,9 @@ export function Dashboard({
       case 'open-window':
         return openWindow(action.window);
       case 'close-window':
-        return setShownWindow(undefined);
+        return closeWindow();
+      case 'info':
+        return setInfoShown((shown) => !shown);
       case 'copy':
         return copyRun();
       // o shows the drawer, then gives it the scroll keys, then hides it, and
@@ -1267,15 +1317,24 @@ export function Dashboard({
   const overlay = search.overlay !== undefined;
   const detail = fit.detail && !overlay;
   const hints = keyMapHints(mode);
-  // The plugin column only tells rows apart on the ALL tab.
-  const columns = fit.columns.filter((c) => c !== 'backend' || tabId === ALL_TAB);
+  // The docked Info sidebar takes its cells and its gap from the package and
+  // Selected cards, and the table fits its columns to what is left (#497).
+  const sideCells = infoDocked ? infoCells(width) : 0;
+  const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
+  const tableContent = content - sideRoom;
+  const tableFit = infoDocked ? fitView(width - sideRoom, height) : fit;
+  // The plugin column only tells rows apart on the ALL tab, and gives its
+  // cells to the table while the sidebar is open.
+  const columns = tableFit.columns.filter(
+    (c) => c !== 'backend' || (tabId === ALL_TAB && !infoDocked),
+  );
   const marksTracked = view === 'installed';
-  const short = fit.shortState;
+  const short = tableFit.shortState;
   // The widths fit every row the view holds, not only the ones in sight, so
   // the columns hold still while the table scrolls.
   const widths = columnWidths(
     columns,
-    content,
+    tableContent,
     columnWants(rows, columns, marksTracked, short),
     short,
   );
@@ -1329,7 +1388,7 @@ export function Dashboard({
       headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)) +
       CONTROL_GAP +
       visualWidth(counterText) <=
-      content;
+      tableContent;
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -1350,9 +1409,8 @@ export function Dashboard({
     shownActivity === activityLine &&
     (shownWindow === 'loading' || (shownWindow === 'update' && running !== undefined));
 
-  // The windows' screen, and closing the one on top.
+  // The windows' screen.
   const screen = { width, height };
-  const closeWindow = () => setShownWindow(undefined);
   // A large window's wheel and thumb drag move its view.
   const pagerMouse = {
     onScroll: (notches: number) => windowTo(windowFirst + notches * WHEEL_ROWS),
@@ -1452,6 +1510,213 @@ export function Dashboard({
       <AboutWindow screen={screen} colors={theme} onClose={closeWindow} />
     ) : null;
 
+  // The package card and the Selected card under it.
+  const cards = (
+    <>
+      <Card
+        title={cardTitle}
+        focused={!scrolling}
+        rows={cardRows}
+        gap={fit.barGap}
+        onMouseDown={keepLayer}
+        colors={theme}
+        {...(table
+          ? scrollable(
+              {
+                length: rows.length,
+                size: split.table,
+                first,
+                offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
+              },
+              viewTo,
+            )
+          : bundleList
+            ? scrollable(
+                {
+                  length: bundleLength,
+                  size: bundlePage,
+                  first: bundleFirst,
+                  // Above the list: its head, and an open bundle's supplier line.
+                  offset: bundleArea - bundlePage,
+                },
+                bundleViewTo,
+              )
+            : {})}
+      >
+        {overlay ? (
+          <SearchOverlayView
+            search={search}
+            tracked={tracked}
+            spinner={spinner}
+            rows={split.table}
+            width={content}
+            roundPills={roundPills}
+            colors={theme}
+          />
+        ) : onBundles && previewing !== undefined ? (
+          <BundlePreviewBody
+            state={previewing}
+            rows={bundleArea}
+            width={content}
+            spinner={spinner}
+            colors={theme}
+          />
+        ) : onBundles ? (
+          <BundleTabBody
+            load={bundleState}
+            view={bundleView}
+            first={bundleFirst}
+            rows={bundleArea}
+            width={content}
+            spinner={spinner}
+            roundPills={roundPills}
+            colors={theme}
+          />
+        ) : (
+          <>
+            <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+              {trackable ? (
+                <Segments
+                  segments={segments}
+                  active={view === 'installed' ? 1 : 0}
+                  colors={theme}
+                  onPick={(i) => pickView(i === 1)}
+                />
+              ) : null}
+              <box flexGrow={1} />
+              {filterText === '' ? null : (
+                <text wrapMode="none" fg={filtering ? theme.selection : theme.muted}>
+                  {`${filterText}${spaces(CONTROL_GAP)}`}
+                </text>
+              )}
+              <HeaderButton
+                label={updateLabel}
+                cap={capFor(BUTTON_KEYS.update)}
+                live={canUpdate}
+                colors={theme}
+                onPress={() => pressHint(BUTTON_KEYS.update)}
+              />
+              <text>{spaces(CONTROL_GAP)}</text>
+              <HeaderButton
+                label={updateAllLabel}
+                cap={capFor(BUTTON_KEYS.updateAll)}
+                live={outdated.length > 0 && running === undefined}
+                colors={theme}
+                onPress={() => pressHint(BUTTON_KEYS.updateAll)}
+              />
+              {showCounter ? (
+                <text wrapMode="none" fg={theme.muted}>
+                  {`${spaces(CONTROL_GAP)}${counterText}`}
+                </text>
+              ) : null}
+            </box>
+            <TableHead
+              columns={columns}
+              widths={widths}
+              showTracked={marksTracked}
+              short={short}
+              colors={theme}
+            />
+            {rows.length === 0 ? (
+              <Blank
+                state={tableBlank({
+                  tab: tabId,
+                  checks,
+                  tracks: tabId !== ALL_TAB && tracks(tabId),
+                  view,
+                  filter: viewRows.length > 0 ? filter.value : undefined,
+                  trackable,
+                  spinner,
+                })}
+                rows={split.table}
+                width={tableContent}
+                indent={ROW_MARKER}
+                colors={theme}
+              />
+            ) : (
+              rows
+                .slice(first, first + split.table)
+                .map((row, i) => (
+                  <TableRow
+                    key={row.key}
+                    row={row}
+                    cursor={first + i === at}
+                    marked={marks.marked.has(row.key)}
+                    changing={row.key === changing ? changingText : undefined}
+                    showTracked={marksTracked}
+                    short={short}
+                    columns={columns}
+                    widths={widths}
+                    colors={theme}
+                    onPress={() => pressRow(first + i)}
+                  />
+                ))
+            )}
+          </>
+        )}
+      </Card>
+      {detail && onBundles ? (
+        <Card
+          title="Selected"
+          focused={false}
+          rows={BUNDLE_DETAIL_LINES}
+          gap={fit.gap}
+          colors={theme}
+        >
+          <BundleStrip view={bundleView} width={content} colors={theme} />
+        </Card>
+      ) : detail ? (
+        <Card title="Selected" focused={false} rows={DETAIL_LINES} gap={fit.gap} colors={theme}>
+          <DetailStrip
+            row={rows[at]}
+            marked={marks.marked.size}
+            width={tableContent}
+            colors={theme}
+          />
+        </Card>
+      ) : null}
+    </>
+  );
+
+  // The Info sidebar's card, or its window where the screen is too narrow
+  // (#497): the row's name in its title, then what its command printed,
+  // scrolled by the wheel and its thumb when it is longer than the card.
+  const infoTitle = `Info ${atRow?.name ?? ''}`.trimEnd();
+  const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
+  // The window is as wide as the small windows, and as tall as its lines,
+  // short of the top bar and the bottom bar.
+  const infoWindowWidth = centredBox(smallWindowWidth(width), 0, width, height).width;
+  const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
+  const infoView = infoLines(infoEntry, infoInner, spinner);
+  const infoBox = centredBox(
+    infoWindowWidth,
+    Math.min(infoView.length + CARD_BORDER_ROWS, height - INFO_WINDOW_ROOM),
+    width,
+    height,
+  );
+  const infoSize = infoFloats
+    ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
+    : cardRows + (detail ? DETAIL_ROWS + fit.gap : 0);
+  const lastInfoTop = Math.max(0, infoView.length - infoSize);
+  const infoFirst = Math.min(infoTop, lastInfoTop);
+  const infoScroll = scrollable(
+    { length: infoView.length, size: infoSize, first: infoFirst, offset: 0 },
+    (top) => setInfoTop(Math.max(0, Math.min(lastInfoTop, top))),
+  );
+  const infoBody = <LinesView lines={infoView} top={infoFirst} rows={infoSize} colors={theme} />;
+  const infoCard = (
+    <Card
+      title={infoTitle}
+      focused={false}
+      rows={infoSize}
+      gap={fit.barGap}
+      colors={theme}
+      {...infoScroll}
+    >
+      {infoBody}
+    </Card>
+  );
+
   return (
     <box
       width="100%"
@@ -1487,163 +1752,18 @@ export function Dashboard({
           colors={theme}
           onOpen={openTab}
         />
-        <Card
-          title={cardTitle}
-          focused={!scrolling}
-          rows={cardRows}
-          gap={fit.barGap}
-          onMouseDown={keepLayer}
-          colors={theme}
-          {...(table
-            ? scrollable(
-                {
-                  length: rows.length,
-                  size: split.table,
-                  first,
-                  offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
-                },
-                viewTo,
-              )
-            : bundleList
-              ? scrollable(
-                  {
-                    length: bundleLength,
-                    size: bundlePage,
-                    first: bundleFirst,
-                    // Above the list: its head, and an open bundle's supplier line.
-                    offset: bundleArea - bundlePage,
-                  },
-                  bundleViewTo,
-                )
-              : {})}
-        >
-          {overlay ? (
-            <SearchOverlayView
-              search={search}
-              tracked={tracked}
-              spinner={spinner}
-              rows={split.table}
-              width={content}
-              roundPills={roundPills}
-              colors={theme}
-            />
-          ) : onBundles && previewing !== undefined ? (
-            <BundlePreviewBody
-              state={previewing}
-              rows={bundleArea}
-              width={content}
-              spinner={spinner}
-              colors={theme}
-            />
-          ) : onBundles ? (
-            <BundleTabBody
-              load={bundleState}
-              view={bundleView}
-              first={bundleFirst}
-              rows={bundleArea}
-              width={content}
-              spinner={spinner}
-              roundPills={roundPills}
-              colors={theme}
-            />
-          ) : (
-            <>
-              <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-                {trackable ? (
-                  <Segments
-                    segments={segments}
-                    active={view === 'installed' ? 1 : 0}
-                    colors={theme}
-                    onPick={(i) => pickView(i === 1)}
-                  />
-                ) : null}
-                <box flexGrow={1} />
-                {filterText === '' ? null : (
-                  <text wrapMode="none" fg={filtering ? theme.selection : theme.muted}>
-                    {`${filterText}${spaces(CONTROL_GAP)}`}
-                  </text>
-                )}
-                <HeaderButton
-                  label={updateLabel}
-                  cap={capFor(BUTTON_KEYS.update)}
-                  live={canUpdate}
-                  colors={theme}
-                  onPress={() => pressHint(BUTTON_KEYS.update)}
-                />
-                <text>{spaces(CONTROL_GAP)}</text>
-                <HeaderButton
-                  label={updateAllLabel}
-                  cap={capFor(BUTTON_KEYS.updateAll)}
-                  live={outdated.length > 0 && running === undefined}
-                  colors={theme}
-                  onPress={() => pressHint(BUTTON_KEYS.updateAll)}
-                />
-                {showCounter ? (
-                  <text wrapMode="none" fg={theme.muted}>
-                    {`${spaces(CONTROL_GAP)}${counterText}`}
-                  </text>
-                ) : null}
-              </box>
-              <TableHead
-                columns={columns}
-                widths={widths}
-                showTracked={marksTracked}
-                short={short}
-                colors={theme}
-              />
-              {rows.length === 0 ? (
-                <Blank
-                  state={tableBlank({
-                    tab: tabId,
-                    checks,
-                    tracks: tabId !== ALL_TAB && tracks(tabId),
-                    view,
-                    filter: viewRows.length > 0 ? filter.value : undefined,
-                    trackable,
-                    spinner,
-                  })}
-                  rows={split.table}
-                  width={content}
-                  indent={ROW_MARKER}
-                  colors={theme}
-                />
-              ) : (
-                rows
-                  .slice(first, first + split.table)
-                  .map((row, i) => (
-                    <TableRow
-                      key={row.key}
-                      row={row}
-                      cursor={first + i === at}
-                      marked={marks.marked.has(row.key)}
-                      changing={row.key === changing ? changingText : undefined}
-                      showTracked={marksTracked}
-                      short={short}
-                      columns={columns}
-                      widths={widths}
-                      colors={theme}
-                      onPress={() => pressRow(first + i)}
-                    />
-                  ))
-              )}
-            </>
-          )}
-        </Card>
-        {detail && onBundles ? (
-          <Card
-            title="Selected"
-            focused={false}
-            rows={BUNDLE_DETAIL_LINES}
-            gap={fit.gap}
-            colors={theme}
-          >
-            <BundleStrip view={bundleView} width={content} colors={theme} />
-          </Card>
-        ) : detail ? (
-          <Card title="Selected" focused={false} rows={DETAIL_LINES} gap={fit.gap} colors={theme}>
-            <DetailStrip row={rows[at]} marked={marks.marked.size} width={content} colors={theme} />
-          </Card>
-        ) : null}
+        {infoDocked ? (
+          <box flexDirection="row" flexShrink={0}>
+            <box flexDirection="column" flexGrow={1}>
+              {cards}
+            </box>
+            <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
+              {infoCard}
+            </box>
+          </box>
+        ) : (
+          cards
+        )}
         {split.drawer > 0 ? (
           <Drawer
             view={drawer.view}
@@ -1669,6 +1789,18 @@ export function Dashboard({
         <HintLine hints={hints} width={inner} colors={theme} onPress={pressHint} />
       </box>
       {window}
+      {shownWindow === undefined && infoFloats ? (
+        <FloatingWindow
+          box={infoBox}
+          screen={screen}
+          title={infoTitle}
+          colors={theme}
+          onClose={closeWindow}
+          {...infoScroll}
+        >
+          {infoBody}
+        </FloatingWindow>
+      ) : null}
       {menu !== undefined ? (
         <ActionsMenu
           title={

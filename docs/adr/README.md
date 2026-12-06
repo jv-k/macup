@@ -121,3 +121,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0091](0091-the-dashboards-keys-are-one-key-map.md) | The Dashboard's keys are one key map | accepted |
 | [0092](0092-a-plugin-verb-declares-its-subtype-default-and-one-module-reads-its-command-line.md) | A plugin verb declares its Subtype default, and one module reads its command line | accepted |
 | [0093](0093-every-reader-and-bundle-plan-judges-standing-through-one-adopted-set.md) | Every reader and every bundle plan judges standing through one adopted set | accepted |
+| [0094](0094-a-plugin-may-declare-an-info-operation-and-the-info-verb-runs-it.md) | A plugin may declare an info operation, and the info verb runs it | accepted |

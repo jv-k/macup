@@ -20,15 +20,16 @@ describe('actionsFor', () => {
       tracks: true,
       labels: ['Update 2 packages', 'Install 1 package', 'Track 1 package', 'Untrack 2 packages'],
     },
+    // One row closes the list with its info (#497), which marked rows never offer.
     {
-      case: 'leaves out tracking where the plugin cannot track',
+      case: 'leaves out tracking where the plugin cannot track, and shows one row its info',
       rows: [row('Xcode', { backend: 'xcode', state: 'outdated', tracked: false })],
       tracks: false,
-      labels: ['Update 1 package'],
+      labels: ['Update 1 package', 'Show the info'],
     },
     {
       case: 'offers nothing that changes no row',
-      rows: [row('ripgrep', { tracked: false })],
+      rows: [row('ripgrep', { tracked: false }), row('fd', { tracked: false })],
       tracks: false,
       labels: [],
     },

@@ -173,10 +173,11 @@ export const searchFailed = (reason: string): BlankState => ({
 });
 
 /**
- * A blank state in `rows` rows and `width` cells, after `indent` cells: its
+ * A blank state in `rows` lines and `width` cells, after `indent` cells: its
  * title, why under it, and what to do next under that. Each line shows only
  * where there is a row for it, so one row shows the title alone. A `divider`
- * sits under the title, as the Selected card's does (#560), in a row of its own.
+ * sits between the title and why, as the Selected card's does (#560), in a
+ * row of its own that `rows` does not count, and only when why shows.
  */
 export function Blank({
   state,
@@ -208,7 +209,7 @@ export function Blank({
           {state.title}
         </span>
       </text>
-      {divider}
+      {rows >= 2 ? divider : null}
       {rows >= 2 ? line(state.why) : null}
       {rows >= 3 && state.next !== undefined ? line(state.next) : null}
     </>

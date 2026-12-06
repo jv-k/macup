@@ -152,15 +152,14 @@ const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined 
 export function Divider({
   width,
   focused,
-  padding = CARD_PADDING,
   colors,
 }: {
   width: number;
-  /** Whether the card is focused, as the card was told. */
+  /** Whether the card is focused, as the card was told, so the rule takes its border's colour. */
   focused: boolean;
-  padding?: number;
   colors: Palette;
 }): ReactNode {
+  const padding = CARD_PADDING;
   return (
     <text
       wrapMode="none"

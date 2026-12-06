@@ -1697,32 +1697,25 @@ export function Dashboard({
           </>
         )}
       </Card>
-      {detail && onBundles ? (
+      {detail ? (
         <Card
           title="Selected"
           focused={false}
-          rows={BUNDLE_DETAIL_LINES + DIVIDER_ROWS}
+          rows={(onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES) + DIVIDER_ROWS}
           divider={DETAIL_DIVIDER}
           gap={fit.gap}
           colors={theme}
         >
-          <BundleStrip view={bundleView} width={content} colors={theme} />
-        </Card>
-      ) : detail ? (
-        <Card
-          title="Selected"
-          focused={false}
-          rows={DETAIL_LINES + DIVIDER_ROWS}
-          divider={DETAIL_DIVIDER}
-          gap={fit.gap}
-          colors={theme}
-        >
-          <DetailStrip
-            row={rows[at]}
-            marked={marks.marked.size}
-            width={tableContent}
-            colors={theme}
-          />
+          {onBundles ? (
+            <BundleStrip view={bundleView} width={content} colors={theme} />
+          ) : (
+            <DetailStrip
+              row={rows[at]}
+              marked={marks.marked.size}
+              width={tableContent}
+              colors={theme}
+            />
+          )}
         </Card>
       ) : null}
     </>

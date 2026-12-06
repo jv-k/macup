@@ -302,16 +302,60 @@ describe('topBarFit', () => {
     expect(fit.shown).toEqual(shown);
   });
 
-  // Catches a macup pill that takes a button's room, or overlaps the buttons
-  // where the bar has no room for it (#533). Doctor and Help as words take 16.
+  // Catches a macup pill that takes a button's room or the selected tab's,
+  // overlaps the buttons, or hides where a tab could clip to make its room
+  // (#533, #570). The pill takes 9 cells with its gap.
+  const FIVE = [
+    { label: 'Info', cap: 'I' },
+    { label: 'Doctor', cap: 'D' },
+    { label: 'System', cap: 'S' },
+    { label: 'Help', cap: '?' },
+    { label: 'About', cap: 'A' },
+  ];
+  // The Dashboard's eleven tabs at 120 columns, ALL to BUNDLES, in the 105
+  // cells the count leaves: eight tabs, ` 3›` and the five words take 101.
+  const DASHBOARD_TABS = [8, 9, 8, 6, 5, 4, 7, 11, 10, 11, 9];
   it.each([
-    { case: 'beside the words', room: 35, labels: ['Doctor', 'Help'], brand: true },
-    { case: 'not in place of a word', room: 34, labels: ['Doctor', 'Help'], brand: false },
-  ])('shows the macup pill only in the room left: $case', ({ room, labels, brand }) => {
-    const fit = topBarFit(TWO, 0, room, BUTTONS, { brandCells: 9 });
-    expect(fit.labels).toEqual(labels);
-    expect(fit.brand).toBe(brand);
-  });
+    // Doctor and Help as words take 16 after the two tabs' 10.
+    {
+      case: 'beside the words',
+      tabs: TWO,
+      room: 35,
+      buttons: BUTTONS,
+      window: [0, 2],
+      labels: ['Doctor', 'Help'],
+      brand: true,
+    },
+    {
+      case: 'by clipping a tab at 120 columns',
+      tabs: DASHBOARD_TABS,
+      room: 105,
+      buttons: FIVE,
+      window: [0, 7],
+      labels: ['Info', 'Doctor', 'System', 'Help', 'About'],
+      brand: true,
+    },
+    // The selected tab and its ` 1›` take 8, one more than the words leave.
+    {
+      case: 'not in place of the selected tab',
+      tabs: TWO,
+      room: 32,
+      buttons: BUTTONS,
+      window: [0, 2],
+      labels: ['Doctor', 'Help'],
+      brand: false,
+    },
+  ])(
+    'shows the macup pill before a tab: $case',
+    ({ tabs, room, buttons, window, labels, brand }) => {
+      const fit = topBarFit(tabs, 0, room, buttons, { keep: ['Doctor'], brandCells: 9 });
+      expect([fit.start, fit.end]).toEqual(window);
+      expect(fit.labels).toEqual(labels);
+      // The buttons the bar shows without the pill.
+      expect(fit.labels).toEqual(topBarFit(tabs, 0, room, buttons, { keep: ['Doctor'] }).labels);
+      expect(fit.brand).toBe(brand);
+    },
+  );
 });
 
 describe('bigWindowBox', () => {

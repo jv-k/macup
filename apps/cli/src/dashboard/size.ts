@@ -337,8 +337,11 @@ export interface TopBarOptions {
  * reverse `keep` order, and `shown` gives each shown one's place in
  * `buttons`. While Alt is held (`alt`), each word takes its Alt key cap's
  * cells too (#535), and a key cap alone needs none, since it already shows
- * the key. The macup pill (`brandCells`) shows only in the cells the tabs
- * and buttons leave, so it never costs a button its word (#533).
+ * the key. The macup pill (`brandCells`) takes its room from the tabs, after
+ * the buttons have theirs (#570): where the tabs leave too little, as many
+ * as it needs clip behind the arrows, so the pill never costs a button its
+ * word or its key cap. It hides only where the selected tab alone leaves no
+ * room.
  */
 export function topBarFit(
   widths: readonly number[],
@@ -360,21 +363,24 @@ export function topBarFit(
   const wordCells = buttonsCells(words, altCaps);
   const firstCap = buttonsCells(capsOf(kept.slice(0, 1)));
   const reserve = wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : firstCap;
-  const tabRoom = room - reserve;
-  let [start, end] = tabWindow(widths, selected, tabRoom);
   const arrowsOf = (from: number, to: number) =>
     (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
-  if (start > 0 || end < widths.length) {
-    // A clipped bar keeps room for an arrow at each end, wide enough for any count.
-    [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
-    // Then the room the arrows it shows leave goes back to the tabs. A wider
-    // window hides no more tabs at either end, so its arrows take no more.
-    [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
-  }
-  const tabs =
-    widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
-  const arrows = arrowsOf(start, end);
-  const left = room - tabs - arrows;
+  // The tabs that fit in `tabRoom`, and the cells they take with their arrows.
+  const fitTabs = (tabRoom: number) => {
+    let [start, end] = tabWindow(widths, selected, tabRoom);
+    if (start > 0 || end < widths.length) {
+      // A clipped bar keeps room for an arrow at each end, wide enough for any count.
+      [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
+      // Then the room the arrows it shows leave goes back to the tabs. A wider
+      // window hides no more tabs at either end, so its arrows take no more.
+      [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
+    }
+    const tabCells =
+      widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
+    return { start, end, cells: tabCells + arrowsOf(start, end) };
+  };
+  const tabs = fitTabs(room - reserve);
+  const left = room - tabs.cells;
   let shown = all;
   let labels = words;
   let used = wordCells;
@@ -385,7 +391,11 @@ export function topBarFit(
     labels = capsOf(shown);
     used = buttonsCells(labels);
   }
-  return { start, end, labels, shown, brand: brandCells > 0 && used + brandCells <= left };
+  // The pill takes its room from the tabs, past the buttons as they stand (#570).
+  const pillTabs = used + brandCells > left ? fitTabs(room - used - brandCells) : tabs;
+  const brand = brandCells > 0 && pillTabs.cells + used + brandCells <= room;
+  const { start, end } = brand ? pillTabs : tabs;
+  return { start, end, labels, shown, brand };
 }
 
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */

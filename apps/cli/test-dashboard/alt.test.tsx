@@ -17,7 +17,7 @@ describe('the Alt key caps', () => {
       await view.press(() => view.mockInput.pressEnter());
       await view.alt(true);
       const held = view.captureCharFrame();
-      expect(held).toContain(' 1  ALL');
+      expect(held).toContain(' 3  NPM');
       expect(held).toContain(' ?  Help');
       expect(held).toContain(' u  Update 1 package');
 
@@ -25,10 +25,10 @@ describe('the Alt key caps', () => {
       await view.press(() => view.mockInput.pressKey('u', { meta: true }));
       const updating = view.captureCharFrame();
       expect(updating).toContain('─ Updating ─');
-      expect(updating).toContain(' 1  ALL');
+      expect(updating).toContain(' 3  NPM');
 
       await view.press(() => view.mockInput.pressKey('j'));
-      expect(view.captureCharFrame()).not.toContain(' 1  ALL');
+      expect(view.captureCharFrame()).not.toContain(' 3  NPM');
       await view.answer();
     } finally {
       await view.dispose();

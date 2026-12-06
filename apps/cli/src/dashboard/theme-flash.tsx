@@ -10,9 +10,9 @@ import { RGBA, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { THEME_LABELS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { LINE_ROWS, WINDOW_BORDER, WINDOW_PADDING } from './layout';
+import { LINE_ROWS, WINDOW_PADDING } from './layout';
 import type { Palette } from './pill';
-import { WINDOW_FRAME_CELLS, centredBox } from './size';
+import { type Screen, contentBox } from './size';
 import type { ThemeChange } from './theme-cycle';
 import { WINDOW_LAYERS, WINDOW_Z } from './windows';
 
@@ -29,17 +29,12 @@ export function ThemeFlash({
   colors,
 }: {
   change: ThemeChange;
-  screen: { readonly width: number; readonly height: number };
+  screen: Screen;
   colors: Palette;
 }): ReactNode {
   const label = THEME_LABELS[change.name];
   const { note } = change;
-  const box = centredBox(
-    Math.max(visualWidth(label), visualWidth(note)) + WINDOW_FRAME_CELLS,
-    FLASH_LINES + WINDOW_BORDER,
-    screen.width,
-    screen.height,
-  );
+  const box = contentBox(Math.max(visualWidth(label), visualWidth(note)), FLASH_LINES, screen);
   return (
     <box
       position="absolute"

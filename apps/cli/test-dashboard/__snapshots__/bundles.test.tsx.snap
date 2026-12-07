@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, extends, counts and state, and the strip follows the cursor 1`] = `
-"  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
+"  9 PLUGINS  ‹6 CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
@@ -35,7 +35,7 @@ exports[`bundles tab lists each bundle with its source, extends, counts and stat
 `;
 
 exports[`bundles tab opens a bundle on Enter, steps alt+f through its suppliers in resolve order, and goes back on Escape 1`] = `
-"  9 PLUGINS  ‹5 GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES     macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹7 APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 

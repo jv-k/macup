@@ -95,14 +95,16 @@ describe('tab bar', () => {
   });
 
   // Catches a right group out of the owner's order, or a macup pill that is
-  // not the brand's dark-on-green with a pointed end (#533).
-  it('draws the macup pill, then Info, Doctor, System, Help and About, in a wide terminal', async () => {
+  // not the brand's dark-on-green with a pointed end (#533, #677).
+  it('draws the macup pill, then Refresh, Info, Doctor, System, Help and About, in a wide terminal', async () => {
     const view = await renderDashboard(200, 30);
     try {
       await view.answer();
       const bar = view.captureCharFrame().split('\n')[0] as string;
       expect(bar).toMatch(
-        new RegExp(` macup ${GLYPHS.pillPoint} {2}Info {3}Doctor {3}System {3}Help {3}About {2}$`),
+        new RegExp(
+          ` macup ${GLYPHS.pillPoint} {2}Refresh {3}Info {3}Doctor {3}System {3}Help {3}About {2}$`,
+        ),
       );
       // Monokai Modern's background on its green, then the arrow in the green.
       expect(view.styleOf(`macup ${GLYPHS.pillPoint}`)).toEqual([

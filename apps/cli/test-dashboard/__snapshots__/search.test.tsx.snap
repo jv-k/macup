@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1   2›        macup   Doctor   System   Help   About  
+"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›        macup   Refresh   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -29,7 +29,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
-"  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›   macup   Refresh   Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
@@ -57,7 +57,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-"  9 PLUGINS  ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›    macup   Doctor   System   Help   About  
+"  9 PLUGINS  ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›     macup   Refresh   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │      SEARCH  Which plugin?                                                                                       │ 

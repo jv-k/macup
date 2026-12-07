@@ -32,7 +32,9 @@
  * The first-run wizard (#673, ADR 0096) asks each plugin's availability and
  * scans one plugin at a time through the session, and its finish is the
  * `setup` verb: the accepted lists in one save, then each starter bundle
- * installed as the bundles tab installs one.
+ * installed as the bundles tab installs one. The Refresh menu's rescan
+ * (#677) scans the Dashboard's plugins the same way, keeps only what the
+ * round's set does not track yet, and its `rescan` verb is that save alone.
  *
  * The session reads the adopted set one round at a time (ADR 0093). The
  * table, the plans and the bundle previews read the round's set, and a verb
@@ -63,7 +65,13 @@ import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
 import { ErrPluginUnavailable } from '../errors';
 import type { UiSink } from '../exec/streaming';
-import { type DetectedGroup, detectInstalled, tracksPackages } from '../plugins/detect';
+import {
+  type DetectedGroup,
+  type DetectionPlan,
+  detectInstalled,
+  tracksPackages,
+} from '../plugins/detect';
+import { driftOf } from '../plugins/drift';
 import { type Elevation, elevating } from '../plugins/elevation';
 import { filterOutdated } from '../plugins/helpers';
 import {
@@ -122,6 +130,7 @@ import type {
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
 import { type BackendCheck, isProblem, problemText } from './checks';
+import type { RescanOutcome } from './rescan';
 import {
   type Row,
   type TableStore,
@@ -206,6 +215,14 @@ export type VerbRequest =
       readonly verb: 'setup';
       readonly groups: readonly DetectedGroup[];
       readonly bundles: readonly string[];
+    }
+  | {
+      /**
+       * The Refresh menu's rescan (#677): track the accepted lists in one
+       * save, merged as `init` merges, as the wizard's finish does.
+       */
+      readonly verb: 'rescan';
+      readonly groups: readonly DetectedGroup[];
     };
 
 /** A bundle verb whose plan shows before it runs: what Enter on the preview runs. */
@@ -325,6 +342,7 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'bundle-update': 'Updating',
   'bundle-uninstall': 'Backing out',
   setup: 'Setting up',
+  rescan: 'Tracking',
 };
 
 /** How each package outcome reads in the drawer, in the tone the report gives it. */
@@ -503,17 +521,48 @@ export class DashboardSession {
    * offered. Changes nothing on the machine. Never rejects.
    */
   scan(id: string): Promise<ScanOutcome> {
-    const plugin = this.wizardPlugin(id);
+    return this.detect(this.wizardPlugin(id), id, (plan) => {
+      const problem = [...plan.unavailable, ...plan.failed][0];
+      if (problem !== undefined) return { kind: 'failed', reason: problem.reason };
+      return { kind: 'found', groups: plan.groups };
+    });
+  }
+
+  /**
+   * Scan the Dashboard's plugin `id` for what is installed and not tracked
+   * yet, for the Refresh menu's rescan (#677): {@link scan}'s lists, each cut
+   * to the names the round's set does not track, by the drift `init` reads
+   * (ADR 0047), and a list left empty dropped. A plugin that cannot run here
+   * is unavailable, which the rescan leaves out. Never rejects.
+   */
+  rescan(id: string): Promise<RescanOutcome> {
+    return this.detect(this.plugin(id), id, (plan) => {
+      if (plan.unavailable.length > 0) return { kind: 'unavailable' };
+      const problem = plan.failed[0];
+      if (problem !== undefined) return { kind: 'failed', reason: problem.reason };
+      const additions = new Map(driftOf(plan, this.tracked).perKey.map((d) => [d.key, d]));
+      const groups = plan.groups
+        .map((g) => ({ ...g, names: additions.get(g.key)?.additions ?? [] }))
+        .filter((g) => g.names.length > 0);
+      return { kind: 'found', groups };
+    });
+  }
+
+  // One plugin's detection, as `init` runs it, judged by `judge`. Changes
+  // nothing on the machine, and a throw is the scan's failure.
+  private detect<T extends RescanOutcome>(
+    plugin: Plugin | undefined,
+    id: string,
+    judge: (plan: DetectionPlan) => T,
+  ): Promise<T | Extract<ScanOutcome, { kind: 'failed' }>> {
     return this.read(
-      (async (): Promise<ScanOutcome> => {
-        if (plugin === undefined) return { kind: 'failed', reason: `macup has no ${id} plugin` };
+      (async () => {
+        if (plugin === undefined)
+          return { kind: 'failed', reason: `macup has no ${id} plugin` } as const;
         try {
-          const plan = await detectInstalled([plugin], this.ctx);
-          const problem = [...plan.unavailable, ...plan.failed][0];
-          if (problem !== undefined) return { kind: 'failed', reason: problem.reason };
-          return { kind: 'found', groups: plan.groups };
+          return judge(await detectInstalled([plugin], this.ctx));
         } catch (err) {
-          return { kind: 'failed', reason: errorMessage(err) };
+          return { kind: 'failed', reason: errorMessage(err) } as const;
         }
       })(),
     );
@@ -729,18 +778,23 @@ export class DashboardSession {
         return this.afterBundle(() => this.bundleUpdate(request.ref));
       case 'setup':
         return this.setup(request.groups, request.bundles);
+      case 'rescan':
+        return this.setup(request.groups, []);
     }
   }
 
   // The wizard's finish (#673): the accepted lists in one save, merged into
   // the applist as `init` merges, then each bundle planned against the round
   // the write opened and installed. A failed save installs nothing, and a
-  // bundle that fails to plan says why and leaves the others to run.
+  // bundle that fails to plan says why and leaves the others to run. The
+  // rescan (#677) is the same save with no bundle.
   private async setup(
     found: readonly DetectedGroup[],
     bundles: readonly string[],
   ): Promise<VerbResult> {
-    const plugins = this.wizardPlugins();
+    // The wizard scans its plugins and the rescan the Dashboard's (#677), so
+    // a group's plugin is looked up in both.
+    const plugins = [...this.wizardPlugins(), ...this.deps.plugins];
     const groups = found.flatMap((g): ApplistGroup[] => {
       const plugin = plugins.find((p) => p.manifest.id === g.pluginId);
       return plugin === undefined ? [] : [{ plugin, subtype: g.subtype, names: g.names }];

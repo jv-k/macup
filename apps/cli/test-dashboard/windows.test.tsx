@@ -307,7 +307,7 @@ describe('the floating windows', () => {
   // Doctor button that takes no click.
   it.each([
     { width: 80, height: 24, words: [] },
-    { width: 120, height: 40, words: ['Info', 'Doctor', 'System', 'Help', 'About'] },
+    { width: 120, height: 40, words: ['Refresh', 'Info', 'Doctor', 'System', 'Help', 'About'] },
   ])(
     'shows the Doctor button at $width x $height on BREW, and a click on it opens the doctor',
     async ({ width, height, words }) => {

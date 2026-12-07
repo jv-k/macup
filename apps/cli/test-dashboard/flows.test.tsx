@@ -39,12 +39,13 @@ const FLOWS: readonly Flow[] = [
     applist: 'formulas: [ git ]',
   },
   // The BUNDLES tab sits past the bar's right end on the ALL tab, behind its
-  // count of hidden tabs. Backing team out removes fd, which macup installed
-  // for it, keeps curl and wget, and drops team from the applist's bundles.
+  // count of hidden tabs, which a click opens one at a time. Backing team
+  // out removes fd, which macup installed for it, keeps curl and wget, and
+  // drops team from the applist's bundles.
   {
     name: 'opens a bundle and backs it out',
     options: BUNDLED,
-    clicks: ['›', 'BUNDLES', 'team', 'enter Open', 'alt+x Back out', 'y Back out'],
+    clicks: ['›', '›', 'BUNDLES', 'team', 'enter Open', 'alt+x Back out', 'y Back out'],
     shows: /✔ Removed: fd/,
     applist: 'bundles: [ stack, editors ]',
   },

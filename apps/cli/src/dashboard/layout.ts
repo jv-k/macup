@@ -140,12 +140,13 @@ export const DIALOG_LIST_ROWS = 8;
 export const PLUGIN_COUNT_MIN_WIDTH = 100;
 
 /**
- * The most of the top bar the window buttons' words may take (#547). Up to
- * this share the tabs clip behind the arrows to make room for the words.
- * Past it the tabs keep their room and the buttons show their key caps, so
- * the words show at 120 columns and not at 80.
+ * The most of the top bar the buttons' words may take (#547). Up to this
+ * share the tabs clip behind the arrows to make room for the words. Past it
+ * the tabs keep their room and the buttons show their key caps, so the words
+ * show at 120 columns and not at 100. Half, since Refresh joined the window
+ * buttons (#677).
  */
-export const BUTTON_WORDS_SHARE = 2 / 5;
+export const BUTTON_WORDS_SHARE = 1 / 2;
 
 /** The Info sidebar's share of the terminal's width (#497, #566). */
 export const INFO_SHARE = 0.41;

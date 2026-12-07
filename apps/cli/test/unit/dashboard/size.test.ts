@@ -356,6 +356,16 @@ describe('topBarFit', () => {
       expect(fit.brand).toBe(brand);
     },
   );
+
+  // Catches tabs that take more than the room the words leave, so the words
+  // turn to caps, where the window grown right past a clipped one would hide
+  // a tab on the left (#677): BREW selected at 120 columns, with Refresh.
+  it('keeps the words where a wider tab window would hide a tab on the left', () => {
+    const six = [{ label: 'Refresh', cap: 'R' }, ...FIVE];
+    const fit = topBarFit(DASHBOARD_TABS, 1, 105, six);
+    expect([fit.start, fit.end]).toEqual([0, 7]);
+    expect(fit.labels).toEqual(six.map((b) => b.label));
+  });
 });
 
 describe('bigWindowBox', () => {

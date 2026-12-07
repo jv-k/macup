@@ -8,10 +8,10 @@
  * colour when every one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
  * tab. A click on a tab opens it. At the right end sit the macup pill and
- * the buttons that open the floating windows (#446, #533): Info, Doctor,
- * System, Help and About, each opened by a click as its key opens it. They
- * take only the room the tabs leave, and show their key caps where their
- * words do not fit. The pill shows only in the room the buttons leave, and
+ * the buttons (#446, #533, #677): Refresh, which opens its menu, then the
+ * ones that open the floating windows, Info, Doctor, System, Help and About,
+ * each pressed by a click as its key presses it. They take only the room
+ * the tabs leave, and show their key caps where their words do not fit. The pill shows only in the room the buttons leave, and
  * hides where the plugin count is short. The plugin count and the macup
  * pill are pointed pills (`PointedPill`).
  *
@@ -95,6 +95,8 @@ const BRAND = 'macup';
 export interface BarButton extends BarForm {
   /** The press, with the click, which it may keep from the screen behind the bar. */
   readonly onPress: (event: MouseEvent) => void;
+  /** Whether it takes a click. One that does not is drawn faint, as Refresh is while a verb or a check runs (#677). */
+  readonly live?: boolean;
 }
 
 /**
@@ -205,7 +207,7 @@ export function TabBar({
             <HeaderButton
               label={label}
               cap={alt && cap !== label ? cap : undefined}
-              live
+              live={button?.live !== false}
               colors={colors}
               onPress={(event) => button?.onPress(event)}
             />

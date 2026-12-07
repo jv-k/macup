@@ -565,7 +565,7 @@ const other = (focus: 0 | 1): 0 | 1 => (focus === 0 ? 1 : 0);
 function confirmText(rows: readonly Row[]): string {
   const [only] = rows;
   const what = rows.length === 1 && only !== undefined ? only.name : `${rows.length} packages`;
-  return `Untrack ${what}? Nothing is uninstalled.`;
+  return `Untrack ${what}?`;
 }
 
 /**
@@ -712,14 +712,7 @@ function Drawer({
       colors={colors}
     >
       {empty ? (
-        <Blank
-          state={NO_OUTPUT}
-          rows={height}
-          width={width}
-          indent={0}
-          colors={colors}
-          pill={false}
-        />
+        <Blank state={NO_OUTPUT} rows={height} width={width} indent={0} colors={colors} />
       ) : (
         view.rows.map((row) => {
           const [glyph, role] = DRAWER[row.tone];

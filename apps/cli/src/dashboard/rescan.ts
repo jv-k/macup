@@ -118,8 +118,6 @@ export function rescanHints(r: Rescan): readonly KeyHint[] {
 export function rescanLines(r: Rescan, input: { width: number; spinner: string }): ViewLine[] {
   const found = [...r.scans.values()].some((s) => s.kind === 'found' && s.groups.length > 0);
   const body: ViewLine[] = [
-    [{ text: 'Accept or reject what each plugin found that is new.', role: 'text' }],
-    [],
     ...(r.scans.size === 0
       ? [[{ text: 'No plugin could be scanned.', role: 'muted' }] as ViewLine]
       : scanLines(r, input)),

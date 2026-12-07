@@ -369,10 +369,6 @@ export const noPackages = (supplier: string | undefined): BlankState => ({
     supplier === undefined
       ? 'This bundle resolves to no package.'
       : `${supplier} supplies no package that a bundle before it did not.`,
-  next:
-    supplier === undefined
-      ? 'Go back to the bundle list.'
-      : 'Choose another supplier, or go back to the bundle list.',
 });
 
 /** The tab's state while the plan for `verb` on bundle `name` runs. */
@@ -385,7 +381,6 @@ export const planning = (
   role: 'muted',
   title: `Planning ${PREVIEW_ACTION[verb].toLowerCase()} ${name}`,
   why: 'Resolving the bundle and checking each plugin. Nothing runs until you confirm it.',
-  next: 'Cancel to drop the plan.',
 });
 
 /**

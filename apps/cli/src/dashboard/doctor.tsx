@@ -130,7 +130,6 @@ export function doctorWindowLines(state: DoctorState): WindowLine[] {
   if (state.step === 'failed')
     return [
       { kind: 'result', tone: 'bad', text: `The checks did not finish. ${sentence(state.reason)}` },
-      { kind: 'fix', text: 'Run the checks again.' },
     ];
   if (state.step !== 'done') return [{ kind: 'result', tone: 'running', text: 'Checking' }];
   const { report } = state;

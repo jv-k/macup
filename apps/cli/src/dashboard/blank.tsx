@@ -79,7 +79,6 @@ export function tableBlank(input: TableBlankInput): BlankState {
       role: 'muted',
       title: 'No match',
       why: `No package matches "${filter}".`,
-      next: "Clear the filter to see this view's packages.",
     };
   }
   const all = tab === ALL_TAB;
@@ -111,7 +110,6 @@ export function tableBlank(input: TableBlankInput): BlankState {
       why: all
         ? 'No plugin lists an installed package.'
         : `The ${tab} plugin lists no installed package.`,
-      ...(input.trackable ? { next: 'Switch to Tracked to see what the applist tracks.' } : {}),
     };
   }
   return {
@@ -119,7 +117,6 @@ export function tableBlank(input: TableBlankInput): BlankState {
     role: 'muted',
     title: 'Nothing tracked',
     why: all ? 'The applist tracks no package yet.' : `The applist tracks no ${tab} package yet.`,
-    ...(input.trackable ? { next: 'Switch to All installed to see every package.' } : {}),
   };
 }
 

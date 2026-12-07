@@ -266,7 +266,6 @@ export function UninstallDialog({
       title="Uninstall"
       question={`Uninstall ${rows.length} ${noun}?`}
       lines={listed(rows, installedCells)}
-      note={rows.some((r) => r.tracked) ? KEPT_NOTE : undefined}
       yes={`Uninstall ${rows.length} ${noun}`}
       bad
       {...dialog}
@@ -292,7 +291,7 @@ export function SkipSetupDialog({
       title="Skip setup"
       question={question}
       lines={[]}
-      note={says}
+      note={says === '' ? undefined : says}
       yes="Skip setup"
       {...dialog}
     />

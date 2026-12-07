@@ -1253,8 +1253,7 @@ export function Dashboard({
         return setDialog((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
       case 'uninstall':
         return uninstall();
-      case 'cancel-all':
-      case 'cancel-uninstall':
+      case 'cancel-dialog':
         return setDialog(undefined);
       case 'open-actions':
         if (entries.length === 0) return setNotice('Nothing to do for this row');

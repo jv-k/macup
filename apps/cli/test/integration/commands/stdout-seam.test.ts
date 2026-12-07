@@ -3,11 +3,11 @@
 // the seam moves a human line to stderr and keeps a payload on stdout, so the
 // stream a line reaches shows which helper wrote it (ADR 0086).
 
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CommandDef, runCommand } from 'citty';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { printVersionSplash } from '../../../src/cli/help';
 import type { CliDeps } from '../../../src/cli/types';
 import { buildCheckCommand } from '../../../src/commands/check';
@@ -29,36 +29,44 @@ const EXEC = {
   onPath: () => false,
 };
 const LOG = { info() {}, warn() {}, error() {}, debug() {} };
-const MISSING = '/tmp/nonexistent-macup-508';
+// A fresh sandbox per test (docs/TESTING_STRATEGY.md): its home takes the
+// completion script install-completions writes, and its config dir does not
+// exist, so every verb below has nothing to scan, restore or prompt for, and
+// prints one report.
+function sandbox(home: string): CliDeps {
+  const missing = join(home, 'no-config');
+  return {
+    registry: [],
+    color: false,
+    platform: 'darwin',
+    env: {},
+    home,
+    exec: EXEC,
+    log: LOG,
+    signal: new AbortController().signal,
+    pluginContext: { exec: EXEC, log: LOG, signal: new AbortController().signal },
+    resolvePaths: () => ({
+      applistPath: join(missing, 'applist.yaml'),
+      configDir: missing,
+      backupDir: join(missing, 'backups'),
+      source: 'home-macup' as const,
+      explicit: false,
+    }),
+    getStore: async () => ({
+      list: () => [],
+      add: () => ({ added: [], skipped: [] }),
+      save: async () => ({ changed: false }),
+    }),
+  } as unknown as CliDeps;
+}
 
-// An empty registry and a config dir that does not exist: every verb below
-// has nothing to scan, restore or prompt for, and prints one report.
-const deps = {
-  registry: [],
-  color: false,
-  platform: 'darwin',
-  env: {},
-  home: mkdtempSync(join(tmpdir(), 'macup-508-')),
-  exec: EXEC,
-  log: LOG,
-  signal: new AbortController().signal,
-  pluginContext: { exec: EXEC, log: LOG, signal: new AbortController().signal },
-  resolvePaths: () => ({
-    applistPath: `${MISSING}/applist.yaml`,
-    configDir: MISSING,
-    backupDir: `${MISSING}/backups`,
-    source: 'home-macup' as const,
-    explicit: false,
-  }),
-  getStore: async () => ({
-    list: () => [],
-    add: () => ({ added: [], skipped: [] }),
-    save: async () => ({ changed: false }),
-  }),
-} as unknown as CliDeps;
-
+let deps: CliDeps;
 const savedExitCode = process.exitCode;
+beforeEach(() => {
+  deps = sandbox(mkdtempSync(join(tmpdir(), 'macup-508-')));
+});
 afterEach(() => {
+  rmSync(deps.home, { recursive: true, force: true });
   process.exitCode = savedExitCode;
   vi.restoreAllMocks();
 });
@@ -73,7 +81,7 @@ describe('under the json bit, the ui/log seam places each verb’s output (#508)
     { verb: 'logo', write: () => runLogo({}, deps), line: /\S/ },
     { verb: 'check', write: () => run(buildCheckCommand(deps), []), line: /up to date/ },
     { verb: 'plugins', write: () => runPlugins({}, deps, []), line: /all/ },
-    { verb: 'config', write: () => runConfig({}, deps), line: new RegExp(MISSING) },
+    { verb: 'config', write: () => runConfig({}, deps), line: /no-config/ },
     { verb: '--version', write: async () => printVersionSplash(deps), line: /macup/ },
     {
       verb: 'install-completions',

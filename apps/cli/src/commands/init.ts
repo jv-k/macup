@@ -134,8 +134,8 @@ export function buildInitCommand(deps: CliDeps) {
       }
 
       // The snippet is the run's payload, so it keeps stdout under --json. It ends
-      // in a newline, and printDirect ends the line itself.
-      printDirect(renderInitSnippet(shellArg).trimEnd());
+      // in one newline, which printDirect writes itself, so only that one comes off.
+      printDirect(renderInitSnippet(shellArg).replace(/\n$/, ''));
     },
   });
 }

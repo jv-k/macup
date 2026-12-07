@@ -747,6 +747,23 @@ function useRunLog(session: DashboardSession): {
 }
 
 /** The whole dashboard surface. */
+// PROTOTYPE (prototype/plugin-controls, owner 2026-12-07): where the section
+// control and the Update buttons sit. Start with MACUP_PROTO_CONTROLS set to
+// one of these, and press F9 to cycle. Not for main.
+const PROTO_CONTROLS = ['header', 'top-card', 'bottom-card', 'top-bare', 'bottom-bare'] as const;
+type ProtoControls = (typeof PROTO_CONTROLS)[number];
+const PROTO_NAMES: Record<ProtoControls, string> = {
+  header: 'A: in the table header (today)',
+  'top-card': 'B: own card, top',
+  'bottom-card': 'C: own card, bottom',
+  'top-bare': 'D: top, no card',
+  'bottom-bare': 'E: bottom, no card',
+};
+const protoStart = (): ProtoControls => {
+  const v = process.env.MACUP_PROTO_CONTROLS as ProtoControls | undefined;
+  return v !== undefined && PROTO_CONTROLS.includes(v) ? v : 'header';
+};
+
 export function Dashboard({
   tabs: firstTabs,
   plugins,
@@ -808,6 +825,7 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
+  const [protoAt, setProtoAt] = useState<ProtoControls>(protoStart);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -869,7 +887,17 @@ export function Dashboard({
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
-  const [first, moveView] = useMovableWindow(at, split.table, rows.length);
+  // PROTOTYPE: outside the header, the controls give the table their header
+  // row, and an own card takes its border and a gap from it.
+  const protoTable = tabId !== BUNDLES_TAB && search.overlay === undefined;
+  const protoInHeader = protoAt === 'header' || !protoTable;
+  const protoCard = protoAt === 'top-card' || protoAt === 'bottom-card';
+  const tableSpan = protoInHeader
+    ? split.table
+    : split.table +
+      CARD_HEADER_ROWS -
+      (protoCard ? CARD_BORDER_ROWS + CARD_HEADER_ROWS + fit.gap : CARD_HEADER_ROWS);
+  const [first, moveView] = useMovableWindow(at, tableSpan, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
   // The loading card closes by itself once every plugin has answered or run
   // out of time. Later checks show on the activity line instead.
@@ -1202,7 +1230,7 @@ export function Dashboard({
       case 'theme':
         return themes.step(action.step);
       case 'move':
-        return setCursor(scrollTo(action.move, at, rows.length, split.table));
+        return setCursor(scrollTo(action.move, at, rows.length, tableSpan));
       case 'scroll':
         if (action.pane === 'drawer') return drawer.scroll(action.move);
         if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
@@ -1238,7 +1266,7 @@ export function Dashboard({
       case 'mark': {
         const row = rows[at];
         if (row !== undefined) marks.toggle(row.key);
-        return setCursor(scrollTo('row-down', at, rows.length, split.table));
+        return setCursor(scrollTo('row-down', at, rows.length, tableSpan));
       }
       // Alt with U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
@@ -1317,6 +1345,14 @@ export function Dashboard({
   useKeyboard(
     (key) => {
       setAlt(altHeld(key));
+      if (key.name === 'f9') {
+        if (key.eventType !== 'release')
+          setProtoAt(
+            (v) =>
+              PROTO_CONTROLS[(PROTO_CONTROLS.indexOf(v) + 1) % PROTO_CONTROLS.length] ?? 'header',
+          );
+        return;
+      }
       if (key.eventType !== 'release' && !isModifier(key)) press(key);
     },
     { release: true },
@@ -1348,7 +1384,7 @@ export function Dashboard({
   // The wheel over the package card, or a drag on its thumb, moves its view,
   // and the cursor stays in the view it lands on.
   const viewTo = (top: number) =>
-    setCursor(cursorInView(at, moveView(top), split.table, rows.length));
+    setCursor(cursorInView(at, moveView(top), tableSpan, rows.length));
 
   // The wheel over the bundles card moves its view, and the cursor stays in
   // the view it lands on, as on the package card (#543).
@@ -1423,6 +1459,8 @@ export function Dashboard({
       split.table -
       (onBundles ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0)
     : overlayRows(fit, split.table);
+  const tableCardRows =
+    table && !protoInHeader ? cardRows - CARD_HEADER_ROWS - (split.table - tableSpan) : cardRows;
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
   // The package card's title: what the card shows, and where a longer list is.
   const cardTitle = overlay
@@ -1595,23 +1633,94 @@ export function Dashboard({
     ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
     : detailStrip({ row: rows[at], marked: marks.marked.size, width: tableContent, colors: theme });
 
+  // The section control and the Update buttons: in the table card's header,
+  // or, in the prototype, in a card or a bare row of their own.
+  const controlsRow = (
+    <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+      {trackable ? (
+        <Segments
+          segments={segments}
+          active={view === 'installed' ? 1 : 0}
+          cap={capFor(BUTTON_KEYS.view)}
+          colors={theme}
+          onPick={(i) => pickView(i === 1)}
+        />
+      ) : null}
+      <box flexGrow={1} />
+      {filterText === '' ? null : (
+        <text wrapMode="none" fg={theme.selection}>
+          {`${filterText}${spaces(CONTROL_GAP)}`}
+        </text>
+      )}
+      <HeaderButton
+        label={updateLabel}
+        cap={capFor(BUTTON_KEYS.update)}
+        live={canUpdate}
+        colors={theme}
+        onPress={() => pressButton(BUTTON_KEYS.update)}
+      />
+      <text>{spaces(CONTROL_GAP)}</text>
+      <HeaderButton
+        label={updateAllLabel}
+        cap={capFor(BUTTON_KEYS.updateAll)}
+        live={outdated.length > 0 && running === undefined}
+        colors={theme}
+        onPress={() => pressButton(BUTTON_KEYS.updateAll)}
+      />
+      {showCounter ? (
+        <text wrapMode="none" fg={theme.muted}>
+          {`${spaces(CONTROL_GAP)}${counterText}`}
+        </text>
+      ) : null}
+    </box>
+  );
+  // PROTOTYPE: the controls' own card, or their bare row, above or below.
+  const protoControls = protoCard ? (
+    <Card
+      rows={CARD_HEADER_ROWS}
+      focused={false}
+      gap={protoAt === 'top-card' ? fit.barGap : fit.gap}
+      colors={theme}
+    >
+      {controlsRow}
+    </Card>
+  ) : (
+    <box
+      flexShrink={0}
+      marginTop={protoAt === 'top-bare' ? fit.barGap : 0}
+      paddingLeft={(screenInner(width) - content) / 2}
+      paddingRight={(screenInner(width) - content) / 2}
+    >
+      {controlsRow}
+    </box>
+  );
+  const protoTop = table && (protoAt === 'top-card' || protoAt === 'top-bare');
+  const protoBottom = table && (protoAt === 'bottom-card' || protoAt === 'bottom-bare');
+
   // The package card and the Selected card under it.
   const cards = (
     <>
+      {protoTop ? protoControls : null}
       <Card
         title={cardTitle}
         focused={!scrolling}
-        rows={cardRows}
-        gap={fit.barGap}
+        rows={tableCardRows}
+        gap={
+          protoAt === 'top-card' && table
+            ? fit.gap
+            : protoAt === 'top-bare' && table
+              ? 0
+              : fit.barGap
+        }
         onMouseDown={keepLayer}
         colors={theme}
         {...(table
           ? scrollable(
               {
                 length: rows.length,
-                size: split.table,
+                size: tableSpan,
                 first,
-                offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
+                offset: (protoInHeader ? CARD_HEADER_ROWS : 0) + TABLE_HEAD_ROWS,
               },
               viewTo,
             )
@@ -1660,43 +1769,7 @@ export function Dashboard({
           />
         ) : (
           <>
-            <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-              {trackable ? (
-                <Segments
-                  segments={segments}
-                  active={view === 'installed' ? 1 : 0}
-                  cap={capFor(BUTTON_KEYS.view)}
-                  colors={theme}
-                  onPick={(i) => pickView(i === 1)}
-                />
-              ) : null}
-              <box flexGrow={1} />
-              {filterText === '' ? null : (
-                <text wrapMode="none" fg={theme.selection}>
-                  {`${filterText}${spaces(CONTROL_GAP)}`}
-                </text>
-              )}
-              <HeaderButton
-                label={updateLabel}
-                cap={capFor(BUTTON_KEYS.update)}
-                live={canUpdate}
-                colors={theme}
-                onPress={() => pressButton(BUTTON_KEYS.update)}
-              />
-              <text>{spaces(CONTROL_GAP)}</text>
-              <HeaderButton
-                label={updateAllLabel}
-                cap={capFor(BUTTON_KEYS.updateAll)}
-                live={outdated.length > 0 && running === undefined}
-                colors={theme}
-                onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-              />
-              {showCounter ? (
-                <text wrapMode="none" fg={theme.muted}>
-                  {`${spaces(CONTROL_GAP)}${counterText}`}
-                </text>
-              ) : null}
-            </box>
+            {protoInHeader ? controlsRow : null}
             <TableHead
               columns={columns}
               widths={widths}
@@ -1715,14 +1788,14 @@ export function Dashboard({
                   trackable,
                   spinner,
                 })}
-                rows={split.table}
+                rows={tableSpan}
                 width={tableContent}
                 indent={ROW_MARKER}
                 colors={theme}
               />
             ) : (
               rows
-                .slice(first, first + split.table)
+                .slice(first, first + tableSpan)
                 .map((row, i) => (
                   <TableRow
                     key={row.key}
@@ -1752,6 +1825,7 @@ export function Dashboard({
           rest={selectedRows.rest}
         />
       ) : null}
+      {protoBottom ? protoControls : null}
     </>
   );
 
@@ -1874,6 +1948,11 @@ export function Dashboard({
           colors={theme}
           onPress={pressHint}
         />
+      </box>
+      <box position="absolute" bottom={0} right={SCREEN_PADDING}>
+        <text wrapMode="none" fg={theme.screen ?? '#000000'} bg={theme.accent}>
+          {` PROTOTYPE ${PROTO_NAMES[protoAt]}  F9 next `}
+        </text>
       </box>
       {window}
       {shownWindow === undefined && infoFloats ? (

@@ -198,7 +198,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, a bundle open',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 4);
+      await onBundle(view, 6);
       await view.press(() => view.mockInput.pressEnter());
     },
   },
@@ -206,7 +206,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, install preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 4);
+      await onBundle(view, 6);
       await pressAlt(view, 'i');
       await view.answer();
     },
@@ -215,7 +215,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, back-out preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 5);
+      await onBundle(view, 7);
       await pressAlt(view, 'x');
       await view.answer();
     },
@@ -235,7 +235,7 @@ const SCENES: readonly Scene[] = [
     name: 'drawer, with output',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 5);
+      await onBundle(view, 7);
       await pressAlt(view, 'x');
       await view.answer();
       await pressKey(view, 'y');

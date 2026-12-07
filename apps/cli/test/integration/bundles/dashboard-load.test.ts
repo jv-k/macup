@@ -59,7 +59,9 @@ describe('loadBundles', () => {
     };
     const entries = await loadBundles(input, await openAdoptedSet(store, input));
 
-    const [kept, lost] = entries;
+    // The starter bundles come first, from the catalog, and the dangling ones after.
+    const kept = entries.find((e) => e.name === 'kept');
+    const lost = entries.find((e) => e.name === 'lost');
     expect(kept).toMatchObject({
       name: 'kept',
       source: 'file',
@@ -73,7 +75,7 @@ describe('loadBundles', () => {
     expect(lost?.source).toBeUndefined();
   });
 
-  it('lists a starter bundle only once the applist adopts it (ADR 0095)', async () => {
+  it('lists every starter bundle with a built-in source, adopted or not (ADR 0095, #675)', async () => {
     const store = await writeApplistStore(home, 'bundles: [design]\n');
     const input = {
       store,
@@ -87,7 +89,9 @@ describe('loadBundles', () => {
     const entries = await loadBundles(input, await openAdoptedSet(store, input));
 
     expect(entries.map((e) => [e.name, e.source, e.adopted])).toEqual([
+      ['cli-essentials', 'built-in', false],
       ['design', 'built-in', true],
+      ['web-dev', 'built-in', false],
     ]);
   });
 

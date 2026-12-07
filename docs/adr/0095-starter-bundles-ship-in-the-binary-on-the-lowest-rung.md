@@ -38,6 +38,7 @@ vanish. A starter cannot vanish while the same macup runs, so a hand-written bun
 **The Dashboard's BUNDLES tab lists a starter only once the applist adopts it**, and then with the
 `built-in` source. The tab is where a person works on their own bundles, and three rows nobody
 chose would push those down on every machine. The wizard (#509) is where a person picks a starter.
+(Amended below, #675: the tab lists every starter, adopted or not.)
 
 ## Alternatives
 
@@ -51,7 +52,8 @@ chose would push those down on every machine. The wizard (#509) is where a perso
 - Keeping `extends` off the starters, as it is kept off the cache. The reason for that rule does
   not hold for a definition that ships in the program.
 - Listing every starter in the BUNDLES tab, as `bundle list` does. It puts the same three rows
-  above a person's own bundles on every machine, and takes the tab's empty state away.
+  above a person's own bundles on every machine, and takes the tab's empty state away. (Taken
+  after all, amended below, #675.)
 
 ## Consequences
 
@@ -64,3 +66,19 @@ as a moved bundle on the next run after an upgrade, through ADR 0063's warning, 
 
 ADR 0062 is amended: its ladder gains the built-in rung, and CONTEXT.md's bundle definition gains
 a fourth source.
+
+## Amendment: the BUNDLES tab lists every starter (2026-12-07, #675)
+
+The decision above kept a starter off the Dashboard's BUNDLES tab until the applist adopts it. A
+person who never ran the wizard then had nowhere in the Dashboard to find a starter or preview
+what it installs.
+
+The tab now lists all three starters with the `built-in` source whether or not the applist adopts
+them (#675). `loadBundles` no longer filters the catalog, so every bundle `bundle list` shows has a
+row, beside the adopted references the catalog does not hold. An unadopted starter reads `Not
+adopted`, as an unadopted file does, and its install preview is the way to try one. While macup
+ships starters, the tab is never empty, so its empty state no longer shows.
+
+Alternatives considered: keep the filter and point the empty state at `bundle list`. Rejected
+because the tab is where a person previews and installs a bundle, and a starter they cannot see
+there is one they cannot preview there.

@@ -164,7 +164,7 @@ describe('the mouse', () => {
   // bundles outgrow it, or a wheel that moves the view and leaves the cursor
   // out of it.
   it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
-    // At 120 by 16 the card shows 3 of the 7 bundles.
+    // At 120 by 16 the card shows 3 of the 10 bundles, the three starters counted.
     const view = await renderDashboard(120, 16, BUNDLED);
     try {
       await openTab(view, TAB.bundles);
@@ -172,11 +172,11 @@ describe('the mouse', () => {
       const base = locate(view, ' base ');
       expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([base.y]);
 
-      // Three rows a notch, the cursor past its context row, and the thumb at the foot.
+      // Three rows a notch, the cursor past its context row, and the thumb partway down.
       await gesture(view, (m) => m.scroll(base.x, base.y, 'down'));
-      expect(view.captureCharFrame()).toContain('Bundles 4–6 / 7');
-      expect(cursorLine(view)).toContain('stack');
-      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([locate(view, 'team').y]);
+      expect(view.captureCharFrame()).toContain('Bundles 4–6 / 10');
+      expect(cursorLine(view)).toMatch(/editors +inline/);
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([locate(view, 'inline').y]);
     } finally {
       await view.dispose();
     }

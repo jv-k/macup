@@ -358,9 +358,7 @@ export async function planBackout(
   const bundle = applistRef ?? stateKey;
   if (bundle === undefined) {
     if (unresolved !== undefined) throw unresolved;
-    throw new ErrUsage(
-      `bundle "${ref}" is not adopted here: it is not under bundles: in the applist, and state.yaml has no last-known set for it.`,
-    );
+    throw new ErrUsage(`bundle "${ref}" is not adopted`);
   }
   const lastKnown = known?.lastKnown.packages ?? [];
   // A bundle only in state.yaml uses its last-known set alone (ADR 0082

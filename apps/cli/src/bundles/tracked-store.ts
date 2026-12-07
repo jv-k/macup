@@ -143,8 +143,8 @@ function withBundlePins(
   const flat = copyScope(base);
   const layers = new Map([...(base.bySubtype ?? [])].map(([id, l]) => [id, copyScope(l)]));
   const ids = (names: Iterable<string>) => new Set([...names].map((n) => identity(pluginId, n)));
-  // The applist's own pins, by identity, so a bundle never overrides one
-  // whatever the spelling, and a flat applist pin also beats a layered one.
+  // The applist's own pins, by identity, so a bundle never overrides one on
+  // its key whatever the spelling, and a flat applist pin also beats a layered one.
   const applistFlat = ids(base.pinned.keys());
   const taken = new Set<string>();
   for (const bundle of adopted.bundles) {
@@ -157,14 +157,15 @@ function withBundlePins(
         bundle.packages.find(
           (p) => p.id !== undefined && p.target === pluginId && p.name === pin.name,
         )?.id ?? pin.name;
-      const pinIds = new Set([pin.name, pinKey].map((n) => identity(pluginId, n)));
-      const slot = `${subtype ?? ''}\0${identity(pluginId, pinKey)}`;
+      // Only an applist pin on the key itself cancels the bundle pin. One on
+      // the label it was re-keyed from stays keyed as written, so it holds only
+      // a listed app of that name and must not cancel the id pin (#525).
+      const pinIdentity = identity(pluginId, pinKey);
+      const slot = `${subtype ?? ''}\0${pinIdentity}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
       const applistLayerIds =
         applistLayer === undefined ? new Set<string>() : ids(applistLayer.pinned.keys());
-      const inApplist = [...pinIds].some(
-        (pinId) => applistFlat.has(pinId) || applistLayerIds.has(pinId),
-      );
+      const inApplist = applistFlat.has(pinIdentity) || applistLayerIds.has(pinIdentity);
       if (inApplist || taken.has(slot)) continue;
       taken.add(slot);
       if (subtype === undefined) {

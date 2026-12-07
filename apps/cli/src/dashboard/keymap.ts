@@ -744,14 +744,14 @@ const dialog = (
   quits(layer),
 ];
 
-/** Each menu's layer, and the ids of the entries its keys run. */
-interface MenuEntries {
+/** The id of each menu's entries, by the menu's layer. */
+interface MenuEntryId {
   readonly actions: ActionId;
   readonly refresh: RefreshId;
 }
 
 /** A menu's layer, which names the kinds of the actions its keys send (#683). */
-type MenuLayer = Extract<LayerId, keyof MenuEntries>;
+type MenuLayer = Extract<LayerId, keyof MenuEntryId>;
 
 /** The action a menu's key sends for `part`, whose kind is the menu's layer then the part. */
 type MenuAction<L extends MenuLayer, Part extends string> = Extract<
@@ -763,11 +763,11 @@ type MenuAction<L extends MenuLayer, Part extends string> = Extract<
  * What a menu's keys send. Each kind comes from the menu's layer, so the
  * typecheck refuses one menu's actions passed to the other's factory (#683).
  */
-export interface MenuActs<L extends MenuLayer> {
+interface MenuActs<L extends MenuLayer> {
   readonly close: MenuAction<L, 'close'>;
   readonly move: (step: 1 | -1) => MenuAction<L, 'move'>;
   readonly run: MenuAction<L, 'run'>;
-  readonly key: (id: MenuEntries[L]) => MenuAction<L, 'key'>;
+  readonly key: (id: MenuEntryId[L]) => MenuAction<L, 'key'>;
 }
 
 /**
@@ -779,7 +779,7 @@ export interface MenuActs<L extends MenuLayer> {
  */
 const menu = <L extends MenuLayer>(
   layer: L,
-  keys: Readonly<Record<MenuEntries[NoInfer<L>], MenuKey>>,
+  keys: Readonly<Record<MenuEntryId[NoInfer<L>], MenuKey>>,
   live: (mode: Mode) => boolean,
   acts: MenuActs<NoInfer<L>>,
 ): Binding[] => [
@@ -814,7 +814,7 @@ const menu = <L extends MenuLayer>(
     hint: { cap: 'enter', word: 'Run' },
     help: HELP.open,
   },
-  ...(Object.entries(keys) as [MenuEntries[L], MenuKey][]).map(
+  ...(Object.entries(keys) as [MenuEntryId[L], MenuKey][]).map(
     ([id, { key, help }]): Binding => ({
       layer,
       takes: typed(key),
@@ -825,6 +825,9 @@ const menu = <L extends MenuLayer>(
   ),
   quits(layer),
 ];
+
+/** The menu factory's type, which the type-level test calls to prove it refuses a swapped kind (#683). */
+export type MenuFactory = typeof menu;
 
 /**
  * Every binding, in the order the hint line shows them. The help lists its

@@ -1766,11 +1766,6 @@ export function Dashboard({
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
-        <text wrapMode="none" fg={theme.muted}>
-          {`Showing:${spaces(CONTROL_GAP)}`}
-        </text>
-      ) : null}
-      {trackable ? (
         <Segments
           segments={segments}
           active={view === 'installed' ? 1 : 0}
@@ -1916,7 +1911,7 @@ export function Dashboard({
         ) : (
           <>
             {protoFolder ? (
-              <Card rows={CARD_HEADER_ROWS} focused={false} colors={theme}>
+              <Card title="Display" rows={CARD_HEADER_ROWS} focused={false} colors={theme}>
                 {protoViewRow}
               </Card>
             ) : protoInHeader ? (
@@ -1986,7 +1981,12 @@ export function Dashboard({
               flexDirection="column"
               flexShrink={0}
             >
-              <Card rows={DETAIL_LINES + DIVIDER_ROWS} focused={false} colors={theme}>
+              <Card
+                title="Actions"
+                rows={DETAIL_LINES + DIVIDER_ROWS}
+                focused={false}
+                colors={theme}
+              >
                 <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
                   <HeaderButton
                     label={updateLabel}

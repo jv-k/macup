@@ -1,6 +1,8 @@
 // A faked terminal, for a test that runs code which asks a process stream's
 // `isTTY` itself.
 
+import { afterEach, beforeEach } from 'vitest';
+
 /** Which process streams read as a terminal, and which do not. A stream left out keeps its own. */
 export type FakeTty = Partial<Record<'stdin' | 'stdout' | 'stderr', boolean>>;
 
@@ -27,4 +29,19 @@ export function fakeTerminal(tty: FakeTty = { stdout: true, stderr: true }): () 
       else Reflect.deleteProperty(s, 'isTTY');
     });
   };
+}
+
+/**
+ * {@link fakeTerminal} for every test in the enclosing `describe`, undone after
+ * each. Call it once at the describe's top level, or at the file's for every
+ * test in it; the hooks it registers belong to that suite.
+ */
+export function fakeTerminalEach(tty?: FakeTty): void {
+  let restore = () => {};
+
+  beforeEach(() => {
+    restore = fakeTerminal(tty);
+  });
+
+  afterEach(() => restore());
 }

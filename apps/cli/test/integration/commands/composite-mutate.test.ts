@@ -28,7 +28,7 @@ import type {
 import { captureConsole } from '../../fixtures/fake-plugin';
 import { underJson } from '../../fixtures/json-output';
 import { commandsRun, lsappinfo, queuedRunner } from '../../fixtures/open-apps';
-import { fakeTerminal } from '../../fixtures/terminal';
+import { fakeTerminal, fakeTerminalEach } from '../../fixtures/terminal';
 
 let workDir: string;
 let applistPath: string;
@@ -170,22 +170,12 @@ function mutatedNames(verb: MutationMode, plugin: Plugin): string[] {
   return (plugin[verb] as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[1][0].name);
 }
 
-// The composite confirms on a TTY; a piped run never prompts. Each command
-// block calls this once, beside captureConsole, so its runs are piped.
-function pipeStdout(): void {
-  let restoreTerminal = () => {};
-
-  beforeEach(() => {
-    restoreTerminal = fakeTerminal({ stdout: false });
-  });
-
-  afterEach(() => restoreTerminal());
-}
-
 describe('all update continues within and across backends, and reports (#164)', () => {
   const verb = 'update';
   const io = captureConsole();
-  pipeStdout();
+  // The composite confirms on a TTY; a piped run never prompts. Each command
+  // block fakes a pipe beside captureConsole, so its runs are piped.
+  fakeTerminalEach({ stdout: false });
 
   it('attempts the rest of a constituent batch after one ref fails, classifies each from the after listing, and exits 1', async () => {
     const store = await storeWith('');
@@ -435,7 +425,7 @@ describe('all update continues within and across backends, and reports (#164)', 
 describe('all install continues within and across backends, distinguishes already-present, and reports (#165)', () => {
   const verb = 'install';
   const io = captureConsole();
-  pipeStdout();
+  fakeTerminalEach({ stdout: false });
 
   it('attempts the rest of a constituent batch after one ref fails, tells already-present from installed by the listings, and exits 1', async () => {
     const store = await storeWith('brew:\n  formulas:\n    - git\n    - jq\n    - fd\n');
@@ -693,7 +683,7 @@ describe('all install continues within and across backends, distinguishes alread
 // (ADR 0052). Install selects them from the applist and names them all.
 describe('all install and update under --dry-run emit the report (ADR 0056)', () => {
   const io = captureConsole();
-  pipeStdout();
+  fakeTerminalEach({ stdout: false });
   const npmDown = { pluginId: 'npm', ref: { kind: 'npm', name: 'left-pad' }, outcome: 'failed' };
 
   it.each([
@@ -776,7 +766,7 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
 
 describe('all update --no-defer and --yes (#254)', () => {
   captureConsole();
-  pipeStdout();
+  fakeTerminalEach({ stdout: false });
 
   // --no-defer asks once after the plan, then quits before the batch. --yes
   // asks nothing, which also skips the confirmation a terminal would show:

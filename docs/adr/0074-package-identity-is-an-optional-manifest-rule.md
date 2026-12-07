@@ -97,3 +97,24 @@ an App Store app be either its app id or its label.
   app of that name.
 
 Nothing is rewritten: the applist and the bundles keep the key the user wrote.
+
+## Amendment: an applist pin on an App Store label no longer cancels a bundle's id pin (2026-12-07, #525)
+
+This replaces "An applist pin on the label also wins over it" in the #485 amendment. `withBundlePins`
+dropped a bundle pin when the applist pinned either the label or the id it was keyed by. The applist
+keeps a label pin as written, so when `mas list` prints the app under another name that pin matched
+nothing, and with the bundle pin gone `update` held nothing: an applist `Slides: 12.0.0` cancelled a
+bundle pin `Slides: 13.0.0` on 409183694, which `mas list` prints as `Keynote`.
+
+The owner chose to stop cancelling.
+
+- **Only an applist pin on the key the bundle pin is keyed by cancels it.** For a re-keyed App Store
+  pin that is the id, matched by Package identity as before. An applist pin on the label cancels
+  nothing, so the bundle's id pin holds the app.
+- **An applist label pin still holds a listed app of that name.** Both pins stay in the policy, and
+  `policyLookups` tries the same spelling before the id, so when `mas list` prints the label the
+  applist pin wins there.
+- **Pins that are not re-keyed are unchanged.** Their key is their name, so an applist pin on the
+  same name, or one with the same identity, still wins.
+
+An applist label pin does not take over the bundle's id. That alternative was deferred in #525.

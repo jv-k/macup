@@ -22,7 +22,7 @@ import { runUndoAction } from '../../../src/commands/undo';
 import { completionScript } from '../../../src/completions';
 import { underJson } from '../../fixtures/json-output';
 import { captureStreams } from '../../fixtures/streams';
-import { missingConfig, runDef, stubCliDeps } from '../../fixtures/stub-cli-deps';
+import { absentConfigPaths, runDef, stubCliDeps } from '../../fixtures/stub-cli-deps';
 
 // A fresh sandbox per test (docs/TESTING_STRATEGY.md): its home takes the
 // completion script install-completions writes, and its config dir does not
@@ -34,7 +34,7 @@ function sandbox(home: string): CliDeps {
     platform: 'darwin',
     env: {},
     home,
-    resolvePaths: missingConfig(join(home, 'no-config')),
+    resolvePaths: absentConfigPaths(join(home, 'no-config')),
   });
 }
 

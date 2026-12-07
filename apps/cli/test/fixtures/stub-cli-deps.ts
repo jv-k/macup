@@ -4,6 +4,8 @@
 // that does not exist, and a store that tracks nothing and saves nothing. A
 // suite overrides only the fields its verbs read beyond these.
 
+import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type CommandDef, runCommand } from 'citty';
 import type { CliDeps } from '../../src/cli/types';
@@ -18,7 +20,7 @@ const LOG = { info() {}, warn() {}, error() {}, debug() {} };
  * A `resolvePaths` that points at `configDir`, which the caller keeps absent,
  * so a verb finds no applist, no backups and nothing to scan.
  */
-export function missingConfig(configDir: string): () => unknown {
+export function absentConfigPaths(configDir: string): CliDeps['resolvePaths'] {
   return () => ({
     applistPath: join(configDir, 'applist.yaml'),
     configDir,
@@ -32,12 +34,13 @@ export function missingConfig(configDir: string): () => unknown {
  * Fields to replace. A stub may be partial (a store with only the methods a
  * verb calls), so the values are unchecked, but the keys must be `CliDeps`'s.
  */
-export type StubOverrides = { readonly [K in keyof CliDeps]?: unknown };
+type StubOverrides = { readonly [K in keyof CliDeps]?: unknown };
 
 /**
  * The stub deps with `overrides` laid over them. The plugin context shares the
  * stub runner, logger and signal, so a verb that probes a registry plugin
- * reaches the same stubs the host does.
+ * reaches the same stubs the host does. The default config dir is a fresh
+ * path under the OS temp dir that nothing creates, so no two runs share one.
  */
 export function stubCliDeps(overrides: StubOverrides = {}): CliDeps {
   const signal = new AbortController().signal;
@@ -47,7 +50,7 @@ export function stubCliDeps(overrides: StubOverrides = {}): CliDeps {
     log: LOG,
     signal,
     pluginContext: { exec: EXEC, log: LOG, signal },
-    resolvePaths: missingConfig('/tmp/nonexistent'),
+    resolvePaths: absentConfigPaths(join(tmpdir(), `macup-stub-${randomUUID()}`, 'no-config')),
     getStore: async () => ({
       list: () => [],
       add: () => ({ added: [], skipped: [] }),

@@ -13,12 +13,12 @@ import { buildInitCommand, renderInitSnippet } from '../../../src/commands/init'
 import { SUPPORTED_SHELLS } from '../../../src/commands/shell';
 import { runDef, stubCliDeps } from '../../fixtures/stub-cli-deps';
 
-// Bare `macup init` now scaffolds (#14), so the command needs deps. The stub's
+// Bare `macup init` scaffolds (#14), so the command needs deps. The stub's
 // empty registry means the scan finds nothing, which keeps these
-// argument-handling tests away from the filesystem — the scaffolder has its own
-// suite. The scan is empty, so nothing is written, but the store is still
-// opened on the non-dry-run path, so that a corrupt or missing applist surfaces
-// rather than being masked by "nothing found" (found in review).
+// argument-handling tests away from the filesystem: the scaffolder has its own
+// suite. The stub store still answers, because the non-dry-run path opens it
+// even when the scan is empty, so that a corrupt or missing applist surfaces
+// rather than being masked by "nothing found".
 async function runInit(rawArgs: string[]): Promise<void> {
   await runDef(buildInitCommand(stubCliDeps()), rawArgs);
 }

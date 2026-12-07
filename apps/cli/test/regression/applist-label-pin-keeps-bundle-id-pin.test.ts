@@ -28,6 +28,6 @@ describe('an applist pin on an App Store label (#525)', () => {
 
     expect(r.code).toBe(0);
     expect(r.stdout).toContain('Pinned (skipping): Keynote@13.0.0');
-    expect(machine.ran('mas upgrade')).toBe(false);
+    expect(machine.outdated.has('409183694')).toBe(true);
   });
 });

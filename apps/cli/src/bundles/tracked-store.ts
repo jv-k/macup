@@ -160,12 +160,12 @@ function withBundlePins(
       // Only an applist pin on the key itself cancels the bundle pin. One on
       // the label it was re-keyed from stays keyed as written, so it holds only
       // a listed app of that name and must not cancel the id pin (#525).
-      const pinId = identity(pluginId, pinKey);
-      const slot = `${subtype ?? ''}\0${pinId}`;
+      const pinIdentity = identity(pluginId, pinKey);
+      const slot = `${subtype ?? ''}\0${pinIdentity}`;
       const applistLayer = subtype === undefined ? undefined : base.bySubtype?.get(subtype);
       const applistLayerIds =
         applistLayer === undefined ? new Set<string>() : ids(applistLayer.pinned.keys());
-      const inApplist = applistFlat.has(pinId) || applistLayerIds.has(pinId);
+      const inApplist = applistFlat.has(pinIdentity) || applistLayerIds.has(pinIdentity);
       if (inApplist || taken.has(slot)) continue;
       taken.add(slot);
       if (subtype === undefined) {

@@ -94,7 +94,7 @@ export const GLYPHS = {
 export const WORDMARK_STOPS: readonly string[] = ['#ffd866', '#a9dc76', '#78dce8', '#ab9df2'];
 
 /** A 24-bit foreground parameter, `38;2;r;g;b`, from its red, green and blue. */
-export const rgbParams = (r: number, g: number, b: number): string =>
+const rgbParams = (r: number, g: number, b: number): string =>
   `38;2;${[r, g, b].map((v) => Math.round(v)).join(';')}`;
 
 /** The dashboard spinner's frames, in turn, while a verb runs. */
@@ -613,12 +613,14 @@ export function params256(params: string): string {
 }
 
 /**
- * One colour parameter at the run's colour depth, as {@link setTrueColor}
- * set it: kept on a terminal that draws 24-bit colour, else
- * {@link params256}. For a colour that is no theme role, such as the
- * wordmark's gradient (#582).
+ * A foreground colour from its red, green and blue, at the run's colour
+ * depth, as {@link setTrueColor} set it: 24-bit on a terminal that draws it,
+ * else {@link params256}. The one way a colour that is no theme role, such as
+ * the wordmark's gradient (#582) or the Apple's cube (#650), reaches the
+ * terminal, so no caller can miss the fallback (#661).
  */
-export function atRunDepth(params: string): string {
+export function rgbAtRunDepth(r: number, g: number, b: number): string {
+  const params = rgbParams(r, g, b);
   return activeTrueColor ? params : params256(params);
 }
 

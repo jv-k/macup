@@ -16,7 +16,7 @@
 
 import pkg from '../../package.json';
 import { renderAppleLogo } from '../ui/logo';
-import { atRunDepth, rgbParams } from '../ui/theme';
+import { rgbAtRunDepth } from '../ui/theme';
 import { type BrandCell, WORDMARK_WIDTH, wordmark } from '../ui/wordmark';
 
 export { type BrandCell, WORDMARK_WIDTH, wordmark };
@@ -61,7 +61,7 @@ function brightColour(random: () => number): string {
       number,
     ];
     if (r + g + b >= BRIGHT)
-      return atRunDepth(rgbParams(CUBE[r] as number, CUBE[g] as number, CUBE[b] as number));
+      return rgbAtRunDepth(CUBE[r] as number, CUBE[g] as number, CUBE[b] as number);
   }
 }
 

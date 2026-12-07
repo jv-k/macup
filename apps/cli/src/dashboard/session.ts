@@ -48,6 +48,7 @@ import {
   planBundleInstall,
 } from '../bundles/install';
 import { type BundleDeps, pluginsOf } from '../bundles/machine';
+import { removalVerdict } from '../bundles/package';
 import type { PackageRecord } from '../bundles/state';
 import type { TrackedRound } from '../bundles/tracked-store';
 import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
@@ -80,10 +81,8 @@ import {
   type MutateVerb,
   type PolicyStore,
   explicitRef,
-  failureForRef,
   infoCommandLine,
   planInstall,
-  refKey,
   resolveInfoCommand,
   runBatch,
   runInfoCommand,
@@ -887,7 +886,7 @@ export class DashboardSession {
         onAttempt: this.attempt(plugin, 'uninstall', changing),
         ...(removing === undefined ? {} : { elevation: removing }),
       });
-      const gone = this.recordRemoval(id, refs, removed);
+      const gone = this.recordRemoval(plugin, refs, removed);
       if (verb === 'uninstall' || gone.length === 0) continue;
       const placed = await runBatch(plugin, this.ctx, 'install', gone, {
         before: removed.after ?? [],
@@ -949,28 +948,28 @@ export class DashboardSession {
     };
   }
 
-  // Judge a removal by the listing after it: a ref still installed failed,
-  // with the backend's message where it gave one. Says each outcome, keeps
-  // it for the exit report, and returns the refs that are gone.
+  // Judge each removal by the verdict the bundle back-out shares (#572).
+  // The uninstall report has no `refused`, so a refused ref is failed with
+  // the backend's message. Says each outcome, keeps it for the exit report,
+  // and returns the refs that are gone.
   private recordRemoval(
-    pluginId: string,
+    plugin: Plugin,
     refs: readonly PackageRef[],
-    { run, failures, after }: BatchResult,
+    batch: BatchResult,
   ): PackageRef[] {
+    const pluginId = plugin.manifest.id;
     const gone: PackageRef[] = [];
     const entries = refs.map((ref): PackageOutcomeEntry<UninstallOutcome> => {
-      const failure = failureForRef(failures, ref)?.message;
-      const stays = after?.find((s) => refKey(s.ref) === refKey(ref))?.installed === true;
-      if (run.kind === 'failed' || failure !== undefined || stays) {
-        const detail = failure ?? (run.kind === 'failed' ? run.reason : 'Still installed');
-        return { pluginId, ref, outcome: 'failed', detail };
+      const verdict = removalVerdict(plugin, ref, batch);
+      if (verdict.outcome !== 'removed') {
+        return { pluginId, ref, outcome: 'failed', detail: verdict.detail };
       }
       gone.push(ref);
       return { pluginId, ref, outcome: 'removed' };
     });
     this.removalPlugins.push(
-      run.kind === 'failed'
-        ? { pluginId, status: 'failed', reason: run.reason }
+      batch.run.kind === 'failed'
+        ? { pluginId, status: 'failed', reason: batch.run.reason }
         : { pluginId, status: 'ran' },
     );
     this.removals.push(...entries);

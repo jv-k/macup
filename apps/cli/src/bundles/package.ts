@@ -13,7 +13,8 @@
  * two cannot differ. Callers then ask four questions: the listed row for a
  * package ({@link listedRow}), the ref for a record ({@link refFor}), the
  * record for a listed ref ({@link recordFor}) and the applist key for a
- * record ({@link keyFor}).
+ * record ({@link keyFor}). After an uninstall batch, {@link removalVerdict}
+ * judges each ref by that listed row.
  *
  * It owns the pin rule, the Package identity rule, the App Store label and
  * id, and every read of a plugin's subtype table, which go through
@@ -24,7 +25,7 @@
  */
 
 import type { ApplistKey } from '../config/schema';
-import { identityRule } from '../plugins/operations';
+import { type BatchResult, failureForRef, identityRule } from '../plugins/operations';
 import {
   configKeyForSubtype,
   kindForConfigKey,
@@ -188,6 +189,35 @@ export function listedRow(
       ? s.ref.id === ref.id
       : s.ref.kind === ref.kind && identity(s.ref.name) === identity(ref.name),
   );
+}
+
+/** What an uninstall batch did to one ref, with the text that says why it is still there. */
+export type RemovalVerdict =
+  | { readonly outcome: 'removed' }
+  | { readonly outcome: 'failed' | 'refused'; readonly detail: string };
+
+/**
+ * Whether an uninstall batch removed `ref`, judged by the listing after it
+ * (ADR 0052 rule 2) and matched by package identity ({@link listedRow}). A
+ * batch that failed as a whole failed every ref, with the backend's message
+ * or the run's reason. A ref still listed as installed was `refused` where
+ * the backend said so (ADR 0082), and `failed` otherwise. Any other ref is
+ * gone, so it was removed whatever the backend printed for it.
+ */
+export function removalVerdict(
+  plugin: Plugin,
+  ref: PackageRef,
+  { run, failures }: Pick<BatchResult, 'run' | 'failures'>,
+): RemovalVerdict {
+  const failure = failureForRef(failures, ref);
+  if (run.kind === 'failed') return { outcome: 'failed', detail: failure?.message ?? run.reason };
+  if (run.kind === 'ran' && listedRow(run.after, plugin, ref)?.installed === true) {
+    return {
+      outcome: failure?.refused === true ? 'refused' : 'failed',
+      detail: failure?.message ?? 'still installed',
+    };
+  }
+  return { outcome: 'removed' };
 }
 
 // The kind of a pin under a subtype map, such as `cask` for a pin under

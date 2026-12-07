@@ -16,9 +16,12 @@ import {
   listedRow,
   recordFor,
   refFor,
+  removalVerdict,
 } from '../../../src/bundles/package';
 import type { FlatPackage, FlatPin } from '../../../src/bundles/resolve';
 import type { PackageRecord } from '../../../src/bundles/state';
+import type { MutateFailure } from '../../../src/errors';
+import type { BatchResult } from '../../../src/plugins/operations';
 import type { PackageRef, PackageStatus, Plugin } from '../../../src/plugins/types';
 import { fakeSubtypedPlugin } from '../../fixtures/fake-plugin';
 
@@ -166,5 +169,62 @@ describe('a kind-less record', () => {
     const ref = refFor(BUILT_INS, { target: 'brew', name: 'git' });
     expect(ref).toEqual({ kind: 'formula', subtype: 'formulas', name: 'git' });
     expect(listedRow(listing, brew, ref)).toBe(listing[1]);
+  });
+});
+
+// #572: the one verdict the bundle back-out and the Dashboard's Uninstall
+// share. A tapped brew formula is listed by its short name, so a ref still
+// listed is found by package identity, not by its spelling.
+describe('removalVerdict', () => {
+  const ref: PackageRef = { kind: 'formula', name: 'user/tap/foo' };
+  const stays = [listed('formula', 'foo')];
+  const fail = (message: string, refused?: true): MutateFailure[] => [
+    { ref, message, ...(refused === undefined ? {} : { refused }) },
+  ];
+  const ran = (after: readonly PackageStatus[]): BatchResult['run'] => ({
+    kind: 'ran',
+    pluginId: 'brew',
+    refs: [ref],
+    before: stays,
+    after,
+  });
+  const failed: BatchResult['run'] = {
+    kind: 'failed',
+    pluginId: 'brew',
+    refs: [ref],
+    reason: 'verifying after the batch: boom',
+  };
+  const cases: Record<
+    string,
+    { batch: Pick<BatchResult, 'run' | 'failures'>; verdict: ReturnType<typeof removalVerdict> }
+  > = {
+    'a failed batch gives the backend message': {
+      batch: { run: failed, failures: fail('locked') },
+      verdict: { outcome: 'failed', detail: 'locked' },
+    },
+    "a failed batch with no message gives the run's reason": {
+      batch: { run: failed, failures: [] },
+      verdict: { outcome: 'failed', detail: 'verifying after the batch: boom' },
+    },
+    'a ref still listed that the backend refused is refused': {
+      batch: { run: ran(stays), failures: fail('required by bar', true) },
+      verdict: { outcome: 'refused', detail: 'required by bar' },
+    },
+    'a ref still listed with a message failed with it': {
+      batch: { run: ran(stays), failures: fail('permission denied') },
+      verdict: { outcome: 'failed', detail: 'permission denied' },
+    },
+    'a ref still listed with no message failed as still installed': {
+      batch: { run: ran(stays), failures: [] },
+      verdict: { outcome: 'failed', detail: 'still installed' },
+    },
+    'a ref gone from the listing is removed, even with a message': {
+      batch: { run: ran([]), failures: fail('warning: leftover files') },
+      verdict: { outcome: 'removed' },
+    },
+  };
+
+  it.each(Object.entries(cases))('%s', (_, c) => {
+    expect(removalVerdict(brew, ref, c.batch)).toEqual(c.verdict);
   });
 });

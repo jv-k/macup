@@ -19,6 +19,7 @@ import {
   type DrawerLine,
   type VerbRequest,
 } from '../../../src/dashboard/session';
+import { ErrMutateFailed } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
@@ -535,8 +536,12 @@ describe('DashboardSession', () => {
   // Uninstall and Reinstall (#534) act through the plugin's `uninstall`, and
   // leave the applist as it was, so a later Install puts a tracked package back.
   describe('uninstall and reinstall', () => {
-    /** A backend with jq and fd installed at 1.0.0, which logs each call it gets. */
-    async function removable(calls: string[]) {
+    /**
+     * A backend with jq and fd installed at 1.0.0, which logs each call it
+     * gets. With `warning`, its uninstall removes the refs and then fails
+     * each one with that message.
+     */
+    async function removable(calls: string[], warning?: string) {
       const store = await applist.store('npm: [jq]\n');
       const installed = new Set(['jq', 'fd']);
       const names = (refs: readonly PackageRef[]) => refs.map((r) => `${r.kind}/${r.name}`);
@@ -558,6 +563,9 @@ describe('DashboardSession', () => {
         uninstall: async (_ctx, refs) => {
           calls.push(`uninstall ${names(refs)}`);
           for (const r of refs) installed.delete(r.name);
+          if (warning !== undefined) {
+            throw new ErrMutateFailed(refs.map((ref) => ({ ref, message: warning })));
+          }
         },
       };
       const exec = new FixtureExecRunner({ fixtures: [] });
@@ -592,6 +600,25 @@ describe('DashboardSession', () => {
       expect(await readFile(store.paths.applistPath, 'utf8')).toBe('npm: [jq]\n');
       const after = result.checks.get('fake');
       expect(after?.state === 'loaded' && after.statuses.map((s) => s.ref.name)).toEqual(['fd']);
+      expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+        "UNINSTALL
+          ✔ fake  jq  removed
+
+          1 removed"
+      `);
+    });
+
+    // #572: the listing after the batch is the verdict, so a ref the backend
+    // printed a failure for but removed anyway counts as removed, as the
+    // bundle back-out counts it.
+    it('counts a package gone after the batch as removed, even with a failure message', async () => {
+      const calls: string[] = [];
+      const { session, checks, rows } = await removable(calls, 'Warning: leftover files');
+
+      await session.run({ verb: 'uninstall', rows }, checks, () => {});
+      const print = vi.fn();
+      session.printReport(false, print);
+
       expect(print.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
         "UNINSTALL
           ✔ fake  jq  removed

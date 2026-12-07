@@ -11,38 +11,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LogLevels, consola } from 'consola';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Plugin, PluginManifest } from '../../src/plugins/types';
+import { fakeSubtypedPlugin } from '../fixtures/fake-plugin';
 import { runMain } from '../fixtures/run-main';
 
 // Isolation (T-1): never let a run read or migrate the real config.
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml') };
 
 // The default subtype, `alpha`, declares no shortcut; `beta` does.
-const synthetic: Plugin = {
-  manifest: {
-    id: 'synthetic',
-    displayName: 'Synthetic',
-    supportedOS: ['darwin'],
-    requires: [],
-    configKeys: ['npm', 'pnpm'],
-    subtypes: [
-      { id: 'alpha', kind: 'alpha', configKey: 'npm' },
-      { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
-    ],
-    capabilities: {
-      list: true,
-      install: true,
-      update: true,
-      track: true,
-      untrack: true,
-      outdated: true,
-    },
-  } as PluginManifest,
-  check: async () => {},
-  list: async () => [],
-  install: async () => {},
-  update: async () => {},
-};
+const synthetic = fakeSubtypedPlugin({
+  id: 'synthetic',
+  subtypes: [
+    { id: 'alpha', kind: 'alpha', configKey: 'npm' },
+    { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+  ],
+});
 
 // The verbs whose Subtype default is `first` (`cli/surface.ts`), named here
 // rather than derived from the surface, so a change there cannot empty the table.

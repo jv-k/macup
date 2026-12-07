@@ -12,9 +12,10 @@
 // listing filters on. Everything else (the manifest, the deps block, the
 // console capture, the failure helper) is the same for both.
 //
-// `fakeSubtypedPlugin` carries both verbs and two subtypes, for the suites
-// that prove a subtype reaches the operation: it is observable as the kind on
-// each ref and as the `subtype` the listing is asked for.
+// `fakeSubtypedPlugin` carries both verbs and a subtype table, brew's two by
+// default or the one a suite passes (#645), for the suites that prove a
+// subtype reaches the operation: it is observable as the kind on each ref and
+// as the `subtype` the listing is asked for.
 //
 // The deps block opens a real applist on disk (`test/fixtures/applist.ts`),
 // never a hand-built object cast to ConfigStore (#144).
@@ -33,6 +34,7 @@ import type {
   PackageRef,
   Plugin,
   PluginManifest,
+  SubtypeEntry,
 } from '../../src/plugins/types';
 import type { TempApplist } from './applist';
 
@@ -153,31 +155,48 @@ export interface FakeSubtypedOptions {
   /** Makes `check()` throw, for the unavailable-backend case. */
   readonly check?: () => Promise<void>;
   /**
-   * Asked for no subtype, list each name as a formula and as a cask, as brew
-   * lists a formula and a cask that share a name. Otherwise as a formula.
+   * Asked for no subtype, list each name under every subtype's kind, as brew
+   * lists a formula and a cask that share a name. Otherwise under the first's.
    */
-  readonly bothKinds?: boolean;
+  readonly everyKind?: boolean;
+  /** The plugin's id; `fake` by default. */
+  readonly id?: string;
+  /**
+   * The subtype table, brew's formulas and casks with their flags by default.
+   * The manifest's `configKeys` are derived from it.
+   */
+  readonly subtypes?: readonly SubtypeEntry[];
 }
 
+// `fake` shows as `Fake`, `synthetic` as `Synthetic`.
+function displayNameOf(id: string): string {
+  return id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+const BREW_SUBTYPES: readonly SubtypeEntry[] = [
+  { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
+  { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+];
+
 /**
- * A plugin with two subtypes and both mutating verbs, all three spies. Its
- * listing reports every `outdated` name behind, with the kind of the subtype
- * asked for, and `update()` drains the set. The applist keys are brew's
- * because the schema knows no others.
+ * A plugin with subtypes (brew's two by default) and both mutating verbs, all
+ * three spies. Its listing reports every `outdated` name behind, with the kind
+ * of the subtype asked for (the first subtype's when asked for none), and
+ * `update()` drains the set. The default applist keys are brew's because the
+ * schema knows no other subtyped ones.
  */
 export function fakeSubtypedPlugin(opts: FakeSubtypedOptions = {}): Plugin {
   const outdated = new Set(opts.outdated ?? []);
+  const subtypes = opts.subtypes ?? BREW_SUBTYPES;
+  const allKinds = subtypes.map((s) => s.kind);
   return {
     manifest: {
-      id: 'fake',
-      displayName: 'Fake',
+      id: opts.id ?? 'fake',
+      displayName: displayNameOf(opts.id ?? 'fake'),
       supportedOS: ['darwin'],
       requires: [],
-      configKeys: ['brew.formulas', 'brew.casks'],
-      subtypes: [
-        { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-        { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
-      ],
+      configKeys: subtypes.map((s) => s.configKey),
+      subtypes,
       capabilities: {
         list: true,
         install: true,
@@ -189,12 +208,12 @@ export function fakeSubtypedPlugin(opts: FakeSubtypedOptions = {}): Plugin {
     } as PluginManifest,
     check: opts.check ?? (async () => {}),
     list: vi.fn(async (_ctx, listOpts) => {
-      const kinds =
-        listOpts?.subtype === 'casks'
-          ? ['cask']
-          : opts.bothKinds && listOpts?.subtype === undefined
-            ? ['formula', 'cask']
-            : ['formula'];
+      const asked = subtypes.find((s) => s.id === listOpts?.subtype);
+      const kinds = asked
+        ? [asked.kind]
+        : opts.everyKind && listOpts?.subtype === undefined
+          ? allKinds
+          : allKinds.slice(0, 1);
       return [...outdated].flatMap((name) =>
         kinds.map((kind) => ({
           ref: { kind, name },

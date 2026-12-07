@@ -366,7 +366,7 @@ describe('DashboardSession', () => {
 
   it('updates the marked row alone where a formula and a cask share its name, from the listing it drew', async () => {
     const store = await applist.store('brew:\n  formulas: [foo]\n  casks: [foo]\n');
-    const plugin = fakeSubtypedPlugin({ outdated: ['foo'], bothKinds: true });
+    const plugin = fakeSubtypedPlugin({ outdated: ['foo'], everyKind: true });
     const plugins = [plugin];
     const exec = new FixtureExecRunner({ fixtures: [] });
     const signal = new AbortController().signal;

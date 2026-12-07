@@ -154,6 +154,7 @@ import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay'
 import { PackageLine } from './package-line';
 import type { Palette } from './pill';
 import {
+  CentrePill,
   CrumbBar,
   FOLDER_ROWS,
   FilterPill,
@@ -1835,7 +1836,10 @@ export function Dashboard({
               short={short}
               colors={theme}
             />
-            {rows.length === 0 ? (
+            {rows.length === 0 && filter.value !== '' && viewRows.length > 0 ? (
+              // PROTOTYPE H: a filter that matches nothing shows only this.
+              <CentrePill text="NOT FOUND" width={tableContent} rows={tableSpan} colors={theme} />
+            ) : rows.length === 0 ? (
               <Blank
                 state={tableBlank({
                   tab: tabId,

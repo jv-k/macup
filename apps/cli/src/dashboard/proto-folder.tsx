@@ -378,3 +378,35 @@ export function InfoTab({
     </box>
   );
 }
+
+/** PROTOTYPE H: a muted round pill in the middle of `width` by `rows`, as an empty view's only word. */
+export function CentrePill({
+  text,
+  width,
+  rows,
+  colors,
+}: {
+  text: string;
+  width: number;
+  rows: number;
+  colors: Palette;
+}): ReactNode {
+  return (
+    <box
+      width={width}
+      height={rows}
+      flexDirection="column"
+      justifyContent="center"
+      alignItems="center"
+      flexShrink={0}
+    >
+      <text wrapMode="none">
+        <span fg={colors.pillMuted}>{GLYPHS.pillLeft}</span>
+        <span fg={colors.muted} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
+          {` ${text} `}
+        </span>
+        <span fg={colors.pillMuted}>{GLYPHS.pillRight}</span>
+      </text>
+    </box>
+  );
+}

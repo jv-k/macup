@@ -762,6 +762,8 @@ function useRunLog(session: DashboardSession): {
 // PROTOTYPE H: the Display card's border and row, and a round button's two end caps.
 const PROTO_DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
 const ROUND_CAP_CELLS = 2;
+// PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
+const PROTO_ACTIVITY_ROOM = 36;
 // PROTOTYPE H: the plugin tabs' Selected card takes the bundles' lines, so
 // the bottom cards keep one height on every tab.
 const PROTO_EXTRA_LINES = BUNDLE_DETAIL_LINES - DETAIL_LINES;
@@ -1670,6 +1672,15 @@ export function Dashboard({
     bundleState.step !== 'failed' &&
     bundleView.open === undefined &&
     bundleView.rows.length === 0;
+  // PROTOTYPE H: the filter pill takes what the row has past the section
+  // control, short of room for the activity.
+  const protoFilterMax = Math.max(
+    filterPillCells('') + 4,
+    tableContent -
+      CARD_FRAME_CELLS -
+      (trackable ? segmentCells(segments) + ROUND_CAP_CELLS + CONTROL_GAP : 0) -
+      PROTO_ACTIVITY_ROOM,
+  );
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
@@ -1691,7 +1702,12 @@ export function Dashboard({
       ) : null}
       {filter.value === '' ? null : (
         <box marginLeft={trackable ? CONTROL_GAP : 0} flexShrink={0}>
-          <FilterPill value={filter.value} colors={theme} onClear={filter.clear} />
+          <FilterPill
+            value={filter.value}
+            max={protoFilterMax}
+            colors={theme}
+            onClear={filter.clear}
+          />
         </box>
       )}
       <box flexGrow={1} />
@@ -1705,7 +1721,9 @@ export function Dashboard({
             tableContent -
               CARD_FRAME_CELLS -
               (trackable ? segmentCells(segments) + ROUND_CAP_CELLS : 0) -
-              (filter.value === '' ? 0 : filterPillCells(filter.value) + CONTROL_GAP) -
+              (filter.value === ''
+                ? 0
+                : filterPillCells(filter.value, protoFilterMax) + CONTROL_GAP) -
               CONTROL_GAP,
           )}
           colors={theme}

@@ -275,8 +275,25 @@ export function HeadText({ text, colors }: { text: string; colors: Palette }): R
   );
 }
 
-/** PROTOTYPE H: cells the filter pill takes: its caps, the cross, the word and the value. */
-export const filterPillCells = (value: string): number => 2 + visualWidth(` ✕  Filter: ${value} `);
+/** PROTOTYPE H: cells the filter pill takes, at most `max`: its caps, the cross, the word and the value. */
+export const filterPillCells = (value: string, max = Number.POSITIVE_INFINITY): number =>
+  Math.min(max, 2 + visualWidth(` ✕  Filter: ${value} `));
+
+/**
+ * The filter's value as it fits `cells`: its tail, after an ellipsis, where
+ * it is longer, so the text scrolls left as the person types.
+ */
+const filterTail = (value: string, cells: number): string => {
+  if (visualWidth(value) <= cells) return value;
+  const chars = [...value];
+  let out = '';
+  for (let i = chars.length - 1; i >= 0; i--) {
+    const next = `${chars[i]}${out}`;
+    if (visualWidth(next) + 1 > cells) break;
+    out = next;
+  }
+  return `…${out}`;
+};
 
 /**
  * PROTOTYPE H: the filter as a round pill on the Display card's left, with a
@@ -284,9 +301,12 @@ export const filterPillCells = (value: string): number => 2 + visualWidth(` ✕ 
  */
 export function FilterPill({
   value,
+  max,
   colors,
   onClear,
 }: {
+  /** The most cells the pill takes; a longer value shows its tail. */
+  max: number;
   value: string;
   colors: Palette;
   onClear: () => void;
@@ -305,7 +325,7 @@ export function FilterPill({
           {' Filter: '}
         </span>
         <span fg={colors.text} bg={bg} attributes={TextAttributes.BOLD}>
-          {`${value} `}
+          {`${filterTail(value, Math.max(1, max - filterPillCells('')))} `}
         </span>
         <span fg={bg}>{GLYPHS.pillRight}</span>
       </text>

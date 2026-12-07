@@ -48,6 +48,7 @@ import {
   pressKey,
   renderDashboard,
   searchNpm,
+  toBundle,
   typeText,
   wizardSteps,
 } from './harness';
@@ -58,11 +59,11 @@ const down = (view: View, times: number) =>
     for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
   });
 
-/** Open the BUNDLES tab, let its read answer, and move to the bundle `rows` rows down. */
-async function onBundle(view: View, rows: number): Promise<void> {
+/** Open the BUNDLES tab, let its read answer, and move to the bundle named `name`. */
+async function onBundle(view: View, name: string): Promise<void> {
   await openTab(view, TAB.bundles);
   await view.answer();
-  await down(view, rows);
+  await toBundle(view, name);
 }
 
 /** One view: how to reach it, and the applist and backends it starts from. */
@@ -198,7 +199,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, a bundle open',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 6);
+      await onBundle(view, 'stack');
       await view.press(() => view.mockInput.pressEnter());
     },
   },
@@ -206,7 +207,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, install preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 6);
+      await onBundle(view, 'stack');
       await pressAlt(view, 'i');
       await view.answer();
     },
@@ -215,7 +216,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, back-out preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 7);
+      await onBundle(view, 'team');
       await pressAlt(view, 'x');
       await view.answer();
     },
@@ -225,7 +226,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, back-out refused',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 0);
+      await onBundle(view, 'base');
       await pressAlt(view, 'x');
       await view.answer();
     },
@@ -235,7 +236,7 @@ const SCENES: readonly Scene[] = [
     name: 'drawer, with output',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 7);
+      await onBundle(view, 'team');
       await pressAlt(view, 'x');
       await view.answer();
       await pressKey(view, 'y');

@@ -740,6 +740,67 @@ const dialog = (
 ];
 
 /**
+ * A menu's keys (#445, #677): esc closes it, the arrows move its highlight,
+ * enter runs the highlighted entry, an entry's key runs that entry, and q
+ * quits. The menu holds every other key. Esc comes first, so a narrow hint
+ * line keeps it. Esc and the arrows act at any time; enter and the entries'
+ * keys act only while `live` holds.
+ */
+const menu = <Id extends string>(
+  layer: Extract<LayerId, 'actions' | 'refresh'>,
+  keys: Readonly<Record<Id, { readonly key: string; readonly help: HelpRow }>>,
+  live: (mode: Mode) => boolean,
+  acts: {
+    readonly close: Action;
+    readonly move: (step: 1 | -1) => Action;
+    readonly run: Action;
+    readonly key: (id: Id) => Action;
+  },
+): Binding[] => [
+  {
+    layer,
+    takes: named('escape'),
+    live: always,
+    action: () => acts.close,
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.escape,
+  },
+  {
+    layer,
+    takes: moves('row-down'),
+    live: always,
+    action: () => acts.move(1),
+    hint: { cap: ARROW_KEYS, word: 'Move' },
+    help: HELP.row,
+  },
+  {
+    layer,
+    takes: moves('row-up'),
+    live: always,
+    action: () => acts.move(-1),
+    help: HELP.row,
+  },
+  {
+    layer,
+    takes: isReturn,
+    live,
+    action: () => acts.run,
+    hint: { cap: 'enter', word: 'Run' },
+    help: HELP.open,
+  },
+  ...(Object.entries(keys) as [Id, (typeof keys)[Id]][]).map(
+    ([id, { key, help }]): Binding => ({
+      layer,
+      takes: typed(key),
+      live,
+      action: () => acts.key(id),
+      help,
+    }),
+  ),
+  quits(layer),
+];
+
+/**
  * Every binding, in the order the hint line shows them. The help lists its
  * rows in {@link HELP}'s order instead. The drop ranks keep `alt+? Help`
  * and `alt+q Quit` at every width, drop shift+tab first and the arrows last. The
@@ -1080,92 +1141,21 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'cancel' }),
     help: HELP.escape,
   },
-  // The Actions menu (#445): it holds every key but these. Its esc comes
-  // first, so a narrow hint line keeps it.
-  {
-    layer: 'actions',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'actions-close' }),
-    hint: { cap: 'esc', word: 'Close' },
-    help: HELP.escape,
-  },
-  {
-    layer: 'actions',
-    takes: moves('row-down'),
-    live: always,
-    action: () => ({ kind: 'actions-move', step: 1 }),
-    hint: { cap: ARROW_KEYS, word: 'Move' },
-    help: HELP.row,
-  },
-  {
-    layer: 'actions',
-    takes: moves('row-up'),
-    live: always,
-    action: () => ({ kind: 'actions-move', step: -1 }),
-    help: HELP.row,
-  },
-  {
-    layer: 'actions',
-    takes: isReturn,
-    live: always,
-    action: () => ({ kind: 'actions-run' }),
-    hint: { cap: 'enter', word: 'Run' },
-    help: HELP.open,
-  },
-  ...(Object.entries(ACTION_KEYS) as [ActionId, (typeof ACTION_KEYS)[ActionId]][]).map(
-    ([id, { key, help }]): Binding => ({
-      layer: 'actions',
-      takes: typed(key),
-      live: always,
-      action: () => ({ kind: 'actions-key', id }),
-      help,
-    }),
-  ),
-  quits('actions'),
-  // The Refresh menu (#677): the Actions menu's keys, its entries' live only
-  // while no verb and no check runs, as its button is.
-  {
-    layer: 'refresh',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'refresh-close' }),
-    hint: { cap: 'esc', word: 'Close' },
-    help: HELP.escape,
-  },
-  {
-    layer: 'refresh',
-    takes: moves('row-down'),
-    live: always,
-    action: () => ({ kind: 'refresh-move', step: 1 }),
-    hint: { cap: ARROW_KEYS, word: 'Move' },
-    help: HELP.row,
-  },
-  {
-    layer: 'refresh',
-    takes: moves('row-up'),
-    live: always,
-    action: () => ({ kind: 'refresh-move', step: -1 }),
-    help: HELP.row,
-  },
-  {
-    layer: 'refresh',
-    takes: isReturn,
-    live: refreshes,
-    action: () => ({ kind: 'refresh-run' }),
-    hint: { cap: 'enter', word: 'Run' },
-    help: HELP.open,
-  },
-  ...(Object.entries(REFRESH_KEYS) as [RefreshId, (typeof REFRESH_KEYS)[RefreshId]][]).map(
-    ([id, { key, help }]): Binding => ({
-      layer: 'refresh',
-      takes: typed(key),
-      live: refreshes,
-      action: () => ({ kind: 'refresh-key', id }),
-      help,
-    }),
-  ),
-  quits('refresh'),
+  // The Actions menu (#445): every entry acts at any time.
+  ...menu('actions', ACTION_KEYS, always, {
+    close: { kind: 'actions-close' },
+    move: (step) => ({ kind: 'actions-move', step }),
+    run: { kind: 'actions-run' },
+    key: (id) => ({ kind: 'actions-key', id }),
+  }),
+  // The Refresh menu (#677): its entries act only while no verb and no check
+  // runs, as its button does.
+  ...menu('refresh', REFRESH_KEYS, refreshes, {
+    close: { kind: 'refresh-close' },
+    move: (step) => ({ kind: 'refresh-move', step }),
+    run: { kind: 'refresh-run' },
+    key: (id) => ({ kind: 'refresh-key', id }),
+  }),
   // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
   ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }),
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),

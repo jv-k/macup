@@ -74,7 +74,9 @@ async function firstRunStore(sandbox: BundleSandbox): Promise<ConfigStore> {
 }
 
 describe('the wizard through the DashboardSession (#673)', () => {
-  it('scans the ticked plugins, then writes the accepted lists beside the comments and installs a starter bundle', async () => {
+  // #674: `macup setup` runs this over an applist on disk, so htop, tracked
+  // but not installed, catches a finish that prunes what the scan missed.
+  it('scans the ticked plugins, then merges the accepted lists beside the comments, prunes nothing, and installs a starter bundle', async () => {
     // pnpm is on PATH, but nothing answers its listing, so its scan fails.
     const machine = new MachineRunner({
       formulas: ['git', 'wget'],
@@ -82,7 +84,10 @@ describe('the wizard through the DashboardSession (#673)', () => {
       onPath: ['brew', 'pnpm'],
       fixtures: LEAVES,
     });
-    const store = await writeApplistStore(box.home, '# my machine\nbrew:\n  formulas: [wget]\n');
+    const store = await writeApplistStore(
+      box.home,
+      '# my machine\nbrew:\n  formulas: [wget, htop]\n',
+    );
     const { session, said } = await wizardSession(box, machine, store);
 
     expect(await session.availability('appstore')).toEqual({
@@ -107,7 +112,7 @@ describe('the wizard through the DashboardSession (#673)', () => {
     const text = await readFile(join(box.home, 'applist.yaml'), 'utf8');
     expect(text).toContain('# my machine');
     expect(await box.applistOnDisk()).toMatchObject({
-      brew: { formulas: ['wget', 'git'], casks: ['iterm2'] },
+      brew: { formulas: ['wget', 'htop', 'git'], casks: ['iterm2'] },
       bundles: ['cli-essentials'],
     });
     expect(machine.calls).toContain('brew install jq');

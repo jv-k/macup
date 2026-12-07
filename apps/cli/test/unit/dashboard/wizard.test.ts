@@ -12,6 +12,7 @@ import {
   opensWizard,
   starterEntries,
   wizardKey,
+  wizardLines,
 } from '../../../src/dashboard/wizard';
 import type { DetectedGroup } from '../../../src/plugins/detect';
 
@@ -36,12 +37,41 @@ const group = (pluginId: string, key: DetectedGroup['key'], names: string[]): De
 
 describe('opensWizard', () => {
   it.each([
-    ['the default applist is missing', false, false, true],
-    ['the default applist is there', false, true, false],
+    ['the default applist is missing', false, false, false, true],
+    ['the default applist is there', false, true, false, false],
     // ADR 0044: a named applist that is missing stays an error, never a first run.
-    ['a named applist is missing', true, false, false],
-  ])('when %s: %s', (_, explicit, exists, opens) => {
-    expect(opensWizard({ applistPath: '/a/applist.yaml', explicit }, () => exists)).toBe(opens);
+    ['a named applist is missing', true, false, false, false],
+    // #674: `macup setup` opens it over an applist that is there, named or not.
+    ['setup runs over the default applist', false, true, true, true],
+    ['setup runs over a named applist', true, true, true, true],
+  ])('when %s: %s', (_, explicit, exists, setup, opens) => {
+    expect(opensWizard({ applistPath: '/a/applist.yaml', explicit }, () => exists, setup)).toBe(
+      opens,
+    );
+  });
+});
+
+describe('wizardLines', () => {
+  const text = (w: Wizard, existing: boolean): string =>
+    wizardLines(w, {
+      applistPath: '~/applist.yaml',
+      existing,
+      width: 80,
+      spinner: '|',
+      names: new Map(),
+      glances: new Map(),
+    })
+      .map((line) => line.map((run) => run.text).join(''))
+      .join('\n');
+
+  // #674: `macup setup` over an applist on disk never writes an empty one,
+  // so its Review must not say it does when no list was taken.
+  it.each([
+    [false, 'Nothing tracked yet: an empty applist.'],
+    [true, 'Nothing new to track.'],
+  ])('reviews no taken lists, applist on disk %s', (existing, says) => {
+    const review: Wizard = { ...newWizard(BACKENDS, []), step: 'review' };
+    expect(text(review, existing)).toContain(says);
   });
 });
 

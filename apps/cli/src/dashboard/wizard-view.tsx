@@ -126,6 +126,7 @@ export function WizardWindow({
   wizard,
   glances,
   applistPath,
+  existing,
   names,
   spinner,
   screen,
@@ -134,6 +135,8 @@ export function WizardWindow({
   wizard: Wizard;
   glances: ReadonlyMap<string, BundleGlance>;
   applistPath: string;
+  /** Whether the applist is on disk already, as under `macup setup` (#674). */
+  existing: boolean;
   /** Each plugin's display name, by id. */
   names: ReadonlyMap<string, string>;
   spinner: string;
@@ -141,7 +144,7 @@ export function WizardWindow({
   colors: Palette;
 }): ReactNode {
   const width = innerCells(smallWindowWidth(screen.width));
-  const lines = wizardLines(wizard, { applistPath, width, spinner, names, glances });
+  const lines = wizardLines(wizard, { applistPath, existing, width, spinner, names, glances });
   const box = contentBox(width, lines.length + 2 * WINDOW_BLOCK_GAP, screen);
   // A screen too short for the step shows its first lines.
   const rows = Math.min(

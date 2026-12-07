@@ -130,6 +130,7 @@ describe('every command noun is its surface entry, and only that (#432)', () => 
       check: true,
       diff: true,
       init: true,
+      setup: true,
       doctor: true,
       'self-update': true,
       config: true,

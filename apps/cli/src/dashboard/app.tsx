@@ -44,7 +44,9 @@
  * applist at the default path (#673, ADR 0096, `wizard-view.tsx`). It takes
  * every key until it ends: its finish writes the applist and installs the
  * ticked bundles in the Update window, then the ALL tab shows the new tracked
- * rows, and its skip writes an empty applist.
+ * rows, and its skip writes an empty applist. `macup setup` opens it over
+ * an applist on disk (#674): its finish merges into it, and its skip leaves
+ * it as it is.
  *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
@@ -269,9 +271,11 @@ export interface DashboardProps {
   readonly onQuit: () => void;
   /**
    * The first-run wizard, open over the Dashboard from the first frame, and
-   * the applist it writes (#673). Absent, the Dashboard opens as it is.
+   * the applist it writes (#673), and whether that applist is on disk
+   * already, as when `macup setup` opens it (#674). Absent, the Dashboard
+   * opens as it is.
    */
-  readonly wizard?: { readonly applistPath: string };
+  readonly wizard?: { readonly applistPath: string; readonly existing?: boolean };
 }
 
 function palette(colors: Readonly<Record<Role, string>>): Palette {
@@ -1935,6 +1939,7 @@ export function Dashboard({
             wizard={openWizard}
             glances={wizardHook.glances}
             applistPath={firstRun.applistPath}
+            existing={firstRun.existing === true}
             names={wizardNames}
             spinner={spinner}
             screen={screen}
@@ -1942,7 +1947,7 @@ export function Dashboard({
           />
           {openWizard.asking === undefined ? null : (
             <SkipSetupDialog
-              {...skipQuestion(firstRun.applistPath)}
+              {...skipQuestion(firstRun.applistPath, firstRun.existing === true)}
               focus={openWizard.asking.focus}
               alt={alt}
               screen={screen}

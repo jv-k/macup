@@ -4,7 +4,7 @@
 // and what lands in the applist.
 
 import { describe, expect, it } from 'bun:test';
-import { FIRST_RUN, type View, pressKey, renderDashboard, wizardSteps } from './harness';
+import { FIRST_RUN, SETUP, type View, pressKey, renderDashboard, wizardSteps } from './harness';
 
 /** The row of the frame that holds `text`. */
 const rowOf = (view: View, text: string): string =>
@@ -91,6 +91,26 @@ describe('the first-run wizard (#673)', () => {
       expect(view.captureCharFrame()).toContain(shows);
       expect(view.captureCharFrame()).not.toContain('Skip setup?');
       expect(await view.applist().catch(() => undefined)).toBe(written);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // #674. Catches a `macup setup` whose copy says it writes an empty applist
+  // over the one on disk, or whose skip writes over it.
+  it('opens over the applist on disk for macup setup, and a skip leaves it as it is', async () => {
+    const view = await renderDashboard(100, 30, SETUP);
+    try {
+      const before = await view.applist();
+      await wizardSteps(view, 0);
+      expect(view.captureCharFrame()).toContain('Set up macup 1 / 5  Welcome');
+      expect(view.captureCharFrame()).toContain('removes nothing');
+      await pressKey(view, 'q');
+      expect(view.captureCharFrame()).toContain('Your applist at ~/applist.yaml stays as it is.');
+      await pressKey(view, 'y');
+      await view.answer();
+      expect(view.captureCharFrame()).not.toContain('Skip setup?');
+      expect(await view.applist()).toBe(before);
     } finally {
       await view.dispose();
     }

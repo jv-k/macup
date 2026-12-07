@@ -24,7 +24,8 @@
  *   - src/cli/types.ts         — the CliDeps shape
  *   - src/commands/nouns.ts    — every command noun's factory, keyed by name
  *   - src/commands/<name>.ts   — each noun's run body + per-plugin subcommand factory
- *   - src/dashboard/open.tsx   — bare `macup` at a terminal (dynamic import)
+ *   - src/cli/launch-dashboard.ts — bare `macup` and `macup setup` at a terminal
+ *   - src/dashboard/open.tsx   — the Dashboard itself (dynamic import)
  *
  * @module
  */
@@ -49,6 +50,7 @@ import { type BootstrapInput, bootstrap, writeRunRecord } from './bootstrap';
 import { dispatch } from './dispatch';
 import { reportMacupError, withErrorBoundary } from './error-boundary';
 import { printVersionSplash, showCustomHelp } from './help';
+import { launchDashboard } from './launch-dashboard';
 import { GLOBAL_FLAGS } from './surface';
 import type { CliDeps } from './types';
 
@@ -268,16 +270,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
         return;
       }
 
-      // The import is dynamic so no verb loads OpenTUI or its native library.
-      // OpenTUI runs only under Bun: the compiled binary carries it (ADR 0065),
-      // and `pnpm dev` runs the source under it.
-      if (!process.versions.bun) {
-        throw new MacupError(
-          'the dashboard needs Bun: run the compiled macup binary, or run the source with `bun`',
-        );
-      }
-      const { openDashboard } = await import('../dashboard/open');
-      await openDashboard(deps);
+      await launchDashboard(deps);
     },
   });
 }

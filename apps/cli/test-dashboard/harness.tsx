@@ -377,6 +377,8 @@ export interface RenderOptions {
   readonly plain?: boolean;
   /** Whether no applist is on disk, so the first-run wizard opens over the Dashboard (#673). */
   readonly firstRun?: boolean;
+  /** Whether `macup setup` opened the wizard over the applist on disk (#674). */
+  readonly setup?: boolean;
 }
 
 /** The kitty protocol's left Alt key, pressed and let go. */
@@ -524,7 +526,14 @@ export async function renderDashboard(width: number, height: number, options: Re
       {...(options.themeFromFlag ? {} : { saveTheme })}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
-      {...(options.firstRun ? { wizard: { applistPath: homeRelative(applistPath, dir) } } : {})}
+      {...(options.firstRun || options.setup
+        ? {
+            wizard: {
+              applistPath: homeRelative(applistPath, dir),
+              existing: options.setup === true,
+            },
+          }
+        : {})}
     />,
     {
       width,
@@ -706,6 +715,9 @@ export const FIRST_RUN: RenderOptions = {
   missing: ['mas', 'pip3', 'go', 'cargo'],
   fixtures: STARTER_INSTALLS,
 };
+
+/** `macup setup` (#674): the wizard over the applist on disk, on the first run's machine. */
+export const SETUP: RenderOptions = { ...FIRST_RUN, firstRun: false, setup: true };
 
 /**
  * Let the wizard's first work answer, then press enter `times` times, each

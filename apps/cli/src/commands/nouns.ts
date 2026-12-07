@@ -30,6 +30,7 @@ import { buildPluginsCommand } from './plugins';
 import { buildRestoreCommand } from './restore';
 import { buildScheduleCommand } from './schedule';
 import { buildSelfUpdateCommand } from './self-update';
+import { buildSetupCommand } from './setup';
 import { buildUndoCommand } from './undo';
 
 /**
@@ -46,6 +47,7 @@ export function nounCommands(deps: CliDeps): Record<DispatchedNoun, CommandDef> 
     check: buildCheckCommand(deps),
     diff: buildDiffCommand(deps),
     init: buildInitCommand(deps),
+    setup: buildSetupCommand(deps),
     doctor: buildDoctorCommand(deps),
     'self-update': buildSelfUpdateCommand(deps),
     config: buildConfigCommand(deps),

@@ -145,8 +145,10 @@ Shipped (ADR 0064, #250). Running `macup` with no args at a terminal opens a ful
 5. **Search and track**: an overlay on a backend tab searches the registry and tracks the results.
 6. **Root**: an elevating verb suspends the renderer while `sudo -v` asks on the normal screen (ADR 0040).
 7. **Exit**: the session's mutation report prints to scrollback. A session that changed nothing prints nothing.
+8. **First-run wizard**: when the default applist does not exist, the dashboard opens with a setup wizard in a floating window on top (ADR 0096, #673). Its steps are Welcome, Plugins, Scan, Bundles and Review. Plugins ticks each plugin that tracks packages and greys an unavailable one with its reason. Scan runs `init`'s detection over the ticked plugins, and the person takes or rejects each plugin's list whole. Bundles offers the starter bundles (section 5.8.4), with a preview of the one at the cursor. Review's `enter` writes the accepted lists into the applist, installs the ticked bundles in the Update window, and shows the `ALL` tab. `q` asks before it skips, and a skip writes an empty applist, so the wizard opens once. A `--applist` that names a missing file stays an error (ADR 0044).
+9. **`macup setup`**: opens the same wizard over the dashboard on a machine that already has an applist (#674). The scan merges what it finds into the applist as `init` merges, keeps its comments, and never prunes. A skip leaves the applist as it is. No dashboard key opens the wizard.
 
-The dashboard runs only under Bun: in the compiled binary (ADR 0065), or from source with `bun`. When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0081).
+The dashboard runs only under Bun: in the compiled binary (ADR 0065), or from source with `bun`. When stdin or stdout is not a TTY, bare `macup` prints a one-line hint and exits 0, and `macup setup` exits 1 with a usage error, since it asked for the wizard by name. Invocations that name a verb keep the append-only output of section 5.6, and the few prompts there (`init`, `restore`, `undo`, `cleanup`, `all install|update`) are macup's own (ADR 0081).
 
 ### 5.5 Selective updates
 
@@ -260,6 +262,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
   - `cli-essentials`: brew formulas git, gh, jq, ripgrep, fd, bat, fzf, eza, zoxide, tmux.
   - `web-dev`: brew formulas node and pnpm, npm typescript, and brew casks visual-studio-code, docker-desktop, firefox and google-chrome.
   - `design`: brew casks figma and imageoptim, and ColorSlurp from the App Store (id 1287239339).
+  - The first-run wizard's Bundles step offers these three, and installs each one ticked as `bundle install` does, adopting it into `bundles:` (section 5.4, ADR 0096). `macup setup` offers them again later.
 - When a bare name matches more than one source, the definitions it does not reach are shadowed. Resolve warns once per run, naming every source that matched and which won, and never aborts (ADR 0062).
 
 `state.yaml` is one versioned document with three record lists (ADR 0080):

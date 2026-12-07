@@ -37,15 +37,17 @@ import { scrollKey } from './scroll';
 import type { LineRun, ViewLine } from './window-lines';
 
 /**
- * Whether bare `macup` opens the wizard: the applist it would read is not on
- * disk and the person did not name it. A named applist that is missing is a
- * typo, which the store refuses (ADR 0044).
+ * Whether the Dashboard opens with the wizard on top: always for `macup
+ * setup` (#674), and for bare `macup` when the applist it would read is not
+ * on disk and the person did not name it. A named applist that is missing is
+ * a typo, which the store refuses (ADR 0044).
  */
 export function opensWizard(
   paths: Pick<PathResolution, 'applistPath' | 'explicit'>,
   exists: (path: string) => boolean,
+  setup = false,
 ): boolean {
-  return !paths.explicit && !exists(paths.applistPath);
+  return setup || (!paths.explicit && !exists(paths.applistPath));
 }
 
 /** The wizard's steps, in order. */
@@ -385,6 +387,8 @@ export function wizardHints(w: Wizard): readonly KeyHint[] {
 /** What the lines read beside the wizard's state. */
 export interface WizardLineInput {
   readonly applistPath: string;
+  /** Whether the applist is on disk already, as when `macup setup` opens the wizard (#674). */
+  readonly existing?: boolean;
   /** The cells a line has. */
   readonly width: number;
   /** The spinner's glyph now, for a scan or a check still running. */
@@ -536,7 +540,18 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   const bundles = pickedBundles(w);
   const writes: ViewLine[] =
     groups.length === 0
-      ? [[{ text: '  Nothing tracked yet: an empty applist.', role: 'muted' }]]
+      ? [
+          [
+            {
+              // Under `macup setup` the applist on disk stays as it is (#674).
+              text:
+                input.existing === true
+                  ? '  Nothing new to track.'
+                  : '  Nothing tracked yet: an empty applist.',
+              role: 'muted',
+            },
+          ],
+        ]
       : groups.map(
           (g): ViewLine => [
             { text: `  ${g.key.padEnd(NAME_CELLS)} `, role: 'text', bold: true },
@@ -578,7 +593,13 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
             width,
           ),
           [],
-          ...para(`It writes your applist at ${input.applistPath}.`, width, 'info'),
+          ...para(
+            input.existing === true
+              ? `It adds what it finds to your applist at ${input.applistPath}, and removes nothing.`
+              : `It writes your applist at ${input.applistPath}.`,
+            width,
+            'info',
+          ),
         ];
       case 'backends':
         return [
@@ -611,8 +632,16 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   return body.map((line) => fit(line, width));
 }
 
-/** The skip question, and what it writes, naming the applist, as the dialog splits them. */
-export const skipQuestion = (applistPath: string): { question: string; says: string } => ({
+/**
+ * The skip question, and what it writes, naming the applist, as the dialog
+ * splits them. A skip over an applist on disk writes nothing (#674).
+ */
+export const skipQuestion = (
+  applistPath: string,
+  existing = false,
+): { question: string; says: string } => ({
   question: 'Skip setup?',
-  says: `macup writes an empty applist at ${applistPath}.`,
+  says: existing
+    ? `Your applist at ${applistPath} stays as it is.`
+    : `macup writes an empty applist at ${applistPath}.`,
 });

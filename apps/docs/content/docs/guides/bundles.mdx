@@ -38,8 +38,12 @@ They are part of macup itself, so they install with no file and no download.
 A bundle of your own with the same name wins: write
 `~/.config/macup/bundles/web-dev.yaml` and `web-dev` means your file from then
 on. macup warns that the file shadows the built-in bundle. `bundle add` and
-`bundle remove` do not edit a starter bundle, so copy it into a file of that
-name to change it.
+`bundle remove` do not edit a starter bundle. To change one, copy it into a
+file of its name first:
+
+```bash
+macup bundle export web-dev > ~/.config/macup/bundles/web-dev.yaml
+```
 
 ## Write a bundle file
 

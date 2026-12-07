@@ -21,6 +21,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { type Document, YAMLMap, YAMLSeq, isScalar, parseDocument } from 'yaml';
 import { atomicWriteFile } from '../config/store';
 import { ErrInvalidConfig, ErrUsage } from '../errors';
@@ -81,7 +82,7 @@ async function bundleFile(name: string, ctx: NameContext): Promise<string> {
       );
     case 'built-in':
       throw new ErrUsage(
-        `"${name}" is a starter bundle built into macup, so it cannot be edited. A file ${name}.yaml in ${ctx.bundlesDir} shadows it: write one with \`macup bundle create ${name}\`.`,
+        `"${name}" is a starter bundle built into macup, so it cannot be edited. Copy it into a file of its name, which shadows it: \`macup bundle export ${name} > ${join(ctx.bundlesDir, `${name}.yaml`)}\`.`,
       );
     default:
       return winner.path;

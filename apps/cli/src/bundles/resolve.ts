@@ -29,7 +29,7 @@ import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { identityRuleFor } from './package';
 import { type BundleBody, BundleSchema, LABELED_TARGETS } from './schema';
-import { STARTER_BUNDLES } from './starter';
+import { STARTER_WHERE, isStarterBundle, starterBundleText } from './starter';
 import type { IdentityRule } from './state';
 
 /** The extensions of a bundle file, which also mark a reference as a path. */
@@ -281,14 +281,12 @@ function describeSource(source: BundleSource): string {
   }
 }
 
-/** Whether `name` is a starter bundle built into macup (ADR 0095). */
-export function isStarterBundle(name: string): boolean {
-  return Object.hasOwn(STARTER_BUNDLES, name);
-}
-
-/** The text of a starter bundle, as `bundle show` prints it. */
-export function starterBundleText(name: string): string {
-  return STARTER_BUNDLES[name] ?? '';
+/**
+ * A starter bundle's body, parsed and checked as a file's is (ADR 0095).
+ * @throws Error when `name` is not a starter bundle.
+ */
+export function parseStarterBundle(name: string): BundleBody {
+  return parseBundleText(starterBundleText(name), STARTER_WHERE, name);
 }
 
 /**
@@ -356,8 +354,7 @@ async function loadSource(
       return { key: source.path, name, source, body };
     }
     case 'built-in': {
-      const body = parseBundleText(starterBundleText(name), whereOf(source), name);
-      return { key: `built-in:${name}`, name, source, body };
+      return { key: `built-in:${name}`, name, source, body: parseStarterBundle(name) };
     }
     default:
       return loadFile(source.kind, source.path);
@@ -381,7 +378,7 @@ async function loadName(
       `bundle-definitions in ${ctx.applistPath}`,
       join(ctx.bundlesDir, `${name}.yaml`),
       ...(cache ? ['the remote cache'] : []),
-      "macup's starter bundles",
+      STARTER_WHERE,
     ];
     throw new ErrInvalidConfig(where, `no bundle named "${name}" in ${places.join(', ')}`);
   }
@@ -398,7 +395,7 @@ function whereOf(source: BundleSource): string {
     case 'inline':
       return source.applistPath;
     case 'built-in':
-      return "macup's starter bundles";
+      return STARTER_WHERE;
     default:
       return source.path;
   }

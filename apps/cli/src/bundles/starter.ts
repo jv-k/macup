@@ -35,3 +35,22 @@ brew:
 npm: [typescript]
 `,
 };
+
+/** Where a starter bundle is defined, as a message about one names it. */
+export const STARTER_WHERE = "macup's starter bundles";
+
+/** Whether `name` is a starter bundle built into macup (ADR 0095). */
+export function isStarterBundle(name: string): boolean {
+  return Object.hasOwn(STARTER_BUNDLES, name);
+}
+
+/**
+ * The text of a starter bundle, as `bundle show` prints it.
+ * @throws Error when `name` is not a starter bundle, which no caller that
+ * resolved one can reach.
+ */
+export function starterBundleText(name: string): string {
+  const text = STARTER_BUNDLES[name];
+  if (text === undefined) throw new Error(`"${name}" is not a starter bundle`);
+  return text;
+}

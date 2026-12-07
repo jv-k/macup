@@ -4,8 +4,9 @@
  *
  * The ladder's bare-name rungs are the inline bodies under
  * `bundle-definitions:`, the `.yaml` files in the bundles directory, the
- * cached remotes, and the starter bundles built into macup (ADR 0095). Each definition is one entry, and an entry that a nearer
- * rung answers first is marked shadowed. The read is offline and starts no
+ * cached remotes, and the starter bundles built into macup (ADR 0095). Each
+ * definition is one entry, and an entry that a nearer rung answers first is
+ * marked shadowed. The read is offline and starts no
  * subprocess. Nothing here prints (ADR 0054).
  *
  * @module
@@ -21,7 +22,7 @@ import {
   lookupName,
   nullRemoteSource,
   parseBundleText,
-  starterBundleText,
+  parseStarterBundle,
 } from './resolve';
 import type { BundleBody } from './schema';
 import { STARTER_BUNDLES } from './starter';
@@ -81,7 +82,7 @@ async function envelopeOf(
       source.kind === 'inline'
         ? (definitions[name] as BundleBody)
         : source.kind === 'built-in'
-          ? parseBundleText(starterBundleText(name), "macup's starter bundles", name)
+          ? parseStarterBundle(name)
           : parseBundleText(await readFile(source.path, 'utf8'), source.path, name);
     return {
       extends: body.extends,

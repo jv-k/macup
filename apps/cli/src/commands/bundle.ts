@@ -26,12 +26,8 @@ import {
   planBundleCreate,
 } from '../bundles/create';
 import { bodyDocument, documentText, flatDocument } from '../bundles/document';
-import {
-  type BundleSource,
-  type ResolvedBundle,
-  resolveBundle,
-  starterBundleText,
-} from '../bundles/resolve';
+import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
+import { starterBundleText } from '../bundles/starter';
 import { BUNDLE_VERBS, type BundleVerbName, nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { atomicWriteFile } from '../config/store';

@@ -153,4 +153,20 @@ describe('bundle install of a starter bundle (ADR 0095)', () => {
       origin: 'design',
     });
   });
+
+  it('installs a local file of a starter name in its place, and prints the shadow warning', async () => {
+    await cli.put(cli.applistPath, {});
+    await cli.put(cli.bundleFile('design'), { brew: { casks: ['sketch'] } });
+    const machine = new MachineRunner();
+
+    const r = await cli.run(['bundle', 'install', 'design'], machine);
+
+    expect(r.code).toBe(0);
+    // The preview carries the plan's warnings (ADR 0057).
+    expect(r.stdout).toContain(
+      `! bundle "design" is defined in 2 places; using file ${cli.bundleFile('design')}, which shadows the built-in starter bundle`,
+    );
+    expect(machine.ran('brew install --cask sketch')).toBe(true);
+    expect(machine.ran('brew install --cask figma')).toBe(false);
+  });
 });

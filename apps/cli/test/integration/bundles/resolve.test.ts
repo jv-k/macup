@@ -227,7 +227,7 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
 
       expect(resolved.source).toEqual({ kind: 'built-in' });
       expect(resolved.portable).toBe(name);
-      expect(resolved.body.description).toEqual(expect.any(String));
+      expect(resolved.body.description).toMatch(/\S/);
       expect(resolved.flat.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])])).toEqual(
         packages,
       );
@@ -247,7 +247,7 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
     ]);
   });
 
-  it('reaches a starter bundle from extends, which never reaches the cache (ADR 0095)', async () => {
+  it('reaches a starter bundle from extends (ADR 0095)', async () => {
     await file('mine', { extends: ['design'], npm: ['tsx'] });
 
     const resolved = await resolveBundle('mine', context());

@@ -269,12 +269,12 @@ describe('bundle show and export', () => {
 });
 
 describe('bundle create', () => {
-  it('captures the applist under a pipe: extends for a name, flattened packages for a spec, and their pins', async () => {
+  it('captures the applist under a pipe: extends for a name or a starter, flattened packages for a spec, and their pins', async () => {
     await put(applistPath(), {
       brew: { formulas: ['git', 'jq'] },
       npm: ['typescript'],
       pins: { brew: { jq: '1.6' }, npm: { 'left-pad': '1.0.0' } },
-      bundles: ['base', 'jv-k/bundles/web'],
+      bundles: ['base', 'design', 'jv-k/bundles/web'],
       'bundle-definitions': { base: { brew: { formulas: ['curl'] } } },
     });
     await put(cacheFile('github/jv-k/bundles/web.yaml'), {
@@ -289,7 +289,7 @@ describe('bundle create', () => {
     expect(YAML.parse(await readFile(bundleFile('work'), 'utf8'))).toEqual({
       description: 'Work laptop',
       version: 1,
-      extends: ['base'],
+      extends: ['base', 'design'],
       brew: { formulas: ['git', 'jq'] },
       npm: ['typescript', 'eslint'],
       pins: { brew: { jq: '1.6' }, npm: { eslint: '8.0.0' } },

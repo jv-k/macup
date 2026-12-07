@@ -72,6 +72,13 @@ describe('bundle add and remove (#348)', () => {
         /"dev" is a cached copy of acme\/kit\/dev, and `macup bundle fetch` writes the cache again/,
     },
     {
+      where: 'a starter bundle (ADR 0095)',
+      setup: () => cli.put(cli.applistPath, {}),
+      name: 'design',
+      refusal:
+        /"design" is a starter bundle built into macup, so it cannot be edited\. Copy it into a file of its name, which shadows it: `macup bundle export design > .*\/bundles\/design\.yaml`/,
+    },
+    {
       where: 'a plugin that is not a bundle target',
       setup: fileScene,
       argv: ['system', 'macOS'],
@@ -83,16 +90,19 @@ describe('bundle add and remove (#348)', () => {
       argv: ['brew', 'jq', '--formula', '--cask'],
       refusal: /--formula and --cask are mutually exclusive/,
     },
-  ])('refuses $where and writes nothing', async ({ setup, argv = ['npm', 'tsx'], refusal }) => {
-    await setup();
-    const before = await text(cli.applistPath);
+  ])(
+    'refuses $where and writes nothing',
+    async ({ setup, name = 'dev', argv = ['npm', 'tsx'], refusal }) => {
+      await setup();
+      const before = await text(cli.applistPath);
 
-    const r = await cli.run(['bundle', 'add', 'dev', ...argv], quiet());
+      const r = await cli.run(['bundle', 'add', name, ...argv], quiet());
 
-    expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(refusal);
-    expect(await text(cli.applistPath)).toBe(before);
-  });
+      expect(r.code).toBe(1);
+      expect(r.stderr).toMatch(refusal);
+      expect(await text(cli.applistPath)).toBe(before);
+    },
+  );
 
   it('--dry-run says what it would add and leaves the file unchanged', async () => {
     await cli.put(cli.applistPath, {});

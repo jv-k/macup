@@ -52,7 +52,7 @@ import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
 import { bundlesDir } from '../src/config/paths';
 import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
-import { homeRelative, loadBundles } from '../src/dashboard/bundles';
+import { type BundleSourceLabel, homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
@@ -801,18 +801,25 @@ export const cursorLine = (view: View): string | undefined =>
 /**
  * Move the BUNDLES cursor to the bundle named `name`, one row a frame, down
  * and then up, so a test names the bundle it wants and the catalog's order
- * can change under it. `source` (`file`, `inline`, `built-in`) picks one of
- * two definitions that share a name.
+ * can change under it. `source` picks one of two definitions that share a
+ * name.
+ * @throws Error when no row of the table holds the bundle.
  */
-export async function toBundle(view: View, name: string, source?: string): Promise<void> {
+export async function toBundle(
+  view: View,
+  name: string,
+  source?: BundleSourceLabel,
+): Promise<void> {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const row = new RegExp(`${GLYPHS.cursor} +${escaped} +${source ? `${source} ` : '\\S'}`);
   for (const direction of ['down', 'up'] as const) {
-    for (;;) {
-      const line = cursorLine(view);
+    // A row the cursor has been on ends the direction: the cursor stopped at
+    // the table's edge, or came round to where it started.
+    const seen = new Set<string | undefined>();
+    for (let line = cursorLine(view); !seen.has(line); line = cursorLine(view)) {
       if (line && row.test(line)) return;
+      seen.add(line);
       await view.press(() => view.mockInput.pressArrow(direction));
-      if (cursorLine(view) === line) break;
     }
   }
   throw new Error(`no bundle ${name}${source ? ` (${source})` : ''} in the BUNDLES table`);

@@ -13,17 +13,14 @@ import { LogLevels, consola } from 'consola';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fakeSubtypedPlugin } from '../fixtures/fake-plugin';
 import { runMain } from '../fixtures/run-main';
+import { UNFLAGGED_FIRST_SUBTYPES } from '../fixtures/subtypes';
 
 // Isolation (T-1): never let a run read or migrate the real config.
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml') };
 
-// The default subtype, `alpha`, declares no shortcut; `beta` does.
 const synthetic = fakeSubtypedPlugin({
   id: 'synthetic',
-  subtypes: [
-    { id: 'alpha', kind: 'alpha', configKey: 'npm' },
-    { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
-  ],
+  subtypes: UNFLAGGED_FIRST_SUBTYPES,
 });
 
 // The verbs whose Subtype default is `first` (`cli/surface.ts`), named here

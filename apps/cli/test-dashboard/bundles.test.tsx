@@ -7,7 +7,7 @@
 // #675): cli-essentials and design before editors, web-dev last.
 
 import { describe, expect, it } from 'bun:test';
-import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
+import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard, toBundle } from './harness';
 
 const render = () => renderDashboard(120, 30, BUNDLED);
 
@@ -18,11 +18,6 @@ const body = (view: View): string[] => {
   // Each line without the screen's padding and the card's sides.
   return lines.slice(head).map((l) => l.slice(2, -2).trimEnd());
 };
-
-const down = (view: View, times: number) =>
-  view.press(() => {
-    for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
-  });
 
 describe('bundles tab', () => {
   it('lists each bundle with its source, extends, counts and state, and the strip follows the cursor', async () => {
@@ -46,17 +41,17 @@ describe('bundles tab', () => {
       );
 
       // The shadowed editors file names the definition that wins its name.
-      await down(view, 5);
+      await toBundle(view, 'editors', 'file');
       expect(body(view).join('\n')).toContain(
         'Shadowed by the nearer definition: inline in ~/applist.yaml',
       );
       // stack resolves through the diamond, base once.
-      await down(view, 1);
+      await toBundle(view, 'stack');
       expect(body(view).join('\n')).toContain(
         '~/config/macup/bundles/stack.yaml, resolves through base → cli → web → stack',
       );
       // team has moved: it adds wget and drops fd, which is surplus.
-      await down(view, 1);
+      await toBundle(view, 'team');
       expect(body(view).join('\n')).toContain(
         'Moved since it was last installed: adds wget, drops fd, surplus fd',
       );
@@ -70,7 +65,7 @@ describe('bundles tab', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 6);
+      await toBundle(view, 'stack');
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).toMatchSnapshot();
       const names = () =>
@@ -129,7 +124,7 @@ describe('bundles tab', () => {
       await view.answer();
       // team: curl and wget are not macup's, so they stay; fd, which macup
       // installed and the moved definition drops, comes off.
-      await down(view, 7);
+      await toBundle(view, 'team');
       await pressAlt(view, 'x');
       await view.answer();
 
@@ -166,7 +161,7 @@ describe('bundles tab', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 6);
+      await toBundle(view, 'stack');
       await pressAlt(view, 'i');
       await view.answer();
       expect(view.captureCharFrame()).toContain('Install stack');

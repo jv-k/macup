@@ -52,7 +52,7 @@ import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
 import { bundlesDir } from '../src/config/paths';
 import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
-import { homeRelative, loadBundles } from '../src/dashboard/bundles';
+import { type BundleSourceLabel, homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
@@ -63,7 +63,7 @@ import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
-import { DEFAULT_THEME, THEMES, type ThemeName } from '../src/ui/theme';
+import { DEFAULT_THEME, GLYPHS, THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
 /**
@@ -789,4 +789,38 @@ export function locate(view: View, text: string): { x: number; y: number } {
   const y = lines.findIndex((line) => line.includes(text));
   if (y < 0) throw new Error(`${text} is not in the frame`);
   return { x: (lines[y] as string).indexOf(text), y };
+}
+
+/** The line the cursor is on. */
+export const cursorLine = (view: View): string | undefined =>
+  view
+    .captureCharFrame()
+    .split('\n')
+    .find((line) => line.includes(GLYPHS.cursor));
+
+/**
+ * Move the BUNDLES cursor to the bundle named `name`, one row a frame, down
+ * and then up, so a test names the bundle it wants and the catalog's order
+ * can change under it. `source` picks one of two definitions that share a
+ * name.
+ * @throws Error when no row of the table holds the bundle.
+ */
+export async function toBundle(
+  view: View,
+  name: string,
+  source?: BundleSourceLabel,
+): Promise<void> {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const row = new RegExp(`${GLYPHS.cursor} +${escaped} +${source ? `${source} ` : '\\S'}`);
+  for (const direction of ['down', 'up'] as const) {
+    // A row the cursor has been on ends the direction: the cursor stopped at
+    // the table's edge, or came round to where it started.
+    const seen = new Set<string | undefined>();
+    for (let line = cursorLine(view); !seen.has(line); line = cursorLine(view)) {
+      if (line && row.test(line)) return;
+      seen.add(line);
+      await view.press(() => view.mockInput.pressArrow(direction));
+    }
+  }
+  throw new Error(`no bundle ${name}${source ? ` (${source})` : ''} in the BUNDLES table`);
 }

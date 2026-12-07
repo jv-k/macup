@@ -16,7 +16,7 @@ import { CONTROL_GAP } from './layout';
 import { AltCap, type Palette, brightFill } from './pill';
 import type { TabMark } from './rows';
 import { HeaderButton, markText } from './tab-bar';
-import type { Tab } from './tabs';
+import { BUNDLES_TAB, type Tab } from './tabs';
 
 /** Rows the folder tabs take: their tops and their labels. The card's top edge is the third. */
 export const FOLDER_ROWS = 3;
@@ -38,7 +38,8 @@ function tabFace(tab: Tab, mark: TabMark | undefined, cap: string | undefined) {
 /**
  * The folder tabs over the package card: a row of tab tops, a row of labels
  * between the tabs' sides, then the card's top edge, which opens under the
- * selected tab. Tabs that do not fit are counted at the ends.
+ * selected tab. The plugin tabs sit on the left; the BUNDLES tab sits on its
+ * own at the right end. Plugin tabs that do not fit are counted at the ends.
  */
 export function FolderTabs({
   tabs,
@@ -61,35 +62,45 @@ export function FolderTabs({
 }): ReactNode {
   const faces = tabs.map((t, i) => tabFace(t, marks[i], alt ? tabKey(i) : undefined));
   const cells = faces.map((f) => f.inner + 2);
-  // Room for tabs: the edge's corners, the lead, and a count at each end.
-  const room = width - 2 - LEAD - 6;
+  const right = tabs.findIndex((t) => t.id === BUNDLES_TAB);
+  const left = tabs.map((_, i) => i).filter((i) => i !== right);
+  const rightCells = right < 0 ? 0 : (cells[right] as number);
+  // Room for the plugin tabs: the edge's corners, the leads, a count at each
+  // end, a gap, and the BUNDLES tab.
+  const room = width - 2 - 2 * LEAD - 6 - (right < 0 ? 0 : rightCells + 1);
+  const sum = (a: number, b: number) =>
+    left.slice(a, b).reduce((n, i) => n + (cells[i] as number), 0);
   let start = 0;
   let end = 0;
-  const fits = (a: number, b: number) => cells.slice(a, b).reduce((n, c) => n + c, 0) <= room;
-  while (end < tabs.length && fits(start, end + 1)) end++;
-  while (selected >= end && end < tabs.length) {
+  while (end < left.length && sum(start, end + 1) <= room) end++;
+  const at = left.indexOf(selected);
+  while (at >= end && end < left.length) {
     end++;
-    while (!fits(start, end)) start++;
+    while (sum(start, end) > room) start++;
   }
+  const shown = left.slice(start, end);
   const edge = borderColor(focused, colors);
-  const tabLine = (i: number) => (i === selected ? edge : colors.muted);
+  const lineOf = (i: number) => (i === selected ? edge : colors.muted);
   const before = start > 0 ? `${GLYPHS.overflowLeft}${start} ` : '';
-  const after = end < tabs.length ? ` ${tabs.length - end}${GLYPHS.overflowRight}` : '';
-  const lead = pad(LEAD + 1);
+  const after = end < left.length ? ` ${left.length - end}${GLYPHS.overflowRight}` : '';
+  const head = pad(LEAD + 1);
+  const used = 1 + LEAD + sum(start, end);
+  const afterCells = visualWidth(after);
+  // Cells between the last plugin tab and the BUNDLES tab, on every row.
+  const between = Math.max(1, width - used - rightCells - LEAD - 1);
 
-  const tops: ReactNode[] = [];
-  const faceRow: ReactNode[] = [];
-  const edgeRow: ReactNode[] = [];
-  let used = 1 + LEAD;
-  for (let i = start; i < end; i++) {
+  const top = (i: number) => (
+    <span
+      key={`t${i}`}
+      fg={lineOf(i)}
+    >{`╭${'─'.repeat((faces[i] as { inner: number }).inner)}╮`}</span>
+  );
+  const face = (i: number) => {
     const f = faces[i] as ReturnType<typeof tabFace>;
-    const w = cells[i] as number;
     const open = i === selected;
-    const line = tabLine(i);
-    tops.push(<span key={`t${i}`} fg={line}>{`╭${'─'.repeat(f.inner)}╮`}</span>);
-    faceRow.push(
+    return (
       <text key={`f${i}`} wrapMode="none" onMouseDown={() => onOpen(i)}>
-        <span fg={line}>│ </span>
+        <span fg={lineOf(i)}>│ </span>
         {alt ? <AltCap cap={tabKey(i)} gap colors={colors} /> : null}
         <span
           fg={open ? colors.accent : colors.muted}
@@ -98,40 +109,65 @@ export function FolderTabs({
           {f.label}
         </span>
         {f.m === undefined ? null : <span fg={colors[f.m[1]]}>{` ${f.m[0]}`}</span>}
-        <span fg={line}> │</span>
-      </text>,
+        <span fg={lineOf(i)}> │</span>
+      </text>
     );
-    edgeRow.push(
+  };
+  const foot = (i: number) => {
+    const inner = (faces[i] as { inner: number }).inner;
+    return (
       <span key={`e${i}`} fg={edge}>
-        {open ? `╯${pad(f.inner)}╰` : `┴${'─'.repeat(f.inner)}┴`}
-      </span>,
+        {i === selected ? `╯${pad(inner)}╰` : `┴${'─'.repeat(inner)}┴`}
+      </span>
     );
-    used += w;
-  }
-  const rest = Math.max(0, width - used - 1);
+  };
   return (
     <box flexDirection="column" height={FOLDER_ROWS} flexShrink={0}>
       <text wrapMode="none">
-        <span>{lead}</span>
-        {tops}
+        <span>{head}</span>
+        {shown.map(top)}
+        {right < 0 ? null : (
+          <>
+            <span>{pad(between)}</span>
+            {top(right)}
+          </>
+        )}
       </text>
       <box flexDirection="row" height={1}>
-        <text wrapMode="none" fg={colors.muted} onMouseDown={() => start > 0 && onOpen(start - 1)}>
-          {before === '' ? lead : `${pad(LEAD + 1 - visualWidth(before))}${before}`}
-        </text>
-        {faceRow}
         <text
           wrapMode="none"
           fg={colors.muted}
-          onMouseDown={() => end < tabs.length && onOpen(end)}
+          onMouseDown={() => start > 0 && onOpen(left[start - 1] as number)}
+        >
+          {before === '' ? head : `${pad(LEAD + 1 - visualWidth(before))}${before}`}
+        </text>
+        {shown.map(face)}
+        <text
+          wrapMode="none"
+          fg={colors.muted}
+          onMouseDown={() => end < left.length && onOpen(left[end] as number)}
         >
           {after}
         </text>
+        {right < 0 ? null : (
+          <>
+            <text wrapMode="none">{pad(between - afterCells)}</text>
+            {face(right)}
+          </>
+        )}
       </box>
       <text wrapMode="none">
         <span fg={edge}>{`╭${'─'.repeat(LEAD)}`}</span>
-        {edgeRow}
-        <span fg={edge}>{`${'─'.repeat(rest)}╮`}</span>
+        {shown.map(foot)}
+        {right < 0 ? (
+          <span fg={edge}>{`${'─'.repeat(Math.max(0, width - used - 1))}╮`}</span>
+        ) : (
+          <>
+            <span fg={edge}>{'─'.repeat(between)}</span>
+            {foot(right)}
+            <span fg={edge}>{`${'─'.repeat(LEAD)}╮`}</span>
+          </>
+        )}
       </text>
     </box>
   );

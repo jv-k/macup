@@ -1,0 +1,100 @@
+---
+title: First run
+description: The first-run wizard macup opens over the dashboard the first time you run it, and `macup setup` to open it again.
+---
+
+# First run
+
+The first time you run `macup` at a terminal, it has no applist to read yet.
+Instead of an empty dashboard, it opens a first-run wizard in a window on top of
+the dashboard. The wizard finds what is already installed, tracks it, and can
+install a starter bundle or two.
+
+```bash
+macup
+```
+
+The wizard opens only when there is no applist where macup looks by default,
+usually `~/.config/macup/applist.yaml` (see
+[Resolution order](/docs/guides/configuration#resolution-order)). If you name
+an applist with `--applist` or `$MACUP_APPLIST` and that file is missing,
+macup stops with an error instead, because a named file that is not there is
+more likely a typo.
+
+## The steps
+
+Press `enter` to go on to the next step and `esc` to go back one.
+
+1. Welcome names the applist the wizard writes.
+2. Plugins lists each plugin that tracks packages. The ones that can run
+   here are ticked. One that cannot, because its command is missing, is
+   greyed out with the reason. Press `space` to tick or untick a row.
+3. Scan asks each ticked plugin what is installed, as `macup init` does.
+   Each plugin's row shows how many packages it found, or why its scan
+   failed. Press `space` to accept or reject a plugin's list as a whole.
+   You can untrack a single package later from the dashboard.
+4. Bundles lists the [starter bundles](/docs/guides/bundles#starter-bundles).
+   Press `space` to tick one. The line under the list says what the bundle at
+   the cursor would install and what is already there.
+5. Review shows what will be written to the applist, by key, and which
+   bundles will install. Press `enter` to finish.
+
+On finish, macup writes the accepted lists to the applist, then installs the
+ticked bundles in the Update window, where each package gets its own line.
+When you close that window, the dashboard shows the `ALL` tab with everything
+you now track.
+
+This is the Plugins step in an 80 by 24 terminal, from the dashboard's test
+gallery. `pip`, `go`, `cargo` and `appstore` are greyed out because their
+commands are not installed:
+
+```text
+  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S
+
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │
+ │     Name           Plugin    Installed  Latest     Pin     State           │
+ │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────────────╮   │
+ │ │                                                                      │   │
+ │ │  Choose the plugins to scan for installed packages.                  │   │
+ │ │                                                                      │   │
+ │ │  ❯ ● brew             Homebrew                                       │   │
+ │ │    ● npm              npm (global)                                   │   │
+ │ │    ● pnpm             pnpm (global)                                  │   │
+ │ │      pip              `pip3` was not found on PATH                   │   │
+ │ │      go               `go` was not found on PATH                     │   │
+ │ │      cargo            `cargo` was not found on PATH                  │   │
+ ╰─│      appstore         `mas` was not found on PATH (install via: br…  │───╯
+   │                                                                      │
+ ╭─╰──────────────────────────────────────────────────────────────────────╯───╮
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │
+ ├────────────────────────────────────────────────────────────────────────────┤
+ │  UNTRACKED   SYSTEM                                                        │
+ ╰────────────────────────────────────────────────────────────────────────────╯
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
+```
+
+## Skipping setup
+
+Press `q` at any step. macup asks before it skips. On yes, it writes an empty
+applist, so the wizard does not open again, and you get the empty dashboard.
+On no, the wizard stays open.
+
+## Running it again
+
+`macup setup` opens the same wizard over the dashboard when you already have
+an applist, for example on a machine where you have installed more since.
+
+```bash
+macup setup
+```
+
+The scan merges what it finds into your applist, as `macup init` does: it adds
+what is new, keeps your comments, pins and skip lists, and never untracks
+anything. A skip leaves the applist as it is. No dashboard key opens the
+wizard. `macup setup` is the way back to it.
+
+The wizard needs a terminal. Piped or in CI, `macup setup` exits 1 with an
+error. In a script, use `macup init` to track what is installed, and
+`macup bundle install <name>` for a starter bundle.

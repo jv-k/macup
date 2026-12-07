@@ -16,6 +16,9 @@ iTerm2 need.
 macup
 ```
 
+With no applist yet, the dashboard opens with the first-run wizard on top. See
+[First run](/docs/getting-started/first-run).
+
 The dashboard runs inside the compiled `macup` binary, which every install
 channel ships. A command that names a verb, such as `macup brew update`, never
 opens it.
@@ -39,7 +42,9 @@ dashboard does not open. macup prints a one-line hint and exits 0:
 macup — N plugin(s). Run with --help or a command.
 ```
 
-In scripts, call a command directly instead.
+In scripts, call a command directly instead. `macup setup`, which opens the
+[first-run wizard](/docs/getting-started/first-run) over the dashboard, exits 1
+with an error instead, because it names something only a terminal can show.
 
 ## The layout
 

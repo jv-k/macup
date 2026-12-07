@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type AltKey,
   type Key,
+  type MenuActs,
   type Mode,
   altHeld,
   helpGroups,
@@ -442,6 +443,34 @@ describe('route', () => {
     const at: Mode = { ...mode, info };
     expect(route(at, alt('I'))?.kind === 'info').toBe(info);
     if (at.modal === undefined) expect(caps(at).includes('alt+I')).toBe(info);
+  });
+});
+
+describe('MenuActs', () => {
+  // A compile-time contract (#683): a menu's actions take its layer's kinds, so
+  // the typecheck refuses one menu's kinds passed to the other's factory.
+  it("refuses one menu's action kinds for the other menu", () => {
+    const actions: MenuActs<'actions'> = {
+      // @ts-expect-error a Refresh kind in the Actions menu
+      close: { kind: 'refresh-close' },
+      // @ts-expect-error a Refresh kind in the Actions menu
+      move: (step) => ({ kind: 'refresh-move', step }),
+      // @ts-expect-error a Refresh kind in the Actions menu
+      run: { kind: 'refresh-run' },
+      // @ts-expect-error a Refresh id in the Actions menu
+      key: (id) => ({ kind: 'refresh-key', id }),
+    };
+    const refresh: MenuActs<'refresh'> = {
+      // @ts-expect-error an Actions kind in the Refresh menu
+      close: { kind: 'actions-close' },
+      // @ts-expect-error an Actions kind in the Refresh menu
+      move: (step) => ({ kind: 'actions-move', step }),
+      // @ts-expect-error an Actions kind in the Refresh menu
+      run: { kind: 'actions-run' },
+      // @ts-expect-error an Actions id in the Refresh menu
+      key: (id) => ({ kind: 'actions-key', id }),
+    };
+    expect([actions, refresh]).toHaveLength(2);
   });
 });
 

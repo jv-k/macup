@@ -744,6 +744,32 @@ const dialog = (
   quits(layer),
 ];
 
+/** Each menu's layer, and the ids of the entries its keys run. */
+interface MenuEntries {
+  readonly actions: ActionId;
+  readonly refresh: RefreshId;
+}
+
+/** A menu's layer, which names the kinds of the actions its keys send (#683). */
+type MenuLayer = Extract<LayerId, keyof MenuEntries>;
+
+/** The action a menu's key sends for `part`, whose kind is the menu's layer then the part. */
+type MenuAction<L extends MenuLayer, Part extends string> = Extract<
+  Action,
+  { readonly kind: `${L}-${Part}` }
+>;
+
+/**
+ * What a menu's keys send. Each kind comes from the menu's layer, so the
+ * typecheck refuses one menu's actions passed to the other's factory (#683).
+ */
+export interface MenuActs<L extends MenuLayer> {
+  readonly close: MenuAction<L, 'close'>;
+  readonly move: (step: 1 | -1) => MenuAction<L, 'move'>;
+  readonly run: MenuAction<L, 'run'>;
+  readonly key: (id: MenuEntries[L]) => MenuAction<L, 'key'>;
+}
+
 /**
  * A menu's keys (#445, #677): esc closes it, the arrows move its highlight,
  * enter runs the highlighted entry, an entry's key runs that entry, and q
@@ -751,16 +777,11 @@ const dialog = (
  * line keeps it. Esc and the arrows act at any time; enter and the entries'
  * keys act only while `live` holds.
  */
-const menu = <Id extends string>(
-  layer: Extract<LayerId, 'actions' | 'refresh'>,
-  keys: Readonly<Record<Id, MenuKey>>,
+const menu = <L extends MenuLayer>(
+  layer: L,
+  keys: Readonly<Record<MenuEntries[NoInfer<L>], MenuKey>>,
   live: (mode: Mode) => boolean,
-  acts: {
-    readonly close: Action;
-    readonly move: (step: 1 | -1) => Action;
-    readonly run: Action;
-    readonly key: (id: Id) => Action;
-  },
+  acts: MenuActs<NoInfer<L>>,
 ): Binding[] => [
   {
     layer,
@@ -793,7 +814,7 @@ const menu = <Id extends string>(
     hint: { cap: 'enter', word: 'Run' },
     help: HELP.open,
   },
-  ...(Object.entries(keys) as [Id, (typeof keys)[Id]][]).map(
+  ...(Object.entries(keys) as [MenuEntries[L], MenuKey][]).map(
     ([id, { key, help }]): Binding => ({
       layer,
       takes: typed(key),

@@ -183,9 +183,8 @@ describe('the theme set', () => {
     expect(themeColors(DEFAULT_THEME)).toEqual(colors);
   });
 
-  // #661: the one way a colour that is no theme role, the wordmark's
-  // gradient or the Apple's cube, reaches the terminal. A fractional channel
-  // rounds before either depth.
+  // #661. The fractional green checks that a channel rounds before either
+  // depth, as the wordmark's blended gradient needs.
   it.each([
     [true, '38;2;255;217;102'],
     [false, '38;5;221'],

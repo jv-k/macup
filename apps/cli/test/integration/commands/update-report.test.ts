@@ -73,7 +73,7 @@ describe('update renders the report (#162)', () => {
       runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json'] }),
     );
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('update');
     expect(report.summary).toEqual({
       updated: 1,
@@ -101,7 +101,7 @@ describe('update renders the report (#162)', () => {
     );
 
     expect(plugin.update).not.toHaveBeenCalled();
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report).toEqual({
       mode: 'update',
       dryRun: false,
@@ -134,7 +134,7 @@ describe('update renders the report (#162)', () => {
     for (const call of (plugin.update as Mock).mock.calls)
       expect(call[2]).toEqual({ dryRun: true });
     expect(plugin.list).toHaveBeenCalledTimes(1);
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('update');
     expect(report.dryRun).toBe(true);
     expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual([
@@ -157,7 +157,7 @@ describe('update renders the report (#162)', () => {
       runCommand(commandFor(plugin, applist), { rawArgs: ['--all', '--json', '--dry-run'] }),
     );
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.dryRun).toBe(true);
     expect(report.summary).toEqual({
       updated: 0,
@@ -181,7 +181,7 @@ describe('update renders the report (#162)', () => {
     );
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.packages).toEqual([
       {
         pluginId: 'fake',
@@ -234,7 +234,7 @@ describe('update renders the report (#162)', () => {
     );
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     const reason = 'verifying after the batch: database locked';
     expect(report.plugins).toEqual([{ pluginId: 'fake', status: 'failed', reason }]);
     expect(report.summary.failed).toBe(2);

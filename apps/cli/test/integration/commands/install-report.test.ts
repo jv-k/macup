@@ -56,7 +56,7 @@ describe('install renders the report (#163)', () => {
       runCommand(commandFor(plugin, applist), { rawArgs: ['alpha', 'beta', 'gamma', '--json'] }),
     );
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('install');
     expect(report.summary).toEqual({
       installed: 1,
@@ -84,7 +84,7 @@ describe('install renders the report (#163)', () => {
 
     expect(plugin.install).not.toHaveBeenCalled();
     expect(plugin.list).not.toHaveBeenCalled();
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report).toEqual({
       mode: 'install',
       dryRun: false,
@@ -118,7 +118,7 @@ describe('install renders the report (#163)', () => {
 
     expect(attemptedNames(plugin)).toEqual(['alpha', 'beta']);
     expect(plugin.list).not.toHaveBeenCalled();
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('install');
     expect(report.dryRun).toBe(true);
     expect(report.packages.map((p: { outcome: string }) => p.outcome)).toEqual([

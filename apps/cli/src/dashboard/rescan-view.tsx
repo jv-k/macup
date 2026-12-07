@@ -9,14 +9,12 @@
 
 import { type ReactNode, useRef, useState } from 'react';
 import type { DetectedGroup } from '../plugins/detect';
-import { LinesView } from './doctor';
-import { WINDOW_BLOCK_GAP, WINDOW_BORDER } from './layout';
 import type { Palette } from './pill';
 import { RESCAN_TITLE, type Rescan, landRescan, newRescan, rescanKey, rescanLines } from './rescan';
 import type { DashboardSession } from './session';
-import { type Screen, contentBox, innerCells } from './size';
-import { FloatingWindow, smallWindowWidth } from './windows';
-import type { WizardKey } from './wizard';
+import type { Screen } from './size';
+import { type WizardKey, scanEach } from './wizard';
+import { ScanWindow } from './wizard-view';
 
 /** The rescan's state, and what opens it and drives it. */
 export interface RescanHook {
@@ -41,14 +39,13 @@ export function useRescan(
   const round = useRef(0);
 
   const open = (backends: readonly string[]) => {
-    const mine = ++round.current;
     setRescan(newRescan(backends));
-    for (const id of backends) {
-      void session.rescan(id).then((outcome) => {
-        if (round.current === mine)
-          setRescan((r) => (r === undefined ? r : landRescan(r, id, outcome)));
-      });
-    }
+    scanEach(
+      round,
+      backends,
+      (id) => session.rescan(id),
+      (id, outcome) => setRescan((r) => (r === undefined ? r : landRescan(r, id, outcome))),
+    );
   };
 
   const key = (pressed: WizardKey) => {
@@ -61,7 +58,7 @@ export function useRescan(
   return { rescan, open, key };
 }
 
-/** The rescan's window, centred on `screen`, as wide as the small windows and as tall as its rows. */
+/** The rescan's window, as tall as its rows. */
 export function RescanWindow({
   rescan,
   spinner,
@@ -75,25 +72,13 @@ export function RescanWindow({
   colors: Palette;
   onClose: () => void;
 }): ReactNode {
-  const width = innerCells(smallWindowWidth(screen.width));
-  const lines = rescanLines(rescan, { width, spinner });
-  const box = contentBox(width, lines.length + 2 * WINDOW_BLOCK_GAP, screen);
-  // A screen too short for every row shows the first ones.
-  const rows = Math.min(
-    lines.length,
-    Math.max(0, box.height - WINDOW_BORDER - 2 * WINDOW_BLOCK_GAP),
-  );
   return (
-    <FloatingWindow
-      box={box}
-      screen={screen}
+    <ScanWindow
       title={RESCAN_TITLE}
-      hintsLive
+      draw={(width) => rescanLines(rescan, { width, spinner })}
+      screen={screen}
       colors={colors}
       onClose={onClose}
-    >
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <LinesView lines={lines} top={0} rows={rows} colors={colors} />
-    </FloatingWindow>
+    />
   );
 }

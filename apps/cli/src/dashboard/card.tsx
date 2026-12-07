@@ -71,15 +71,16 @@ function sideCell(
   divider: number | readonly number[] | undefined,
   track: Track | undefined,
   at: Thumb | undefined,
+  top = CARD_BORDER,
 ) {
-  if (row === 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
+  if (row === 0 && top > 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
   if (row === rows - 1) return { glyph: GLYPHS.cornerBottomRight, part: 'side' as const };
   const dividers = divider === undefined ? [] : typeof divider === 'number' ? [divider] : divider;
-  if (dividers.some((d) => row === CARD_BORDER + d)) {
+  if (dividers.some((d) => row === top + d)) {
     return { glyph: GLYPHS.joinRight, part: 'side' as const };
   }
   if (track === undefined || at === undefined) return { glyph: GLYPHS.side, part: 'side' as const };
-  const cell = row - 1 - track.offset;
+  const cell = row - top - track.offset;
   if (cell < 0 || cell >= track.size) return { glyph: GLYPHS.side, part: 'side' as const };
   return cell >= at.start && cell < at.start + at.cells
     ? { glyph: GLYPHS.thumb, part: 'thumb' as const }
@@ -94,7 +95,10 @@ function Side({
   track,
   mouse,
   colors,
+  top = CARD_BORDER,
 }: {
+  /** PROTOTYPE: rows of top border, 0 under the folder tabs. */
+  top?: number;
   rows: number;
   border: ColorInput | undefined;
   divider: number | readonly number[] | undefined;
@@ -106,7 +110,9 @@ function Side({
   // Where a drag on the thumb started: the row pressed and the view then.
   const pressed = useRef<{ y: number; from: number } | undefined>(undefined);
   const drag = mouse?.drag;
-  const cells = Array.from({ length: rows }, (_, row) => sideCell(row, rows, divider, track, at));
+  const cells = Array.from({ length: rows }, (_, row) =>
+    sideCell(row, rows, divider, track, at, top),
+  );
   return (
     <box flexDirection="column" width={1} flexShrink={0}>
       {cells.map(({ glyph, part }, row) => (
@@ -142,7 +148,7 @@ function Side({
 }
 
 /** A card's border colour: the accent when it is focused, the muted colour when not. */
-const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined =>
+export const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined =>
   focused ? colors.accent : colors.muted;
 
 /**
@@ -195,7 +201,10 @@ export function Card({
   onMouseDown,
   colors,
   children,
+  openTop = false,
 }: {
+  /** PROTOTYPE: no top border, for a card the folder tabs sit on. */
+  openTop?: boolean;
   title?: string | undefined;
   titleColor?: ColorInput | undefined;
   focused: boolean;
@@ -217,7 +226,7 @@ export function Card({
   return (
     <box
       flexDirection="row"
-      height={rows + CARD_BORDER_ROWS}
+      height={rows + CARD_BORDER_ROWS - (openTop ? CARD_BORDER : 0)}
       marginTop={gap}
       flexShrink={0}
       {...(onMouseDown === undefined ? {} : { onMouseDown })}
@@ -234,7 +243,7 @@ export function Card({
       <box
         flexGrow={1}
         flexDirection="column"
-        border={['top', 'left', 'bottom']}
+        border={openTop ? ['left', 'bottom'] : ['top', 'left', 'bottom']}
         borderStyle="rounded"
         borderColor={border}
         paddingLeft={padding}
@@ -250,7 +259,8 @@ export function Card({
         {children}
       </box>
       <Side
-        rows={rows + CARD_BORDER_ROWS}
+        top={openTop ? 0 : CARD_BORDER}
+        rows={rows + CARD_BORDER_ROWS - (openTop ? CARD_BORDER : 0)}
         border={border}
         divider={divider}
         track={track}

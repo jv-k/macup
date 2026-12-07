@@ -48,7 +48,7 @@ import { type BarForm, altCapCells, pointedPillCells, topBarFit } from './size';
 import type { Tab } from './tabs';
 
 /** A marker's text and its colour's role. */
-function markText(
+export function markText(
   mark: TabMark | undefined,
 ): readonly [text: string, role: 'muted' | 'warning' | 'good'] | undefined {
   if (mark === undefined) return undefined;

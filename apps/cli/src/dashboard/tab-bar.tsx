@@ -27,7 +27,7 @@
  * @module
  */
 
-import { type MouseEvent, TextAttributes } from '@opentui/core';
+import { type ColorInput, type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
@@ -42,7 +42,7 @@ import {
   TAB_PADDING,
   spaces,
 } from './layout';
-import { AltCap, type Palette, PointedPill, selectedFill } from './pill';
+import { AltCap, type Palette, PointedPill, brightFill, selectedFill } from './pill';
 import type { TabMark } from './rows';
 import { type BarForm, altCapCells, pointedPillCells, topBarFit } from './size';
 import type { Tab } from './tabs';
@@ -229,7 +229,13 @@ export function HeaderButton({
   live,
   colors,
   onPress,
+  fill,
+  round = false,
 }: {
+  /** PROTOTYPE: a live button's fill: the selected row's, or a colour with dark text on it. */
+  fill?: 'selected' | ColorInput | undefined;
+  /** PROTOTYPE: close the ends with Powerline half-circles. */
+  round?: boolean;
   label: string;
   /** The key that presses it, shown while Alt is held (#535). */
   cap?: string | undefined;
@@ -238,15 +244,21 @@ export function HeaderButton({
   onPress: (event: MouseEvent) => void;
 }): ReactNode {
   const pad = spaces(BUTTON_PADDING);
+  const style: { fg?: ColorInput | undefined; bg?: ColorInput | undefined; attributes?: number } =
+    !live
+      ? { fg: colors.muted, bg: colors.cap }
+      : fill === 'selected'
+        ? selectedFill(colors)
+        : fill !== undefined
+          ? brightFill(colors, fill)
+          : { fg: colors.text, bg: colors.cap };
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
       <AltCap cap={cap} colors={colors} />
       {/* PROTOTYPE: a dead button keeps the faint fill, as the unselected segment does. */}
-      <span
-        {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted, bg: colors.cap })}
-      >
-        {`${pad}${label}${pad}`}
-      </span>
+      {round ? <span fg={style.bg ?? colors.cap}>{GLYPHS.pillLeft}</span> : null}
+      <span {...style}>{`${pad}${label}${pad}`}</span>
+      {round ? <span fg={style.bg ?? colors.cap}>{GLYPHS.pillRight}</span> : null}
     </text>
   );
 }
@@ -272,9 +284,12 @@ export function Segments({
   colors,
   onPick,
   faint = false,
+  round = false,
 }: {
   /** PROTOTYPE: fill the unselected segment faintly, with the key cap's background. */
   faint?: boolean;
+  /** PROTOTYPE: close the control's ends with Powerline half-circles. */
+  round?: boolean;
   segments: readonly Segment[];
   active: number;
   /** The key that switches it, shown while Alt is held. */
@@ -298,9 +313,12 @@ export function Segments({
           : faint && colors.cap !== undefined
             ? { fg: colors.muted, bg: colors.cap }
             : { fg: colors.muted };
+        const edge = (style as { bg?: ColorInput }).bg;
         return (
           <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
+            {round && i === 0 ? <span fg={edge}>{GLYPHS.pillLeft}</span> : null}
             <span {...style}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>
+            {round && i === segments.length - 1 ? <span fg={edge}>{GLYPHS.pillRight}</span> : null}
           </text>
         );
       })}

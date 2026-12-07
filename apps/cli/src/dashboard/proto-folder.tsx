@@ -235,3 +235,65 @@ export function CrumbBar({
     </box>
   );
 }
+
+/**
+ * PROTOTYPE H: a table's column heads, each head's words underlined and in
+ * bold, the gaps between them plain. A gap is two spaces or more, so a head
+ * of two words keeps one line under both.
+ */
+export function HeadText({ text, colors }: { text: string; colors: Palette }): ReactNode {
+  const runs = text.split(/( {2,}|^ +| +$)/).filter((r) => r !== '');
+  return (
+    <text wrapMode="none" fg={colors.text}>
+      {runs.map((r, i) =>
+        r.trim() === '' ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs
+          <span key={i}>{r}</span>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs
+          <span key={i} attributes={TextAttributes.BOLD | TextAttributes.UNDERLINE}>
+            {r}
+          </span>
+        ),
+      )}
+    </text>
+  );
+}
+
+/** PROTOTYPE H: cells the filter pill takes: its caps, the cross, the word and the value. */
+export const filterPillCells = (value: string): number => 2 + visualWidth(` ✕  Filter: ${value} `);
+
+/**
+ * PROTOTYPE H: the filter as a round pill on the Display card's left, with a
+ * cross that clears it: ( ✕  Filter: value ).
+ */
+export function FilterPill({
+  value,
+  colors,
+  onClear,
+}: {
+  value: string;
+  colors: Palette;
+  onClear: () => void;
+}): ReactNode {
+  const bg = colors.cap;
+  return (
+    <box flexDirection="row" flexShrink={0}>
+      <text wrapMode="none" onMouseDown={onClear}>
+        <span fg={bg}>{GLYPHS.pillLeft}</span>
+        <span fg={colors.bad} bg={bg} attributes={TextAttributes.BOLD}>
+          {' ✕ '}
+        </span>
+      </text>
+      <text wrapMode="none">
+        <span fg={colors.muted} bg={bg}>
+          {' Filter: '}
+        </span>
+        <span fg={colors.text} bg={bg} attributes={TextAttributes.BOLD}>
+          {`${value} `}
+        </span>
+        <span fg={bg}>{GLYPHS.pillRight}</span>
+      </text>
+    </box>
+  );
+}

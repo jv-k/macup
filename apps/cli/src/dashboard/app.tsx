@@ -153,7 +153,14 @@ import {
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import type { Palette } from './pill';
-import { CrumbBar, FOLDER_ROWS, FolderTabs } from './proto-folder';
+import {
+  CrumbBar,
+  FOLDER_ROWS,
+  FilterPill,
+  FolderTabs,
+  HeadText,
+  filterPillCells,
+} from './proto-folder';
 import {
   type Activity,
   type Row,
@@ -442,7 +449,7 @@ function TableHead({
   const heads = columns
     .map((c, i) => columnText(head(c), widths[c], i === columns.length - 1))
     .join('');
-  return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${heads}`}</text>;
+  return <HeadText text={`${spaces(ROW_MARKER)}${heads}`} colors={colors} />;
 }
 
 function TableRow({
@@ -750,34 +757,12 @@ function useRunLog(session: DashboardSession): {
 }
 
 /** The whole dashboard surface. */
-// PROTOTYPE (prototype/plugin-controls, owner 2026-12-07): where the section
-// control and the Update buttons sit. Start with MACUP_PROTO_CONTROLS set to
-// one of these, and press F9 to cycle. Not for main.
-const PROTO_CONTROLS = [
-  'folder',
-  'wrap',
-  'split',
-  'header',
-  'top-card',
-  'bottom-card',
-  'top-bare',
-  'bottom-bare',
-] as const;
-type ProtoControls = (typeof PROTO_CONTROLS)[number];
-const PROTO_NAMES: Record<ProtoControls, string> = {
-  folder: 'H: folder tabs, view card inside, Selected and Update in one',
-  wrap: 'G: view card on top, Selected and Update cards in one',
-  split: 'F: view card on top, Update in Selected',
-  header: 'A: in the table header (today)',
-  'top-card': 'B: own card, top',
-  'bottom-card': 'C: own card, bottom',
-  'top-bare': 'D: top, no card',
-  'bottom-bare': 'E: bottom, no card',
-};
-const protoStart = (): ProtoControls => {
-  const v = process.env.MACUP_PROTO_CONTROLS as ProtoControls | undefined;
-  return v !== undefined && PROTO_CONTROLS.includes(v) ? v : 'folder';
-};
+// PROTOTYPE H: the Display card's border and row, and a round button's two end caps.
+const PROTO_DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
+const ROUND_CAP_CELLS = 2;
+// PROTOTYPE H: the plugin tabs' Selected card takes the bundles' lines, so
+// the bottom cards keep one height on every tab.
+const PROTO_EXTRA_LINES = BUNDLE_DETAIL_LINES - DETAIL_LINES;
 
 export function Dashboard({
   tabs: firstTabs,
@@ -840,7 +825,6 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
-  const [protoAt, setProtoAt] = useState<ProtoControls>(protoStart);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -858,9 +842,9 @@ export function Dashboard({
   const bundleAction = useBundleAction(session, plugins, setNotice);
   const previewing = bundleAction.state;
   const fit = fitView(width, height);
-  // PROTOTYPE H: the folder tabs' tops and labels take two rows from every view.
-  const protoFolder = protoAt === 'folder';
-  const protoRows = fit.rows - (protoFolder ? FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS : 0);
+  // PROTOTYPE H: the folder tabs' tops and labels take two rows from every
+  // view, and the activity line gives its row back: it shows in Display.
+  const protoRows = fit.rows - (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS);
   const split = drawerOpen ? drawerSplit(protoRows) : { drawer: 0, gap: 0, table: protoRows };
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
@@ -905,37 +889,12 @@ export function Dashboard({
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
-  // PROTOTYPE: outside the header, the controls give the table their header
-  // row, and an own card takes its border and a gap from it.
+  // PROTOTYPE H: the Display card over the table takes its border from the
+  // table's rows; its own row is the one the header row had.
   const protoTable = tabId !== BUNDLES_TAB && search.overlay === undefined;
-  const protoInHeader = protoAt === 'header' || !protoTable;
-  const protoCard =
-    protoFolder ||
-    protoAt === 'top-card' ||
-    protoAt === 'bottom-card' ||
-    protoAt === 'split' ||
-    protoAt === 'wrap';
-  // F: a view card on top (border, row, gap), and the Selected card's footer
-  // under a second rule, or the Update buttons in the view card without one.
-  const protoSplitCost =
-    CARD_BORDER_ROWS +
-    CARD_HEADER_ROWS +
-    fit.gap +
-    (fit.detail ? DIVIDER_ROWS + CARD_HEADER_ROWS : 0);
-  const tableSpan = protoInHeader
-    ? split.table
-    : protoFolder
-      ? split.table - (CARD_BORDER_ROWS + CARD_HEADER_ROWS - CARD_HEADER_ROWS)
-      : protoAt === 'wrap'
-        ? split.table +
-          CARD_HEADER_ROWS -
-          (CARD_BORDER_ROWS + CARD_HEADER_ROWS + fit.gap) -
-          (fit.detail ? CARD_BORDER_ROWS : 0)
-        : protoAt === 'split'
-          ? split.table + CARD_HEADER_ROWS - protoSplitCost
-          : split.table +
-            CARD_HEADER_ROWS -
-            (protoCard ? CARD_BORDER_ROWS + CARD_HEADER_ROWS + fit.gap : CARD_HEADER_ROWS);
+  const tableSpan = protoTable
+    ? split.table - CARD_BORDER_ROWS - (fit.detail ? PROTO_EXTRA_LINES : 0)
+    : split.table;
   const [first, moveView] = useMovableWindow(at, tableSpan, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
   // The loading card closes by itself once every plugin has answered or run
@@ -997,7 +956,8 @@ export function Dashboard({
     split.table +
     CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS -
-    (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0);
+    (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0) -
+    PROTO_DISPLAY_ROWS;
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
   const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
@@ -1384,14 +1344,6 @@ export function Dashboard({
   useKeyboard(
     (key) => {
       setAlt(altHeld(key));
-      if (key.name === 'f9') {
-        if (key.eventType !== 'release')
-          setProtoAt(
-            (v) =>
-              PROTO_CONTROLS[(PROTO_CONTROLS.indexOf(v) + 1) % PROTO_CONTROLS.length] ?? 'header',
-          );
-        return;
-      }
       if (key.eventType !== 'release' && !isModifier(key)) press(key);
     },
     { release: true },
@@ -1493,18 +1445,9 @@ export function Dashboard({
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
-    ? CARD_HEADER_ROWS +
-      TABLE_HEAD_ROWS +
-      split.table -
-      (onBundles ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0)
+    ? CARD_HEADER_ROWS + TABLE_HEAD_ROWS + split.table - PROTO_EXTRA_LINES
     : overlayRows(fit, split.table);
-  const tableCardRows =
-    table && !protoInHeader
-      ? cardRows -
-        CARD_HEADER_ROWS -
-        (split.table - tableSpan) +
-        (protoFolder ? CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0)
-      : cardRows;
+  const tableCardRows = cardRows;
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
   // The package card's title: what the card shows, and where a longer list is.
   const cardTitle = overlay
@@ -1675,17 +1618,21 @@ export function Dashboard({
   // The Selected card's rows: the bundle or package at the cursor.
   // PROTOTYPE G: the Update card's cells, and what the Selected card keeps
   // beside it inside the outer card.
-  const protoWrap = (protoAt === 'wrap' || protoFolder) && table;
+  const protoWrap = table || (onBundles && previewing === undefined);
   const protoUpdateOuter =
     Math.max(
-      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)),
-      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)),
-    ) + CARD_FRAME_CELLS;
-  const protoSelectedOuter =
-    tableContent + (protoFolder ? CARD_FRAME_CELLS : 0) - protoUpdateOuter - CONTROL_GAP;
+      headerButtonCells(updateLabel, BUTTON_KEYS.update),
+      // Room for any count, so the card keeps its width on every tab.
+      headerButtonCells('Update all 999', BUTTON_KEYS.updateAll),
+      headerButtonCells('Install', 'i'),
+      headerButtonCells('Back out', 'x'),
+    ) +
+    ROUND_CAP_CELLS +
+    CARD_FRAME_CELLS;
+  const protoSelectedOuter = tableContent + CARD_FRAME_CELLS - protoUpdateOuter - CONTROL_GAP;
   const selectedWidth = protoWrap ? protoSelectedOuter - CARD_FRAME_CELLS : tableContent;
   const selectedRows = onBundles
-    ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
+    ? bundleStrip({ view: bundleView, width: selectedWidth, colors: theme })
     : detailStrip({
         row: rows[at],
         marked: marks.marked.size,
@@ -1693,49 +1640,7 @@ export function Dashboard({
         colors: theme,
       });
 
-  // The section control and the Update buttons: in the table card's header,
-  // or, in the prototype, in a card or a bare row of their own.
-  const controlsRow = (
-    <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-      {trackable ? (
-        <Segments
-          segments={segments}
-          active={view === 'installed' ? 1 : 0}
-          cap={capFor(BUTTON_KEYS.view)}
-          colors={theme}
-          onPick={(i) => pickView(i === 1)}
-          faint={protoAt === 'split' || protoAt === 'wrap' || protoFolder}
-        />
-      ) : null}
-      <box flexGrow={1} />
-      {filterText === '' ? null : (
-        <text wrapMode="none" fg={theme.selection}>
-          {`${filterText}${spaces(CONTROL_GAP)}`}
-        </text>
-      )}
-      <HeaderButton
-        label={updateLabel}
-        cap={capFor(BUTTON_KEYS.update)}
-        live={canUpdate}
-        colors={theme}
-        onPress={() => pressButton(BUTTON_KEYS.update)}
-      />
-      <text>{spaces(CONTROL_GAP)}</text>
-      <HeaderButton
-        label={updateAllLabel}
-        cap={capFor(BUTTON_KEYS.updateAll)}
-        live={outdated.length > 0 && running === undefined}
-        colors={theme}
-        onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-      />
-      {showCounter ? (
-        <text wrapMode="none" fg={theme.muted}>
-          {`${spaces(CONTROL_GAP)}${counterText}`}
-        </text>
-      ) : null}
-    </box>
-  );
-  // PROTOTYPE F: the view card's row (the section control, the filter and
+  // PROTOTYPE H: the Display card's row (the section control, the filter and
   // the place), and the Update buttons, which go in the Selected card.
   const protoUpdateButtons = (
     <>
@@ -1756,12 +1661,6 @@ export function Dashboard({
       />
     </>
   );
-  const protoUpdateRow = (
-    <>
-      <box flexGrow={1} />
-      {protoUpdateButtons}
-    </>
-  );
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
@@ -1772,96 +1671,64 @@ export function Dashboard({
           colors={theme}
           onPick={(i) => pickView(i === 1)}
           faint
+          round
         />
       ) : null}
+      {filter.value === '' ? null : (
+        <box marginLeft={trackable ? CONTROL_GAP : 0} flexShrink={0}>
+          <FilterPill value={filter.value} colors={theme} onClear={filter.clear} />
+        </box>
+      )}
       <box flexGrow={1} />
-      {filterText === '' ? null : (
-        <text wrapMode="none" fg={theme.selection}>
-          {`${filterText}${spaces(CONTROL_GAP)}`}
-        </text>
-      )}
       {fit.detail ? null : protoUpdateButtons}
-      {protoFolder ? (
-        windowSays ? null : (
-          <ActivityLine
-            line={shownActivity}
-            spinner={shownActivity.tone === 'checking' ? spinner : undefined}
-            width={Math.max(
-              0,
-              tableContent - CARD_FRAME_CELLS - segmentCells(segments) - CONTROL_GAP,
-            )}
-            colors={theme}
-          />
-        )
-      ) : counterText === '' ? null : (
-        <text wrapMode="none" fg={theme.muted}>
-          {`${spaces(CONTROL_GAP)}${counterText}`}
-        </text>
+      {windowSays ? null : (
+        <ActivityLine
+          line={shownActivity}
+          spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+          width={Math.max(
+            0,
+            tableContent -
+              CARD_FRAME_CELLS -
+              (trackable ? segmentCells(segments) + ROUND_CAP_CELLS : 0) -
+              (filter.value === '' ? 0 : filterPillCells(filter.value) + CONTROL_GAP) -
+              CONTROL_GAP,
+          )}
+          colors={theme}
+        />
       )}
     </box>
   );
-  // PROTOTYPE: the controls' own card, or their bare row, above or below.
-  const protoControls = protoCard ? (
-    <Card
-      rows={CARD_HEADER_ROWS}
-      focused={false}
-      gap={protoAt === 'bottom-card' ? fit.gap : fit.barGap}
-      colors={theme}
-    >
-      {protoAt === 'split' || protoAt === 'wrap' ? protoViewRow : controlsRow}
+  const displayCard = (
+    <Card title="Display" rows={CARD_HEADER_ROWS} focused={false} colors={theme}>
+      {protoViewRow}
     </Card>
-  ) : (
-    <box
-      flexShrink={0}
-      marginTop={protoAt === 'top-bare' ? fit.barGap : 0}
-      paddingLeft={(screenInner(width) - content) / 2}
-      paddingRight={(screenInner(width) - content) / 2}
-    >
-      {controlsRow}
-    </box>
   );
-  const protoTop =
-    table &&
-    (protoAt === 'top-card' || protoAt === 'top-bare' || protoAt === 'split' || protoAt === 'wrap');
-  const protoBottom = table && (protoAt === 'bottom-card' || protoAt === 'bottom-bare');
 
   // The package card and the Selected card under it.
   const cards = (
     <>
-      {protoFolder ? (
-        <box marginTop={fit.barGap} flexShrink={0}>
-          <FolderTabs
-            tabs={tabs}
-            marks={tabs.map((t) =>
-              t.id === BUNDLES_TAB
-                ? loadMark(bundleState.step === 'loading')
-                : tabMark(t.id, plugins, tracked, checks),
-            )}
-            selected={selected}
-            width={inner - sideRoom}
-            focused={!scrolling}
-            alt={alt}
-            colors={theme}
-            onOpen={openTab}
-          />
-        </box>
-      ) : null}
-      {protoTop ? protoControls : null}
+      <box marginTop={fit.barGap} flexShrink={0}>
+        <FolderTabs
+          tabs={tabs}
+          marks={tabs.map((t) =>
+            t.id === BUNDLES_TAB
+              ? loadMark(bundleState.step === 'loading')
+              : tabMark(t.id, plugins, tracked, checks),
+          )}
+          selected={selected}
+          width={inner - sideRoom}
+          focused={!scrolling}
+          alt={alt}
+          colors={theme}
+          onOpen={openTab}
+        />
+      </box>
       <Card
-        title={protoFolder ? undefined : cardTitle}
-        openTop={protoFolder}
-        bottomTitle={protoFolder && table && counterText !== '' ? ` ${counterText} ` : undefined}
+        openTop
+        bottomTitle={table && counterText !== '' ? ` ${counterText} ` : undefined}
         focused={!scrolling}
         rows={tableCardRows}
-        gap={
-          protoFolder
-            ? 0
-            : (protoAt === 'top-card' || protoAt === 'split' || protoAt === 'wrap') && table
-              ? fit.gap
-              : protoAt === 'top-bare' && table
-                ? 0
-                : fit.barGap
-        }
+        gap={0}
         onMouseDown={keepLayer}
         colors={theme}
         {...(table
@@ -1870,10 +1737,7 @@ export function Dashboard({
                 length: rows.length,
                 size: tableSpan,
                 first,
-                offset:
-                  (protoInHeader ? CARD_HEADER_ROWS : 0) +
-                  (protoFolder ? CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0) +
-                  TABLE_HEAD_ROWS,
+                offset: PROTO_DISPLAY_ROWS + TABLE_HEAD_ROWS,
               },
               viewTo,
             )
@@ -1884,7 +1748,7 @@ export function Dashboard({
                   size: bundlePage,
                   first: bundleFirst,
                   // Above the list: its head, and an open bundle's supplier line.
-                  offset: bundleArea - bundlePage,
+                  offset: PROTO_DISPLAY_ROWS + bundleArea - bundlePage,
                 },
                 bundleViewTo,
               )
@@ -1901,34 +1765,34 @@ export function Dashboard({
             colors={theme}
           />
         ) : onBundles && previewing !== undefined ? (
-          <BundlePreviewBody
-            state={previewing}
-            rows={bundleArea}
-            width={tableContent}
-            spinner={spinner}
-            colors={theme}
-          />
+          <>
+            {displayCard}
+            <BundlePreviewBody
+              state={previewing}
+              rows={bundleArea}
+              width={tableContent}
+              spinner={spinner}
+              colors={theme}
+            />
+          </>
         ) : onBundles ? (
-          <BundleTabBody
-            load={bundleState}
-            view={bundleView}
-            first={bundleFirst}
-            rows={bundleArea}
-            width={tableContent}
-            spinner={spinner}
-            roundPills={roundPills}
-            colors={theme}
-            onPress={bundleTab.place}
-          />
+          <>
+            {displayCard}
+            <BundleTabBody
+              load={bundleState}
+              view={bundleView}
+              first={bundleFirst}
+              rows={bundleArea}
+              width={tableContent}
+              spinner={spinner}
+              roundPills={roundPills}
+              colors={theme}
+              onPress={bundleTab.place}
+            />
+          </>
         ) : (
           <>
-            {protoFolder ? (
-              <Card title="Display" rows={CARD_HEADER_ROWS} focused={false} colors={theme}>
-                {protoViewRow}
-              </Card>
-            ) : protoInHeader ? (
-              controlsRow
-            ) : null}
+            {displayCard}
             <TableHead
               columns={columns}
               widths={widths}
@@ -1974,12 +1838,12 @@ export function Dashboard({
           </>
         )}
       </Card>
-      {detail && protoWrap && protoFolder ? (
+      {detail && protoWrap ? (
         <box marginTop={fit.gap} flexShrink={0}>
-          <box flexDirection="row" height={DETAIL_ROWS} flexShrink={0}>
+          <box flexDirection="row" height={DETAIL_ROWS + PROTO_EXTRA_LINES} flexShrink={0}>
             <box width={protoSelectedOuter} flexDirection="column" flexShrink={0}>
               <SelectedCard
-                lines={DETAIL_LINES}
+                lines={BUNDLE_DETAIL_LINES}
                 width={selectedWidth}
                 gap={0}
                 colors={theme}
@@ -1995,81 +1859,62 @@ export function Dashboard({
             >
               <Card
                 title="Actions"
-                rows={DETAIL_LINES + DIVIDER_ROWS}
+                rows={BUNDLE_DETAIL_LINES + DIVIDER_ROWS}
                 focused={false}
                 colors={theme}
               >
-                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-                  <HeaderButton
-                    label={updateLabel}
-                    cap={capFor(BUTTON_KEYS.update)}
-                    live={canUpdate}
-                    colors={theme}
-                    onPress={() => pressButton(BUTTON_KEYS.update)}
-                  />
-                </box>
-                <box height={DIVIDER_ROWS} flexShrink={0} />
-                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-                  <HeaderButton
-                    label={updateAllLabel}
-                    cap={capFor(BUTTON_KEYS.updateAll)}
-                    live={outdated.length > 0 && running === undefined}
-                    colors={theme}
-                    onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-                  />
-                </box>
+                {(onBundles
+                  ? [
+                      {
+                        label: 'Install',
+                        key: 'i',
+                        fill: 'selected' as const,
+                        live: bundleView.rows[bundleView.at] !== undefined,
+                      },
+                      {
+                        label: 'Back out',
+                        key: 'x',
+                        fill: theme.bad,
+                        live: bundleView.rows[bundleView.at] !== undefined,
+                      },
+                    ]
+                  : [
+                      {
+                        label: updateLabel,
+                        key: BUTTON_KEYS.update,
+                        fill: 'selected' as const,
+                        live: canUpdate,
+                      },
+                      {
+                        label: updateAllLabel,
+                        key: BUTTON_KEYS.updateAll,
+                        fill: theme.bad,
+                        live: outdated.length > 0 && running === undefined,
+                      },
+                    ]
+                ).map((b, n) => (
+                  <box
+                    key={b.key}
+                    flexDirection="row"
+                    height={CARD_HEADER_ROWS}
+                    marginTop={n === 0 ? 0 : DIVIDER_ROWS}
+                    flexShrink={0}
+                  >
+                    <HeaderButton
+                      label={b.label}
+                      cap={capFor(b.key)}
+                      fill={b.fill}
+                      round
+                      live={b.live}
+                      colors={theme}
+                      onPress={() => pressButton(b.key)}
+                    />
+                  </box>
+                ))}
               </Card>
             </box>
           </box>
         </box>
-      ) : detail && protoWrap ? (
-        <Card rows={DETAIL_ROWS} focused={false} gap={fit.gap} colors={theme}>
-          <box flexDirection="row" height={DETAIL_ROWS} flexShrink={0}>
-            <box width={protoSelectedOuter} flexDirection="column" flexShrink={0}>
-              <SelectedCard
-                lines={DETAIL_LINES}
-                width={selectedWidth}
-                gap={0}
-                colors={theme}
-                head={selectedRows.head}
-                rest={selectedRows.rest}
-              />
-            </box>
-            <box
-              width={protoUpdateOuter}
-              marginLeft={CONTROL_GAP}
-              flexDirection="column"
-              flexShrink={0}
-            >
-              <Card
-                title="Actions"
-                rows={DETAIL_LINES + DIVIDER_ROWS}
-                focused={false}
-                colors={theme}
-              >
-                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-                  <HeaderButton
-                    label={updateLabel}
-                    cap={capFor(BUTTON_KEYS.update)}
-                    live={canUpdate}
-                    colors={theme}
-                    onPress={() => pressButton(BUTTON_KEYS.update)}
-                  />
-                </box>
-                <box height={DIVIDER_ROWS} flexShrink={0} />
-                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-                  <HeaderButton
-                    label={updateAllLabel}
-                    cap={capFor(BUTTON_KEYS.updateAll)}
-                    live={outdated.length > 0 && running === undefined}
-                    colors={theme}
-                    onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-                  />
-                </box>
-              </Card>
-            </box>
-          </box>
-        </Card>
       ) : detail ? (
         <SelectedCard
           lines={onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES}
@@ -2078,10 +1923,8 @@ export function Dashboard({
           colors={theme}
           head={selectedRows.head}
           rest={selectedRows.rest}
-          {...(protoAt === 'split' && table ? { footer: protoUpdateRow } : {})}
         />
       ) : null}
-      {protoBottom ? protoControls : null}
     </>
   );
 
@@ -2133,61 +1976,28 @@ export function Dashboard({
         paddingRight={SCREEN_PADDING}
         onMouseDown={closeLayer}
       >
-        {protoFolder ? (
-          <CrumbBar
-            parts={[
-              { text: '\uF8FF MACUP', fill: theme.accent },
-              { text: `${plugins.length} PLUGINS`, fill: theme.muted },
-              { text: label, fill: theme.pillSelected ?? theme.selection },
-            ]}
-            buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
-              ([label, cap]) => ({
-                label,
-                cap,
-                onPress: (event: MouseEvent) => {
-                  // Info shows beside the search results, so its click is
-                  // not one outside them that closes them (#561).
-                  if (cap === INFO_KEY) event.stopPropagation();
-                  pressButton(cap);
-                },
-              }),
-            )}
-            alt={alt}
-            roundPills={roundPills}
-            colors={theme}
-          />
-        ) : (
-          <TabBar
-            tabs={tabs}
-            plugins={plugins.length}
-            short={width < PLUGIN_COUNT_MIN_WIDTH}
-            marks={tabs.map((t) =>
-              t.id === BUNDLES_TAB
-                ? loadMark(bundleState.step === 'loading')
-                : tabMark(t.id, plugins, tracked, checks),
-            )}
-            selected={selected}
-            width={inner}
-            badges={fit.badges}
-            buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
-              ([label, cap]) => ({
-                label,
-                cap,
-                onPress: (event: MouseEvent) => {
-                  // Info shows beside the search results, so its click is
-                  // not one outside them that closes them (#561).
-                  if (cap === INFO_KEY) event.stopPropagation();
-                  pressButton(cap);
-                },
-              }),
-            )}
-            keep={WINDOW_BUTTONS_KEPT}
-            alt={alt}
-            roundPills={roundPills}
-            colors={theme}
-            onOpen={openTab}
-          />
-        )}
+        <CrumbBar
+          parts={[
+            { text: '\uF8FF MACUP', fill: theme.accent },
+            { text: `${plugins.length} PLUGINS`, fill: theme.muted },
+            { text: label, fill: theme.pillSelected ?? theme.selection },
+          ]}
+          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
+            ([label, cap]) => ({
+              label,
+              cap,
+              onPress: (event: MouseEvent) => {
+                // Info shows beside the search results, so its click is
+                // not one outside them that closes them (#561).
+                if (cap === INFO_KEY) event.stopPropagation();
+                pressButton(cap);
+              },
+            }),
+          )}
+          alt={alt}
+          roundPills={roundPills}
+          colors={theme}
+        />
         {infoDocked ? (
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
@@ -2212,16 +2022,6 @@ export function Dashboard({
             onView={drawer.viewFrom}
           />
         ) : null}
-        {protoFolder ? null : windowSays ? (
-          <box height={ACTIVITY_ROWS} flexShrink={0} />
-        ) : (
-          <ActivityLine
-            line={shownActivity}
-            spinner={shownActivity.tone === 'checking' ? spinner : undefined}
-            width={inner}
-            colors={theme}
-          />
-        )}
         <HintLine
           hints={hints}
           width={inner}
@@ -2229,11 +2029,6 @@ export function Dashboard({
           colors={theme}
           onPress={pressHint}
         />
-      </box>
-      <box position="absolute" bottom={0} right={SCREEN_PADDING}>
-        <text wrapMode="none" fg={theme.screen ?? '#000000'} bg={theme.accent}>
-          {` PROTOTYPE ${PROTO_NAMES[protoAt]}  F9 next `}
-        </text>
       </box>
       {window}
       {shownWindow === undefined && infoFloats ? (

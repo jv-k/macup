@@ -50,6 +50,7 @@ import { LinesView } from './doctor';
 import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
 import { PackageLine } from './package-line';
 import { type Palette, Pill } from './pill';
+import { HeadText } from './proto-folder';
 import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
 import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
@@ -286,7 +287,7 @@ function HeadLine<Id extends string>({
   const text = columns
     .map((c, i) => columnText(heads[c.id], c.cells, i === columns.length - 1))
     .join('');
-  return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${text}`}</text>;
+  return <HeadText text={`${spaces(ROW_MARKER)}${text}`} colors={colors} />;
 }
 
 /** The row above an open bundle's table: its name, then its suppliers, the one `f` is on as a pill. */

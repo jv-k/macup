@@ -259,6 +259,7 @@ export type NounName =
   | 'check'
   | 'diff'
   | 'init'
+  | 'setup'
   | 'doctor'
   | 'self-update'
   | 'config'
@@ -565,6 +566,11 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     description: 'Scaffold an applist from what is installed, or emit shell integration',
     argHint: '[shell]',
     args: INIT_ARGS,
+  },
+  {
+    name: 'setup',
+    description:
+      'Open the first-run wizard again: track what is installed, install starter bundles',
   },
   {
     name: 'doctor',

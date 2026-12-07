@@ -283,6 +283,11 @@ export interface ConsoleCapture {
   stdout(): string;
   /** Everything sent to stderr so far this test, one line per call. */
   stderr(): string;
+  /**
+   * The first logged line parsed as JSON: the report a `--json` run prints.
+   * Typed as `JSON.parse` returns, so a test reads the report's fields directly.
+   */
+  json(): ReturnType<typeof JSON.parse>;
 }
 
 /**
@@ -317,5 +322,6 @@ export function captureConsole(): ConsoleCapture {
     savedExitCode,
     stdout: () => logSpy.mock.calls.map((c) => c.join(' ')).join('\n'),
     stderr: () => errSpy.mock.calls.map((c) => c.join(' ')).join('\n'),
+    json: () => JSON.parse(logSpy.mock.calls[0]?.[0] as string),
   };
 }

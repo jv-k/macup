@@ -302,7 +302,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       runCommand(allCommand(verb, [brew, npm, mas, system], store), { rawArgs: ['--json'] }),
     );
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('update');
     expect(report.plugins).toEqual([
       { pluginId: 'brew', status: 'ran' },
@@ -338,7 +338,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.update).not.toHaveBeenCalled();
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report).toEqual({
       mode: 'update',
       dryRun: false,
@@ -403,7 +403,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     });
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.plugins).toEqual([
       {
         pluginId: 'brew',
@@ -586,7 +586,7 @@ describe('all install continues within and across backends, distinguishes alread
       }),
     );
 
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.mode).toBe('install');
     expect(report.plugins).toEqual([
       { pluginId: 'brew', status: 'ran' },
@@ -630,7 +630,7 @@ describe('all install continues within and across backends, distinguishes alread
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.install).not.toHaveBeenCalled();
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report).toEqual({
       mode: 'install',
       dryRun: false,
@@ -658,7 +658,7 @@ describe('all install continues within and across backends, distinguishes alread
     await underJson(() => runCommand(allCommand(verb, [brew], store), { rawArgs: ['--json'] }));
 
     expect(brew.list).toHaveBeenCalledTimes(2);
-    const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+    const report = io.json();
     expect(report.plugins).toEqual([
       {
         pluginId: 'brew',
@@ -732,7 +732,7 @@ describe('all install and update under --dry-run emit the report (ADR 0056)', ()
 
       expect(mutatedNames(verb, planned)).toEqual(['git', 'jq', 'fd']);
       expect(planned.list).toHaveBeenCalledTimes(listings);
-      const report = JSON.parse(io.log.mock.calls[0]?.[0] as string);
+      const report = io.json();
       expect(report.dryRun).toBe(true);
       expect(report.plugins).toEqual([
         { pluginId: 'brew', status: 'ran' },

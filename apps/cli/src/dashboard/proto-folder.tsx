@@ -226,7 +226,13 @@ export function CrumbBar({
   colors,
 }: {
   parts: readonly { text: string; fill: ColorInput | undefined }[];
-  buttons: readonly { label: string; cap: string; onPress: (event: MouseEvent) => void }[];
+  buttons: readonly {
+    label: string;
+    cap: string;
+    /** Whether it is switched on, filled as the selected row is. */
+    on?: boolean;
+    onPress: (event: MouseEvent) => void;
+  }[];
   alt: boolean;
   roundPills: boolean;
   colors: Palette;
@@ -241,6 +247,7 @@ export function CrumbBar({
           <HeaderButton
             label={b.label}
             cap={alt && b.cap !== b.label ? b.cap : undefined}
+            fill={b.on === true ? 'selected' : undefined}
             live
             colors={colors}
             onPress={(event) => b.onPress(event)}

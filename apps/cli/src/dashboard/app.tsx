@@ -137,6 +137,7 @@ import {
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
+  HINT_ROWS,
   INFO_GAP,
   LABEL_GAP,
   PLUGIN_COUNT_MIN_WIDTH,
@@ -763,6 +764,8 @@ function useRunLog(session: DashboardSession): {
 // PROTOTYPE H: the Display card's border and row, and a round button's two end caps.
 const PROTO_DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
 const ROUND_CAP_CELLS = 2;
+// PROTOTYPE H: the shortcuts bar shown by Alt sits over the cards, under any window.
+const PROTO_KEYS_Z = 10;
 // PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
 const PROTO_ACTIVITY_ROOM = 36;
 // PROTOTYPE H: the plugin tabs' Selected card takes the bundles' lines, so
@@ -830,6 +833,8 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
+  // PROTOTYPE H: whether the Shortcuts button keeps the shortcuts bar shown.
+  const [keysPinned, setKeysPinned] = useState(false);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -849,7 +854,10 @@ export function Dashboard({
   const fit = fitView(width, height);
   // PROTOTYPE H: the folder tabs' tops and labels take two rows from every
   // view, and the activity line gives its row back: it shows in Display.
-  const protoRows = fit.rows - (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS);
+  // The shortcuts bar gives its row back while it hides (it shows over the
+  // bottom row while Alt is held).
+  const protoRows =
+    fit.rows - (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS) + (keysPinned ? 0 : HINT_ROWS);
   const split = drawerOpen ? drawerSplit(protoRows) : { drawer: 0, gap: 0, table: protoRows };
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
@@ -2032,16 +2040,24 @@ export function Dashboard({
             { text: `${plugins.length} PLUGINS`, fill: theme.muted },
             { text: label, fill: theme.pillSelected ?? theme.selection },
           ]}
-          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY).map(([label, cap]) => ({
-            label,
-            cap,
-            onPress: (event: MouseEvent) => {
-              // Info shows beside the search results, so its click is
-              // not one outside them that closes them (#561).
-              if (cap === INFO_KEY) event.stopPropagation();
-              pressButton(cap);
+          buttons={[
+            {
+              label: 'Shortcuts',
+              cap: 'Shortcuts',
+              on: keysPinned,
+              onPress: () => setKeysPinned((v) => !v),
             },
-          }))}
+            ...WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY).map(([label, cap]) => ({
+              label,
+              cap,
+              onPress: (event: MouseEvent) => {
+                // Info shows beside the search results, so its click is
+                // not one outside them that closes them (#561).
+                if (cap === INFO_KEY) event.stopPropagation();
+                pressButton(cap);
+              },
+            })),
+          ]}
           alt={alt}
           roundPills={roundPills}
           colors={theme}
@@ -2079,14 +2095,35 @@ export function Dashboard({
             onView={drawer.viewFrom}
           />
         ) : null}
-        <HintLine
-          hints={hints}
-          width={inner}
-          roundPills={roundPills}
-          colors={theme}
-          onPress={pressHint}
-        />
+        {keysPinned ? (
+          <HintLine
+            hints={hints}
+            width={inner}
+            roundPills={roundPills}
+            colors={theme}
+            onPress={pressHint}
+          />
+        ) : null}
       </box>
+      {keysPinned || !alt ? null : (
+        <box
+          position="absolute"
+          bottom={0}
+          left={SCREEN_PADDING}
+          width={inner}
+          height={HINT_ROWS}
+          zIndex={PROTO_KEYS_Z}
+          {...(theme.screen === undefined ? {} : { backgroundColor: theme.screen })}
+        >
+          <HintLine
+            hints={hints}
+            width={inner}
+            roundPills={roundPills}
+            colors={theme}
+            onPress={pressHint}
+          />
+        </box>
+      )}
       {window}
       {shownWindow === undefined && infoFloats ? (
         <FloatingWindow

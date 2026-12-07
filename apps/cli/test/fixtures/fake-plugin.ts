@@ -12,12 +12,10 @@
 // listing filters on. Everything else (the manifest, the deps block, the
 // console capture, the failure helper) is the same for both.
 //
-// `fakeSubtypedPlugin` carries both verbs and two subtypes, for the suites
-// that prove a subtype reaches the operation: it is observable as the kind on
-// each ref and as the `subtype` the listing is asked for. A suite that needs
-// a different subtype table, such as one whose first subtype has no flag
-// (#487), passes its own `subtypes` and `id` rather than copying the scaffold
-// (#645).
+// `fakeSubtypedPlugin` carries both verbs and a subtype table, brew's two by
+// default or the one a suite passes (#645), for the suites that prove a
+// subtype reaches the operation: it is observable as the kind on each ref and
+// as the `subtype` the listing is asked for.
 //
 // The deps block opens a real applist on disk (`test/fixtures/applist.ts`),
 // never a hand-built object cast to ConfigStore (#144).
@@ -160,7 +158,7 @@ export interface FakeSubtypedOptions {
    * Asked for no subtype, list each name under every subtype's kind, as brew
    * lists a formula and a cask that share a name. Otherwise under the first's.
    */
-  readonly bothKinds?: boolean;
+  readonly everyKind?: boolean;
   /** The plugin's id; `fake` by default. */
   readonly id?: string;
   /**
@@ -168,6 +166,11 @@ export interface FakeSubtypedOptions {
    * The manifest's `configKeys` are derived from it.
    */
   readonly subtypes?: readonly SubtypeEntry[];
+}
+
+// `fake` shows as `Fake`, `synthetic` as `Synthetic`.
+function displayNameOf(id: string): string {
+  return id.charAt(0).toUpperCase() + id.slice(1);
 }
 
 const BREW_SUBTYPES: readonly SubtypeEntry[] = [
@@ -189,7 +192,7 @@ export function fakeSubtypedPlugin(opts: FakeSubtypedOptions = {}): Plugin {
   return {
     manifest: {
       id: opts.id ?? 'fake',
-      displayName: 'Fake',
+      displayName: displayNameOf(opts.id ?? 'fake'),
       supportedOS: ['darwin'],
       requires: [],
       configKeys: subtypes.map((s) => s.configKey),
@@ -208,7 +211,7 @@ export function fakeSubtypedPlugin(opts: FakeSubtypedOptions = {}): Plugin {
       const asked = subtypes.find((s) => s.id === listOpts?.subtype);
       const kinds = asked
         ? [asked.kind]
-        : opts.bothKinds && listOpts?.subtype === undefined
+        : opts.everyKind && listOpts?.subtype === undefined
           ? allKinds
           : allKinds.slice(0, 1);
       return [...outdated].flatMap((name) =>

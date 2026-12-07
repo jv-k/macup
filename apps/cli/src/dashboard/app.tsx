@@ -132,6 +132,7 @@ import {
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
+  DIVIDER_ROWS,
   DOUBLE_CLICK_MS,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -750,9 +751,17 @@ function useRunLog(session: DashboardSession): {
 // PROTOTYPE (prototype/plugin-controls, owner 2026-12-07): where the section
 // control and the Update buttons sit. Start with MACUP_PROTO_CONTROLS set to
 // one of these, and press F9 to cycle. Not for main.
-const PROTO_CONTROLS = ['header', 'top-card', 'bottom-card', 'top-bare', 'bottom-bare'] as const;
+const PROTO_CONTROLS = [
+  'split',
+  'header',
+  'top-card',
+  'bottom-card',
+  'top-bare',
+  'bottom-bare',
+] as const;
 type ProtoControls = (typeof PROTO_CONTROLS)[number];
 const PROTO_NAMES: Record<ProtoControls, string> = {
+  split: 'F: view card on top, Update in Selected',
   header: 'A: in the table header (today)',
   'top-card': 'B: own card, top',
   'bottom-card': 'C: own card, bottom',
@@ -761,7 +770,7 @@ const PROTO_NAMES: Record<ProtoControls, string> = {
 };
 const protoStart = (): ProtoControls => {
   const v = process.env.MACUP_PROTO_CONTROLS as ProtoControls | undefined;
-  return v !== undefined && PROTO_CONTROLS.includes(v) ? v : 'header';
+  return v !== undefined && PROTO_CONTROLS.includes(v) ? v : 'split';
 };
 
 export function Dashboard({
@@ -891,12 +900,21 @@ export function Dashboard({
   // row, and an own card takes its border and a gap from it.
   const protoTable = tabId !== BUNDLES_TAB && search.overlay === undefined;
   const protoInHeader = protoAt === 'header' || !protoTable;
-  const protoCard = protoAt === 'top-card' || protoAt === 'bottom-card';
+  const protoCard = protoAt === 'top-card' || protoAt === 'bottom-card' || protoAt === 'split';
+  // F: a view card on top (border, row, gap), and the Selected card's footer
+  // under a second rule, or the Update buttons in the view card without one.
+  const protoSplitCost =
+    CARD_BORDER_ROWS +
+    CARD_HEADER_ROWS +
+    fit.gap +
+    (fit.detail ? DIVIDER_ROWS + CARD_HEADER_ROWS : 0);
   const tableSpan = protoInHeader
     ? split.table
-    : split.table +
-      CARD_HEADER_ROWS -
-      (protoCard ? CARD_BORDER_ROWS + CARD_HEADER_ROWS + fit.gap : CARD_HEADER_ROWS);
+    : protoAt === 'split'
+      ? split.table + CARD_HEADER_ROWS - protoSplitCost
+      : split.table +
+        CARD_HEADER_ROWS -
+        (protoCard ? CARD_BORDER_ROWS + CARD_HEADER_ROWS + fit.gap : CARD_HEADER_ROWS);
   const [first, moveView] = useMovableWindow(at, tableSpan, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
   // The loading card closes by itself once every plugin has answered or run
@@ -1644,6 +1662,7 @@ export function Dashboard({
           cap={capFor(BUTTON_KEYS.view)}
           colors={theme}
           onPick={(i) => pickView(i === 1)}
+          faint={protoAt === 'split'}
         />
       ) : null}
       <box flexGrow={1} />
@@ -1674,15 +1693,68 @@ export function Dashboard({
       ) : null}
     </box>
   );
+  // PROTOTYPE F: the view card's row (the section control, the filter and
+  // the place), and the Update buttons, which go in the Selected card.
+  const protoUpdateButtons = (
+    <>
+      <HeaderButton
+        label={updateLabel}
+        cap={capFor(BUTTON_KEYS.update)}
+        live={canUpdate}
+        colors={theme}
+        onPress={() => pressButton(BUTTON_KEYS.update)}
+      />
+      <text>{spaces(CONTROL_GAP)}</text>
+      <HeaderButton
+        label={updateAllLabel}
+        cap={capFor(BUTTON_KEYS.updateAll)}
+        live={outdated.length > 0 && running === undefined}
+        colors={theme}
+        onPress={() => pressButton(BUTTON_KEYS.updateAll)}
+      />
+    </>
+  );
+  const protoUpdateRow = (
+    <>
+      <box flexGrow={1} />
+      {protoUpdateButtons}
+    </>
+  );
+  const protoViewRow = (
+    <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+      {trackable ? (
+        <Segments
+          segments={segments}
+          active={view === 'installed' ? 1 : 0}
+          cap={capFor(BUTTON_KEYS.view)}
+          colors={theme}
+          onPick={(i) => pickView(i === 1)}
+          faint
+        />
+      ) : null}
+      <box flexGrow={1} />
+      {filterText === '' ? null : (
+        <text wrapMode="none" fg={theme.selection}>
+          {`${filterText}${spaces(CONTROL_GAP)}`}
+        </text>
+      )}
+      {fit.detail ? null : protoUpdateButtons}
+      {counterText === '' ? null : (
+        <text wrapMode="none" fg={theme.muted}>
+          {`${spaces(CONTROL_GAP)}${counterText}`}
+        </text>
+      )}
+    </box>
+  );
   // PROTOTYPE: the controls' own card, or their bare row, above or below.
   const protoControls = protoCard ? (
     <Card
       rows={CARD_HEADER_ROWS}
       focused={false}
-      gap={protoAt === 'top-card' ? fit.barGap : fit.gap}
+      gap={protoAt === 'bottom-card' ? fit.gap : fit.barGap}
       colors={theme}
     >
-      {controlsRow}
+      {protoAt === 'split' ? protoViewRow : controlsRow}
     </Card>
   ) : (
     <box
@@ -1694,7 +1766,8 @@ export function Dashboard({
       {controlsRow}
     </box>
   );
-  const protoTop = table && (protoAt === 'top-card' || protoAt === 'top-bare');
+  const protoTop =
+    table && (protoAt === 'top-card' || protoAt === 'top-bare' || protoAt === 'split');
   const protoBottom = table && (protoAt === 'bottom-card' || protoAt === 'bottom-bare');
 
   // The package card and the Selected card under it.
@@ -1706,7 +1779,7 @@ export function Dashboard({
         focused={!scrolling}
         rows={tableCardRows}
         gap={
-          protoAt === 'top-card' && table
+          (protoAt === 'top-card' || protoAt === 'split') && table
             ? fit.gap
             : protoAt === 'top-bare' && table
               ? 0
@@ -1823,6 +1896,7 @@ export function Dashboard({
           colors={theme}
           head={selectedRows.head}
           rest={selectedRows.rest}
+          {...(protoAt === 'split' && table ? { footer: protoUpdateRow } : {})}
         />
       ) : null}
       {protoBottom ? protoControls : null}

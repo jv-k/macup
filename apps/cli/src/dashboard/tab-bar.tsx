@@ -268,7 +268,10 @@ export function Segments({
   cap,
   colors,
   onPick,
+  faint = false,
 }: {
+  /** PROTOTYPE: fill the unselected segment faintly, with the key cap's background. */
+  faint?: boolean;
   segments: readonly Segment[];
   active: number;
   /** The key that switches it, shown while Alt is held. */
@@ -287,7 +290,11 @@ export function Segments({
       {segments.map((segment, i) => {
         const on = i === active;
         // Filled as a selected pill is, or inverted where the theme gives no fill.
-        const style = on ? selectedFill(colors) : { fg: colors.muted };
+        const style = on
+          ? selectedFill(colors)
+          : faint && colors.cap !== undefined
+            ? { fg: colors.muted, bg: colors.cap }
+            : { fg: colors.muted };
         return (
           <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
             <span {...style}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>

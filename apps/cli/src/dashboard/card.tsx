@@ -68,13 +68,14 @@ export const scrollable = (
 function sideCell(
   row: number,
   rows: number,
-  divider: number | undefined,
+  divider: number | readonly number[] | undefined,
   track: Track | undefined,
   at: Thumb | undefined,
 ) {
   if (row === 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
   if (row === rows - 1) return { glyph: GLYPHS.cornerBottomRight, part: 'side' as const };
-  if (divider !== undefined && row === CARD_BORDER + divider) {
+  const dividers = divider === undefined ? [] : typeof divider === 'number' ? [divider] : divider;
+  if (dividers.some((d) => row === CARD_BORDER + d)) {
     return { glyph: GLYPHS.joinRight, part: 'side' as const };
   }
   if (track === undefined || at === undefined) return { glyph: GLYPHS.side, part: 'side' as const };
@@ -96,7 +97,7 @@ function Side({
 }: {
   rows: number;
   border: ColorInput | undefined;
-  divider: number | undefined;
+  divider: number | readonly number[] | undefined;
   track: Track | undefined;
   mouse: CardMouse | undefined;
   colors: Palette;
@@ -203,7 +204,7 @@ export function Card({
   /** Cells between the border and what the card holds, each side: a floating window's is wider. */
   padding?: number;
   /** The row inside the border a {@link Divider} takes, from 0. */
-  divider?: number | undefined;
+  divider?: number | readonly number[] | undefined;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
   /** A press anywhere on the card. */
@@ -271,6 +272,9 @@ export interface SelectedRows {
 /** Rows above the Selected card's rule: its head's one row. */
 const HEAD_ROWS = 1;
 
+/** PROTOTYPE: the Selected card's footer row. */
+const FOOTER_ROWS = 1;
+
 /**
  * The Selected card: `lines` rows `width` cells wide inside its border, with
  * a rule between its `head` and the `rest` (#560). It places the rule and
@@ -284,7 +288,10 @@ export function SelectedCard({
   colors,
   head,
   rest,
+  footer,
 }: SelectedRows & {
+  /** PROTOTYPE: one more row under a second rule, for the Update buttons. */
+  footer?: ReactNode;
   /** Rows the head and the rest take, past the rule. */
   lines: number;
   width: number;
@@ -295,8 +302,8 @@ export function SelectedCard({
     <Card
       title="Selected"
       focused={false}
-      rows={lines + DIVIDER_ROWS}
-      divider={HEAD_ROWS}
+      rows={lines + DIVIDER_ROWS + (footer === undefined ? 0 : DIVIDER_ROWS + FOOTER_ROWS)}
+      divider={footer === undefined ? HEAD_ROWS : [HEAD_ROWS, DIVIDER_ROWS + lines]}
       gap={gap}
       colors={colors}
     >
@@ -305,6 +312,14 @@ export function SelectedCard({
       </box>
       <Divider width={width} focused={false} colors={colors} />
       {rest}
+      {footer === undefined ? null : (
+        <>
+          <Divider width={width} focused={false} colors={colors} />
+          <box flexDirection="row" height={FOOTER_ROWS} flexShrink={0}>
+            {footer}
+          </box>
+        </>
+      )}
     </Card>
   );
 }

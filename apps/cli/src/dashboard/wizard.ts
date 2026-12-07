@@ -18,8 +18,9 @@
  *
  * The steps, the keys and the lines each step draws are plain data here,
  * and the hook in `wizard-view.tsx` runs the effects a key asks for through
- * the session. Imports nothing from OpenTUI, so it is tested under vitest
- * (ADR 0066).
+ * the session, its scans through {@link scanEach}. The Scan step's state,
+ * cursor moves and scan loop serve the Refresh menu's rescan (`rescan.ts`)
+ * too. Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
  * @module
  */
@@ -334,18 +335,18 @@ export function wizardKey(w: Wizard, key: WizardKey, page: number): WizardStepRe
 }
 
 /**
- * `w` with its cursor where `key` moves it in a list of `length` rows, paging
- * by `page`, or `w` as it was when the key does not move. The wizard's steps
+ * `list` with its cursor where `key` moves it over `length` rows, paging by
+ * `page`, or `list` as it was when the key does not move. The wizard's steps
  * and the rescan window (`rescan.ts`) move through it.
  */
 export function moveCursor<T extends { readonly cursor: number }>(
-  w: T,
+  list: T,
   key: WizardKey,
   length: number,
   page: number,
 ): T {
-  const moved = scrollKey({ name: key.name, shift: key.shift === true }, w.cursor, length, page);
-  return moved === undefined ? w : { ...w, cursor: moved };
+  const moved = scrollKey({ name: key.name, shift: key.shift === true }, list.cursor, length, page);
+  return moved === undefined ? list : { ...list, cursor: moved };
 }
 
 /** `w` with one plugin's availability landed. */
@@ -371,9 +372,10 @@ export function landScan<T extends Pick<ScanPick, 'scans'>>(
 /**
  * Scan each of `backends` through `scan`, and hand each outcome to `land`
  * while `round` is still the round this call starts. A later call starts a
- * new round, so a scan the person left, by Back or by closing the window,
- * lands nowhere. The wizard's Scan step and the rescan window both scan
- * through it.
+ * new round, so a scan from a round the person left, by Back then Scan again
+ * or by closing the rescan window and opening another, lands nowhere. A scan
+ * that lands on a closed window is the caller's to drop. The wizard's Scan
+ * step and the rescan window both scan through it.
  */
 export function scanEach<O>(
   round: { current: number },

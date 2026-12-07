@@ -11,11 +11,12 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { DetectedGroup } from '../plugins/detect';
-import { LinesView, type ViewLine } from './doctor';
+import { LinesView } from './doctor';
 import { WINDOW_BLOCK_GAP, WINDOW_BORDER } from './layout';
 import type { Palette } from './pill';
 import type { DashboardSession } from './session';
 import { type Screen, contentBox, innerCells } from './size';
+import type { ViewLine } from './window-lines';
 import { FloatingWindow, smallWindowWidth } from './windows';
 import {
   type BundleGlance,

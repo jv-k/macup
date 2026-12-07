@@ -18,19 +18,17 @@ import { buildMutationReport, renderText } from '../../../src/plugins/mutation-r
 import type { ExecRunner, PackageStatus } from '../../../src/plugins/types';
 import { computeLineDiff, formatDiff } from '../../../src/ui/diff';
 import * as log from '../../../src/ui/log';
-import { fakeTerminal } from '../../fixtures/terminal';
+import { fakeTerminalEach } from '../../fixtures/terminal';
 
-let restoreTerminal: () => void;
+fakeTerminalEach({ stdout: false });
 
 beforeEach(() => {
   vi.stubEnv('NO_COLOR', '');
-  restoreTerminal = fakeTerminal({ stdout: false });
   log.setWrapColumns(0);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  restoreTerminal();
   log.setWrapColumns(undefined);
 });
 

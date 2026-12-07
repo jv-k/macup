@@ -10,7 +10,7 @@
 // animation frame, so the assertions do not depend on timing.
 
 import { runCommand } from 'citty';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Plugin } from '../../src/plugins/types';
 import { tempApplist } from '../fixtures/applist';
 import {
@@ -20,7 +20,7 @@ import {
   fakePlugin,
 } from '../fixtures/fake-plugin';
 import { captureStreams } from '../fixtures/streams';
-import { fakeTerminal } from '../fixtures/terminal';
+import { fakeTerminalEach } from '../fixtures/terminal';
 
 const HEALTH_SPINNER = 'Checking fake health';
 
@@ -34,13 +34,7 @@ function withHealthCheck(opts: FakePluginOptions): Plugin {
 describe('regression: a --dry-run health check runs without its spinner (#200)', () => {
   const applist = tempApplist();
   const io = captureConsole();
-  let restoreTerminal: () => void;
-
-  beforeEach(() => {
-    restoreTerminal = fakeTerminal({ stdout: true });
-  });
-
-  afterEach(() => restoreTerminal());
+  fakeTerminalEach({ stdout: true });
 
   // Run the command, then return everything it wrote anywhere: console lines
   // and raw stream writes.

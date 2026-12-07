@@ -478,7 +478,8 @@ async function traverse(root: Loaded, ctx: ResolveContext, warnings: Notes): Pro
   return order;
 }
 
-function targetEntries(body: BundleBody): [string, unknown][] {
+/** A body's target keys and their packages, the envelope left out. */
+export function targetEntries(body: BundleBody): [string, unknown][] {
   return Object.entries(body).filter(([key]) => !ENVELOPE.has(key));
 }
 

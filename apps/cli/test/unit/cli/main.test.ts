@@ -88,6 +88,27 @@ describe('main', () => {
       expect(`${stdout}${stderr}`).toContain(row.says);
       expect(stdout.includes(HINT)).toBe(row.says === HINT);
     });
+
+    // #674: `macup setup` opens the wizard over the Dashboard whatever is on
+    // disk, and a pipe gets a usage error rather than bare macup's hint, since
+    // it asked for something only a terminal can show.
+    const NEEDS_TERMINAL = '`macup setup` needs a terminal';
+    it.each([
+      { stdin: true, stdout: true, code: 0, opens: true, says: '' },
+      { stdin: false, stdout: true, code: 1, opens: false, says: NEEDS_TERMINAL },
+      { stdin: true, stdout: false, code: 1, opens: false, says: NEEDS_TERMINAL },
+    ])('setup with stdin TTY $stdin, stdout TTY $stdout: wizard $opens', async (row) => {
+      restoreTerminal = fakeTerminal({ stdin: row.stdin, stdout: row.stdout });
+      Object.defineProperty(process.versions, 'bun', { value: '1.3.0', configurable: true });
+
+      const { code, stdout, stderr } = await runMain(['setup'], { env: ENV });
+
+      expect(code).toBe(row.code);
+      expect(openDashboard.mock.calls).toEqual(
+        row.opens ? [[expect.anything(), { setup: true }]] : [],
+      );
+      expect(`${stdout}${stderr}`).toContain(row.says);
+    });
   });
 });
 

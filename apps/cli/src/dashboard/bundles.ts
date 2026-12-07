@@ -121,7 +121,8 @@ export interface BundleLoadInput extends AdoptedMachine {
   readonly store: AdoptedSource;
 }
 
-const homeRelative = (path: string, home: string): string =>
+/** `path` from the home directory as `~`, as the bundles tab and the first-run wizard name a file. */
+export const homeRelative = (path: string, home: string): string =>
   path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
 
 function sourceLabel(source: BundleSource): BundleSourceLabel {
@@ -216,10 +217,9 @@ async function resolveQuietly(
 /**
  * Every bundle the tab lists: each definition a bare name reaches, in the
  * catalog's order, then each adopted reference the catalog does not hold,
- * such as a dangling one, in `bundles:` order. A starter bundle is listed
- * only once the applist adopts it, so a person's own bundles are what the tab
- * shows (ADR 0095). The adopted ones read `set`,
- * the round's adopted set.
+ * such as a dangling one, in `bundles:` order. The starter bundles are listed
+ * whether or not the applist adopts them, so a person can find and preview
+ * one here (ADR 0095). The adopted ones read `set`, the round's adopted set.
  * @throws whatever reading the bundles directory or the cache throws other
  * than a missing file.
  */
@@ -229,15 +229,13 @@ export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Prom
   const definitions = input.store.bundleDefinitions();
   // The definitions the set does not hold resolve as the set's did.
   const ctx = offlineContext(definitions, input);
-  const catalog = (
-    await listBundles({
-      definitions,
-      applistPath: input.applistPath,
-      adopted: input.store.adoptedBundles(),
-      bundlesDir: ctx.bundlesDir,
-      cacheDir: bundleCacheDir(env, home),
-    })
-  ).filter((entry) => entry.source.kind !== 'built-in' || entry.adopted);
+  const catalog = await listBundles({
+    definitions,
+    applistPath: input.applistPath,
+    adopted: input.store.adoptedBundles(),
+    bundlesDir: ctx.bundlesDir,
+    cacheDir: bundleCacheDir(env, home),
+  });
 
   const shown = new Set<AdoptedBundle>();
   const entries: BundleEntry[] = [];

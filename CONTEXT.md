@@ -228,8 +228,12 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every plugin and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the wizard (ADR 0064, #250).
-_Avoid_: wizard, TUI, app
+The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every plugin and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the prompt wizard (ADR 0064, #250).
+_Avoid_: wizard (the First-run wizard is one of its windows), TUI, app
+
+**First-run wizard**:
+The floating window that opens over the Dashboard when bare `macup` finds no applist at the default path. It scans the plugins a person ticks, as `init` scans, offers the starter bundles, then writes the applist and installs the bundles. Skipping it writes an empty applist, so it opens once (ADR 0096, #673). `macup setup` opens it again over an applist that exists, and its write merges and never prunes (#674).
+_Avoid_: onboarding, setup flow
 
 **Key map**:
 The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.

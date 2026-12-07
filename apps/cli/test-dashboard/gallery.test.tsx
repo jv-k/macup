@@ -10,7 +10,10 @@
 // sidebar (#497), a floating window at 80x24. So are the views the final
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
-// refused, and the drawer with a verb's output.
+// refused, and the drawer with a verb's output. So is each step of the
+// first-run wizard (#673), and its skip question. So are the top bar's
+// Refresh menu and the rescan window it opens (#677). Every scene's top bar
+// shows where the Refresh button hides as the terminal narrows.
 //
 // The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
 // each theme's frame is checked against Monokai Modern's, character for
@@ -34,6 +37,7 @@ import {
 import {
   BREW_ONLY,
   BUNDLED,
+  FIRST_RUN,
   NO_SYSTEM_UPDATES,
   type RenderOptions,
   TAB,
@@ -45,6 +49,7 @@ import {
   renderDashboard,
   searchNpm,
   typeText,
+  wizardSteps,
 } from './harness';
 
 /** Move the cursor down `times` rows, one frame. */
@@ -193,7 +198,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, a bundle open',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 4);
+      await onBundle(view, 6);
       await view.press(() => view.mockInput.pressEnter());
     },
   },
@@ -201,7 +206,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, install preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 4);
+      await onBundle(view, 6);
       await pressAlt(view, 'i');
       await view.answer();
     },
@@ -210,7 +215,7 @@ const SCENES: readonly Scene[] = [
     name: 'BUNDLES, back-out preview',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 5);
+      await onBundle(view, 7);
       await pressAlt(view, 'x');
       await view.answer();
     },
@@ -230,7 +235,7 @@ const SCENES: readonly Scene[] = [
     name: 'drawer, with output',
     options: BUNDLED,
     steps: async (view) => {
-      await onBundle(view, 5);
+      await onBundle(view, 7);
       await pressAlt(view, 'x');
       await view.answer();
       await pressKey(view, 'y');
@@ -339,6 +344,47 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await openTab(view, TAB.npm);
       await pressAlt(view, 't');
+    },
+  },
+  // The first-run wizard's steps (#673): each after its work answered.
+  ...(['welcome', 'plugins', 'scan', 'bundles'] as const).map((step, enters) => ({
+    name: `wizard, ${step}`,
+    options: FIRST_RUN,
+    steps: (view: View) => wizardSteps(view, enters),
+  })),
+  {
+    name: 'wizard, review',
+    options: FIRST_RUN,
+    steps: async (view) => {
+      await wizardSteps(view, 3);
+      await pressKey(view, ' ');
+      await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'refresh menu',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'R');
+    },
+  },
+  {
+    name: 'rescan window',
+    options: { missing: ['pip3', 'go', 'cargo'] },
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'R');
+      view.hold();
+      await pressKey(view, 'n');
+      await view.answer();
+    },
+  },
+  {
+    name: 'wizard, skip question',
+    options: FIRST_RUN,
+    steps: async (view) => {
+      await wizardSteps(view, 0);
+      await pressKey(view, 'q');
     },
   },
 ];

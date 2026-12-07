@@ -29,6 +29,13 @@
  * its one authorization before the first command, as the CLI's bundle verbs
  * do, and each outcome goes to the drawer and the exit report.
  *
+ * The first-run wizard (#673, ADR 0096) asks each plugin's availability and
+ * scans one plugin at a time through the session, and its finish is the
+ * `setup` verb: the accepted lists in one save, then each starter bundle
+ * installed as the bundles tab installs one. The Refresh menu's rescan
+ * (#677) scans the Dashboard's plugins the same way, keeps only what the
+ * round's set does not track yet, and its `rescan` verb is that save alone.
+ *
  * The session reads the adopted set one round at a time (ADR 0093). The
  * table, the plans and the bundle previews read the round's set, and a verb
  * that writes `bundles:`, `state.yaml` or the applist's lists opens the next
@@ -56,7 +63,15 @@ import { withElevation } from '../commands/bundle-confirm';
 import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
 import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
+import { ErrPluginUnavailable } from '../errors';
 import type { UiSink } from '../exec/streaming';
+import {
+  type DetectedGroup,
+  type DetectionPlan,
+  detectInstalled,
+  tracksPackages,
+} from '../plugins/detect';
+import { driftOf } from '../plugins/drift';
 import { type Elevation, elevating } from '../plugins/elevation';
 import { filterOutdated } from '../plugins/helpers';
 import {
@@ -75,11 +90,13 @@ import {
   type AfterLister,
   type ApplistGroup,
   type ApplistStore,
+  type ApplistWriteResult,
   type ApplyOptions,
   type BatchResult,
   MUTATE_VERBS,
   type MutateVerb,
   type PolicyStore,
+  type TrackChange,
   explicitRef,
   infoCommandLine,
   planInstall,
@@ -113,6 +130,7 @@ import type {
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
 import { type BackendCheck, isProblem, problemText } from './checks';
+import type { RescanOutcome } from './rescan';
 import {
   type Row,
   type TableStore,
@@ -122,6 +140,7 @@ import {
   trackedPackages,
 } from './rows';
 import { type Tab, buildTabs } from './tabs';
+import type { Availability, ScanOutcome } from './wizard';
 
 /** How a drawer line reads. */
 export type DrawerTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
@@ -186,6 +205,24 @@ export type VerbRequest =
       /** Update the bundle `ref` reaches: place what is absent, then upgrade (ADR 0063). */
       readonly verb: 'bundle-update';
       readonly ref: string;
+    }
+  | {
+      /**
+       * The first-run wizard's finish (#673, ADR 0096): track the accepted
+       * lists in one save, which writes the applist even when there are
+       * none, then install each bundle in turn.
+       */
+      readonly verb: 'setup';
+      readonly groups: readonly DetectedGroup[];
+      readonly bundles: readonly string[];
+    }
+  | {
+      /**
+       * The Refresh menu's rescan (#677): track the accepted lists in one
+       * save, merged as `init` merges, as the wizard's finish does.
+       */
+      readonly verb: 'rescan';
+      readonly groups: readonly DetectedGroup[];
     };
 
 /** A bundle verb whose plan shows before it runs: what Enter on the preview runs. */
@@ -304,6 +341,8 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'bundle-install': 'Installing',
   'bundle-update': 'Updating',
   'bundle-uninstall': 'Backing out',
+  setup: 'Setting up',
+  rescan: 'Tracking',
 };
 
 /** How each package outcome reads in the drawer, in the tone the report gives it. */
@@ -450,6 +489,96 @@ export class DashboardSession {
     })();
     this.inFlight = work;
     return work;
+  }
+
+  /**
+   * Whether the wizard's plugin `id` can run here (#673): its `check()`, the
+   * probe's first step (ADR 0050). An unavailable plugin's reason says what
+   * is missing and how to install it. Any other failure leaves it available,
+   * and its scan says why. Never rejects.
+   */
+  availability(id: string): Promise<Availability> {
+    const plugin = this.wizardPlugin(id);
+    return this.read(
+      (async (): Promise<Availability> => {
+        if (plugin === undefined)
+          return { kind: 'unavailable', reason: `macup has no ${id} plugin` };
+        try {
+          await plugin.check(this.ctx);
+        } catch (err) {
+          if (err instanceof ErrPluginUnavailable)
+            return { kind: 'unavailable', reason: err.reason };
+        }
+        return { kind: 'available' };
+      })(),
+    );
+  }
+
+  /**
+   * Scan plugin `id` for what is installed, as `macup init` does (ADR 0047,
+   * ADR 0051), for the wizard (#673). Its lists are whole: a plugin with a
+   * subtype that fails to answer is failed, so no part of its list is
+   * offered. Changes nothing on the machine. Never rejects.
+   */
+  scan(id: string): Promise<ScanOutcome> {
+    return this.detect(this.wizardPlugin(id), id, (plan) => {
+      const problem = [...plan.unavailable, ...plan.failed][0];
+      if (problem !== undefined) return { kind: 'failed', reason: problem.reason };
+      return { kind: 'found', groups: plan.groups };
+    });
+  }
+
+  /**
+   * Scan the Dashboard's plugin `id` for what is installed and not tracked
+   * yet, for the Refresh menu's rescan (#677): {@link scan}'s lists, each cut
+   * to the names the round's set does not track, by the drift `init` reads
+   * (ADR 0047), and a list left empty dropped. A plugin that cannot run here
+   * is unavailable, which the rescan leaves out. Never rejects.
+   */
+  rescan(id: string): Promise<RescanOutcome> {
+    return this.detect(this.plugin(id), id, (plan) => {
+      if (plan.unavailable.length > 0) return { kind: 'unavailable' };
+      const problem = plan.failed[0];
+      if (problem !== undefined) return { kind: 'failed', reason: problem.reason };
+      const additions = new Map(driftOf(plan, this.tracked).perKey.map((d) => [d.key, d]));
+      const groups = plan.groups
+        .map((g) => ({ ...g, names: additions.get(g.key)?.additions ?? [] }))
+        .filter((g) => g.names.length > 0);
+      return { kind: 'found', groups };
+    });
+  }
+
+  // One plugin's detection, as `init` runs it, judged by `judge`. Changes
+  // nothing on the machine, and a throw is the scan's failure.
+  private detect<T extends RescanOutcome>(
+    plugin: Plugin | undefined,
+    id: string,
+    judge: (plan: DetectionPlan) => T,
+  ): Promise<T | Extract<ScanOutcome, { kind: 'failed' }>> {
+    return this.read(
+      (async () => {
+        if (plugin === undefined)
+          return { kind: 'failed', reason: `macup has no ${id} plugin` } as const;
+        try {
+          return judge(await detectInstalled([plugin], this.ctx));
+        } catch (err) {
+          return { kind: 'failed', reason: errorMessage(err) } as const;
+        }
+      })(),
+    );
+  }
+
+  /**
+   * The plugins the wizard offers (#673): every built-in that tracks
+   * packages, unfiltered by PATH as the bundle verbs' set is, so a plugin
+   * whose command is missing shows as unavailable rather than not at all.
+   */
+  wizardPlugins(): readonly Plugin[] {
+    return pluginsOf(this.deps.bundles).filter((p) => tracksPackages(p.manifest));
+  }
+
+  private wizardPlugin(id: string): Plugin | undefined {
+    return this.wizardPlugins().find((p) => p.manifest.id === id);
   }
 
   /**
@@ -647,6 +776,77 @@ export class DashboardSession {
         return this.afterBundle(() => this.bundleBackout(request.plan));
       case 'bundle-update':
         return this.afterBundle(() => this.bundleUpdate(request.ref));
+      case 'setup':
+        return this.setup(request.groups, request.bundles);
+      case 'rescan':
+        return this.setup(request.groups, []);
+    }
+  }
+
+  // The wizard's finish (#673): the accepted lists in one save, merged into
+  // the applist as `init` merges, then each bundle planned against the round
+  // the write opened and installed. A failed save installs nothing, and a
+  // bundle that fails to plan says why and leaves the others to run. The
+  // rescan (#677) is the same save with no bundle.
+  private async setup(
+    found: readonly DetectedGroup[],
+    bundles: readonly string[],
+  ): Promise<VerbResult> {
+    // The wizard scans its plugins and the rescan the Dashboard's (#677), so
+    // a group's plugin is looked up in both.
+    const plugins = [...this.wizardPlugins(), ...this.deps.plugins];
+    const groups = found.flatMap((g): ApplistGroup[] => {
+      const plugin = plugins.find((p) => p.manifest.id === g.pluginId);
+      return plugin === undefined ? [] : [{ plugin, subtype: g.subtype, names: g.names }];
+    });
+    const result = await this.writeSetup(groups);
+    if (!result.saved) {
+      this.say('bad', `Could not save the applist: ${errorMessage(result.error)}`);
+      return { checks: new Map() };
+    }
+    // One line a package, as an install says each, so the Update window's
+    // summary counts packages.
+    if (groups.length > 0) this.say('step', `Tracking what the scan found${log.GLYPHS.ellipsis}`);
+    for (const staged of result.change) {
+      if (staged.added.length === 0) continue;
+      this.writes.push({ verb: 'track', key: staged.key, names: staged.added });
+      for (const name of staged.added) this.say('good', `Tracked: ${name} in ${staged.key}`);
+    }
+    await this.nextRound();
+    const touched = new Set(groups.map((g) => g.plugin.manifest.id));
+    for (const ref of bundles) {
+      try {
+        const plan = await planBundleInstall(ref, this.bundleDeps(), {}, this.round?.set);
+        for (const plugin of await this.bundleInstall(plan)) touched.add(plugin.manifest.id);
+      } catch (err) {
+        this.say('bad', `Failed: ${ref} did not install. ${errorMessage(err)}`);
+      } finally {
+        await this.nextRound();
+      }
+    }
+    const fresh = new Map<string, BackendCheck>();
+    for (const plugin of this.backends(touched)) {
+      fresh.set(plugin.manifest.id, await this.deps.check(plugin));
+    }
+    return { checks: fresh, applist: this.applistNow() };
+  }
+
+  // The accepted lists in one save, or, with none, an empty applist when
+  // there is no file yet, so the wizard does not open at the next run.
+  private async writeSetup(
+    groups: readonly ApplistGroup[],
+  ): Promise<ApplistWriteResult<TrackChange[]>> {
+    const { store } = this.deps;
+    if (groups.length > 0) return trackGroups(store, groups);
+    try {
+      return {
+        saved: true,
+        change: [],
+        changed: (await store.save('setup', { create: true })).changed,
+      };
+    } catch (error) {
+      store.discard();
+      return { saved: false, error };
     }
   }
 

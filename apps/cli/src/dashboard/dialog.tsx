@@ -1,6 +1,6 @@
 /**
  * The Dashboard's small windows (#445): Update all's and Uninstall's confirm
- * dialogs and the Actions menu.
+ * dialogs, the first-run wizard's skip question (#673) and the Actions menu.
  *
  * Both are floating windows (#536, ADR 0064): each draws on the layer
  * Doctor, Help and the other windows use (`windows.tsx`), centred over the
@@ -25,7 +25,8 @@
  * Its keys are the key map's `confirm-uninstall` layer, the same keys.
  *
  * The Actions menu draws Uninstall below a rule, in the bad colour, and an
- * entry its rows' plugin cannot run faint, taking no click.
+ * entry its rows' plugin cannot run faint, taking no click. The top bar's
+ * Refresh button opens the same menu with its own entries (#677).
  *
  * While Alt is held (#535), each button and menu entry shows its key as a
  * bright cap to the left of its label, and the window widens to hold it.
@@ -37,8 +38,8 @@ import { type ColorInput, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import type { ActionEntry } from './actions';
-import { DIALOG_KEYS, actionKey } from './keymap';
+import type { MenuEntry } from './actions';
+import { DIALOG_KEYS } from './keymap';
 import {
   BUTTON_PADDING,
   COLUMN_GAP,
@@ -274,16 +275,43 @@ export function UninstallDialog({
 }
 
 /**
+ * The first-run wizard's skip question (#673), over the wizard: yes writes an
+ * empty applist, and Cancel keeps the wizard open. `says` is what the
+ * question says it writes, under it (`skipQuestion`).
+ */
+export function SkipSetupDialog({
+  question,
+  says,
+  ...dialog
+}: DialogProps & {
+  question: string;
+  says: string;
+}): ReactNode {
+  return (
+    <ConfirmDialog
+      title="Skip setup"
+      question={question}
+      lines={[]}
+      note={says}
+      yes="Skip setup"
+      {...dialog}
+    />
+  );
+}
+
+/**
  * The Actions menu (#445), a floating window centred on `screen`, over the
  * cards, as Update all's dialog is. Its title names the row, or how many
  * rows are marked, and it lists only its entries, the one at its cursor
  * filled. A click on an entry runs it, and a click outside closes it.
  * Uninstall sits below a rule, in the bad colour, and a faint entry takes no
- * click (#534).
+ * click (#534). The Refresh menu (#677) is the same menu over its entries,
+ * each entry's key from `keyOf`.
  */
-export function ActionsMenu({
+export function ActionsMenu<E extends MenuEntry>({
   title,
   entries,
+  keyOf,
   cursor,
   alt = false,
   screen,
@@ -292,7 +320,9 @@ export function ActionsMenu({
   onClose,
 }: {
   title: string;
-  entries: readonly ActionEntry[];
+  entries: readonly E[];
+  /** The key that runs an entry inside the menu, which its Alt cap shows. */
+  keyOf: (entry: E) => string;
   cursor: number;
   /** Whether Alt is held, so each entry shows its key (#535). */
   alt?: boolean;
@@ -301,8 +331,8 @@ export function ActionsMenu({
   onRun: (index: number) => void;
   onClose: () => void;
 }): ReactNode {
-  const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
-  const ruled = (entry: ActionEntry) => entry.id === 'uninstall';
+  const capOf = (entry: E) => (alt ? keyOf(entry) : undefined);
+  const ruled = (entry: E) => entry.id === 'uninstall';
   const box = contentBox(
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,

@@ -21,10 +21,13 @@
  * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
  * Update all's and Uninstall's confirm dialogs (#445, #534), and the floating
  * window on top (#446): the loading card, Doctor, System, Help, About, Update,
- * or Info where the screen is too narrow for its sidebar (#497). The search
- * overlay passes every key it takes to its hook, and its hint line follows
- * its step (`search.ts`). Under every layer, Escape steps back: it clears the
- * filter, then the marks, then quits.
+ * or Info where the screen is too narrow for its sidebar (#497), and the
+ * first-run wizard above them all (#673). The top bar's Refresh button
+ * (#677) opens a menu of its own on Alt with R, whose Rescan entry opens the
+ * rescan window. The search overlay, the wizard and the rescan pass every
+ * key they take to their hooks, and each one's hint line follows its step
+ * (`search.ts`, `wizard.ts`, `rescan.ts`). Under every layer, Escape steps
+ * back: it clears the filter, then the marks, then quits.
  *
  * Typing filters (#558). On a package table or the bundle table, a key that
  * types a character adds it to the filter, and Backspace takes one off, so
@@ -50,10 +53,12 @@ import { type ScrollMove, scrollMove } from '../ui/scroll-keys';
 import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
+import { type RefreshId, type Rescan, rescanHints } from './rescan';
 import type { TableView } from './rows';
 import { type Overlay, overlayHints } from './search';
 import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
+import { type Wizard, wizardHints } from './wizard';
 
 /** The parts of a key press the key map reads. OpenTUI's key events have them. */
 export interface Key {
@@ -185,6 +190,10 @@ export interface OpenWindow {
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
 export type Modal =
+  /** The first-run wizard (#673), at its step, over everything else. */
+  | { readonly kind: 'wizard'; readonly wizard: Wizard }
+  /** The rescan window the Refresh menu opens (#677), at its scans. */
+  | { readonly kind: 'rescan'; readonly rescan: Rescan }
   /** The search overlay, at its step. */
   | { readonly kind: 'overlay'; readonly overlay: Overlay }
   /** A bundle's preview of `verb`, planned or shown. */
@@ -192,7 +201,9 @@ export type Modal =
   /** The floating window on top (#446): only it takes keys. */
   | { readonly kind: 'window'; readonly window: OpenWindow }
   /** Update all's confirm dialog (#445) and Uninstall's (#534): their buttons answer them. */
-  | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' };
+  | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' }
+  /** The Refresh button's menu (#677). */
+  | { readonly kind: 'refresh' };
 
 /** What the Dashboard shows that decides what its keys do. */
 export interface Mode {
@@ -212,6 +223,8 @@ export interface Mode {
   readonly info: boolean;
   /** Whether a verb runs. One verb runs at a time, and a check again waits for it too. */
   readonly running: boolean;
+  /** Whether a backend's check runs, which the Refresh button waits for too (#677). */
+  readonly checking?: boolean;
 }
 
 /** What a key does, for the dispatcher in `app.tsx` to carry out. */
@@ -254,6 +267,13 @@ export type Action =
   | { readonly kind: 'actions-run' }
   | { readonly kind: 'actions-key'; readonly id: ActionId }
   | { readonly kind: 'actions-close' }
+  /** Alt with R, or the top bar's Refresh button: open its menu (#677). */
+  | { readonly kind: 'open-refresh' }
+  /** The Refresh menu's keys, as the Actions menu's (#677). */
+  | { readonly kind: 'refresh-move'; readonly step: 1 | -1 }
+  | { readonly kind: 'refresh-run' }
+  | { readonly kind: 'refresh-key'; readonly id: RefreshId }
+  | { readonly kind: 'refresh-close' }
   /** y in Update all's dialog, which confirms it. */
   | { readonly kind: 'confirm-all' }
   /** In either confirm dialog: enter presses the focused button, an arrow or tab moves the focus. */
@@ -291,7 +311,11 @@ export type Action =
   /** Escape on a preview, which drops it, or the plan still running, with nothing run. */
   | { readonly kind: 'cancel-preview' }
   /** A key for the search overlay, which its hook reads. */
-  | { readonly kind: 'search-key' };
+  | { readonly kind: 'search-key' }
+  /** A key for the first-run wizard, which its hook reads (#673). */
+  | { readonly kind: 'wizard-key' }
+  /** Any key but Ctrl-C while the rescan window is open, which its hook reads (#677). */
+  | { readonly kind: 'rescan-key' };
 
 /** The verbs the bundles tab runs on a bundle (#351). */
 type BundleVerb = Extract<VerbRequest['verb'], `bundle-${string}`>;
@@ -383,6 +407,12 @@ const always = (): boolean => true;
 const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
+/**
+ * Whether the Refresh button and its entries act: no verb and no check runs
+ * (#677). The button's faint state and the menu's faint entries read it too.
+ */
+export const refreshes = (mode: Pick<Mode, 'running' | 'checking'>): boolean =>
+  !mode.running && mode.checking !== true;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 /** Whether the bundle table shows a bundle for Enter to open. */
 const hasBundles = (mode: Mode): boolean => mode.tab.kind === 'bundles' && mode.tab.empty !== true;
@@ -438,6 +468,12 @@ const HELP = {
     keys: altCap('r'),
     says: 'Check again, run the doctor again, or reinstall in the actions',
   },
+  refresh: {
+    group: 'Act',
+    keys: altCap('R'),
+    says: 'Refresh: check for updates, or rescan for new packages',
+  },
+  rescan: { group: 'Act', keys: 'n', says: 'Rescan for new packages, in Refresh' },
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
   uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
@@ -470,6 +506,12 @@ const HELP = {
   help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
 
+/** The key that runs one menu entry inside its menu, and the entry's help row. */
+interface MenuKey {
+  readonly key: string;
+  readonly help: HelpRow;
+}
+
 /**
  * The key that runs each entry of the Actions menu inside it (`actions.ts`),
  * and its help row. The menu is modal, so its keys stay bare, and Alt with
@@ -477,7 +519,7 @@ const HELP = {
  * table shares that key's row. On the table alt+r checks again and d does
  * nothing, so their rows name the menu too (#534).
  */
-const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help: HelpRow }>> = {
+const ACTION_KEYS: Readonly<Record<ActionId, MenuKey>> = {
   update: { key: 'u', help: HELP.update },
   install: { key: 'i', help: HELP.install },
   reinstall: { key: 'r', help: HELP.check },
@@ -489,6 +531,24 @@ const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly he
 
 /** The key that runs an Actions menu entry, which its Alt cap shows (#535). */
 export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
+
+/**
+ * The key that runs each entry of the Refresh menu inside it (#677), and its
+ * help row. Check for updates takes r, as alt+r checks on the table.
+ */
+const REFRESH_KEYS: Readonly<Record<RefreshId, MenuKey>> = {
+  check: { key: 'r', help: HELP.check },
+  rescan: { key: 'n', help: HELP.rescan },
+};
+
+/** The key that runs a Refresh menu entry, which its Alt cap shows (#535). */
+export const refreshKey = (id: RefreshId): string => REFRESH_KEYS[id].key;
+
+/**
+ * The key that opens the Refresh menu with Alt, which the top bar's Refresh
+ * button sends when clicked (#677). A capital, so alt+r keeps the check.
+ */
+export const REFRESH_KEY = 'R';
 
 /** The keys of Update all's and Uninstall's dialogs: yes runs it, no closes it. */
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
@@ -681,6 +741,67 @@ const dialog = (
     action: () => ({ kind: 'dialog-focus' }),
     help: HELP.row,
   },
+  quits(layer),
+];
+
+/**
+ * A menu's keys (#445, #677): esc closes it, the arrows move its highlight,
+ * enter runs the highlighted entry, an entry's key runs that entry, and q
+ * quits. The menu holds every other key. Esc comes first, so a narrow hint
+ * line keeps it. Esc and the arrows act at any time; enter and the entries'
+ * keys act only while `live` holds.
+ */
+const menu = <Id extends string>(
+  layer: Extract<LayerId, 'actions' | 'refresh'>,
+  keys: Readonly<Record<Id, MenuKey>>,
+  live: (mode: Mode) => boolean,
+  acts: {
+    readonly close: Action;
+    readonly move: (step: 1 | -1) => Action;
+    readonly run: Action;
+    readonly key: (id: Id) => Action;
+  },
+): Binding[] => [
+  {
+    layer,
+    takes: named('escape'),
+    live: always,
+    action: () => acts.close,
+    hint: { cap: 'esc', word: 'Close' },
+    help: HELP.escape,
+  },
+  {
+    layer,
+    takes: moves('row-down'),
+    live: always,
+    action: () => acts.move(1),
+    hint: { cap: ARROW_KEYS, word: 'Move' },
+    help: HELP.row,
+  },
+  {
+    layer,
+    takes: moves('row-up'),
+    live: always,
+    action: () => acts.move(-1),
+    help: HELP.row,
+  },
+  {
+    layer,
+    takes: isReturn,
+    live,
+    action: () => acts.run,
+    hint: { cap: 'enter', word: 'Run' },
+    help: HELP.open,
+  },
+  ...(Object.entries(keys) as [Id, (typeof keys)[Id]][]).map(
+    ([id, { key, help }]): Binding => ({
+      layer,
+      takes: typed(key),
+      live,
+      action: () => acts.key(id),
+      help,
+    }),
+  ),
   quits(layer),
 ];
 
@@ -933,6 +1054,14 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap(WINDOW_KEYS.help), word: 'Help' },
     help: HELP.help,
   },
+  // The Refresh button's menu (#677), with no hint: its button shows it.
+  {
+    layer: 'global',
+    takes: alt(REFRESH_KEY),
+    live: refreshes,
+    action: () => ({ kind: 'open-refresh' }),
+    help: HELP.refresh,
+  },
   {
     layer: 'global',
     takes: alt('q'),
@@ -1017,49 +1146,21 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'cancel' }),
     help: HELP.escape,
   },
-  // The Actions menu (#445): it holds every key but these. Its esc comes
-  // first, so a narrow hint line keeps it.
-  {
-    layer: 'actions',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'actions-close' }),
-    hint: { cap: 'esc', word: 'Close' },
-    help: HELP.escape,
-  },
-  {
-    layer: 'actions',
-    takes: moves('row-down'),
-    live: always,
-    action: () => ({ kind: 'actions-move', step: 1 }),
-    hint: { cap: ARROW_KEYS, word: 'Move' },
-    help: HELP.row,
-  },
-  {
-    layer: 'actions',
-    takes: moves('row-up'),
-    live: always,
-    action: () => ({ kind: 'actions-move', step: -1 }),
-    help: HELP.row,
-  },
-  {
-    layer: 'actions',
-    takes: isReturn,
-    live: always,
-    action: () => ({ kind: 'actions-run' }),
-    hint: { cap: 'enter', word: 'Run' },
-    help: HELP.open,
-  },
-  ...(Object.entries(ACTION_KEYS) as [ActionId, (typeof ACTION_KEYS)[ActionId]][]).map(
-    ([id, { key, help }]): Binding => ({
-      layer: 'actions',
-      takes: typed(key),
-      live: always,
-      action: () => ({ kind: 'actions-key', id }),
-      help,
-    }),
-  ),
-  quits('actions'),
+  // The Actions menu (#445): every entry acts at any time.
+  ...menu('actions', ACTION_KEYS, always, {
+    close: { kind: 'actions-close' },
+    move: (step) => ({ kind: 'actions-move', step }),
+    run: { kind: 'actions-run' },
+    key: (id) => ({ kind: 'actions-key', id }),
+  }),
+  // The Refresh menu (#677): its entries act only while no verb and no check
+  // runs, as its button does.
+  ...menu('refresh', REFRESH_KEYS, refreshes, {
+    close: { kind: 'refresh-close' },
+    move: (step) => ({ kind: 'refresh-move', step }),
+    run: { kind: 'refresh-run' },
+    key: (id) => ({ kind: 'refresh-key', id }),
+  }),
   // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
   ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }),
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),
@@ -1186,6 +1287,24 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'search-key' }),
     help: HELP.open,
   },
+  // The first-run wizard takes every key but Ctrl-C, and its hook reads it
+  // (#673). Its hint line follows its step ({@link wizardHints}).
+  {
+    layer: 'wizard',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'wizard-key' }),
+    help: HELP.open,
+  },
+  // The rescan window takes every key but Ctrl-C, and its hook reads it
+  // (#677). Its hint line follows its scans ({@link rescanHints}).
+  {
+    layer: 'rescan',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'rescan-key' }),
+    help: HELP.open,
+  },
 ];
 
 /** The layers of the open tab's own keys, from the top. */
@@ -1240,10 +1359,19 @@ const keyHint = (hint: Hint, mode: Mode): KeyHint => ({
  * reach, in the table's order. The drawer's hints come first while it has the
  * scroll keys, and a cap shows once, from the top layer that has it, since
  * that layer takes its key. The search overlay's line starts with its step's
- * hints, then its live bindings' hints, such as alt+I Info (#598).
+ * hints, then its live bindings' hints, such as alt+I Info (#598), the
+ * first-run wizard's is its step's hints (#673), and the rescan's its own
+ * (#677).
  */
 export function hints(mode: Mode): readonly KeyHint[] {
-  const own = mode.modal?.kind === 'overlay' ? overlayHints(mode.modal.overlay) : [];
+  const own =
+    mode.modal?.kind === 'overlay'
+      ? overlayHints(mode.modal.overlay)
+      : mode.modal?.kind === 'wizard'
+        ? wizardHints(mode.modal.wizard)
+        : mode.modal?.kind === 'rescan'
+          ? rescanHints(mode.modal.rescan)
+          : [];
   const reached = new Set(stack(mode).map((l) => l.id));
   const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),

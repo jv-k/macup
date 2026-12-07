@@ -32,10 +32,20 @@ export type ActionId =
 /** The entries that run a verb: every one but `info`. */
 export type VerbActionId = Exclude<ActionId, 'info'>;
 
-/** One entry of the menu: what it does, its label, and the rows it changes. Its key is the key map's. */
-export interface ActionEntry {
-  readonly id: ActionId;
+/**
+ * One entry of a floating menu: what it does, its label, and whether it is
+ * faint, taking no key or click. The Actions menu's and the Refresh menu's
+ * entries (#677) are each one.
+ */
+export interface MenuEntry {
+  readonly id: string;
   readonly label: string;
+  readonly faint?: boolean;
+}
+
+/** One entry of the menu: what it does, its label, and the rows it changes. Its key is the key map's. */
+export interface ActionEntry extends MenuEntry {
+  readonly id: ActionId;
   readonly rows: readonly Row[];
   /** Drawn faint, taking no key or click: the plugin of its rows cannot uninstall (#534). */
   readonly faint?: boolean;

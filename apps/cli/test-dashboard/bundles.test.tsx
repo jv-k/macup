@@ -3,6 +3,8 @@
 // its suppliers, and Escape back. The fixture holds a diamond (stack extends
 // cli and web, and both extend base), a moved bundle with a surplus package
 // (team), and a shadowed name (the editors file, under the inline editors).
+// The three starter bundles sort in among them, adopted or not (ADR 0095,
+// #675): cli-essentials and design before editors, web-dev last.
 
 import { describe, expect, it } from 'bun:test';
 import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
@@ -44,7 +46,7 @@ describe('bundles tab', () => {
       );
 
       // The shadowed editors file names the definition that wins its name.
-      await down(view, 3);
+      await down(view, 5);
       expect(body(view).join('\n')).toContain(
         'Shadowed by the nearer definition: inline in ~/applist.yaml',
       );
@@ -68,7 +70,7 @@ describe('bundles tab', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 4);
+      await down(view, 6);
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).toMatchSnapshot();
       const names = () =>
@@ -127,7 +129,7 @@ describe('bundles tab', () => {
       await view.answer();
       // team: curl and wget are not macup's, so they stay; fd, which macup
       // installed and the moved definition drops, comes off.
-      await down(view, 5);
+      await down(view, 7);
       await pressAlt(view, 'x');
       await view.answer();
 
@@ -164,7 +166,7 @@ describe('bundles tab', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 4);
+      await down(view, 6);
       await pressAlt(view, 'i');
       await view.answer();
       expect(view.captureCharFrame()).toContain('Install stack');
@@ -183,7 +185,7 @@ describe('bundles tab', () => {
     }
   });
 
-  it('says it is reading until the read answers, then that there are no bundles', async () => {
+  it('says it is reading until the read answers, then lists the starter bundles an empty applist has not adopted', async () => {
     const view = await renderDashboard(120, 30);
     try {
       // Escape closes the loading card, then BUNDLES is the last tab (#446).
@@ -192,7 +194,12 @@ describe('bundles tab', () => {
       expect(view.captureCharFrame()).toContain('Reading bundles');
 
       await view.answer();
-      expect(view.captureCharFrame()).toContain('No bundles');
+      const rows = body(view).filter((l) => /built-in/.test(l));
+      expect(rows).toEqual([
+        expect.stringMatching(/cli-essentials +built-in +10 .*○ Not adopted/),
+        expect.stringMatching(/design +built-in +3 .*○ Not adopted/),
+        expect.stringMatching(/web-dev +built-in +7 .*○ Not adopted/),
+      ]);
     } finally {
       await view.dispose();
     }

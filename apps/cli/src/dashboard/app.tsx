@@ -40,6 +40,22 @@
  * `dialog.tsx`), and esc or a click outside closes them too. Inside the menu
  * r reinstalls and d asks before it uninstalls (#534).
  *
+ * The first-run wizard floats above everything when bare `macup` finds no
+ * applist at the default path (#673, ADR 0096, `wizard-view.tsx`). It takes
+ * every key until it ends: its finish writes the applist and installs the
+ * ticked bundles in the Update window, then the ALL tab shows the new tracked
+ * rows, and its skip writes an empty applist. `macup setup` opens it over
+ * an applist on disk (#674): its finish merges into it, and its skip leaves
+ * it as it is.
+ *
+ * The top bar's Refresh button, or Alt with R, opens a menu of two entries
+ * (#677, `rescan.ts`): Check for updates checks again as alt+r does, and
+ * Rescan for new packages opens the wizard's Scan step in a window of its
+ * own, over the Dashboard's plugins that track packages, showing only what
+ * the applist does not track yet. Its enter tracks the accepted lists, merged
+ * as `init` merges, and the ALL tab shows the new rows. While a verb or a
+ * check runs, the button and both entries are faint and take no click or key.
+ *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
@@ -97,7 +113,7 @@ import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
-import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
+import { ActionsMenu, SkipSetupDialog, UninstallDialog, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
@@ -116,14 +132,18 @@ import {
   INFO_KEY,
   type Modal,
   type Mode,
+  REFRESH_KEY,
   WINDOW_KEYS,
   type WindowId,
+  actionKey,
   altCap,
   altHeld,
   helpGroups,
   hintKey,
   isModifier,
   hints as keyMapHints,
+  refreshKey,
+  refreshes,
   route,
 } from './keymap';
 import {
@@ -154,6 +174,8 @@ import {
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import type { Palette } from './pill';
+import { type RefreshId, refreshEntries } from './rescan';
+import { RescanWindow, useRescan } from './rescan-view';
 import {
   CentrePill,
   CrumbBar,
@@ -236,6 +258,8 @@ import {
   smallWindowWidth,
   windowButtonCells,
 } from './windows';
+import { type WizardKey, scanning, skipQuestion, wizardBusy } from './wizard';
+import { WizardWindow, useWizard } from './wizard-view';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -272,6 +296,13 @@ export interface DashboardProps {
   readonly roundPills: boolean;
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
   readonly onQuit: () => void;
+  /**
+   * The first-run wizard, open over the Dashboard from the first frame, and
+   * the applist it writes (#673), and whether that applist is on disk
+   * already, as when `macup setup` opens it (#674). Absent, the Dashboard
+   * opens as it is.
+   */
+  readonly wizard?: { readonly applistPath: string; readonly existing?: boolean };
 }
 
 function palette(colors: Readonly<Record<Role, string>>): Palette {
@@ -296,6 +327,7 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
  * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
 const WINDOW_BUTTONS = [
+  ['Refresh', REFRESH_KEY],
   ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
@@ -305,24 +337,30 @@ const WINDOW_BUTTONS = [
 
 /**
  * The order a narrow top bar keeps its buttons in, the one kept longest
- * first: Doctor stays, and Info drops first (#497).
+ * first: Doctor stays, Info drops first, then Refresh (#497, #677).
  */
 const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
   'Doctor',
   'System',
   'Help',
   'About',
+  'Refresh',
   'Info',
 ];
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
 const COPIED_MS = 2000;
 
+/** What a click on the skip question's buttons sends the wizard, as its keys do (#673). */
+const KEY_YES: WizardKey = { name: 'y' };
+const KEY_NO: WizardKey = { name: 'n' };
+
 /** The verbs whose run opens in the Update window rather than the drawer (#446). */
 const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
   'update',
   'update-all',
   'bundle-update',
+  'setup',
 ]);
 
 /** A check's line in the loading card: its glyph and role, and what it says. */
@@ -804,6 +842,7 @@ export function Dashboard({
   plain = false,
   roundPills,
   onQuit,
+  wizard: firstRun,
 }: DashboardProps): ReactNode {
   const { width, height } = useTerminalDimensions();
   const { clock } = useRenderer();
@@ -835,6 +874,8 @@ export function Dashboard({
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
   // The Actions menu while it is open, and the entry at its cursor.
   const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
+  // The Refresh menu while it is open, and the entry at its cursor (#677).
+  const [refreshMenu, setRefreshMenu] = useState<{ readonly cursor: number } | undefined>();
   // The confirm dialog while one is open, as its key layer, and the button
   // with the focus: 0 for yes. Update all's opens on yes, and Uninstall's
   // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
@@ -867,6 +908,44 @@ export function Dashboard({
   // that fails says why on the activity line.
   const bundleAction = useBundleAction(session, plugins, setNotice);
   const previewing = bundleAction.state;
+  // The ALL tab's place in the bar.
+  const allTab = Math.max(
+    0,
+    tabs.findIndex((t) => t.id === ALL_TAB),
+  );
+  // The first-run wizard (#673). Its finish runs the setup verb in the Update
+  // window and opens the ALL tab on the new tracked rows. Its skip writes an
+  // empty applist with no window, so the empty Dashboard shows, and says so
+  // on the activity line when the write fails, since the wizard opens again.
+  const wizardHook = useWizard(session, firstRun !== undefined, {
+    finish: (groups, bundles) => {
+      openTab(allTab);
+      start({ verb: 'setup', groups, bundles });
+    },
+    skip: () => {
+      setRunning('setup');
+      void session
+        .run({ verb: 'setup', groups: [], bundles: [] }, checks, () => {})
+        .then((result) => {
+          setRunning(undefined);
+          if (result.applist === undefined)
+            setNotice(
+              'The applist was not written, so setup opens again next time. The output says why.',
+            );
+        });
+    },
+  });
+  const openWizard = wizardHook.wizard;
+  // The rescan the Refresh menu opens (#677). Its enter tracks the accepted
+  // lists, and the ALL tab shows the new rows.
+  const rescanHook = useRescan(session, (groups) => {
+    openTab(allTab);
+    start({ verb: 'rescan', groups });
+  });
+  const openRescan = rescanHook.rescan;
+  const wizardTurns =
+    openWizard !== undefined &&
+    (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
   const fit = fitView(width, height);
   // PROTOTYPE H: the folder tabs' tops and labels take two rows from every
   // view, and the activity line gives its row back: it shows in Display.
@@ -899,7 +978,9 @@ export function Dashboard({
       search.overlay?.step === 'searching' ||
       checking ||
       doctor.state.step === 'running' ||
-      bundleLoad.state.step === 'loading',
+      bundleLoad.state.step === 'loading' ||
+      wizardTurns ||
+      (openRescan !== undefined && scanning(openRescan)),
     clock,
   );
   const theme = palette(colorsFor(themes.name));
@@ -1025,14 +1106,9 @@ export function Dashboard({
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
       filter.clear();
-      setSelected(
-        Math.max(
-          0,
-          tabs.findIndex((t) => t.id === ALL_TAB),
-        ),
-      );
+      setSelected(allTab);
     }
-  }, [changing, followAt, tabId, tabs, filter.clear]);
+  }, [changing, followAt, tabId, allTab, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -1124,6 +1200,25 @@ export function Dashboard({
     if (dialog?.kind === 'confirm-uninstall') start({ verb: 'uninstall', rows: dialog.rows });
   };
 
+  // Check every backend again, as alt+r does, and on the bundles tab read
+  // the bundles again too.
+  const checkHere = () => {
+    checkAgain();
+    if (onBundles) readBundlesAgain();
+  };
+
+  // The Refresh menu's entries, faint while a verb or a check runs, and
+  // running one (#677): the check runs as alt+r runs it on the open tab, and
+  // the rescan scans every plugin on the Dashboard that tracks packages.
+  const busy = !refreshes({ running: running !== undefined, checking });
+  const refreshItems = refreshEntries(busy);
+  const runRefresh = (id: RefreshId | undefined) => {
+    setRefreshMenu(undefined);
+    if (busy || id === undefined) return;
+    if (id === 'rescan') return rescanHook.open(plugins.filter(canTrack).map((p) => p.manifest.id));
+    checkHere();
+  };
+
   // The tracked packages on the tab with an update, which Update all updates.
   const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
   const outdated = trackedRows.filter((r) => r.state === 'outdated');
@@ -1183,26 +1278,32 @@ export function Dashboard({
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
   // The window on top takes the keys before anything under it.
   const modal: Modal | undefined =
-    onTop !== undefined
-      ? {
-          kind: 'window',
-          window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
-        }
-      : search.overlay !== undefined
-        ? { kind: 'overlay', overlay: search.overlay }
-        : previewing !== undefined
+    openWizard !== undefined
+      ? { kind: 'wizard', wizard: openWizard }
+      : openRescan !== undefined
+        ? { kind: 'rescan', rescan: openRescan }
+        : onTop !== undefined
           ? {
-              kind: 'preview',
-              verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
-              shows: previewing.step === 'preview',
+              kind: 'window',
+              window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
             }
-          : menu !== undefined
-            ? { kind: 'actions' }
-            : dialog !== undefined
-              ? { kind: dialog.kind }
-              : confirming !== undefined
-                ? { kind: 'confirm' }
-                : undefined;
+          : search.overlay !== undefined
+            ? { kind: 'overlay', overlay: search.overlay }
+            : previewing !== undefined
+              ? {
+                  kind: 'preview',
+                  verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+                  shows: previewing.step === 'preview',
+                }
+              : menu !== undefined
+                ? { kind: 'actions' }
+                : refreshMenu !== undefined
+                  ? { kind: 'refresh' }
+                  : dialog !== undefined
+                    ? { kind: dialog.kind }
+                    : confirming !== undefined
+                      ? { kind: 'confirm' }
+                      : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -1223,6 +1324,7 @@ export function Dashboard({
         },
     info: infoHere,
     running: running !== undefined,
+    checking,
   };
 
   // Carries out what a key does in the key map. `key` is the press itself,
@@ -1281,7 +1383,7 @@ export function Dashboard({
         });
         return setCursor(0);
       case 'check':
-        return checkAgain();
+        return checkHere();
       case 'run-doctor':
         return runDoctorAgain();
       case 'search':
@@ -1327,6 +1429,20 @@ export function Dashboard({
         return runEntry(entries.findIndex((e) => e.id === action.id));
       case 'actions-close':
         return setMenu(undefined);
+      case 'open-refresh':
+        return setRefreshMenu({ cursor: 0 });
+      case 'refresh-move':
+        return setRefreshMenu((now) =>
+          now === undefined
+            ? now
+            : { cursor: (now.cursor + action.step + refreshItems.length) % refreshItems.length },
+        );
+      case 'refresh-run':
+        return runRefresh(refreshItems[refreshMenu?.cursor ?? 0]?.id);
+      case 'refresh-key':
+        return runRefresh(action.id);
+      case 'refresh-close':
+        return setRefreshMenu(undefined);
       case 'update':
         return start({ verb: 'update', rows: targets() });
       case 'install':
@@ -1342,8 +1458,7 @@ export function Dashboard({
       case 'bundle-cursor':
         return bundleTab.step(action.step, bundlePage);
       case 'read-bundles':
-        checkAgain();
-        return readBundlesAgain();
+        return checkHere();
       case 'bundle-verb': {
         const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
         if (entry === undefined) return;
@@ -1358,6 +1473,10 @@ export function Dashboard({
         return bundleAction.cancel();
       case 'search-key':
         return search.key(key);
+      case 'wizard-key':
+        return wizardHook.key(key);
+      case 'rescan-key':
+        return rescanHook.key(key);
     }
   };
 
@@ -1539,6 +1658,10 @@ export function Dashboard({
 
   // The windows' screen.
   const screen = { width, height };
+  // The wizard names each plugin as its manifest does.
+  const wizardNames = new Map(
+    session.wizardPlugins().map((p) => [p.manifest.id, p.manifest.displayName]),
+  );
   // A large window's wheel and thumb drag move its view.
   const pagerMouse = {
     onScroll: (notches: number) => windowTo(windowFirst + notches * WHEEL_ROWS),
@@ -2019,6 +2142,8 @@ export function Dashboard({
             ...WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY).map(([label, cap]) => ({
               label,
               cap,
+              // Refresh waits for a verb or a check, as its key does (#677).
+              ...(cap === REFRESH_KEY ? { live: !busy } : {}),
               onPress: (event: MouseEvent) => {
                 // Info shows beside the search results, so its click is
                 // not one outside them that closes them (#561).
@@ -2096,7 +2221,41 @@ export function Dashboard({
           />
         </box>
       )}
-      {window}
+      {openWizard !== undefined && firstRun !== undefined ? (
+        <>
+          <WizardWindow
+            wizard={openWizard}
+            glances={wizardHook.glances}
+            applistPath={firstRun.applistPath}
+            existing={firstRun.existing === true}
+            names={wizardNames}
+            spinner={spinner}
+            screen={screen}
+            colors={theme}
+          />
+          {openWizard.asking === undefined ? null : (
+            <SkipSetupDialog
+              {...skipQuestion(firstRun.applistPath, firstRun.existing === true)}
+              focus={openWizard.asking.focus}
+              alt={alt}
+              screen={screen}
+              colors={theme}
+              onYes={() => wizardHook.key(KEY_YES)}
+              onNo={() => wizardHook.key(KEY_NO)}
+            />
+          )}
+        </>
+      ) : openRescan !== undefined ? (
+        <RescanWindow
+          rescan={openRescan}
+          spinner={spinner}
+          screen={screen}
+          colors={theme}
+          onClose={() => rescanHook.key({ name: 'escape' })}
+        />
+      ) : (
+        window
+      )}
       {shownWindow === undefined && infoFloats ? (
         <FloatingWindow
           box={infoBox}
@@ -2117,12 +2276,25 @@ export function Dashboard({
               : `Actions for: ${rows[at]?.name ?? ''}`
           }
           entries={entries}
+          keyOf={(entry) => actionKey(entry.id)}
           cursor={menu.cursor}
           alt={alt}
           screen={screen}
           colors={theme}
           onRun={runEntry}
           onClose={() => setMenu(undefined)}
+        />
+      ) : refreshMenu !== undefined ? (
+        <ActionsMenu
+          title="Refresh"
+          entries={refreshItems}
+          keyOf={(entry) => refreshKey(entry.id)}
+          cursor={refreshMenu.cursor}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onRun={(index) => runRefresh(refreshItems[index]?.id)}
+          onClose={() => setRefreshMenu(undefined)}
         />
       ) : dialog?.kind === 'confirm-uninstall' ? (
         <UninstallDialog

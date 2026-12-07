@@ -16,6 +16,9 @@ iTerm2 need.
 macup
 ```
 
+With no applist yet, the dashboard opens with the first-run wizard on top. See
+[First run](/docs/getting-started/first-run).
+
 The dashboard runs inside the compiled `macup` binary, which every install
 channel ships. A command that names a verb, such as `macup brew update`, never
 opens it.
@@ -39,7 +42,9 @@ dashboard does not open. macup prints a one-line hint and exits 0:
 macup — N plugin(s). Run with --help or a command.
 ```
 
-In scripts, call a command directly instead.
+In scripts, call a command directly instead. `macup setup`, which opens the
+[first-run wizard](/docs/getting-started/first-run) over the dashboard, exits 1
+with an error instead, because it names something only a terminal can show.
 
 ## The layout
 
@@ -47,11 +52,12 @@ In scripts, call a command directly instead.
   `BUNDLES` tab. Tab and Shift-Tab move between them, and a click opens one.
   Where the tabs do not fit, `‹2` and `3›` at the ends count the hidden ones,
   and a click on either opens the nearest. Buttons at the bar's right end open
-  the Info, Doctor, System, Help and About windows. They take only the room
-  the tabs leave, and show their keys alone (`D`, `S`, `?`, `A`, each pressed
-  with `Alt`) where their names do not fit. A mark after a tab's name says how
-  its check went: a spinner while it runs, `↓3` when three packages in its
-  Tracked section have an update, and `✔` when every one is current. Xcode
+  the Refresh menu and the Info, Doctor, System, Help and About windows. They
+  take only the room the tabs leave, and show their keys alone (`R`, `D`, `S`,
+  `?`, `A`, each pressed with `Alt`) where their names do not fit. A mark
+  after a tab's name says how its check went: a spinner while it runs, `↓3`
+  when three packages in its Tracked section have an update, and `✔` when
+  every one is current. Xcode
   and System track nothing, so their mark counts every update they list, and
   the `ALL` tab's mark counts what Update all would update. A tab whose check
   failed or timed out shows no mark, and the activity line names it.
@@ -172,6 +178,7 @@ with a key. Only the keys that type nothing stay bare.
 | `alt+o`             | Open the output drawer, scroll it, then close it             |
 | `alt+c` `alt+C`     | Switch to the next or the previous colour theme              |
 | `alt+r`             | Check every plugin again                                     |
+| `alt+R`             | Open the Refresh menu: check again, or rescan for new packages |
 | `alt+I`             | Show or hide what the plugin says about the package          |
 | `alt+D`             | Open the Doctor window                                       |
 | `alt+S`             | Open the System window                                       |
@@ -184,7 +191,8 @@ with a key. Only the keys that type nothing stay bare.
 A window, the actions menu, a confirm dialog, a bundle's preview and the
 search take no filter text, so their own keys stay bare inside them: `y` and
 `n` answer a dialog, `r` runs the doctor again, `y` copies a finished update,
-and `j`, `k`, `g` and `G` move through a window's lines. `Alt` with one of
+`r` and `n` check again or rescan in the Refresh menu, and `j`, `k`, `g` and
+`G` move through a window's lines. `Alt` with one of
 these keys does the same.
 
 The hint line at the foot of the dashboard shows the keys that fit the
@@ -252,6 +260,16 @@ or casks. Mark tracked rows and press `alt+t` to untrack them: the activity line
 asks first, and `y` confirms. Untracking never uninstalls anything. A mark
 that holds both tracked and untracked rows changes nothing, and the activity
 line says to mark only one kind.
+
+To find everything new at once, press the Refresh button in the top bar, or
+`alt+R`, and choose **Rescan for new packages**. Each plugin that tracks
+packages is scanned as `macup init` scans it, with a spinner on its row, then
+the row lists what it found that the applist does not track yet, by key. A
+plugin whose scan fails says why. `space` accepts or rejects a plugin's whole
+list, and `enter` tracks the lists you accepted, adding to the applist and
+removing nothing. **Check for updates** in the same menu checks every plugin
+again, as `alt+r` does. While an update or a check runs, the button and the
+menu wait for it. To rerun the whole first-run wizard, run `macup setup`.
 
 ## Filter the table
 

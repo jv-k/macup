@@ -366,6 +366,11 @@ export function topBarFit(
   const reserve = wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : firstCap;
   const arrowsOf = (from: number, to: number) =>
     (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
+  // The cells the tabs `[from, to)` take with their arrows.
+  const cellsOf = (from: number, to: number) =>
+    widths.slice(from, to).reduce((sum, w) => sum + w, 0) +
+    TAB_GAP * (to - from - 1) +
+    arrowsOf(from, to);
   // The tabs that fit in `tabRoom`, and the cells they take with their arrows.
   const fitTabs = (tabRoom: number) => {
     let [start, end] = tabWindow(widths, selected, tabRoom);
@@ -373,12 +378,13 @@ export function topBarFit(
       // A clipped bar keeps room for an arrow at each end, wide enough for any count.
       [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
       // Then the room the arrows it shows leave goes back to the tabs. A wider
-      // window hides no more tabs at either end, so its arrows take no more.
-      [start, end] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
+      // window that grows to the right of a window that reached the first tab
+      // can hide one on the left, so it stands only where its own arrows fit
+      // (#677).
+      const [wider, widerEnd] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
+      if (cellsOf(wider, widerEnd) <= tabRoom) [start, end] = [wider, widerEnd];
     }
-    const tabCells =
-      widths.slice(start, end).reduce((sum, w) => sum + w, 0) + TAB_GAP * (end - start - 1);
-    return { start, end, cells: tabCells + arrowsOf(start, end) };
+    return { start, end, cells: cellsOf(start, end) };
   };
   const tabs = fitTabs(room - reserve);
   const left = room - tabs.cells;

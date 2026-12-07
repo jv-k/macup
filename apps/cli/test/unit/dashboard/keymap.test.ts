@@ -12,6 +12,7 @@ import {
   hints,
   route,
 } from '../../../src/dashboard/keymap';
+import { newRescan } from '../../../src/dashboard/rescan';
 import type { Overlay } from '../../../src/dashboard/search';
 import { ARROW_KEYS, fitHints } from '../../../src/ui/hints';
 
@@ -67,6 +68,9 @@ const preview = (verb: 'bundle-install' | 'bundle-uninstall', shows = true): Mod
   modal: { kind: 'preview', verb, shows },
 });
 const NPM = { backend: 'npm', label: 'npm' };
+/** The Refresh menu over the table (#677), and the rescan window it opens, brew still scanning. */
+const REFRESH = on({ modal: { kind: 'refresh' } });
+const RESCAN = on({ modal: { kind: 'rescan', rescan: newRescan(['brew']) } });
 /** The search at `at`, with Info once a result is highlighted. */
 const overlay = (at: Overlay, info = false): Mode => ({
   ...TABLE,
@@ -199,6 +203,11 @@ describe('route', () => {
     ['end jumps to the bottom', TABLE, press('end'), { kind: 'move', move: 'end' }],
     ['alt+a switches the view', TABLE, alt('a'), { kind: 'view' }],
     ['alt+r checks again', TABLE, alt('r'), { kind: 'check' }],
+    // #677: alt+R opens the Refresh menu on every tab, where n rescans and r checks.
+    ['alt+R opens the Refresh menu', BUNDLES, alt('R'), { kind: 'open-refresh' }],
+    ['the Refresh menu rescans on n', REFRESH, typing('n'), { kind: 'refresh-key', id: 'rescan' }],
+    ['the Refresh menu checks on alt+r', REFRESH, alt('r'), { kind: 'refresh-key', id: 'check' }],
+    ['the rescan window takes any key', RESCAN, typing('q'), { kind: 'rescan-key' }],
     ['alt+s opens the search', TABLE, alt('s'), { kind: 'search' }],
     [
       'alt+s says a tab has no search',
@@ -396,6 +405,14 @@ describe('route', () => {
     ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
     ['an open bundle takes no filter', BUNDLE, typing('x')],
     ['backspace edits no empty filter', TABLE, press('backspace')],
+    // #677: the Refresh button and its entries wait for a verb or a check.
+    ['alt+R opens no menu while a verb runs', on({ running: true }), alt('R')],
+    ['alt+R opens no menu while a check runs', on({ checking: true }), alt('R')],
+    [
+      'the Refresh menu runs nothing while a check runs',
+      { ...REFRESH, checking: true },
+      typing('n'),
+    ],
     ['alt with a key no binding names does nothing', TABLE, alt('z')],
     // A bare Enter must not delete software (ADR 0039).
     ['a back-out ignores Enter', preview('bundle-uninstall'), press('return')],
@@ -768,6 +785,8 @@ describe('helpGroups', () => {
           ['alt+t', 'Track or untrack'],
           ['alt+s', 'Search and track'],
           ['alt+r', 'Check again, run the doctor again, or reinstall in the actions'],
+          ['alt+R', 'Refresh: check for updates, or rescan for new packages'],
+          ['n', 'Rescan for new packages, in Refresh'],
           ['y', 'Confirm a question, or copy a finished update'],
           ['d', 'Uninstall, in the actions'],
         ],
@@ -845,6 +864,8 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: typing('t'), help: 'alt+t' },
   { key: alt('t'), cap: 'alt+t', help: 'alt+t' },
   { key: typing('y'), cap: 'y', help: 'y' },
+  { key: typing('n'), help: 'n' },
+  { key: alt('R'), help: 'alt+R' },
   { key: typing('x'), help: 'alt+t' },
   { key: alt('x'), cap: 'alt+x', help: 'alt+x' },
   { key: alt('f'), cap: 'alt+f', help: 'alt+f' },
@@ -901,6 +922,9 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the loading card', win({ id: 'loading' })],
   ['the about window', win({ id: 'about' })],
   ['the confirm open', on({ modal: { kind: 'confirm' } })],
+  ['the Refresh menu', REFRESH],
+  ['the Refresh menu while a check runs', { ...REFRESH, checking: true }],
+  ['the rescan window', RESCAN],
 ];
 
 describe('the sweep over every mode and key', () => {

@@ -263,3 +263,19 @@ The top bar amendment showed the `macup` pill only in the cells the tabs and but
 - Under 100 columns the pill still hides, as the top bar amendment sets.
 
 Alternatives considered: give the pill its room before the buttons' words. Rejected for the reason the top bar amendment gives: it would turn the buttons' words into keys at widths where they show today. A clipped tab stays one click or one key away behind the arrows, and a key cap in place of a word hides what the button does.
+
+## Amendment: a first-run wizard as a window (2026-12-07, #673)
+
+ADR 0096 brings a wizard back, as a floating window of the Dashboard rather than a chain of prompts. When bare `macup` finds no applist at the default path, the Dashboard opens with the wizard on top. It scans the plugins a person ticks, offers the starter bundles, writes the applist and installs the bundles in the Update window. A `--applist` that names a missing file stays an error, and under a pipe bare `macup` still prints its one-line hint.
+
+## Amendment: a Refresh button that checks again or rescans (2026-12-07, #677)
+
+The owner asked for a rescan or refresh button on 2026-12-07, and chose one **Refresh** button that offers both. This changes one #509 decision: the owner had said no Dashboard key opens the wizard. Refresh opens only the wizard's Scan step (ADR 0096), not the whole wizard, so `macup setup` stays the way to rerun the wizard.
+
+- The top bar's right group reads, left to right: the `macup` pill, then Refresh, Info, Doctor, System, Help and About. This replaces the order in the top bar amendment. A narrow bar drops Info first, then Refresh, then About, Help and System, so it still keeps Doctor longest.
+- The buttons' words may take half the bar where they took two fifths (#547), so all six words still show at 120 columns and the tabs clip one more tab behind the arrows there. Under that share the words turn to key caps, as before, so at 100 columns and under the bar shows caps.
+- A click on Refresh, or `alt+R`, opens a menu built from the Actions menu: **Check for updates** (`r`) runs the check `alt+r` runs on the open tab, and **Rescan for new packages** (`n`) opens a window. `alt+r` still checks at once. `alt+R` was free under ADR 0091: a capital, as the window keys are, so `alt+r` keeps the check.
+- The rescan window is the wizard's Scan step over the Dashboard's plugins that track packages: a spinner a plugin, then what each found that the round's set does not track yet, by applist key, through the drift `init` reads (ADR 0047). A plugin that cannot run here leaves the list, and one whose scan fails says why. The person accepts or rejects each list whole, and `enter` sends a `rescan` verb, the wizard's setup save with no bundle: one save through the store, merged as `init` merges, never pruning. The ALL tab then shows the new rows. `esc` or `q` closes the window with nothing written.
+- While a verb or a check runs, the button is faint and takes no click, `alt+R` does nothing, and the menu's entries are faint and take no key.
+
+Alternatives considered: two buttons, one for each. The owner chose one, and a seventh word would not fit at 120 columns. Open the whole wizard from the button. Rejected because the wizard's Welcome, Plugins and Bundles steps are setup, and a rescan wants only the scan. Show every found package, tracked or not, as the wizard's Scan step does. Rejected because a rescan over an applist asks what is new, and a list of what is tracked already hides it. Keep the two-fifths share and let Refresh show its key cap at 120 columns. Rejected because the share turns every word to a cap at once, so all six buttons would lose their words there.

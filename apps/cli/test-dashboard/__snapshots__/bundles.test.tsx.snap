@@ -1,20 +1,20 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, extends, counts and state, and the strip follows the cursor 1`] = `
-"  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
+"  9 PLUGINS  ‹6 CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
  │ ❯   base                               file                      2         2/2        ↑1        ○ Not adopted      │ 
  │     cli                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     cli-essentials                     built-in                  10        3/10       ↑1        ○ Not adopted      │ 
+ │     design                             built-in                  3         0/3                  ○ Not adopted      │ 
  │     editors                            inline                    1         1/1                  ✔ Fully realized   │ 
  │     editors                            file                      1         1/1        ↑1        • Shadowed         │ 
  │     stack                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
  │     team                               file                      2         1/2                  ! Moved +1 −1      │ 
  │     web                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
+ │     web-dev                            built-in                  7         3/7        ↑2        ○ Not adopted      │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -35,7 +35,7 @@ exports[`bundles tab lists each bundle with its source, extends, counts and stat
 `;
 
 exports[`bundles tab opens a bundle on Enter, steps alt+f through its suppliers in resolve order, and goes back on Escape 1`] = `
-"  9 PLUGINS  ‹5 GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES     macup   Info   Doctor   System   Help   About  
+"  9 PLUGINS  ‹7 APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Info   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │     stack  Supplied by  ALL   BASE    CLI    WEB    STACK                                                        │ 

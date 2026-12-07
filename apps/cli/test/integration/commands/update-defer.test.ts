@@ -24,9 +24,6 @@ const ITERM_OPEN: FixtureEntry[] = [{ cmd: 'lsappinfo', args: ['list'], result: 
 const plugin = (outdated = ['alpha', 'iterm']) =>
   fakePlugin({ verb: 'update', outdated, apps: { iterm: ITERM } });
 
-const report = (log: Mock | { mock: { calls: unknown[][] } }) =>
-  JSON.parse(log.mock.calls[0]?.[0] as string);
-
 describe('update defers a package whose app is open (#254)', () => {
   const applist = tempApplist();
   const io = captureConsole();

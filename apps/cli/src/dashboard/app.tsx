@@ -1766,6 +1766,11 @@ export function Dashboard({
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
+        <text wrapMode="none" fg={theme.muted}>
+          {`Showing:${spaces(CONTROL_GAP)}`}
+        </text>
+      ) : null}
+      {trackable ? (
         <Segments
           segments={segments}
           active={view === 'installed' ? 1 : 0}

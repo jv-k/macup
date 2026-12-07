@@ -241,7 +241,10 @@ export function HeaderButton({
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
       <AltCap cap={cap} colors={colors} />
-      <span {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted })}>
+      {/* PROTOTYPE: a dead button keeps the faint fill, as the unselected segment does. */}
+      <span
+        {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted, bg: colors.cap })}
+      >
         {`${pad}${label}${pad}`}
       </span>
     </text>

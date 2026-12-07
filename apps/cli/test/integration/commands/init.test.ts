@@ -8,41 +8,19 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type CommandDef, runCommand } from 'citty';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildInitCommand, renderInitSnippet } from '../../../src/commands/init';
 import { SUPPORTED_SHELLS } from '../../../src/commands/shell';
+import { runDef, stubCliDeps } from '../../fixtures/stub-cli-deps';
 
-// Bare `macup init` now scaffolds (#14), so the command needs deps. An empty
-// registry means the scan finds nothing, which keeps these argument-handling
-// tests away from the filesystem — the scaffolder has its own suite.
-const stubDeps = {
-  registry: [],
-  exec: {
-    run: async () => ({ stdout: '', stderr: '', exitCode: 0 }),
-    onPath: () => false,
-  },
-  log: { info() {}, warn() {}, error() {}, debug() {} },
-  signal: new AbortController().signal,
-  resolvePaths: () => ({
-    applistPath: '/tmp/nonexistent/applist.yaml',
-    configDir: '/tmp/nonexistent',
-    backupDir: '/tmp/nonexistent/backups',
-    source: 'home-macup' as const,
-    explicit: false,
-  }),
-  // The scan is empty, so nothing is written — but the store is still opened on
-  // the non-dry-run path now, so that a corrupt or missing applist surfaces
-  // rather than being masked by "nothing found" (found in review).
-  getStore: async () => ({
-    list: () => [],
-    add: () => ({ added: [], skipped: [] }),
-    save: async () => ({ changed: false }),
-  }),
-} as unknown as Parameters<typeof buildInitCommand>[0];
-
+// Bare `macup init` now scaffolds (#14), so the command needs deps. The stub's
+// empty registry means the scan finds nothing, which keeps these
+// argument-handling tests away from the filesystem — the scaffolder has its own
+// suite. The scan is empty, so nothing is written, but the store is still
+// opened on the non-dry-run path, so that a corrupt or missing applist surfaces
+// rather than being masked by "nothing found" (found in review).
 async function runInit(rawArgs: string[]): Promise<void> {
-  await runCommand(buildInitCommand(stubDeps) as CommandDef, { rawArgs });
+  await runDef(buildInitCommand(stubCliDeps()), rawArgs);
 }
 
 const savedExitCode = process.exitCode;
@@ -83,11 +61,10 @@ describe('macup init — argument handling', () => {
   it('bare `macup init --dry-run` still writes nothing', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const save = vi.fn(async () => ({ changed: false }));
-    const deps = {
-      ...stubDeps,
+    const deps = stubCliDeps({
       getStore: async () => ({ list: () => [], add: () => ({ added: [], skipped: [] }), save }),
-    } as unknown as Parameters<typeof buildInitCommand>[0];
-    await runCommand(buildInitCommand(deps) as CommandDef, { rawArgs: ['--dry-run'] });
+    });
+    await runDef(buildInitCommand(deps), ['--dry-run']);
     expect(process.exitCode).toBe(0);
     expect(logSpy).toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
@@ -100,11 +77,8 @@ describe('macup init — argument handling', () => {
     // removal; the scaffolder's own suite covers the decisions around it.
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const removed: Array<{ key: string; names: readonly string[] }> = [];
-    const deps = {
-      ...stubDeps,
-      // The scan probes each plugin through this context; the stub's empty
-      // registry never needed one.
-      pluginContext: { exec: stubDeps.exec, log: stubDeps.log, signal: stubDeps.signal },
+    // The scan probes the plugin through the stub's plugin context.
+    const deps = stubCliDeps({
       registry: [
         {
           manifest: {
@@ -130,8 +104,8 @@ describe('macup init — argument handling', () => {
         },
         save: async () => ({ changed: true }),
       }),
-    } as unknown as Parameters<typeof buildInitCommand>[0];
-    await runCommand(buildInitCommand(deps) as CommandDef, { rawArgs: ['--prune', '--force'] });
+    });
+    await runDef(buildInitCommand(deps), ['--prune', '--force']);
     expect(process.exitCode).toBe(0);
     expect(removed).toEqual([{ key: 'npm', names: ['nodemon'] }]);
   });

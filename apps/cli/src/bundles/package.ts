@@ -14,8 +14,7 @@
  * package ({@link listedRow}), the ref for a record ({@link refFor}), the
  * record for a listed ref ({@link recordFor}) and the applist key for a
  * record ({@link keyFor}). After an uninstall batch, {@link removalVerdict}
- * judges each ref by that listed row, for the bundle back-out and the
- * Dashboard alike (#572).
+ * judges each ref by that listed row.
  *
  * It owns the pin rule, the Package identity rule, the App Store label and
  * id, and every read of a plugin's subtype table, which go through

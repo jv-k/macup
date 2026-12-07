@@ -958,7 +958,6 @@ export class DashboardSession {
     batch: BatchResult,
   ): PackageRef[] {
     const pluginId = plugin.manifest.id;
-    const { run } = batch;
     const gone: PackageRef[] = [];
     const entries = refs.map((ref): PackageOutcomeEntry<UninstallOutcome> => {
       const verdict = removalVerdict(plugin, ref, batch);
@@ -969,8 +968,8 @@ export class DashboardSession {
       return { pluginId, ref, outcome: 'removed' };
     });
     this.removalPlugins.push(
-      run.kind === 'failed'
-        ? { pluginId, status: 'failed', reason: run.reason }
+      batch.run.kind === 'failed'
+        ? { pluginId, status: 'failed', reason: batch.run.reason }
         : { pluginId, status: 'ran' },
     );
     this.removals.push(...entries);

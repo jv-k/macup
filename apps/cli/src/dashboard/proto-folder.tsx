@@ -278,7 +278,7 @@ export function HeadText({ text, colors }: { text: string; colors: Palette }): R
     runs.push({ under: `${word}${spaces.slice(gap)}`, gap: spaces.slice(0, gap) });
   }
   return (
-    <text wrapMode="none" fg={colors.text}>
+    <text wrapMode="none" fg={colors.muted}>
       <span>{pad(lead)}</span>
       {runs.map((r, n) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs

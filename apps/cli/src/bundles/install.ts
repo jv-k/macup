@@ -456,8 +456,8 @@ export function lastKnownSetOf(
   const { source } = resolved;
   // A path reference is never tracked, so it never reaches here as a path.
   const recorded: LastKnownSet['source'] =
-    source.kind === 'inline'
-      ? { kind: 'inline', origin: resolved.name }
+    source.kind === 'inline' || source.kind === 'built-in'
+      ? { kind: source.kind, origin: resolved.name }
       : source.kind === 'cache'
         ? { kind: 'cache', origin: source.origin }
         : { kind: 'file', origin: source.path };

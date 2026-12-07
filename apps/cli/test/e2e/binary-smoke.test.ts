@@ -308,6 +308,16 @@ describe.skipIf(!PRESENT)('compiled binary smoke', () => {
     expect(box.stubs.misses()).toEqual([]);
   });
 
+  it('resolves a starter bundle from inside the binary for `bundle install --dry-run` (ADR 0095)', () => {
+    const { status, stdout } = macup(box, ['bundle', 'install', 'cli-essentials', '--dry-run']);
+
+    expect(status).toBe(0);
+    expect(stdout).toContain('CLI-ESSENTIALS');
+    expect(stdout).toContain('built into macup');
+    expect(stdout).toContain('zoxide (formula)');
+    expect(box.stubs.calls().filter((c) => MUTATING_CALL.test(c))).toEqual([]);
+  });
+
   it.each([
     ['--bogus', 'unknown option --bogus'],
     // The issue's spelling. A flag since ADR 0029 turned the nouns into

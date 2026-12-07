@@ -56,7 +56,7 @@ import { type Row, judgedRow, rowKey } from './rows';
 import { scrollTo } from './scroll';
 
 /** Where a definition lives, as the source column says it. */
-export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote';
+export type BundleSourceLabel = 'inline' | 'file' | 'path' | 'remote' | 'built-in';
 
 /**
  * One package of a bundle as the tab lists it, before any backend answers:
@@ -134,6 +134,8 @@ function whereOf(source: BundleSource, home: string): string {
       return `inline in ${homeRelative(source.applistPath, home)}`;
     case 'cache':
       return `${source.origin}, cached at ${homeRelative(source.path, home)}`;
+    case 'built-in':
+      return 'built into macup';
     default:
       return homeRelative(source.path, home);
   }
@@ -187,11 +189,15 @@ function parentsOf(resolved: ResolvedBundle | undefined): string[] {
 // wins it, and for a shadowed one its file or its origin (ADR 0062).
 function referenceOf(entry: CatalogEntry): string {
   if (!entry.shadowed) return entry.name;
-  return entry.source.kind === 'cache'
-    ? entry.source.origin
-    : entry.source.kind === 'inline'
-      ? entry.name
-      : entry.source.path;
+  switch (entry.source.kind) {
+    case 'cache':
+      return entry.source.origin;
+    case 'inline':
+    case 'built-in':
+      return entry.name;
+    default:
+      return entry.source.path;
+  }
 }
 
 async function resolveQuietly(
@@ -210,7 +216,9 @@ async function resolveQuietly(
 /**
  * Every bundle the tab lists: each definition a bare name reaches, in the
  * catalog's order, then each adopted reference the catalog does not hold,
- * such as a dangling one, in `bundles:` order. The adopted ones read `set`,
+ * such as a dangling one, in `bundles:` order. A starter bundle is listed
+ * only once the applist adopts it, so a person's own bundles are what the tab
+ * shows (ADR 0095). The adopted ones read `set`,
  * the round's adopted set.
  * @throws whatever reading the bundles directory or the cache throws other
  * than a missing file.
@@ -221,13 +229,15 @@ export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Prom
   const definitions = input.store.bundleDefinitions();
   // The definitions the set does not hold resolve as the set's did.
   const ctx = offlineContext(definitions, input);
-  const catalog = await listBundles({
-    definitions,
-    applistPath: input.applistPath,
-    adopted: input.store.adoptedBundles(),
-    bundlesDir: ctx.bundlesDir,
-    cacheDir: bundleCacheDir(env, home),
-  });
+  const catalog = (
+    await listBundles({
+      definitions,
+      applistPath: input.applistPath,
+      adopted: input.store.adoptedBundles(),
+      bundlesDir: ctx.bundlesDir,
+      cacheDir: bundleCacheDir(env, home),
+    })
+  ).filter((entry) => entry.source.kind !== 'built-in' || entry.adopted);
 
   const shown = new Set<AdoptedBundle>();
   const entries: BundleEntry[] = [];

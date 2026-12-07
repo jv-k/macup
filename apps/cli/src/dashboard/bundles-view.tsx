@@ -147,7 +147,7 @@ type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'from'
 /** The bundle table's columns and their floors, the gap included: `state` fits `✖ Does not resolve`. */
 const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
   { id: 'bundle', cells: 16 },
-  { id: 'source', cells: 8 },
+  { id: 'source', cells: 10 },
   { id: 'extends', cells: 16 },
   { id: 'packages', cells: 10 },
   { id: 'installed', cells: 11 },

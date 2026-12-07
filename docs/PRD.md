@@ -243,7 +243,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 
 - **Local bundles**: `$XDG_CONFIG_HOME/macup/bundles/<name>.yaml`, one file per bundle, shareable by copy (ADR 0041).
 - **Inline definitions**: `applist.yaml`'s `bundle-definitions:` map holds bundle definitions keyed by name, for users who prefer a single-file config. Defining a bundle there does not adopt it (ADR 0041).
-- **Adopted bundles**: `applist.yaml`'s `bundles:` list holds reference strings. Each entry records the portable form of what resolved: the bare name for an inline or file hit, and the origin spec for a name only the cache answered (ADR 0062). A local filesystem path is refused (ADR 0041). Both keys are additive, so `SCHEMA_VERSION` stays 1 (ADR 0041).
+- **Adopted bundles**: `applist.yaml`'s `bundles:` list holds reference strings. Each entry records the portable form of what resolved: the bare name for an inline, file or starter hit, and the origin spec for a name only the cache answered (ADR 0062). A local filesystem path is refused (ADR 0041). Both keys are additive, so `SCHEMA_VERSION` stays 1 (ADR 0041).
 - **Remote bundles**: fetched by `macup bundle fetch` and cached under `$XDG_CACHE_HOME/macup/bundles/<origin>/<name>.yaml`
 - **Per-machine state**: `$XDG_STATE_HOME/macup/state.yaml` (ADR 0080), described below
 - **Resolution ladder**: one resolver serves `bundles:`, `extends`, and `macup bundle install <name>`, nearest first (ADR 0062):
@@ -253,8 +253,13 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
   4. Inline definition in `bundle-definitions:`
   5. Local `$XDG_CONFIG_HOME/macup/bundles/<name>.yaml`
   6. Cached remote bundle
+  7. Starter bundle built into macup (ADR 0095)
 - An inline definition beats a file of the same name, because the applist must mean the same thing on every machine (ADR 0062).
-- An `extends` bare name stops at the file and never reaches the cache (ADR 0062).
+- An `extends` bare name reaches inline, the file and the starter bundles, and never the cache (ADR 0062, ADR 0095).
+- **Starter bundles**: three bundles ship in the binary, so they install by name with no file and no fetch, and `bundle list` shows them with a `built-in` source (ADR 0095). Any definition of the same name shadows one, and `bundles:` records one by its bare name.
+  - `cli-essentials`: brew formulas git, gh, jq, ripgrep, fd, bat, fzf, eza, zoxide, tmux.
+  - `web-dev`: brew formulas node and pnpm, npm typescript, and brew casks visual-studio-code, docker-desktop, firefox and google-chrome.
+  - `design`: brew casks figma and imageoptim, and ColorSlurp from the App Store (id 1287239339).
 - When a bare name matches more than one source, the definitions it does not reach are shadowed. Resolve warns once per run, naming every source that matched and which won, and never aborts (ADR 0062).
 
 `state.yaml` is one versioned document with three record lists (ADR 0080):

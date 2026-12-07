@@ -193,6 +193,74 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
     expect(loads).toEqual(['https://example.com/team.yaml', 'jv-k/bundles/team']);
   });
 
+  it.each([
+    {
+      name: 'cli-essentials',
+      packages: ['git', 'gh', 'jq', 'ripgrep', 'fd', 'bat', 'fzf', 'eza', 'zoxide', 'tmux'].map(
+        (name) => ['brew.formulas', name],
+      ),
+    },
+    {
+      name: 'web-dev',
+      packages: [
+        ['brew.formulas', 'node'],
+        ['brew.formulas', 'pnpm'],
+        ['brew.casks', 'visual-studio-code'],
+        ['brew.casks', 'docker-desktop'],
+        ['brew.casks', 'firefox'],
+        ['brew.casks', 'google-chrome'],
+        ['npm', 'typescript'],
+      ],
+    },
+    {
+      name: 'design',
+      packages: [
+        ['brew.casks', 'figma'],
+        ['brew.casks', 'imageoptim'],
+        ['appstore', 'ColorSlurp', '1287239339'],
+      ],
+    },
+  ])(
+    'resolves the starter bundle $name from the binary, on the lowest rung (ADR 0095)',
+    async ({ name, packages }) => {
+      const resolved = await resolveBundle(name, context());
+
+      expect(resolved.source).toEqual({ kind: 'built-in' });
+      expect(resolved.portable).toBe(name);
+      expect(resolved.body.description).toEqual(expect.any(String));
+      expect(resolved.flat.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])])).toEqual(
+        packages,
+      );
+      expect(resolved.warnings).toEqual([]);
+    },
+  );
+
+  it('lets a file of a starter bundle name shadow it, with the shadow warning (ADR 0095)', async () => {
+    const path = await file('design', { brew: { casks: ['sketch'] } });
+
+    const resolved = await resolveBundle('design', context());
+
+    expect(resolved.source).toEqual({ kind: 'file', path });
+    expect(resolved.flat.packages).toEqual([{ key: 'brew.casks', name: 'sketch', from: 'design' }]);
+    expect(resolved.warnings).toEqual([
+      `bundle "design" is defined in 2 places; using file ${path}, which shadows the built-in starter bundle`,
+    ]);
+  });
+
+  it('reaches a starter bundle from extends, which never reaches the cache (ADR 0095)', async () => {
+    await file('mine', { extends: ['design'], npm: ['tsx'] });
+
+    const resolved = await resolveBundle('mine', context());
+
+    expect(resolved.chain).toEqual(['design', 'mine']);
+    expect(resolved.flat.packages.at(-1)).toEqual({ key: 'npm', name: 'tsx', from: 'mine' });
+    expect(resolved.flat.packages[0]).toEqual({
+      key: 'brew.casks',
+      name: 'figma',
+      from: 'design',
+    });
+  });
+
   it('fails a URL or spec with a config error when the remote source is the null one', async () => {
     for (const ref of ['https://example.com/team.yaml', 'jv-k/bundles/team']) {
       await expectConfigError(resolveBundle(ref, context()), /there is no remote source/);

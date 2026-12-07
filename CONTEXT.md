@@ -166,12 +166,16 @@ The applist or an adopted bundle that holds a package in the tracked set. A pack
 _Avoid_: owner, source, reference count
 
 **Bundle definition**:
-The body behind a bundle identity: its envelope, package targets, pins, and parents. An inline applist block, a local bundle file, or a cached remote can supply the definition.
+The body behind a bundle identity: its envelope, package targets, pins, and parents. An inline applist block, a local bundle file, a cached remote, or a starter bundle built into macup can supply the definition.
 _Avoid_: bundle (when the distinction from its identity matters), bundle body
 
 **Shadowed**:
-A valid bundle definition that shares a bare name with a nearer source and therefore loses name resolution. An inline definition shadows a file, and a file shadows a cached remote; an explicit path or spec can still reach the shadowed definition.
+A valid bundle definition that shares a bare name with a nearer source and therefore loses name resolution. An inline definition shadows a file, a file shadows a cached remote, and a cached remote shadows a starter bundle; an explicit path or spec can still reach the shadowed definition.
 _Avoid_: duplicate, overridden
+
+**Starter bundle**:
+A bundle definition built into macup, which installs by its bare name with no file and no fetch: `cli-essentials`, `web-dev` and `design`. It sits on the lowest rung of the ladder, so any other definition of the same name shadows it (ADR 0095).
+_Avoid_: default bundle, preset
 
 **Bundle target**:
 A plugin a bundle can list as a key. Defined by capability, not by an enumerated list: a plugin is a bundle target exactly when it declares the `track` capability. Today that is the package-manager plugins (`brew`, `npm`, `pnpm`, `pip`, `go`, `cargo`, `appstore`). The update-only plugins (`xcode`, `system`) and the Composite (`all`) are not bundle targets, because they install no arbitrary packages. A new track-capable plugin becomes a bundle target for free (#82).

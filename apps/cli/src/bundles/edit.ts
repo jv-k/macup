@@ -79,6 +79,10 @@ async function bundleFile(name: string, ctx: NameContext): Promise<string> {
       throw new ErrUsage(
         `"${name}" is a cached copy of ${winner.origin}, and \`macup bundle fetch\` writes the cache again, which would undo the edit. Edit the bundle at its source.`,
       );
+    case 'built-in':
+      throw new ErrUsage(
+        `"${name}" is a starter bundle built into macup, so it cannot be edited. A file ${name}.yaml in ${ctx.bundlesDir} shadows it: write one with \`macup bundle create ${name}\`.`,
+      );
     default:
       return winner.path;
   }

@@ -16,6 +16,31 @@ This page covers how to write one. The recipes cover what to do with it:
 - [Share bundles through a GitHub repo](/docs/recipes/share-bundles-through-a-repo)
 - [Back out a bundle](/docs/recipes/back-out-a-bundle)
 
+## Starter bundles
+
+macup ships three bundles, so you can install one by name before you have
+written any:
+
+| Bundle | Homebrew formulas | Homebrew casks | Other |
+| --- | --- | --- | --- |
+| `cli-essentials` | git, gh, jq, ripgrep, fd, bat, fzf, eza, zoxide, tmux | | |
+| `web-dev` | node, pnpm | visual-studio-code, docker-desktop, firefox, google-chrome | typescript from npm |
+| `design` | | figma, imageoptim | ColorSlurp from the App Store |
+
+```bash
+macup bundle install cli-essentials
+```
+
+They are part of macup itself, so they install with no file and no download.
+`macup bundle list` shows them with a `built-in` source, and
+`macup bundle show web-dev` prints one as a bundle file.
+
+A bundle of your own with the same name wins: write
+`~/.config/macup/bundles/web-dev.yaml` and `web-dev` means your file from then
+on. macup warns that the file shadows the built-in bundle. `bundle add` and
+`bundle remove` do not edit a starter bundle, so copy it into a file of that
+name to change it.
+
 ## Write a bundle file
 
 A bundle file lives in the bundles directory,
@@ -125,9 +150,9 @@ into the parts you want, and extend only those.
 An `extends` entry is one of two things:
 
 - A bundle name, such as `base`. macup looks for it in `bundle-definitions:` in
-  your applist, then in the bundles directory. It never looks in the cache of
-  fetched bundles, so a bundle you wrote resolves the same way whatever you
-  fetched last.
+  your applist, then in the bundles directory, then among the starter bundles.
+  It never looks in the cache of fetched bundles, so a bundle you wrote
+  resolves the same way whatever you fetched last.
 - A path relative to the extending file, such as `./base.yaml`. This works for
   a bundle file. An inline or fetched bundle has no folder to be relative to.
 
@@ -186,6 +211,9 @@ bundle-definitions:
 An inline body is a bundle file without the `name:` key. When an inline body
 and a file share a name, the inline body wins, and macup warns that the file is
 shadowed. The file stays reachable by its path.
+
+A bare name resolves nearest first: an inline body, then a file in the bundles
+directory, then a fetched bundle in the cache, then a starter bundle.
 
 ## Check a bundle
 

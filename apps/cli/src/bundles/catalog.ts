@@ -3,8 +3,8 @@
  * the shells' name completion (ADR 0062, ADR 0082 decision 9).
  *
  * The ladder's bare-name rungs are the inline bodies under
- * `bundle-definitions:`, the `.yaml` files in the bundles directory, and the
- * cached remotes. Each definition is one entry, and an entry that a nearer
+ * `bundle-definitions:`, the `.yaml` files in the bundles directory, the
+ * cached remotes, and the starter bundles built into macup (ADR 0095). Each definition is one entry, and an entry that a nearer
  * rung answers first is marked shadowed. The read is offline and starts no
  * subprocess. Nothing here prints (ADR 0054).
  *
@@ -21,14 +21,16 @@ import {
   lookupName,
   nullRemoteSource,
   parseBundleText,
+  starterBundleText,
 } from './resolve';
 import type { BundleBody } from './schema';
+import { STARTER_BUNDLES } from './starter';
 
 /** One definition a bare name reaches. */
 export interface CatalogEntry {
   /** The name it answers to. */
   readonly name: string;
-  /** Where it is defined: inline, a file, or the cache with its origin. */
+  /** Where it is defined: inline, a file, the cache with its origin, or built in. */
   readonly source: BundleSource;
   /** True when a nearer rung of the ladder answers the same name (ADR 0062). */
   readonly shadowed: boolean;
@@ -78,7 +80,9 @@ async function envelopeOf(
     const body =
       source.kind === 'inline'
         ? (definitions[name] as BundleBody)
-        : parseBundleText(await readFile(source.path, 'utf8'), source.path, name);
+        : source.kind === 'built-in'
+          ? parseBundleText(starterBundleText(name), "macup's starter bundles", name)
+          : parseBundleText(await readFile(source.path, 'utf8'), source.path, name);
     return {
       extends: body.extends,
       ...(body.description === undefined ? {} : { description: body.description }),
@@ -107,6 +111,7 @@ export async function listBundles(input: CatalogInput): Promise<CatalogEntry[]> 
     ...Object.keys(input.definitions),
     ...(await fileNames(input.bundlesDir)),
     ...cached.map((hit) => bundleFileStem(hit.path)),
+    ...Object.keys(STARTER_BUNDLES),
   ]);
   const remote = {
     ...nullRemoteSource,

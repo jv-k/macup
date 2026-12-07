@@ -127,3 +127,30 @@ describe('bundle install (#348)', () => {
     expect(r.code).toBe(1);
   });
 });
+
+describe('bundle install of a starter bundle (ADR 0095)', () => {
+  it('installs the bundle macup carries, tracks its bare name, and records its source as built-in', async () => {
+    await cli.put(cli.applistPath, {});
+    const masInstall = { stdout: '', stderr: '', exitCode: 0 };
+    const machine = new MachineRunner({
+      fixtures: [{ cmd: 'mas', args: ['install', '1287239339'], result: masInstall }],
+    });
+
+    const r = await cli.run(['bundle', 'install', 'design'], machine);
+
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain('  DESIGN  Design apps and a colour picker\n  built into macup\n');
+    for (const line of [
+      'brew install --cask figma',
+      'brew install --cask imageoptim',
+      'mas install 1287239339',
+    ]) {
+      expect(machine.ran(line), line).toBe(true);
+    }
+    expect((await cli.yamlAt(cli.applistPath)).bundles).toEqual(['design']);
+    expect((await cli.stateOnDisk())?.bundles.design?.source).toEqual({
+      kind: 'built-in',
+      origin: 'design',
+    });
+  });
+});

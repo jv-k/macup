@@ -51,8 +51,12 @@ const ResidueRecordSchema = ProvenanceRecordSchema.extend({
 const PinRecordSchema = PackageRecordSchema.extend({ version: z.string().min(1) });
 
 const LastKnownSetSchema = z.object({
-  // Where the definition came from: the three sources ADR 0062 names.
-  source: z.object({ kind: z.enum(['inline', 'file', 'cache']), origin: z.string().min(1) }),
+  // Where the definition came from: the three sources ADR 0062 names, and
+  // a starter bundle built into macup (ADR 0095).
+  source: z.object({
+    kind: z.enum(['inline', 'file', 'cache', 'built-in']),
+    origin: z.string().min(1),
+  }),
   resolvedAt: z.string().min(1),
   packages: z.array(PackageRecordSchema).default([]),
   pins: z.array(PinRecordSchema).default([]),

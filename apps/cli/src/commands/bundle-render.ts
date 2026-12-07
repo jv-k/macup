@@ -40,6 +40,8 @@ export function sourceLine(source: BundleSource): string {
       return `inline in ${source.applistPath}`;
     case 'cache':
       return `cached from ${source.origin} at ${source.path}`;
+    case 'built-in':
+      return 'built into macup';
     default:
       return `${source.kind} ${source.path}`;
   }

@@ -6,7 +6,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type CommandDef, runCommand } from 'citty';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { printVersionSplash } from '../../../src/cli/help';
 import type { CliDeps } from '../../../src/cli/types';
@@ -23,41 +22,20 @@ import { runUndoAction } from '../../../src/commands/undo';
 import { completionScript } from '../../../src/completions';
 import { underJson } from '../../fixtures/json-output';
 import { captureStreams } from '../../fixtures/streams';
+import { absentConfigPaths, runDef, stubCliDeps } from '../../fixtures/stub-cli-deps';
 
-const EXEC = {
-  run: async () => ({ stdout: '', stderr: '', exitCode: 0 }),
-  onPath: () => false,
-};
-const LOG = { info() {}, warn() {}, error() {}, debug() {} };
 // A fresh sandbox per test (docs/TESTING_STRATEGY.md): its home takes the
 // completion script install-completions writes, and its config dir does not
 // exist, so every verb below has nothing to scan, restore or prompt for, and
 // prints one report.
 function sandbox(home: string): CliDeps {
-  const missing = join(home, 'no-config');
-  return {
-    registry: [],
+  return stubCliDeps({
     color: false,
     platform: 'darwin',
     env: {},
     home,
-    exec: EXEC,
-    log: LOG,
-    signal: new AbortController().signal,
-    pluginContext: { exec: EXEC, log: LOG, signal: new AbortController().signal },
-    resolvePaths: () => ({
-      applistPath: join(missing, 'applist.yaml'),
-      configDir: missing,
-      backupDir: join(missing, 'backups'),
-      source: 'home-macup' as const,
-      explicit: false,
-    }),
-    getStore: async () => ({
-      list: () => [],
-      add: () => ({ added: [], skipped: [] }),
-      save: async () => ({ changed: false }),
-    }),
-  } as unknown as CliDeps;
+    resolvePaths: absentConfigPaths(join(home, 'no-config')),
+  });
 }
 
 let deps: CliDeps;
@@ -71,15 +49,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function run(def: unknown, rawArgs: string[]): Promise<void> {
-  await runCommand(def as CommandDef, { rawArgs });
-}
-
 describe('under the json bit, the ui/log seam places each verb’s output (#508)', () => {
   it.each([
-    { verb: 'init', write: () => run(buildInitCommand(deps), []), line: /no packages/i },
+    { verb: 'init', write: () => runDef(buildInitCommand(deps), []), line: /no packages/i },
     { verb: 'logo', write: () => runLogo({}, deps), line: /\S/ },
-    { verb: 'check', write: () => run(buildCheckCommand(deps), []), line: /up to date/ },
+    { verb: 'check', write: () => runDef(buildCheckCommand(deps), []), line: /up to date/ },
     { verb: 'plugins', write: () => runPlugins({}, deps, []), line: /all/ },
     { verb: 'config', write: () => runConfig({}, deps), line: /no-config/ },
     { verb: '--version', write: async () => printVersionSplash(deps), line: /macup/ },
@@ -105,7 +79,7 @@ describe('under the json bit, the ui/log seam places each verb’s output (#508)
     },
     {
       verb: 'init zsh',
-      write: () => run(buildInitCommand(deps), ['zsh']),
+      write: () => runDef(buildInitCommand(deps), ['zsh']),
       payload: renderInitSnippet('zsh'),
     },
   ])('macup $verb keeps its payload on stdout, byte for byte', async ({ write, payload }) => {

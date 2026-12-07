@@ -231,7 +231,10 @@ export function HeaderButton({
   onPress,
   fill,
   round = false,
+  width,
 }: {
+  /** PROTOTYPE: the cells the button takes, its label centred in them. */
+  width?: number | undefined;
   /** PROTOTYPE: a live button's fill: the selected row's, or a colour with dark text on it. */
   fill?: 'selected' | ColorInput | undefined;
   /** PROTOTYPE: close the ends with Powerline half-circles. */
@@ -244,6 +247,12 @@ export function HeaderButton({
   onPress: (event: MouseEvent) => void;
 }): ReactNode {
   const pad = spaces(BUTTON_PADDING);
+  const room =
+    width === undefined ? 0 : width - (round ? 2 : 0) - altCapCells(cap) - visualWidth(label);
+  const body =
+    width === undefined
+      ? `${pad}${label}${pad}`
+      : `${spaces(Math.floor(room / 2))}${label}${spaces(Math.ceil(room / 2))}`;
   const style: { fg?: ColorInput | undefined; bg?: ColorInput | undefined; attributes?: number } =
     !live
       ? { fg: colors.muted, bg: colors.cap }
@@ -257,7 +266,7 @@ export function HeaderButton({
       <AltCap cap={cap} colors={colors} />
       {/* PROTOTYPE: a dead button keeps the faint fill, as the unselected segment does. */}
       {round ? <span fg={style.bg ?? colors.cap}>{GLYPHS.pillLeft}</span> : null}
-      <span {...style}>{`${pad}${label}${pad}`}</span>
+      <span {...style}>{body}</span>
       {round ? <span fg={style.bg ?? colors.cap}>{GLYPHS.pillRight}</span> : null}
     </text>
   );

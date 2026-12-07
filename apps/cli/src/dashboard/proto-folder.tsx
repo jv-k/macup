@@ -27,7 +27,8 @@ const LEAD = 2;
 
 /** One tab's label text, its mark, and its cells inside its sides. */
 function tabFace(tab: Tab, mark: TabMark | undefined, cap: string | undefined) {
-  const label = tab.label.toUpperCase();
+  // PROTOTYPE H: the BUNDLES tab reads + BUNDLES.
+  const label = `${tab.id === BUNDLES_TAB ? '+ ' : ''}${tab.label.toUpperCase()}`;
   const m = markText(mark);
   const capCells = cap === undefined ? 0 : visualWidth(cap) + 3;
   const inner =
@@ -50,7 +51,10 @@ export function FolderTabs({
   alt,
   colors,
   onOpen,
+  onInfo,
 }: {
+  /** PROTOTYPE H: where set, an INFO tab after BUNDLES that opens the Info panel. */
+  onInfo?: (() => void) | undefined;
   tabs: readonly Tab[];
   marks: readonly (TabMark | undefined)[];
   selected: number;
@@ -60,11 +64,18 @@ export function FolderTabs({
   colors: Palette;
   onOpen: (index: number) => void;
 }): ReactNode {
-  const faces = tabs.map((t, i) => tabFace(t, marks[i], alt ? tabKey(i) : undefined));
+  // The INFO tab, where there is one, takes the index past the last tab.
+  const INFO = tabs.length;
+  const faces = [
+    ...tabs.map((t, i) => tabFace(t, marks[i], alt ? tabKey(i) : undefined)),
+    { label: 'INFO', m: undefined, inner: 1 + 4 + 1 },
+  ];
   const cells = faces.map((f) => f.inner + 2);
-  const right = tabs.findIndex((t) => t.id === BUNDLES_TAB);
-  const left = tabs.map((_, i) => i).filter((i) => i !== right);
-  const rightCells = right < 0 ? 0 : (cells[right] as number);
+  const bundles = tabs.findIndex((t) => t.id === BUNDLES_TAB);
+  const left = tabs.map((_, i) => i).filter((i) => i !== bundles);
+  const group = [...(bundles < 0 ? [] : [bundles]), ...(onInfo === undefined ? [] : [INFO])];
+  const right = group.length === 0 ? -1 : 0;
+  const rightCells = group.reduce((n, i) => n + (cells[i] as number), 0);
   // Room for the plugin tabs: the edge's corners, the leads, a count at each
   // end, a gap, and the BUNDLES tab.
   const room = width - 2 - 2 * LEAD - 6 - (right < 0 ? 0 : rightCells + 1);
@@ -99,9 +110,9 @@ export function FolderTabs({
     const f = faces[i] as ReturnType<typeof tabFace>;
     const open = i === selected;
     return (
-      <text key={`f${i}`} wrapMode="none" onMouseDown={() => onOpen(i)}>
+      <text key={`f${i}`} wrapMode="none" onMouseDown={() => (i === INFO ? onInfo?.() : onOpen(i))}>
         <span fg={lineOf(i)}>│ </span>
-        {alt ? <AltCap cap={tabKey(i)} gap colors={colors} /> : null}
+        {alt && i !== INFO ? <AltCap cap={tabKey(i)} gap colors={colors} /> : null}
         <span
           fg={open ? colors.accent : colors.muted}
           {...(open ? { attributes: TextAttributes.BOLD } : {})}
@@ -129,7 +140,7 @@ export function FolderTabs({
         {right < 0 ? null : (
           <>
             <span>{pad(between)}</span>
-            {top(right)}
+            {group.map(top)}
           </>
         )}
       </text>
@@ -156,7 +167,7 @@ export function FolderTabs({
             {between - afterCells > 0 ? (
               <text wrapMode="none">{pad(between - afterCells)}</text>
             ) : null}
-            {face(right)}
+            {group.map(face)}
           </>
         )}
       </box>
@@ -168,7 +179,7 @@ export function FolderTabs({
         ) : (
           <>
             <span fg={edge}>{'─'.repeat(between)}</span>
-            {foot(right)}
+            {group.map(foot)}
             <span fg={edge}>{`${'─'.repeat(LEAD)}╮`}</span>
           </>
         )}

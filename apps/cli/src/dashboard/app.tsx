@@ -1627,6 +1627,7 @@ export function Dashboard({
       headerButtonCells('Update all 999', BUTTON_KEYS.updateAll),
       headerButtonCells('Install', 'i'),
       headerButtonCells('Back out', 'x'),
+      headerButtonCells('Untrack', 't'),
     ) +
     ROUND_CAP_CELLS +
     CARD_FRAME_CELLS;
@@ -1723,6 +1724,7 @@ export function Dashboard({
           alt={alt}
           colors={theme}
           onOpen={openTab}
+          onInfo={infoHere && !infoDocked ? () => pressButton(INFO_KEY) : undefined}
         />
       </box>
       <Card
@@ -1897,26 +1899,42 @@ export function Dashboard({
                         fill: theme.bad,
                         live: outdated.length > 0 && running === undefined,
                       },
+                      {
+                        label: view === 'installed' ? 'Track' : 'Untrack',
+                        key: 't',
+                        fill: undefined,
+                        live: trackable && rows[at] !== undefined,
+                        gap: true,
+                      },
                     ]
-                ).map((b, n) => (
-                  <box
-                    key={b.key}
-                    flexDirection="row"
-                    height={CARD_HEADER_ROWS}
-                    marginTop={n === 0 ? 0 : DIVIDER_ROWS}
-                    flexShrink={0}
-                  >
-                    <HeaderButton
-                      label={b.label}
-                      cap={capFor(b.key)}
-                      fill={b.fill}
-                      round
-                      live={b.live}
-                      colors={theme}
-                      onPress={() => pressButton(b.key)}
-                    />
-                  </box>
-                ))}
+                ).map(
+                  (b: {
+                    label: string;
+                    key: string;
+                    fill: 'selected' | ColorInput | undefined;
+                    live: boolean;
+                    gap?: boolean;
+                  }) => (
+                    <box
+                      key={b.key}
+                      flexDirection="row"
+                      height={CARD_HEADER_ROWS}
+                      marginTop={b.gap === true ? DIVIDER_ROWS : 0}
+                      flexShrink={0}
+                    >
+                      <HeaderButton
+                        width={protoUpdateOuter - CARD_FRAME_CELLS}
+                        label={b.label}
+                        cap={capFor(b.key)}
+                        fill={b.fill}
+                        round
+                        live={b.live}
+                        colors={theme}
+                        onPress={() => pressButton(b.key)}
+                      />
+                    </box>
+                  ),
+                )}
               </Card>
             </box>
           </box>
@@ -1979,18 +1997,16 @@ export function Dashboard({
             { text: `${plugins.length} PLUGINS`, fill: theme.muted },
             { text: label, fill: theme.pillSelected ?? theme.selection },
           ]}
-          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
-            ([label, cap]) => ({
-              label,
-              cap,
-              onPress: (event: MouseEvent) => {
-                // Info shows beside the search results, so its click is
-                // not one outside them that closes them (#561).
-                if (cap === INFO_KEY) event.stopPropagation();
-                pressButton(cap);
-              },
-            }),
-          )}
+          buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY).map(([label, cap]) => ({
+            label,
+            cap,
+            onPress: (event: MouseEvent) => {
+              // Info shows beside the search results, so its click is
+              // not one outside them that closes them (#561).
+              if (cap === INFO_KEY) event.stopPropagation();
+              pressButton(cap);
+            },
+          }))}
           alt={alt}
           roundPills={roundPills}
           colors={theme}

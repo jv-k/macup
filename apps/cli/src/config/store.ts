@@ -57,6 +57,15 @@ export interface SaveResult {
   backupPath?: string;
 }
 
+/** How {@link ConfigStore.save} writes, beyond what is staged. */
+export interface SaveOptions {
+  /**
+   * Write the file when it does not exist yet, even with nothing staged, as
+   * the first-run wizard's skip does (#673). It holds its version alone.
+   */
+  readonly create?: boolean;
+}
+
 /** Outcome of a load, reporting the one side effect a read can have: a legacy-layout migration. */
 export interface LoadResult {
   /** True iff the on-disk file was rewritten from a pre-1.x flat layout. */
@@ -911,8 +920,13 @@ export class ConfigStore {
    * Persist staged changes, backing up first and writing atomically. `operation` labels the backup. A no-op writes nothing.
    * @throws ErrInvalidConfig rather than writing a document that would not load back.
    */
-  async save(operation: string): Promise<SaveResult> {
+  async save(operation: string, options: SaveOptions = {}): Promise<SaveResult> {
     const doc = this.requireDoc();
+    // A file asked to be created starts as a map, so the stamp below has a
+    // place for its version even when nothing was staged.
+    if (options.create === true && !this.fileExisted && !(doc.contents instanceof YAMLMap)) {
+      doc.contents = doc.createNode({}) as YAMLMap;
+    }
     // Stamp version here too, not only in load(): a brand-new config has
     // no YAMLMap to stamp at load time (the doc gains contents only when
     // the first key is added), so this is where a first-run file earns its

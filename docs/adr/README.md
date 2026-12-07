@@ -123,3 +123,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0093](0093-every-reader-and-bundle-plan-judges-standing-through-one-adopted-set.md) | Every reader and every bundle plan judges standing through one adopted set | accepted |
 | [0094](0094-a-plugin-may-declare-an-info-operation-and-the-info-verb-runs-it.md) | A plugin may declare an info operation, and the info verb runs it | accepted |
 | [0095](0095-starter-bundles-ship-in-the-binary-on-the-lowest-rung.md) | Starter bundles ship in the binary, on the lowest rung of the ladder | accepted |
+| [0096](0096-the-first-run-wizard-is-a-dashboard-window.md) | The first-run wizard is a Dashboard window | accepted |

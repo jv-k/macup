@@ -10,7 +10,8 @@
 // sidebar (#497), a floating window at 80x24. So are the views the final
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
-// refused, and the drawer with a verb's output.
+// refused, and the drawer with a verb's output. So is each step of the
+// first-run wizard (#673), and its skip question.
 //
 // The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
 // each theme's frame is checked against Monokai Modern's, character for
@@ -34,6 +35,7 @@ import {
 import {
   BREW_ONLY,
   BUNDLED,
+  FIRST_RUN,
   NO_SYSTEM_UPDATES,
   type RenderOptions,
   TAB,
@@ -45,6 +47,7 @@ import {
   renderDashboard,
   searchNpm,
   typeText,
+  wizardSteps,
 } from './harness';
 
 /** Move the cursor down `times` rows, one frame. */
@@ -339,6 +342,29 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await openTab(view, TAB.npm);
       await pressAlt(view, 't');
+    },
+  },
+  // The first-run wizard's steps (#673): each after its work answered.
+  ...(['welcome', 'plugins', 'scan', 'bundles'] as const).map((step, enters) => ({
+    name: `wizard, ${step}`,
+    options: FIRST_RUN,
+    steps: (view: View) => wizardSteps(view, enters),
+  })),
+  {
+    name: 'wizard, review',
+    options: FIRST_RUN,
+    steps: async (view) => {
+      await wizardSteps(view, 3);
+      await pressKey(view, ' ');
+      await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'wizard, skip question',
+    options: FIRST_RUN,
+    steps: async (view) => {
+      await wizardSteps(view, 0);
+      await pressKey(view, 'q');
     },
   },
 ];

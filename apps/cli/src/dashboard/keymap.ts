@@ -21,9 +21,10 @@
  * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
  * Update all's and Uninstall's confirm dialogs (#445, #534), and the floating
  * window on top (#446): the loading card, Doctor, System, Help, About, Update,
- * or Info where the screen is too narrow for its sidebar (#497). The search
- * overlay passes every key it takes to its hook, and its hint line follows
- * its step (`search.ts`). Under every layer, Escape steps back: it clears the
+ * or Info where the screen is too narrow for its sidebar (#497), and the
+ * first-run wizard above them all (#673). The search overlay and the wizard
+ * pass every key they take to their hooks, and each one's hint line follows
+ * its step (`search.ts`, `wizard.ts`). Under every layer, Escape steps back: it clears the
  * filter, then the marks, then quits.
  *
  * Typing filters (#558). On a package table or the bundle table, a key that
@@ -54,6 +55,7 @@ import type { TableView } from './rows';
 import { type Overlay, overlayHints } from './search';
 import type { BundlePreview, VerbRequest } from './session';
 import { isReturn } from './widgets';
+import { type Wizard, wizardHints } from './wizard';
 
 /** The parts of a key press the key map reads. OpenTUI's key events have them. */
 export interface Key {
@@ -185,6 +187,8 @@ export interface OpenWindow {
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
 export type Modal =
+  /** The first-run wizard (#673), at its step, over everything else. */
+  | { readonly kind: 'wizard'; readonly wizard: Wizard }
   /** The search overlay, at its step. */
   | { readonly kind: 'overlay'; readonly overlay: Overlay }
   /** A bundle's preview of `verb`, planned or shown. */
@@ -291,7 +295,9 @@ export type Action =
   /** Escape on a preview, which drops it, or the plan still running, with nothing run. */
   | { readonly kind: 'cancel-preview' }
   /** A key for the search overlay, which its hook reads. */
-  | { readonly kind: 'search-key' };
+  | { readonly kind: 'search-key' }
+  /** A key for the first-run wizard, which its hook reads (#673). */
+  | { readonly kind: 'wizard-key' };
 
 /** The verbs the bundles tab runs on a bundle (#351). */
 type BundleVerb = Extract<VerbRequest['verb'], `bundle-${string}`>;
@@ -1186,6 +1192,15 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'search-key' }),
     help: HELP.open,
   },
+  // The first-run wizard takes every key but Ctrl-C, and its hook reads it
+  // (#673). Its hint line follows its step ({@link wizardHints}).
+  {
+    layer: 'wizard',
+    takes: always,
+    live: always,
+    action: () => ({ kind: 'wizard-key' }),
+    help: HELP.open,
+  },
 ];
 
 /** The layers of the open tab's own keys, from the top. */
@@ -1240,10 +1255,16 @@ const keyHint = (hint: Hint, mode: Mode): KeyHint => ({
  * reach, in the table's order. The drawer's hints come first while it has the
  * scroll keys, and a cap shows once, from the top layer that has it, since
  * that layer takes its key. The search overlay's line starts with its step's
- * hints, then its live bindings' hints, such as alt+I Info (#598).
+ * hints, then its live bindings' hints, such as alt+I Info (#598), and the
+ * first-run wizard's is its step's hints (#673).
  */
 export function hints(mode: Mode): readonly KeyHint[] {
-  const own = mode.modal?.kind === 'overlay' ? overlayHints(mode.modal.overlay) : [];
+  const own =
+    mode.modal?.kind === 'overlay'
+      ? overlayHints(mode.modal.overlay)
+      : mode.modal?.kind === 'wizard'
+        ? wizardHints(mode.modal.wizard)
+        : [];
   const reached = new Set(stack(mode).map((l) => l.id));
   const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),

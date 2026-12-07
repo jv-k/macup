@@ -40,6 +40,12 @@
  * `dialog.tsx`), and esc or a click outside closes them too. Inside the menu
  * r reinstalls and d asks before it uninstalls (#534).
  *
+ * The first-run wizard floats above everything when bare `macup` finds no
+ * applist at the default path (#673, ADR 0096, `wizard-view.tsx`). It takes
+ * every key until it ends: its finish writes the applist and installs the
+ * ticked bundles in the Update window, then the ALL tab shows the new tracked
+ * rows, and its skip writes an empty applist.
+ *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
@@ -97,7 +103,7 @@ import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
-import { ActionsMenu, UninstallDialog, UpdateAllDialog } from './dialog';
+import { ActionsMenu, SkipSetupDialog, UninstallDialog, UpdateAllDialog } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
@@ -223,6 +229,8 @@ import {
   smallWindowWidth,
   windowButtonCells,
 } from './windows';
+import { type WizardKey, skipQuestion, wizardBusy } from './wizard';
+import { WizardWindow, useWizard } from './wizard-view';
 
 /** What the dashboard draws. */
 export interface DashboardProps {
@@ -259,6 +267,11 @@ export interface DashboardProps {
   readonly roundPills: boolean;
   /** Called on q or Ctrl-C. The caller tears the renderer down. */
   readonly onQuit: () => void;
+  /**
+   * The first-run wizard, open over the Dashboard from the first frame, and
+   * the applist it writes (#673). Absent, the Dashboard opens as it is.
+   */
+  readonly wizard?: { readonly applistPath: string };
 }
 
 function palette(colors: Readonly<Record<Role, string>>): Palette {
@@ -305,11 +318,16 @@ const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
 const COPIED_MS = 2000;
 
+/** What a click on the skip question's buttons sends the wizard, as its keys do (#673). */
+const KEY_YES: WizardKey = { name: 'y' };
+const KEY_NO: WizardKey = { name: 'n' };
+
 /** The verbs whose run opens in the Update window rather than the drawer (#446). */
 const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
   'update',
   'update-all',
   'bundle-update',
+  'setup',
 ]);
 
 /** A check's line in the loading card: its glyph and role, and what it says. */
@@ -763,6 +781,7 @@ export function Dashboard({
   plain = false,
   roundPills,
   onQuit,
+  wizard: firstRun,
 }: DashboardProps): ReactNode {
   const { width, height } = useTerminalDimensions();
   const { clock } = useRenderer();
@@ -824,6 +843,37 @@ export function Dashboard({
   // that fails says why on the activity line.
   const bundleAction = useBundleAction(session, plugins, setNotice);
   const previewing = bundleAction.state;
+  // The ALL tab's place in the bar.
+  const allTab = Math.max(
+    0,
+    tabs.findIndex((t) => t.id === ALL_TAB),
+  );
+  // The first-run wizard (#673). Its finish runs the setup verb in the Update
+  // window and opens the ALL tab on the new tracked rows. Its skip writes an
+  // empty applist with no window, so the empty Dashboard shows, and says so
+  // on the activity line when the write fails, since the wizard opens again.
+  const wizardHook = useWizard(session, firstRun !== undefined, {
+    finish: (groups, bundles) => {
+      openTab(allTab);
+      start({ verb: 'setup', groups, bundles });
+    },
+    skip: () => {
+      setRunning('setup');
+      void session
+        .run({ verb: 'setup', groups: [], bundles: [] }, checks, () => {})
+        .then((result) => {
+          setRunning(undefined);
+          if (result.applist === undefined)
+            setNotice(
+              'The applist was not written, so setup opens again next time. The output says why.',
+            );
+        });
+    },
+  });
+  const openWizard = wizardHook.wizard;
+  const wizardTurns =
+    openWizard !== undefined &&
+    (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   // The cards' contents sit inside their border and padding.
@@ -850,7 +900,8 @@ export function Dashboard({
       search.overlay?.step === 'searching' ||
       checking ||
       doctor.state.step === 'running' ||
-      bundleLoad.state.step === 'loading',
+      bundleLoad.state.step === 'loading' ||
+      wizardTurns,
     clock,
   );
   const theme = palette(colorsFor(themes.name));
@@ -969,14 +1020,9 @@ export function Dashboard({
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
       filter.clear();
-      setSelected(
-        Math.max(
-          0,
-          tabs.findIndex((t) => t.id === ALL_TAB),
-        ),
-      );
+      setSelected(allTab);
     }
-  }, [changing, followAt, tabId, tabs, filter.clear]);
+  }, [changing, followAt, tabId, allTab, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -1127,26 +1173,28 @@ export function Dashboard({
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
   // The window on top takes the keys before anything under it.
   const modal: Modal | undefined =
-    onTop !== undefined
-      ? {
-          kind: 'window',
-          window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
-        }
-      : search.overlay !== undefined
-        ? { kind: 'overlay', overlay: search.overlay }
-        : previewing !== undefined
-          ? {
-              kind: 'preview',
-              verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
-              shows: previewing.step === 'preview',
-            }
-          : menu !== undefined
-            ? { kind: 'actions' }
-            : dialog !== undefined
-              ? { kind: dialog.kind }
-              : confirming !== undefined
-                ? { kind: 'confirm' }
-                : undefined;
+    openWizard !== undefined
+      ? { kind: 'wizard', wizard: openWizard }
+      : onTop !== undefined
+        ? {
+            kind: 'window',
+            window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
+          }
+        : search.overlay !== undefined
+          ? { kind: 'overlay', overlay: search.overlay }
+          : previewing !== undefined
+            ? {
+                kind: 'preview',
+                verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+                shows: previewing.step === 'preview',
+              }
+            : menu !== undefined
+              ? { kind: 'actions' }
+              : dialog !== undefined
+                ? { kind: dialog.kind }
+                : confirming !== undefined
+                  ? { kind: 'confirm' }
+                  : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -1302,6 +1350,8 @@ export function Dashboard({
         return bundleAction.cancel();
       case 'search-key':
         return search.key(key);
+      case 'wizard-key':
+        return wizardHook.key(key);
     }
   };
 
@@ -1485,6 +1535,10 @@ export function Dashboard({
 
   // The windows' screen.
   const screen = { width, height };
+  // The wizard names each plugin as its manifest does.
+  const wizardNames = new Map(
+    session.wizardPlugins().map((p) => [p.manifest.id, p.manifest.displayName]),
+  );
   // A large window's wheel and thumb drag move its view.
   const pagerMouse = {
     onScroll: (notches: number) => windowTo(windowFirst + notches * WHEEL_ROWS),
@@ -1875,7 +1929,32 @@ export function Dashboard({
           onPress={pressHint}
         />
       </box>
-      {window}
+      {openWizard !== undefined && firstRun !== undefined ? (
+        <>
+          <WizardWindow
+            wizard={openWizard}
+            glances={wizardHook.glances}
+            applistPath={firstRun.applistPath}
+            names={wizardNames}
+            spinner={spinner}
+            screen={screen}
+            colors={theme}
+          />
+          {openWizard.asking === undefined ? null : (
+            <SkipSetupDialog
+              {...skipQuestion(firstRun.applistPath)}
+              focus={openWizard.asking.focus}
+              alt={alt}
+              screen={screen}
+              colors={theme}
+              onYes={() => wizardHook.key(KEY_YES)}
+              onNo={() => wizardHook.key(KEY_NO)}
+            />
+          )}
+        </>
+      ) : (
+        window
+      )}
       {shownWindow === undefined && infoFloats ? (
         <FloatingWindow
           box={infoBox}

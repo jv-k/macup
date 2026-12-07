@@ -1,6 +1,6 @@
 /**
  * The Dashboard's small windows (#445): Update all's and Uninstall's confirm
- * dialogs and the Actions menu.
+ * dialogs, the first-run wizard's skip question (#673) and the Actions menu.
  *
  * Both are floating windows (#536, ADR 0064): each draws on the layer
  * Doctor, Help and the other windows use (`windows.tsx`), centred over the
@@ -265,6 +265,31 @@ export function UninstallDialog({
       note={rows.some((r) => r.tracked) ? KEPT_NOTE : undefined}
       yes={`Uninstall ${rows.length} ${noun}`}
       bad
+      {...dialog}
+    />
+  );
+}
+
+/**
+ * The first-run wizard's skip question (#673), over the wizard: yes writes an
+ * empty applist, and Cancel keeps the wizard open. `says` is what the
+ * question says it writes, under it (`skipQuestion`).
+ */
+export function SkipSetupDialog({
+  question,
+  says,
+  ...dialog
+}: DialogProps & {
+  question: string;
+  says: string;
+}): ReactNode {
+  return (
+    <ConfirmDialog
+      title="Skip setup"
+      question={question}
+      lines={[]}
+      note={says}
+      yes="Skip setup"
       {...dialog}
     />
   );

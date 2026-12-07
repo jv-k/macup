@@ -4646,6 +4646,662 @@ mono:
 "
 `;
 
+exports[`the gallery draws wizard, welcome at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │     Safari17.5-2…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────────────╮   │ 
+ │ │                                                                      │   │ 
+ │ │  macup keeps every package on this Mac up to date from one place.    │   │ 
+ │ │  This setup scans the plugins you choose for what is installed,      │   │ 
+ │ │  tracks what it finds, and can install starter bundles.              │   │ 
+ │ │                                                                      │   │ 
+ │ │  It writes your applist at ~/applist.yaml.                           │   │ 
+ │ │                                                                      │   │ 
+ ╰─╰──────────────────────────────────────────────────────────────────────╯───╯ 
+                                                                                
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS   q Skip setup                                         enter Start
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS    q Skip setup                                         enter Start 
+"
+`;
+
+exports[`the gallery draws wizard, welcome at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  7 more rows the same as the one above
+ │                     ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────────────╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  macup keeps every package on this Mac up to date from one place.    │                       │ 
+ │                     │  This setup scans the plugins you choose for what is installed,      │                       │ 
+ │                     │  tracks what it finds, and can install starter bundles.              │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  It writes your applist at ~/applist.yaml.                           │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  6 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS   q Skip setup                                                                                 enter Start
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    q Skip setup                                                                                 enter Start 
+"
+`;
+
+exports[`the gallery draws wizard, welcome at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  17 more rows the same as the one above
+ │                                                             ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  macup keeps every package on this Mac up to date from one place.    │                                                               │ 
+ │                                                             │  This setup scans the plugins you choose for what is installed,      │                                                               │ 
+ │                                                             │  tracks what it finds, and can install starter bundles.              │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  It writes your applist at ~/applist.yaml.                           │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  16 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS   q Skip setup                                                                                                                                                                 enter Start
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    q Skip setup                                                                                                                                                                 enter Start 
+"
+`;
+
+exports[`the gallery draws wizard, plugins at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────────────╮   │ 
+ │ │                                                                      │   │ 
+ │ │  Choose the plugins to scan for installed packages.                  │   │ 
+ │ │                                                                      │   │ 
+ │ │  ❯ ● brew             Homebrew                                       │   │ 
+ │ │    ● npm              npm (global)                                   │   │ 
+ │ │    ● pnpm             pnpm (global)                                  │   │ 
+ │ │      pip              \`pip3\` was not found on PATH                   │   │ 
+ │ │      go               \`go\` was not found on PATH                     │   │ 
+ │ │      cargo            \`cargo\` was not found on PATH                  │   │ 
+ ╰─│      appstore         \`mas\` was not found on PATH (install via: br…  │───╯ 
+   │                                                                      │     
+ ╭─╰──────────────────────────────────────────────────────────────────────╯───╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan 
+"
+`;
+
+exports[`the gallery draws wizard, plugins at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  5 more rows the same as the one above
+ │                     ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────────────╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Choose the plugins to scan for installed packages.                  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  ❯ ● brew             Homebrew                                       │                       │ 
+ │                     │    ● npm              npm (global)                                   │                       │ 
+ │                     │    ● pnpm             pnpm (global)                                  │                       │ 
+ │                     │      pip              \`pip3\` was not found on PATH                   │                       │ 
+ │                     │      go               \`go\` was not found on PATH                     │                       │ 
+ │                     │      cargo            \`cargo\` was not found on PATH                  │                       │ 
+ │                     │      appstore         \`mas\` was not found on PATH (install via: br…  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  4 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan 
+"
+`;
+
+exports[`the gallery draws wizard, plugins at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  15 more rows the same as the one above
+ │                                                             ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Choose the plugins to scan for installed packages.                  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  ❯ ● brew             Homebrew                                       │                                                               │ 
+ │                                                             │    ● npm              npm (global)                                   │                                                               │ 
+ │                                                             │    ● pnpm             pnpm (global)                                  │                                                               │ 
+ │                                                             │      pip              \`pip3\` was not found on PATH                   │                                                               │ 
+ │                                                             │      go               \`go\` was not found on PATH                     │                                                               │ 
+ │                                                             │      cargo            \`cargo\` was not found on PATH                  │                                                               │ 
+ │                                                             │      appstore         \`mas\` was not found on PATH (install via: br…  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  14 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan 
+"
+`;
+
+exports[`the gallery draws wizard, scan at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────────────╮   │ 
+ │ │                                                                      │   │ 
+ │ │  Accept or reject what each plugin found, as a whole list.           │   │ 
+ │ │                                                                      │   │ 
+ │ │  ❯ ● brew             2 packages in brew.formulas                    │   │ 
+ │ │                       2 packages in brew.casks                       │   │ 
+ │ │    ● npm              4 packages in npm                              │   │ 
+ │ │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │   │ 
+ │ │                                                                      │   │ 
+ ╰─╰──────────────────────────────────────────────────────────────────────╯───╯ 
+                                                                                
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS   space Accept or reject  esc Back  q Skip setup        enter Next
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS    space Accept or reject  esc Back  q Skip setup        enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, scan at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  6 more rows the same as the one above
+ │                     ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────────────╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Accept or reject what each plugin found, as a whole list.           │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  ❯ ● brew             2 packages in brew.formulas                    │                       │ 
+ │                     │                       2 packages in brew.casks                       │                       │ 
+ │                     │    ● npm              4 packages in npm                              │                       │ 
+ │                     │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  6 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, scan at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  16 more rows the same as the one above
+ │                                                             ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Accept or reject what each plugin found, as a whole list.           │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  ❯ ● brew             2 packages in brew.formulas                    │                                                               │ 
+ │                                                             │                       2 packages in brew.casks                       │                                                               │ 
+ │                                                             │    ● npm              4 packages in npm                              │                                                               │ 
+ │                                                             │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  16 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, bundles at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────────────╮   │ 
+ │ │                                                                      │   │ 
+ │ │  Tick the starter bundles to install.                                │   │ 
+ │ │                                                                      │   │ 
+ │ │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │   │ 
+ │ │    ○ design           3 packages   Design apps and a colour picker   │   │ 
+ │ │    ○ web-dev          7 packages   Web development with Node, Type…  │   │ 
+ │ │                                                                      │   │ 
+ │ │  Installs gh, fd, bat, fzf, eza, zoxide, tmux. Already installed: …  │   │ 
+ ╰─│                                                                      │───╯ 
+   ╰──────────────────────────────────────────────────────────────────────╯     
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, bundles at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  6 more rows the same as the one above
+ │                     ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────────────╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Tick the starter bundles to install.                                │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │                       │ 
+ │                     │    ○ design           3 packages   Design apps and a colour picker   │                       │ 
+ │                     │    ○ web-dev          7 packages   Web development with Node, Type…  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Installs gh, fd, bat, fzf, eza, zoxide, tmux. Already installed: …  │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  5 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Next
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, bundles at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  16 more rows the same as the one above
+ │                                                             ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Tick the starter bundles to install.                                │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │                                                               │ 
+ │                                                             │    ○ design           3 packages   Design apps and a colour picker   │                                                               │ 
+ │                                                             │    ○ web-dev          7 packages   Web development with Node, Type…  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Installs gh, fd, bat, fzf, eza, zoxide, tmux. Already installed: …  │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  15 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Next
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Next 
+"
+`;
+
+exports[`the gallery draws wizard, review at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮   │ 
+ │ │                                                                      │   │ 
+ │ │  Writes ~/applist.yaml, merged with anything already in it:          │   │ 
+ │ │                                                                      │   │ 
+ │ │    brew.formulas      2  git, ripgrep                                │   │ 
+ │ │    brew.casks         2  firefox, visual-studio-code                 │   │ 
+ │ │    npm                4  bun, eslint, nodemon, typescript            │   │ 
+ │ │                                                                      │   │ 
+ │ │  Installs cli-essentials in the Update window,                       │   │ 
+ │ │    listed under bundles: in the applist.                             │   │ 
+ ╰─│                                                                      │───╯ 
+   ╰──────────────────────────────────────────────────────────────────────╯     
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS   esc Back  q Skip setup                   enter Write and install
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS    esc Back  q Skip setup                   enter Write and install 
+"
+`;
+
+exports[`the gallery draws wizard, review at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  5 more rows the same as the one above
+ │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Writes ~/applist.yaml, merged with anything already in it:          │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │    brew.formulas      2  git, ripgrep                                │                       │ 
+ │                     │    brew.casks         2  firefox, visual-studio-code                 │                       │ 
+ │                     │    npm                4  bun, eslint, nodemon, typescript            │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     │  Installs cli-essentials in the Update window,                       │                       │ 
+ │                     │    listed under bundles: in the applist.                             │                       │ 
+ │                     │                                                                      │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  5 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS   esc Back  q Skip setup                                                           enter Write and install
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    esc Back  q Skip setup                                                           enter Write and install 
+"
+`;
+
+exports[`the gallery draws wizard, review at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  15 more rows the same as the one above
+ │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Writes ~/applist.yaml, merged with anything already in it:          │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │    brew.formulas      2  git, ripgrep                                │                                                               │ 
+ │                                                             │    brew.casks         2  firefox, visual-studio-code                 │                                                               │ 
+ │                                                             │    npm                4  bun, eslint, nodemon, typescript            │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             │  Installs cli-essentials in the Update window,                       │                                                               │ 
+ │                                                             │    listed under bundles: in the applist.                             │                                                               │ 
+ │                                                             │                                                                      │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  15 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS   esc Back  q Skip setup                                                                                                                                           enter Write and install
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    esc Back  q Skip setup                                                                                                                                           enter Write and install 
+"
+`;
+
+exports[`the gallery draws wizard, skip question at 80x24 1`] = `
+"  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+                                                                                
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │     Safari17.5-2…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up╭─ Skip setup ───────────────────────────────────────╮────────╮   │ 
+ │ │        │  Skip setup?                                       │        │   │ 
+ │ │  macup │                                                    │ace.    │   │ 
+ │ │  This s│                                                    │d,      │   │ 
+ │ │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │   │ 
+ │ │        │                                                    │        │   │ 
+ │ │  It wri│   Skip setup    Cancel                             │        │   │ 
+ │ │        ╰────────────────────────────────────────────────────╯        │   │ 
+ ╰─╰──────────────────────────────────────────────────────────────────────╯───╯ 
+                                                                                
+ ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                   │ 
+ ├────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                        │ 
+ ╰────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                
+  SHORTCUTS                                             y Skip setup  n Cancel
+
+mono:
+ 1   9   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
+24   SHORTCUTS                                              y Skip setup  n Cancel 
+"
+`;
+
+exports[`the gallery draws wizard, skip question at 120x40 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup   Info   Doctor   System   Help   About  
+                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
+ │                                                                                                                    │ 
+  7 more rows the same as the one above
+ │                     ╭─ Set up╭─ Skip setup ───────────────────────────────────────╮────────╮                       │ 
+ │                     │        │  Skip setup?                                       │        │                       │ 
+ │                     │  macup │                                                    │ace.    │                       │ 
+ │                     │  This s│                                                    │d,      │                       │ 
+ │                     │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │                       │ 
+ │                     │        │                                                    │        │                       │ 
+ │                     │  It wri│   Skip setup    Cancel                             │        │                       │ 
+ │                     │        ╰────────────────────────────────────────────────────╯        │                       │ 
+ │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+ │                                                                                                                    │ 
+  6 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                        
+  SHORTCUTS                                                                                     y Skip setup  n Cancel
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE   3›   macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS                                                                                      y Skip setup  n Cancel 
+"
+`;
+
+exports[`the gallery draws wizard, skip question at 200x60 1`] = `
+"  9 PLUGINS  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup   Info   Doctor   System   Help   About  
+                                                                                                                                                                                                        
+ ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │  Tracked 2  All installed 12                                                                                                                                          Update   Update all 2  1 / 2 │ 
+ │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  17 more rows the same as the one above
+ │                                                             ╭─ Set up╭─ Skip setup ───────────────────────────────────────╮────────╮                                                               │ 
+ │                                                             │        │  Skip setup?                                       │        │                                                               │ 
+ │                                                             │  macup │                                                    │ace.    │                                                               │ 
+ │                                                             │  This s│                                                    │d,      │                                                               │ 
+ │                                                             │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │                                                               │ 
+ │                                                             │        │                                                    │        │                                                               │ 
+ │                                                             │  It wri│   Skip setup    Cancel                             │        │                                                               │ 
+ │                                                             │        ╰────────────────────────────────────────────────────╯        │                                                               │ 
+ │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+ │                                                                                                                                                                                                    │ 
+  16 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+                                                                                                                                                                                                        
+ ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+ │ macOS Sequoia 15.4-24E5228e   ↓ Outdated                                                                                                                                                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
+ │  UNTRACKED   SYSTEM                                                                                                                                                                                │ 
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.                                                                                                                                        
+  SHORTCUTS                                                                                                                                                                     y Skip setup  n Cancel
+
+mono:
+ 1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS                                                                                                                                                                      y Skip setup  n Cancel 
+"
+`;
+
 exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 80x24 1`] = `
 "monokai-modern: title #ffd866, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
 monokai: title #e6db74, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85

@@ -173,8 +173,7 @@ function mutatedNames(verb: MutationMode, plugin: Plugin): string[] {
 describe('all update continues within and across backends, and reports (#164)', () => {
   const verb = 'update';
   const io = captureConsole();
-  // The composite confirms on a TTY; a piped run never prompts. Each command
-  // block fakes a pipe beside captureConsole, so its runs are piped.
+  // The composite confirms on a TTY; a piped run never prompts.
   fakeTerminalEach({ stdout: false });
 
   it('attempts the rest of a constituent batch after one ref fails, classifies each from the after listing, and exits 1', async () => {

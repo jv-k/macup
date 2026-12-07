@@ -34,9 +34,9 @@ export function fakeTerminal(tty: FakeTty = { stdout: true, stderr: true }): () 
 /**
  * {@link fakeTerminal} for every test in the enclosing `describe`, undone after
  * each. Call it once at the describe's top level, or at the file's for every
- * test in it; the hooks it registers belong to that suite.
+ * test in it.
  */
-export function fakeTerminalEach(tty?: FakeTty): void {
+export function fakeTerminalEach(tty: FakeTty): void {
   let restore = () => {};
 
   beforeEach(() => {

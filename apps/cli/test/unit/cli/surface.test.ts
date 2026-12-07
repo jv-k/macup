@@ -14,6 +14,7 @@ import {
   reservedFlagNames,
 } from '../../../src/cli/surface';
 import type { PluginManifest } from '../../../src/plugins/types';
+import { UNFLAGGED_FIRST_SUBTYPES } from '../../fixtures/subtypes';
 
 function mkManifest(extra?: Partial<PluginManifest>): PluginManifest {
   return {
@@ -169,10 +170,7 @@ describe('pluginSurface — args and flags', () => {
   it('calls no shortcut the default when the first subtype, the default, has no flag (#487)', () => {
     const unflaggedFirst = mkManifest({
       configKeys: ['npm', 'pnpm'],
-      subtypes: [
-        { id: 'alpha', kind: 'alpha', configKey: 'npm' },
-        { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
-      ],
+      subtypes: UNFLAGGED_FIRST_SUBTYPES,
     });
     const first = pluginSurface(unflaggedFirst).verbs.filter((v) => v.subtypeDefault === 'first');
     expect(first.length).toBeGreaterThan(0);

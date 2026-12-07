@@ -17,6 +17,7 @@ import {
   THEME_NAMES,
   fallback256,
   paint,
+  rgbAtRunDepth,
   setPillStyle,
   setTheme,
   setTrueColor,
@@ -180,6 +181,17 @@ describe('the theme set', () => {
     vi.stubEnv('COLORTERM', truecolor ? '' : 'truecolor');
     setTrueColor(truecolor);
     expect(themeColors(DEFAULT_THEME)).toEqual(colors);
+  });
+
+  // #661: the one way a colour that is no theme role, the wordmark's
+  // gradient or the Apple's cube, reaches the terminal. A fractional channel
+  // rounds before either depth.
+  it.each([
+    [true, '38;2;255;217;102'],
+    [false, '38;5;221'],
+  ])('sends r, g and b at the colour depth the run set (24-bit: %s)', (truecolor, params) => {
+    setTrueColor(truecolor);
+    expect(rgbAtRunDepth(255, 216.6, 102)).toBe(params);
   });
 
   it('keeps the pill inverted and bold in the no-colour theme, with no colour at all', () => {

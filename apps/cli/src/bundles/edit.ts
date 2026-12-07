@@ -174,7 +174,7 @@ export async function editBundle(
     throw new ErrInvalidConfig(path, `cannot read the bundle file: ${(err as Error).message}`);
   }
   parseBundleText(text, path, edit.name);
-  const doc = parseDocument(text, { keepSourceTokens: true });
+  const doc = parseDocument(text);
   if (!(await stageEdit(doc, action, edit))) return { path, changed: false, text };
   const next = doc.toString();
   parseBundleText(next, path, edit.name);

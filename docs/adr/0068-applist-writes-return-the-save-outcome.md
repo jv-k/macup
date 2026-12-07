@@ -20,7 +20,7 @@ The behaviour is not new. It was carried over from the `trySave` helper that the
 
 This amends ADR 0054 for the applist write verbs only.
 
-- **A write returns its save outcome as data.** When `save()` fails, the change was staged but not persisted, and `writeApplist` discards it from the store before it returns. The note below records this correction (2026-12-07, #625). The consumer owes the user a line that names the verb, and an error boundary does not know the verb. The result carries both facts.
+- **A write returns its save outcome as data.** When `save()` fails, the change was staged but not persisted, and `writeApplist` discards it from the store before it returns (corrected below, #625). The consumer owes the user a line that names the verb, and an error boundary does not know the verb. The result carries the outcome to the consumer, which does.
 - **A read still throws.** `listPackages` and the tracked reads keep ADR 0054's rule.
 - **The catch covers `save()` and nothing else.** A throw from `stage()` means the request was refused before any change was staged: an invalid pin, an unknown key. That is a usage or config error with its own typed class and exit code, and it goes to the error boundary. A throw from `save()` means a staged change could not be persisted, whatever the class. The two are different events, so the same error class is handled in two ways on purpose.
 - **A failed save exits 1.** The consumer sets the code because the failure reached it as data, not as a `MacupError`. Exit 1 is the general failure code, and it is the code `trySave` used. The coding standard's rule applies to errors that are thrown.

@@ -159,6 +159,7 @@ import {
   FilterPill,
   FolderTabs,
   HeadText,
+  InfoTab,
   filterPillCells,
 } from './proto-folder';
 import {
@@ -1629,8 +1630,8 @@ export function Dashboard({
     ) +
     ROUND_CAP_CELLS +
     CARD_FRAME_CELLS;
-  const protoSelectedOuter = tableContent + CARD_FRAME_CELLS - protoUpdateOuter - CONTROL_GAP;
-  const selectedWidth = protoWrap ? protoSelectedOuter - CARD_FRAME_CELLS : tableContent;
+  const protoSelectedOuter = content + CARD_FRAME_CELLS - protoUpdateOuter - CONTROL_GAP;
+  const selectedWidth = protoWrap ? protoSelectedOuter - CARD_FRAME_CELLS : content;
   const selectedRows = onBundles
     ? bundleStrip({ view: bundleView, width: selectedWidth, colors: theme })
     : detailStrip({
@@ -1704,8 +1705,9 @@ export function Dashboard({
     </Card>
   );
 
-  // The package card and the Selected card under it.
-  const cards = (
+  // The folder tabs and the package card. PROTOTYPE H: Info docks beside
+  // these only, and the bottom cards keep the whole width under both.
+  const topCards = (
     <>
       <box marginTop={fit.barGap} flexShrink={0}>
         <FolderTabs
@@ -1838,6 +1840,10 @@ export function Dashboard({
           </>
         )}
       </Card>
+    </>
+  );
+  const bottomCards = (
+    <>
       {detail && protoWrap ? (
         <box marginTop={fit.gap} flexShrink={0}>
           <box flexDirection="row" height={DETAIL_ROWS + PROTO_EXTRA_LINES} flexShrink={0}>
@@ -1918,7 +1924,7 @@ export function Dashboard({
       ) : detail ? (
         <SelectedCard
           lines={onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES}
-          width={tableContent}
+          width={content}
           gap={fit.gap}
           colors={theme}
           head={selectedRows.head}
@@ -1939,9 +1945,7 @@ export function Dashboard({
   const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
   const infoView = infoLines(infoEntry, infoInner, spinner);
   const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), screen);
-  const infoSize = infoFloats
-    ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
-    : cardRows + (detail ? DETAIL_ROWS + fit.gap : 0);
+  const infoSize = infoFloats ? Math.max(0, infoBox.height - CARD_BORDER_ROWS) : tableCardRows;
   const lastInfoTop = Math.max(0, infoView.length - infoSize);
   const infoFirst = Math.min(infoTop, lastInfoTop);
   const infoScroll = scrollable(
@@ -1950,14 +1954,7 @@ export function Dashboard({
   );
   const infoBody = <LinesView lines={infoView} top={infoFirst} rows={infoSize} colors={theme} />;
   const infoCard = (
-    <Card
-      title={infoTitle}
-      focused={false}
-      rows={infoSize}
-      gap={fit.barGap}
-      colors={theme}
-      {...infoScroll}
-    >
+    <Card openTop focused={false} rows={infoSize} gap={0} colors={theme} {...infoScroll}>
       {infoBody}
     </Card>
   );
@@ -2001,15 +1998,24 @@ export function Dashboard({
         {infoDocked ? (
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
-              {cards}
+              {topCards}
             </box>
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
+              <box marginTop={fit.barGap} flexShrink={0}>
+                <InfoTab
+                  name={infoSubject?.name ?? ''}
+                  width={sideCells}
+                  colors={theme}
+                  onClose={() => pressButton(INFO_KEY)}
+                />
+              </box>
               {infoCard}
             </box>
           </box>
         ) : (
-          cards
+          topCards
         )}
+        {bottomCards}
         {split.drawer > 0 ? (
           <Drawer
             view={drawer.view}

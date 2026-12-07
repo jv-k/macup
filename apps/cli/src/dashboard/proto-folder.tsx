@@ -142,16 +142,20 @@ export function FolderTabs({
           {before === '' ? head : `${pad(LEAD + 1 - visualWidth(before))}${before}`}
         </text>
         {shown.map(face)}
-        <text
-          wrapMode="none"
-          fg={colors.muted}
-          onMouseDown={() => end < left.length && onOpen(left[end] as number)}
-        >
-          {after}
-        </text>
+        {after === '' ? null : (
+          <text
+            wrapMode="none"
+            fg={colors.muted}
+            onMouseDown={() => end < left.length && onOpen(left[end] as number)}
+          >
+            {after}
+          </text>
+        )}
         {right < 0 ? null : (
           <>
-            <text wrapMode="none">{pad(between - afterCells)}</text>
+            {between - afterCells > 0 ? (
+              <text wrapMode="none">{pad(between - afterCells)}</text>
+            ) : null}
             {face(right)}
           </>
         )}
@@ -293,6 +297,52 @@ export function FilterPill({
           {`${value} `}
         </span>
         <span fg={bg}>{GLYPHS.pillRight}</span>
+      </text>
+    </box>
+  );
+}
+
+/**
+ * PROTOTYPE H: the docked Info panel's folder tab, open into its card:
+ * ( ✕  INFO  name ), where the cross closes the panel.
+ */
+export function InfoTab({
+  name,
+  width,
+  colors,
+  onClose,
+}: {
+  name: string;
+  width: number;
+  colors: Palette;
+  onClose: () => void;
+}): ReactNode {
+  const close = ' ✕ ';
+  const word = ' INFO';
+  const room = Math.max(0, width - 2 * LEAD - 4 - visualWidth(close) - visualWidth(word) - 1);
+  const full = name === '' ? '' : `  ${name}`;
+  const shown =
+    visualWidth(full) <= room ? full : `${[...full].slice(0, Math.max(0, room - 1)).join('')}…`;
+  const inner = visualWidth(close) + visualWidth(word) + visualWidth(shown) + 1;
+  const edge = borderColor(false, colors);
+  return (
+    <box flexDirection="column" height={FOLDER_ROWS} flexShrink={0}>
+      <text wrapMode="none" fg={edge}>{`${pad(LEAD + 1)}╭${'─'.repeat(inner)}╮`}</text>
+      <box flexDirection="row" height={1}>
+        <text wrapMode="none" fg={edge}>{`${pad(LEAD + 1)}│`}</text>
+        <text wrapMode="none" fg={colors.bad} onMouseDown={onClose}>
+          {close}
+        </text>
+        <text wrapMode="none">
+          <span fg={colors.accent} attributes={TextAttributes.BOLD}>
+            {word}
+          </span>
+          <span fg={colors.muted}>{shown}</span>
+          <span fg={edge}> │</span>
+        </text>
+      </box>
+      <text wrapMode="none" fg={edge}>
+        {`╭${'─'.repeat(LEAD)}╯${pad(inner)}╰${'─'.repeat(Math.max(0, width - 4 - LEAD - inner))}╮`}
       </text>
     </box>
   );

@@ -7,7 +7,7 @@
  * full-width characters folded to ASCII so each row keeps its width. Each of
  * its characters takes a colour from a seeded random, so the colours hold
  * still between frames, drawn from the bright cells of xterm's colour cube
- * so each one shows on a dark background.
+ * so each one shows on a dark background, and sent at the run's colour depth.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -16,7 +16,7 @@
 
 import pkg from '../../package.json';
 import { renderAppleLogo } from '../ui/logo';
-import { rgbParams } from '../ui/theme';
+import { atRunDepth, rgbParams } from '../ui/theme';
 import { type BrandCell, WORDMARK_WIDTH, wordmark } from '../ui/wordmark';
 
 export { type BrandCell, WORDMARK_WIDTH, wordmark };
@@ -52,7 +52,7 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** A bright colour of the cube, from `random`. */
+/** A bright colour of the cube, from `random`, at the run's colour depth (#650). */
 function brightColour(random: () => number): string {
   for (;;) {
     const [r, g, b] = [0, 0, 0].map(() => Math.floor(random() * CUBE.length)) as [
@@ -61,7 +61,7 @@ function brightColour(random: () => number): string {
       number,
     ];
     if (r + g + b >= BRIGHT)
-      return rgbParams(CUBE[r] as number, CUBE[g] as number, CUBE[b] as number);
+      return atRunDepth(rgbParams(CUBE[r] as number, CUBE[g] as number, CUBE[b] as number));
   }
 }
 

@@ -20,6 +20,7 @@
 
 import type { DetectedGroup } from '../plugins/detect';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
+import type { MenuEntry } from './actions';
 import { scrollKey } from './scroll';
 // A type import, erased at run time, so OpenTUI stays out of this module.
 import type { ViewLine } from './window-lines';
@@ -38,12 +39,9 @@ import {
 /** What a Refresh menu entry does. */
 export type RefreshId = 'check' | 'rescan';
 
-/** One entry of the Refresh menu. Its key is the key map's. */
-export interface RefreshEntry {
+/** One entry of the Refresh menu, faint while a verb or a check runs. Its key is the key map's. */
+export interface RefreshEntry extends MenuEntry {
   readonly id: RefreshId;
-  readonly label: string;
-  /** Drawn faint, taking no key or click, while a verb or a check runs. */
-  readonly faint?: boolean;
 }
 
 /** The Refresh menu's entries, faint while `busy`: a verb or a check runs. */

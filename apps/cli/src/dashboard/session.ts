@@ -792,7 +792,9 @@ export class DashboardSession {
     found: readonly DetectedGroup[],
     bundles: readonly string[],
   ): Promise<VerbResult> {
-    const plugins = this.wizardPlugins();
+    // The wizard scans its plugins and the rescan the Dashboard's (#677), so
+    // a group's plugin is looked up in both.
+    const plugins = [...this.wizardPlugins(), ...this.deps.plugins];
     const groups = found.flatMap((g): ApplistGroup[] => {
       const plugin = plugins.find((p) => p.manifest.id === g.pluginId);
       return plugin === undefined ? [] : [{ plugin, subtype: g.subtype, names: g.names }];

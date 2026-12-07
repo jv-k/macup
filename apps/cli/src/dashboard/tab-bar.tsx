@@ -10,9 +10,8 @@
  * tab. A click on a tab opens it. At the right end sit the macup pill and
  * the buttons (#446, #533, #677): Refresh, which opens its menu, then the
  * ones that open the floating windows, Info, Doctor, System, Help and About,
- * each pressed by a click as its key presses it. They
- * take only the room the tabs leave, and show their key caps where their
- * words do not fit. The pill shows only in the room the buttons leave, and
+ * each pressed by a click as its key presses it. They take only the room
+ * the tabs leave, and show their key caps where their words do not fit. The pill shows only in the room the buttons leave, and
  * hides where the plugin count is short. The plugin count and the macup
  * pill are pointed pills (`PointedPill`).
  *

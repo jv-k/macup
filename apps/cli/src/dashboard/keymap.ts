@@ -407,8 +407,12 @@ const always = (): boolean => true;
 const canTrack = (mode: Mode): boolean => table(mode)?.trackable === true;
 /** A verb key acts only while no verb runs. */
 const idle = (mode: Mode): boolean => !mode.running;
-/** The Refresh button and its entries act only while no verb and no check runs (#677). */
-const settled = (mode: Mode): boolean => idle(mode) && mode.checking !== true;
+/**
+ * Whether the Refresh button and its entries act: no verb and no check runs
+ * (#677). The button's faint state and the menu's faint entries read it too.
+ */
+export const refreshes = (mode: Pick<Mode, 'running' | 'checking'>): boolean =>
+  !mode.running && mode.checking !== true;
 const trackedView = (mode: Mode): boolean => table(mode)?.view === 'tracked';
 /** Whether the bundle table shows a bundle for Enter to open. */
 const hasBundles = (mode: Mode): boolean => mode.tab.kind === 'bundles' && mode.tab.empty !== true;
@@ -988,7 +992,7 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'global',
     takes: alt(REFRESH_KEY),
-    live: settled,
+    live: refreshes,
     action: () => ({ kind: 'open-refresh' }),
     help: HELP.refresh,
   },
@@ -1147,7 +1151,7 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'refresh',
     takes: isReturn,
-    live: settled,
+    live: refreshes,
     action: () => ({ kind: 'refresh-run' }),
     hint: { cap: 'enter', word: 'Run' },
     help: HELP.open,
@@ -1156,7 +1160,7 @@ const BINDINGS: readonly Binding[] = [
     ([id, { key, help }]): Binding => ({
       layer: 'refresh',
       takes: typed(key),
-      live: settled,
+      live: refreshes,
       action: () => ({ kind: 'refresh-key', id }),
       help,
     }),

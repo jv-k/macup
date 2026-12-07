@@ -143,6 +143,7 @@ import {
   isModifier,
   hints as keyMapHints,
   refreshKey,
+  refreshes,
   route,
 } from './keymap';
 import {
@@ -1143,17 +1144,23 @@ export function Dashboard({
     if (dialog?.kind === 'confirm-uninstall') start({ verb: 'uninstall', rows: dialog.rows });
   };
 
+  // Check every backend again, as alt+r does, and on the bundles tab read
+  // the bundles again too.
+  const checkHere = () => {
+    checkAgain();
+    if (onBundles) readBundlesAgain();
+  };
+
   // The Refresh menu's entries, faint while a verb or a check runs, and
   // running one (#677): the check runs as alt+r runs it on the open tab, and
   // the rescan scans every plugin on the Dashboard that tracks packages.
-  const busy = running !== undefined || checking;
+  const busy = !refreshes({ running: running !== undefined, checking });
   const refreshItems = refreshEntries(busy);
   const runRefresh = (id: RefreshId | undefined) => {
     setRefreshMenu(undefined);
     if (busy || id === undefined) return;
     if (id === 'rescan') return rescanHook.open(plugins.filter(canTrack).map((p) => p.manifest.id));
-    checkAgain();
-    if (onBundles) readBundlesAgain();
+    checkHere();
   };
 
   // The tracked packages on the tab with an update, which Update all updates.
@@ -1320,7 +1327,7 @@ export function Dashboard({
         });
         return setCursor(0);
       case 'check':
-        return checkAgain();
+        return checkHere();
       case 'run-doctor':
         return runDoctorAgain();
       case 'search':
@@ -1395,8 +1402,7 @@ export function Dashboard({
       case 'bundle-cursor':
         return bundleTab.step(action.step, bundlePage);
       case 'read-bundles':
-        checkAgain();
-        return readBundlesAgain();
+        return checkHere();
       case 'bundle-verb': {
         const entry = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry;
         if (entry === undefined) return;

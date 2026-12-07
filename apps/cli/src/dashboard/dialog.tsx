@@ -38,6 +38,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
+import type { MenuEntry } from './actions';
 import { DIALOG_KEYS } from './keymap';
 import {
   BUTTON_PADDING,
@@ -293,13 +294,6 @@ export function SkipSetupDialog({
       {...dialog}
     />
   );
-}
-
-/** One entry of a menu: what it does, its label, and whether it is faint, taking no key or click. */
-export interface MenuEntry {
-  readonly id: string;
-  readonly label: string;
-  readonly faint?: boolean;
 }
 
 /**

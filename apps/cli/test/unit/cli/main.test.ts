@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LogLevels, consola } from 'consola';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { rejectUnknownTopLevelFlag } from '../../../src/cli/main';
+import { ErrUsage } from '../../../src/errors';
 import { getVersion } from '../../../src/version';
 import { runMain } from '../../fixtures/run-main';
 import { fakeTerminal } from '../../fixtures/terminal';
@@ -86,5 +88,17 @@ describe('main', () => {
       expect(`${stdout}${stderr}`).toContain(row.says);
       expect(stdout.includes(HINT)).toBe(row.says === HINT);
     });
+  });
+});
+
+// The rejection below main() (#614): through main() only the printed text and
+// the exit code are visible, so the subclass the error boundary reads is pinned
+// here, where the thrown error is.
+describe('rejectUnknownTopLevelFlag', () => {
+  it('throws an ErrUsage with exit code 1 for a top-level flag macup does not know', () => {
+    const reject = () => rejectUnknownTopLevelFlag(['--bogus'], []);
+
+    expect(reject).toThrow(ErrUsage);
+    expect(reject).toThrow(expect.objectContaining({ exitCode: 1 }));
   });
 });

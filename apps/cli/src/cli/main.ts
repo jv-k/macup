@@ -235,17 +235,6 @@ function buildCommandTree(deps: CliDeps): CommandDef {
     ]),
   );
 
-  // Known top-level flags, for rejecting unknown ones (A-1). citty is
-  // permissive about unrecognised --flags on the root command, so we detect
-  // them ourselves before falling through to the dashboard. --help/--version are
-  // intercepted above; the rest are stripped from argv before citty. Every
-  // command noun is a subcommand (ADR 0029), so the surface's global flags
-  // are the whole top-level flag surface. The stripped flags stay listed so a
-  // change that stops stripping one doesn't silently make it "unknown".
-  const knownTopLevelFlags = new Set<string>(
-    GLOBAL_FLAGS.flatMap((f) => [`--${f.name}`, ...(f.alias ? [`-${f.alias}`] : [])]),
-  );
-
   return defineCommand({
     meta: {
       name: 'macup',
@@ -270,20 +259,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
 
       // No flag matched: reject unknown top-level flags (A-1) before falling
       // through to the dashboard, so `macup --bogus` errors instead of exiting 0.
-      const unknownFlags = findUnknownTopLevelFlags(rawArgs, knownTopLevelFlags);
-      if (unknownFlags.length > 0) {
-        const flag = unknownFlags[0] as string;
-        // `--restore` was the spelling before these became commands (ADR
-        // 0029). Anyone with it in muscle memory or an old alias gets the
-        // one-word answer, not a bare rejection.
-        const asCommand = flag.replace(/^--/, '');
-        const didYouMean = (topLevelSubCommands as Record<string, unknown>)[asCommand]
-          ? `\n${logui.trace(`\`${flag}\` is now a command: try \`macup ${asCommand}\`.`)}`
-          : '';
-        // The root run sits inside the error boundary, which prints the
-        // message after `error:` and takes the exit code from the error.
-        throw new ErrUsage(`unknown option ${flag}${didYouMean}`);
-      }
+      rejectUnknownTopLevelFlag(rawArgs, Object.keys(topLevelSubCommands));
 
       // A pipe or CI has nobody to drive a full-screen view, so it gets a
       // one-line hint and exit 0, the same line the wizard printed (ADR 0064).
@@ -304,4 +280,43 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       await openDashboard(deps);
     },
   });
+}
+
+// Known top-level flags, for rejecting unknown ones (A-1). citty is
+// permissive about unrecognised --flags on the root command, so we detect
+// them ourselves before falling through to the dashboard. --help/--version are
+// intercepted in start(); the rest are stripped from argv before citty. Every
+// command noun is a subcommand (ADR 0029), so the surface's global flags
+// are the whole top-level flag surface. The stripped flags stay listed so a
+// change that stops stripping one doesn't silently make it "unknown".
+const KNOWN_TOP_LEVEL_FLAGS = new Set<string>(
+  GLOBAL_FLAGS.flatMap((f) => [`--${f.name}`, ...(f.alias ? [`-${f.alias}`] : [])]),
+);
+
+/**
+ * Reject the first top-level flag in `rawArgs` that macup does not know. The
+ * root command's run() calls it before falling through to the dashboard, and
+ * it is exported so a test can see the thrown error's class, which the error
+ * boundary reads and `main()` hides (#614).
+ * @param rawArgs the root command's raw args, after the global flags are stripped.
+ * @param subCommands the names of the top-level subcommands, for the hint that
+ *   an old flag spelling is now a command.
+ * @throws {ErrUsage} When `rawArgs` carries a top-level flag macup does not know.
+ */
+export function rejectUnknownTopLevelFlag(
+  rawArgs: readonly string[],
+  subCommands: readonly string[],
+): void {
+  const flag = findUnknownTopLevelFlags(rawArgs, KNOWN_TOP_LEVEL_FLAGS)[0];
+  if (flag === undefined) return;
+  // `--restore` was the spelling before these became commands (ADR 0029).
+  // Anyone with it in muscle memory or an old alias gets the one-word
+  // answer, not a bare rejection.
+  const asCommand = flag.replace(/^--/, '');
+  const didYouMean = subCommands.includes(asCommand)
+    ? `\n${logui.trace(`\`${flag}\` is now a command: try \`macup ${asCommand}\`.`)}`
+    : '';
+  // The root run sits inside the error boundary, which prints the message
+  // after `error:` and takes the exit code from the error.
+  throw new ErrUsage(`unknown option ${flag}${didYouMean}`);
 }

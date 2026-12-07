@@ -164,7 +164,7 @@ describe('the mouse', () => {
   // bundles outgrow it, or a wheel that moves the view and leaves the cursor
   // out of it.
   it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
-    // At 120 by 16 the card shows 3 of the 10 bundles, the three starters among them.
+    // At 120 by 16 the card shows 3 of the 10 bundles, the three starters counted.
     const view = await renderDashboard(120, 16, BUNDLED);
     try {
       await openTab(view, TAB.bundles);

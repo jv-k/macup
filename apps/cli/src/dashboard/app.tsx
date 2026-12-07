@@ -48,6 +48,14 @@
  * an applist on disk (#674): its finish merges into it, and its skip leaves
  * it as it is.
  *
+ * The top bar's Refresh button, or Alt with R, opens a menu of two entries
+ * (#677, `rescan.ts`): Check for updates checks again as alt+r does, and
+ * Rescan for new packages opens the wizard's Scan step in a window of its
+ * own, over the Dashboard's plugins that track packages, showing only what
+ * the applist does not track yet. Its enter tracks the accepted lists, merged
+ * as `init` merges, and the ALL tab shows the new rows. While a verb or a
+ * check runs, the button and both entries are faint and take no click or key.
+ *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
@@ -124,14 +132,17 @@ import {
   INFO_KEY,
   type Modal,
   type Mode,
+  REFRESH_KEY,
   WINDOW_KEYS,
   type WindowId,
+  actionKey,
   altCap,
   altHeld,
   helpGroups,
   hintKey,
   isModifier,
   hints as keyMapHints,
+  refreshKey,
   route,
 } from './keymap';
 import {
@@ -159,6 +170,8 @@ import {
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import type { Palette } from './pill';
+import { type RefreshId, refreshEntries } from './rescan';
+import { RescanWindow, useRescan } from './rescan-view';
 import {
   type Activity,
   type Row,
@@ -231,7 +244,7 @@ import {
   smallWindowWidth,
   windowButtonCells,
 } from './windows';
-import { type WizardKey, skipQuestion, wizardBusy } from './wizard';
+import { type WizardKey, scanning, skipQuestion, wizardBusy } from './wizard';
 import { WizardWindow, useWizard } from './wizard-view';
 
 /** What the dashboard draws. */
@@ -300,6 +313,7 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
  * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
 const WINDOW_BUTTONS = [
+  ['Refresh', REFRESH_KEY],
   ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
@@ -309,13 +323,14 @@ const WINDOW_BUTTONS = [
 
 /**
  * The order a narrow top bar keeps its buttons in, the one kept longest
- * first: Doctor stays, and Info drops first (#497).
+ * first: Doctor stays, Info drops first, then Refresh (#497, #677).
  */
 const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
   'Doctor',
   'System',
   'Help',
   'About',
+  'Refresh',
   'Info',
 ];
 
@@ -817,6 +832,8 @@ export function Dashboard({
   const [confirming, setConfirming] = useState<readonly Row[] | undefined>();
   // The Actions menu while it is open, and the entry at its cursor.
   const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
+  // The Refresh menu while it is open, and the entry at its cursor (#677).
+  const [refreshMenu, setRefreshMenu] = useState<{ readonly cursor: number } | undefined>();
   // The confirm dialog while one is open, as its key layer, and the button
   // with the focus: 0 for yes. Update all's opens on yes, and Uninstall's
   // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
@@ -875,6 +892,13 @@ export function Dashboard({
     },
   });
   const openWizard = wizardHook.wizard;
+  // The rescan the Refresh menu opens (#677). Its enter tracks the accepted
+  // lists, and the ALL tab shows the new rows.
+  const rescanHook = useRescan(session, (groups) => {
+    openTab(allTab);
+    start({ verb: 'rescan', groups });
+  });
+  const openRescan = rescanHook.rescan;
   const wizardTurns =
     openWizard !== undefined &&
     (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
@@ -905,7 +929,8 @@ export function Dashboard({
       checking ||
       doctor.state.step === 'running' ||
       bundleLoad.state.step === 'loading' ||
-      wizardTurns,
+      wizardTurns ||
+      (openRescan !== undefined && scanning(openRescan)),
     clock,
   );
   const theme = palette(colorsFor(themes.name));
@@ -1118,6 +1143,19 @@ export function Dashboard({
     if (dialog?.kind === 'confirm-uninstall') start({ verb: 'uninstall', rows: dialog.rows });
   };
 
+  // The Refresh menu's entries, faint while a verb or a check runs, and
+  // running one (#677): the check runs as alt+r runs it on the open tab, and
+  // the rescan scans every plugin on the Dashboard that tracks packages.
+  const busy = running !== undefined || checking;
+  const refreshItems = refreshEntries(busy);
+  const runRefresh = (id: RefreshId | undefined) => {
+    setRefreshMenu(undefined);
+    if (busy || id === undefined) return;
+    if (id === 'rescan') return rescanHook.open(plugins.filter(canTrack).map((p) => p.manifest.id));
+    checkAgain();
+    if (onBundles) readBundlesAgain();
+  };
+
   // The tracked packages on the tab with an update, which Update all updates.
   const trackedRows = tableRows(plugins, tracked, checks, tabId, 'tracked');
   const outdated = trackedRows.filter((r) => r.state === 'outdated');
@@ -1179,26 +1217,30 @@ export function Dashboard({
   const modal: Modal | undefined =
     openWizard !== undefined
       ? { kind: 'wizard', wizard: openWizard }
-      : onTop !== undefined
-        ? {
-            kind: 'window',
-            window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
-          }
-        : search.overlay !== undefined
-          ? { kind: 'overlay', overlay: search.overlay }
-          : previewing !== undefined
-            ? {
-                kind: 'preview',
-                verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
-                shows: previewing.step === 'preview',
-              }
-            : menu !== undefined
-              ? { kind: 'actions' }
-              : dialog !== undefined
-                ? { kind: dialog.kind }
-                : confirming !== undefined
-                  ? { kind: 'confirm' }
-                  : undefined;
+      : openRescan !== undefined
+        ? { kind: 'rescan', rescan: openRescan }
+        : onTop !== undefined
+          ? {
+              kind: 'window',
+              window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
+            }
+          : search.overlay !== undefined
+            ? { kind: 'overlay', overlay: search.overlay }
+            : previewing !== undefined
+              ? {
+                  kind: 'preview',
+                  verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+                  shows: previewing.step === 'preview',
+                }
+              : menu !== undefined
+                ? { kind: 'actions' }
+                : refreshMenu !== undefined
+                  ? { kind: 'refresh' }
+                  : dialog !== undefined
+                    ? { kind: dialog.kind }
+                    : confirming !== undefined
+                      ? { kind: 'confirm' }
+                      : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
@@ -1219,6 +1261,7 @@ export function Dashboard({
         },
     info: infoHere,
     running: running !== undefined,
+    checking,
   };
 
   // Carries out what a key does in the key map. `key` is the press itself,
@@ -1323,6 +1366,20 @@ export function Dashboard({
         return runEntry(entries.findIndex((e) => e.id === action.id));
       case 'actions-close':
         return setMenu(undefined);
+      case 'open-refresh':
+        return setRefreshMenu({ cursor: 0 });
+      case 'refresh-move':
+        return setRefreshMenu((now) =>
+          now === undefined
+            ? now
+            : { cursor: (now.cursor + action.step + refreshItems.length) % refreshItems.length },
+        );
+      case 'refresh-run':
+        return runRefresh(refreshItems[refreshMenu?.cursor ?? 0]?.id);
+      case 'refresh-key':
+        return runRefresh(action.id);
+      case 'refresh-close':
+        return setRefreshMenu(undefined);
       case 'update':
         return start({ verb: 'update', rows: targets() });
       case 'install':
@@ -1356,6 +1413,8 @@ export function Dashboard({
         return search.key(key);
       case 'wizard-key':
         return wizardHook.key(key);
+      case 'rescan-key':
+        return rescanHook.key(key);
     }
   };
 
@@ -1877,6 +1936,8 @@ export function Dashboard({
             ([label, cap]) => ({
               label,
               cap,
+              // Refresh waits for a verb or a check, as its key does (#677).
+              ...(cap === REFRESH_KEY ? { live: !busy } : {}),
               onPress: (event: MouseEvent) => {
                 // Info shows beside the search results, so its click is
                 // not one outside them that closes them (#561).
@@ -1957,6 +2018,14 @@ export function Dashboard({
             />
           )}
         </>
+      ) : openRescan !== undefined ? (
+        <RescanWindow
+          rescan={openRescan}
+          spinner={spinner}
+          screen={screen}
+          colors={theme}
+          onClose={() => rescanHook.key({ name: 'escape' })}
+        />
       ) : (
         window
       )}
@@ -1980,12 +2049,25 @@ export function Dashboard({
               : `Actions for: ${rows[at]?.name ?? ''}`
           }
           entries={entries}
+          keyOf={(entry) => actionKey(entry.id)}
           cursor={menu.cursor}
           alt={alt}
           screen={screen}
           colors={theme}
           onRun={runEntry}
           onClose={() => setMenu(undefined)}
+        />
+      ) : refreshMenu !== undefined ? (
+        <ActionsMenu
+          title="Refresh"
+          entries={refreshItems}
+          keyOf={(entry) => refreshKey(entry.id)}
+          cursor={refreshMenu.cursor}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onRun={(index) => runRefresh(refreshItems[index]?.id)}
+          onClose={() => setRefreshMenu(undefined)}
         />
       ) : dialog?.kind === 'confirm-uninstall' ? (
         <UninstallDialog

@@ -105,23 +105,30 @@ export type BundleGlance =
     }
   | { readonly kind: 'failed'; readonly reason: string };
 
+/**
+ * What the Scan step reads: each plugin's scan, the lists rejected, and the
+ * cursor. The Dashboard's rescan (#677, `rescan.ts`) shares the step through it.
+ */
+export interface ScanPick {
+  /** Each scanned plugin's scan, in the order the scan started them. */
+  readonly scans: ReadonlyMap<string, ScanState>;
+  /** The plugins whose found list the person rejected. */
+  readonly rejected: ReadonlySet<string>;
+  /** The cursor in the step's list. */
+  readonly cursor: number;
+}
+
 /** The wizard's state. Every field is data, so a key's effect is a pure function of it. */
-export interface Wizard {
+export interface Wizard extends ScanPick {
   readonly step: WizardStep;
   /** The plugins that track packages, by id, in registry order. */
   readonly backends: readonly string[];
   readonly availability: ReadonlyMap<string, Availability>;
   /** The plugins a person unticked. Every other plugin that is not unavailable is ticked. */
   readonly unticked: ReadonlySet<string>;
-  /** Each scanned plugin's scan, in the order the scan started them. */
-  readonly scans: ReadonlyMap<string, ScanState>;
-  /** The plugins whose found list the person rejected. */
-  readonly rejected: ReadonlySet<string>;
   readonly bundles: readonly StarterEntry[];
   /** The starter bundles ticked to install. */
   readonly picked: ReadonlySet<string>;
-  /** The cursor in the step's list. */
-  readonly cursor: number;
   /** The skip question while it is open, and its focused button: 0 for yes. */
   readonly asking?: { readonly focus: 0 | 1 };
 }
@@ -188,7 +195,7 @@ const foundAny = (scan: ScanState | undefined): boolean =>
   scan?.kind === 'found' && scan.groups.some((g) => g.names.length > 0);
 
 /** The lists the person accepted: each scanned plugin's found groups, unless rejected. */
-export function acceptedGroups(w: Wizard): DetectedGroup[] {
+export function acceptedGroups(w: Pick<ScanPick, 'scans' | 'rejected'>): DetectedGroup[] {
   return [...w.scans].flatMap(([id, scan]) =>
     scan.kind === 'found' && !w.rejected.has(id) ? scan.groups.filter((g) => g.names.length) : [],
   );
@@ -199,7 +206,7 @@ export const pickedBundles = (w: Wizard): string[] =>
   w.bundles.filter((b) => w.picked.has(b.name)).map((b) => b.name);
 
 /** Whether any scan still runs. */
-export const scanning = (w: Wizard): boolean =>
+export const scanning = (w: Pick<ScanPick, 'scans'>): boolean =>
   [...w.scans.values()].some((s) => s.kind === 'scanning');
 
 /** Whether the wizard waits on a check or a scan, so the spinner turns. */
@@ -287,6 +294,13 @@ function next(w: Wizard): WizardStepResult {
   }
 }
 
+/** `space` on the Scan step: accept or reject the list at the cursor, where it found one. */
+export function toggleScan<T extends ScanPick>(w: T): T {
+  const id = [...w.scans.keys()][w.cursor];
+  if (id === undefined || !foundAny(w.scans.get(id))) return w;
+  return { ...w, rejected: toggled(w.rejected, id) };
+}
+
 /** `space` on the step: tick or untick the row at the cursor, where the step ticks. */
 function toggle(w: Wizard): Wizard {
   if (w.step === 'backends') {
@@ -294,11 +308,7 @@ function toggle(w: Wizard): Wizard {
     if (id === undefined || w.availability.get(id)?.kind !== 'available') return w;
     return { ...w, unticked: toggled(w.unticked, id) };
   }
-  if (w.step === 'scan') {
-    const id = [...w.scans.keys()][w.cursor];
-    if (id === undefined || !foundAny(w.scans.get(id))) return w;
-    return { ...w, rejected: toggled(w.rejected, id) };
-  }
+  if (w.step === 'scan') return toggleScan(w);
   if (w.step === 'bundles') {
     const name = w.bundles[w.cursor]?.name;
     return name === undefined ? w : { ...w, picked: toggled(w.picked, name) };
@@ -340,7 +350,11 @@ export const landAvailability = (w: Wizard, id: string, availability: Availabili
  * that has its outcome already keeps it. The hook drops a scan from a scan
  * the person left by its round.
  */
-export function landScan(w: Wizard, id: string, outcome: ScanOutcome): Wizard {
+export function landScan<T extends Pick<ScanPick, 'scans'>>(
+  w: T,
+  id: string,
+  outcome: ScanOutcome,
+): T {
   if (w.scans.get(id)?.kind !== 'scanning') return w;
   return { ...w, scans: new Map(w.scans).set(id, outcome) };
 }
@@ -400,7 +414,7 @@ export interface WizardLineInput {
 }
 
 /** `runs` cut to `width` cells, run by run, so a line never wraps. */
-function fit(runs: readonly LineRun[], width: number): ViewLine {
+export function fitLine(runs: readonly LineRun[], width: number): ViewLine {
   let room = width;
   const out: LineRun[] = [];
   for (const run of runs) {
@@ -456,7 +470,8 @@ function backendLines(w: Wizard, input: WizardLineInput): ViewLine[] {
 /** One found list's count and key, as a scan row and the review say it. */
 const countText = (g: DetectedGroup): string => `${packages(g.names.length)} in ${g.key}`;
 
-function scanLines(w: Wizard, input: WizardLineInput): ViewLine[] {
+/** The Scan step's rows: each plugin's scan, its found lists ticked while accepted. */
+export function scanLines(w: ScanPick, input: Pick<WizardLineInput, 'spinner'>): ViewLine[] {
   return [...w.scans].flatMap(([id, scan], i): ViewLine[] => {
     const at = i === w.cursor;
     if (scan.kind === 'scanning')
@@ -629,7 +644,7 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
         return reviewLines(w, input);
     }
   })();
-  return body.map((line) => fit(line, width));
+  return body.map((line) => fitLine(line, width));
 }
 
 /**

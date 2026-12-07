@@ -25,7 +25,8 @@
  * Its keys are the key map's `confirm-uninstall` layer, the same keys.
  *
  * The Actions menu draws Uninstall below a rule, in the bad colour, and an
- * entry its rows' plugin cannot run faint, taking no click.
+ * entry its rows' plugin cannot run faint, taking no click. The top bar's
+ * Refresh button opens the same menu with its own entries (#677).
  *
  * While Alt is held (#535), each button and menu entry shows its key as a
  * bright cap to the left of its label, and the window widens to hold it.
@@ -37,8 +38,7 @@ import { TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import type { ActionEntry } from './actions';
-import { DIALOG_KEYS, actionKey } from './keymap';
+import { DIALOG_KEYS } from './keymap';
 import {
   BUTTON_PADDING,
   COLUMN_GAP,
@@ -295,17 +295,26 @@ export function SkipSetupDialog({
   );
 }
 
+/** One entry of a menu: what it does, its label, and whether it is faint, taking no key or click. */
+export interface MenuEntry {
+  readonly id: string;
+  readonly label: string;
+  readonly faint?: boolean;
+}
+
 /**
  * The Actions menu (#445), a floating window centred on `screen`, over the
  * cards, as Update all's dialog is. Its title names the row, or how many
  * rows are marked, and it lists only its entries, the one at its cursor
  * filled. A click on an entry runs it, and a click outside closes it.
  * Uninstall sits below a rule, in the bad colour, and a faint entry takes no
- * click (#534).
+ * click (#534). The Refresh menu (#677) is the same menu over its entries,
+ * each entry's key from `keyOf`.
  */
-export function ActionsMenu({
+export function ActionsMenu<E extends MenuEntry>({
   title,
   entries,
+  keyOf,
   cursor,
   alt = false,
   screen,
@@ -314,7 +323,9 @@ export function ActionsMenu({
   onClose,
 }: {
   title: string;
-  entries: readonly ActionEntry[];
+  entries: readonly E[];
+  /** The key that runs an entry inside the menu, which its Alt cap shows. */
+  keyOf: (entry: E) => string;
   cursor: number;
   /** Whether Alt is held, so each entry shows its key (#535). */
   alt?: boolean;
@@ -323,8 +334,8 @@ export function ActionsMenu({
   onRun: (index: number) => void;
   onClose: () => void;
 }): ReactNode {
-  const capOf = (entry: ActionEntry) => (alt ? actionKey(entry.id) : undefined);
-  const ruled = (entry: ActionEntry) => entry.id === 'uninstall';
+  const capOf = (entry: E) => (alt ? keyOf(entry) : undefined);
+  const ruled = (entry: E) => entry.id === 'uninstall';
   const box = contentBox(
     Math.max(
       visualWidth(title) + 2 * TITLE_GAP,

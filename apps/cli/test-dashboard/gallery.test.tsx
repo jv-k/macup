@@ -11,7 +11,9 @@
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
 // refused, and the drawer with a verb's output. So is each step of the
-// first-run wizard (#673), and its skip question.
+// first-run wizard (#673), and its skip question. So are the top bar's
+// Refresh menu and the rescan window it opens (#677). Every scene's top bar
+// shows where the Refresh button hides as the terminal narrows.
 //
 // The Info sidebar is also drawn under every theme (#497, owner, 2026-12-06):
 // each theme's frame is checked against Monokai Modern's, character for
@@ -357,6 +359,24 @@ const SCENES: readonly Scene[] = [
       await wizardSteps(view, 3);
       await pressKey(view, ' ');
       await view.press(() => view.mockInput.pressEnter());
+    },
+  },
+  {
+    name: 'refresh menu',
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'R');
+    },
+  },
+  {
+    name: 'rescan window',
+    options: { missing: ['pip3', 'go', 'cargo'] },
+    steps: async (view) => {
+      await view.answer();
+      await pressAlt(view, 'R');
+      view.hold();
+      await pressKey(view, 'n');
+      await view.answer();
     },
   },
   {

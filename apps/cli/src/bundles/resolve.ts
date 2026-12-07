@@ -29,6 +29,7 @@ import { ErrInvalidConfig } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import { identityRuleFor } from './package';
 import { type BundleBody, BundleSchema, LABELED_TARGETS } from './schema';
+import { STARTER_WHERE, isStarterBundle, starterBundleText } from './starter';
 import type { IdentityRule } from './state';
 
 /** The extensions of a bundle file, which also mark a reference as a path. */
@@ -51,14 +52,16 @@ export function classifyReference(ref: string): ReferenceKind {
 
 /**
  * Where a bundle definition came from: an inline body in the applist, a file
- * in the bundles directory, a file named by path, or a cached remote with the
- * reference it was fetched from.
+ * in the bundles directory, a file named by path, a cached remote with the
+ * reference it was fetched from, or a starter bundle built into macup
+ * (ADR 0095).
  */
 export type BundleSource =
   | { readonly kind: 'inline'; readonly applistPath: string }
   | { readonly kind: 'file'; readonly path: string }
   | { readonly kind: 'path'; readonly path: string }
-  | { readonly kind: 'cache'; readonly path: string; readonly origin: string };
+  | { readonly kind: 'cache'; readonly path: string; readonly origin: string }
+  | { readonly kind: 'built-in' };
 
 /** A remote body the {@link RemoteSource} produced: its cache file, its text, and any warning. */
 export interface RemoteBody {
@@ -271,14 +274,26 @@ function describeSource(source: BundleSource): string {
       return `inline in ${source.applistPath}`;
     case 'cache':
       return `cached ${source.origin} at ${source.path}`;
+    case 'built-in':
+      return 'the built-in starter bundle';
     default:
       return `${source.kind} ${source.path}`;
   }
 }
 
 /**
- * Every source a bare name reaches, in ladder order: inline, file, then the
- * cache when `cache` is set. The first is the one that wins.
+ * A starter bundle's body, parsed and checked as a file's is (ADR 0095).
+ * @throws Error when `name` is not a starter bundle.
+ */
+export function parseStarterBundle(name: string): BundleBody {
+  return parseBundleText(starterBundleText(name), STARTER_WHERE, name);
+}
+
+/**
+ * Every source a bare name reaches, in ladder order: inline, file, the cache
+ * when `cache` is set, then the starter bundles. The first is the one that
+ * wins. A starter is always present, so `extends` reaches it as it reaches a
+ * file (ADR 0095).
  */
 async function sourcesForName(
   name: string,
@@ -296,6 +311,7 @@ async function sourcesForName(
       found.push({ kind: 'cache', path: hit.path, origin: hit.origin });
     }
   }
+  if (isStarterBundle(name)) found.push({ kind: 'built-in' });
   return found;
 }
 
@@ -337,6 +353,9 @@ async function loadSource(
       const body = parseBundleText(text, source.path, name);
       return { key: source.path, name, source, body };
     }
+    case 'built-in': {
+      return { key: `built-in:${name}`, name, source, body: parseStarterBundle(name) };
+    }
     default:
       return loadFile(source.kind, source.path);
   }
@@ -359,6 +378,7 @@ async function loadName(
       `bundle-definitions in ${ctx.applistPath}`,
       join(ctx.bundlesDir, `${name}.yaml`),
       ...(cache ? ['the remote cache'] : []),
+      STARTER_WHERE,
     ];
     throw new ErrInvalidConfig(where, `no bundle named "${name}" in ${places.join(', ')}`);
   }
@@ -371,7 +391,14 @@ async function loadName(
 }
 
 function whereOf(source: BundleSource): string {
-  return source.kind === 'inline' ? source.applistPath : source.path;
+  switch (source.kind) {
+    case 'inline':
+      return source.applistPath;
+    case 'built-in':
+      return STARTER_WHERE;
+    default:
+      return source.path;
+  }
 }
 
 // An `extends` entry is a bare name or a path relative to the extending file
@@ -383,7 +410,7 @@ function extendsRefusal(entry: string, from: BundleSource['kind']): string | und
   if (kind === 'spec') return 'a GitHub spec is not allowed';
   if (kind === 'name') return undefined;
   if (isAbsolute(entry) || entry.startsWith('~')) return 'an absolute path is not allowed';
-  if (from === 'inline' || from === 'cache') {
+  if (from === 'inline' || from === 'cache' || from === 'built-in') {
     return `a relative path needs a bundle file to be relative to, and this one is ${from}`;
   }
   return undefined;

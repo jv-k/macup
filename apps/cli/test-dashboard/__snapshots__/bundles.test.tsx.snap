@@ -4,14 +4,14 @@ exports[`bundles tab lists each bundle with its source, extends, counts and stat
 "  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │ ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                 file                    2         1/2                  ! Moved +1 −1      │ 
- │     web                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                               file                      2         1/2                  ! Moved +1 −1      │ 
+ │     web                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 

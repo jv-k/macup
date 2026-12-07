@@ -27,6 +27,7 @@ import {
 } from '../bundles/create';
 import { bodyDocument, documentText, flatDocument } from '../bundles/document';
 import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
+import { starterBundleText } from '../bundles/starter';
 import { BUNDLE_VERBS, type BundleVerbName, nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { atomicWriteFile } from '../config/store';
@@ -93,7 +94,7 @@ function listRow(entry: CatalogEntry): ListRow {
   return {
     ...rest,
     source: source.kind,
-    ...(source.kind === 'inline' ? {} : { path: source.path }),
+    ...(source.kind === 'inline' || source.kind === 'built-in' ? {} : { path: source.path }),
     ...(source.kind === 'cache' ? { origin: source.origin } : {}),
   };
 }
@@ -169,10 +170,12 @@ async function listVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
 
 /**
  * The definition as written: a file or a cached remote as its bytes, an
- * inline body serialized as a bundle file (ADR 0082 decision 10).
+ * inline body serialized as a bundle file (ADR 0082 decision 10), and a
+ * starter bundle as the text macup carries (ADR 0095).
  */
 async function definitionText(resolved: ResolvedBundle): Promise<string> {
   if (resolved.source.kind === 'inline') return documentText(bodyDocument(resolved.body));
+  if (resolved.source.kind === 'built-in') return starterBundleText(resolved.name);
   return readFile(resolved.source.path, 'utf8');
 }
 

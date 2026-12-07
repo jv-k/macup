@@ -191,7 +191,7 @@ async function scene(): Promise<void> {
 }
 
 describe('bundle list', () => {
-  it('lists inline, file and cached bundles with their source, shadow and adoption', async () => {
+  it('lists inline, file, cached and built-in bundles with their source, shadow and adoption', async () => {
     await scene();
 
     const json = await run(['bundle', 'list', '--json']);
@@ -200,11 +200,16 @@ describe('bundle list', () => {
     expect(rows.map((r) => [r.name, r.source, r.origin, r.shadowed, r.adopted])).toEqual([
       ['base', 'inline', undefined, false, true],
       ['base', 'file', undefined, true, false],
+      ['cli-essentials', 'built-in', undefined, false, false],
+      ['design', 'built-in', undefined, false, false],
       ['lint', 'cache', 'acme/kit/lint', false, true],
       ['tools', 'file', undefined, false, false],
       ['tools', 'cache', 'acme/kit/tools', true, false],
       ['web', 'cache', 'jv-k/bundles/web', false, true],
+      ['web-dev', 'built-in', undefined, false, false],
     ]);
+    // A starter bundle has no file to point at (ADR 0095).
+    expect(rows.find((r) => r.name === 'design')).not.toHaveProperty('path');
 
     const text = await run(['bundle', 'list']);
     expect(text.stdout).toMatch(/base\s+inline\s+-\s+✔ adopted/);
@@ -214,11 +219,12 @@ describe('bundle list', () => {
       /tools\s+cached acme\/kit\/tools\s+-\s+-\n\s+↳ shadowed by the file/,
     );
     expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+-\s+✔ adopted/);
-    expect(text.stdout).toContain('6 bundles, 3 adopted, 2 shadowed');
+    expect(text.stdout).toMatch(/cli-essentials\s+built-in\s+-\s+-/);
+    expect(text.stdout).toContain('9 bundles, 3 adopted, 2 shadowed');
 
     // The shells' lookup: each name once, one per line, and nothing else.
     const names = await run(['bundle', 'list', '--names']);
-    expect(names.stdout).toBe('base\nlint\ntools\nweb\n');
+    expect(names.stdout).toBe('base\ncli-essentials\ndesign\nlint\ntools\nweb\nweb-dev\n');
   });
 });
 
@@ -263,12 +269,12 @@ describe('bundle show and export', () => {
 });
 
 describe('bundle create', () => {
-  it('captures the applist under a pipe: extends for a name, flattened packages for a spec, and their pins', async () => {
+  it('captures the applist under a pipe: extends for a name or a starter, flattened packages for a spec, and their pins', async () => {
     await put(applistPath(), {
       brew: { formulas: ['git', 'jq'] },
       npm: ['typescript'],
       pins: { brew: { jq: '1.6' }, npm: { 'left-pad': '1.0.0' } },
-      bundles: ['base', 'jv-k/bundles/web'],
+      bundles: ['base', 'design', 'jv-k/bundles/web'],
       'bundle-definitions': { base: { brew: { formulas: ['curl'] } } },
     });
     await put(cacheFile('github/jv-k/bundles/web.yaml'), {
@@ -283,7 +289,7 @@ describe('bundle create', () => {
     expect(YAML.parse(await readFile(bundleFile('work'), 'utf8'))).toEqual({
       description: 'Work laptop',
       version: 1,
-      extends: ['base'],
+      extends: ['base', 'design'],
       brew: { formulas: ['git', 'jq'] },
       npm: ['typescript', 'eslint'],
       pins: { brew: { jq: '1.6' }, npm: { eslint: '8.0.0' } },

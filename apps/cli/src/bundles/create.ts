@@ -165,10 +165,10 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
       unresolved.push({ ref, reason: err.message });
       continue;
     }
-    // A name that reached an inline body or a file is a legal extends parent.
-    // A spec, a URL, or a name only the cache answers is not (ADR 0041), so
-    // its packages are flattened in.
-    const local = resolved.source.kind === 'inline' || resolved.source.kind === 'file';
+    // A name that reached an inline body, a file or a starter bundle is a
+    // legal extends parent (ADR 0095). A spec, a URL, or a name only the cache
+    // answers is not (ADR 0041), so its packages are flattened in.
+    const local = ['inline', 'file', 'built-in'].includes(resolved.source.kind);
     if (classifyReference(ref) === 'name' && local) {
       extendsRows.push({ kind: 'extends', name: ref, count: resolved.flat.packages.length });
       continue;

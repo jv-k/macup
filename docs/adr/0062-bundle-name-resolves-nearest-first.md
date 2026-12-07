@@ -138,3 +138,11 @@ definition answers its bare name. The dashboard's BUNDLES tab shows such a defin
 state (realized, n/m installed, moved, or checking), never as Shadowed, because the adoption is what
 the applist records. Its detail strip names the nearer definition that the bare name reaches. A
 shadowed definition that nothing adopts still reads as Shadowed.
+
+## Amendment: the ladder ends at the starter bundles (2026-12-07, #672)
+
+ADR 0095 adds a fourth bare-name source below the cache: the starter bundles built into macup. The
+ladder is now path, URL, GitHub spec, inline, file, cache, built in. A bare name in `extends`
+reaches the starters as well as inline and the bundles directory, and still never the cache. A
+definition of the same name on any higher rung shadows a starter, with the warning this ADR
+describes.

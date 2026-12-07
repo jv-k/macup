@@ -2575,14 +2575,14 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
 "  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       D  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
- │     Bundle                 Source  Packages  Installed  State              │ 
- │ ❯   base                   file    2         2/2        ○ Not adopted      │ 
- │     cli                    file    3         3/3        ○ Not adopted      │ 
- │     editors                inline  1         1/1        ✔ Fully realized   │ 
- │     editors                file    1         1/1        • Shadowed         │ 
- │     stack                  file    6         5/6        ! 5/6 installed    │ 
- │     team                   file    2         1/2        ! Moved +1 −1      │ 
- │     web                    file    4         3/4        ○ Not adopted      │ 
+ │     Bundle               Source    Packages  Installed  State              │ 
+ │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
+ │     cli                  file      3         3/3        ○ Not adopted      │ 
+ │     editors              inline    1         1/1        ✔ Fully realized   │ 
+ │     editors              file      1         1/1        • Shadowed         │ 
+ │     stack                file      6         5/6        ! 5/6 installed    │ 
+ │     team                 file      2         1/2        ! Moved +1 −1      │ 
+ │     web                  file      4         3/4        ○ Not adopted      │ 
  │                                                                            │ 
   2 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -2606,14 +2606,14 @@ exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
 "  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │ ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                 file                    2         1/2                  ! Moved +1 −1      │ 
- │     web                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                               file                      2         1/2                  ! Moved +1 −1      │ 
+ │     web                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                    │ 
   18 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -2637,14 +2637,14 @@ exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓4  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                              macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │ ❯   base                                                                                                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                                                                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                                                                                                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                                                                                                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                                                                                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                                                                                                 file                    2         1/2                  ! Moved +1 −1      │ 
- │     web                                                                                                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                                                                                                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                                                                                                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                                                                                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                                                                                                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                                                                                                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                                                                                                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                                                                                                               file                      2         1/2                  ! Moved +1 −1      │ 
+ │     web                                                                                                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                                                                                                    │ 
   38 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -2965,14 +2965,14 @@ exports[`the gallery draws BUNDLES, back-out refused at 80x24 1`] = `
 "  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       D  
                                                                                 
  ╭─ Bundles ──────────────────────────────────────────────────────────────────╮ 
- │     Bundle                 Source  Packages  Installed  State              │ 
- │ ❯   base                   file    2         2/2        ○ Not adopted      │ 
- │     cli                    file    3         3/3        ○ Not adopted      │ 
- │     editors                inline  1         1/1        ✔ Fully realized   │ 
- │     editors                file    1         1/1        • Shadowed         │ 
- │     stack                  file    6         5/6        ! 5/6 installed    │ 
- │     team                   file    2         1/2        ! Moved +1 −1      │ 
- │     web                    file    4         3/4        ○ Not adopted      │ 
+ │     Bundle               Source    Packages  Installed  State              │ 
+ │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
+ │     cli                  file      3         3/3        ○ Not adopted      │ 
+ │     editors              inline    1         1/1        ✔ Fully realized   │ 
+ │     editors              file      1         1/1        • Shadowed         │ 
+ │     stack                file      6         5/6        ! 5/6 installed    │ 
+ │     team                 file      2         1/2        ! Moved +1 −1      │ 
+ │     web                  file      4         3/4        ○ Not adopted      │ 
  │                                                                            │ 
   2 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
@@ -2996,14 +2996,14 @@ exports[`the gallery draws BUNDLES, back-out refused at 120x40 1`] = `
 "  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │ ❯   base                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                 file                    2         1/2                  ! Moved +1 −1      │ 
- │     web                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                               file                      2         1/2                  ! Moved +1 −1      │ 
+ │     web                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                    │ 
   18 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3027,14 +3027,14 @@ exports[`the gallery draws BUNDLES, back-out refused at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓4  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                              macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │ ❯   base                                                                                                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                                                                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                                                                                                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                                                                                                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                                                                                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                                                                                                 file                    2         1/2                  ! Moved +1 −1      │ 
- │     web                                                                                                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                                                                                                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │ ❯   base                                                                                                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                                                                                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                                                                                                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                                                                                                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                                                                                                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │     team                                                                                                               file                      2         1/2                  ! Moved +1 −1      │ 
+ │     web                                                                                                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                                                                                                    │ 
   38 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3058,11 +3058,11 @@ exports[`the gallery draws drawer, with output at 80x24 1`] = `
 "  9  ‹3 PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       D  
                                                                                 
  ╭─ Bundles 4–7 / 7 ──────────────────────────────────────────────────────────╮ 
- │     Bundle                 Source  Packages  Installed  State              │ 
- │     editors                file    1         1/1        • Shadowed         │ 
- │     stack                  file    6         5/6        ! 5/6 installed    │ 
- │ ❯   team                   file    2         1/2        ○ Not adopted      ┃ 
- │     web                    file    4         3/4        ○ Not adopted      ┃ 
+ │     Bundle               Source    Packages  Installed  State              │ 
+ │     editors              file      1         1/1        • Shadowed         │ 
+ │     stack                file      6         5/6        ! 5/6 installed    │ 
+ │ ❯   team                 file      2         1/2        ○ Not adopted      ┃ 
+ │     web                  file      4         3/4        ○ Not adopted      ┃ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -3090,14 +3090,14 @@ exports[`the gallery draws drawer, with output at 120x40 1`] = `
 "  9 PLUGINS  ‹4 PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES       macup   Doctor   System   Help   About  
                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │     base                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │ ❯   team                                 file                    2         1/2                  ○ Not adopted      │ 
- │     web                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │     base                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │ ❯   team                               file                      2         1/2                  ○ Not adopted      │ 
+ │     web                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                    │ 
   4 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
@@ -3132,14 +3132,14 @@ exports[`the gallery draws drawer, with output at 200x60 1`] = `
 "  9 PLUGINS  ALL ↓4  BREW ↓1  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                              macup   Doctor   System   Help   About  
                                                                                                                                                                                                         
  ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │     Bundle                                                                                                               Source  Extends         Packages  Installed  Outdated  State              │ 
- │     base                                                                                                                 file                    2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                                                                                  file    base            3         3/3        ↑1        ○ Not adopted      │ 
- │     editors                                                                                                              inline                  1         1/1                  ✔ Fully realized   │ 
- │     editors                                                                                                              file                    1         1/1        ↑1        • Shadowed         │ 
- │     stack                                                                                                                file    cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
- │ ❯   team                                                                                                                 file                    2         1/2                  ○ Not adopted      │ 
- │     web                                                                                                                  file    base            4         3/4        ↑2        ○ Not adopted      │ 
+ │     Bundle                                                                                                             Source    Extends         Packages  Installed  Outdated  State              │ 
+ │     base                                                                                                               file                      2         2/2        ↑1        ○ Not adopted      │ 
+ │     cli                                                                                                                file      base            3         3/3        ↑1        ○ Not adopted      │ 
+ │     editors                                                                                                            inline                    1         1/1                  ✔ Fully realized   │ 
+ │     editors                                                                                                            file                      1         1/1        ↑1        • Shadowed         │ 
+ │     stack                                                                                                              file      cli, web        6         5/6        ↑3        ! 5/6 installed    │ 
+ │ ❯   team                                                                                                               file                      2         1/2                  ○ Not adopted      │ 
+ │     web                                                                                                                file      base            4         3/4        ↑2        ○ Not adopted      │ 
  │                                                                                                                                                                                                    │ 
   14 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 

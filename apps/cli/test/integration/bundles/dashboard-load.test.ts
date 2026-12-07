@@ -73,6 +73,24 @@ describe('loadBundles', () => {
     expect(lost?.source).toBeUndefined();
   });
 
+  it('lists a starter bundle only once the applist adopts it (ADR 0095)', async () => {
+    const store = await writeApplistStore(home, 'bundles: [design]\n');
+    const input = {
+      store,
+      applistPath: join(home, 'applist.yaml'),
+      env: sandboxEnv(),
+      home,
+      cwd: home,
+      exec: new FixtureExecRunner({ fixtures: [], onPath: [] }),
+    };
+
+    const entries = await loadBundles(input, await openAdoptedSet(store, input));
+
+    expect(entries.map((e) => [e.name, e.source, e.adopted])).toEqual([
+      ['design', 'built-in', true],
+    ]);
+  });
+
   // The CLI enforces a subtype pin over a flat one (`bundles/package.ts`, ADR 0035), and
   // the tab shows the pin the CLI enforces, on either path the tab reads.
   it.each<{ path: string; applist: string; bundles: State['bundles'] }>([

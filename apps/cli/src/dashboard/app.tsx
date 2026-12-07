@@ -489,6 +489,22 @@ function TableRow({
         {columns.map((column, i) => {
           const [text, role] = cell(row, column, changing, showTracked, short);
           const fitted = columnText(text, widths[column], i === columns.length - 1);
+          // PROTOTYPE H: an outdated row points from its installed version to the latest.
+          const latest = cell(row, 'latest', changing, showTracked, short)[0];
+          if (
+            column === 'installed' &&
+            latest !== '' &&
+            columns.includes('latest') &&
+            visualWidth(text) + 3 <= widths[column]
+          ) {
+            const w = widths[column];
+            return (
+              <span key={column}>
+                <span fg={colors[role]}>{fitted.slice(0, w - 2)}</span>
+                <span fg={colors.warning}>{`${GLYPHS.arrow} `}</span>
+              </span>
+            );
+          }
           return column === 'name' && cursor ? (
             <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
               {fitted}
@@ -768,9 +784,9 @@ const ROUND_CAP_CELLS = 2;
 const PROTO_KEYS_Z = 10;
 // PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
 const PROTO_ACTIVITY_ROOM = 36;
-// PROTOTYPE H: the plugin tabs' Selected card takes the bundles' lines, so
-// the bottom cards keep one height on every tab.
-const PROTO_EXTRA_LINES = BUNDLE_DETAIL_LINES - DETAIL_LINES;
+// PROTOTYPE H: the Actions row (a card of one row) takes fewer rows than
+// the Selected card did, and the table and bundles take the rest.
+const PROTO_BOTTOM_GAIN = DETAIL_ROWS - (CARD_BORDER_ROWS + CARD_HEADER_ROWS);
 
 export function Dashboard({
   tabs: firstTabs,
@@ -906,7 +922,7 @@ export function Dashboard({
   // table's rows; its own row is the one the header row had.
   const protoTable = tabId !== BUNDLES_TAB && search.overlay === undefined;
   const tableSpan = protoTable
-    ? split.table - CARD_BORDER_ROWS - (fit.detail ? PROTO_EXTRA_LINES : 0)
+    ? split.table - CARD_BORDER_ROWS + (fit.detail ? PROTO_BOTTOM_GAIN : 0)
     : split.table;
   const [first, moveView] = useMovableWindow(at, tableSpan, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
@@ -968,8 +984,8 @@ export function Dashboard({
   const bundleArea =
     split.table +
     CARD_HEADER_ROWS +
-    TABLE_HEAD_ROWS -
-    (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0) -
+    TABLE_HEAD_ROWS +
+    (fit.detail ? PROTO_BOTTOM_GAIN : 0) -
     PROTO_DISPLAY_ROWS;
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
@@ -1458,7 +1474,7 @@ export function Dashboard({
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
-    ? CARD_HEADER_ROWS + TABLE_HEAD_ROWS + split.table - PROTO_EXTRA_LINES
+    ? CARD_HEADER_ROWS + TABLE_HEAD_ROWS + split.table + PROTO_BOTTOM_GAIN
     : overlayRows(fit, split.table);
   const tableCardRows = cardRows;
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
@@ -1887,113 +1903,64 @@ export function Dashboard({
       </Card>
     </>
   );
-  const bottomCards = (
-    <>
-      {detail && protoWrap ? (
-        <box marginTop={fit.gap} flexShrink={0}>
-          <box flexDirection="row" height={DETAIL_ROWS + PROTO_EXTRA_LINES} flexShrink={0}>
-            <box width={protoSelectedOuter} flexDirection="column" flexShrink={0}>
-              <SelectedCard
-                lines={BUNDLE_DETAIL_LINES}
-                width={selectedWidth}
-                gap={0}
-                colors={theme}
-                head={selectedRows.head}
-                rest={selectedRows.rest}
-              />
-            </box>
-            <box
-              width={protoUpdateOuter}
-              marginLeft={CONTROL_GAP}
-              flexDirection="column"
-              flexShrink={0}
-            >
-              <Card
-                title="Actions"
-                rows={BUNDLE_DETAIL_LINES + DIVIDER_ROWS}
-                focused={false}
-                colors={theme}
-              >
-                {(onBundles
-                  ? [
-                      {
-                        label: 'Install',
-                        key: 'i',
-                        fill: 'selected' as const,
-                        live: bundleView.rows[bundleView.at] !== undefined,
-                      },
-                      {
-                        label: 'Back out',
-                        key: 'x',
-                        fill: theme.bad,
-                        live: bundleView.rows[bundleView.at] !== undefined,
-                      },
-                    ]
-                  : [
-                      {
-                        label: updateLabel,
-                        key: BUTTON_KEYS.update,
-                        fill: theme.good,
-                        live: canUpdate,
-                      },
-                      {
-                        label: updateAllLabel,
-                        key: BUTTON_KEYS.updateAll,
-                        fill: 'selected' as const,
-                        live: outdated.length > 0 && running === undefined,
-                      },
-                      {
-                        label: view === 'installed' ? 'Track' : 'Untrack',
-                        key: 't',
-                        fill: undefined,
-                        live: trackable && rows[at] !== undefined,
-                        gap: true,
-                      },
-                    ]
-                ).map(
-                  (b: {
-                    label: string;
-                    key: string;
-                    fill: 'selected' | ColorInput | undefined;
-                    live: boolean;
-                    gap?: boolean;
-                  }) => (
-                    <box
-                      key={b.key}
-                      flexDirection="row"
-                      height={CARD_HEADER_ROWS}
-                      marginTop={b.gap === true ? DIVIDER_ROWS : 0}
-                      flexShrink={0}
-                    >
-                      <HeaderButton
-                        width={protoUpdateOuter - CARD_FRAME_CELLS}
-                        label={b.label}
-                        cap={capFor(b.key)}
-                        fill={b.fill}
-                        round
-                        live={b.live}
-                        colors={theme}
-                        onPress={() => pressButton(b.key)}
-                      />
-                    </box>
-                  ),
-                )}
-              </Card>
-            </box>
+  // PROTOTYPE H: the Actions row: one card under the package card, its
+  // buttons the same width, against its right end.
+  const protoActions: readonly {
+    label: string;
+    key: string;
+    fill: 'selected' | ColorInput | undefined;
+    live: boolean;
+  }[] = onBundles
+    ? [
+        {
+          label: 'Install',
+          key: 'i',
+          fill: 'selected',
+          live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
+        },
+        {
+          label: 'Back out',
+          key: 'x',
+          fill: theme.bad,
+          live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
+        },
+      ]
+    : [
+        {
+          label: view === 'installed' ? 'Track' : 'Untrack',
+          key: 't',
+          fill: undefined,
+          live: trackable && rows[at] !== undefined,
+        },
+        { label: updateLabel, key: BUTTON_KEYS.update, fill: theme.good, live: canUpdate },
+        {
+          label: updateAllLabel,
+          key: BUTTON_KEYS.updateAll,
+          fill: 'selected',
+          live: outdated.length > 0 && running === undefined,
+        },
+      ];
+  const protoButtonCells = protoUpdateOuter - CARD_FRAME_CELLS;
+  const bottomCards = detail ? (
+    <Card title="Actions" rows={CARD_HEADER_ROWS} focused={false} gap={fit.gap} colors={theme}>
+      <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+        <box flexGrow={1} />
+        {protoActions.map((b, n) => (
+          <box key={b.key} marginLeft={n === 0 ? 0 : CONTROL_GAP} flexShrink={0}>
+            <HeaderButton
+              width={protoButtonCells}
+              label={b.label}
+              cap={capFor(b.key)}
+              fill={b.fill}
+              live={b.live}
+              colors={theme}
+              onPress={() => pressButton(b.key)}
+            />
           </box>
-        </box>
-      ) : detail ? (
-        <SelectedCard
-          lines={onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES}
-          width={content}
-          gap={fit.gap}
-          colors={theme}
-          head={selectedRows.head}
-          rest={selectedRows.rest}
-        />
-      ) : null}
-    </>
-  );
+        ))}
+      </box>
+    </Card>
+  ) : null;
 
   // The Info sidebar's card, or its window where the screen is too narrow
   // (#497): the package's name in its title, then what its command printed,
@@ -2006,7 +1973,9 @@ export function Dashboard({
   const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
   const infoView = infoLines(infoEntry, infoInner, spinner);
   const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), screen);
-  const infoSize = infoFloats ? Math.max(0, infoBox.height - CARD_BORDER_ROWS) : tableCardRows;
+  const infoSize = infoFloats
+    ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
+    : tableCardRows + (detail ? fit.gap + CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0);
   const lastInfoTop = Math.max(0, infoView.length - infoSize);
   const infoFirst = Math.min(infoTop, lastInfoTop);
   const infoScroll = scrollable(
@@ -2066,6 +2035,7 @@ export function Dashboard({
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
               {topCards}
+              {bottomCards}
             </box>
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
               <box marginTop={fit.barGap} flexShrink={0}>
@@ -2080,9 +2050,11 @@ export function Dashboard({
             </box>
           </box>
         ) : (
-          topCards
+          <>
+            {topCards}
+            {bottomCards}
+          </>
         )}
-        {bottomCards}
         {split.drawer > 0 ? (
           <Drawer
             view={drawer.view}

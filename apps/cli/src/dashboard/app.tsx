@@ -1907,6 +1907,7 @@ export function Dashboard({
           colors={theme}
           onOpen={openTab}
           onInfo={infoHere && !infoDocked ? () => pressButton(INFO_KEY) : undefined}
+          spinner={spinner}
         />
       </box>
       <Card

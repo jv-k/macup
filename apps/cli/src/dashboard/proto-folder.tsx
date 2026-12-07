@@ -52,7 +52,10 @@ export function FolderTabs({
   colors,
   onOpen,
   onInfo,
+  spinner,
 }: {
+  /** The spinner's frame, drawn as the mark of a tab that is still checking. */
+  spinner?: string | undefined;
   /** PROTOTYPE H: where set, an INFO tab after BUNDLES that opens the Info panel. */
   onInfo?: (() => void) | undefined;
   tabs: readonly Tab[];
@@ -119,7 +122,11 @@ export function FolderTabs({
         >
           {f.label}
         </span>
-        {f.m === undefined ? null : <span fg={colors[f.m[1]]}>{` ${f.m[0]}`}</span>}
+        {f.m === undefined ? null : (
+          <span fg={colors[f.m[1]]}>
+            {` ${marks[i]?.kind === 'checking' && spinner !== undefined && spinner !== '' ? spinner : f.m[0]}`}
+          </span>
+        )}
         <span fg={lineOf(i)}> │</span>
       </text>
     );

@@ -64,3 +64,19 @@ as a moved bundle on the next run after an upgrade, through ADR 0063's warning, 
 
 ADR 0062 is amended: its ladder gains the built-in rung, and CONTEXT.md's bundle definition gains
 a fourth source.
+
+## Amendment: the BUNDLES tab lists every starter (2026-12-07)
+
+The decision above kept a starter off the Dashboard's BUNDLES tab until the applist adopts it. A
+person who never ran the wizard then had nowhere in the Dashboard to find a starter or preview
+what it installs.
+
+The choice is that the tab lists all three starters with the `built-in` source whether or not the
+applist adopts them (#675). `loadBundles` no longer filters the catalog, so the tab lists what
+`bundle list` lists. An unadopted starter reads `Not adopted`, as an unadopted file does, and its
+install preview is the way to try one. Like `bundle list`, the tab is now never empty, and its
+empty state stays as `bundle list`'s does, for a catalog with no starters in it.
+
+Alternatives considered: keep the filter and point the empty state at `bundle list`. Rejected
+because the tab is where a person previews and installs a bundle, and a starter they cannot see
+there is one they cannot preview there.

@@ -239,9 +239,9 @@ describe('the Info sidebar (#497)', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      // stack is the fifth bundle, and git its first package.
+      // stack is the seventh bundle, after two starters, and git its first package.
       await view.press(() => {
-        for (let i = 0; i < 4; i++) view.mockInput.pressArrow('down');
+        for (let i = 0; i < 6; i++) view.mockInput.pressArrow('down');
       });
       await view.press(() => view.mockInput.pressEnter());
       const bundle = view.captureCharFrame();

@@ -860,7 +860,7 @@ export function Dashboard({
   const fit = fitView(width, height);
   // PROTOTYPE H: the folder tabs' tops and labels take two rows from every view.
   const protoFolder = protoAt === 'folder';
-  const protoRows = fit.rows - (protoFolder ? FOLDER_ROWS - CARD_BORDER : 0);
+  const protoRows = fit.rows - (protoFolder ? FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS : 0);
   const split = drawerOpen ? drawerSplit(protoRows) : { drawer: 0, gap: 0, table: protoRows };
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
@@ -925,9 +925,7 @@ export function Dashboard({
   const tableSpan = protoInHeader
     ? split.table
     : protoFolder
-      ? split.table -
-        (CARD_BORDER_ROWS + CARD_HEADER_ROWS - CARD_HEADER_ROWS) -
-        (fit.detail ? CARD_BORDER_ROWS : 0)
+      ? split.table - (CARD_BORDER_ROWS + CARD_HEADER_ROWS - CARD_HEADER_ROWS)
       : protoAt === 'wrap'
         ? split.table +
           CARD_HEADER_ROWS -
@@ -1683,7 +1681,8 @@ export function Dashboard({
       headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)),
       headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)),
     ) + CARD_FRAME_CELLS;
-  const protoSelectedOuter = tableContent - protoUpdateOuter - CONTROL_GAP;
+  const protoSelectedOuter =
+    tableContent + (protoFolder ? CARD_FRAME_CELLS : 0) - protoUpdateOuter - CONTROL_GAP;
   const selectedWidth = protoWrap ? protoSelectedOuter - CARD_FRAME_CELLS : tableContent;
   const selectedRows = onBundles
     ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
@@ -1782,7 +1781,19 @@ export function Dashboard({
         </text>
       )}
       {fit.detail ? null : protoUpdateButtons}
-      {counterText === '' ? null : (
+      {protoFolder ? (
+        windowSays ? null : (
+          <ActivityLine
+            line={shownActivity}
+            spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+            width={Math.max(
+              0,
+              tableContent - CARD_FRAME_CELLS - segmentCells(segments) - CONTROL_GAP,
+            )}
+            colors={theme}
+          />
+        )
+      ) : counterText === '' ? null : (
         <text wrapMode="none" fg={theme.muted}>
           {`${spaces(CONTROL_GAP)}${counterText}`}
         </text>
@@ -1839,6 +1850,7 @@ export function Dashboard({
       <Card
         title={protoFolder ? undefined : cardTitle}
         openTop={protoFolder}
+        bottomTitle={protoFolder && table && counterText !== '' ? ` ${counterText} ` : undefined}
         focused={!scrolling}
         rows={tableCardRows}
         gap={
@@ -1962,7 +1974,55 @@ export function Dashboard({
           </>
         )}
       </Card>
-      {detail && protoWrap ? (
+      {detail && protoWrap && protoFolder ? (
+        <box marginTop={fit.gap} flexShrink={0}>
+          <box flexDirection="row" height={DETAIL_ROWS} flexShrink={0}>
+            <box width={protoSelectedOuter} flexDirection="column" flexShrink={0}>
+              <SelectedCard
+                lines={DETAIL_LINES}
+                width={selectedWidth}
+                gap={0}
+                colors={theme}
+                head={selectedRows.head}
+                rest={selectedRows.rest}
+              />
+            </box>
+            <box
+              width={protoUpdateOuter}
+              marginLeft={CONTROL_GAP}
+              flexDirection="column"
+              flexShrink={0}
+            >
+              <Card
+                title="Actions"
+                rows={DETAIL_LINES + DIVIDER_ROWS}
+                focused={false}
+                colors={theme}
+              >
+                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+                  <HeaderButton
+                    label={updateLabel}
+                    cap={capFor(BUTTON_KEYS.update)}
+                    live={canUpdate}
+                    colors={theme}
+                    onPress={() => pressButton(BUTTON_KEYS.update)}
+                  />
+                </box>
+                <box height={DIVIDER_ROWS} flexShrink={0} />
+                <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+                  <HeaderButton
+                    label={updateAllLabel}
+                    cap={capFor(BUTTON_KEYS.updateAll)}
+                    live={outdated.length > 0 && running === undefined}
+                    colors={theme}
+                    onPress={() => pressButton(BUTTON_KEYS.updateAll)}
+                  />
+                </box>
+              </Card>
+            </box>
+          </box>
+        </box>
+      ) : detail && protoWrap ? (
         <Card rows={DETAIL_ROWS} focused={false} gap={fit.gap} colors={theme}>
           <box flexDirection="row" height={DETAIL_ROWS} flexShrink={0}>
             <box width={protoSelectedOuter} flexDirection="column" flexShrink={0}>
@@ -2076,9 +2136,9 @@ export function Dashboard({
         {protoFolder ? (
           <CrumbBar
             parts={[
-              { text: 'macup', fill: theme.good },
+              { text: '\uF8FF MACUP', fill: theme.accent },
               { text: `${plugins.length} PLUGINS`, fill: theme.muted },
-              { text: label, fill: theme.accent },
+              { text: label, fill: theme.pillSelected ?? theme.selection },
             ]}
             buttons={WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY || infoHere).map(
               ([label, cap]) => ({
@@ -2152,7 +2212,7 @@ export function Dashboard({
             onView={drawer.viewFrom}
           />
         ) : null}
-        {windowSays ? (
+        {protoFolder ? null : windowSays ? (
           <box height={ACTIVITY_ROWS} flexShrink={0} />
         ) : (
           <ActivityLine

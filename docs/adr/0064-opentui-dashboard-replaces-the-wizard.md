@@ -263,3 +263,7 @@ The top bar amendment showed the `macup` pill only in the cells the tabs and but
 - Under 100 columns the pill still hides, as the top bar amendment sets.
 
 Alternatives considered: give the pill its room before the buttons' words. Rejected for the reason the top bar amendment gives: it would turn the buttons' words into keys at widths where they show today. A clipped tab stays one click or one key away behind the arrows, and a key cap in place of a word hides what the button does.
+
+## Amendment: a first-run wizard as a window (2026-12-07, #673)
+
+ADR 0096 brings a wizard back, as a floating window of the Dashboard rather than a chain of prompts. When bare `macup` finds no applist at the default path, the Dashboard opens with the wizard on top. It scans the plugins a person ticks, offers the starter bundles, writes the applist and installs the bundles in the Update window. A `--applist` that names a missing file stays an error, and under a pipe bare `macup` still prints its one-line hint.

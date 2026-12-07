@@ -31,6 +31,9 @@
 // finds a piece of text in the frame and says the colours and attributes its
 // cells are drawn in, from the renderer's cell buffer.
 //
+// A dashboard can open on a first run (#673): no applist on disk, and the
+// first-run wizard over it, its writes landing in the same sandbox.
+//
 // A dashboard can take its keys over the kitty keyboard protocol, as the
 // Dashboard asks a terminal for it, so a test can hold Alt down and let it go
 // (#535). A theme that c or C picks is saved through the same store, unless
@@ -47,8 +50,9 @@ import { openAdoptedSet } from '../src/bundles/adopted';
 import { statePath } from '../src/bundles/state';
 import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
 import { bundlesDir } from '../src/config/paths';
+import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
-import { loadBundles } from '../src/dashboard/bundles';
+import { homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
@@ -371,6 +375,8 @@ export interface RenderOptions {
   readonly themeFromFlag?: boolean;
   /** Whether the terminal takes no colour, so every theme draws as mono. */
   readonly plain?: boolean;
+  /** Whether no applist is on disk, so the first-run wizard opens over the Dashboard (#673). */
+  readonly firstRun?: boolean;
 }
 
 /** The kitty protocol's left Alt key, pressed and let go. */
@@ -395,7 +401,11 @@ export async function renderDashboard(width: number, height: number, options: Re
     platform: 'darwin',
     onPath: (bin) => fixtures.onPath(bin),
   });
-  const store = await writeApplistStore(dir, options.applist ?? APPLIST);
+  const applistPath = join(dir, 'applist.yaml');
+  const store = options.firstRun
+    ? new ConfigStore({ applistPath, backupDir: join(dir, 'backups') })
+    : await writeApplistStore(dir, options.applist ?? APPLIST);
+  if (options.firstRun) await store.load();
   const env = {
     XDG_CONFIG_HOME: join(dir, 'config'),
     XDG_STATE_HOME: join(dir, 'state'),
@@ -455,7 +465,16 @@ export async function renderDashboard(width: number, height: number, options: Re
   // The verbs stream through the session's sink, as the CLI's runner does
   // while the dashboard is open.
   const streaming = new StreamingExecRunner(runner);
-  const session = new DashboardSession({
+  // The wizard's availability checks run no command, so they wait behind the
+  // gate here, as the checks do, and land when the test lets them (#673).
+  class GatedSession extends DashboardSession {
+    override availability(id: string) {
+      const outcome = runner.wait().then(() => super.availability(id));
+      inFlight.push(outcome);
+      return outcome;
+    }
+  }
+  const session = new GatedSession({
     plugins: registry,
     exec: streaming,
     signal,
@@ -505,6 +524,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       {...(options.themeFromFlag ? {} : { saveTheme })}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
+      {...(options.firstRun ? { wizard: { applistPath: homeRelative(applistPath, dir) } } : {})}
     />,
     {
       width,
@@ -665,6 +685,40 @@ export const NO_SYSTEM_UPDATES: readonly FixtureEntry[] = [
     },
   },
 ];
+
+/** What brew says as cli-essentials installs (#673): each formula installs, and the doctor is content. */
+const STARTER_INSTALLS: readonly FixtureEntry[] = [
+  ...['git', 'gh', 'jq', 'ripgrep', 'fd', 'bat', 'fzf', 'eza', 'zoxide', 'tmux'].map((name) => ({
+    cmd: 'brew',
+    args: ['install', name],
+    result: { stdout: `==> Pouring ${name}\n`, stderr: '', exitCode: 0 },
+  })),
+  { cmd: 'brew', args: ['doctor'], result: { stdout: '', stderr: '', exitCode: 0 } },
+];
+
+/**
+ * The first-run wizard's fixture (#673): no applist on disk, and brew, npm
+ * and pnpm on PATH. pnpm has no recording, so its scan fails, and mas, pip3,
+ * go and cargo are missing, so their plugins are unavailable.
+ */
+export const FIRST_RUN: RenderOptions = {
+  firstRun: true,
+  missing: ['mas', 'pip3', 'go', 'cargo'],
+  fixtures: STARTER_INSTALLS,
+};
+
+/**
+ * Let the wizard's first work answer, then press enter `times` times, each
+ * step's work held until the press lands and then let answer.
+ */
+export async function wizardOn(view: View, times: number): Promise<void> {
+  await view.answer();
+  for (let i = 0; i < times; i++) {
+    view.hold();
+    await view.press(() => view.mockInput.pressEnter());
+    await view.answer();
+  }
+}
 
 /** Move `tabs` tabs to the right. */
 export const tabTo = (view: View, tabs: number) =>

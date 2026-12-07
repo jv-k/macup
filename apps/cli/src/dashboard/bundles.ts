@@ -121,7 +121,8 @@ export interface BundleLoadInput extends AdoptedMachine {
   readonly store: AdoptedSource;
 }
 
-const homeRelative = (path: string, home: string): string =>
+/** `path` from the home directory as `~`, as the bundles tab and the first-run wizard name a file. */
+export const homeRelative = (path: string, home: string): string =>
   path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
 
 function sourceLabel(source: BundleSource): BundleSourceLabel {

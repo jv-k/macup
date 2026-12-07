@@ -13,6 +13,10 @@
  * A verb that changes `bundles:`, `state.yaml` or the applist's lists opens
  * the next round, which prints nothing (ADR 0093).
  *
+ * With no applist at the default path, the first-run wizard opens over the
+ * Dashboard (#673, ADR 0096). The check runs before the store loads, and a
+ * named applist that is missing stays the store's error (ADR 0044).
+ *
  * The renderer asks for the kitty keyboard protocol, so Alt shows each key
  * (#535). A theme that c or C picks is saved as the applist's `ui.theme`
  * through the store, unless `--theme` chose the run's theme.
@@ -20,6 +24,7 @@
  * @module
  */
 
+import { existsSync } from 'node:fs';
 import { createCliRenderer } from '@opentui/core';
 import { createRoot } from '@opentui/react';
 import type { CliDeps } from '../cli/types';
@@ -28,7 +33,7 @@ import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { type ThemeName, currentTheme, roundPills, themeColors } from '../ui/theme';
 import { Dashboard } from './app';
-import { loadBundles } from './bundles';
+import { homeRelative, loadBundles } from './bundles';
 import { checkBackend } from './checks';
 import { copyText } from './clipboard';
 import { authorizeOnNormalScreen } from './elevate';
@@ -38,9 +43,13 @@ import { DashboardSession } from './session';
 import { openGitHub } from './star';
 import { buildTabs } from './tabs';
 import { themeSaver } from './theme-cycle';
+import { opensWizard } from './wizard';
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps): Promise<void> {
+  // Read before the store loads, which never writes a missing applist.
+  const paths = deps.resolvePaths();
+  const firstRun = opensWizard(paths, existsSync);
   const store = await deps.getStore();
   // The table, the badges and the plans read the adopted bundles too (#81),
   // and the first round's warnings print here, before the screen is taken
@@ -65,7 +74,7 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
   // unavailable.
   const bundleDeps = {
     store,
-    applistPath: deps.resolvePaths().applistPath,
+    applistPath: paths.applistPath,
     env: deps.env,
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
@@ -146,6 +155,9 @@ export async function openDashboard(deps: CliDeps): Promise<void> {
           plain={!deps.color}
           roundPills={roundPills()}
           onQuit={quit}
+          {...(firstRun
+            ? { wizard: { applistPath: homeRelative(paths.applistPath, deps.home) } }
+            : {})}
         />,
       );
     });

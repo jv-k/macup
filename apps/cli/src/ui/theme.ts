@@ -602,29 +602,30 @@ export function nearest256(r: number, g: number, b: number): number {
 }
 
 /**
- * One colour parameter at a colour depth: kept on a terminal that draws
- * 24-bit colour, else, when it is 24-bit, foreground or background, the
- * nearest of xterm's 256. A parameter that names the terminal's palette is
- * kept. The depth defaults to the run's, as {@link setTrueColor} set it, so
- * the wordmark, which is no theme role, falls back as the theme does (#582).
+ * One colour parameter for a terminal of 256 colours: a 24-bit one,
+ * foreground or background, as the nearest of xterm's 256. A parameter that
+ * names the terminal's palette, or none, is kept.
  */
-export function atDepth(params: string, truecolor: boolean = activeTrueColor): string {
-  if (truecolor) return params;
+export function params256(params: string): string {
   const [first, mode, r, g, b] = params.split(';').map(Number);
   if ((first !== 38 && first !== 48) || mode !== 2) return params;
   return `${first};5;${nearest256(r ?? 0, g ?? 0, b ?? 0)}`;
 }
 
 /**
- * A theme's colours for a terminal of 256 colours (#446): each parameter
- * {@link atDepth} 256 colours.
+ * One colour parameter at the run's colour depth, as {@link setTrueColor}
+ * set it: kept on a terminal that draws 24-bit colour, else
+ * {@link params256}. For a colour that is no theme role, such as the
+ * wordmark's gradient (#582).
  */
+export function atRunDepth(params: string): string {
+  return activeTrueColor ? params : params256(params);
+}
+
+/** A theme's colours for a terminal of 256 colours (#446): each parameter as {@link params256} maps it. */
 export function fallback256(colors: Readonly<Record<Role, string>>): Record<Role, string> {
   return Object.fromEntries(
-    (Object.entries(colors) as [Role, string][]).map(([role, params]) => [
-      role,
-      atDepth(params, false),
-    ]),
+    (Object.entries(colors) as [Role, string][]).map(([role, params]) => [role, params256(params)]),
   ) as Record<Role, string>;
 }
 

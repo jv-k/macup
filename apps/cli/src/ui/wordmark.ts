@@ -8,7 +8,7 @@
  * @module
  */
 
-import { WORDMARK_STOPS, atDepth, rgbParams } from './theme';
+import { WORDMARK_STOPS, atRunDepth, rgbParams } from './theme';
 
 /** One drawn cell of the brand: its character and its colour, as an SGR parameter. */
 export interface BrandCell {
@@ -39,7 +39,7 @@ function gradient(k: number, span: number): string {
   const f = at - i;
   const [a, b] = [channels(WORDMARK_STOPS[i] as string), channels(WORDMARK_STOPS[i + 1] as string)];
   const [r = 0, g = 0, bl = 0] = a.map((v, n) => v + ((b[n] as number) - v) * f);
-  return atDepth(rgbParams(r, g, bl));
+  return atRunDepth(rgbParams(r, g, bl));
 }
 
 /** The wordmark's rows, each cell in its colour along the diagonal gradient. */

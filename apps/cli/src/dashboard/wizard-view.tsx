@@ -11,7 +11,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { DetectedGroup } from '../plugins/detect';
-import { LinesView } from './doctor';
+import { LinesView, type ViewLine } from './doctor';
 import { WINDOW_BLOCK_GAP, WINDOW_BORDER } from './layout';
 import type { Palette } from './pill';
 import type { DashboardSession } from './session';
@@ -25,6 +25,7 @@ import {
   landAvailability,
   landScan,
   newWizard,
+  scanEach,
   starterEntries,
   wizardKey,
   wizardLines,
@@ -107,21 +108,60 @@ export function useWizard(session: DashboardSession, opens: boolean, ends: Wizar
       return ends.skip();
     }
     setWizard(next);
-    if (effect?.kind === 'scan') {
-      const mine = ++round.current;
-      for (const id of effect.backends) {
-        void session.scan(id).then((outcome) => {
-          if (round.current === mine)
-            setWizard((w) => (w === undefined ? w : landScan(w, id, outcome)));
-        });
-      }
-    }
+    if (effect?.kind === 'scan')
+      scanEach(
+        round,
+        effect.backends,
+        (id) => session.scan(id),
+        (id, outcome) => setWizard((w) => (w === undefined ? w : landScan(w, id, outcome))),
+      );
   };
 
   return { wizard, glances, key };
 }
 
-/** The wizard's window, centred on `screen`, as wide as the small windows and as tall as its step. */
+/**
+ * A window of the lines `draw` makes at its inner width, centred on `screen`,
+ * as wide as the small windows and as tall as its lines. The wizard's window
+ * and the rescan window (`rescan-view.tsx`) are both one.
+ */
+export function ScanWindow({
+  title,
+  draw,
+  screen,
+  colors,
+  onClose,
+}: {
+  title: string;
+  draw: (width: number) => readonly ViewLine[];
+  screen: Screen;
+  colors: Palette;
+  onClose: () => void;
+}): ReactNode {
+  const width = innerCells(smallWindowWidth(screen.width));
+  const lines = draw(width);
+  const box = contentBox(width, lines.length + 2 * WINDOW_BLOCK_GAP, screen);
+  // A screen too short for every line shows the first ones.
+  const rows = Math.min(
+    lines.length,
+    Math.max(0, box.height - WINDOW_BORDER - 2 * WINDOW_BLOCK_GAP),
+  );
+  return (
+    <FloatingWindow
+      box={box}
+      screen={screen}
+      title={title}
+      hintsLive
+      colors={colors}
+      onClose={onClose}
+    >
+      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <LinesView lines={lines} top={0} rows={rows} colors={colors} />
+    </FloatingWindow>
+  );
+}
+
+/** The wizard's window, as tall as its step. */
 export function WizardWindow({
   wizard,
   glances,
@@ -143,26 +183,16 @@ export function WizardWindow({
   screen: Screen;
   colors: Palette;
 }): ReactNode {
-  const width = innerCells(smallWindowWidth(screen.width));
-  const lines = wizardLines(wizard, { applistPath, existing, width, spinner, names, glances });
-  const box = contentBox(width, lines.length + 2 * WINDOW_BLOCK_GAP, screen);
-  // A screen too short for the step shows its first lines.
-  const rows = Math.min(
-    lines.length,
-    Math.max(0, box.height - WINDOW_BORDER - 2 * WINDOW_BLOCK_GAP),
-  );
   // The wizard closes only through its own keys, so a click outside it does nothing.
   return (
-    <FloatingWindow
-      box={box}
-      screen={screen}
+    <ScanWindow
       title={wizardTitle(wizard.step)}
-      hintsLive
+      draw={(width) =>
+        wizardLines(wizard, { applistPath, existing, width, spinner, names, glances })
+      }
+      screen={screen}
       colors={colors}
       onClose={() => {}}
-    >
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <LinesView lines={lines} top={0} rows={rows} colors={colors} />
-    </FloatingWindow>
+    />
   );
 }

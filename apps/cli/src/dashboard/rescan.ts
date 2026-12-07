@@ -11,9 +11,9 @@
  * Dashboard to track the accepted lists, and `esc` or `q` closes the window
  * with nothing written. While a verb or a check runs, both entries are faint.
  *
- * The rows, the keys and the lines are the wizard's Scan step (`wizard.ts`),
- * so the two read the same. Imports nothing from OpenTUI, so it is tested
- * under vitest (ADR 0066).
+ * The rows, the keys, the cursor's moves and the lines are the wizard's Scan
+ * step (`wizard.ts`), so the two read the same. Imports nothing from OpenTUI,
+ * so it is tested under vitest (ADR 0066).
  *
  * @module
  */
@@ -21,7 +21,6 @@
 import type { DetectedGroup } from '../plugins/detect';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import type { MenuEntry } from './actions';
-import { scrollKey } from './scroll';
 // A type import, erased at run time, so OpenTUI stays out of this module.
 import type { ViewLine } from './window-lines';
 import {
@@ -31,6 +30,7 @@ import {
   acceptedGroups,
   fitLine,
   landScan,
+  moveCursor,
   scanLines,
   scanning,
   toggleScan,
@@ -98,13 +98,7 @@ export function rescanKey(r: Rescan, key: WizardKey, page: number): RescanStepRe
     return groups.length === 0 ? { rescan: undefined } : { rescan: undefined, track: groups };
   }
   if (key.name === 'space') return { rescan: toggleScan(r) };
-  const moved = scrollKey(
-    { name: key.name, shift: key.shift === true },
-    r.cursor,
-    r.scans.size,
-    page,
-  );
-  return { rescan: moved === undefined ? r : { ...r, cursor: moved } };
+  return { rescan: moveCursor(r, key, r.scans.size, page) };
 }
 
 /** The keys the rescan answers to now, for the key map's hint line (`keymap.ts`). */

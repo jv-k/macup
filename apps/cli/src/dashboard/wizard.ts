@@ -330,13 +330,22 @@ export function wizardKey(w: Wizard, key: WizardKey, page: number): WizardStepRe
     return { wizard: back === undefined ? w : onStep(w, back) };
   }
   if (key.name === 'space') return { wizard: toggle(w) };
-  const moved = scrollKey(
-    { name: key.name, shift: key.shift === true },
-    w.cursor,
-    listLength(w),
-    page,
-  );
-  return { wizard: moved === undefined ? w : { ...w, cursor: moved } };
+  return { wizard: moveCursor(w, key, listLength(w), page) };
+}
+
+/**
+ * `w` with its cursor where `key` moves it in a list of `length` rows, paging
+ * by `page`, or `w` as it was when the key does not move. The wizard's steps
+ * and the rescan window (`rescan.ts`) move through it.
+ */
+export function moveCursor<T extends { readonly cursor: number }>(
+  w: T,
+  key: WizardKey,
+  length: number,
+  page: number,
+): T {
+  const moved = scrollKey({ name: key.name, shift: key.shift === true }, w.cursor, length, page);
+  return moved === undefined ? w : { ...w, cursor: moved };
 }
 
 /** `w` with one plugin's availability landed. */
@@ -357,6 +366,27 @@ export function landScan<T extends Pick<ScanPick, 'scans'>>(
 ): T {
   if (w.scans.get(id)?.kind !== 'scanning') return w;
   return { ...w, scans: new Map(w.scans).set(id, outcome) };
+}
+
+/**
+ * Scan each of `backends` through `scan`, and hand each outcome to `land`
+ * while `round` is still the round this call starts. A later call starts a
+ * new round, so a scan the person left, by Back or by closing the window,
+ * lands nowhere. The wizard's Scan step and the rescan window both scan
+ * through it.
+ */
+export function scanEach<O>(
+  round: { current: number },
+  backends: readonly string[],
+  scan: (id: string) => Promise<O>,
+  land: (id: string, outcome: O) => void,
+): void {
+  const mine = ++round.current;
+  for (const id of backends) {
+    void scan(id).then((outcome) => {
+      if (round.current === mine) land(id, outcome);
+    });
+  }
 }
 
 /** The preview at the cursor's bundle, summed for the detail line. */

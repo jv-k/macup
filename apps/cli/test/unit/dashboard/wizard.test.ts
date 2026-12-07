@@ -10,6 +10,7 @@ import {
   landScan,
   newWizard,
   opensWizard,
+  scanEach,
   starterEntries,
   wizardKey,
   wizardLines,
@@ -156,6 +157,29 @@ describe('starterEntries', () => {
       ['cli-essentials', 10, true],
       ['design', 3, true],
       ['web-dev', 7, true],
+    ]);
+  });
+});
+
+// Catches a scan from a round the person left landing over the new round's
+// rows: the wizard's Back then Scan again, or a rescan closed and reopened.
+describe('scanEach', () => {
+  it("lands each of the round's outcomes, and drops one from a round since replaced", async () => {
+    const round = { current: 0 };
+    const pending = new Map<string, (outcome: string) => void>();
+    const scan = (id: string) => new Promise<string>((done) => pending.set(id, done));
+    const landed: [string, string][] = [];
+    const land = (id: string, outcome: string) => landed.push([id, outcome]);
+    scanEach(round, ['brew'], scan, land);
+    const stale = pending.get('brew');
+    scanEach(round, ['brew', 'npm'], scan, land);
+    stale?.('old');
+    pending.get('npm')?.('npm found');
+    pending.get('brew')?.('brew found');
+    await new Promise((settle) => setTimeout(settle, 0));
+    expect(landed).toEqual([
+      ['npm', 'npm found'],
+      ['brew', 'brew found'],
     ]);
   });
 });

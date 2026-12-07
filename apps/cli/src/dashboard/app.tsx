@@ -529,7 +529,8 @@ function detailStrip({
   const pad = spaces(TAG_PADDING);
   let room = width;
   const tags: ReactNode[] = [];
-  for (const [word, role] of rowTags(row, marked)) {
+  // PROTOTYPE H: the marked count no longer shows here.
+  for (const [word, role] of rowTags(row, 0)) {
     const cells = visualWidth(word) + 2 * TAG_PADDING + (tags.length > 0 ? TAG_GAP : 0);
     if (cells > room) break;
     room -= cells;
@@ -1628,9 +1629,7 @@ export function Dashboard({
       headerButtonCells('Install', 'i'),
       headerButtonCells('Back out', 'x'),
       headerButtonCells('Untrack', 't'),
-    ) +
-    ROUND_CAP_CELLS +
-    CARD_FRAME_CELLS;
+    ) + CARD_FRAME_CELLS;
   const protoSelectedOuter = content + CARD_FRAME_CELLS - protoUpdateOuter - CONTROL_GAP;
   const selectedWidth = protoWrap ? protoSelectedOuter - CARD_FRAME_CELLS : content;
   const selectedRows = onBundles
@@ -1663,6 +1662,14 @@ export function Dashboard({
       />
     </>
   );
+  // PROTOTYPE H: the bundles tab read no bundle at all.
+  const protoNoBundles =
+    onBundles &&
+    bundleState.step !== 'idle' &&
+    bundleState.step !== 'loading' &&
+    bundleState.step !== 'failed' &&
+    bundleView.open === undefined &&
+    bundleView.rows.length === 0;
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
@@ -1675,6 +1682,12 @@ export function Dashboard({
           faint
           round
         />
+      ) : null}
+      {protoNoBundles ? (
+        <text wrapMode="none">
+          <span fg={theme.bad}>{'✕ '}</span>
+          <span fg={theme.muted}>No bundles defined</span>
+        </text>
       ) : null}
       {filter.value === '' ? null : (
         <box marginLeft={trackable ? CONTROL_GAP : 0} flexShrink={0}>

@@ -300,18 +300,21 @@ export function WindowButton({
   return (
     <text wrapMode="none" onMouseDown={onPress}>
       <AltCap cap={cap} colors={colors} />
+      {colors.cap === undefined ? null : <span fg={colors.cap}>{GLYPHS.pillLeft}</span>}
       <span fg={colors.text} bg={colors.cap} attributes={TextAttributes.BOLD}>
         {colors.cap === undefined
           ? `${GLYPHS.capLeft}${label}${GLYPHS.capRight}`
           : `${pad}${label}${pad}`}
       </span>
+      {colors.cap === undefined ? null : <span fg={colors.cap}>{GLYPHS.pillRight}</span>}
     </text>
   );
 }
 
 /** Cells a {@link WindowButton} takes, its Alt key cap included when it shows one. */
 export const windowButtonCells = (label: string, cap?: string): number =>
-  altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
+  // PROTOTYPE H: plus the button's two round ends.
+  2 + altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
 
 /**
  * The System window (#446): the machine's facts as a card of two columns,

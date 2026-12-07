@@ -422,7 +422,26 @@ export function BundleTabBody({
   const { open } = view;
   if (open === undefined) {
     const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, width);
-    if (view.rows.length === 0) return blank(NO_BUNDLES, rows);
+    // PROTOTYPE H: the Display card says there are none; the body shows a NONE pill in its middle.
+    if (view.rows.length === 0)
+      return (
+        <box
+          width={width}
+          height={rows}
+          flexDirection="column"
+          justifyContent="center"
+          alignItems="center"
+          flexShrink={0}
+        >
+          <text wrapMode="none">
+            <span fg={colors.pillMuted}>{GLYPHS.pillLeft}</span>
+            <span fg={colors.muted} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
+              {' NONE '}
+            </span>
+            <span fg={colors.pillMuted}>{GLYPHS.pillRight}</span>
+          </text>
+        </box>
+      );
     return (
       <>
         <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />

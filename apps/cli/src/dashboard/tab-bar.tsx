@@ -230,7 +230,7 @@ export function HeaderButton({
   colors,
   onPress,
   fill,
-  round = false,
+  round = true,
   width,
 }: {
   /** PROTOTYPE: the cells the button takes, its label centred in them. */

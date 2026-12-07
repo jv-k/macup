@@ -33,7 +33,7 @@
  * @module
  */
 
-import { TextAttributes } from '@opentui/core';
+import { type ColorInput, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
@@ -100,7 +100,10 @@ function Button({
   return (
     <text wrapMode="none" onMouseDown={onPress}>
       <AltCap cap={cap} colors={colors} />
+      {/* PROTOTYPE H: round ends. */}
+      <span fg={(style as { bg?: ColorInput }).bg ?? colors.pillSelected}>{GLYPHS.pillLeft}</span>
       <span {...style}>{`${pad}${label}${pad}`}</span>
+      <span fg={(style as { bg?: ColorInput }).bg ?? colors.pillSelected}>{GLYPHS.pillRight}</span>
     </text>
   );
 }
@@ -152,7 +155,7 @@ function ConfirmDialog({
       ] as const
     ).reduce(
       (sum, [label, cap]) =>
-        sum + altCapCells(cap) + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
+        sum + 2 + altCapCells(cap) + visualWidth(label) + 2 * DIALOG_BUTTON_PADDING,
       0,
     ) + DIALOG_BUTTON_GAP;
   const box = contentBox(

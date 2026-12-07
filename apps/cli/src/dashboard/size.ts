@@ -296,7 +296,8 @@ export const pointedPillCells = (text: string): number =>
 
 /** Cells a header button takes around its `label`: its padding, and its Alt key cap when it shows one. */
 export const headerButtonCells = (label: string, cap?: string): number =>
-  altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING;
+  // PROTOTYPE H: plus the button's two round ends.
+  2 + altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING;
 
 /** A window button in the top bar: its word, and its key cap, the short form a narrow bar shows. */
 export interface BarForm {

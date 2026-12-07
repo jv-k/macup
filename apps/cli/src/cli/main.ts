@@ -294,10 +294,9 @@ const KNOWN_TOP_LEVEL_FLAGS = new Set<string>(
 );
 
 /**
- * Reject the first top-level flag in `rawArgs` that macup does not know.
- *
- * The root command's run() calls it before falling through to the dashboard.
- * It is exported so a test can see the thrown error's class, which the error
+ * Reject the first top-level flag in `rawArgs` that macup does not know. The
+ * root command's run() calls it before falling through to the dashboard, and
+ * it is exported so a test can see the thrown error's class, which the error
  * boundary reads and `main()` hides (#614).
  * @param rawArgs the root command's raw args, after the global flags are stripped.
  * @param subCommands the names of the top-level subcommands, for the hint that

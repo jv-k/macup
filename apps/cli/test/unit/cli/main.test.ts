@@ -96,7 +96,7 @@ describe('main', () => {
 // here, where the thrown error is.
 describe('rejectUnknownTopLevelFlag', () => {
   it('throws an ErrUsage with exit code 1 for a top-level flag macup does not know', () => {
-    const reject = () => rejectUnknownTopLevelFlag(['--bogus'], ['brew', 'restore']);
+    const reject = () => rejectUnknownTopLevelFlag(['--bogus'], []);
 
     expect(reject).toThrow(ErrUsage);
     expect(reject).toThrow(expect.objectContaining({ exitCode: 1 }));

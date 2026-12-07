@@ -231,6 +231,8 @@ export function CrumbBar({
     cap: string;
     /** Whether it is switched on, filled as the selected row is. */
     on?: boolean;
+    /** A live fill of its own, as the quit button's red. */
+    fill?: ColorInput | undefined;
     onPress: (event: MouseEvent) => void;
   }[];
   alt: boolean;
@@ -247,7 +249,7 @@ export function CrumbBar({
           <HeaderButton
             label={b.label}
             cap={alt && b.cap !== b.label ? b.cap : undefined}
-            fill={b.on === true ? 'selected' : undefined}
+            fill={b.fill ?? (b.on === true ? 'selected' : undefined)}
             live
             colors={colors}
             onPress={(event) => b.onPress(event)}

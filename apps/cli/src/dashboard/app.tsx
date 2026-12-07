@@ -174,8 +174,6 @@ import {
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
 import { PackageLine } from './package-line';
 import type { Palette } from './pill';
-import { type RefreshId, refreshEntries } from './rescan';
-import { RescanWindow, useRescan } from './rescan-view';
 import {
   CentrePill,
   CrumbBar,
@@ -186,6 +184,8 @@ import {
   InfoTab,
   filterPillCells,
 } from './proto-folder';
+import { type RefreshId, refreshEntries } from './rescan';
+import { RescanWindow, useRescan } from './rescan-view';
 import {
   type Activity,
   type Row,
@@ -952,7 +952,10 @@ export function Dashboard({
   // The shortcuts bar gives its row back while it hides (it shows over the
   // bottom row while Alt is held).
   const protoRows =
-    fit.rows - (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS) + (keysPinned ? 0 : HINT_ROWS);
+    fit.rows -
+    (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS) +
+    (keysPinned ? 0 : HINT_ROWS) +
+    fit.barGap;
   const split = drawerOpen ? drawerSplit(protoRows) : { drawer: 0, gap: 0, table: protoRows };
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
@@ -1003,7 +1006,7 @@ export function Dashboard({
   // table's rows; its own row is the one the header row had.
   const protoTable = tabId !== BUNDLES_TAB && search.overlay === undefined;
   const tableSpan = protoTable
-    ? split.table - CARD_BORDER_ROWS + (fit.detail ? PROTO_BOTTOM_GAIN : 0)
+    ? split.table - CARD_BORDER_ROWS + (fit.detail ? PROTO_BOTTOM_GAIN + fit.gap : 0)
     : split.table;
   const [first, moveView] = useMovableWindow(at, tableSpan, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
@@ -1066,7 +1069,7 @@ export function Dashboard({
     split.table +
     CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS +
-    (fit.detail ? PROTO_BOTTOM_GAIN : 0) -
+    (fit.detail ? PROTO_BOTTOM_GAIN + fit.gap : 0) -
     PROTO_DISPLAY_ROWS;
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
@@ -1593,7 +1596,7 @@ export function Dashboard({
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
   const cardRows = detail
-    ? CARD_HEADER_ROWS + TABLE_HEAD_ROWS + split.table + PROTO_BOTTOM_GAIN
+    ? CARD_HEADER_ROWS + TABLE_HEAD_ROWS + split.table + PROTO_BOTTOM_GAIN + fit.gap
     : overlayRows(fit, split.table);
   const tableCardRows = cardRows;
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
@@ -1889,7 +1892,7 @@ export function Dashboard({
   // these only, and the bottom cards keep the whole width under both.
   const topCards = (
     <>
-      <box marginTop={fit.barGap} flexShrink={0}>
+      <box flexShrink={0}>
         <FolderTabs
           tabs={tabs}
           marks={tabs.map((t) =>
@@ -2065,8 +2068,15 @@ export function Dashboard({
       ];
   const protoButtonCells = protoUpdateOuter - CARD_FRAME_CELLS;
   const bottomCards = detail ? (
-    <Card title="Actions" rows={CARD_HEADER_ROWS} focused={false} gap={fit.gap} colors={theme}>
+    <Card title="Actions" rows={CARD_HEADER_ROWS} focused={false} gap={0} colors={theme}>
       <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+        <HeaderButton
+          width={protoButtonCells}
+          label="Rescan"
+          live={!busy}
+          colors={theme}
+          onPress={() => runRefresh('rescan')}
+        />
         <box flexGrow={1} />
         {protoActions.map((b, n) => (
           <box key={b.key} marginLeft={n === 0 ? 0 : CONTROL_GAP} flexShrink={0}>
@@ -2098,7 +2108,7 @@ export function Dashboard({
   const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), screen);
   const infoSize = infoFloats
     ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
-    : tableCardRows + (detail ? fit.gap + CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0);
+    : tableCardRows + (detail ? CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0);
   const lastInfoTop = Math.max(0, infoView.length - infoSize);
   const infoFirst = Math.min(infoTop, lastInfoTop);
   const infoScroll = scrollable(
@@ -2151,6 +2161,7 @@ export function Dashboard({
                 pressButton(cap);
               },
             })),
+            { label: '✕', cap: '✕', fill: theme.bad, onPress: () => onQuit() },
           ]}
           alt={alt}
           roundPills={roundPills}
@@ -2163,7 +2174,7 @@ export function Dashboard({
               {bottomCards}
             </box>
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
-              <box marginTop={fit.barGap} flexShrink={0}>
+              <box flexShrink={0}>
                 <InfoTab
                   name={infoSubject?.name ?? ''}
                   width={sideCells}

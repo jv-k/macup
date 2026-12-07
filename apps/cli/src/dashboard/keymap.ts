@@ -256,7 +256,7 @@ export type Action =
   | { readonly kind: 'actions-close' }
   /** y in Update all's dialog, which confirms it. */
   | { readonly kind: 'confirm-all' }
-  /** In either confirm dialog: enter presses the focused button, an arrow moves the focus. */
+  /** In either confirm dialog: enter presses the focused button, an arrow or tab moves the focus. */
   | { readonly kind: 'press-dialog' }
   | { readonly kind: 'dialog-focus' }
   /** y in Uninstall's dialog (#534), which removes the packages it lists. */

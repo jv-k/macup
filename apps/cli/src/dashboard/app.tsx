@@ -1933,13 +1933,13 @@ export function Dashboard({
                       {
                         label: updateLabel,
                         key: BUTTON_KEYS.update,
-                        fill: 'selected' as const,
+                        fill: theme.good,
                         live: canUpdate,
                       },
                       {
                         label: updateAllLabel,
                         key: BUTTON_KEYS.updateAll,
-                        fill: theme.bad,
+                        fill: 'selected' as const,
                         live: outdated.length > 0 && running === undefined,
                       },
                       {

@@ -4646,63 +4646,6 @@ mono:
 "
 `;
 
-exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 80x24 1`] = `
-"monokai-modern: title #ffd866, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
-monokai: title #e6db74, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
-monokai-machine: title #ffed72, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
-monokai-octagon: title #ffd76d, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
-monokai-ristretto: title #f9cc6c, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
-nord: title #ebcb8b, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
-dracula: title #f1fa8c, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
-tokyo-night: title #e0af68, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
-one-dark: title #e5c07b, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
-solarized-dark: title #b58900, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
-basic: title #808000, $ #808080, command #ffffff, ==> heading #808000, output #808080
-high-contrast: title #ffff00, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
-mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   9   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
-24   SHORTCUTS                                                           esc Close 
-"
-`;
-
-exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 120x40 1`] = `
-"monokai-modern: title #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
-monokai: title #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
-monokai-machine: title #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
-monokai-octagon: title #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
-monokai-ristretto: title #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
-nord: title #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
-dracula: title #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
-tokyo-night: title #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
-one-dark: title #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
-solarized-dark: title #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
-basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
-high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
-mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
-40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
-"
-`;
-
-exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 200x60 1`] = `
-"monokai-modern: title #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
-monokai: title #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
-monokai-machine: title #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
-monokai-octagon: title #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
-monokai-ristretto: title #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
-nord: title #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
-dracula: title #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
-tokyo-night: title #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
-one-dark: title #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
-solarized-dark: title #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
-basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
-high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
-mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
- 1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                    macup    Info   Doctor   System   Help   About  
-60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
-"
-`;
-
 exports[`the gallery draws wizard, welcome at 80x24 1`] = `
 "  9  ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE   2›     D   S  
                                                                                 
@@ -5147,7 +5090,6 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
  ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
  │  Tracked 2  All installed 12                  Update   Update all 2  1 / 2 │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮   │ 
  │ │                                                                      │   │ 
  │ │  Writes ~/applist.yaml, merged with anything already in it:          │   │ 
@@ -5156,7 +5098,8 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
  │ │    brew.casks         2  firefox, visual-studio-code                 │   │ 
  │ │    npm                4  bun, eslint, nodemon, typescript            │   │ 
  │ │                                                                      │   │ 
- │ │  Installs cli-essentials in the Update window.                       │   │ 
+ │ │  Installs cli-essentials in the Update window,                       │   │ 
+ │ │    listed under bundles: in the applist.                             │   │ 
  ╰─│                                                                      │───╯ 
    ╰──────────────────────────────────────────────────────────────────────╯     
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -5182,7 +5125,7 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  6 more rows the same as the one above
+  5 more rows the same as the one above
  │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮                       │ 
  │                     │                                                                      │                       │ 
  │                     │  Writes ~/applist.yaml, merged with anything already in it:          │                       │ 
@@ -5191,7 +5134,8 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │                     │    brew.casks         2  firefox, visual-studio-code                 │                       │ 
  │                     │    npm                4  bun, eslint, nodemon, typescript            │                       │ 
  │                     │                                                                      │                       │ 
- │                     │  Installs cli-essentials in the Update window.                       │                       │ 
+ │                     │  Installs cli-essentials in the Update window,                       │                       │ 
+ │                     │    listed under bundles: in the applist.                             │                       │ 
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
@@ -5221,7 +5165,7 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  16 more rows the same as the one above
+  15 more rows the same as the one above
  │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────────────╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  Writes ~/applist.yaml, merged with anything already in it:          │                                                               │ 
@@ -5230,7 +5174,8 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │                                                             │    brew.casks         2  firefox, visual-studio-code                 │                                                               │ 
  │                                                             │    npm                4  bun, eslint, nodemon, typescript            │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  Installs cli-essentials in the Update window.                       │                                                               │ 
+ │                                                             │  Installs cli-essentials in the Update window,                       │                                                               │ 
+ │                                                             │    listed under bundles: in the applist.                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
@@ -5354,5 +5299,62 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
 mono:
  1   9 PLUGINS   ALL ↓2  BREW  NPM  PNPM  PIP  GO  CARGO  APP STORE  XCODE  SYSTEM ↓2  BUNDLES                                                             macup    Info   Doctor   System   Help   About  
 60   SHORTCUTS                                                                                                                                                                      y Skip setup  n Cancel 
+"
+`;
+
+exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 80x24 1`] = `
+"monokai-modern: title #ffd866, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
+monokai: title #e6db74, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
+monokai-machine: title #ffed72, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
+monokai-octagon: title #ffd76d, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
+monokai-ristretto: title #f9cc6c, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
+nord: title #ebcb8b, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
+dracula: title #f1fa8c, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
+tokyo-night: title #e0af68, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
+one-dark: title #e5c07b, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
+solarized-dark: title #b58900, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
+basic: title #808000, $ #808080, command #ffffff, ==> heading #808000, output #808080
+high-contrast: title #ffff00, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
+mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
+ 1   9   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›  D   S   ?  
+24   SHORTCUTS                                                           esc Close 
+"
+`;
+
+exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 120x40 1`] = `
+"monokai-modern: title #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
+monokai: title #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
+monokai-machine: title #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
+monokai-octagon: title #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
+monokai-ristretto: title #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
+nord: title #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
+dracula: title #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
+tokyo-night: title #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
+one-dark: title #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
+solarized-dark: title #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
+basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
+high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
+mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
+ 1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›        macup    Info   Doctor   System   Help   About  
+40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
+"
+`;
+
+exports[`the Info sidebar under every theme draws the same characters, each part in its role colour, at 200x60 1`] = `
+"monokai-modern: title #939293, $ #939293, command #fcfcfa, ==> heading #ffd866, output #939293
+monokai: title #a59f85, $ #a59f85, command #f8f8f2, ==> heading #e6db74, output #a59f85
+monokai-machine: title #97a3a4, $ #97a3a4, command #f2fffc, ==> heading #ffed72, output #97a3a4
+monokai-octagon: title #9a9fa6, $ #9a9fa6, command #eaf2f1, ==> heading #ffd76d, output #9a9fa6
+monokai-ristretto: title #a59a9b, $ #a59a9b, command #fff1f3, ==> heading #f9cc6c, output #a59a9b
+nord: title #616e88, $ #616e88, command #ffffff, ==> heading #ebcb8b, output #616e88
+dracula: title #9aa2c8, $ #9aa2c8, command #f8f8f2, ==> heading #f1fa8c, output #9aa2c8
+tokyo-night: title #8189b4, $ #8189b4, command #c0caf5, ==> heading #e0af68, output #8189b4
+one-dark: title #7f848e, $ #7f848e, command #ffffff, ==> heading #e5c07b, output #7f848e
+solarized-dark: title #586e75, $ #586e75, command #ffffff, ==> heading #b58900, output #586e75
+basic: title #808080, $ #808080, command #ffffff, ==> heading #808000, output #808080
+high-contrast: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffff00, output #ffffff
+mono: title #ffffff, $ #ffffff, command #ffffff, ==> heading #ffffff, output #ffffff
+ 1   9 PLUGINS   ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES                                                    macup    Info   Doctor   System   Help   About  
+60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit 
 "
 `;

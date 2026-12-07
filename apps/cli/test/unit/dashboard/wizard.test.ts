@@ -71,16 +71,22 @@ describe('wizardKey', () => {
     });
   });
 
-  // Catches a step that moves on while a scan still runs, so a list that
-  // lands later is never offered, and a late scan from a scan the person
-  // left landing over the new one.
-  it('stays on the scan until every plugin answers, and drops a scan that lands after it was left', () => {
-    const { wizard } = press(newWizard(['brew'], []), 'return', 'return');
-    expect(press(wizard, 'return').wizard.step).toBe('scan');
+  // Catches a plugin scanned or ticked before its check says it is
+  // available, a step that moves on while a scan still runs, so a list that
+  // lands later is never offered, and a row whose outcome a second landing
+  // overwrites.
+  it('waits for every check before it scans, and for every scan before it moves on', () => {
+    let w = press(newWizard(['brew', 'npm'], []), 'return').wizard;
+    w = landAvailability(w, 'brew', { kind: 'available' });
+    expect(press(w, 'return').wizard.step).toBe('backends');
+    expect(press(w, 'down', 'space').wizard.unticked.size).toBe(0);
 
-    const failed = landScan(wizard, 'brew', { kind: 'failed', reason: 'brew broke' });
-    expect(press(failed, 'return').wizard.step).toBe('bundles');
-    expect(landScan(failed, 'brew', { kind: 'found', groups: [] })).toBe(failed);
+    w = press(landAvailability(w, 'npm', { kind: 'available' }), 'return').wizard;
+    w = landScan(w, 'brew', { kind: 'failed', reason: 'brew broke' });
+    expect(press(w, 'return').wizard.step).toBe('scan');
+    w = landScan(w, 'npm', { kind: 'found', groups: [] });
+    expect(press(w, 'return').wizard.step).toBe('bundles');
+    expect(landScan(w, 'brew', { kind: 'found', groups: [] })).toBe(w);
   });
 
   // Catches esc skipping a step or leaving the wizard from its first.

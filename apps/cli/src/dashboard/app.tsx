@@ -229,7 +229,7 @@ import {
   smallWindowWidth,
   windowButtonCells,
 } from './windows';
-import { type WizardKey, scanning, skipQuestion } from './wizard';
+import { type WizardKey, skipQuestion, wizardBusy } from './wizard';
 import { WizardWindow, useWizard } from './wizard-view';
 
 /** What the dashboard draws. */
@@ -843,32 +843,37 @@ export function Dashboard({
   // that fails says why on the activity line.
   const bundleAction = useBundleAction(session, plugins, setNotice);
   const previewing = bundleAction.state;
+  // The ALL tab's place in the bar.
+  const allTab = Math.max(
+    0,
+    tabs.findIndex((t) => t.id === ALL_TAB),
+  );
   // The first-run wizard (#673). Its finish runs the setup verb in the Update
   // window and opens the ALL tab on the new tracked rows. Its skip writes an
-  // empty applist with no window, so the empty Dashboard shows.
-  const setup = useWizard(session, firstRun !== undefined, {
+  // empty applist with no window, so the empty Dashboard shows, and says so
+  // on the activity line when the write fails, since the wizard opens again.
+  const wizardHook = useWizard(session, firstRun !== undefined, {
     finish: (groups, bundles) => {
-      openTab(
-        Math.max(
-          0,
-          tabs.findIndex((t) => t.id === ALL_TAB),
-        ),
-      );
+      openTab(allTab);
       start({ verb: 'setup', groups, bundles });
     },
     skip: () => {
       setRunning('setup');
       void session
         .run({ verb: 'setup', groups: [], bundles: [] }, checks, () => {})
-        .then(() => setRunning(undefined));
+        .then((result) => {
+          setRunning(undefined);
+          if (result.applist === undefined)
+            setNotice(
+              'The applist was not written, so setup opens again next time. The output says why.',
+            );
+        });
     },
   });
-  const wizardOn = setup.wizard;
-  const wizardBusy =
-    wizardOn !== undefined &&
-    (scanning(wizardOn) ||
-      wizardOn.backends.some((id) => wizardOn.availability.get(id) === undefined) ||
-      [...setup.glances.values()].some((g) => g.kind === 'planning'));
+  const openWizard = wizardHook.wizard;
+  const wizardTurns =
+    openWizard !== undefined &&
+    (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   // The cards' contents sit inside their border and padding.
@@ -896,7 +901,7 @@ export function Dashboard({
       checking ||
       doctor.state.step === 'running' ||
       bundleLoad.state.step === 'loading' ||
-      wizardBusy,
+      wizardTurns,
     clock,
   );
   const theme = palette(colorsFor(themes.name));
@@ -1015,14 +1020,9 @@ export function Dashboard({
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
       filter.clear();
-      setSelected(
-        Math.max(
-          0,
-          tabs.findIndex((t) => t.id === ALL_TAB),
-        ),
-      );
+      setSelected(allTab);
     }
-  }, [changing, followAt, tabId, tabs, filter.clear]);
+  }, [changing, followAt, tabId, allTab, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -1173,8 +1173,8 @@ export function Dashboard({
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
   // The window on top takes the keys before anything under it.
   const modal: Modal | undefined =
-    wizardOn !== undefined
-      ? { kind: 'wizard', wizard: wizardOn }
+    openWizard !== undefined
+      ? { kind: 'wizard', wizard: openWizard }
       : onTop !== undefined
         ? {
             kind: 'window',
@@ -1351,7 +1351,7 @@ export function Dashboard({
       case 'search-key':
         return search.key(key);
       case 'wizard-key':
-        return setup.key(key);
+        return wizardHook.key(key);
     }
   };
 
@@ -1929,26 +1929,26 @@ export function Dashboard({
           onPress={pressHint}
         />
       </box>
-      {wizardOn !== undefined && firstRun !== undefined ? (
+      {openWizard !== undefined && firstRun !== undefined ? (
         <>
           <WizardWindow
-            wizard={wizardOn}
-            glances={setup.glances}
+            wizard={openWizard}
+            glances={wizardHook.glances}
             applistPath={firstRun.applistPath}
             names={wizardNames}
             spinner={spinner}
             screen={screen}
             colors={theme}
           />
-          {wizardOn.asking === undefined ? null : (
+          {openWizard.asking === undefined ? null : (
             <SkipSetupDialog
               {...skipQuestion(firstRun.applistPath)}
-              focus={wizardOn.asking.focus}
+              focus={openWizard.asking.focus}
               alt={alt}
               screen={screen}
               colors={theme}
-              onYes={() => setup.key(KEY_YES)}
-              onNo={() => setup.key(KEY_NO)}
+              onYes={() => wizardHook.key(KEY_YES)}
+              onNo={() => wizardHook.key(KEY_NO)}
             />
           )}
         </>

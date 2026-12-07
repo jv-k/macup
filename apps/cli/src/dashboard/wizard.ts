@@ -24,7 +24,7 @@
  * @module
  */
 
-import { parseStarterBundle } from '../bundles/resolve';
+import { parseStarterBundle, targetEntries } from '../bundles/resolve';
 import { STARTER_BUNDLES } from '../bundles/starter';
 import type { PathResolution } from '../config/paths';
 import type { DetectedGroup } from '../plugins/detect';
@@ -124,19 +124,20 @@ export interface Wizard {
   readonly asking?: { readonly focus: 0 | 1 };
 }
 
-/** How many packages a bundle body names, under every target. */
-function countPackages(body: Record<string, unknown>): number {
-  const ENVELOPE = new Set(['name', 'description', 'version', 'extends', 'pins']);
-  let n = 0;
-  for (const [key, value] of Object.entries(body)) {
-    if (ENVELOPE.has(key) || value === undefined) continue;
-    if (Array.isArray(value)) n += value.length;
-    else
-      for (const inner of Object.values(value as Record<string, unknown>))
-        n += Array.isArray(inner) ? inner.length : 1;
-  }
-  return n;
-}
+/**
+ * How many packages a target's entry names: a name list, brew's subtype map
+ * of name lists, or the App Store's `id` to `name` map, one package an entry.
+ */
+const countEntry = (value: unknown): number =>
+  Array.isArray(value)
+    ? value.length
+    : Object.values(value ?? {}).reduce<number>(
+        (n, inner) => n + (Array.isArray(inner) ? inner.length : 1),
+        0,
+      );
+
+/** `n` packages, as a count reads. */
+const packages = (n: number): string => `${n} ${n === 1 ? 'package' : 'packages'}`;
 
 /** The starter bundles, each with its description and how many packages it names. */
 export function starterEntries(): StarterEntry[] {
@@ -145,7 +146,7 @@ export function starterEntries(): StarterEntry[] {
     return {
       name,
       ...(body.description === undefined ? {} : { description: body.description }),
-      count: countPackages(body),
+      count: targetEntries(body).reduce((n, [, value]) => n + countEntry(value), 0),
     };
   });
 }
@@ -165,9 +166,17 @@ export function newWizard(backends: readonly string[], bundles: readonly Starter
   };
 }
 
-/** Whether plugin `id` is ticked: not unavailable, and not unticked. */
+/**
+ * Whether plugin `id` is ticked: its check answered that it is available,
+ * and the person did not untick it. A plugin still being checked is neither
+ * ticked nor unticked until it answers.
+ */
 const isTicked = (w: Wizard, id: string): boolean =>
-  w.availability.get(id)?.kind !== 'unavailable' && !w.unticked.has(id);
+  w.availability.get(id)?.kind === 'available' && !w.unticked.has(id);
+
+/** Whether any plugin's availability check still runs. */
+const checking = (w: Wizard): boolean =>
+  w.backends.some((id) => (w.availability.get(id)?.kind ?? 'checking') === 'checking');
 
 /** The ticked plugins, in registry order. */
 export const tickedBackends = (w: Wizard): string[] => w.backends.filter((id) => isTicked(w, id));
@@ -190,6 +199,9 @@ export const pickedBundles = (w: Wizard): string[] =>
 /** Whether any scan still runs. */
 export const scanning = (w: Wizard): boolean =>
   [...w.scans.values()].some((s) => s.kind === 'scanning');
+
+/** Whether the wizard waits on a check or a scan, so the spinner turns. */
+export const wizardBusy = (w: Wizard): boolean => checking(w) || scanning(w);
 
 /** What a key asks the hook to run, beyond the new state. */
 export type WizardEffect =
@@ -252,6 +264,8 @@ function next(w: Wizard): WizardStepResult {
     case 'welcome':
       return { wizard: onStep(w, 'backends') };
     case 'backends': {
+      // Every check answers first, so no plugin is scanned before it is known.
+      if (checking(w)) return { wizard: w };
       const backends = tickedBackends(w);
       const scans = new Map<string, ScanState>(backends.map((id) => [id, { kind: 'scanning' }]));
       return {
@@ -275,7 +289,7 @@ function next(w: Wizard): WizardStepResult {
 function toggle(w: Wizard): Wizard {
   if (w.step === 'backends') {
     const id = w.backends[w.cursor];
-    if (id === undefined || w.availability.get(id)?.kind === 'unavailable') return w;
+    if (id === undefined || w.availability.get(id)?.kind !== 'available') return w;
     return { ...w, unticked: toggled(w.unticked, id) };
   }
   if (w.step === 'scan') {
@@ -320,9 +334,9 @@ export const landAvailability = (w: Wizard, id: string, availability: Availabili
 });
 
 /**
- * `w` with one plugin's scan landed. A scan that lands after the person went
- * back and started another is dropped, as the hook drops it by round. A list
- * with nothing in it has nothing to accept, so it is never rejected.
+ * `w` with one plugin's scan landed, on a row that still waits for it. A row
+ * that has its outcome already keeps it. The hook drops a scan from a scan
+ * the person left by its round.
  */
 export function landScan(w: Wizard, id: string, outcome: ScanOutcome): Wizard {
   if (w.scans.get(id)?.kind !== 'scanning') return w;
@@ -358,7 +372,7 @@ export function wizardHints(w: Wizard): readonly KeyHint[] {
     case 'welcome':
       return [ENTER('Start'), SKIP];
     case 'backends':
-      return [MOVE, space('Tick'), ENTER('Scan'), BACK, SKIP];
+      return [MOVE, space('Tick'), ...(checking(w) ? [] : [ENTER('Scan')]), BACK, SKIP];
     case 'scan':
       return [MOVE, space('Accept or reject'), ...(scanning(w) ? [] : [ENTER('Next')]), BACK, SKIP];
     case 'bundles':
@@ -436,8 +450,7 @@ function backendLines(w: Wizard, input: WizardLineInput): ViewLine[] {
 }
 
 /** One found list's count and key, as a scan row and the review say it. */
-const countText = (g: DetectedGroup): string =>
-  `${g.names.length} ${g.names.length === 1 ? 'package' : 'packages'} in ${g.key}`;
+const countText = (g: DetectedGroup): string => `${packages(g.names.length)} in ${g.key}`;
 
 function scanLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   return [...w.scans].flatMap(([id, scan], i): ViewLine[] => {
@@ -505,7 +518,7 @@ function glanceLine(glance: BundleGlance | undefined, spinner: string): LineRun[
 function bundleLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   const rows = w.bundles.map((b, i): ViewLine => {
     const at = i === w.cursor;
-    const count = `${b.count} ${b.count === 1 ? 'package' : 'packages'}`;
+    const count = packages(b.count);
     return [
       ...lead(at, w.picked.has(b.name)),
       name(b.name, at),
@@ -536,13 +549,20 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
     [],
     ...writes,
     [],
-    bundles.length === 0
-      ? [{ text: 'Installs no bundles.', role: 'muted' }]
+    ...(bundles.length === 0
+      ? [[{ text: 'Installs no bundles.', role: 'muted' }] as ViewLine]
       : [
-          { text: 'Installs ', role: 'text' },
-          { text: bundles.join(', '), role: 'text', bold: true },
-          { text: ' in the Update window.', role: 'text' },
-        ],
+          [
+            { text: 'Installs ', role: 'text' },
+            { text: bundles.join(', '), role: 'text', bold: true },
+            { text: ' in the Update window,', role: 'text' },
+          ] as ViewLine,
+          [
+            { text: `  ${bundles.length === 1 ? 'listed' : 'each listed'} under `, role: 'text' },
+            { text: 'bundles:', role: 'text', bold: true },
+            { text: ' in the applist.', role: 'text' },
+          ] as ViewLine,
+        ]),
   ];
 }
 

@@ -47,7 +47,7 @@ import {
   renderDashboard,
   searchNpm,
   typeText,
-  wizardOn,
+  wizardSteps,
 } from './harness';
 
 /** Move the cursor down `times` rows, one frame. */
@@ -348,13 +348,13 @@ const SCENES: readonly Scene[] = [
   ...(['welcome', 'plugins', 'scan', 'bundles'] as const).map((step, enters) => ({
     name: `wizard, ${step}`,
     options: FIRST_RUN,
-    steps: (view: View) => wizardOn(view, enters),
+    steps: (view: View) => wizardSteps(view, enters),
   })),
   {
     name: 'wizard, review',
     options: FIRST_RUN,
     steps: async (view) => {
-      await wizardOn(view, 3);
+      await wizardSteps(view, 3);
       await pressKey(view, ' ');
       await view.press(() => view.mockInput.pressEnter());
     },
@@ -363,7 +363,7 @@ const SCENES: readonly Scene[] = [
     name: 'wizard, skip question',
     options: FIRST_RUN,
     steps: async (view) => {
-      await wizardOn(view, 0);
+      await wizardSteps(view, 0);
       await pressKey(view, 'q');
     },
   },

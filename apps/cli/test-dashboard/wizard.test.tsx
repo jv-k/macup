@@ -4,7 +4,7 @@
 // and what lands in the applist.
 
 import { describe, expect, it } from 'bun:test';
-import { FIRST_RUN, type View, pressKey, renderDashboard, wizardOn } from './harness';
+import { FIRST_RUN, type View, pressKey, renderDashboard, wizardSteps } from './harness';
 
 /** The row of the frame that holds `text`. */
 const rowOf = (view: View, text: string): string =>
@@ -17,11 +17,11 @@ describe('the first-run wizard (#673)', () => {
   it('walks each step, then writes the applist and installs the ticked bundle in the Update window', async () => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
-      await wizardOn(view, 0);
+      await wizardSteps(view, 0);
       expect(view.captureCharFrame()).toContain('It writes your applist at ~/applist.yaml.');
 
       // Plugins: the available ones ticked, an unavailable one greyed with its reason.
-      await wizardOn(view, 1);
+      await wizardSteps(view, 1);
       expect(rowOf(view, 'Homebrew')).toContain('● brew');
       expect(rowOf(view, 'appstore')).toContain('`mas` was not found on PATH');
       expect(rowOf(view, 'appstore')).not.toContain('●');
@@ -36,16 +36,16 @@ describe('the first-run wizard (#673)', () => {
       expect(rowOf(view, 'pnpm')).toContain('✖ Fixture miss');
 
       // Bundles: the detail line previews the bundle at the cursor.
-      await wizardOn(view, 1);
+      await wizardSteps(view, 1);
       expect(view.captureCharFrame()).toContain('Installs gh');
       await pressKey(view, ' ');
 
       // Review: what will be written, by key, and the bundle.
       await view.press(() => view.mockInput.pressEnter());
       expect(rowOf(view, 'brew.formulas')).toContain('git, ripgrep');
-      expect(view.captureCharFrame()).toContain('Installs cli-essentials in the Update window.');
+      expect(view.captureCharFrame()).toContain('Installs cli-essentials in the Update window,');
 
-      await wizardOn(view, 1);
+      await wizardSteps(view, 1);
       // The summary counts each tracked and each installed package.
       expect(view.captureCharFrame()).toContain('Tracked: 8 packages');
       expect(view.captureCharFrame()).toContain('Installed: 7 packages');
@@ -66,7 +66,7 @@ describe('the first-run wizard (#673)', () => {
   it('goes back a step on esc and keeps what the scan found', async () => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
-      await wizardOn(view, 3);
+      await wizardSteps(view, 3);
       await view.pressEscape();
       expect(view.captureCharFrame()).toContain('Set up macup 3 / 5  Scan');
       expect(rowOf(view, 'packages in brew.formulas')).toContain('● brew');
@@ -83,7 +83,7 @@ describe('the first-run wizard (#673)', () => {
   ])('asks before it skips, and on %s shows %s', async (answer, shows, written) => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
-      await wizardOn(view, 0);
+      await wizardSteps(view, 0);
       await pressKey(view, 'q');
       expect(view.captureCharFrame()).toContain('macup writes an empty applist at ~/applist.yaml.');
       await pressKey(view, answer);

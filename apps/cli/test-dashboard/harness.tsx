@@ -711,7 +711,7 @@ export const FIRST_RUN: RenderOptions = {
  * Let the wizard's first work answer, then press enter `times` times, each
  * step's work held until the press lands and then let answer.
  */
-export async function wizardOn(view: View, times: number): Promise<void> {
+export async function wizardSteps(view: View, times: number): Promise<void> {
   await view.answer();
   for (let i = 0; i < times; i++) {
     view.hold();

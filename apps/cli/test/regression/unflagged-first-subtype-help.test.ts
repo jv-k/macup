@@ -18,7 +18,6 @@ import { UNFLAGGED_FIRST_SUBTYPES } from '../fixtures/subtypes';
 // Isolation (T-1): never let a run read or migrate the real config.
 const ENV = { MACUP_CONFIG: join(mkdtempSync(join(tmpdir(), 'macup-rt-')), 'applist.yaml') };
 
-// The default subtype, `alpha`, declares no shortcut; `beta` does.
 const synthetic = fakeSubtypedPlugin({
   id: 'synthetic',
   subtypes: UNFLAGGED_FIRST_SUBTYPES,

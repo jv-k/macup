@@ -1,13 +1,10 @@
-// Subtype tables more than one suite builds a manifest from (#665).
+// The unflagged-first subtype table, shared by the #487 tests (#665). It sits
+// apart from `fake-plugin.ts` so a unit test of the surface data can read it
+// without importing the command layer.
 
 import type { SubtypeEntry } from '../../src/plugins/types';
 
-/**
- * Two subtypes whose first, the default on a verb whose Subtype default is
- * `first`, declares no flag, while the second does. No built-in has this shape
- * (#487): the `--help` regression test and the `pluginSurface` unit test both
- * read it.
- */
+/** Unflagged first subtype, flagged second. No built-in has this shape (#487). */
 export const UNFLAGGED_FIRST_SUBTYPES: readonly SubtypeEntry[] = [
   { id: 'alpha', kind: 'alpha', configKey: 'npm' },
   { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },

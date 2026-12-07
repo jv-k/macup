@@ -169,7 +169,7 @@ describe('pluginSurface — args and flags', () => {
 
   it('calls no shortcut the default when the first subtype, the default, has no flag (#487)', () => {
     const unflaggedFirst = mkManifest({
-      configKeys: ['npm', 'pnpm'],
+      configKeys: UNFLAGGED_FIRST_SUBTYPES.map((s) => s.configKey),
       subtypes: UNFLAGGED_FIRST_SUBTYPES,
     });
     const first = pluginSurface(unflaggedFirst).verbs.filter((v) => v.subtypeDefault === 'first');

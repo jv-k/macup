@@ -266,23 +266,33 @@ export function CrumbBar({
  * of two words keeps one line under both.
  */
 export function HeadText({ text, colors }: { text: string; colors: Palette }): ReactNode {
-  const runs = text.split(/( {2,}|^ +| +$)/).filter((r) => r !== '');
+  // Each head and the spaces after it are one column: the line runs under
+  // all of it but the last HEAD_GAP cells, and to the end under the last.
+  const lead = text.length - text.trimStart().length;
+  const runs: { under: string; gap: string }[] = [];
+  for (const m of text.slice(lead).matchAll(/(\S(?:.*?\S)??)( {2,}|$)/g)) {
+    const [, word = '', spaces = ''] = m;
+    if (word === '') continue;
+    const last = (m.index ?? 0) + m[0].length >= text.length - lead;
+    const gap = last ? 0 : Math.min(HEAD_UNDERLINE_GAP, spaces.length);
+    runs.push({ under: `${word}${spaces.slice(gap)}`, gap: spaces.slice(0, gap) });
+  }
   return (
     <text wrapMode="none" fg={colors.text}>
-      {runs.map((r, i) =>
-        r.trim() === '' ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs
-          <span key={i}>{r}</span>
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs
-          <span key={i} attributes={TextAttributes.BOLD | TextAttributes.UNDERLINE}>
-            {r}
-          </span>
-        ),
-      )}
+      <span>{pad(lead)}</span>
+      {runs.map((r, n) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed line of runs
+        <span key={n}>
+          <span attributes={TextAttributes.BOLD | TextAttributes.UNDERLINE}>{r.under}</span>
+          {r.gap}
+        </span>
+      ))}
     </text>
   );
 }
+
+/** Cells left plain between one column head's underline and the next. */
+const HEAD_UNDERLINE_GAP = 2;
 
 /** PROTOTYPE H: cells the filter pill takes, at most `max`: its caps, the cross, the word and the value. */
 export const filterPillCells = (value: string, max = Number.POSITIVE_INFINITY): number =>

@@ -506,6 +506,12 @@ const HELP = {
   help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
 
+/** The key that runs one menu entry inside its menu, and the entry's help row. */
+interface MenuKey {
+  readonly key: string;
+  readonly help: HelpRow;
+}
+
 /**
  * The key that runs each entry of the Actions menu inside it (`actions.ts`),
  * and its help row. The menu is modal, so its keys stay bare, and Alt with
@@ -513,7 +519,7 @@ const HELP = {
  * table shares that key's row. On the table alt+r checks again and d does
  * nothing, so their rows name the menu too (#534).
  */
-const ACTION_KEYS: Readonly<Record<ActionId, { readonly key: string; readonly help: HelpRow }>> = {
+const ACTION_KEYS: Readonly<Record<ActionId, MenuKey>> = {
   update: { key: 'u', help: HELP.update },
   install: { key: 'i', help: HELP.install },
   reinstall: { key: 'r', help: HELP.check },
@@ -530,11 +536,10 @@ export const actionKey = (id: ActionId): string => ACTION_KEYS[id].key;
  * The key that runs each entry of the Refresh menu inside it (#677), and its
  * help row. Check for updates takes r, as alt+r checks on the table.
  */
-const REFRESH_KEYS: Readonly<Record<RefreshId, { readonly key: string; readonly help: HelpRow }>> =
-  {
-    check: { key: 'r', help: HELP.check },
-    rescan: { key: 'n', help: HELP.rescan },
-  };
+const REFRESH_KEYS: Readonly<Record<RefreshId, MenuKey>> = {
+  check: { key: 'r', help: HELP.check },
+  rescan: { key: 'n', help: HELP.rescan },
+};
 
 /** The key that runs a Refresh menu entry, which its Alt cap shows (#535). */
 export const refreshKey = (id: RefreshId): string => REFRESH_KEYS[id].key;
@@ -748,7 +753,7 @@ const dialog = (
  */
 const menu = <Id extends string>(
   layer: Extract<LayerId, 'actions' | 'refresh'>,
-  keys: Readonly<Record<Id, { readonly key: string; readonly help: HelpRow }>>,
+  keys: Readonly<Record<Id, MenuKey>>,
   live: (mode: Mode) => boolean,
   acts: {
     readonly close: Action;

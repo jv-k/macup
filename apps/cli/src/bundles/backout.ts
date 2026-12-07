@@ -42,7 +42,7 @@ import {
   type UninstallReport,
   buildUninstallReport,
 } from '../plugins/mutation-report';
-import { applyRefs, failureForRef, runBatch } from '../plugins/operations';
+import { applyRefs, runBatch } from '../plugins/operations';
 import type { PackageRef, Plugin } from '../plugins/types';
 import {
   type AdoptedSet,
@@ -65,7 +65,7 @@ import {
   stamp,
   withStateLock,
 } from './machine';
-import { bundleRecords, listedRow, refFor } from './package';
+import { bundleRecords, listedRow, refFor, removalVerdict } from './package';
 import type { ResolvedBundle } from './resolve';
 import {
   type IdentityRule,
@@ -462,7 +462,7 @@ export async function backOutPlan(
     // A back-out removes packages, and the Install run and the Update run
     // each plan an install or an update, never a removal, so it runs its own
     // uninstall batch (ADR 0087 amendment, #471).
-    const { failures, run } = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
+    const batch = await runBatch(plugin, deps.ctx, 'uninstall', refs, {
       before: probe.status === 'ok' ? probe.statuses : [],
       zap: plan.zap,
       listAfter,
@@ -472,18 +472,9 @@ export async function backOutPlan(
     // the batch's listing rather than the report's classifier. A wet batch
     // is never dry-ran.
     for (const row of target.remove) {
-      const failure = failureForRef(failures, row.ref);
-      if (run.kind === 'failed') {
-        residue(row, 'failed', failure?.message ?? run.reason);
-      } else if (run.kind === 'ran' && listedRow(run.after, plugin, row.ref)?.installed === true) {
-        residue(
-          row,
-          failure?.refused === true ? 'refused' : 'failed',
-          failure?.message ?? 'still installed',
-        );
-      } else {
-        removed(row);
-      }
+      const verdict = removalVerdict(plugin, row.ref, batch);
+      if (verdict.outcome === 'removed') removed(row);
+      else residue(row, verdict.outcome, verdict.detail);
     }
   }
   entries.push(...keptEntries(plan.kept));

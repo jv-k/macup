@@ -532,7 +532,7 @@ v1.0.x polish:
 | # | Risk | Mitigation |
 |---|---|---|
 | R1 | `bun build --compile` + execa edge cases | CI smoke-tests compiled binary; fallback `@yao-pkg/pkg` |
-| R2 | YAML between-item comment drift on splice | Use `Document` + `keepSourceTokens`; fuzz test gates changes |
+| R2 | YAML between-item comment drift on splice | Use the `Document` API (`parseDocument`); fuzz test gates changes |
 | R3 | Non-semver versions (brew pseudo-versions, mas) | Plugins override `compareVersions`; best-effort with warning |
 | R4 | mas maintenance status | Typed `ErrPluginUnavailable`; composite skips gracefully |
 | R5 | Linux/Windows plugin contributions without CI | Builtins are darwin-only by design; the conformance suite asserts `supportedOS === ['darwin']`. Cross-platform stays a non-goal until a plugin is contributed with its own CI. |

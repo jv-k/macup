@@ -31,7 +31,7 @@ tree. New code should match, not invent.
 - **Subprocess:** every shell-out goes through `src/exec/run.ts`. Do
   NOT `import execa` directly in feature code. The wrapper is where
   `--dry-run`, `--log`, and redaction live.
-- **YAML:** use the `yaml` package's `Document` + `keepSourceTokens`
+- **YAML:** use the `yaml` package's `Document` API (`parseDocument`)
   for any mutation of `applist.yaml`. Comment preservation is a shipped
   guarantee (see section 5.2 of the PRD); plain `YAML.parse` →
   `YAML.stringify` drops comments and is a regression.

@@ -173,19 +173,19 @@ describe('route', () => {
           action,
         ] as const,
     ),
-    // Update all's dialog and Uninstall's (#534) take the same keys, each for its own verb.
+    // Update all's dialog and Uninstall's (#534) take the same keys, each for its own verb, and cancel alike (#632).
     ...(
       [
-        ['confirm-all', { kind: 'confirm-all' }, { kind: 'cancel-all' }],
-        ['confirm-uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }],
+        ['confirm-all', { kind: 'confirm-all' }],
+        ['confirm-uninstall', { kind: 'uninstall' }],
       ] as const
-    ).flatMap(([kind, yes, no]) =>
+    ).flatMap(([kind, yes]) =>
       (
         [
           ['y', yes],
           ['return', { kind: 'press-dialog' }],
-          ['n', no],
-          ['escape', no],
+          ['n', { kind: 'cancel-dialog' }],
+          ['escape', { kind: 'cancel-dialog' }],
           ['right', { kind: 'dialog-focus' }],
           ['q', { kind: 'quit' }],
         ] as const

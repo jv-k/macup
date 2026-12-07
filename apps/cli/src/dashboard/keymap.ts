@@ -258,12 +258,10 @@ export type Action =
   | { readonly kind: 'confirm-all' }
   | { readonly kind: 'press-dialog' }
   | { readonly kind: 'dialog-focus' }
-  /** n or Escape in Update all's dialog: close it with nothing run. */
-  | { readonly kind: 'cancel-all' }
   /** y in Uninstall's dialog (#534), which removes the packages it lists. */
   | { readonly kind: 'uninstall' }
-  /** n or Escape in Uninstall's dialog: close it with nothing removed. */
-  | { readonly kind: 'cancel-uninstall' }
+  /** n or Escape in either confirm dialog: close it with nothing run (#632). */
+  | { readonly kind: 'cancel-dialog' }
   /** Escape on the table with rows marked and an empty filter: drop every mark (#445). */
   | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
@@ -650,13 +648,12 @@ const dialog = (
   layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall'>,
   word: string,
   yes: Action,
-  no: Action,
 ): Binding[] => [
   {
     layer,
     takes: (key) => key.name === 'escape' || key.name === DIALOG_KEYS.no,
     live: always,
-    action: () => no,
+    action: () => ({ kind: 'cancel-dialog' }),
     hint: { cap: 'esc', word: 'Cancel' },
     help: HELP.escape,
   },
@@ -1063,8 +1060,8 @@ const BINDINGS: readonly Binding[] = [
   ),
   quits('actions'),
   // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
-  ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }, { kind: 'cancel-all' }),
-  ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }, { kind: 'cancel-uninstall' }),
+  ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }),
+  ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),
   // The window on top holds every other key (#446). esc and q close it, ?
   // closes the help too, a pager's scroll keys and space move through its
   // lines, r runs the doctor again, y copies a finished update, and s in

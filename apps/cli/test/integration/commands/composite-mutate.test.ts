@@ -411,9 +411,7 @@ describe('all update continues within and across backends, and reports (#164)', 
         reason: 'verifying after the batch: brew: database locked',
       },
     ]);
-    expect(
-      report.packages.map((p: { ref: { name: string }; detail: string }) => [p.ref.name, p.detail]),
-    ).toEqual([
+    expect(report.packages.map((p) => [p.ref.name, p.detail])).toEqual([
       ['git', 'verifying after the batch: brew: database locked'],
       ['jq', 'jq: checksum mismatch'],
     ]);
@@ -666,9 +664,7 @@ describe('all install continues within and across backends, distinguishes alread
         reason: 'verifying after the batch: brew: database locked',
       },
     ]);
-    expect(
-      report.packages.map((p: { ref: { name: string }; detail: string }) => [p.ref.name, p.detail]),
-    ).toEqual([
+    expect(report.packages.map((p) => [p.ref.name, p.detail])).toEqual([
       ['git', 'verifying after the batch: brew: database locked'],
       ['jq', 'jq: no bottle available'],
     ]);

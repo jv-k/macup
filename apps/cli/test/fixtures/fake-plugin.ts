@@ -26,6 +26,7 @@ import type { Asker } from '../../src/commands/open-apps';
 import type { RecordRun } from '../../src/config/runs';
 import { ErrMutateFailed } from '../../src/errors';
 import { FixtureExecRunner } from '../../src/exec/fixtures';
+import type { MutationReport } from '../../src/plugins/mutation-report';
 import type {
   ExecRunner,
   Logger,
@@ -284,10 +285,10 @@ export interface ConsoleCapture {
   /** Everything sent to stderr so far this test, one line per call. */
   stderr(): string;
   /**
-   * The first logged line parsed as JSON: the report a `--json` run prints.
-   * Typed as `JSON.parse` returns, so a test reads the report's fields directly.
+   * The first logged line parsed as JSON: the report a `--json` mutate run prints.
+   * Typed as the report the renderer serialises, so a misspelt field fails the typecheck.
    */
-  json(): ReturnType<typeof JSON.parse>;
+  json(): MutationReport;
 }
 
 /**

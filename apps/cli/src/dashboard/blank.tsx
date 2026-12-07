@@ -22,6 +22,7 @@ import { GLYPHS, type Role } from '../ui/theme';
 import { type BackendCheck, type CheckProblem, isProblem } from './checks';
 import { GLYPH_CELLS, GLYPH_GAP, spaces } from './layout';
 import type { Palette } from './pill';
+import { CentrePill } from './proto-folder';
 import { type TableView, fitWords } from './rows';
 import { ALL_TAB } from './tabs';
 
@@ -205,7 +206,18 @@ export function blankRows({ state, rows, width, indent, colors }: BlankProps): B
  * title, why under it, and what to do next under that. Each line shows only
  * where there is a row for it, so one row shows the title alone.
  */
-export function Blank(props: BlankProps): ReactNode {
+export function Blank(props: BlankProps & { pill?: boolean }): ReactNode {
+  // PROTOTYPE H: in the package card, a blank state is its title alone, as a
+  // muted pill in the middle of the view.
+  if (props.pill !== false)
+    return (
+      <CentrePill
+        text={props.state.title.toUpperCase()}
+        width={props.width}
+        rows={props.rows}
+        colors={props.colors}
+      />
+    );
   const { head, rest } = blankRows(props);
   return (
     <>

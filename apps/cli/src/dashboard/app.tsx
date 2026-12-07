@@ -712,7 +712,14 @@ function Drawer({
       colors={colors}
     >
       {empty ? (
-        <Blank state={NO_OUTPUT} rows={height} width={width} indent={0} colors={colors} />
+        <Blank
+          state={NO_OUTPUT}
+          rows={height}
+          width={width}
+          indent={0}
+          colors={colors}
+          pill={false}
+        />
       ) : (
         view.rows.map((row) => {
           const [glyph, role] = DRAWER[row.tone];

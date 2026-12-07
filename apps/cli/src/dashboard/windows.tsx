@@ -110,7 +110,10 @@ export function FloatingWindow({
   colors,
   onClose,
   children,
+  footer,
 }: {
+  /** PROTOTYPE H: drawn over the window's bottom edge, near its right end. */
+  footer?: ReactNode;
   box: WindowBox;
   screen: Screen;
   title: string;
@@ -174,10 +177,18 @@ export function FloatingWindow({
         >
           {children}
         </Card>
+        {footer === undefined ? null : (
+          <box position="absolute" bottom={0} right={WINDOW_FOOTER_INSET} zIndex={1}>
+            <text wrapMode="none">{footer}</text>
+          </box>
+        )}
       </box>
     </>
   );
 }
+
+/** PROTOTYPE H: cells between a window's footer and its bottom right corner. */
+const WINDOW_FOOTER_INSET = 3;
 
 /** A window's status row: a glyph in a role, then words, cut to the room the row gives it. */
 export interface PagerStatus {
@@ -555,9 +566,17 @@ export function LoadingCard({
       title="Checking for updates"
       colors={colors}
       onClose={onClose}
+      footer={
+        art === undefined ? undefined : (
+          <>
+            {' '}
+            <VersionTag colors={colors} />{' '}
+          </>
+        )
+      }
     >
       <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <box flexDirection="row">
+      <box flexDirection="row" flexGrow={1} marginBottom={WINDOW_BLOCK_GAP}>
         <box flexDirection="column" width={listCells} flexShrink={0}>
           <text wrapMode="none" fg={colors.muted}>
             {`Checked ${answered} / ${lines.length} plugins`}
@@ -574,8 +593,18 @@ export function LoadingCard({
           ))}
         </box>
         {art === undefined ? null : (
-          <box flexDirection="column" alignItems="center" flexGrow={1} marginLeft={BRAND_GAP}>
-            <WordmarkWithVersion colors={colors} />
+          <box
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            flexGrow={1}
+            marginLeft={BRAND_GAP}
+          >
+            {/* PROTOTYPE H: the wordmark alone; the version sits in the bottom edge. */}
+            {wordmark().map((cells, y) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
+              <BrandRow key={`w${y}`} cells={cells} colored={hasColour(colors)} />
+            ))}
             <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
             {art.rows.map((cells, y) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the art's rows never reorder

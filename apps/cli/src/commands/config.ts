@@ -12,6 +12,7 @@ import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import type { PathResolution } from '../config/paths';
 import { ConfigStore } from '../config/store';
+import { print } from '../ui/log';
 import { GLYPHS } from '../ui/theme';
 
 /** Everything `macup config` and doctor's Applist section report, computed once so the two cannot disagree on what "valid" means. */
@@ -98,7 +99,7 @@ export function formatConfigReport(report: ConfigReport): string {
 export async function runConfig(_args: ParsedArgs, deps: CliDeps): Promise<void> {
   const paths = deps.resolvePaths();
   const report = await buildConfigReport(paths);
-  console.log(formatConfigReport(report));
+  print(formatConfigReport(report));
 }
 
 /**

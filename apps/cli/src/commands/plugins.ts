@@ -13,7 +13,7 @@ import { nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
-import { GLYPHS, paint } from '../ui/log';
+import { GLYPHS, paint, print } from '../ui/log';
 import { withComposite } from './composite';
 
 /** One plugin's availability on this machine, with the resolved binary path when it has one. */
@@ -157,7 +157,7 @@ export async function runPlugins(
     platform: deps.platform,
     onPath: (b) => deps.exec.onPath(b),
   });
-  console.log(formatPluginsReport(report, { color: deps.color }));
+  print(formatPluginsReport(report, { color: deps.color }));
 }
 
 /** `macup plugins`. */

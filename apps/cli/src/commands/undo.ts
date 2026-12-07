@@ -97,9 +97,9 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
       }
     },
     showDiff: (current, backup) => {
-      console.log('The following change will be applied:');
-      console.log(formatDiff(computeLineDiff(current, backup), { useColor: () => deps.color }));
-      console.log('');
+      log.print('The following change will be applied:');
+      log.print(formatDiff(computeLineDiff(current, backup), { useColor: () => deps.color }));
+      log.print('');
     },
     confirm: async (entry) => {
       const ans = await confirm({
@@ -108,7 +108,7 @@ export async function runUndoAction(_args: ParsedArgs, deps: CliDeps): Promise<v
       });
       return confirmed(ans);
     },
-    print: (s) => console.log(s),
+    print: log.print,
   });
   log.print(log.success('Done.'));
 }

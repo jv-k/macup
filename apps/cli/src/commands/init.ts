@@ -32,7 +32,7 @@ import { ApplistKeySchema } from '../config/schema';
 import { ConfigStore, literalStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { detectInstalled } from '../plugins/detect';
-import { printErr } from '../ui/log';
+import { print, printDirect, printErr } from '../ui/log';
 import { canPrompt, confirm, confirmed } from '../ui/prompt';
 import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
@@ -133,7 +133,9 @@ export function buildInitCommand(deps: CliDeps) {
         throw new ErrUsage(`unknown shell "${shellArg}" (expected ${SUPPORTED_SHELLS.join(', ')})`);
       }
 
-      process.stdout.write(renderInitSnippet(shellArg));
+      // The snippet is the run's payload, so it keeps stdout under --json. It ends
+      // in one newline, which printDirect writes itself, so only that one comes off.
+      printDirect(renderInitSnippet(shellArg).replace(/\n$/, ''));
     },
   });
 }
@@ -157,7 +159,7 @@ async function runInitScaffoldAction(
   const shared = {
     plan,
     applistPath: paths.applistPath,
-    print: (s: string) => console.log(s),
+    print,
     printErr,
     dryRun: opts.dryRun,
     interactive: canPrompt(),

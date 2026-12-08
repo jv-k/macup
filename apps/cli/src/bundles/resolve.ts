@@ -174,7 +174,7 @@ export interface ResolvedBundle {
   readonly portable?: string;
   /** The winning definition as written. */
   readonly body: BundleBody;
-  /** The definition's own packages and pins. */
+  /** What the definition lists, the envelope left out. */
   readonly contents: BundleContents;
   /** Shadows and fetch fallbacks, each once. */
   readonly warnings: readonly string[];
@@ -375,7 +375,7 @@ export function targetEntries(body: BundleBody): [string, unknown][] {
 
 // One definition's contents. A package keeps its first position, and a pin
 // its last value, each by Package identity.
-function readContents(body: BundleBody, identity: IdentityRule): BundleContents {
+function contentsOf(body: BundleBody, identity: IdentityRule): BundleContents {
   const packages = new Map<string, ContentsPackage>();
   const pins = new Map<string, ContentsPin>();
   const addName = (target: string, key: string, name: string) => {
@@ -440,7 +440,7 @@ async function loadReference(
 export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<ResolvedBundle> {
   const warnings = new Notes();
   const { root, portable } = await loadReference(ref, ctx, warnings);
-  const contents = readContents(root.body, identityRuleFor(BUILTIN_PLUGINS));
+  const contents = contentsOf(root.body, identityRuleFor(BUILTIN_PLUGINS));
   return {
     name: root.name,
     source: root.source,

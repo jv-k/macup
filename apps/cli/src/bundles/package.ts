@@ -56,7 +56,7 @@ export interface BundlePackage {
 }
 
 /**
- * Where the rows come from: a bundle's current contents, or its
+ * Where the rows come from: the contents of a bundle's current definition, or its
  * Last-known set when the definition is not available.
  */
 export type BundlePackageSource =

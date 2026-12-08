@@ -50,7 +50,7 @@ function context(over: Partial<ResolveContext> = {}): ResolveContext {
 }
 
 describe('resolveBundle: one stand-alone body (ADR 0097)', () => {
-  it('reads the body into its contents in its order, each package once by identity, with its pins', async () => {
+  it('reads the definition into its contents in order, each package once by identity, with its pins', async () => {
     await file('app', {
       brew: { formulas: ['git', 'user/tap/foo', 'foo', 'jq'] },
       appstore: { '497799835': 'Xcode' },

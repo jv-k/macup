@@ -186,16 +186,11 @@ export function FloatingWindow({
           backgroundColor={colors.panel ?? RGBA.defaultBackground()}
           shouldFill
         >
-          <text
-            wrapMode="none"
-            fg={colors.muted}
-            onMouseDown={(event: MouseEvent) => {
-              event.stopPropagation();
-              onClose();
-            }}
-          >
-            {' ✕ '}
-          </text>
+          <box flexDirection="row">
+            <text> </text>
+            <WindowButton label="✕" colors={colors} onPress={onClose} />
+            <text> </text>
+          </box>
         </box>
         {footer === undefined ? null : (
           <box

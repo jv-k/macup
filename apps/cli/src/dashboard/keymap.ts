@@ -959,12 +959,13 @@ const BINDINGS: readonly Binding[] = [
       row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
     },
   ),
+  // PROTOTYPE H: Enter on a package of the bundle opens its Actions menu.
   {
     layer: 'bundle-open',
-    takes: alt('f'),
+    takes: isReturn,
     live: always,
-    action: () => ({ kind: 'bundle-cursor', step: { kind: 'supplier' } }),
-    hint: { cap: altCap('f'), word: 'Supplied by', drop: 4 },
+    action: () => ({ kind: 'open-actions' }),
+    hint: { cap: 'enter', word: 'Actions', drop: 4 },
     help: HELP.supplier,
   },
   // The bundle table: the scroll keys move its cursor, Enter opens the bundle

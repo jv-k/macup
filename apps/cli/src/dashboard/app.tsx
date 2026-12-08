@@ -1161,7 +1161,11 @@ export function Dashboard({
         marks.marked.has(r.key),
       );
     }
-    const row = rows[at];
+    // PROTOTYPE H: in a bundle's Info card, the package at its cursor.
+    const row =
+      onBundles && bundleView.open !== undefined
+        ? bundleView.packages[bundleView.packageAt]
+        : rows[at];
     return row === undefined ? [] : [row];
   };
 
@@ -1188,7 +1192,10 @@ export function Dashboard({
   // ask first. A faint entry takes no key or click, and the cursor passes it.
   const removes = (backend: string): boolean =>
     plugins.some((p) => p.manifest.id === backend && canRemove(p));
-  const entries = actionsFor(targets(), tracks, removes);
+  // PROTOTYPE H: a bundle's Info card holds the bundle, so its packages offer no Info entry.
+  const entries = actionsFor(targets(), tracks, removes).filter(
+    (e) => !(onBundles && e.id === 'info'),
+  );
   const runnable = entries.flatMap((entry, i) => (entry.faint ? [] : [i]));
   const runEntry = (index: number) => {
     const entry = entries[index];
@@ -2327,7 +2334,7 @@ export function Dashboard({
           title={
             marks.marked.size > 0
               ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
-              : `Actions for: ${rows[at]?.name ?? ''}`
+              : `Actions for: ${targets()[0]?.name ?? ''}`
           }
           entries={entries}
           keyOf={(entry) => actionKey(entry.id)}

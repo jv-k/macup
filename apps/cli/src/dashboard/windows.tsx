@@ -604,14 +604,14 @@ export function LoadingCard({
             marginLeft={BRAND_GAP}
           >
             {/* PROTOTYPE H: the wordmark alone; the version sits in the bottom edge. */}
-            {wordmark().map((cells, y) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
-              <BrandRow key={`w${y}`} cells={cells} colored={hasColour(colors)} />
-            ))}
-            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
             {art.rows.map((cells, y) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the art's rows never reorder
               <BrandRow key={y} cells={cells} colored={hasColour(colors)} />
+            ))}
+            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+            {wordmark().map((cells, y) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
+              <BrandRow key={`w${y}`} cells={cells} colored={hasColour(colors)} />
             ))}
           </box>
         )}

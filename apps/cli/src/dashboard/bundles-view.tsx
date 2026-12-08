@@ -421,11 +421,9 @@ export function BundleTabBody({
           flexShrink={0}
         >
           <text wrapMode="none">
-            <span fg={colors.pillMuted}>{GLYPHS.pillLeft}</span>
             <span fg={colors.muted} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
-              {' NONE '}
+              {'  NONE  '}
             </span>
-            <span fg={colors.pillMuted}>{GLYPHS.pillRight}</span>
           </text>
         </box>
       );

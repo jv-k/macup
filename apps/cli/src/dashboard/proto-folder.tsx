@@ -473,12 +473,11 @@ export function CentrePill({
       alignItems="center"
       flexShrink={0}
     >
+      {/* A state, not a control: square ends, where a button's are round. */}
       <text wrapMode="none">
-        <span fg={colors.pillMuted}>{GLYPHS.pillLeft}</span>
         <span fg={colors.muted} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
-          {` ${text} `}
+          {`  ${text}  `}
         </span>
-        <span fg={colors.pillMuted}>{GLYPHS.pillRight}</span>
       </text>
     </box>
   );

@@ -88,7 +88,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
     return {
       glyph: spinner,
       role: 'muted',
-      title: 'Checking',
+      title: `Checking${GLYPHS.ellipsis}`,
       why: all ? 'Waiting for the plugins to answer.' : `Asking ${tab} what it has installed.`,
     };
   }

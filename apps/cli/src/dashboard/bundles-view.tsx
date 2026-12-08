@@ -149,19 +149,12 @@ type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'from'
 const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
   { id: 'bundle', cells: 16 },
   { id: 'source', cells: 10 },
-  { id: 'extends', cells: 16 },
   { id: 'packages', cells: 10 },
   { id: 'installed', cells: 11 },
   { id: 'outdated', cells: 10 },
   { id: 'state', cells: 18 },
 ];
-const BUNDLE_DROP: readonly BundleColumn[] = [
-  'extends',
-  'outdated',
-  'packages',
-  'source',
-  'installed',
-];
+const BUNDLE_DROP: readonly BundleColumn[] = ['outdated', 'packages', 'source', 'installed'];
 
 /** The package table's columns and their floors, the gap included. */
 const PACKAGE_COLUMNS: readonly FixedColumn<PackageColumn>[] = [
@@ -498,9 +491,6 @@ export function BundleSide({
   const facts: (readonly [string, string, Role])[] = [
     ['Status', bundleStateText(row), BUNDLE_STATES[row.state][1]],
     ...(entry.source === undefined ? [] : ([['Source', entry.source, 'muted']] as const)),
-    ...(entry.extends.length === 0
-      ? []
-      : ([['Extends', entry.extends.join(', '), 'info']] as const)),
     [
       'Packages',
       `${row.packages.length}, ${row.installed} installed${row.outdated === 0 ? '' : `, ${row.outdated} outdated`}`,
@@ -508,16 +498,10 @@ export function BundleSide({
     ],
   ];
   const columns = fitColumns(SIDE_COLUMNS, SIDE_DROP, width);
-  // Each package in its place, a heading above the first of each bundle.
-  const lines: ({ head: string; count: number } | { at: number })[] = [];
-  row.packages.forEach((p, at) => {
-    // The bundle's own packages need no heading; a parent's are named.
-    if (p.from !== entry.name && (at === 0 || row.packages[at - 1]?.from !== p.from))
-      lines.push({ head: p.from, count: row.packages.filter((q) => q.from === p.from).length });
-    lines.push({ at });
-  });
+  // PROTOTYPE H: a bundle is stand-alone (#693), so its packages are one list.
+  const lines: { at: number }[] = row.packages.map((_, at) => ({ at }));
   const room = Math.max(1, rows - facts.length - 2);
-  const cursorLine = focus === undefined ? 0 : lines.findIndex((l) => 'at' in l && l.at === focus);
+  const cursorLine = focus === undefined ? 0 : lines.findIndex((l) => l.at === focus);
   const top = Math.max(
     0,
     Math.min(lines.length - room, focus === undefined ? 0 : cursorLine - Math.floor(room / 2)),
@@ -537,15 +521,9 @@ export function BundleSide({
       {row.packages.length === 0 ? (
         <CentrePill text="NO PACKAGES" width={width} rows={room} colors={colors} />
       ) : (
-        lines.slice(top, top + room).map((line) =>
-          'head' in line ? (
-            <text key={`h-${line.head}`} wrapMode="none">
-              <span fg={colors.section} attributes={TextAttributes.BOLD}>
-                {`${spaces(ROW_MARKER - 2)}${line.head}`}
-              </span>
-              <span fg={colors.muted}>{`  ${line.count}  inherited`}</span>
-            </text>
-          ) : (
+        lines
+          .slice(top, top + room)
+          .map((line) => (
             <TableLine
               key={row.packages[line.at]?.key ?? line.at}
               cells={(id: PackageColumn) =>
@@ -557,8 +535,7 @@ export function BundleSide({
               colors={colors}
               onPress={() => onPress(line.at)}
             />
-          ),
-        )
+          ))
       )}
     </box>
   );

@@ -361,6 +361,38 @@ export function FilterPill({
   );
 }
 
+/** Cells the selected chip takes for `count` rows. */
+export const selectedChipCells = (count: number): number =>
+  count === 0 ? 0 : 1 + 3 + visualWidth(` ${count} selected `) + 1;
+
+/** PROTOTYPE H: ( ✕ 10 selected ), where the cross clears the marks. */
+export function SelectedChip({
+  count,
+  colors,
+  onClear,
+}: {
+  count: number;
+  colors: Palette;
+  onClear: () => void;
+}): ReactNode {
+  const bg = colors.cap;
+  return (
+    <text wrapMode="none" onMouseDown={onClear}>
+      <span fg={bg}>{GLYPHS.pillLeft}</span>
+      <span fg={colors.bad} bg={bg} attributes={TextAttributes.BOLD}>
+        {' ✕ '}
+      </span>
+      <span fg={colors.text} bg={bg} attributes={TextAttributes.BOLD}>
+        {` ${count}`}
+      </span>
+      <span fg={colors.muted} bg={bg}>
+        {' selected '}
+      </span>
+      <span fg={bg}>{GLYPHS.pillRight}</span>
+    </text>
+  );
+}
+
 /**
  * PROTOTYPE H: the docked Info panel's folder tab, open into its card:
  * ( ✕  INFO  name ), where the cross closes the panel.

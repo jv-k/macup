@@ -184,7 +184,9 @@ import {
   FolderTabs,
   HeadText,
   InfoTab,
+  SelectedChip,
   filterPillCells,
+  selectedChipCells,
 } from './proto-folder';
 import { type RefreshId, refreshEntries } from './rescan';
 import { RescanWindow, useRescan } from './rescan-view';
@@ -1904,6 +1906,11 @@ export function Dashboard({
           />
         </box>
       )}
+      {marks.marked.size === 0 ? null : (
+        <box marginLeft={trackable || filter.value !== '' ? CONTROL_GAP : 0} flexShrink={0}>
+          <SelectedChip count={marks.marked.size} colors={theme} onClear={marks.clear} />
+        </box>
+      )}
       <box flexGrow={1} />
       {fit.detail ? null : protoUpdateButtons}
       {windowSays ? null : (
@@ -1918,6 +1925,7 @@ export function Dashboard({
               (filter.value === ''
                 ? 0
                 : filterPillCells(filter.value, protoFilterMax) + CONTROL_GAP) -
+              (marks.marked.size === 0 ? 0 : selectedChipCells(marks.marked.size) + CONTROL_GAP) -
               CONTROL_GAP,
           )}
           colors={theme}

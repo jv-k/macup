@@ -1779,8 +1779,8 @@ export function Dashboard({
       headerButtonCells(updateLabel, BUTTON_KEYS.update),
       // Room for any count, so the card keeps its width on every tab.
       headerButtonCells('Update all 999', BUTTON_KEYS.updateAll),
-      headerButtonCells('Install', 'i'),
-      headerButtonCells('Back out', 'x'),
+      headerButtonCells('↓ Install bundle', 'i'),
+      headerButtonCells('↩ Back out', 'x'),
       headerButtonCells('Untrack', 't'),
     ) + CARD_FRAME_CELLS;
   const protoSelectedOuter = content + CARD_FRAME_CELLS - protoUpdateOuter - CONTROL_GAP;
@@ -1832,6 +1832,7 @@ export function Dashboard({
       (trackable ? segmentCells(segments) + ROUND_CAP_CELLS + CONTROL_GAP : 0) -
       PROTO_ACTIVITY_ROOM,
   );
+  const protoBundleName = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry.name;
   const protoViewRow = (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {trackable ? (
@@ -1851,8 +1852,16 @@ export function Dashboard({
           <span fg={theme.muted}>No bundles defined</span>
         </text>
       ) : null}
+      {onBundles && !protoNoBundles && protoBundleName !== undefined ? (
+        <text wrapMode="none">
+          <span fg={theme.muted}>{'Bundle  '}</span>
+          <span fg={theme.selection} attributes={TextAttributes.BOLD}>
+            {protoBundleName}
+          </span>
+        </text>
+      ) : null}
       {filter.value === '' ? null : (
-        <box marginLeft={trackable ? CONTROL_GAP : 0} flexShrink={0}>
+        <box marginLeft={trackable || onBundles ? CONTROL_GAP : 0} flexShrink={0}>
           <FilterPill
             value={filter.value}
             max={protoFilterMax}
@@ -2040,15 +2049,15 @@ export function Dashboard({
   }[] = onBundles
     ? [
         {
-          label: 'Install',
+          label: `${GLYPHS.down} Install bundle`,
           key: 'i',
-          fill: 'selected',
+          fill: theme.good,
           live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
         },
         {
-          label: 'Back out',
+          label: '↩ Back out',
           key: 'x',
-          fill: theme.bad,
+          fill: 'selected',
           live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
         },
       ]
@@ -2063,7 +2072,7 @@ export function Dashboard({
         {
           label: updateAllLabel,
           key: BUTTON_KEYS.updateAll,
-          fill: 'selected',
+          fill: theme.good,
           live: outdated.length > 0 && running === undefined,
         },
       ];

@@ -553,10 +553,7 @@ export function stepCursor(
     case 'back':
       return { at: view.at, packageAt: 0, supplier: 0 };
     case 'supplier':
-      return {
-        ...cursor,
-        packageAt: 0,
-        supplier: (cursor.supplier + 1) % view.suppliers.length,
-      };
+      // PROTOTYPE H: the sidebar groups the packages by bundle, so there is no filter to step.
+      return cursor;
   }
 }

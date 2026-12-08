@@ -18,7 +18,7 @@ import {
   refFor,
   removalVerdict,
 } from '../../../src/bundles/package';
-import type { FlatPackage, FlatPin } from '../../../src/bundles/resolve';
+import type { ContentsPackage, ContentsPin } from '../../../src/bundles/resolve';
 import type { PackageRecord } from '../../../src/bundles/state';
 import type { MutateFailure } from '../../../src/errors';
 import type { BatchResult } from '../../../src/plugins/operations';
@@ -35,8 +35,8 @@ const listed = (kind: string, name: string, id?: string): PackageStatus => ({
 
 interface Case {
   readonly plugins: readonly Plugin[];
-  readonly pkg: FlatPackage;
-  readonly pins: readonly FlatPin[];
+  readonly pkg: ContentsPackage;
+  readonly pins: readonly ContentsPin[];
   readonly target: string;
   readonly ref: PackageRef;
   readonly record: PackageRecord;
@@ -137,15 +137,15 @@ const CASES: Record<string, Case> = {
 
 describe('bundle package', () => {
   it.each(Object.entries(CASES))('%s', (_, c) => {
-    const flat = { packages: [c.pkg], pins: c.pins };
+    const contents = { packages: [c.pkg], pins: c.pins };
     const plugin = c.plugins.find((p) => p.manifest.id === c.target) as Plugin;
     const pin = c.pin === undefined ? {} : { pin: c.pin };
 
-    expect(bundlePackages(c.plugins, { flat })).toEqual([
+    expect(bundlePackages(c.plugins, { contents })).toEqual([
       { target: c.target, ref: c.ref, record: c.record, ...pin },
     ]);
     // A dangling bundle's last-known set builds the same row, its pin included.
-    const lastKnown = bundleRecords(c.plugins, flat);
+    const lastKnown = bundleRecords(c.plugins, contents);
     expect(bundlePackages(c.plugins, { lastKnown })).toEqual([
       { target: c.target, ref: c.ref, record: c.record, ...pin },
     ]);

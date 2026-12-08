@@ -50,7 +50,7 @@ function context(over: Partial<ResolveContext> = {}): ResolveContext {
 }
 
 describe('resolveBundle: one stand-alone body (ADR 0097)', () => {
-  it('reads the body flat in its order, each package once by identity, with its pins', async () => {
+  it('reads the body into its contents in its order, each package once by identity, with its pins', async () => {
     await file('app', {
       brew: { formulas: ['git', 'user/tap/foo', 'foo', 'jq'] },
       appstore: { '497799835': 'Xcode' },
@@ -60,14 +60,14 @@ describe('resolveBundle: one stand-alone body (ADR 0097)', () => {
 
     const resolved = await resolveBundle('app', context());
 
-    expect(resolved.flat.packages).toEqual([
+    expect(resolved.contents.packages).toEqual([
       { key: 'brew.formulas', name: 'git' },
       { key: 'brew.formulas', name: 'user/tap/foo' },
       { key: 'brew.formulas', name: 'jq' },
       { key: 'npm', name: 'tsx' },
       { key: 'appstore', id: '497799835', name: 'Xcode' },
     ]);
-    expect(resolved.flat.pins).toEqual([
+    expect(resolved.contents.pins).toEqual([
       { target: 'brew', name: 'node', version: '22' },
       { target: 'brew', subtype: 'casks', name: 'docker', version: '4.30' },
       { target: 'npm', name: 'tsx', version: '4' },
@@ -95,14 +95,14 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
 
     const byName = await resolveBundle('base', ctx);
     expect(byName.source).toEqual({ kind: 'inline', applistPath: ctx.applistPath });
-    expect(byName.flat.packages).toEqual([{ key: 'npm', name: 'from-inline' }]);
+    expect(byName.contents.packages).toEqual([{ key: 'npm', name: 'from-inline' }]);
     expect(byName.warnings).toEqual([
       `bundle "base" is defined in 2 places; using inline in ${ctx.applistPath}, which shadows file ${path}`,
     ]);
 
     const byPath = await resolveBundle('./bundles/base.yaml', ctx);
     expect(byPath.source).toEqual({ kind: 'path', path });
-    expect(byPath.flat.packages).toEqual([{ key: 'npm', name: 'from-file' }]);
+    expect(byPath.contents.packages).toEqual([{ key: 'npm', name: 'from-file' }]);
     expect(byPath.warnings).toEqual([]);
   });
 
@@ -176,9 +176,9 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
       expect(resolved.source).toEqual({ kind: 'built-in' });
       expect(resolved.portable).toBe(name);
       expect(resolved.body.description).toMatch(/\S/);
-      expect(resolved.flat.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])])).toEqual(
-        packages,
-      );
+      expect(
+        resolved.contents.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])]),
+      ).toEqual(packages);
       expect(resolved.warnings).toEqual([]);
     },
   );
@@ -189,7 +189,7 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
     const resolved = await resolveBundle('design', context());
 
     expect(resolved.source).toEqual({ kind: 'file', path });
-    expect(resolved.flat.packages).toEqual([{ key: 'brew.casks', name: 'sketch' }]);
+    expect(resolved.contents.packages).toEqual([{ key: 'brew.casks', name: 'sketch' }]);
     expect(resolved.warnings).toEqual([
       `bundle "design" is defined in 2 places; using file ${path}, which shadows the built-in starter bundle`,
     ]);

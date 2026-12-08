@@ -151,12 +151,12 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
       unresolved.push({ ref, reason: err.message });
       continue;
     }
-    for (const p of resolved.flat.packages) {
+    for (const p of resolved.contents.packages) {
       add({ key: p.key, name: p.name, ...(p.id ? { id: p.id } : {}), from: ref });
     }
     // The applist's pin wins, then the bundle's (ADR 0061).
     const pinned = new Set(pins.map(pinSlot));
-    pins.push(...resolved.flat.pins.filter((p) => !pinned.has(pinSlot(p))));
+    pins.push(...resolved.contents.pins.filter((p) => !pinned.has(pinSlot(p))));
   }
 
   if (input.all) {

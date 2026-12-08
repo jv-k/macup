@@ -125,3 +125,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0095](0095-starter-bundles-ship-in-the-binary-on-the-lowest-rung.md) | Starter bundles ship in the binary, on the lowest rung of the ladder | accepted |
 | [0096](0096-the-first-run-wizard-is-a-dashboard-window.md) | The first-run wizard is a Dashboard window | accepted |
 | [0097](0097-bundles-are-stand-alone.md) | Bundles are stand-alone, and `extends` leaves the product | accepted |
+| [0098](0098-the-dashboard-checks-for-a-newer-macup-as-it-opens-and-offers-it-as-a-button.md) | The Dashboard checks for a newer macup as it opens, and offers it as a button | accepted |

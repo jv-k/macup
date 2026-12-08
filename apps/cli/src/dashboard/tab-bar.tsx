@@ -8,7 +8,8 @@
  * colour when every one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
  * many are hidden on each side, and a click on one opens the nearest hidden
  * tab. A click on a tab opens it. At the right end sit the macup pill and
- * the buttons (#446, #533, #677): Refresh, which opens its menu, then the
+ * the buttons (#446, #533, #677): Update macup, in the warning colour and
+ * only while a newer macup is out (ADR 0098), Refresh, which opens its menu, then the
  * ones that open the floating windows, Info, Doctor, System, Help and About,
  * each pressed by a click as its key presses it. They take only the room
  * the tabs leave, and show their key caps where their words do not fit. The pill shows only in the room the buttons leave, and
@@ -42,7 +43,7 @@ import {
   TAB_PADDING,
   spaces,
 } from './layout';
-import { AltCap, type Palette, PointedPill, selectedFill } from './pill';
+import { AltCap, type Palette, PointedPill, brightFill, selectedFill } from './pill';
 import type { TabMark } from './rows';
 import { type BarForm, altCapCells, pointedPillCells, topBarFit } from './size';
 import type { Tab } from './tabs';
@@ -97,6 +98,11 @@ export interface BarButton extends BarForm {
   readonly onPress: (event: MouseEvent) => void;
   /** Whether it takes a click. One that does not is drawn faint, as Refresh is while a verb or a check runs (#677). */
   readonly live?: boolean;
+  /**
+   * Whether it calls for a press, as Update macup does (ADR 0098): drawn in
+   * dark letters on the warning colour, the theme's orange.
+   */
+  readonly call?: boolean;
 }
 
 /**
@@ -208,6 +214,7 @@ export function TabBar({
               label={label}
               cap={alt && cap !== label ? cap : undefined}
               live={button?.live !== false}
+              call={button?.call === true}
               colors={colors}
               onPress={(event) => button?.onPress(event)}
             />
@@ -223,12 +230,15 @@ export { headerButtonCells } from './size';
 /**
  * A button in the package card's header: its word on the theme's faint
  * fill, in the text colour, after its Alt key cap while Alt is held. A
- * button with nothing to do is drawn faint and takes no click.
+ * button with nothing to do is drawn faint and takes no click. One that
+ * calls for a press is filled with the warning colour, as a pill is filled
+ * ({@link brightFill}).
  */
 export function HeaderButton({
   label,
   cap,
   live,
+  call = false,
   colors,
   onPress,
 }: {
@@ -236,6 +246,8 @@ export function HeaderButton({
   /** The key that presses it, shown while Alt is held (#535). */
   cap?: string | undefined;
   live: boolean;
+  /** Whether it is filled with the warning colour, to call for a press (ADR 0098). */
+  call?: boolean;
   colors: Palette;
   onPress: (event: MouseEvent) => void;
 }): ReactNode {
@@ -243,7 +255,13 @@ export function HeaderButton({
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
       <AltCap cap={cap} colors={colors} />
-      <span {...(live ? { fg: colors.text, bg: colors.cap } : { fg: colors.muted })}>
+      <span
+        {...(!live
+          ? { fg: colors.muted }
+          : call
+            ? brightFill(colors, colors.warning)
+            : { fg: colors.text, bg: colors.cap })}
+      >
         {`${pad}${label}${pad}`}
       </span>
     </text>

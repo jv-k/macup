@@ -178,11 +178,12 @@ describe('route', () => {
           action,
         ] as const,
     ),
-    // Update all's dialog and Uninstall's (#534) take the same keys, each for its own verb, and cancel alike (#632).
+    // Update all's dialog, Uninstall's (#534) and macup's own update's (ADR 0098) take the same keys, each for its own verb, and cancel alike (#632).
     ...(
       [
         ['confirm-all', { kind: 'confirm-all' }],
         ['confirm-uninstall', { kind: 'uninstall' }],
+        ['confirm-self-update', { kind: 'confirm-self-update' }],
       ] as const
     ).flatMap(([kind, yes]) =>
       (
@@ -209,6 +210,14 @@ describe('route', () => {
     ['the Refresh menu rescans on n', REFRESH, typing('n'), { kind: 'refresh-key', id: 'rescan' }],
     ['the Refresh menu checks on alt+r', REFRESH, alt('r'), { kind: 'refresh-key', id: 'check' }],
     ['the rescan window takes any key', RESCAN, typing('q'), { kind: 'rescan-key' }],
+    // ADR 0098: alt+M asks to update macup on every tab, once a newer macup is out.
+    ['alt+M asks to update macup', on({ selfUpdate: true }), alt('M'), { kind: 'self-update' }],
+    [
+      'alt+M asks to update macup on the bundles tab',
+      { ...BUNDLES, selfUpdate: true },
+      alt('M'),
+      { kind: 'self-update' },
+    ],
     ['alt+s opens the search', TABLE, alt('s'), { kind: 'search' }],
     [
       'alt+s says a tab has no search',
@@ -408,6 +417,9 @@ describe('route', () => {
       { ...REFRESH, checking: true },
       typing('n'),
     ],
+    // ADR 0098: alt+M acts only while a newer macup is out and no verb runs.
+    ['alt+M asks nothing while no newer macup is out', TABLE, alt('M')],
+    ['alt+M asks nothing while a verb runs', on({ selfUpdate: true, running: true }), alt('M')],
     ['alt with a key no binding names does nothing', TABLE, alt('z')],
     // A bare Enter must not delete software (ADR 0039).
     ['a back-out ignores Enter', preview('bundle-uninstall'), press('return')],
@@ -812,6 +824,7 @@ describe('helpGroups', () => {
           ['alt+r', 'Check again, run the doctor again, or reinstall in the actions'],
           ['alt+R', 'Refresh: check for updates, or rescan for new packages'],
           ['n', 'Rescan for new packages, in Refresh'],
+          ['alt+M', 'Update macup itself, when a newer version is out'],
           ['y', 'Confirm a question, or copy a finished update'],
           ['d', 'Uninstall, in the actions'],
         ],
@@ -916,6 +929,8 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ["Update all's dialog", on({ modal: { kind: 'confirm-all' } })],
   ['the Actions menu', on({ modal: { kind: 'actions' } })],
   ["Uninstall's dialog", on({ modal: { kind: 'confirm-uninstall' } })],
+  ["macup's own update's dialog", on({ modal: { kind: 'confirm-self-update' } })],
+  ['a newer macup out', on({ selfUpdate: true })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
   ['a filter typed', on({}, { filtered: true })],

@@ -11,6 +11,7 @@ import { type Mock, describe, expect, it, vi } from 'vitest';
 import brewPlugin from '../../../plugins/brew';
 import npmPlugin from '../../../plugins/npm';
 import systemPlugin from '../../../plugins/system';
+import type { SelfUpdateResult } from '../../../src/commands/self-update';
 import type { ConfigStore } from '../../../src/config/store';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
@@ -19,7 +20,7 @@ import {
   type DrawerLine,
   type VerbRequest,
 } from '../../../src/dashboard/session';
-import { ErrMutateFailed } from '../../../src/errors';
+import { ErrMutateFailed, ErrSelfUpdate } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
@@ -643,6 +644,93 @@ describe('DashboardSession', () => {
           after.statuses.map((s) => `${s.ref.name}@${s.installedVersion}`),
       ).toEqual(['fd@1.0.0', 'jq@1.0.0']);
     });
+  });
+});
+
+describe("DashboardSession's self-update verb (ADR 0098)", () => {
+  const applist = tempApplist();
+
+  /** A session whose self-update answers with `outcome`, and each line it says. */
+  async function selfUpdating(outcome?: () => Promise<SelfUpdateResult>) {
+    const store = await applist.store('npm: [typescript]\n');
+    const session = new DashboardSession({
+      plugins: PLUGINS,
+      exec: new FixtureExecRunner({ fixtures: [] }),
+      signal: new AbortController().signal,
+      store,
+      check: async () => ({ state: 'loaded', statuses: [] }),
+      authorize: async () => undefined,
+      bundles: noBundles(store),
+      ...(outcome === undefined ? {} : { selfUpdate: outcome }),
+    });
+    const said: string[] = [];
+    session.listen((line) => said.push(`${line.tone} ${line.text}`));
+    return { session, said };
+  }
+
+  // Catches a self-update whose result the Update window's Summary cannot
+  // count, or that the exit report leaves out once the screen is gone.
+  it('says the update under its own step, and prints it on exit', async () => {
+    const { session, said } = await selfUpdating(async () => ({
+      status: 'updated',
+      channel: 'brew',
+      current: '1.0.0',
+      latest: '1.1.0',
+    }));
+
+    const result = await session.run({ verb: 'self-update' }, new Map(), () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(result.selfUpdated).toBe(true);
+    expect(said).toEqual([
+      'step Update macup',
+      'good Updated: macup 1.0.0 → 1.1.0 with Homebrew. Quit and open macup again to use it.',
+    ]);
+    expect(print.mock.calls[0]?.[0]).toBe(
+      '  ✔ Updated: macup 1.0.0 → 1.1.0 with Homebrew. Quit and open macup again to use it.',
+    );
+  });
+
+  // Catches a button that goes away though macup did not change.
+  it('reports no update, and prints nothing on exit, when macup is already the latest', async () => {
+    const { session, said } = await selfUpdating(async () => ({
+      status: 'current',
+      channel: 'npm',
+      current: '1.1.0',
+      latest: '1.1.0',
+    }));
+
+    const result = await session.run({ verb: 'self-update' }, new Map(), () => {});
+    const print = vi.fn();
+    session.printReport(false, print);
+
+    expect(result.selfUpdated).toBe(false);
+    expect(said).toEqual(['step Update macup', 'stream macup 1.1.0 is the latest version.']);
+    expect(print).not.toHaveBeenCalled();
+  });
+
+  // Catches a failed upgrade that rejects the run, or that reads as an update.
+  it.each([
+    [
+      'the upgrade fails',
+      async (): Promise<SelfUpdateResult> => {
+        throw new ErrSelfUpdate('`brew upgrade macup` failed, so macup is still 1.0.0.');
+      },
+      'bad Updating macup stopped. `brew upgrade macup` failed, so macup is still 1.0.0.',
+    ],
+    [
+      'the session has no self-update',
+      undefined,
+      'bad Updating macup stopped. This copy of macup cannot update itself.',
+    ],
+  ] as const)('says why it stopped when %s', async (_case, outcome, line) => {
+    const { session, said } = await selfUpdating(outcome);
+
+    const result = await session.run({ verb: 'self-update' }, new Map(), () => {});
+
+    expect(result.selfUpdated).toBeUndefined();
+    expect(said.at(-1)).toBe(line);
   });
 });
 

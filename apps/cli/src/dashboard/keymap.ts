@@ -19,7 +19,8 @@
  * The map holds the global keys, the table's and the bundles tab's, the
  * drawer while it has the scroll keys, and the modal layers: the search
  * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
- * Update all's and Uninstall's confirm dialogs (#445, #534), and the floating
+ * Update all's and Uninstall's confirm dialogs (#445, #534), the dialog that
+ * asks before macup updates itself (ADR 0098), and the floating
  * window on top (#446): the loading card, Doctor, System, Help, About, Update,
  * or Info where the screen is too narrow for its sidebar (#497), and the
  * first-run wizard above them all (#673). The top bar's Refresh button
@@ -202,6 +203,8 @@ export type Modal =
   | { readonly kind: 'window'; readonly window: OpenWindow }
   /** Update all's confirm dialog (#445) and Uninstall's (#534): their buttons answer them. */
   | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' }
+  /** The dialog that asks before macup updates itself (ADR 0098). */
+  | { readonly kind: 'confirm-self-update' }
   /** The Refresh button's menu (#677). */
   | { readonly kind: 'refresh' };
 
@@ -225,6 +228,8 @@ export interface Mode {
   readonly running: boolean;
   /** Whether a backend's check runs, which the Refresh button waits for too (#677). */
   readonly checking?: boolean;
+  /** Whether a newer macup is out, so the top bar shows its Update macup button (ADR 0098). */
+  readonly selfUpdate?: boolean;
 }
 
 /** What a key does, for the dispatcher in `app.tsx` to carry out. */
@@ -274,6 +279,10 @@ export type Action =
   | { readonly kind: 'refresh-run' }
   | { readonly kind: 'refresh-key'; readonly id: RefreshId }
   | { readonly kind: 'refresh-close' }
+  /** Alt with M, or the top bar's Update macup button: ask before macup updates itself (ADR 0098). */
+  | { readonly kind: 'self-update' }
+  /** y in that dialog, which runs the self-update. */
+  | { readonly kind: 'confirm-self-update' }
   /** y in Update all's dialog, which confirms it. */
   | { readonly kind: 'confirm-all' }
   /** In either confirm dialog: enter presses the focused button, an arrow or tab moves the focus. */
@@ -474,6 +483,11 @@ const HELP = {
     says: 'Refresh: check for updates, or rescan for new packages',
   },
   rescan: { group: 'Act', keys: 'n', says: 'Rescan for new packages, in Refresh' },
+  selfUpdate: {
+    group: 'Act',
+    keys: altCap('M'),
+    says: 'Update macup itself, when a newer version is out',
+  },
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
   uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
@@ -548,6 +562,20 @@ export const refreshKey = (id: RefreshId): string => REFRESH_KEYS[id].key;
  * button sends when clicked (#677). A capital, so alt+r keeps the check.
  */
 export const REFRESH_KEY = 'R';
+
+/**
+ * The key that asks to update macup itself with Alt, which the top bar's
+ * Update macup button sends when clicked (ADR 0098). M for macup, and a
+ * capital as the other top bar keys are.
+ */
+export const SELF_UPDATE_KEY = 'M';
+
+/**
+ * Whether the Update macup button and its key act: a newer macup is out and
+ * no verb runs. The button's faint state reads it too.
+ */
+export const selfUpdates = (mode: Pick<Mode, 'running' | 'selfUpdate'>): boolean =>
+  mode.selfUpdate === true && !mode.running;
 
 /** The keys of Update all's and Uninstall's dialogs: yes runs it, no closes it. */
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
@@ -705,7 +733,7 @@ const bundleVerb = (
  * button, y answers yes, and an arrow or tab moves the focus.
  */
 const dialog = (
-  layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall'>,
+  layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall' | 'confirm-self-update'>,
   word: string,
   yes: Action,
 ): Binding[] => [
@@ -1077,6 +1105,15 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'open-refresh' }),
     help: HELP.refresh,
   },
+  // macup's own update (ADR 0098), with no hint: its orange button shows it,
+  // and only while a newer macup is out.
+  {
+    layer: 'global',
+    takes: alt(SELF_UPDATE_KEY),
+    live: selfUpdates,
+    action: () => ({ kind: 'self-update' }),
+    help: HELP.selfUpdate,
+  },
   {
     layer: 'global',
     takes: alt('q'),
@@ -1179,6 +1216,8 @@ const BINDINGS: readonly Binding[] = [
   // Update all's dialog (#445) and Uninstall's (#534): each holds every key but these, esc first.
   ...dialog('confirm-all', 'Update', { kind: 'confirm-all' }),
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),
+  // The dialog that asks before macup updates itself (ADR 0098).
+  ...dialog('confirm-self-update', 'Update', { kind: 'confirm-self-update' }),
   // The window on top holds every other key (#446). esc and q close it, ?
   // closes the help too, a pager's scroll keys and space move through its
   // lines, r runs the doctor again, y copies a finished update, and s in

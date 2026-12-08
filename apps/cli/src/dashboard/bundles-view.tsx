@@ -182,7 +182,7 @@ const BUNDLE_HEADS: Readonly<Record<BundleColumn, string>> = {
   packages: 'Packages',
   installed: 'Installed',
   outdated: 'Outdated',
-  state: 'State',
+  state: 'Status',
 };
 
 const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
@@ -192,7 +192,7 @@ const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
   latest: 'Latest',
   pin: 'Pin',
   from: 'Supplied by',
-  state: 'State',
+  state: 'Status',
 };
 
 function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: string, role: Role] {
@@ -437,56 +437,31 @@ export function BundleTabBody({
         </box>
       );
   }
-  // PROTOTYPE H: the list on the left, the sidebar of the bundle at the
-  // cursor on the right. Enter moves the cursor into the sidebar.
-  const side = bundleSideCells(width);
-  const listWidth = width - side - SIDE_DIVIDER;
-  const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, listWidth);
+  // PROTOTYPE H: the list alone; the Info card beside it shows the bundle.
+  const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, width);
   const page = bundleBodyRows(rows, false);
-  // While the sidebar has the cursor, `first` scrolls its packages, so the
+  // While the Info card has the cursor, `first` scrolls its packages, so the
   // list keeps its own cursor in view.
   const listFirst =
     open === undefined
       ? first
       : Math.max(0, Math.min(view.rows.length - page, view.at - Math.floor(page / 2)));
-  const shown = open ?? view.rows[view.at];
   return (
-    <box flexDirection="row" width={width} height={rows} flexShrink={0}>
-      <box width={listWidth} height={rows} flexDirection="column" flexShrink={0}>
-        <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />
-        {view.rows.slice(listFirst, listFirst + page).map((row, i) => (
-          <TableLine
-            key={row.entry.key}
-            cells={(id: BundleColumn) => bundleCell(row, id)}
-            columns={columns}
-            cursor={listFirst + i === view.at}
-            first="bundle"
-            colors={colors}
-            onPress={() => (open === undefined ? onPress(listFirst + i) : undefined)}
-          />
-        ))}
-      </box>
-      <box width={SIDE_DIVIDER} height={rows} flexDirection="column" flexShrink={0}>
-        {Array.from({ length: rows }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed column of rule cells
-          <text key={i} fg={open === undefined ? colors.muted : colors.selection}>
-            {'│'}
-          </text>
-        ))}
-      </box>
-      {shown === undefined ? null : (
-        <BundleSide
-          row={shown}
-          focus={open === undefined ? undefined : view.packageAt}
-          rows={rows}
-          width={side}
+    <>
+      <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />
+      {view.rows.slice(listFirst, listFirst + page).map((row, i) => (
+        <TableLine
+          key={row.entry.key}
+          cells={(id: BundleColumn) => bundleCell(row, id)}
+          columns={columns}
+          cursor={listFirst + i === view.at}
+          first="bundle"
           colors={colors}
-          onPress={(i) => (open === undefined ? undefined : onPress(i))}
+          onPress={() => (open === undefined ? onPress(listFirst + i) : undefined)}
         />
-      )}
-    </box>
+      ))}
+    </>
   );
-  return null;
 }
 
 /** PROTOTYPE H: cells the bundle sidebar takes of `width`, its divider included. */
@@ -495,7 +470,6 @@ export const bundleSideCells = (width: number): number =>
 const SIDE_MIN = 44;
 const SIDE_MAX = 76;
 const SIDE_SHARE = 0.48;
-const SIDE_DIVIDER = 2;
 const SIDE_FACT = 10;
 const SIDE_COLUMNS = PACKAGE_COLUMNS.filter((c) => c.id !== 'from');
 const SIDE_DROP = PACKAGE_DROP.filter((c) => c !== 'from');
@@ -505,7 +479,7 @@ const SIDE_DROP = PACKAGE_DROP.filter((c) => c !== 'from');
  * the cursor: its facts, then its packages under the bundle each comes from.
  * `focus` is the package the cursor is on once Enter moved into the sidebar.
  */
-function BundleSide({
+export function BundleSide({
   row,
   focus,
   rows,
@@ -522,7 +496,7 @@ function BundleSide({
 }): ReactNode {
   const { entry } = row;
   const facts: (readonly [string, string, Role])[] = [
-    ['State', bundleStateText(row), BUNDLE_STATES[row.state][1]],
+    ['Status', bundleStateText(row), BUNDLE_STATES[row.state][1]],
     ...(entry.source === undefined ? [] : ([['Source', entry.source, 'muted']] as const)),
     ...(entry.extends.length === 0
       ? []
@@ -537,7 +511,8 @@ function BundleSide({
   // Each package in its place, a heading above the first of each bundle.
   const lines: ({ head: string; count: number } | { at: number })[] = [];
   row.packages.forEach((p, at) => {
-    if (at === 0 || row.packages[at - 1]?.from !== p.from)
+    // The bundle's own packages need no heading; a parent's are named.
+    if (p.from !== entry.name && (at === 0 || row.packages[at - 1]?.from !== p.from))
       lines.push({ head: p.from, count: row.packages.filter((q) => q.from === p.from).length });
     lines.push({ at });
   });
@@ -568,9 +543,7 @@ function BundleSide({
               <span fg={colors.section} attributes={TextAttributes.BOLD}>
                 {`${spaces(ROW_MARKER - 2)}${line.head}`}
               </span>
-              <span fg={colors.muted}>
-                {`  ${line.count}${line.head === entry.name ? '' : '  inherited'}`}
-              </span>
+              <span fg={colors.muted}>{`  ${line.count}  inherited`}</span>
             </text>
           ) : (
             <TableLine

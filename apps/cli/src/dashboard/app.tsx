@@ -102,8 +102,10 @@ import type { BundleEntry } from './bundles';
 import {
   BUNDLE_DETAIL_LINES,
   BundlePreviewBody,
+  BundleSide,
   BundleTabBody,
   bundleBodyRows,
+  bundleSideCells,
   bundleStrip,
   useBundleAction,
   useBundleLoad,
@@ -892,6 +894,7 @@ export function Dashboard({
   const [alt, setAlt] = useState(false);
   // PROTOTYPE H: whether the Shortcuts button keeps the shortcuts bar shown.
   const [keysPinned, setKeysPinned] = useState(false);
+  const [bundleInfoOff, setBundleInfoOff] = useState(false);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -1069,8 +1072,7 @@ export function Dashboard({
     split.table +
     CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS +
-    (fit.detail ? PROTO_BOTTOM_GAIN + fit.gap : 0) -
-    PROTO_DISPLAY_ROWS;
+    (fit.detail ? PROTO_BOTTOM_GAIN + fit.gap : 0);
   const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
   const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
@@ -1569,10 +1571,19 @@ export function Dashboard({
   // The docked Info sidebar takes its cells and its gap from the package and
   // Selected cards, and the table, an open bundle or the search results fit
   // what is left (#497, #561).
-  const sideCells = infoDocked ? infoCells(width) : 0;
-  const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
+  // PROTOTYPE H: on the BUNDLES tab the Info card shows the bundle at the cursor.
+  const bundleShown = bundleView.open ?? bundleView.rows[bundleView.at];
+  const bundleDock =
+    onBundles &&
+    previewing === undefined &&
+    bundleShown !== undefined &&
+    !bundleInfoOff &&
+    infoDocks(width);
+  const docked = infoDocked || bundleDock;
+  const sideCells = bundleDock ? bundleSideCells(content) : infoDocked ? infoCells(width) : 0;
+  const sideRoom = docked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
-  const tableFit = infoDocked ? fitView(width - sideRoom, height) : fit;
+  const tableFit = docked ? fitView(width - sideRoom, height) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
   // cells to the table while the sidebar is open.
   const columns = tableFit.columns.filter(
@@ -1915,7 +1926,13 @@ export function Dashboard({
           alt={alt}
           colors={theme}
           onOpen={openTab}
-          onInfo={infoHere && !infoDocked ? () => pressButton(INFO_KEY) : undefined}
+          onInfo={
+            onBundles && bundleInfoOff
+              ? () => setBundleInfoOff(false)
+              : infoHere && !infoDocked && !bundleDock
+                ? () => pressButton(INFO_KEY)
+                : undefined
+          }
           spinner={spinner}
         />
       </box>
@@ -1944,7 +1961,7 @@ export function Dashboard({
                   size: bundlePage,
                   first: bundleFirst,
                   // Above the list: its head, and an open bundle's supplier line.
-                  offset: PROTO_DISPLAY_ROWS + bundleArea - bundlePage,
+                  offset: bundleArea - bundlePage,
                 },
                 bundleViewTo,
               )
@@ -1962,7 +1979,6 @@ export function Dashboard({
           />
         ) : onBundles && previewing !== undefined ? (
           <>
-            {displayCard}
             <BundlePreviewBody
               state={previewing}
               rows={bundleArea}
@@ -1973,7 +1989,6 @@ export function Dashboard({
           </>
         ) : onBundles ? (
           <>
-            {displayCard}
             <BundleTabBody
               load={bundleState}
               view={bundleView}
@@ -2041,6 +2056,7 @@ export function Dashboard({
   );
   // PROTOTYPE H: the Actions row: one card under the package card, its
   // buttons the same width, against its right end.
+  const bundleShownRow = bundleView.open ?? bundleView.rows[bundleView.at];
   const protoActions: readonly {
     label: string;
     key: string;
@@ -2058,7 +2074,11 @@ export function Dashboard({
           label: '↩ Back out',
           key: 'x',
           fill: 'selected',
-          live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
+          // A bundle that is not adopted has nothing to back out.
+          live:
+            previewing === undefined &&
+            bundleShownRow !== undefined &&
+            bundleShownRow.state !== 'not-adopted',
         },
       ]
     : [
@@ -2177,7 +2197,7 @@ export function Dashboard({
           roundPills={roundPills}
           colors={theme}
         />
-        {infoDocked ? (
+        {docked ? (
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
               {topCards}
@@ -2186,13 +2206,26 @@ export function Dashboard({
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
               <box flexShrink={0}>
                 <InfoTab
-                  name={infoSubject?.name ?? ''}
+                  name={bundleDock ? (bundleShown?.entry.name ?? '') : (infoSubject?.name ?? '')}
                   width={sideCells}
                   colors={theme}
-                  onClose={() => pressButton(INFO_KEY)}
+                  onClose={() => (bundleDock ? setBundleInfoOff(true) : pressButton(INFO_KEY))}
                 />
               </box>
-              {infoCard}
+              {bundleDock && bundleShown !== undefined ? (
+                <Card openTop focused={bundleOpen} rows={infoSize} gap={0} colors={theme}>
+                  <BundleSide
+                    row={bundleShown}
+                    focus={bundleOpen ? bundleView.packageAt : undefined}
+                    rows={infoSize}
+                    width={sideCells - CARD_FRAME_CELLS}
+                    colors={theme}
+                    onPress={(i) => (bundleOpen ? bundleTab.place(i) : undefined)}
+                  />
+                </Card>
+              ) : (
+                infoCard
+              )}
             </box>
           </box>
         ) : (

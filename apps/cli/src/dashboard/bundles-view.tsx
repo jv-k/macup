@@ -143,7 +143,15 @@ type BundleColumn =
   | 'installed'
   | 'outdated'
   | 'state';
-type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'from' | 'state';
+type PackageColumn =
+  | 'tracked'
+  | 'name'
+  | 'target'
+  | 'installed'
+  | 'latest'
+  | 'pin'
+  | 'from'
+  | 'state';
 
 /** The bundle table's columns and their floors, the gap included: `state` fits `✖ Does not resolve`. */
 const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
@@ -179,6 +187,7 @@ const BUNDLE_HEADS: Readonly<Record<BundleColumn, string>> = {
 };
 
 const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
+  tracked: 'Tracked',
   name: 'Name',
   target: 'Target',
   installed: 'Installed',
@@ -215,6 +224,8 @@ function packageCell(
 ): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
+    case 'tracked':
+      return [row.tracked ? GLYPHS.success : '', 'good'];
     case 'name':
       return [row.name, 'text'];
     case 'target':
@@ -462,7 +473,12 @@ const SIDE_MIN = 44;
 const SIDE_MAX = 76;
 const SIDE_SHARE = 0.48;
 const SIDE_FACT = 10;
-const SIDE_COLUMNS = PACKAGE_COLUMNS.filter((c) => c.id !== 'from');
+// PROTOTYPE H: a Tracked column, a tick where the applist already tracks the package.
+const SIDE_COLUMNS: readonly FixedColumn<PackageColumn>[] = [
+  ...PACKAGE_COLUMNS.filter((c) => c.id !== 'from' && c.id !== 'state'),
+  { id: 'tracked', cells: 9 },
+  ...PACKAGE_COLUMNS.filter((c) => c.id === 'state'),
+];
 const SIDE_DROP = PACKAGE_DROP.filter((c) => c !== 'from');
 
 /**
@@ -477,7 +493,10 @@ export function BundleSide({
   width,
   colors,
   onPress,
+  tracked,
 }: {
+  /** The keys of the rows the applist tracks. */
+  tracked: ReadonlySet<string>;
   row: BundleRow;
   focus: number | undefined;
   rows: number;
@@ -519,21 +538,26 @@ export function BundleSide({
       {row.packages.length === 0 ? (
         <CentrePill text="NO PACKAGES" width={width} rows={room} colors={colors} />
       ) : (
-        lines
-          .slice(top, top + room)
-          .map((line) => (
-            <TableLine
-              key={row.packages[line.at]?.key ?? line.at}
-              cells={(id: PackageColumn) =>
-                packageCell(row.packages[line.at] as BundlePackageRow, id, entry.name)
-              }
-              columns={columns}
-              cursor={line.at === focus}
-              first="name"
-              colors={colors}
-              onPress={() => onPress(line.at)}
-            />
-          ))
+        lines.slice(top, top + room).map((line) => (
+          <TableLine
+            key={row.packages[line.at]?.key ?? line.at}
+            cells={(id: PackageColumn) =>
+              packageCell(
+                {
+                  ...(row.packages[line.at] as BundlePackageRow),
+                  tracked: tracked.has(row.packages[line.at]?.key ?? ''),
+                },
+                id,
+                entry.name,
+              )
+            }
+            columns={columns}
+            cursor={line.at === focus}
+            first="name"
+            colors={colors}
+            onPress={() => onPress(line.at)}
+          />
+        ))
       )}
     </box>
   );

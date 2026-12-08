@@ -135,6 +135,7 @@ import {
   type Modal,
   type Mode,
   REFRESH_KEY,
+  SUBTYPE_KEY,
   WINDOW_KEYS,
   type WindowId,
   actionKey,
@@ -911,6 +912,7 @@ export function Dashboard({
   const [alt, setAlt] = useState(false);
   // PROTOTYPE H: whether the Shortcuts button keeps the shortcuts bar shown.
   const [keysPinned, setKeysPinned] = useState(false);
+  const [subtypeBy, setSubtypeBy] = useState<Readonly<Record<string, number>>>({});
   const [bundleInfoOff, setBundleInfoOff] = useState(false);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
@@ -1015,7 +1017,35 @@ export function Dashboard({
   // s searches only where a backend on the tab can search and track what it finds.
   const searchable = searchTargets(plugins, tabId).length > 0;
   const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
-  const viewRows = tableRows(plugins, tracked, checks, tabId, view);
+  // PROTOTYPE H: a plugin with subtypes shows one of them, or all.
+  const everyViewRow = tableRows(plugins, tracked, checks, tabId, view);
+  const tabSubtypes = plugins.find((p) => p.manifest.id === tabId)?.manifest.subtypes ?? [];
+  const subtypeAt = tabSubtypes.length < 2 ? 0 : (subtypeBy[tabId] ?? 0) % (tabSubtypes.length + 1);
+  const ofSubtype = (index: number) => {
+    const kind = tabSubtypes[index - 1]?.kind;
+    return kind === undefined
+      ? everyViewRow
+      : everyViewRow.filter((r) => r.key.split(':')[1] === kind);
+  };
+  const viewRows = ofSubtype(subtypeAt);
+  const subtypeSegments =
+    tabSubtypes.length < 2
+      ? []
+      : [
+          { label: 'All', count: everyViewRow.length },
+          ...tabSubtypes.map((s, i) => ({
+            label: `${s.id.charAt(0).toUpperCase()}${s.id.slice(1)}`,
+            count: ofSubtype(i + 1).length,
+          })),
+        ];
+  const subtypeCells =
+    subtypeSegments.length === 0
+      ? 0
+      : segmentCells(subtypeSegments) + ROUND_CAP_CELLS + CONTROL_GAP;
+  const pickSubtype = (index: number) => {
+    setSubtypeBy((prev) => ({ ...prev, [tabId]: index }));
+    setCursor(0);
+  };
   const needle = filter.value.toLowerCase();
   const rows =
     needle === '' ? viewRows : viewRows.filter((r) => r.name.toLowerCase().includes(needle));
@@ -1404,6 +1434,9 @@ export function Dashboard({
         return toFirstRow();
       case 'clear-marks':
         return marks.clear();
+      case 'subtype':
+        if (subtypeSegments.length === 0) return;
+        return pickSubtype((subtypeAt + 1) % subtypeSegments.length);
       case 'view':
         setInstalledTabs((prev) => {
           const next = new Set(prev);
@@ -1866,6 +1899,7 @@ export function Dashboard({
     tableContent -
       CARD_FRAME_CELLS -
       (trackable ? segmentCells(segments) + ROUND_CAP_CELLS + CONTROL_GAP : 0) -
+      subtypeCells -
       PROTO_ACTIVITY_ROOM,
   );
   const protoBundleName = (bundleView.open ?? bundleView.rows[bundleView.at])?.entry.name;
@@ -1882,6 +1916,19 @@ export function Dashboard({
           round
         />
       ) : null}
+      {subtypeSegments.length === 0 ? null : (
+        <box marginLeft={trackable ? CONTROL_GAP : 0} flexShrink={0}>
+          <Segments
+            segments={subtypeSegments}
+            active={subtypeAt}
+            cap={capFor(SUBTYPE_KEY)}
+            colors={theme}
+            onPick={pickSubtype}
+            faint
+            round
+          />
+        </box>
+      )}
       {protoNoBundles ? (
         <text wrapMode="none">
           <span fg={theme.bad}>{'✕ '}</span>
@@ -1922,6 +1969,7 @@ export function Dashboard({
             tableContent -
               CARD_FRAME_CELLS -
               (trackable ? segmentCells(segments) + ROUND_CAP_CELLS : 0) -
+              subtypeCells -
               (filter.value === ''
                 ? 0
                 : filterPillCells(filter.value, protoFilterMax) + CONTROL_GAP) -
@@ -2291,6 +2339,7 @@ export function Dashboard({
                   <BundleSide
                     row={bundleShown}
                     focus={bundleOpen ? bundleView.packageAt : undefined}
+                    tracked={new Set(allRows.filter((r) => r.tracked).map((r) => r.key))}
                     rows={infoSize}
                     width={sideCells - CARD_FRAME_CELLS}
                     colors={theme}

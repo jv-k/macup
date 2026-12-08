@@ -286,6 +286,7 @@ export type Action =
   /** Escape on the table with rows marked and an empty filter: drop every mark (#445). */
   | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
+  | { readonly kind: 'subtype' }
   | { readonly kind: 'check' }
   | { readonly kind: 'run-doctor' }
   | { readonly kind: 'search' }
@@ -584,6 +585,9 @@ const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '
 /** The key that opens the tab at `index` in the bar, counted from 0, or none past the ninth. */
 /** PROTOTYPE H: the key that opens the BUNDLES tab with Alt. */
 export const BUNDLES_KEY = 'b';
+
+/** PROTOTYPE H: the key that steps a tab's subtype control with Alt. */
+export const SUBTYPE_KEY = 'e';
 
 export const tabKey = (index: number): string | undefined => TAB_DIGITS[index];
 
@@ -951,6 +955,14 @@ const BINDINGS: readonly Binding[] = [
     live: canTrack,
     action: () => ({ kind: 'view' }),
     hint: { cap: altCap(BUTTON_KEYS.view), word: 'View', drop: 7 },
+    help: HELP.view,
+  },
+  // PROTOTYPE H: Alt with k steps the tab's subtype control: All, then each subtype.
+  {
+    layer: 'table',
+    takes: alt(SUBTYPE_KEY),
+    live: always,
+    action: () => ({ kind: 'subtype' }),
     help: HELP.view,
   },
   // An open bundle: Escape goes back to the bundle table, the scroll keys

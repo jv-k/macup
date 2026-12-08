@@ -142,7 +142,7 @@ function packagesByTarget(
   resolved: ResolvedBundle,
   plugins: readonly Plugin[],
 ): Map<Plugin, BundlePackage[]> {
-  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const rows = bundlePackages(plugins, { contents: resolved.contents });
   const out = new Map<Plugin, BundlePackage[]>();
   for (const plugin of plugins) {
     const own = rows.filter((row) => row.target === plugin.manifest.id);
@@ -277,7 +277,7 @@ export async function planResolved(
   }
 
   const portable = resolved.portable;
-  const fresh = bundleRecords(plugins, resolved.flat).packages;
+  const fresh = bundleRecords(plugins, resolved.contents).packages;
   const surplus =
     portable === undefined ? [] : freshSurplus(set, spellingsOf(ref, portable), fresh);
   const warnings = [
@@ -443,7 +443,7 @@ export function lastKnownSetOf(
   plugins: readonly Plugin[],
   at: string,
 ): LastKnownSet {
-  const { packages, pins } = bundleRecords(plugins, resolved.flat);
+  const { packages, pins } = bundleRecords(plugins, resolved.contents);
   const { source } = resolved;
   // A path reference is never tracked, so it never reaches here as a path.
   const recorded: LastKnownSet['source'] =

@@ -178,7 +178,7 @@ async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const p = logui.paint(deps.color);
   const text = await definitionText(resolved);
   const description = resolved.body.description;
-  const targets = new Set(resolved.flat.packages.map((pkg) => pkg.key)).size;
+  const targets = new Set(resolved.contents.packages.map((pkg) => pkg.key)).size;
   logui.print(
     [
       `  ${logui.header(resolved.name, undefined, deps.color)}${description ? `  ${description}` : ''}`,
@@ -189,7 +189,7 @@ async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
         .split('\n')
         .map((line) => `    ${line}`),
       '',
-      `  resolves to ${p.bold(plural(resolved.flat.packages.length, 'package'))} across ${plural(targets, 'target')}`,
+      `  resolves to ${p.bold(plural(resolved.contents.packages.length, 'package'))} across ${plural(targets, 'target')}`,
     ].join('\n'),
   );
 }

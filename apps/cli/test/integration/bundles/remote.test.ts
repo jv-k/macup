@@ -79,7 +79,8 @@ function context(
   };
 }
 
-const names = (r: Awaited<ReturnType<typeof resolveBundle>>) => r.flat.packages.map((p) => p.name);
+const names = (r: Awaited<ReturnType<typeof resolveBundle>>) =>
+  r.contents.packages.map((p) => p.name);
 
 describe('remote bundles: the cache (ADR 0082)', () => {
   it.each([

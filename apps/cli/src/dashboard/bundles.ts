@@ -145,7 +145,7 @@ function packagesOf(
   adopted: AdoptedBundle | undefined,
   plugins: readonly Plugin[],
 ): TabPackage[] {
-  if (resolved !== undefined) return tabPackages(plugins, { flat: resolved.flat });
+  if (resolved !== undefined) return tabPackages(plugins, { contents: resolved.contents });
   return adopted === undefined ? [] : tabPackages(plugins, { lastKnown: adopted });
 }
 

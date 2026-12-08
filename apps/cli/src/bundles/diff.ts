@@ -230,7 +230,7 @@ export async function diffBundle(ref: string, deps: BundleDeps): Promise<BundleD
   // A path reference is never tracked, so it has no last-known set to move from (ADR 0041).
   const spellings = resolved.portable === undefined ? [] : spellingsOf(ref, resolved.portable);
 
-  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const rows = bundlePackages(plugins, { contents: resolved.contents });
   const fresh = rows.map((row) => row.record);
   const moved = freshMove(set, spellings, fresh);
   const pending: PendingRow[] = [

@@ -10,8 +10,8 @@
  * network call itself.
  *
  * A bundle is stand-alone (ADR 0097): it holds its own packages and nothing
- * else, so resolve reads the one definition the ladder reaches into a flat
- * list of packages, each once, and its pins.
+ * else, so resolve reads the one definition the ladder reaches into its
+ * contents: a list of packages, each once, and its pins.
  *
  * Every failure is an {@link ErrInvalidConfig} raised before any caller
  * writes (ADR 0038). Warnings come back as data, and the command prints them.
@@ -127,7 +127,7 @@ export interface ResolveContext {
 }
 
 /** One package of a bundle, under its target key. */
-export interface FlatPackage {
+export interface ContentsPackage {
   /** The target key as the applist spells it: `brew.formulas`, `npm`, `appstore`. */
   readonly key: string;
   /** The package name, or the label of an `appstore` id. */
@@ -137,7 +137,7 @@ export interface FlatPackage {
 }
 
 /** One pin of a bundle. */
-export interface FlatPin {
+export interface ContentsPin {
   /** The plugin id the pin sits under. */
   readonly target: string;
   /** The subtype map the pin sits in, such as `casks`, when it is nested. */
@@ -149,14 +149,15 @@ export interface FlatPin {
 }
 
 /**
- * A bundle's definition read flat: each target's packages as one list, the
- * subtype maps opened out to `brew.formulas` keys, and no envelope field.
+ * A bundle's contents, its own packages and pins: each target's packages as
+ * one list, the subtype maps opened out to `brew.formulas` keys, and no
+ * envelope field.
  */
-export interface FlatBundle {
+export interface BundleContents {
   /** Every package the definition lists, in its order, each once by Package identity. */
-  readonly packages: readonly FlatPackage[];
+  readonly packages: readonly ContentsPackage[];
   /** The pins in the order each first appears. */
-  readonly pins: readonly FlatPin[];
+  readonly pins: readonly ContentsPin[];
 }
 
 /** What a reference resolved to. */
@@ -173,8 +174,8 @@ export interface ResolvedBundle {
   readonly portable?: string;
   /** The winning definition as written. */
   readonly body: BundleBody;
-  /** The definition read flat. */
-  readonly flat: FlatBundle;
+  /** What the definition lists, the envelope left out. */
+  readonly contents: BundleContents;
   /** Shadows and fetch fallbacks, each once. */
   readonly warnings: readonly string[];
   /** The shadow warnings alone, so `doctor` can report them by kind. */
@@ -372,11 +373,11 @@ export function targetEntries(body: BundleBody): [string, unknown][] {
   return Object.entries(body).filter(([key]) => !ENVELOPE.has(key));
 }
 
-// One definition read flat. A package keeps its first position, and a pin
+// One definition's contents. A package keeps its first position, and a pin
 // its last value, each by Package identity.
-function flatten(body: BundleBody, identity: IdentityRule): FlatBundle {
-  const packages = new Map<string, FlatPackage>();
-  const pins = new Map<string, FlatPin>();
+function contentsOf(body: BundleBody, identity: IdentityRule): BundleContents {
+  const packages = new Map<string, ContentsPackage>();
+  const pins = new Map<string, ContentsPin>();
   const addName = (target: string, key: string, name: string) => {
     const slot = `${key}\0${identity(target, name)}`;
     if (!packages.has(slot)) packages.set(slot, { key, name });
@@ -431,7 +432,7 @@ async function loadReference(
 }
 
 /**
- * Resolve a reference through the ladder and read its definition flat.
+ * Resolve a reference through the ladder and read its definition's contents.
  * @throws ErrInvalidConfig when the reference reaches no bundle, or a file
  * fails the schema or names another bundle. Nothing has been written when it
  * throws.
@@ -439,13 +440,13 @@ async function loadReference(
 export async function resolveBundle(ref: string, ctx: ResolveContext): Promise<ResolvedBundle> {
   const warnings = new Notes();
   const { root, portable } = await loadReference(ref, ctx, warnings);
-  const flat = flatten(root.body, identityRuleFor(BUILTIN_PLUGINS));
+  const contents = contentsOf(root.body, identityRuleFor(BUILTIN_PLUGINS));
   return {
     name: root.name,
     source: root.source,
     ...(portable === undefined ? {} : { portable }),
     body: root.body,
-    flat,
+    contents,
     warnings: [...warnings],
     shadows: [...warnings.shadows],
   };

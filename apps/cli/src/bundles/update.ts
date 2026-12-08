@@ -170,7 +170,7 @@ export async function planBundleUpdate(
 // laid under.
 function upgradeStore(resolved: ResolvedBundle, set: AdoptedSet, deps: BundleDeps): PolicyStore {
   const view = trackedView(deps.store, set, pluginsOf(deps));
-  const own = (key: string) => resolved.flat.packages.filter((p) => p.key === key);
+  const own = (key: string) => resolved.contents.packages.filter((p) => p.key === key);
   return {
     list: (key) => own(key).map((p) => p.name),
     id: (key, name) => own(key).find((p) => p.name === name)?.id,

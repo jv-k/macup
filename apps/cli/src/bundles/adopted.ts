@@ -282,7 +282,7 @@ function entryOf(
   identity: IdentityRule,
 ): Unjudged {
   const lastKnown = findLastKnown(state, spellingsOf(r.ref, r.resolved?.portable))?.lastKnown;
-  const fresh = r.resolved === undefined ? undefined : bundleRecords(plugins, r.resolved.flat);
+  const fresh = r.resolved === undefined ? undefined : bundleRecords(plugins, r.resolved.contents);
   const contribution = fresh ?? lastKnown ?? { packages: [], pins: [] };
   const moved =
     fresh === undefined || lastKnown === undefined

@@ -194,7 +194,8 @@ export function layoutLines(
       case 'head':
         return [headLine(line, width)];
       case 'out': {
-        const gutter = `${indent}${GLYPHS.gutter}${spaces(GLYPH_GAP)}`;
+        // PROTOTYPE H: the output keeps its indent, with no rule down its left.
+        const gutter = `${indent}${spaces(1 + GLYPH_GAP)}`;
         return wrap(line.text, width - visualWidth(gutter)).map(
           (row): ViewLine => [
             { text: gutter, role: 'muted' },

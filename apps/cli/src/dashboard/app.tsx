@@ -822,6 +822,21 @@ const PROTO_DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
 const ROUND_CAP_CELLS = 2;
 // PROTOTYPE H: the shortcuts bar shown by Alt sits over the cards, under any window.
 const PROTO_KEYS_Z = 10;
+// PROTOTYPE H: what the run window's title calls each verb once it ends.
+const RUN_NOUN: Readonly<Record<VerbRequest['verb'], string>> = {
+  install: 'Install',
+  update: 'Update',
+  'update-all': 'Update',
+  reinstall: 'Reinstall',
+  track: 'Track',
+  untrack: 'Untrack',
+  uninstall: 'Uninstall',
+  'bundle-install': 'Install',
+  'bundle-update': 'Update',
+  'bundle-uninstall': 'Back out',
+  setup: 'Setup',
+  rescan: 'Rescan',
+};
 // PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
 const PROTO_ACTIVITY_ROOM = 36;
 // PROTOTYPE H: the Actions row (a card of one row) takes fewer rows than
@@ -1115,27 +1130,24 @@ export function Dashboard({
     }
   }, [changing, followAt, tabId, allTab, filter.clear]);
 
+  const lastVerb = useRef<VerbRequest['verb']>('update');
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
-    // An update runs in the Update window (#446), which follows its output.
-    // The other verbs open the drawer.
-    if (UPDATE_VERBS.has(request.verb)) {
-      versionsAtStart.current = new Map(
-        allRows.flatMap((r): [string, string][] =>
-          r.installed !== undefined && r.latest !== undefined
-            ? [[r.key, `${r.installed} ${GLYPHS.arrow} ${r.latest}`]]
-            : [],
-        ),
-      );
-      runLog.start();
-      setCopied(false);
-      setWindowTop(0);
-      setFollowing(true);
-      setShownWindow('update');
-    } else {
-      runLog.stop();
-      setDrawerOpen(true);
-    }
+    // PROTOTYPE H: every verb runs in the run window, which follows its
+    // output. The drawer no longer opens.
+    lastVerb.current = request.verb;
+    versionsAtStart.current = new Map(
+      allRows.flatMap((r): [string, string][] =>
+        r.installed !== undefined && r.latest !== undefined
+          ? [[r.key, `${r.installed} ${GLYPHS.arrow} ${r.latest}`]]
+          : [],
+      ),
+    );
+    runLog.start();
+    setCopied(false);
+    setWindowTop(0);
+    setFollowing(true);
+    setShownWindow('update');
     drawer.follow();
     marks.clear();
     void session.run(request, checks, setChanging).then((result) => {
@@ -1360,7 +1372,8 @@ export function Dashboard({
       // o shows the drawer, then gives it the scroll keys, then hides it, and
       // Escape gives the keys back and leaves it shown.
       case 'output':
-        if (action.to === 'open') return setDrawerOpen(true);
+        // PROTOTYPE H: the output key opens the run window, not the drawer.
+        if (action.to === 'open') return setShownWindow('update');
         setFocus(action.to === 'focus' ? 'drawer' : 'table');
         if (action.to === 'close') setDrawerOpen(false);
         return;
@@ -1741,7 +1754,7 @@ export function Dashboard({
       pager('Help', { text: `macup ${ABOUT.version}` })
     ) : shownWindow === 'update' ? (
       pager(
-        runDone ? 'Update finished' : 'Updating',
+        runDone ? `${RUN_NOUN[lastVerb.current]} finished` : RUNNING[lastVerb.current],
         // Once the run ends, its Summary says how it went, so the row holds only Copy and the place.
         runDone || lastStep === undefined
           ? { text: '' }
@@ -1799,7 +1812,7 @@ export function Dashboard({
       headerButtonCells(updateLabel, BUTTON_KEYS.update),
       // Room for any count, so the card keeps its width on every tab.
       headerButtonCells('Update all 999', BUTTON_KEYS.updateAll),
-      headerButtonCells('↓ Install bundle', 'i'),
+      headerButtonCells('◐ ↓ Install bundle', 'i'),
       headerButtonCells('↩ Back out', 'x'),
       headerButtonCells('Untrack', 't'),
     ) + CARD_FRAME_CELLS;
@@ -1830,6 +1843,7 @@ export function Dashboard({
         label={updateAllLabel}
         cap={capFor(BUTTON_KEYS.updateAll)}
         live={outdated.length > 0 && running === undefined}
+        fill={theme.warning}
         colors={theme}
         onPress={() => pressButton(BUTTON_KEYS.updateAll)}
       />
@@ -2071,18 +2085,22 @@ export function Dashboard({
     key: string;
     fill: 'selected' | ColorInput | undefined;
     live: boolean;
+    /** The verbs this button stands for while one runs with its window closed. */
+    verbs: readonly VerbRequest['verb'][];
   }[] = onBundles
     ? [
         {
           label: `${GLYPHS.down} Install bundle`,
           key: 'i',
           fill: theme.good,
+          verbs: ['bundle-install', 'bundle-update', 'install', 'update', 'reinstall'],
           live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
         },
         {
           label: '↩ Back out',
           key: 'x',
           fill: 'selected',
+          verbs: ['bundle-uninstall', 'uninstall'],
           // A bundle that is not adopted has nothing to back out.
           live:
             previewing === undefined &&
@@ -2095,17 +2113,37 @@ export function Dashboard({
           label: view === 'installed' ? 'Track' : 'Untrack',
           key: 't',
           fill: undefined,
+          verbs: ['track', 'untrack', 'rescan', 'setup'],
           live: trackable && rows[at] !== undefined,
         },
-        { label: updateLabel, key: BUTTON_KEYS.update, fill: theme.good, live: canUpdate },
+        {
+          label: updateLabel,
+          key: BUTTON_KEYS.update,
+          fill: theme.good,
+          verbs: [
+            'update',
+            'install',
+            'reinstall',
+            'uninstall',
+            'bundle-install',
+            'bundle-update',
+            'bundle-uninstall',
+          ],
+          live: canUpdate,
+        },
         {
           label: updateAllLabel,
           key: BUTTON_KEYS.updateAll,
-          fill: theme.good,
+          fill: theme.warning,
+          verbs: ['update-all'],
           live: outdated.length > 0 && running === undefined,
         },
       ];
   const protoButtonCells = protoUpdateOuter - CARD_FRAME_CELLS;
+  // PROTOTYPE H: a verb still runs and its window is closed: its button
+  // spins and opens the window again.
+  const runsHidden = (verbs: readonly VerbRequest['verb'][]): boolean =>
+    running !== undefined && shownWindow !== 'update' && verbs.includes(running);
   const bottomCards = detail ? (
     <Card
       title="Actions"
@@ -2130,12 +2168,12 @@ export function Dashboard({
           <box key={b.key} marginLeft={n === 0 ? 0 : CONTROL_GAP} flexShrink={0}>
             <HeaderButton
               width={protoButtonCells}
-              label={b.label}
+              label={runsHidden(b.verbs) ? `${spinner} ${b.label}` : b.label}
               cap={capFor(b.key)}
               fill={b.fill}
-              live={b.live}
+              live={b.live || runsHidden(b.verbs)}
               colors={theme}
-              onPress={() => pressButton(b.key)}
+              onPress={() => (runsHidden(b.verbs) ? setShownWindow('update') : pressButton(b.key))}
             />
           </box>
         ))}
@@ -2187,8 +2225,17 @@ export function Dashboard({
         <CrumbBar
           parts={[
             { text: '\uF8FF MACUP', fill: theme.accent },
-            { text: `${plugins.length} PLUGINS`, fill: theme.muted },
-            { text: label, fill: theme.pillSelected ?? theme.selection },
+            ...(onBundles
+              ? [
+                  {
+                    text: `${bundleView.rows.length} BUNDLES`,
+                    fill: theme.pillSelected ?? theme.selection,
+                  },
+                ]
+              : [
+                  { text: `${plugins.length} PLUGINS`, fill: theme.muted },
+                  { text: label, fill: theme.pillSelected ?? theme.selection },
+                ]),
           ]}
           buttons={[
             {

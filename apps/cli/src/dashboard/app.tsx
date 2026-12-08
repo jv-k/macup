@@ -2115,6 +2115,7 @@ export function Dashboard({
       colors={theme}
       // PROTOTYPE H: where the shortcuts are, until the bar shows them.
       bottomTitle={keysPinned || alt ? undefined : ' Hint: hold down alt '}
+      bottomAlign="center"
     >
       <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
         <HeaderButton
@@ -2208,7 +2209,7 @@ export function Dashboard({
                 pressButton(cap);
               },
             })),
-            { label: '✕', cap: '✕', fill: theme.bad, onPress: () => onQuit() },
+            { label: '✕', cap: '✕', onPress: () => onQuit() },
           ]}
           alt={alt}
           roundPills={roundPills}

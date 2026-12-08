@@ -203,7 +203,9 @@ export function Card({
   children,
   openTop = false,
   bottomTitle,
+  bottomAlign = 'right',
 }: {
+  bottomAlign?: 'left' | 'center' | 'right';
   /** PROTOTYPE: text in the bottom edge, at its right end. */
   bottomTitle?: string | undefined;
   /** PROTOTYPE: no top border, for a card the folder tabs sit on. */
@@ -255,7 +257,7 @@ export function Card({
           ? {}
           : {
               bottomTitle,
-              bottomTitleAlignment: 'right' as const,
+              bottomTitleAlignment: bottomAlign,
             })}
         {...(title === undefined
           ? {}

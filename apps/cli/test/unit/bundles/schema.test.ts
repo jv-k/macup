@@ -14,7 +14,6 @@ describe('BundleSchema', () => {
     const input = {
       name: 'frontend-dev',
       description: 'What a frontend laptop needs',
-      extends: ['base'],
       brew: { formulas: ['ripgrep'], casks: ['iterm2'] },
       npm: ['typescript'],
       pnpm: ['prettier'],
@@ -29,6 +28,11 @@ describe('BundleSchema', () => {
 
   it.each([
     ['an unknown key', { author: 'me' }, /Unrecognized key/],
+    [
+      'extends, which a stand-alone bundle no longer has (ADR 0097)',
+      { extends: ['base'] },
+      /Unrecognized key/,
+    ],
     ['zap, which ADR 0039 leaves out of bundles', { zap: ['iterm2'] }, /Unrecognized key/],
     ['a plugin that is not a bundle target', { xcode: ['16.0'] }, /Unrecognized key/],
     ['a format version from a newer macup', { version: 2 }, /version 2 is newer/],

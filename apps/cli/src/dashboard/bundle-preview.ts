@@ -9,8 +9,8 @@
  * the dashboard's preview and the CLI's are one render. A back-out's report
  * carries each kept package's reason on the line under it. Around the rows
  * come the bundle's name and description, where it is defined, as the
- * Selected card says it, and its `extends` list, the resolve warnings, and
- * what the run does to the applist.
+ * Selected card says it, the resolve warnings, and what the run does to the
+ * applist.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -64,10 +64,9 @@ export function previewLines(
   ];
   if (preview.verb === 'bundle-install') {
     const { plan } = preview;
-    const parents = plan.extends.length > 0 ? [`extends ${plan.extends.join(', ')}`] : [];
     return [
       title(plan.name, plan.description),
-      [{ text: `${INDENT}${[capital(where), ...parents].join(', ')}`, role: 'muted' }],
+      [{ text: `${INDENT}${capital(where)}`, role: 'muted' }],
       ...plan.warnings.map((w): ViewLine => [{ text: `${INDENT}${w}`, role: 'warning' }]),
       [],
       ...reportLines(renderRows(plan.preview, options)),

@@ -316,8 +316,8 @@ describe('route', () => {
       press('return'),
       { kind: 'bundle-cursor', step: { kind: 'open' } },
     ],
-    // An open bundle: the scroll keys move through its packages, Escape goes
-    // back, alt+f steps the supplier.
+    // An open bundle: the scroll keys move through its packages, and Escape
+    // goes back.
     [
       'an open bundle moves on end',
       BUNDLE,
@@ -329,12 +329,6 @@ describe('route', () => {
       BUNDLE,
       press('escape'),
       { kind: 'bundle-cursor', step: { kind: 'back' } },
-    ],
-    [
-      'an open bundle steps its supplier on alt+f',
-      BUNDLE,
-      alt('f'),
-      { kind: 'bundle-cursor', step: { kind: 'supplier' } },
     ],
     // alt+i, alt+u and alt+x act on the open bundle, else the one at the
     // cursor, and alt+r reads the bundles again.
@@ -649,7 +643,6 @@ describe('hints', () => {
         'alt+c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
-        'alt+f Supplied by 4',
         // An open bundle selects a package, so it has Info too (#561).
         ...BUNDLE_VERBS.slice(0, 5),
         'alt+I Info 4',
@@ -749,7 +742,6 @@ describe('hints', () => {
         'alt+c',
         'esc',
         ARROW_KEYS,
-        'alt+f',
         'alt+o',
         'alt+I',
         'alt+D',
@@ -828,7 +820,6 @@ describe('helpGroups', () => {
         head: 'View',
         keys: [
           ['alt+a', 'Tracked or all installed'],
-          ['alt+f', 'Bundle packages by supplier'],
           ['alt+o', 'Show, scroll or hide output'],
           ['alt+c alt+C', 'Next or previous theme'],
           ['alt+I', 'Show or hide what the plugin says about the package'],
@@ -901,7 +892,6 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: alt('R'), help: 'alt+R' },
   { key: typing('x'), help: 'alt+t' },
   { key: alt('x'), cap: 'alt+x', help: 'alt+x' },
-  { key: alt('f'), cap: 'alt+f', help: 'alt+f' },
   { key: alt('1'), cap: 'alt+1-9', help: 'alt+1-9' },
   { key: alt('9'), cap: 'alt+1-9', help: 'alt+1-9' },
   { key: alt('D'), cap: 'alt+D', help: 'alt+D' },

@@ -70,9 +70,9 @@ export interface AdoptedBundle {
   readonly lastKnown?: LastKnownSet;
   /** What the bundle contributes: the fresh packages, else the last-known ones, else none. */
   readonly packages: readonly PackageRecord[];
-  /** The pins that go with {@link packages}, each with its nearest value. */
+  /** The pins that go with {@link packages}. */
   readonly pins: readonly PinRecord[];
-  /** The resolver's shadow and pin-collision warnings, for a consumer to print once per run. */
+  /** The resolver's shadow and fetch warnings, for a consumer to print once per run. */
   readonly warnings: readonly string[];
   /** The shadow warnings alone, for `doctor`'s shadowed-name finding. */
   readonly shadows: readonly string[];

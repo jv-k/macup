@@ -1,10 +1,9 @@
 /**
  * The BUNDLES tab (#350), variant C of the verdict on #29: one full-width
  * table of bundles with a detail strip, the shape of a backend tab. Enter
- * opens the bundle at the cursor as a package table with the bundle that
- * supplied each package, `f` steps that table through its suppliers, and
- * Escape goes back. The tab reads its bundles the first time it opens, and
- * r reads them again with the backends' checks.
+ * opens the bundle at the cursor as a package table, and Escape goes back.
+ * The tab reads its bundles the first time it opens, and r reads them again
+ * with the backends' checks.
  *
  * i installs, u updates and x backs out the bundle at the cursor, or the
  * open bundle (#351). Install and back-out plan first and show the preview
@@ -34,7 +33,6 @@ import { PREVIEW_ACTION, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
   type BundleEntry,
-  type BundlePackageRow,
   type BundleRow,
   type BundleTabView,
   type Cursor,
@@ -47,10 +45,10 @@ import {
 import type { SelectedRows } from './card';
 import type { BackendCheck } from './checks';
 import { LinesView } from './doctor';
-import { DETAIL_GAP, DETAIL_STATE_GAP, HEAD_GAP, TAB_GAP, spaces } from './layout';
+import { DETAIL_GAP, DETAIL_STATE_GAP, spaces } from './layout';
 import { PackageLine } from './package-line';
-import { type Palette, Pill } from './pill';
-import { STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
+import type { Palette } from './pill';
+import { type Row, STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
 import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
@@ -110,7 +108,7 @@ export function useBundleTab(
   checks: ReadonlyMap<string, BackendCheck>,
   filter: string,
 ): BundleTab {
-  const [cursor, setCursor] = useState<Cursor>({ at: 0, packageAt: 0, supplier: 0 });
+  const [cursor, setCursor] = useState<Cursor>({ at: 0, packageAt: 0 });
   // Keys that land in one frame each move the cursor the one before left.
   const latest = useRef(cursor);
   latest.current = cursor;
@@ -134,33 +132,19 @@ export function useBundleTab(
 const bundleStateText = (row: BundleRow): string =>
   `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
 
-type BundleColumn =
-  | 'bundle'
-  | 'source'
-  | 'extends'
-  | 'packages'
-  | 'installed'
-  | 'outdated'
-  | 'state';
-type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'from' | 'state';
+type BundleColumn = 'bundle' | 'source' | 'packages' | 'installed' | 'outdated' | 'state';
+type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'state';
 
 /** The bundle table's columns and their floors, the gap included: `state` fits `✖ Does not resolve`. */
 const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
   { id: 'bundle', cells: 16 },
   { id: 'source', cells: 10 },
-  { id: 'extends', cells: 16 },
   { id: 'packages', cells: 10 },
   { id: 'installed', cells: 11 },
   { id: 'outdated', cells: 10 },
   { id: 'state', cells: 18 },
 ];
-const BUNDLE_DROP: readonly BundleColumn[] = [
-  'extends',
-  'outdated',
-  'packages',
-  'source',
-  'installed',
-];
+const BUNDLE_DROP: readonly BundleColumn[] = ['outdated', 'packages', 'source', 'installed'];
 
 /** The package table's columns and their floors, the gap included. */
 const PACKAGE_COLUMNS: readonly FixedColumn<PackageColumn>[] = [
@@ -169,15 +153,13 @@ const PACKAGE_COLUMNS: readonly FixedColumn<PackageColumn>[] = [
   { id: 'installed', cells: 11 },
   { id: 'latest', cells: 11 },
   { id: 'pin', cells: 8 },
-  { id: 'from', cells: 14 },
   { id: 'state', cells: 15 },
 ];
-const PACKAGE_DROP: readonly PackageColumn[] = ['pin', 'installed', 'target', 'latest', 'from'];
+const PACKAGE_DROP: readonly PackageColumn[] = ['pin', 'installed', 'target', 'latest'];
 
 const BUNDLE_HEADS: Readonly<Record<BundleColumn, string>> = {
   bundle: 'Bundle',
   source: 'Source',
-  extends: 'Extends',
   packages: 'Packages',
   installed: 'Installed',
   outdated: 'Outdated',
@@ -190,7 +172,6 @@ const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
   installed: 'Installed',
   latest: 'Latest',
   pin: 'Pin',
-  from: 'Supplied by',
   state: 'State',
 };
 
@@ -201,8 +182,6 @@ function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: strin
       return [row.entry.name, row.state === 'shadowed' ? 'muted' : 'text'];
     case 'source':
       return [row.entry.source ?? '', 'muted'];
-    case 'extends':
-      return [row.entry.extends.join(', '), 'info'];
     case 'packages':
       return [String(total), 'muted'];
     case 'installed':
@@ -214,11 +193,7 @@ function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: strin
   }
 }
 
-function packageCell(
-  row: BundlePackageRow,
-  column: PackageColumn,
-  bundle: string,
-): readonly [text: string, role: Role] {
+function packageCell(row: Row, column: PackageColumn): readonly [text: string, role: Role] {
   const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
   switch (column) {
     case 'name':
@@ -231,8 +206,6 @@ function packageCell(
       return [row.latest ?? pending, row.state === 'outdated' ? 'good' : 'muted'];
     case 'pin':
       return [row.pin ?? '', 'info'];
-    case 'from':
-      return [row.from, row.from === bundle ? 'muted' : 'info'];
     case 'state':
       return [stateText(row.state), STATES[row.state][2]];
   }
@@ -289,43 +262,6 @@ function HeadLine<Id extends string>({
   return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${text}`}</text>;
 }
 
-/** The row above an open bundle's table: its name, then its suppliers, the one `f` is on as a pill. */
-function SupplierLine({
-  view,
-  roundPills,
-  colors,
-}: {
-  view: BundleTabView;
-  roundPills: boolean;
-  colors: Palette;
-}): ReactNode {
-  const name = view.open?.entry.name ?? '';
-  return (
-    <text wrapMode="none">
-      <span>{spaces(ROW_MARKER)}</span>
-      <span fg={colors.text} attributes={TextAttributes.BOLD}>
-        {name}
-      </span>
-      <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}Supplied by${spaces(HEAD_GAP)}`}</span>
-      {view.suppliers.map((s, i) => {
-        const label = (s ?? 'all').toUpperCase();
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a supplier's place in the order is its identity
-          <span key={i}>
-            {i > 0 ? spaces(TAB_GAP) : ''}
-            {s === view.supplier ? (
-              <Pill text={label} roundPills={roundPills} colors={colors} />
-            ) : (
-              // Where a pill would be, so the line holds still as `f` moves.
-              <span fg={colors.muted}>{`  ${label}  `}</span>
-            )}
-          </span>
-        );
-      })}
-    </text>
-  );
-}
-
 /** The tab's state while the read runs. */
 export const reading = (spinner: string): BlankState => ({
   glyph: spinner,
@@ -359,20 +295,14 @@ export const NO_BUNDLE_SELECTED: BlankState = {
   why: 'The bundle at the cursor shows here.',
 };
 
-/** An open bundle's state when the supplier filter keeps no package. */
-export const noPackages = (supplier: string | undefined): BlankState => ({
+/** An open bundle's state when it holds no package. */
+export const NO_PACKAGES: BlankState = {
   glyph: GLYPHS.info,
   role: 'muted',
   title: 'No packages',
-  why:
-    supplier === undefined
-      ? 'This bundle resolves to no package.'
-      : `${supplier} supplies no package that a bundle before it did not.`,
-  next:
-    supplier === undefined
-      ? 'Go back to the bundle list.'
-      : 'Choose another supplier, or go back to the bundle list.',
-});
+  why: 'This bundle resolves to no package.',
+  next: 'Go back to the bundle list.',
+};
 
 /** The tab's state while the plan for `verb` on bundle `name` runs. */
 export const planning = (
@@ -389,7 +319,7 @@ export const planning = (
 
 /**
  * The tab's body in `rows` rows: the read's state, the bundle table, or the
- * open bundle's supplier line and package table, each from row `first`. A
+ * open bundle's package table, each from row `first`. A
  * click on a row calls `onPress` with its index in the list.
  */
 export function BundleTabBody({
@@ -399,7 +329,6 @@ export function BundleTabBody({
   rows,
   width,
   spinner,
-  roundPills,
   colors,
   onPress,
 }: {
@@ -409,7 +338,6 @@ export function BundleTabBody({
   rows: number;
   width: number;
   spinner: string;
-  roundPills: boolean;
   colors: Palette;
   onPress: (index: number) => void;
 }): ReactNode {
@@ -425,7 +353,7 @@ export function BundleTabBody({
     return (
       <>
         <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />
-        {view.rows.slice(first, first + bundleBodyRows(rows, false)).map((row, i) => (
+        {view.rows.slice(first, first + bundleBodyRows(rows)).map((row, i) => (
           <TableLine
             key={row.entry.key}
             cells={(id: BundleColumn) => bundleCell(row, id)}
@@ -442,16 +370,15 @@ export function BundleTabBody({
   const columns = fitColumns(PACKAGE_COLUMNS, PACKAGE_DROP, width);
   return (
     <>
-      <SupplierLine view={view} roundPills={roundPills} colors={colors} />
       <HeadLine columns={columns} heads={PACKAGE_HEADS} colors={colors} />
       {view.packages.length === 0
-        ? blank(noPackages(view.supplier), bundleBodyRows(rows, true))
+        ? blank(NO_PACKAGES, bundleBodyRows(rows))
         : view.packages
-            .slice(first, first + bundleBodyRows(rows, true))
+            .slice(first, first + bundleBodyRows(rows))
             .map((row, i) => (
               <TableLine
                 key={row.key}
-                cells={(id: PackageColumn) => packageCell(row, id, open.entry.name)}
+                cells={(id: PackageColumn) => packageCell(row, id)}
                 columns={columns}
                 cursor={first + i === view.packageAt}
                 first="name"
@@ -463,9 +390,8 @@ export function BundleTabBody({
   );
 }
 
-/** Rows a table body of the tab holds in `rows`: past its head, and the supplier line of an open bundle. */
-export const bundleBodyRows = (rows: number, open: boolean): number =>
-  Math.max(0, rows - 1 - (open ? 1 : 0));
+/** Rows a table body of the tab holds in `rows`: past its head. */
+export const bundleBodyRows = (rows: number): number => Math.max(0, rows - 1);
 
 /** Lines the tab's detail strip takes, past its divider: one more than a backend tab's. */
 export const BUNDLE_DETAIL_LINES = 3;
@@ -495,7 +421,7 @@ export function bundleStrip({
       return { head: line(`${open.entry.name} has no package to show here.`), rest: null };
     }
     const where = [
-      `${capital(targetText(row))}, supplied by ${row.from}`,
+      capital(targetText(row)),
       ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
     ].join(', ');
     return {
@@ -504,9 +430,7 @@ export function bundleStrip({
         <>
           {line(row.reason ?? where)}
           {line(
-            `${view.packages.length} of ${open.packages.length} packages, ${
-              view.supplier === undefined ? 'from every supplier' : `supplied by ${view.supplier}`
-            }`,
+            `${open.entry.name}, ${open.packages.length} package${open.packages.length === 1 ? '' : 's'}`,
           )}
         </>
       ),

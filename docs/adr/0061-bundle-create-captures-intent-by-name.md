@@ -171,3 +171,9 @@ moves, this one follows.
 
 PRD section 5.8.3's line for `create` is corrected at handoff with the rest of section 5.8, and the
 `from <bundle>` and `≤ <ceiling>` markers add a third moment to ADR 0057's shared rendering.
+
+## Note: every adopted bundle is captured as its packages (2026-12-08, #693)
+
+ADR 0097 removes `extends`, so `bundle create` no longer writes a name-adopted bundle as an
+`extends:` row. Every adopted bundle, by name, spec or URL, comes in as its packages, each row
+marked `from <ref>`, and their pins come along under the rule above.

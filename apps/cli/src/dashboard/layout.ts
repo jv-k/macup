@@ -191,7 +191,7 @@ export const ALT_CAP_GAP = 1;
 /**
  * Cells between two tabs in the top bar, past the {@link TAB_PADDING} every
  * tab keeps either side of its label. That padding already parts the tabs,
- * so the bar adds none of its own. The bundles tab's supplier tabs share it.
+ * so the bar adds none of its own.
  */
 export const TAB_GAP = 0;
 

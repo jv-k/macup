@@ -422,10 +422,6 @@ export const BUNDLE_VERBS: readonly BundleVerb[] = [
     description: 'Print a bundle as written, and what it resolves to',
     args: {
       name: BUNDLE_NAME_ARG,
-      resolved: {
-        type: 'boolean',
-        description: 'Print the flattened bundle as a standalone file, with no annotations.',
-      },
     },
     names: BUNDLE_NAME_LOOKUP,
   },

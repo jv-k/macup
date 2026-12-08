@@ -121,8 +121,8 @@ describe.skipIf(!runs('zsh', ['-fc', 'zmodload zsh/zpty']))("zsh's _macup", () =
     ],
     [
       "the bundle names and the verb's flags in a verb's first slot",
-      'macup bundle show ',
-      ['base', 'web', '--resolved'],
+      'macup bundle diff ',
+      ['base', 'web', '--json'],
     ],
   ])(
     'offers %s',

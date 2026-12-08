@@ -1,17 +1,24 @@
-# The bundle "team-baseline". It extends base.yaml from the same folder, so
-# keep the two files side by side. The union of both lists is what installs.
+# The bundle "team-baseline". A bundle is stand-alone, so it lists every
+# package the team laptop gets, base's command-line tools included.
 name: team-baseline
-description: The team laptop, on top of base
-extends:
-  - ./base.yaml
+description: The team laptop, base's tools and the team's own
 brew:
   formulas:
+    - git
+    - jq
+    - ripgrep
+    - fd
     - gh
     - node
   casks:
+    - iterm2
     - docker
+npm:
+  - typescript
 pnpm:
   - eslint
+appstore:
+  "409183694": Keynote
 pins:
   brew:
     # A ceiling: update never moves node past 22.11.0.

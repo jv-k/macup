@@ -582,6 +582,9 @@ export const INFO_KEY = 'I';
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /** The key that opens the tab at `index` in the bar, counted from 0, or none past the ninth. */
+/** PROTOTYPE H: the key that opens the BUNDLES tab with Alt. */
+export const BUNDLES_KEY = 'b';
+
 export const tabKey = (index: number): string | undefined => TAB_DIGITS[index];
 
 /** The scroll keys by kind, and the moves each kind makes. */
@@ -835,6 +838,14 @@ const BINDINGS: readonly Binding[] = [
     live: always,
     action: (_mode, key) => ({ kind: 'open-tab', index: TAB_DIGITS.indexOf(char(key)) }),
     hint: { cap: altCap('1-9'), word: 'Tab', drop: 2 },
+    help: HELP.jump,
+  },
+  // PROTOTYPE H: Alt with b opens the BUNDLES tab, the last in the bar.
+  {
+    layer: 'global',
+    takes: alt(BUNDLES_KEY),
+    live: always,
+    action: () => ({ kind: 'open-tab', index: -1 }),
     help: HELP.jump,
   },
   // Only the row keys have a hint, under the arrows' cap.

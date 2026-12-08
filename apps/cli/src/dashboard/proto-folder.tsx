@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { borderColor } from './card';
-import { tabKey } from './keymap';
+import { BUNDLES_KEY, INFO_KEY, tabKey } from './keymap';
 import { CONTROL_GAP } from './layout';
 import { AltCap, type Palette, brightFill } from './pill';
 import type { TabMark } from './rows';
@@ -69,9 +69,11 @@ export function FolderTabs({
 }): ReactNode {
   // The INFO tab, where there is one, takes the index past the last tab.
   const INFO = tabs.length;
+  const keyOf = (i: number): string | undefined =>
+    i === INFO ? INFO_KEY : tabs[i]?.id === BUNDLES_TAB ? BUNDLES_KEY : tabKey(i);
   const faces = [
-    ...tabs.map((t, i) => tabFace(t, marks[i], alt ? tabKey(i) : undefined)),
-    { label: 'INFO', m: undefined, inner: 1 + 4 + 1 },
+    ...tabs.map((t, i) => tabFace(t, marks[i], alt ? keyOf(i) : undefined)),
+    { label: 'INFO', m: undefined, inner: 1 + (alt ? visualWidth(INFO_KEY) + 3 : 0) + 4 + 1 },
   ];
   const cells = faces.map((f) => f.inner + 2);
   const bundles = tabs.findIndex((t) => t.id === BUNDLES_TAB);
@@ -115,7 +117,7 @@ export function FolderTabs({
     return (
       <text key={`f${i}`} wrapMode="none" onMouseDown={() => (i === INFO ? onInfo?.() : onOpen(i))}>
         <span fg={lineOf(i)}>│ </span>
-        {alt && i !== INFO ? <AltCap cap={tabKey(i)} gap colors={colors} /> : null}
+        {alt ? <AltCap cap={keyOf(i)} gap colors={colors} /> : null}
         <span
           fg={open ? colors.accent : colors.muted}
           {...(open ? { attributes: TextAttributes.BOLD } : {})}
@@ -368,7 +370,10 @@ export function InfoTab({
   width,
   colors,
   onClose,
+  cap,
 }: {
+  /** The key cap to show before INFO, while Alt is down. */
+  cap?: string | undefined;
   name: string;
   width: number;
   colors: Palette;
@@ -376,11 +381,15 @@ export function InfoTab({
 }): ReactNode {
   const close = ' ✕ ';
   const word = ' INFO';
-  const room = Math.max(0, width - 2 * LEAD - 4 - visualWidth(close) - visualWidth(word) - 1);
+  const capCells = cap === undefined ? 0 : visualWidth(cap) + 3;
+  const room = Math.max(
+    0,
+    width - 2 * LEAD - 4 - visualWidth(close) - visualWidth(word) - 1 - capCells,
+  );
   const full = name === '' ? '' : `  ${name}`;
   const shown =
     visualWidth(full) <= room ? full : `${[...full].slice(0, Math.max(0, room - 1)).join('')}…`;
-  const inner = visualWidth(close) + visualWidth(word) + visualWidth(shown) + 1;
+  const inner = visualWidth(close) + visualWidth(word) + visualWidth(shown) + 1 + capCells;
   const edge = borderColor(false, colors);
   return (
     <box flexDirection="column" height={FOLDER_ROWS} flexShrink={0}>
@@ -391,8 +400,14 @@ export function InfoTab({
           {close}
         </text>
         <text wrapMode="none">
+          {cap === undefined ? null : (
+            <>
+              <span> </span>
+              <AltCap cap={cap} gap colors={colors} />
+            </>
+          )}
           <span fg={colors.accent} attributes={TextAttributes.BOLD}>
-            {word}
+            {cap === undefined ? word : word.trimStart()}
           </span>
           <span fg={colors.muted}>{shown}</span>
           <span fg={edge}> │</span>

@@ -957,7 +957,7 @@ export function Dashboard({
   const protoRows =
     fit.rows -
     (FOLDER_ROWS - CARD_BORDER - ACTIVITY_ROWS) +
-    (keysPinned ? 0 : HINT_ROWS) +
+    (keysPinned || alt ? 0 : HINT_ROWS) +
     fit.barGap;
   const split = drawerOpen ? drawerSplit(protoRows) : { drawer: 0, gap: 0, table: protoRows };
   // The cards' contents sit inside their border and padding.
@@ -1368,7 +1368,9 @@ export function Dashboard({
         setSelected((i) => (i + action.step + tabs.length) % tabs.length);
         return clearFilter();
       case 'open-tab':
-        return openTab(action.index);
+        return openTab(
+          action.index < 0 ? tabs.findIndex((t) => t.id === BUNDLES_TAB) : action.index,
+        );
       case 'theme':
         return themes.step(action.step);
       case 'move':
@@ -2217,6 +2219,7 @@ export function Dashboard({
                   width={sideCells}
                   colors={theme}
                   onClose={() => (bundleDock ? setBundleInfoOff(true) : pressButton(INFO_KEY))}
+                  cap={alt && !bundleDock ? INFO_KEY : undefined}
                 />
               </box>
               {bundleDock && bundleShown !== undefined ? (
@@ -2253,7 +2256,7 @@ export function Dashboard({
             onView={drawer.viewFrom}
           />
         ) : null}
-        {keysPinned ? (
+        {keysPinned || alt ? (
           <HintLine
             hints={hints}
             width={inner}
@@ -2263,25 +2266,6 @@ export function Dashboard({
           />
         ) : null}
       </box>
-      {keysPinned || !alt ? null : (
-        <box
-          position="absolute"
-          bottom={0}
-          left={SCREEN_PADDING}
-          width={inner}
-          height={HINT_ROWS}
-          zIndex={PROTO_KEYS_Z}
-          {...(theme.screen === undefined ? {} : { backgroundColor: theme.screen })}
-        >
-          <HintLine
-            hints={hints}
-            width={inner}
-            roundPills={roundPills}
-            colors={theme}
-            onPress={pressHint}
-          />
-        </box>
-      )}
       {openWizard !== undefined && firstRun !== undefined ? (
         <>
           <WizardWindow

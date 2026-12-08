@@ -124,3 +124,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0094](0094-a-plugin-may-declare-an-info-operation-and-the-info-verb-runs-it.md) | A plugin may declare an info operation, and the info verb runs it | accepted |
 | [0095](0095-starter-bundles-ship-in-the-binary-on-the-lowest-rung.md) | Starter bundles ship in the binary, on the lowest rung of the ladder | accepted |
 | [0096](0096-the-first-run-wizard-is-a-dashboard-window.md) | The first-run wizard is a Dashboard window | accepted |
+| [0098](0098-the-dashboard-checks-for-a-newer-macup-as-it-opens-and-offers-it-as-a-button.md) | The Dashboard checks for a newer macup as it opens, and offers it as a button | accepted |

@@ -342,10 +342,14 @@ export async function runSelfUpdate(
   return { status: 'updated', channel, current, latest };
 }
 
+/** What upgrades a copy, as prose: its package manager's name, or `release binary`. */
+export const routeLabel = (route: UpdateRoute): string =>
+  route === 'binary' ? 'release binary' : CHANNELS[route].label;
+
 /** The lines the user reads for a result, without colour so they are assertable. */
 export function describeSelfUpdate(result: SelfUpdateResult): string[] {
   const binary = result.channel === 'binary';
-  const via = binary ? 'release binary' : CHANNELS[result.channel].label;
+  const via = routeLabel(result.channel);
   switch (result.status) {
     case 'dry-run':
       return result.commands.map((c) => `[dry-run] ${c}`);

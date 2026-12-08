@@ -56,6 +56,14 @@
  * as `init` merges, and the ALL tab shows the new rows. While a verb or a
  * check runs, the button and both entries are faint and take no click or key.
  *
+ * As the Dashboard opens it asks once whether a newer macup is out (ADR
+ * 0098, `self-update.ts`). When one is, the top bar shows an Update macup
+ * button in the warning colour, the theme's orange, before Refresh. The
+ * button, or Alt with M, opens a dialog that asks first, and yes runs the
+ * self-update in the Update window. Once it has updated, the button goes,
+ * and the Dashboard open now stays on the old version until it is opened
+ * again. While a verb runs the button is faint.
+ *
  * The bundles tab lists every bundle and opens one as its package table
  * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
@@ -115,7 +123,13 @@ import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
-import { ActionsMenu, SkipSetupDialog, UninstallDialog, UpdateAllDialog } from './dialog';
+import {
+  ActionsMenu,
+  SelfUpdateDialog,
+  SkipSetupDialog,
+  UninstallDialog,
+  UpdateAllDialog,
+} from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
 import { HintLine } from './help';
@@ -135,6 +149,7 @@ import {
   type Modal,
   type Mode,
   REFRESH_KEY,
+  SELF_UPDATE_KEY,
   SUBTYPE_KEY,
   WINDOW_KEYS,
   type WindowId,
@@ -148,6 +163,7 @@ import {
   refreshKey,
   refreshes,
   route,
+  selfUpdates,
 } from './keymap';
 import {
   ACTIVITY_ROWS,
@@ -212,6 +228,7 @@ import {
 import { scrollTo, useMovableWindow } from './scroll';
 import { cursorInView, topForDrag } from './scrollbar';
 import { highlighted, searchTargets } from './search';
+import { type MacupUpdate, SELF_UPDATE_LABEL } from './self-update';
 import {
   type DashboardSession,
   type DrawerLine,
@@ -282,6 +299,12 @@ export interface DashboardProps {
   readonly copy: (text: string) => Promise<CopyOutcome>;
   /** Open macup's GitHub page from About's Star on GitHub button (`star.ts`, #564). */
   readonly star: () => Promise<StarOutcome>;
+  /**
+   * Ask whether a newer macup is out, once, as the Dashboard opens (ADR
+   * 0098). Resolves undefined when none is or the check fails, and never
+   * rejects. Absent, the Dashboard never asks.
+   */
+  readonly selfUpdate?: () => Promise<MacupUpdate | undefined>;
   /** Read every bundle for the bundles tab. Reads only, and never fetches. */
   readonly bundles: () => Promise<readonly BundleEntry[]>;
   /** Runs the verbs, records them for the exit report, and feeds the drawer. */
@@ -332,6 +355,8 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
  * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
 const WINDOW_BUTTONS = [
+  // Shown only while a newer macup is out (ADR 0098).
+  [SELF_UPDATE_LABEL, SELF_UPDATE_KEY],
   ['Refresh', REFRESH_KEY],
   ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
@@ -342,10 +367,12 @@ const WINDOW_BUTTONS = [
 
 /**
  * The order a narrow top bar keeps its buttons in, the one kept longest
- * first: Doctor stays, Info drops first, then Refresh (#497, #677).
+ * first: Doctor stays, then Update macup while it shows (ADR 0098), Info
+ * drops first, then Refresh (#497, #677).
  */
 const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
   'Doctor',
+  SELF_UPDATE_LABEL,
   'System',
   'Help',
   'About',
@@ -366,6 +393,7 @@ const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
   'update-all',
   'bundle-update',
   'setup',
+  'self-update',
 ]);
 
 /** A check's line in the loading card: its glyph and role, and what it says. */
@@ -839,6 +867,7 @@ const RUN_NOUN: Readonly<Record<VerbRequest['verb'], string>> = {
   'bundle-uninstall': 'Back out',
   setup: 'Setup',
   rescan: 'Rescan',
+  'self-update': 'Update',
 };
 // PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
 const PROTO_ACTIVITY_ROOM = 36;
@@ -854,6 +883,7 @@ export function Dashboard({
   doctor: runDoctor,
   copy,
   star,
+  selfUpdate: askSelfUpdate,
   bundles: readBundles,
   session,
   theme: firstTheme,
@@ -896,12 +926,25 @@ export function Dashboard({
   const [menu, setMenu] = useState<{ readonly cursor: number } | undefined>();
   // The Refresh menu while it is open, and the entry at its cursor (#677).
   const [refreshMenu, setRefreshMenu] = useState<{ readonly cursor: number } | undefined>();
+  // The newer macup the top bar's Update macup button offers (ADR 0098),
+  // asked once as the Dashboard opens, and dropped once a self-update lands.
+  const [newer, setNewer] = useState<MacupUpdate | undefined>();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asked once, on mount.
+  useEffect(() => {
+    let live = true;
+    void askSelfUpdate?.().then((update) => {
+      if (live) setNewer(update);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   // The confirm dialog while one is open, as its key layer, and the button
   // with the focus: 0 for yes. Update all's opens on yes, and Uninstall's
   // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
   // activity line instead, through `confirming` above.
   const [dialog, setDialog] = useState<
-    | { readonly kind: 'confirm-all'; readonly focus: 0 | 1 }
+    | { readonly kind: 'confirm-all' | 'confirm-self-update'; readonly focus: 0 | 1 }
     | { readonly kind: 'confirm-uninstall'; readonly rows: readonly Row[]; readonly focus: 0 | 1 }
     | undefined
   >();
@@ -1191,6 +1234,8 @@ export function Dashboard({
       // A bundle verb, even one that stopped part way, or an applist write
       // opened the next round, so the bundles tab reads its set (ADR 0093).
       if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
+      // The newer macup is on disk, so the button has no more to offer (ADR 0098).
+      if (result.selfUpdated === true) setNewer(undefined);
       setChanging(undefined);
       setRunning(undefined);
     });
@@ -1283,6 +1328,19 @@ export function Dashboard({
     if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
     start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
   };
+
+  // Update macup itself, once its dialog says yes (ADR 0098).
+  const selfUpdate = () => {
+    setDialog(undefined);
+    if (newer !== undefined && running === undefined) start({ verb: 'self-update' });
+  };
+  // The dialog's yes, by the dialog open.
+  const dialogYes = () =>
+    dialog?.kind === 'confirm-uninstall'
+      ? uninstall()
+      : dialog?.kind === 'confirm-self-update'
+        ? selfUpdate()
+        : updateAll();
 
   // Clear the filter, and put the table's cursor on its first row.
   const clearFilter = () => {
@@ -1381,6 +1439,7 @@ export function Dashboard({
     info: infoHere,
     running: running !== undefined,
     checking,
+    selfUpdate: newer !== undefined,
   };
 
   // Carries out what a key does in the key map. `key` is the press itself,
@@ -1468,7 +1527,12 @@ export function Dashboard({
         return updateAll();
       case 'press-dialog':
         if (dialog?.focus === 1) return setDialog(undefined);
-        return dialog?.kind === 'confirm-uninstall' ? uninstall() : updateAll();
+        return dialogYes();
+      // Alt with M asks first, in a dialog that names the two versions (ADR 0098).
+      case 'self-update':
+        return setDialog({ kind: 'confirm-self-update', focus: 0 });
+      case 'confirm-self-update':
+        return selfUpdate();
       case 'dialog-focus':
         return setDialog((now) => (now === undefined ? now : { ...now, focus: other(now.focus) }));
       case 'uninstall':
@@ -2300,11 +2364,16 @@ export function Dashboard({
               on: keysPinned,
               onPress: () => setKeysPinned((v) => !v),
             },
-            ...WINDOW_BUTTONS.filter(([, cap]) => cap !== INFO_KEY).map(([label, cap]) => ({
+            ...WINDOW_BUTTONS.filter(
+              ([, cap]) => cap !== INFO_KEY && (cap !== SELF_UPDATE_KEY || newer !== undefined),
+            ).map(([label, cap]) => ({
               label,
               cap,
               // Refresh waits for a verb or a check, as its key does (#677).
               ...(cap === REFRESH_KEY ? { live: !busy } : {}),
+              // Update macup is filled with the warning colour, the theme's
+              // orange, and waits for a verb (ADR 0098).
+              ...(cap === SELF_UPDATE_KEY ? { fill: theme.warning, live: selfUpdates(mode) } : {}),
               onPress: (event: MouseEvent) => {
                 // Info shows beside the search results, so its click is
                 // not one outside them that closes them (#561).
@@ -2462,6 +2531,16 @@ export function Dashboard({
           screen={screen}
           colors={theme}
           onYes={uninstall}
+          onNo={() => setDialog(undefined)}
+        />
+      ) : dialog?.kind === 'confirm-self-update' && newer !== undefined ? (
+        <SelfUpdateDialog
+          update={newer}
+          focus={dialog.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={selfUpdate}
           onNo={() => setDialog(undefined)}
         />
       ) : dialog?.kind === 'confirm-all' ? (

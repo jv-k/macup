@@ -242,6 +242,8 @@ export function CrumbBar({
     on?: boolean;
     /** A live fill of its own, as the quit button's red. */
     fill?: ColorInput | undefined;
+    /** Whether it takes a click. One that does not is drawn faint. */
+    live?: boolean;
     onPress: (event: MouseEvent) => void;
   }[];
   alt: boolean;
@@ -259,7 +261,7 @@ export function CrumbBar({
             label={b.label}
             cap={alt && b.cap !== b.label ? b.cap : undefined}
             fill={b.fill ?? (b.on === true ? 'selected' : undefined)}
-            live
+            live={b.live !== false}
             colors={colors}
             onPress={(event) => b.onPress(event)}
           />

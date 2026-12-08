@@ -34,6 +34,10 @@
 // A dashboard can open on a first run (#673): no applist on disk, and the
 // first-run wizard over it, its writes landing in the same sandbox.
 //
+// A dashboard can open with a newer macup out (ADR 0098): the copy under
+// test is then a Homebrew install of 1.0.0, and the real self-update asks
+// and upgrades through the fixture runner, its check behind the same gate.
+//
 // A dashboard can take its keys over the kitty keyboard protocol, as the
 // Dashboard asks a terminal for it, so a test can hold Alt down and let it go
 // (#535). A theme that c or C picks is saved through the same store, unless
@@ -49,6 +53,7 @@ import { act } from 'react';
 import { openAdoptedSet } from '../src/bundles/adopted';
 import { statePath } from '../src/bundles/state';
 import { type DoctorReport, buildReport } from '../src/commands/doctor/report';
+import { runSelfUpdate } from '../src/commands/self-update';
 import { bundlesDir } from '../src/config/paths';
 import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
@@ -56,6 +61,7 @@ import { homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
+import { newerMacup } from '../src/dashboard/self-update';
 import { DashboardSession } from '../src/dashboard/session';
 import { buildTabs } from '../src/dashboard/tabs';
 import { themeSaver } from '../src/dashboard/theme-cycle';
@@ -379,7 +385,42 @@ export interface RenderOptions {
   readonly firstRun?: boolean;
   /** Whether `macup setup` opened the wizard over the applist on disk (#674). */
   readonly setup?: boolean;
+  /**
+   * The newest macup Homebrew publishes, for a copy at {@link MACUP_VERSION}
+   * that Homebrew installed (ADR 0098). Absent, the Dashboard never asks.
+   */
+  readonly macupLatest?: string;
 }
+
+/** The version of the copy under test when {@link RenderOptions.macupLatest} is set. */
+export const MACUP_VERSION = '1.0.0';
+
+/** What Homebrew answers the self-update with, when it publishes macup `latest`. */
+const macupFixtures = (latest: string): readonly FixtureEntry[] => [
+  {
+    cmd: 'brew',
+    args: ['update'],
+    result: { stdout: 'Already up-to-date.\n', stderr: '', exitCode: 0 },
+  },
+  {
+    cmd: 'brew',
+    args: ['info', '--json=v2', 'macup'],
+    result: {
+      stdout: JSON.stringify({ formulae: [{ versions: { stable: latest } }] }),
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+  {
+    cmd: 'brew',
+    args: ['upgrade', 'macup'],
+    result: {
+      stdout: `==> Upgrading macup\n==> Pouring macup--${latest}\n`,
+      stderr: '',
+      exitCode: 0,
+    },
+  },
+];
 
 /** The kitty protocol's left Alt key, pressed and let go. */
 const ALT_DOWN = '\x1b[57443;3u';
@@ -394,7 +435,13 @@ export async function renderDashboard(width: number, height: number, options: Re
     ),
   );
   const fixtures = new FixtureExecRunner({
-    fixtures: [...(options.fixtures ?? []), ...recordings.flat(), ...SEARCHES, ...INFO],
+    fixtures: [
+      ...(options.fixtures ?? []),
+      ...(options.macupLatest === undefined ? [] : macupFixtures(options.macupLatest)),
+      ...recordings.flat(),
+      ...SEARCHES,
+      ...INFO,
+    ],
     // Every built-in backend on the fake PATH, so the bar holds all of them.
     onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
   });
@@ -476,6 +523,25 @@ export async function renderDashboard(width: number, height: number, options: Re
       return outcome;
     }
   }
+  // The real self-update over a Homebrew copy, through the streaming runner (ADR 0098).
+  const selfUpdate = (check: boolean) =>
+    runSelfUpdate(
+      {
+        exec: streaming,
+        signal,
+        paths: [`/opt/homebrew/Cellar/macup/${MACUP_VERSION}/bin/macup`],
+        currentVersion: MACUP_VERSION,
+        env: {},
+        compiled: false,
+        arch: 'arm64',
+      },
+      { check },
+    );
+  const askSelfUpdate = () => {
+    const outcome = runner.wait().then(() => newerMacup(() => selfUpdate(true)));
+    inFlight.push(outcome);
+    return outcome;
+  };
   const session = new GatedSession({
     plugins: registry,
     exec: streaming,
@@ -485,6 +551,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     // No render test elevates: OpenTUI's test renderer cannot suspend.
     authorize: async () => undefined,
     bundles: { store, applistPath: join(dir, 'applist.yaml'), env, home: dir, cwd: dir },
+    selfUpdate: () => selfUpdate(false),
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];
@@ -518,6 +585,7 @@ export async function renderDashboard(width: number, height: number, options: Re
       doctor={doctor}
       copy={copy}
       star={star}
+      {...(options.macupLatest === undefined ? {} : { selfUpdate: askSelfUpdate })}
       bundles={bundles}
       session={session}
       theme={options.theme ?? DEFAULT_THEME}

@@ -61,6 +61,7 @@ import type { TrackedRound } from '../bundles/tracked-store';
 import { applyBundleUpdate, planBundleUpdate, upgradingPlugins } from '../bundles/update';
 import { withElevation } from '../commands/bundle-confirm';
 import { bundleReportText, surplusSection, updateTable } from '../commands/bundle-render';
+import type { SelfUpdateResult } from '../commands/self-update';
 import type { RecordRun } from '../config/runs';
 import type { ApplistKey } from '../config/schema';
 import { ErrPluginUnavailable } from '../errors';
@@ -139,6 +140,7 @@ import {
   rowKey,
   trackedPackages,
 } from './rows';
+import { selfUpdateSaid } from './self-update';
 import { type Tab, buildTabs } from './tabs';
 import type { Availability, ScanOutcome } from './wizard';
 
@@ -223,6 +225,13 @@ export type VerbRequest =
        */
       readonly verb: 'rescan';
       readonly groups: readonly DetectedGroup[];
+    }
+  | {
+      /**
+       * Update macup itself (ADR 0098), as `macup self-update` does: through
+       * its install channel, or in place of a release binary (ADR 0069).
+       */
+      readonly verb: 'self-update';
     };
 
 /** A bundle verb whose plan shows before it runs: what Enter on the preview runs. */
@@ -276,6 +285,8 @@ export interface VerbResult {
   readonly checks: ReadonlyMap<string, BackendCheck>;
   /** The tabs and the tracked packages again, from the round the verb opened. */
   readonly applist?: { readonly tabs: Tab[]; readonly tracked: TrackedPackage[] };
+  /** Whether a self-update put a newer macup on disk, so the top bar's button has no more to offer. */
+  readonly selfUpdated?: boolean;
 }
 
 /** The applist a session reads and writes. */
@@ -320,6 +331,12 @@ export interface SessionDeps {
   readonly recordRun?: RecordRun;
   /** What the bundle operations read, but the plugin context, which the session gives them. */
   readonly bundles: Omit<BundleDeps, 'ctx'>;
+  /**
+   * Update macup itself, through the session's runner, so its output reaches
+   * the Update window (ADR 0098). Absent, the `self-update` verb says it
+   * cannot run.
+   */
+  readonly selfUpdate?: () => Promise<SelfUpdateResult>;
 }
 
 /** One applist write the session made, for the exit report. */
@@ -343,6 +360,7 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'bundle-uninstall': 'Backing out',
   setup: 'Setting up',
   rescan: 'Tracking',
+  'self-update': 'Updating macup',
 };
 
 /** How each package outcome reads in the drawer, in the tone the report gives it. */
@@ -389,6 +407,8 @@ export class DashboardSession {
   private readonly removalPlugins: PluginSummary[] = [];
   /** Each bundle verb's report, rendered for the exit report in the colour asked then. */
   private readonly bundleReports: ((color: boolean) => string)[] = [];
+  /** What each self-update that changed macup said, for the exit report. */
+  private readonly selfUpdates: string[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
   /** The info commands in flight, which run beside a verb rather than after it. */
   private readonly reading = new Set<Promise<unknown>>();
@@ -665,6 +685,11 @@ export class DashboardSession {
       blocks.push(`${log.header(mode, undefined, color)}\n${renderText(report, { color })}`);
     }
     for (const render of this.bundleReports) blocks.push(render(color));
+    if (this.selfUpdates.length > 0) {
+      blocks.push(
+        this.selfUpdates.map((text) => `  ${p.good(log.GLYPHS.success)} ${text}`).join('\n'),
+      );
+    }
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
@@ -780,7 +805,21 @@ export class DashboardSession {
         return this.setup(request.groups, request.bundles);
       case 'rescan':
         return this.setup(request.groups, []);
+      case 'self-update':
+        return this.selfUpdate();
     }
+  }
+
+  // macup's own update (ADR 0098). The runner streams the manager's output
+  // to the Update window, and a failure throws, which `run` says as stopped.
+  private async selfUpdate(): Promise<VerbResult> {
+    const update = this.deps.selfUpdate;
+    if (update === undefined) throw new Error('This copy of macup cannot update itself.');
+    this.say('step', 'Update macup');
+    const { updated, text } = selfUpdateSaid(await update());
+    this.say(updated ? 'good' : 'stream', text);
+    if (updated) this.selfUpdates.push(text);
+    return { checks: new Map(), selfUpdated: updated };
   }
 
   // The wizard's finish (#673): the accepted lists in one save, merged into

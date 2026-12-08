@@ -262,5 +262,5 @@ The package manager that owns a copy of macup: Homebrew, or a global install by 
 _Avoid_: install method, distribution, source
 
 **Self-update**:
-macup upgrading itself, by running its install channel's own upgrade command. macup replaces its own file in one case only: a downloaded release binary, which has no install channel (ADR 0069). The word is not used for the `xcode` and `system` plugins, which update software that is not macup.
+macup upgrading itself, by running its install channel's own upgrade command. macup replaces its own file in one case only: a downloaded release binary, which has no install channel (ADR 0069). The word is not used for the `xcode` and `system` plugins, which update software that is not macup. The Dashboard checks for a newer macup as it opens and offers the self-update as a top bar button, which asks before it runs (ADR 0098).
 _Avoid_: auto-update (nothing runs unasked), upgrade (the per-plugin verb is `update`)

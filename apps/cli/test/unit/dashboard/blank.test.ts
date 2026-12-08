@@ -14,7 +14,7 @@ import {
 } from '../../../src/dashboard/blank';
 import {
   NO_BUNDLES,
-  noPackages,
+  NO_PACKAGES,
   planning,
   readFailed,
   reading,
@@ -88,8 +88,7 @@ describe('the blank states', () => {
     ['the bundles being read', reading('⠋')],
     ['the bundles not read', readFailed('state.yaml is not valid YAML')],
     ['no bundles', NO_BUNDLES],
-    ['an open bundle with no package', noPackages(undefined)],
-    ['an open bundle with no package from its supplier', noPackages('brew')],
+    ['an open bundle with no package', NO_PACKAGES],
     ['a bundle plan running', planning('bundle-install', 'web', '⠋')],
   ])('%s names no key and carries no key list', (_, state) => {
     expect('keys' in state).toBe(false);

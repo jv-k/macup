@@ -146,3 +146,9 @@ ladder is now path, URL, GitHub spec, inline, file, cache, built in. A bare name
 reaches the starters as well as inline and the bundles directory, and still never the cache. A
 definition of the same name on any higher rung shadows a starter, with the warning this ADR
 describes.
+
+## Note: the ladder serves `bundles:` and `bundle install` alone (2026-12-08, #693)
+
+ADR 0097 removes `extends`. The ladder is unchanged, and it now serves `bundles:` and
+`bundle install <name>`. The rule that kept an `extends` bare name off the cache, and the pin
+precedence between a bundle and its parents, no longer have a subject.

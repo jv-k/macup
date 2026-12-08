@@ -69,16 +69,14 @@ export function bundleReportText(
 
 /**
  * The preview's header: a pill with the bundle's name and description, a dim
- * line with its source and `extends` list, then the resolve warnings
- * (ADR 0057).
+ * line with its source, then the resolve warnings (ADR 0057).
  */
 export function previewHeader(plan: BundleInstallPlan, color: boolean): string {
   const p = logui.paint(color);
   const { description } = plan;
-  const parents = plan.extends.length > 0 ? [`extends ${plan.extends.join(', ')}`] : [];
   return [
     `  ${logui.header(plan.name, undefined, color)}${description ? `  ${description}` : ''}`,
-    `  ${p.muted([sourceLine(plan.source), ...parents].join(', '))}`,
+    `  ${p.muted(sourceLine(plan.source))}`,
     ...plan.resolved.warnings.map((w) => logui.warning(w)),
   ].join('\n');
 }
@@ -173,7 +171,6 @@ export function updateTable(
     return {
       ...up,
       ...(e.pin === undefined ? {} : { pin: e.pin }),
-      ...(e.from === undefined ? {} : { from: e.from }),
     };
   });
   rows.push(...upgraded.values());

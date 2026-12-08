@@ -76,7 +76,7 @@ export function packageBlockShape<K extends string, L extends string = never>(
 /**
  * One plugin's pins: each key holds a version ceiling for a name, or a
  * subtype's map of name to ceiling (ADR 0035). The two forms can sit side by
- * side in one entry, which is what an `extends` merge produces (ADR 0046).
+ * side in one entry.
  */
 export const PinEntry = z.record(
   z.string(),

@@ -82,3 +82,9 @@ ships starters, the tab is never empty, so its empty state no longer shows.
 Alternatives considered: keep the filter and point the empty state at `bundle list`. Rejected
 because the tab is where a person previews and installs a bundle, and a starter they cannot see
 there is one they cannot preview there.
+
+## Note: no bundle extends a starter (2026-12-08, #693)
+
+ADR 0097 removes `extends`, so the rule that let it reach a starter bundle no longer applies, and
+`bundle create` captures an adopted starter as its packages. A starter stays on the lowest rung of
+the ladder for `bundles:` and `bundle install`.

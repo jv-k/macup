@@ -43,8 +43,6 @@ export interface BundleBody {
   readonly description?: string;
   /** The format version, 1 when absent. */
   readonly version: number;
-  /** Parent bundles, merged under this one (ADR 0046). */
-  readonly extends: string[];
   /** Version ceilings by plugin, the applist's own pin shape. */
   readonly pins: Record<string, z.infer<typeof PinEntry>>;
   /** Each target key's packages. */
@@ -59,8 +57,9 @@ export interface BundleBodyOptions {
 
 /**
  * The strict schema of a bundle body for one key list. An unknown top-level
- * key fails with zod's own issue, so `zap:` and a target such as `xcode` both
- * fail as unknown. `skip:` fails with {@link BUNDLE_SKIP_MESSAGE}.
+ * key fails with zod's own issue, so `zap:`, a target such as `xcode`, and
+ * the parent list a stand-alone bundle no longer has (ADR 0097) all fail as
+ * unknown. `skip:` fails with {@link BUNDLE_SKIP_MESSAGE}.
  */
 export function bundleBodySchema(
   keys: readonly string[],
@@ -78,7 +77,6 @@ export function bundleBodySchema(
           `bundle format version ${String(issue.input)} is newer than this macup supports (${BUNDLE_FORMAT_VERSION}); upgrade macup`,
       })
       .default(BUNDLE_FORMAT_VERSION),
-    extends: z.array(z.string()).default([]),
     ...packageBlockShape(keys, LABELED_TARGETS),
     pins: z.record(z.string(), PinEntry).default({}),
     skip: z.never({ error: BUNDLE_SKIP_MESSAGE }).optional(),

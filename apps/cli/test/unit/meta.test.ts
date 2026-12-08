@@ -162,7 +162,7 @@ describe('docsMetadata bundle verbs', () => {
     );
     expect(flags).toEqual({
       list: ['--json'],
-      show: ['--resolved'],
+      show: [],
       install: ['--no-track', '--refresh', '--dry-run', '--json'],
       uninstall: ['--zap', '--yes', '--dry-run', '--json'],
       create: ['--all', '--description', '--force', '--dry-run'],

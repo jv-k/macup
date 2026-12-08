@@ -1,6 +1,6 @@
 # ADR 0046: Bundle `extends` flattens by union, and only pins and labels can conflict
 
-> Status: accepted · Date: 2026-07-27 · Deciders: John Valai
+> Status: superseded by ADR-0097 · Date: 2026-07-27 · Deciders: John Valai
 
 ## Context
 

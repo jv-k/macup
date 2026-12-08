@@ -1,7 +1,6 @@
 /**
- * A bundle as a standalone file: the document `bundle show --resolved`,
- * `bundle export` and `bundle create` print or write (ADR 0046, ADR 0061,
- * ADR 0082 decision 10).
+ * A bundle as a standalone file: the document `bundle export` and
+ * `bundle create` print or write (ADR 0061, ADR 0082 decision 10).
  *
  * Each builder returns a plain object in the key order a person would write,
  * and {@link documentText} turns it into YAML that parses as a bundle file.
@@ -12,7 +11,6 @@
  */
 
 import YAML from 'yaml';
-import type { FlatBundle } from './resolve';
 import {
   BUNDLE_FORMAT_VERSION,
   BUNDLE_TARGET_KEYS,
@@ -45,7 +43,6 @@ export interface DocumentPin {
 /** What {@link bundleDocument} builds a file from. */
 export interface DocumentInput {
   readonly description?: string;
-  readonly extends?: readonly string[];
   readonly packages: readonly DocumentPackage[];
   readonly pins: readonly DocumentPin[];
 }
@@ -55,14 +52,12 @@ export const isLabeled = (head: string): boolean =>
   (LABELED_TARGETS as readonly string[]).includes(head);
 
 /**
- * A bundle file's document: the description, `version`, `extends`, each
- * target key in the order the plugins declare them, then the pins.
+ * A bundle file's document: the description, `version`, each target key in the order the plugins declare them, then the pins.
  */
 export function bundleDocument(input: DocumentInput): Record<string, unknown> {
   const doc: Record<string, unknown> = {};
   if (input.description !== undefined) doc.description = input.description;
   doc.version = BUNDLE_FORMAT_VERSION;
-  if (input.extends !== undefined && input.extends.length > 0) doc.extends = [...input.extends];
   for (const key of BUNDLE_TARGET_KEYS) {
     const listed = input.packages.filter((p) => p.key === key);
     if (listed.length === 0) continue;
@@ -88,12 +83,7 @@ export function bundleDocument(input: DocumentInput): Record<string, unknown> {
   return doc;
 }
 
-/** A flattened bundle as a standalone file, with no `extends` and no annotations (ADR 0046). */
-export function flatDocument(flat: FlatBundle): Record<string, unknown> {
-  return bundleDocument({ packages: flat.packages, pins: flat.pins });
-}
-
-const ENVELOPE = new Set(['name', 'description', 'version', 'extends', 'pins']);
+const ENVELOPE = new Set(['name', 'description', 'version', 'pins']);
 
 // A target's block with its empty lists dropped, or undefined when nothing is left.
 function compactBlock(head: string, value: unknown): unknown {
@@ -115,7 +105,6 @@ export function bodyDocument(body: BundleBody): Record<string, unknown> {
   const doc: Record<string, unknown> = {};
   if (body.description !== undefined) doc.description = body.description;
   doc.version = body.version;
-  if (body.extends.length > 0) doc.extends = [...body.extends];
   for (const [head, value] of Object.entries(body)) {
     if (ENVELOPE.has(head)) continue;
     const block = compactBlock(head, value);

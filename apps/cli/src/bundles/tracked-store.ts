@@ -6,8 +6,7 @@
  * applist and reads it again sees its own write. `list(key)` gives the literal
  * names, then the bundle names for that key, deduped by package identity
  * (ADR 0074). `selectionFor` lays the bundle pins under the applist's: the
- * applist wins, then the first adopted bundle that pins the package, whose
- * pin the resolver already took nearest-first from its parents (ADR 0046).
+ * applist wins, then the first adopted bundle that pins the package.
  * A bundle pin on an App Store label is keyed by the id the bundle lists
  * under it (#485). Skips come from the applist alone. `marker` names a moved
  * bundle's added packages and its surplus, so `list` can mark the rows

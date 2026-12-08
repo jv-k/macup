@@ -2,8 +2,8 @@
  * `bundle create`'s capture: the rows a new bundle file can hold, read from
  * the applist and, under `--all`, from `init`'s detection pass (ADR 0061).
  *
- * A bundle the applist adopts by name becomes one `extends` row. A bundle
- * adopted by spec or URL is flattened, and its packages carry `from <spec>`.
+ * A bundle is stand-alone (ADR 0097), so a bundle the applist adopts, by
+ * name, spec or URL, comes in as its packages, each carrying `from <ref>`.
  * Pins come along at their effective value, applist first, and only for a
  * captured package. Skips never come. App Store names become `id: name` through
  * the plugin's `list()`, and a name with no id is left out and reported.
@@ -22,35 +22,22 @@ import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginContext } from '../plugins/types';
 import { type DocumentPin, bundleDocument, isLabeled } from './document';
 import { identityRuleFor, targetForKey } from './package';
-import { BUNDLE_FILE_EXT, type ResolvedBundle, classifyReference } from './resolve';
+import { BUNDLE_FILE_EXT, type ResolvedBundle } from './resolve';
 import { BARE_IDENTITY, BUNDLE_TARGET_KEYS } from './schema';
 
-/** A package row: one name under one target key. */
-export interface PackageRow {
-  readonly kind: 'package';
+/** One row of the capture: one package name under one target key. */
+export interface CaptureRow {
   /** The target key: `brew.formulas`, `npm`, `appstore`. */
   readonly key: string;
   /** The package name, or an App Store app's label. */
   readonly name: string;
   /** The App Store id. */
   readonly id?: string;
-  /** The spec or URL a flattened package came from (ADR 0057's `from <spec>`). */
+  /** The adopted bundle reference a package came from (ADR 0057's `from <ref>`). */
   readonly from?: string;
   /** True for a row `--all` found that the applist does not track. */
   readonly untracked?: boolean;
 }
-
-/** A bundle the applist adopts by name, which the new file extends. One row, however many packages. */
-export interface ExtendsRow {
-  readonly kind: 'extends';
-  /** The bundle name, as `extends:` will spell it. */
-  readonly name: string;
-  /** How many packages it resolves to, for the row's label. */
-  readonly count: number;
-}
-
-/** One row of the capture. */
-export type CaptureRow = PackageRow | ExtendsRow;
 
 /** An adopted bundle the capture could not resolve offline, and why. */
 export interface UnresolvedBundle {
@@ -60,7 +47,7 @@ export interface UnresolvedBundle {
 
 /** What the capture found, before the filter. */
 export interface CreatePlan {
-  /** The rows, extends rows first, then packages in target order. */
+  /** The rows, packages in target order. */
   readonly rows: readonly CaptureRow[];
   /** Every pin that may come along. {@link createDocument} keeps those of the rows it writes. */
   readonly pins: readonly DocumentPin[];
@@ -109,7 +96,7 @@ const identity = identityRuleFor(BUILTIN_PLUGINS);
 // are the same on every machine.
 const pluginForKey = (key: string): string | undefined => targetForKey(BUILTIN_PLUGINS, key);
 
-const slotOf = (row: Pick<PackageRow, 'key' | 'name'>): string =>
+const slotOf = (row: Pick<CaptureRow, 'key' | 'name'>): string =>
   `${row.key}\0${identity(pluginForKey(row.key) ?? row.key, row.name)}`;
 
 // The App Store ids behind the names, from one `list()`. Unavailable when the
@@ -140,8 +127,7 @@ async function appStoreIds(
  * @throws Error when resolving an adopted bundle fails other than as an ErrInvalidConfig, which is a bug.
  */
 export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> {
-  const extendsRows: ExtendsRow[] = [];
-  const packages = new Map<string, PackageRow>();
+  const packages = new Map<string, CaptureRow>();
   const pins: DocumentPin[] = input.applist.pins.map((p) => ({
     target: p.pluginId,
     ...(p.subtype === undefined ? {} : { subtype: p.subtype }),
@@ -150,11 +136,11 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
   }));
   const unresolved: UnresolvedBundle[] = [];
   const unavailable: SkippedBackend[] = [];
-  const add = (row: PackageRow) => {
+  const add = (row: CaptureRow) => {
     if (!packages.has(slotOf(row))) packages.set(slotOf(row), row);
   };
 
-  for (const t of input.applist.tracked) add({ kind: 'package', key: t.key, name: t.name });
+  for (const t of input.applist.tracked) add({ key: t.key, name: t.name });
 
   for (const ref of input.applist.bundles) {
     let resolved: ResolvedBundle;
@@ -165,16 +151,8 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
       unresolved.push({ ref, reason: err.message });
       continue;
     }
-    // A name that reached an inline body, a file or a starter bundle is a
-    // legal extends parent (ADR 0095). A spec, a URL, or a name only the cache
-    // answers is not (ADR 0041), so its packages are flattened in.
-    const local = ['inline', 'file', 'built-in'].includes(resolved.source.kind);
-    if (classifyReference(ref) === 'name' && local) {
-      extendsRows.push({ kind: 'extends', name: ref, count: resolved.flat.packages.length });
-      continue;
-    }
     for (const p of resolved.flat.packages) {
-      add({ kind: 'package', key: p.key, name: p.name, ...(p.id ? { id: p.id } : {}), from: ref });
+      add({ key: p.key, name: p.name, ...(p.id ? { id: p.id } : {}), from: ref });
     }
     // The applist's pin wins, then the bundle's (ADR 0061).
     const pinned = new Set(pins.map(pinSlot));
@@ -185,7 +163,7 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
     const plan: DetectionPlan = await detectInstalled(input.plugins, input.ctx);
     unavailable.push(...plan.unavailable, ...plan.failed);
     for (const g of plan.groups) {
-      for (const name of g.names) add({ kind: 'package', key: g.key, name, untracked: true });
+      for (const name of g.names) add({ key: g.key, name, untracked: true });
     }
   }
 
@@ -205,12 +183,12 @@ export async function planBundleCreate(input: CreateInput): Promise<CreatePlan> 
     }
   }
 
-  const keyOrder = (row: PackageRow) => {
+  const keyOrder = (row: CaptureRow) => {
     const i = BUNDLE_TARGET_KEYS.indexOf(row.key);
     return i === -1 ? Number.MAX_SAFE_INTEGER : i;
   };
   const packageRows = [...packages.values()].sort((a, b) => keyOrder(a) - keyOrder(b));
-  return { rows: [...extendsRows, ...packageRows], pins, omitted, unavailable, unresolved };
+  return { rows: packageRows, pins, omitted, unavailable, unresolved };
 }
 
 function pinSlot(pin: DocumentPin): string {
@@ -219,7 +197,7 @@ function pinSlot(pin: DocumentPin): string {
 
 // Whether a pin governs a captured row: same plugin, same package, and the
 // same subtype when the pin names one.
-function pinMatches(pin: DocumentPin, row: PackageRow): boolean {
+function pinMatches(pin: DocumentPin, row: CaptureRow): boolean {
   if (pluginForKey(row.key) !== pin.target) return false;
   if (pin.subtype !== undefined && row.key !== `${pin.target}.${pin.subtype}`) return false;
   return identity(pin.target, pin.name) === identity(pin.target, row.name);
@@ -230,25 +208,21 @@ export function capturedPins(
   pins: readonly DocumentPin[],
   rows: readonly CaptureRow[],
 ): DocumentPin[] {
-  const kept = rows.filter((r): r is PackageRow => r.kind === 'package');
-  return pins.filter((pin) => kept.some((row) => pinMatches(pin, row)));
+  return pins.filter((pin) => rows.some((row) => pinMatches(pin, row)));
 }
 
 /**
  * The new bundle file's document for the rows the filter kept: `version: 1`,
- * the description, `extends` for the name-adopted rows, the packages, and
- * their pins (ADR 0061).
+ * the description, the packages, and their pins (ADR 0061).
  */
 export function createDocument(
   plan: Pick<CreatePlan, 'pins'>,
   rows: readonly CaptureRow[],
   description: string | undefined,
 ): Record<string, unknown> {
-  const packages = rows.filter((r): r is PackageRow => r.kind === 'package');
   return bundleDocument({
     ...(description === undefined ? {} : { description }),
-    extends: rows.filter((r) => r.kind === 'extends').map((r) => r.name),
-    packages,
+    packages: rows,
     pins: capturedPins(plan.pins, rows),
   });
 }

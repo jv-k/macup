@@ -90,7 +90,7 @@ describe('the bundle verbs parse the surface', () => {
   // would take the bundle name as its value and the name would go missing.
   it.each<{ verb: string; argv: string[]; parsed: Record<string, unknown> }>([
     { verb: 'list', argv: ['--json'], parsed: { json: true } },
-    { verb: 'show', argv: ['--resolved', 'base'], parsed: { name: 'base', resolved: true } },
+    { verb: 'show', argv: ['base'], parsed: { name: 'base' } },
     {
       verb: 'install',
       argv: ['--no-track', '--refresh', '--dry-run', '--json', 'base'],
@@ -183,7 +183,7 @@ async function scene(): Promise<void> {
   await put(cacheFile('github/acme/kit/lint.yaml'), { npm: ['eslint'] });
   await put(bundleFile('tools'), {
     description: 'Dev tools',
-    extends: ['base'],
+    brew: { formulas: ['git'] },
     npm: ['typescript'],
   });
   await put(cacheFile('github/jv-k/bundles/web.yaml'), { npm: ['eslint'] });
@@ -212,14 +212,12 @@ describe('bundle list', () => {
     expect(rows.find((r) => r.name === 'design')).not.toHaveProperty('path');
 
     const text = await run(['bundle', 'list']);
-    expect(text.stdout).toMatch(/base\s+inline\s+-\s+✔ adopted/);
-    expect(text.stdout).toMatch(/base\s+file\s+-\s+-\n\s+↳ shadowed by the inline definition/);
-    expect(text.stdout).toMatch(/tools\s+file\s+base\s+-/);
-    expect(text.stdout).toMatch(
-      /tools\s+cached acme\/kit\/tools\s+-\s+-\n\s+↳ shadowed by the file/,
-    );
-    expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+-\s+✔ adopted/);
-    expect(text.stdout).toMatch(/cli-essentials\s+built-in\s+-\s+-/);
+    expect(text.stdout).toMatch(/base\s+inline\s+✔ adopted/);
+    expect(text.stdout).toMatch(/base\s+file\s+-\n\s+↳ shadowed by the inline definition/);
+    expect(text.stdout).toMatch(/tools\s+file\s+-/);
+    expect(text.stdout).toMatch(/tools\s+cached acme\/kit\/tools\s+-\n\s+↳ shadowed by the file/);
+    expect(text.stdout).toMatch(/web\s+cached jv-k\/bundles\/web\s+✔ adopted/);
+    expect(text.stdout).toMatch(/cli-essentials\s+built-in\s+-/);
     expect(text.stdout).toContain('9 bundles, 3 adopted, 2 shadowed');
 
     // The shells' lookup: each name once, one per line, and nothing else.
@@ -238,21 +236,9 @@ describe('bundle show and export', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toContain('Dev tools');
     expect(r.stdout).toContain(`file ${bundleFile('tools')}`);
-    expect(r.stdout).toContain('    extends:\n      - base');
     expect(r.stdout).toContain('resolves to 2 packages across 2 targets');
-    expect(runs).not.toHaveBeenCalled();
-  });
-
-  it('show --resolved prints a standalone bundle with no extends, and the shadow warning on stderr', async () => {
-    await scene();
-
-    const r = await run(['bundle', 'show', 'tools', '--resolved']);
-    expect(r.code).toBe(0);
-    const raw = YAML.parse(r.stdout) as Record<string, unknown>;
-    expect(BundleSchema.safeParse(raw).success).toBe(true);
-    expect(raw).not.toHaveProperty('extends');
-    expect(raw).toEqual({ version: 1, brew: { formulas: ['git'] }, npm: ['typescript'] });
     expect(r.stderr).toContain('bundle "tools" is defined in 2 places');
+    expect(runs).not.toHaveBeenCalled();
   });
 
   it('export prints an inline body as a bundle file, and a file as its bytes', async () => {
@@ -269,12 +255,12 @@ describe('bundle show and export', () => {
 });
 
 describe('bundle create', () => {
-  it('captures the applist under a pipe: extends for a name or a starter, flattened packages for a spec, and their pins', async () => {
+  it('captures the applist under a pipe: the packages of each adopted bundle, by name or by spec, and their pins', async () => {
     await put(applistPath(), {
       brew: { formulas: ['git', 'jq'] },
       npm: ['typescript'],
       pins: { brew: { jq: '1.6' }, npm: { 'left-pad': '1.0.0' } },
-      bundles: ['base', 'design', 'jv-k/bundles/web'],
+      bundles: ['base', 'jv-k/bundles/web'],
       'bundle-definitions': { base: { brew: { formulas: ['curl'] } } },
     });
     await put(cacheFile('github/jv-k/bundles/web.yaml'), {
@@ -289,8 +275,7 @@ describe('bundle create', () => {
     expect(YAML.parse(await readFile(bundleFile('work'), 'utf8'))).toEqual({
       description: 'Work laptop',
       version: 1,
-      extends: ['base', 'design'],
-      brew: { formulas: ['git', 'jq'] },
+      brew: { formulas: ['git', 'jq', 'curl'] },
       npm: ['typescript', 'eslint'],
       pins: { brew: { jq: '1.6' }, npm: { eslint: '8.0.0' } },
     });

@@ -94,3 +94,10 @@ diff`.
   arrow in cyan and nothing here depends on it.
 - PRD section 5.8.3's `show` row and 5.8.6's `--dry-run` bullet are corrected in the single handoff
   pass ADR 0041 already defers to.
+
+## Note: the `from <bundle>` column and `show --resolved` are gone (2026-12-08, #693)
+
+ADR 0097 makes every bundle stand-alone. A package has no parent to name, so a bundle report row
+keeps the pin column and drops the provenance column. `bundle show --resolved` is removed, since
+the flattened document is the definition `bundle show` and `bundle export` already print. The
+preview's header names the source alone.

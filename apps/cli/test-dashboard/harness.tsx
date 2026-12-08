@@ -635,9 +635,10 @@ export const TAB = {
   bundles: 10,
 } as const;
 
-// The bundles tab's fixture: a diamond (stack extends cli and web, and both
-// extend base), a moved bundle with a surplus package (team), and a shadowed
-// name (the editors file, under the inline editors).
+// The bundles tab's fixture: stand-alone bundles that share packages (stack
+// holds what cli and web hold, and both hold base's), a moved bundle with a
+// surplus package (team), and a shadowed name (the editors file, under the
+// inline editors).
 const BUNDLE_APPLIST = `brew:
   formulas: [git]
 bundles: [stack, editors, team]
@@ -650,10 +651,10 @@ bundle-definitions:
 
 const BUNDLE_FILES = {
   base: 'description: Tools for every machine\nbrew:\n  formulas: [git, ripgrep]\n',
-  cli: 'extends: [base]\nbrew:\n  formulas: [jq]\n',
-  web: 'extends: [base]\nnpm: [typescript, prettier]\n',
+  cli: 'brew:\n  formulas: [git, ripgrep, jq]\n',
+  web: 'brew:\n  formulas: [git, ripgrep]\nnpm: [typescript, prettier]\n',
   stack:
-    "description: The whole stack\nextends: [cli, web]\nnpm: [eslint]\npins:\n  npm:\n    typescript: '5.3'\n",
+    "description: The whole stack\nbrew:\n  formulas: [git, ripgrep, jq]\nnpm: [typescript, prettier, eslint]\npins:\n  npm:\n    typescript: '5.3'\n",
   editors: 'brew:\n  casks: [firefox]\n',
   team: 'description: Team tools\nbrew:\n  formulas: [curl, wget]\n',
 };

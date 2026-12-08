@@ -132,20 +132,14 @@ describe('bundle install (#346)', () => {
     expect(machine.calls.filter((c) => c === 'brew list --versions')).toHaveLength(2);
   });
 
-  it('carries the pin and the parent bundle on an inherited, pinned package', async () => {
-    await box.bundle('base', { brew: { formulas: ['node'] }, pins: { brew: { node: '22' } } });
-    await box.bundle('dev', { extends: ['base'], brew: { formulas: ['jq'] } });
+  it('carries the pin on a pinned package and none on the rest', async () => {
+    await box.bundle('dev', { brew: { formulas: ['node', 'jq'] }, pins: { brew: { node: '22' } } });
 
     const { plan } = await install('dev', new MachineRunner(), { dryRun: true });
 
     expect(plan.preview.packages).toEqual([
-      expect.objectContaining({
-        ref: expect.objectContaining({ name: 'node' }),
-        pin: '22',
-        from: 'base',
-      }),
+      expect.objectContaining({ ref: expect.objectContaining({ name: 'node' }), pin: '22' }),
       expect.not.objectContaining({ pin: expect.anything() }),
     ]);
-    expect(plan.preview.packages[1]).not.toHaveProperty('from');
   });
 });

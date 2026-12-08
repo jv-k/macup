@@ -140,12 +140,6 @@ describe('remote bundles: the cache (ADR 0082)', () => {
     ],
     ['curl missing from PATH', ok({}), [], /curl is not on PATH/],
     ['a fetched body that fails the schema', ok({ xcode: ['16.0'] }), ['curl'], /Unrecognized key/],
-    [
-      'a fetched body whose extends a cached bundle cannot use',
-      ok({ extends: ['./common.yaml'] }),
-      ['curl'],
-      /a relative path needs a bundle file to be relative to, and this one is cache/,
-    ],
   ])(
     'fails resolve with a config error, and caches nothing, for %s',
     async (_label, result, onPath, message) => {

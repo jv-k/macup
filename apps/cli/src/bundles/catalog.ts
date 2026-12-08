@@ -37,8 +37,6 @@ export interface CatalogEntry {
   readonly shadowed: boolean;
   /** True when the applist's `bundles:` adopts this definition. */
   readonly adopted: boolean;
-  /** Its `extends` entries, when it parses. */
-  readonly extends?: readonly string[];
   /** Its description, when it parses and has one. */
   readonly description?: string;
   /** Why it does not parse. The entry is still listed, since the name still reaches it. */
@@ -76,7 +74,7 @@ async function envelopeOf(
   name: string,
   source: BundleSource,
   definitions: CatalogInput['definitions'],
-): Promise<Pick<CatalogEntry, 'extends' | 'description' | 'problem'>> {
+): Promise<Pick<CatalogEntry, 'description' | 'problem'>> {
   try {
     const body =
       source.kind === 'inline'
@@ -84,10 +82,7 @@ async function envelopeOf(
         : source.kind === 'built-in'
           ? parseStarterBundle(name)
           : parseBundleText(await readFile(source.path, 'utf8'), source.path, name);
-    return {
-      extends: body.extends,
-      ...(body.description === undefined ? {} : { description: body.description }),
-    };
+    return body.description === undefined ? {} : { description: body.description };
   } catch (err) {
     return { problem: (err as Error).message };
   }

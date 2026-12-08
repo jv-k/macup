@@ -477,7 +477,6 @@ const HELP = {
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
   uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
-  supplier: { group: 'View', keys: altCap('f'), says: 'Bundle packages by supplier' },
   output: { group: 'View', keys: altCap('o'), says: 'Show, scroll or hide output' },
   theme: { group: 'View', keys: `${altCap('c')} ${altCap('C')}`, says: 'Next or previous theme' },
   info: {
@@ -966,8 +965,8 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap(BUTTON_KEYS.view), word: 'View', drop: 7 },
     help: HELP.view,
   },
-  // An open bundle: Escape goes back to the bundle table, the scroll keys
-  // move through its packages, and Alt with f steps through its suppliers.
+  // An open bundle: Escape goes back to the bundle table, and the scroll keys
+  // move through its packages.
   {
     layer: 'bundle-open',
     takes: named('escape'),
@@ -983,14 +982,6 @@ const BINDINGS: readonly Binding[] = [
       row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
     },
   ),
-  {
-    layer: 'bundle-open',
-    takes: alt('f'),
-    live: always,
-    action: () => ({ kind: 'bundle-cursor', step: { kind: 'supplier' } }),
-    hint: { cap: altCap('f'), word: 'Supplied by', drop: 4 },
-    help: HELP.supplier,
-  },
   // The bundle table: the scroll keys move its cursor, Enter opens the bundle
   // at it, and a typed key filters it by name (#558). Enter ranks with the
   // filter, so the one key into a bundle shows at 80 columns, and shows only

@@ -1,13 +1,13 @@
 ---
 title: Share bundles through a GitHub repo
-description: Keep a team's bundles in one repo, with base.yaml beside team-baseline.yaml, and install them on each Mac.
+description: Keep a team's bundles in one repo, base.yaml beside team-baseline.yaml, and install them on each Mac.
 ---
 
 # Share bundles through a GitHub repo
 
 A team can keep its [bundles](/docs/guides/bundles) in one repo: a `base.yaml`
-that every Mac gets, and a `team-baseline.yaml` that builds on it. Each person
-clones the repo and installs from the clone.
+that every Mac gets, and a `team-baseline.yaml` for the team's laptops. Each
+person clones the repo and installs from the clone.
 
 <Steps>
 
@@ -23,15 +23,16 @@ macup-bundles/
   team-baseline.yaml
 ```
 
-`team-baseline.yaml` extends `base.yaml` by a path relative to itself:
+Each file lists every package it installs. A bundle does not build on
+another, so `team-baseline.yaml` names base's tools as well as the team's own:
 
 ```yaml
 # team-baseline.yaml
-description: The team laptop, on top of base
-extends:
-  - ./base.yaml
+description: The team laptop, base's tools and the team's own
 brew:
   formulas:
+    - git
+    - jq
     - gh
     - node
 pins:
@@ -70,9 +71,8 @@ macup bundle install team-baseline --dry-run
 macup bundle install team-baseline
 ```
 
-macup installs the union of both files and adds `team-baseline` under
-`bundles:` in `applist.yaml`. It does not add `base`, because `base` is part of
-how `team-baseline` is written, not a bundle you asked for.
+macup installs what `team-baseline.yaml` lists and adds `team-baseline` under
+`bundles:` in `applist.yaml`.
 
 </Step>
 
@@ -110,14 +110,14 @@ A path is different on every machine, so macup does not add it to
 `applist.yaml`, and says so. The packages install, and later `update` runs do
 not track the bundle.
 
-## Why not a GitHub spec
+## Install by GitHub spec
 
-`macup bundle install acme/macup-bundles/team-baseline` fetches one file.
-`./base.yaml` has nothing to be relative to in the cache, so macup refuses the
-fetched file. A bundle with no `extends`, such as `base.yaml`, works by spec.
-See [Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle).
+Each file stands alone, so a Mac can also fetch one without a clone:
+`macup bundle install acme/macup-bundles/team-baseline`. A clone is still the
+easier way to pick up every file's changes with one `git pull`. See
+[Set up a new laptop from a bundle](/docs/recipes/set-up-a-laptop-from-a-bundle).
 
 ## See also
 
-- [Bundles](/docs/guides/bundles) covers `extends`, pins and the target keys.
+- [Bundles](/docs/guides/bundles) covers pins and the target keys.
 - [Back out a bundle](/docs/recipes/back-out-a-bundle) removes what a bundle installed.

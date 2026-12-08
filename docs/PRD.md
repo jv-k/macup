@@ -180,7 +180,7 @@ Bundles are designed and not yet built. Each statement below cites the ADR that 
 
 ### 5.8.1 Concept
 
-A **bundle** is a named, shareable collection of packages spanning any combination of bundle targets. Bundles turn "my laptop setup" from a tribal-knowledge shell script into a declarative, composable, version-controlled artifact.
+A **bundle** is a named, shareable collection of packages spanning any combination of bundle targets. Bundles turn "my laptop setup" from a tribal-knowledge shell script into a declarative, version-controlled artifact.
 
 Bundles sit above the plugin layer: they resolve to per-plugin package lists and call each plugin's `install()` (ADR 0038). The applist adopts a bundle by reference. `applist.yaml` records the bundle's name, not its packages, so the tracked set is computed from the names it holds (ADR 0039, ADR 0041). What macup itself installed for a bundle is per-machine fact, and it lives in `$XDG_STATE_HOME/macup/state.yaml`, never in the applist (ADR 0038, ADR 0080).
 
@@ -188,7 +188,6 @@ Bundles sit above the plugin layer: they resolve to per-plugin package lists and
 # ~/.config/macup/bundles/frontend-dev.yaml   (the filename is the bundle's name)
 description: "Frontend development environment"
 version: 1                         # format version; optional, defaults to 1
-extends: [base]                    # optional composition
 
 brew:
   formulas: [node, git, ripgrep]
@@ -212,8 +211,8 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 ### 5.8.2 Motivating use cases
 
 1. **New-machine bootstrap**: `macup bundle install personal` installs a full developer setup from a single command
-2. **Role-based setups**: `frontend-dev`, `backend-dev`, `devops`, `designer` bundles, composed from a shared `base` through `extends` (ADR 0046)
-3. **Project onboarding**: teams check a `team-baseline.yaml` into a repo, beside the `base.yaml` it extends. New hires run `macup bundle install ./team-baseline.yaml`. A bundle installed by path installs but is not adopted, because a path is machine-specific (ADR 0041).
+2. **Role-based setups**: `frontend-dev`, `backend-dev`, `devops`, `designer` bundles, each listing what its role needs (ADR 0097)
+3. **Project onboarding**: teams check a `team-baseline.yaml` into a repo. New hires run `macup bundle install ./team-baseline.yaml`. A bundle installed by path installs but is not adopted, because a path is machine-specific (ADR 0041).
 4. **Ephemeral environments**: `macup bundle install ci-tools` before a pipeline run, with no terminal (ADR 0040)
 5. **Sharing**: publish bundles to GitHub. `macup bundle fetch jv-k/bundles/frontend-dev` pulls one into the cache, and `bundle install` adopts it by its spec (ADR 0062)
 
@@ -223,7 +222,6 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 |---|---|
 | `macup bundle list` | List every bundle with a source column (inline, file, or cached with its origin), and mark a shadowed one (ADR 0062). |
 | `macup bundle show <name>` | Print the bundle as written, with a "resolves to N packages across M targets" line. It never probes the machine (ADR 0057). |
-| `macup bundle show <name> --resolved` | Print the flattened bundle as standalone YAML with no `extends`, which can be saved and installed as-is (ADR 0046, ADR 0057) |
 | `macup bundle install <name>` | Resolve, preview, and install every absent package, then adopt the bundle into `applist.yaml`'s `bundles:` (ADR 0038, ADR 0057). A re-run is idempotent: it places absent packages only, reports surplus, and never prunes (ADR 0063). |
 | `macup bundle install <name> --no-track` | Install without adopting. Nothing is written to `bundles:` and no last-known set is recorded (ADR 0038, ADR 0063). |
 | `macup bundle install <name> --refresh` | Bypass the remote cache and re-fetch (URL and GitHub sources only) (ADR 0063) |
@@ -248,7 +246,7 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
 - **Adopted bundles**: `applist.yaml`'s `bundles:` list holds reference strings. Each entry records the portable form of what resolved: the bare name for an inline, file or starter hit, and the origin spec for a name only the cache answered (ADR 0062). A local filesystem path is refused (ADR 0041). Both keys are additive, so `SCHEMA_VERSION` stays 1 (ADR 0041).
 - **Remote bundles**: fetched by `macup bundle fetch` and cached under `$XDG_CACHE_HOME/macup/bundles/<origin>/<name>.yaml`
 - **Per-machine state**: `$XDG_STATE_HOME/macup/state.yaml` (ADR 0080), described below
-- **Resolution ladder**: one resolver serves `bundles:`, `extends`, and `macup bundle install <name>`, nearest first (ADR 0062):
+- **Resolution ladder**: one resolver serves `bundles:` and `macup bundle install <name>`, nearest first (ADR 0062):
   1. Literal path (if `<name>` ends in `.yaml` or `.yml`, or looks like a path)
   2. URL (if it starts with `http://` or `https://`)
   3. GitHub spec (if it matches `user/repo[/path]`)
@@ -257,7 +255,6 @@ The file has no `name:` and no `author:`. The filename is the identity, and a fe
   6. Cached remote bundle
   7. Starter bundle built into macup (ADR 0095)
 - An inline definition beats a file of the same name, because the applist must mean the same thing on every machine (ADR 0062).
-- An `extends` bare name reaches inline, the file and the starter bundles, and never the cache (ADR 0062, ADR 0095).
 - **Starter bundles**: three bundles ship in the binary, so they install by name with no file and no fetch, and `bundle list` shows them with a `built-in` source (ADR 0095). Any definition of the same name shadows one, and `bundles:` records one by its bare name.
   - `cli-essentials`: brew formulas git, gh, jq, ripgrep, fd, bat, fzf, eza, zoxide, tmux.
   - `web-dev`: brew formulas node and pnpm, npm typescript, and brew casks visual-studio-code, docker-desktop, firefox and google-chrome.
@@ -294,36 +291,24 @@ bundles:
 - A damaged file stops the three writers at resolve and never reads as empty. A read-only verb warns, skips the moved and dangling checks, and exits non-zero if an adopted bundle is dangling (ADR 0080).
 - A file that declares a newer `version` is refused, as the applist is. A migration runs on read and reaches the disk at the next write (ADR 0080).
 
-### 5.8.5 Composition
+### 5.8.5 Stand-alone bundles
 
-Bundles compose via `extends`:
+A bundle holds its own packages and nothing else (ADR 0097, which supersedes ADR 0046). There is no `extends`: a bundle never builds on another, so what a file lists is what it installs, and resolve reads one definition.
 
-```yaml
-# bundles/frontend-dev.yaml
-extends: [base]                    # inherit every package from `base`
-brew:
-  formulas: [node]                 # unioned with base's brew.formulas
-```
-
-- `extends` accepts local names and paths relative to the extending file, for file-sourced bundles only. An absolute path, a URL, or a relative parent of a cached or inline bundle aborts, so resolve stays offline (ADR 0041).
-- Merging a target key is a union with dedupe. Two parents naming one package agree, so a package list has no conflict to resolve (ADR 0046).
-- Traversal is depth-first, left to right, parents before the extending file, with a visited set on resolved identity. A diamond expands once, and the bundle's own additions land last (ADR 0046).
-- A circular `extends` aborts at resolve, naming the path that closed it. There is no depth cap (ADR 0046).
-- A pin collision resolves nearest-first: `applist.yaml`, then the installed bundle, then its parents nearest first. Differing pins between bundles warn at resolve, naming both bundles and both versions (ADR 0046).
-- `appstore` dedupes by id. A differing display name resolves nearest-first without a warning (ADR 0046).
-- A child cannot subtract from a parent in v1.1. Split the parent, or use the applist's `skip:` on one machine (ADR 0046).
-- No envelope field inherits. Each file's format `version` is validated on its own as it loads (ADR 0046).
-- Installing a bundle adopts only the bundle the user named, never its parents (ADR 0046).
+- Two bundles that share packages each list them. A package two adopted bundles both name installs once, and the refcount counts both (ADR 0039).
+- A package listed twice in one body, under two spellings of one identity, resolves once (ADR 0074).
+- An `extends:` key in a bundle body fails as any unknown key does, because the body schema is strict (ADR 0041).
+- To start a bundle from another, copy it: `macup bundle export <name>` prints a file to edit.
 
 ### 5.8.6 Interaction with existing systems
 
-- **Pins**: a bundle pin is a version ceiling read by `update`, never by `install` (ADR 0030). Bundle pins are not merged into `applist.yaml`. They take effect through the precedence in section 5.8.5, so a local pin wins (ADR 0046). `pins.appstore` parses and warns as inert (ADR 0041).
+- **Pins**: a bundle pin is a version ceiling read by `update`, never by `install` (ADR 0030). Bundle pins are not merged into `applist.yaml`. The applist's pin beats a bundle's, and the first adopted bundle that pins a package beats a later one, so a local pin wins. `pins.appstore` parses and warns as inert (ADR 0041).
 - **Skips**: a bundle cannot declare `skip:`, which is per-machine intent. The key aborts at resolve with an error that points at `applist.yaml` (ADR 0041).
 - **Backups**: `applist.yaml` is backed up before every mutation, as for `track` and `untrack`.
-- **Preview and `--dry-run`**: the preview, the dry run, and the end-of-run report are one mutation report at three moments. Rows read `planned`, `already-present`, or `unavailable` before the run, then `installed` or `failed`. Each row carries a dim `≤ <ceiling>` pin and a `from <bundle>` provenance column. An info line states the applist effect (ADR 0057).
+- **Preview and `--dry-run`**: the preview, the dry run, and the end-of-run report are one mutation report at three moments. Rows read `planned`, `already-present`, or `unavailable` before the run, then `installed` or `failed`. Each row carries a dim `≤ <ceiling>` pin column. An info line states the applist effect (ADR 0057).
 - **Only new packages reach `install()`**: the bundle path takes each target's `list()` snapshot first and hands the plugin only the absent refs, so a bundle dry run prints a `[dry-run]` line only for a package it would install (ADR 0057).
 - **Partial failures**: a bundle install runs in two phases (ADR 0038).
-  - Resolve aborts. Loading the file, flattening `extends`, validating the schema, resolving `bundles:` references, and checking each target key all happen before any write. A failure aborts the command with a config error and touches neither the machine nor the applist nor the state.
+  - Resolve aborts. Loading the file, validating the schema, resolving `bundles:` references, and checking each target key all happen before any write. A failure aborts the command with a config error and touches neither the machine nor the applist nor the state.
   - Install continues and reports, and never rolls back. Each package is classified `installed`, `already-present`, or `failed`. A missing backend makes its target an isolated `unavailable`, not an abort.
   - The intent rule: the bundle name is written to `bundles:` whenever resolve succeeds, even on partial or total install failure, so a re-run or `bundle update` places the stragglers (ADR 0063).
   - Provenance records only packages macup installed this run, never `already-present`, never `failed`.
@@ -352,14 +337,13 @@ const BundleIdentity = z.string().regex(/^[a-z0-9][a-z0-9-_]*$/);
 // `track`, ignoring OS and PATH (ADR 0041). `xcode`, `system`, and `all` are not targets.
 const targetKeys = bundleTargetKeys(BUILTIN_PLUGINS);
 
-// A pin entry takes a version string or a subtype map per key (ADR 0046).
+// A pin entry takes a version string or a subtype map per key (ADR 0035).
 const PinEntry = z.record(z.string(), z.union([z.string(), z.record(z.string(), z.string())]));
 
 export const BundleSchema = z.object({
   name: BundleIdentity.optional(),                       // must equal the filename when present
   description: z.string().optional(),
   version: z.number().int().positive().default(1),       // format version; above this build's aborts
-  extends: z.array(z.string()).default([]),
   ...packageBlock(targetKeys, { labeled: LABELED_TARGETS }), // brew.formulas, brew.casks, npm, ...;
                                                          // appstore is an id -> display-name map
   pins: z.record(z.string(), PinEntry).default({}),
@@ -367,9 +351,9 @@ export const BundleSchema = z.object({
 ```
 
 - The filename is the identity. `name:` is optional and, when present, must agree or resolve aborts (ADR 0041).
-- `version` is the format version, validated per file, and a version above what the build knows aborts (ADR 0041, ADR 0046).
+- `version` is the format version, validated per file, and a version above what the build knows aborts (ADR 0041).
 - `appstore` is the one labelled target, flagged by a bundle-side `LABELED_TARGETS` set rather than a manifest field (ADR 0041). The applist holds App Store display names, and a bundle holds an id to name map. `bundle create` and `bundle install` translate between them (ADR 0061).
-- `pins` reuses the applist's `PinEntry`, so bundle and applist pins cannot drift (ADR 0041, ADR 0046).
+- `pins` reuses the applist's `PinEntry`, so bundle and applist pins cannot drift (ADR 0041).
 - `skip:` gets a named error rather than an unknown-key error, and a `zap` key is rejected (ADR 0039 amendment, ADR 0041).
 - An inline definition is this schema minus `name` (ADR 0041).
 
@@ -379,7 +363,7 @@ export const BundleSchema = z.object({
 - **Signing / verification**: remote bundles are trust-on-first-use; signing is a v1.2+ consideration
 - **Package manager lockfiles**: bundles specify *what* to install, not exact resolved trees. A pin is a ceiling for `update`, not an install-time lock (ADR 0030).
 - **Dependency resolution across plugins**: e.g., "install node via brew before running npm". No target short-circuits another (ADR 0038). The existing plugin ordering in the `all` host fan-out (`src/commands/composite.ts`) handles this implicitly.
-- **Subtraction in `extends`**: a child cannot remove a parent's package (ADR 0046)
+- **Bundle composition**: a bundle never builds on another, so there is no merge, no inherited pin, and no cycle to refuse (ADR 0097)
 - **A user-facing `uninstall` verb**: `uninstall` is back-out plumbing only (ADR 0039)
 
 ### 5.8.9 Open questions
@@ -429,7 +413,7 @@ apps/cli/src/commands/spinner.ts       — withSpinner / withUserActionSpinner o
 
 apps/cli/src/bundles/              — Bundle host (v1.1, planned, not in the tree)
 ├── schema.ts             — zod schema + parser
-├── loader.ts             — file/URL/GitHub resolution + extends flattening
+├── loader.ts             — file/URL/GitHub resolution
 ├── installer.ts          — dispatches bundle contents to plugins
 └── cache.ts              — $XDG_CACHE_HOME/macup/bundles/
 ```
@@ -546,7 +530,7 @@ v1.0.x polish:
 | R5 | Linux/Windows plugin contributions without CI | Builtins are darwin-only by design; the conformance suite asserts `supportedOS === ['darwin']`. Cross-platform stays a non-goal until a plugin is contributed with its own CI. |
 | R6 | Third-party plugin surface stability | Deferred to post-1.2; interface designed forward-compatible |
 | R7 | Remote bundle trust (arbitrary YAML from GitHub) | TOFU caching + `--dry-run` by default on first fetch; show resolved package list before any install. No shell hooks in v1.1. |
-| R8 | Bundle `extends` graph complexity | Detect cycles at resolve and abort before any write. No depth cap: the visited set bounds the work to the number of distinct bundles (ADR 0046). Surface the flattened view via `bundle show --resolved` |
+| R8 | Bundle `extends` graph complexity | Retired: bundles are stand-alone, so resolve reads one definition and has no graph (ADR 0097) |
 
 ---
 

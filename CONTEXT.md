@@ -84,7 +84,7 @@ The `unknown` update status: macup could not determine whether the package is cu
 _Avoid_: unknown (bare), unverified
 
 **Pinned**:
-A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock. When two pins cover one package, the applist beats a bundle, a nearer bundle beats its parents (ADR 0046), and a subtype pin beats a flat pin.
+A package held at a maximum allowed version. macup may upgrade it up to the pin but not past it. A pin is a version ceiling, not an exact lock. When two pins cover one package, the applist beats a bundle, the first adopted bundle beats a later one, and a subtype pin beats a flat pin.
 _Avoid_: locked, frozen
 
 **Package identity**:
@@ -150,7 +150,7 @@ _Avoid_: preview, simulation, no-op run, plan (the plan is what a dry run report
 Bundles are designed in ADRs 0038 to 0041, 0046, 0057, 0061 to 0063, 0080 and 0082.
 
 **Bundle**:
-A named, shareable collection of packages spanning any combination of bundle targets, composable through inheritance. A bundle usually holds what one workflow needs, such as a web or data-science setup, but a workflow is not a separate concept. A declarative, version-controllable artifact that replaces a setup shell script.
+A named, shareable collection of packages spanning any combination of bundle targets. A bundle is stand-alone: it holds its own packages and nothing else, and never builds on another bundle (ADR 0097). A bundle usually holds what one workflow needs, such as a web or data-science setup, but a workflow is not a separate concept. A declarative, version-controllable artifact that replaces a setup shell script.
 _Avoid_: group, profile, preset, workflow
 
 **Adopt**:
@@ -166,7 +166,7 @@ The applist or an adopted bundle that holds a package in the tracked set. A pack
 _Avoid_: owner, source, reference count
 
 **Bundle definition**:
-The body behind a bundle identity: its envelope, package targets, pins, and parents. An inline applist block, a local bundle file, a cached remote, or a starter bundle built into macup can supply the definition.
+The body behind a bundle identity: its envelope, package targets, and pins. An inline applist block, a local bundle file, a cached remote, or a starter bundle built into macup can supply the definition.
 _Avoid_: bundle (when the distinction from its identity matters), bundle body
 
 **Shadowed**:

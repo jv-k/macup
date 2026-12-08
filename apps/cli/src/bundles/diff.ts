@@ -191,8 +191,7 @@ async function danglingDiff(
 ): Promise<BundleDiff> {
   const plugins = pluginsOf(deps);
   const { lastKnown } = bundle;
-  const rows =
-    lastKnown === undefined ? [] : bundlePackages(plugins, { lastKnown, from: bundle.ref });
+  const rows = lastKnown === undefined ? [] : bundlePackages(plugins, { lastKnown });
   const warning = damagedStateWarning(set) ?? danglingWarning(bundle);
   return {
     bundle: bundle.ref,

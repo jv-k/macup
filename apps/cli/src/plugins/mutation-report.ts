@@ -30,8 +30,8 @@
  * its own, `uninstall`, the same way: `bundles/backout.ts` classifies and
  * hands its entries to {@link buildUninstallReport}. A bundle install
  * classifies by package identity (ADR 0074) and hands its entries to
- * {@link buildInstallReport}, and its rows carry the two bundle columns,
- * `pin` and `from` (ADR 0057), which an ordinary report leaves unset.
+ * {@link buildInstallReport}, and its rows carry the bundle's `pin` column
+ * (ADR 0057), which an ordinary report leaves unset.
  *
  * Pure: no ExecRunner, no plugin calls. The caller takes the snapshots and
  * hands them in, which is what lets the unit tests drive every outcome
@@ -93,12 +93,6 @@ export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> 
   readonly detail?: string;
   /** A bundle report's pin column: the version ceiling the bundle sets (ADR 0057). Unset elsewhere. */
   readonly pin?: string;
-  /**
-   * A bundle report's provenance column: the parent bundle that first listed
-   * the package, unset for the bundle's own packages and in every ordinary
-   * report (ADR 0057).
-   */
-  readonly from?: string;
 }
 
 /**
@@ -483,13 +477,9 @@ export interface ReportTable {
   readonly verb: string;
 }
 
-// A bundle row's two dimmed columns: the pin as a ceiling, and the parent
-// bundle that first listed the package (ADR 0057).
-function bundleCells(p: PackageOutcomeEntry): [string, string] {
-  return [
-    p.pin === undefined ? '' : `${log.GLYPHS.ceiling} ${p.pin}`,
-    p.from === undefined ? '' : `from ${p.from}`,
-  ];
+// A bundle row's dimmed column: the pin as a ceiling (ADR 0057).
+function pinCell(p: PackageOutcomeEntry): string {
+  return p.pin === undefined ? '' : `${log.GLYPHS.ceiling} ${p.pin}`;
 }
 
 /**
@@ -507,9 +497,9 @@ export interface ReportRow {
 
 /**
  * The rows, plugin lines and totals of {@link renderText}, over any set of
- * entries. A row with a pin or a parent bundle gets the two dimmed bundle
- * columns after its outcome. Rows with neither, as in every ordinary report,
- * render as they always have.
+ * entries. When a row has a pin, the rows get the dimmed pin column after
+ * their outcome. Rows with none, as in every ordinary report, render as they
+ * always have.
  */
 export function renderTable(table: ReportTable, opts: RenderOptions = {}): string {
   return reportRows(table, opts)
@@ -531,10 +521,9 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     ...table.packages.map((p) => p.pluginId.length),
   );
   const namePad = Math.max(0, ...table.packages.map((p) => label(p).length));
-  const cells = table.packages.map(bundleCells);
-  const bundled = cells.some(([pin, from]) => pin !== '' || from !== '');
+  const cells = table.packages.map(pinCell);
   const wordPad = Math.max(0, ...table.packages.map((p) => STYLE[p.outcome].word.length));
-  const pinPad = Math.max(0, ...cells.map(([pin]) => pin.length));
+  const pinPad = Math.max(0, ...cells.map((pin) => pin.length));
 
   const rows: ReportRow[] = [];
   // One row per printed line: a plugin's reason may span lines, and a reader
@@ -547,9 +536,8 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     const id = p.pluginId.padEnd(idPad);
     const name = label(p).padEnd(namePad);
     let row = `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`;
-    if (bundled) {
-      const [pin, from] = cells[i] ?? ['', ''];
-      const tail = `${pinPad > 0 ? `  ${pin.padEnd(pinPad)}` : ''}${from === '' ? '' : `  ${from}`}`;
+    if (pinPad > 0) {
+      const tail = `  ${cells[i] ?? ''}`;
       const gap = ' '.repeat(wordPad - style.word.length);
       if (tail.trim() !== '') row += `${gap}${muted(tail.trimEnd())}`;
     }

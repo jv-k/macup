@@ -1,8 +1,9 @@
 /**
  * The BUNDLES tab (#350), variant C of the verdict on #29: one full-width
  * table of bundles with a detail strip, the shape of a backend tab. Enter
- * opens the bundle at the cursor as a package table, and Escape goes back. The tab reads its bundles the first time it opens, and
- * r reads them again with the backends' checks.
+ * opens the bundle at the cursor as a package table, and Escape goes back.
+ * The tab reads its bundles the first time it opens, and r reads them again
+ * with the backends' checks.
  *
  * i installs, u updates and x backs out the bundle at the cursor, or the
  * open bundle (#351). Install and back-out plan first and show the preview

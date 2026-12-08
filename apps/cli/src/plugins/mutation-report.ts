@@ -537,9 +537,9 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     const name = label(p).padEnd(namePad);
     let row = `  ${paint(p.outcome, style.glyph)} ${id}  ${name}  ${paint(p.outcome, style.word)}`;
     if (pinPad > 0) {
-      const tail = `  ${cells[i] ?? ''}`;
+      const pin = cells[i] ?? '';
       const gap = ' '.repeat(wordPad - style.word.length);
-      if (tail.trim() !== '') row += `${gap}${muted(tail.trimEnd())}`;
+      if (pin !== '') row += `${gap}${muted(`  ${pin}`)}`;
     }
     line(row);
     if (p.detail) {

@@ -52,7 +52,8 @@ export const isLabeled = (head: string): boolean =>
   (LABELED_TARGETS as readonly string[]).includes(head);
 
 /**
- * A bundle file's document: the description, `version`, each target key in the order the plugins declare them, then the pins.
+ * A bundle file's document: the description, `version`, each target key in
+ * the order the plugins declare them, then the pins.
  */
 export function bundleDocument(input: DocumentInput): Record<string, unknown> {
   const doc: Record<string, unknown> = {};

@@ -57,9 +57,8 @@ export interface BundleBodyOptions {
 
 /**
  * The strict schema of a bundle body for one key list. An unknown top-level
- * key fails with zod's own issue, so `zap:`, a target such as `xcode`, and
- * the parent list a stand-alone bundle no longer has (ADR 0097) all fail as
- * unknown. `skip:` fails with {@link BUNDLE_SKIP_MESSAGE}.
+ * key fails with zod's own issue, so `zap:` and a target such as `xcode` both
+ * fail as unknown. `skip:` fails with {@link BUNDLE_SKIP_MESSAGE}.
  */
 export function bundleBodySchema(
   keys: readonly string[],

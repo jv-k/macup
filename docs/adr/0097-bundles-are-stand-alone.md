@@ -36,9 +36,10 @@ pin-collision warning, the `from <bundle>` column of a bundle report, the `chain
 returned, and the Dashboard's Extends column, Supplied by column and line, and `f` key all leave
 the product.
 
-**`bundle show --resolved` is removed.** With no parents to flatten, the flattened document is the
-definition itself, which `bundle show` and `bundle export` already print. The flag did nothing
-else.
+**`bundle show --resolved` is removed.** With no parents to flatten, what it printed is the
+definition, less its description and with a package written twice under two spellings kept once.
+`bundle show` and `bundle export` already print the definition, and nothing asks for that
+normalised copy, so the flag keeps nothing worth a second spelling.
 
 **`bundle create` captures every adopted bundle as its packages**, whatever the reference that
 adopted it, each row marked `from <ref>` in the picker. The new file is stand-alone too.

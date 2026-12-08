@@ -77,7 +77,7 @@ describe('bundle install (#348)', () => {
     expect(r.stdout).toMatch(new RegExp(`\\d+ (planned|installed)\\n\\s+${line.source}`));
   });
 
-  it('--json prints the report document alone, with dryRun, the outcomes and the bundle columns', async () => {
+  it('--json prints the report document alone, with dryRun, the outcomes and the pin column', async () => {
     await scene();
 
     const r = await cli.run(

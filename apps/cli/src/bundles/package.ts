@@ -278,16 +278,16 @@ function pinOf(
 // A source as entries and pin slots. A Last-known pin with no kind is flat,
 // as `bundleRecords` writes it, and one whose kind names no subtype covers
 // nothing.
-function entriesOf(
+function recordsOf(
   plugins: readonly Plugin[],
   source: BundlePackageSource,
-): { entries: PackageRecord[]; pins: PinSlot[] } {
+): { records: PackageRecord[]; pins: PinSlot[] } {
   if ('flat' in source) {
-    const entries = source.flat.packages.flatMap((p): PackageRecord[] => {
+    const records = source.flat.packages.flatMap((p): PackageRecord[] => {
       const record = recordForKey(plugins, p.key, p.name, p.id);
       return record === undefined ? [] : [record];
     });
-    return { entries, pins: [...source.flat.pins] };
+    return { records, pins: [...source.flat.pins] };
   }
   const { lastKnown } = source;
   const pins = lastKnown.pins.flatMap((pin): PinSlot[] => {
@@ -296,7 +296,7 @@ function entriesOf(
     const subtype = pinSubtype(plugins, pin);
     return subtype === undefined ? [] : [{ ...slot, subtype }];
   });
-  return { entries: [...lastKnown.packages], pins };
+  return { records: [...lastKnown.packages], pins };
 }
 
 /**
@@ -309,8 +309,8 @@ export function bundlePackages(
   source: BundlePackageSource,
 ): BundlePackage[] {
   const identity = identityRuleFor(plugins);
-  const { entries, pins } = entriesOf(plugins, source);
-  return entries.flatMap((record): BundlePackage[] => {
+  const { records, pins } = recordsOf(plugins, source);
+  return records.flatMap((record): BundlePackage[] => {
     if (keyFor(plugins, record) === undefined) return [];
     const ref = refFor(plugins, record);
     const pin = pinOf(pins, ref, record.target, identity);

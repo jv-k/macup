@@ -1,0 +1,76 @@
+---
+title: Keys
+description: Every key the dashboard takes, and the Alt setting a Mac terminal needs.
+---
+
+# Keys
+
+Typing filters the table at once: on a plugin's tab, the `ALL` tab or the
+bundle table, any key that types a character, `/` and `?` included, narrows
+the rows to the names that hold what you typed. So every shortcut is `Alt`
+with a key. Only the keys that type nothing stay bare.
+
+| Key                 | Action                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| `tab`               | Next tab                                                     |
+| `shift+tab`         | Previous tab                                                 |
+| `alt+1`-`alt+9`     | Open a tab by its place                                      |
+| `↑↓`                | Move the cursor                                              |
+| `pgup` `pgdn`       | Move the cursor a page                                       |
+| `home`              | Jump to the first row                                        |
+| `end`               | Jump to the last row                                         |
+| `enter`             | Open the actions for the row, or open a bundle               |
+| `space`             | Mark the row at the cursor, or unmark it                     |
+| type                | Filter the table by a part of the name                       |
+| `backspace`         | Take the last character off the filter                       |
+| `alt+u`             | Update the marked rows, or the row at the cursor             |
+| `alt+U`             | Update everything on this tab (`ALL` updates every plugin)   |
+| `alt+i`             | Install the marked rows, or the row at the cursor            |
+| `alt+x`             | Back out a bundle                                            |
+| `alt+t`             | Track the marked rows, or untrack them after you confirm     |
+| `alt+s`             | Search a package manager's registry and track what you find  |
+| `alt+a`             | Switch between tracked packages and everything installed     |
+| `alt+o`             | Open the output drawer, scroll it, then close it             |
+| `alt+c` `alt+C`     | Switch to the next or the previous colour theme              |
+| `alt+r`             | Check every plugin again                                     |
+| `alt+R`             | Open the Refresh menu: check again, or rescan for new packages |
+| `alt+I`             | Show or hide what the plugin says about the package          |
+| `alt+D`             | Open the Doctor window                                       |
+| `alt+S`             | Open the System window                                       |
+| `alt+A`             | Open the About window                                        |
+| `alt+?`             | Open the Help window, which lists every key                  |
+| `alt+q`             | Close the window on top, or quit                             |
+| `esc`               | Go back one step: close the window or menu on top, then clear the filter, then the marks, then quit |
+| `ctrl+c`            | Quit from anywhere                                           |
+
+A window, the actions menu, a confirm dialog, a bundle's preview and the
+search take no filter text, so their own keys stay bare inside them: `y` and
+`n` answer a dialog, `r` runs the doctor again, `y` copies a finished update,
+`r` and `n` check again or rescan in the Refresh menu, and `j`, `k`, `g` and
+`G` move through a window's lines. `Alt` with one of
+these keys does the same.
+
+The hint line at the foot of the dashboard shows the keys that fit the
+terminal's width. As the terminal narrows, hints leave it in a fixed order,
+and `alt+? Help` and `alt+q Quit` always stay at its right end. A click on a
+hint presses its key. On the `BUNDLES` tab, `enter Open` stays at 80 columns,
+and an open bundle's `alt+x Back out` at 120. Each key is
+drawn as a key cap on a slight background. The `mono` theme draws it in bold
+between brackets instead.
+
+Hold `Alt` to see every key at once: each tab, button and menu entry shows the
+key that presses it with `Alt`, such as `1` on the `ALL` tab, `u` on
+Update and `a` on the Tracked and All installed control. Showing the keys needs a terminal that speaks the kitty keyboard
+protocol, such as kitty, Ghostty or WezTerm. Other terminals show nothing while
+`Alt` is held, though `Alt` with a key still works.
+
+## Alt on a Mac terminal
+
+Kitty, Ghostty and WezTerm report `Alt` by themselves. On macOS Terminal.app
+and iTerm2, `Option` with a key types a character such as `ü` or `ø`, which
+the filter takes, unless `Option` is set to act as Meta:
+
+- **Terminal.app:** Settings, Profiles, Keyboard, then turn on **Use Option as
+  Meta key**.
+- **iTerm2:** Settings, Profiles, Keys, then set **Left Option key** (or the
+  right one) to **Esc+**.

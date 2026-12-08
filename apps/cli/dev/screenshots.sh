@@ -9,8 +9,10 @@
 #   pnpm screenshots:help      # just the --help PNG
 #   pnpm screenshots:demo      # just the direct-CLI demo GIF
 #   pnpm screenshots:dashboard # just the dashboard GIF
+#   pnpm screenshots:docs      # the docs site's Dashboard stills, in
+#                              # apps/docs/public/dashboard/ (not part of all)
 #
-# Or invoke it directly: ./apps/cli/dev/screenshots.sh [help|demo|dashboard]
+# Or invoke it directly: ./apps/cli/dev/screenshots.sh [help|demo|dashboard|docs]
 # (./dev/screenshots.sh from apps/cli, which is how apps/cli/package.json
 # spells the same scripts).
 #
@@ -75,6 +77,13 @@ case "$target" in
     vhs apps/cli/dev/dashboard.tape
     compress_gif img/dashboard.gif
   ;;
+  docs)
+    # The docs site's Dashboard stills. Not part of `all`: they read the
+    # host's plugins, so they are rendered on one machine and committed.
+    mkdir -p apps/docs/public/dashboard
+    clean apps/docs/public/dashboard/*.png img/tmp/dashboard-stills.gif
+    vhs apps/cli/dev/dashboard-stills.tape
+  ;;
   all)
     clean img/screenshot.png img/tmp/help.gif img/demo.gif img/demo-final.png img/dashboard.gif img/dashboard-final.png
     vhs apps/cli/dev/help.tape
@@ -84,7 +93,7 @@ case "$target" in
     compress_gif img/dashboard.gif
   ;;
   *)
-    echo "screenshots: unknown target '$target' (expected: help | demo | dashboard | all)" >&2
+    echo "screenshots: unknown target '$target' (expected: help | demo | dashboard | docs | all)" >&2
     exit 2
   ;;
 esac

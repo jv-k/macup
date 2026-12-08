@@ -1,0 +1,79 @@
+---
+title: Packages
+description: Update, install, track, filter and search packages in the dashboard.
+---
+
+# Packages
+
+Every verb acts on the marked rows, or on the row at the cursor when nothing
+is marked. `space` marks a row. One verb runs at a time. While it runs, the table moves its cursor to the package being changed. An update streams the plugin's output into the Update window, and an install into the drawer.
+
+## The Actions menu
+
+Press `enter` on a package table to open the Actions menu. Each entry says how
+many rows it changes, and an entry that would change none is left out.
+
+![The Actions menu open over two marked formulas, with the entries Update 2 packages, Untrack 2 packages and Uninstall 2 packages](/dashboard/actions.png)
+
+- **Install**, **Update**, **Track** and **Untrack** do what their keys do:
+  `alt+i`, `alt+u` and `alt+t`.
+- **Reinstall** removes a package and installs it again. It is offered only
+  for a package that is current.
+- **Uninstall** removes a package from the machine. It always asks first, and
+  the dialog opens with Cancel in focus. It leaves the applist as it is, so a
+  tracked package stays tracked and a later Install puts it back.
+- **Show the info** shows what the plugin says about the package, as `alt+I`
+  does. The menu lists it for one row only.
+
+Reinstall and Uninstall are for plugins that can uninstall. For any other
+plugin they are faint and take no key or click. The command line has neither
+verb.
+
+## Update
+
+`alt+u` updates the marked rows, and `alt+U` updates everything on the tab.
+The run shows in the [Update window](/docs/dashboard/windows).
+
+## Track what you already have
+
+Press `alt+a` on the `ALL` tab or on a plugin's tab to see everything the
+plugin has installed, tracked or not. A bullet marks the rows the applist
+tracks, as `macup <plugin> list --all` marks them. Press `alt+a` again to go
+back to the tracked packages. Xcode and System track nothing, so their tabs do
+not offer `alt+a` or `alt+t`.
+
+Mark untracked rows with `space` and press `alt+t` to track them in
+`applist.yaml`, each under the key for its kind, such as Homebrew's formulas
+or casks. Mark tracked rows and press `alt+t` to untrack them: the activity line
+asks first, and `y` confirms. Untracking never uninstalls anything. A mark
+that holds both tracked and untracked rows changes nothing, and the activity
+line says to mark only one kind.
+
+To find everything new at once, press the Refresh button in the top bar, or
+`alt+R`, and choose **Rescan for new packages**. Each plugin that tracks
+packages is scanned as `macup init` scans it, with a spinner on its row, then
+the row lists what it found that the applist does not track yet, by key. A
+plugin whose scan fails says why. `space` accepts or rejects a plugin's whole
+list, and `enter` tracks the lists you accepted, adding to the applist and
+removing nothing. **Check for updates** in the same menu checks every plugin
+again, as `alt+r` does. While an update or a check runs, the button and the
+menu wait for it. To rerun the whole first-run wizard, run `macup setup`.
+
+## Filter the table
+
+Type a part of a package name to narrow the table to the rows that match, in
+either view. Nothing opens the filter first: the first key you type starts it.
+The filter shows in the table's header, the arrow keys still move through the
+rows, `backspace` takes a character off, and `esc` clears it. On the bundles
+tab, typing narrows the bundle table by bundle name the same way.
+
+## Search and track
+
+Press `alt+s` to open the search overlay. On the `ALL` tab, or on a plugin with
+subtypes such as Homebrew's formulas and casks, it first asks where to search.
+Type a name and press Enter, and the results replace the table, each name
+with its description beside it, or `Tracked` when the applist already tracks
+it. A tab with nothing to search, such as Xcode, says so on the activity
+line. Mark results with `space` and press Enter to track them in
+`applist.yaml`, or press Enter on one result to track only that one. This edits the manifest only. It does
+not install anything. Escape closes the overlay at any step.

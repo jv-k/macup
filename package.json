@@ -18,6 +18,7 @@
     "screenshots:help": "./apps/cli/dev/screenshots.sh help",
     "screenshots:demo": "./apps/cli/dev/screenshots.sh demo",
     "screenshots:dashboard": "./apps/cli/dev/screenshots.sh dashboard",
+    "screenshots:docs": "./apps/cli/dev/screenshots.sh docs",
     "shellcheck": "git ls-files '*.sh' | xargs shellcheck --severity=warning",
     "deslop:lint": "uvx --from git+https://github.com/jv-k/deslopper@038e6b5170b4d5d97eff143a17475181d73aea99 deslopper lint",
     "deslop:outputs": "pnpm -s deslop:lint apps/cli/test-dashboard/__snapshots__/*.snap apps/cli/test/unit/ui/__snapshots__/piped-output.txt",

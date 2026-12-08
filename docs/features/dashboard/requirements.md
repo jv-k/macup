@@ -39,7 +39,7 @@ Running `macup` with no arguments at a terminal opens the dashboard: a full-scre
 - apps/cli/src/dashboard/ (the dashboard itself)
 - apps/cli/test/unit/cli/main.test.ts
 - apps/cli/test-dashboard/ (render tests under `bun test`, ADR 0066)
-- apps/docs/content/docs/getting-started/the-dashboard.mdx
+- apps/docs/content/docs/dashboard/
 - docs/adr/0064-opentui-dashboard-replaces-the-wizard.md
 
 ## Out of scope

@@ -366,7 +366,7 @@ export async function planBackout(
   // bundle's surplus comes off with the rest.
   const fresh =
     applistRef !== undefined && resolved !== undefined
-      ? bundleRecords(pluginsOf(deps), resolved.flat).packages
+      ? bundleRecords(pluginsOf(deps), resolved.contents).packages
       : [];
   return planPackageBackout(
     {

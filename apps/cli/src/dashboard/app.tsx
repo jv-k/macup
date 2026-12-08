@@ -1163,7 +1163,7 @@ export function Dashboard({
     CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS +
     (fit.detail ? PROTO_BOTTOM_GAIN + fit.gap : 0);
-  const bundlePage = bundleBodyRows(bundleArea, bundleOpen);
+  const bundlePage = bundleBodyRows(bundleArea);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
   const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
   const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
@@ -2103,7 +2103,7 @@ export function Dashboard({
                   length: bundleLength,
                   size: bundlePage,
                   first: bundleFirst,
-                  // Above the list: its head, and an open bundle's supplier line.
+                  // Above the list: its head.
                   offset: bundleArea - bundlePage,
                 },
                 bundleViewTo,
@@ -2139,7 +2139,6 @@ export function Dashboard({
               rows={bundleArea}
               width={tableContent}
               spinner={spinner}
-              roundPills={roundPills}
               colors={theme}
               onPress={bundleTab.place}
             />

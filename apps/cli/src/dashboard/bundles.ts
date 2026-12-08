@@ -15,8 +15,6 @@
  * backend answers. A bundle's packages, their pins and their match against
  * a backend's listing all come from the Bundle package module
  * (`bundles/package.ts`, ADR 0089), so the tab gives the CLI's answers.
- * {@link supplierOrder} is the order `f` steps through: every package, each
- * parent in resolve order, then the bundle itself (ADR 0046).
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -94,10 +92,6 @@ export interface BundleEntry {
   /** The definition's path, or its origin and cache file, `~` for the home directory. */
   readonly where: string;
   readonly description?: string;
-  /** Its `extends` entries as written. */
-  readonly extends: readonly string[];
-  /** Every bundle its `extends` chain reaches, in resolve order, each once. */
-  readonly parents: readonly string[];
   /** Whether `bundles:` adopts this definition. */
   readonly adopted: boolean;
   /**
@@ -144,17 +138,15 @@ function whereOf(source: BundleSource, home: string): string {
 
 /**
  * What a bundle resolves to, else its last-known set, else nothing. A
- * dangling bundle's last-known set stands in for it (ADR 0080), each package
- * supplied by `name`, the name the row goes by.
+ * dangling bundle's last-known set stands in for it (ADR 0080).
  */
 function packagesOf(
   resolved: ResolvedBundle | undefined,
   adopted: AdoptedBundle | undefined,
-  name: string,
   plugins: readonly Plugin[],
 ): TabPackage[] {
-  if (resolved !== undefined) return tabPackages(plugins, { flat: resolved.flat });
-  return adopted === undefined ? [] : tabPackages(plugins, { lastKnown: adopted, from: name });
+  if (resolved !== undefined) return tabPackages(plugins, { contents: resolved.contents });
+  return adopted === undefined ? [] : tabPackages(plugins, { lastKnown: adopted });
 }
 
 // Where a reference the catalog does not hold was defined: its last-known
@@ -178,12 +170,6 @@ function drift(bundle: AdoptedBundle | undefined): Pick<BundleEntry, 'moved' | '
       : { moved: { added: names(moved.added), dropped: names(moved.dropped) } }),
     surplus: names(bundle?.surplus ?? []),
   };
-}
-
-/** The parents a resolve visited, in resolve order, each once. */
-function parentsOf(resolved: ResolvedBundle | undefined): string[] {
-  if (resolved === undefined) return [];
-  return [...new Set(resolved.chain.slice(0, -1))].filter((n) => n !== resolved.name);
 }
 
 // The reference that reaches this definition: the bare name for the one that
@@ -265,11 +251,9 @@ export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Prom
       source: sourceLabel(source),
       where: whereOf(source, home),
       ...(entry.description === undefined ? {} : { description: entry.description }),
-      extends: entry.extends ?? [],
-      parents: parentsOf(resolved),
       adopted: entry.adopted,
       ...(winner === undefined ? {} : { shadowedBy: whereOf(winner.source, home) }),
-      packages: packagesOf(resolved, adopted, entry.name, plugins),
+      packages: packagesOf(resolved, adopted, plugins),
       ...drift(adopted),
       ...(problem === undefined ? {} : { problem }),
     });
@@ -288,21 +272,13 @@ export async function loadBundles(input: BundleLoadInput, set: AdoptedSet): Prom
       ...(resolved?.body.description === undefined
         ? {}
         : { description: resolved.body.description }),
-      extends: resolved?.body.extends ?? [],
-      parents: parentsOf(resolved),
       adopted: true,
-      packages: packagesOf(resolved, bundle, name, plugins),
+      packages: packagesOf(resolved, bundle, plugins),
       ...drift(bundle),
       ...(bundle.dangling === undefined ? {} : { problem: bundle.dangling }),
     });
   }
   return entries;
-}
-
-/** One row of a bundle's package table: a package row, and the bundle that supplied it. */
-export interface BundlePackageRow extends Row {
-  /** The first bundle in resolve order that listed it. */
-  readonly from: string;
 }
 
 /** What the state column says about one bundle. */
@@ -319,7 +295,7 @@ export type BundleState =
 export interface BundleRow {
   readonly entry: BundleEntry;
   /** Its packages, each judged by its backend's check. */
-  readonly packages: readonly BundlePackageRow[];
+  readonly packages: readonly Row[];
   /** How many of {@link packages} are installed. */
   readonly installed: number;
   /** How many of {@link packages} are outdated. */
@@ -335,8 +311,8 @@ export function packageRows(
   entry: BundleEntry,
   plugins: readonly Plugin[],
   checks: ReadonlyMap<string, BackendCheck>,
-): BundlePackageRow[] {
-  return entry.packages.map((pkg): BundlePackageRow => {
+): Row[] {
+  return entry.packages.map((pkg): Row => {
     const base = {
       key: rowKey(pkg.backend, pkg.ref.kind, pkg.name),
       backend: pkg.backend,
@@ -351,19 +327,17 @@ export function packageRows(
         ...base,
         state: 'unavailable',
         reason: `The ${pkg.backend} plugin is not available on this machine.`,
-        from: pkg.from,
       };
     }
-    const row = judgedRow(
+    return judgedRow(
       base,
       checks.get(pkg.backend) ?? CHECKING,
       (s) => listedRow([s], plugin, pkg.ref) !== undefined,
     );
-    return { ...row, from: pkg.from };
   });
 }
 
-function stateOf(entry: BundleEntry, rows: readonly BundlePackageRow[], installed: number) {
+function stateOf(entry: BundleEntry, rows: readonly Row[], installed: number) {
   if (entry.problem !== undefined) return 'unresolved';
   if (!entry.adopted) return entry.shadowedBy === undefined ? 'not-adopted' : 'shadowed';
   if (entry.moved !== undefined) return 'moved';
@@ -412,36 +386,18 @@ export function stateLabel(row: BundleRow): string {
 }
 
 /**
- * The detail strip's second line for a bundle: where its definition lives,
- * and the chain it resolves through when it extends others. An adopted
- * definition that a nearer bare name shadows keeps its adopted state, so this
- * line names the definition the bare name reaches instead (ADR 0062, #400).
+ * The detail strip's second line for a bundle: where its definition lives. An
+ * adopted definition that a nearer bare name shadows keeps its adopted state,
+ * so this line names the definition the bare name reaches instead (ADR 0062,
+ * #400).
  */
 export function bundleWhere(entry: BundleEntry): string {
-  const chain = entry.parents.length === 0 ? [] : [...entry.parents, entry.name];
   return [
     entry.where,
-    ...(chain.length === 0 ? [] : [`resolves through ${chain.join(` ${GLYPHS.arrow} `)}`]),
     ...(entry.adopted && entry.shadowedBy !== undefined
       ? [`its bare name reaches the nearer definition: ${entry.shadowedBy}`]
       : []),
   ].join(', ');
-}
-
-/**
- * The suppliers `f` steps through on a bundle's package table: undefined for
- * every package, each parent in resolve order, then the bundle itself.
- */
-export function supplierOrder(entry: BundleEntry): readonly (string | undefined)[] {
-  return [undefined, ...entry.parents, entry.name];
-}
-
-/** The rows `supplier` supplied, or every row when it is undefined. */
-export function suppliedBy<T extends { readonly from: string }>(
-  rows: readonly T[],
-  supplier: string | undefined,
-): T[] {
-  return supplier === undefined ? [...rows] : rows.filter((r) => r.from === supplier);
 }
 
 /** How each bundle state reads in the state column and the detail strip: its glyph and role. */
@@ -464,8 +420,6 @@ export interface Cursor {
   /** The key of the bundle Enter opened. */
   readonly opened?: string;
   readonly packageAt: number;
-  /** The place in the bundle's supplier order `f` has reached. */
-  readonly supplier: number;
 }
 
 /** What the tab shows now, from its read, its cursors and the backends' checks. */
@@ -474,11 +428,8 @@ export interface BundleTabView {
   readonly at: number;
   /** The bundle Enter opened, while its package table shows. */
   readonly open?: BundleRow;
-  /** The suppliers `f` steps through, and the one it is on: undefined for every package. */
-  readonly suppliers: readonly (string | undefined)[];
-  readonly supplier: string | undefined;
-  /** The open bundle's packages the supplier filter keeps. */
-  readonly packages: readonly BundlePackageRow[];
+  /** The open bundle's packages. */
+  readonly packages: readonly Row[];
   readonly packageAt: number;
 }
 
@@ -501,32 +452,20 @@ export function tabView(
   const rows = every.filter((r) => r.entry.name.toLowerCase().includes(needle));
   const at = Math.min(cursor.at, last(rows.length));
   const open = every.find((r) => r.entry.key === cursor.opened);
-  if (open === undefined)
-    return { rows, at, suppliers: [], supplier: undefined, packages: [], packageAt: 0 };
-  const suppliers = supplierOrder(open.entry);
-  const supplier = suppliers[cursor.supplier % suppliers.length];
-  const packages = suppliedBy(open.packages, supplier);
-  return {
-    rows,
-    at,
-    open,
-    suppliers,
-    supplier,
-    packages,
-    packageAt: Math.min(cursor.packageAt, last(packages.length)),
-  };
+  if (open === undefined) return { rows, at, packages: [], packageAt: 0 };
+  const { packages } = open;
+  return { rows, at, open, packages, packageAt: Math.min(cursor.packageAt, last(packages.length)) };
 }
 
 /**
  * What a bundles tab key does to its cursors, as the key map routes it
- * (`keymap.ts`): a scroll move, open the bundle at the cursor, go back to the
- * table, or step an open bundle to its next supplier.
+ * (`keymap.ts`): a scroll move, open the bundle at the cursor, or go back to
+ * the table.
  */
 export type CursorStep =
   | { readonly kind: 'move'; readonly move: ScrollMove }
   | { readonly kind: 'open' }
-  | { readonly kind: 'back' }
-  | { readonly kind: 'supplier' };
+  | { readonly kind: 'back' };
 
 /**
  * The cursors after `step` with `page` rows in view. A move moves the cursor
@@ -546,14 +485,9 @@ export function stepCursor(
         : { ...cursor, packageAt: scrollTo(step.move, view.packageAt, view.packages.length, page) };
     case 'open': {
       const row = view.rows[view.at];
-      return row === undefined
-        ? cursor
-        : { at: view.at, opened: row.entry.key, packageAt: 0, supplier: 0 };
+      return row === undefined ? cursor : { at: view.at, opened: row.entry.key, packageAt: 0 };
     }
     case 'back':
-      return { at: view.at, packageAt: 0, supplier: 0 };
-    case 'supplier':
-      // PROTOTYPE H: the sidebar groups the packages by bundle, so there is no filter to step.
-      return cursor;
+      return { at: view.at, packageAt: 0 };
   }
 }

@@ -187,3 +187,9 @@ every translation of a bundle package in `bundles/package.ts`: the key to a reco
 record to a key or a ref, the ref to a record, the App Store id and label, and the bundle pin that
 applies. `bundle install`, `update`, `diff`, `uninstall` and `create` call it. The key membership
 the conformance test asserts is unchanged.
+
+## Note: `extends` leaves the envelope (2026-12-08, #693)
+
+ADR 0097 removes `extends`. The envelope is `description` and `version`, a body names no other
+bundle, and the rules above for an `extends` entry, its paths and its parents no longer apply. A
+file that still carries the key fails as an unknown key, because the schema stays strict.

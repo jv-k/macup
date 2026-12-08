@@ -8,22 +8,18 @@ import { MachineRunner, failed } from '../../fixtures/machine-runner';
 
 const cli = bundleCli();
 
-// dev extends base, which pins node. jq is on the machine already.
+// dev pins node. jq is on the machine already.
 async function scene(): Promise<void> {
   await cli.put(cli.applistPath, {});
-  await cli.put(cli.bundleFile('base'), {
-    brew: { formulas: ['node'] },
-    pins: { brew: { node: '22' } },
-  });
   await cli.put(cli.bundleFile('dev'), {
     description: 'Dev tools',
-    extends: ['base'],
-    brew: { formulas: ['jq'], casks: ['raycast'] },
+    brew: { formulas: ['jq', 'node'], casks: ['raycast'] },
+    pins: { brew: { node: '22' } },
   });
 }
 
 describe('bundle install (#348)', () => {
-  it('prints the preview with the pin and parent columns, runs, and prints the table again resolved', async () => {
+  it('prints the preview with the pin column, runs, and prints the table again resolved', async () => {
     await scene();
     const machine = new MachineRunner({ formulas: ['jq'] });
 
@@ -31,18 +27,18 @@ describe('bundle install (#348)', () => {
 
     expect(r.code).toBe(0);
     const [preview, report] = r.stdout.split('2 planned, 1 already installed');
-    expect(preview).toContain(`  DEV  Dev tools\n  file ${cli.bundleFile('dev')}, extends base\n`);
+    expect(preview).toContain(`  DEV  Dev tools\n  file ${cli.bundleFile('dev')}\n`);
     expect(preview).toContain(
       [
         '  • brew  jq (formula)    already installed',
-        '  ℹ brew  node (formula)  planned            ≤ 22  from base',
+        '  ℹ brew  node (formula)  planned            ≤ 22',
         '  ℹ brew  raycast (cask)  planned',
       ].join('\n'),
     );
     expect(report).toContain(
       [
         '  • brew  jq (formula)    already installed',
-        '  ✔ brew  node (formula)  installed          ≤ 22  from base',
+        '  ✔ brew  node (formula)  installed          ≤ 22',
         '  ✔ brew  raycast (cask)  installed',
         '',
         '  2 installed, 1 already installed',
@@ -81,7 +77,7 @@ describe('bundle install (#348)', () => {
     expect(r.stdout).toMatch(new RegExp(`\\d+ (planned|installed)\\n\\s+${line.source}`));
   });
 
-  it('--json prints the report document alone, with dryRun, the outcomes and the bundle columns', async () => {
+  it('--json prints the report document alone, with dryRun, the outcomes and the pin column', async () => {
     await scene();
 
     const r = await cli.run(
@@ -100,14 +96,13 @@ describe('bundle install (#348)', () => {
         ref: expect.objectContaining({ name: 'node' }),
         outcome: 'planned',
         pin: '22',
-        from: 'base',
       }),
       expect.objectContaining({
         ref: expect.objectContaining({ name: 'raycast' }),
         outcome: 'planned',
       }),
     ]);
-    expect(report.packages[2]).not.toHaveProperty('from');
+    expect(report.packages[2]).not.toHaveProperty('pin');
   });
 
   it.each([

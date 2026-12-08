@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type AltKey,
   type Key,
+  type MenuFactory,
   type Mode,
   altHeld,
   helpGroups,
@@ -324,8 +325,8 @@ describe('route', () => {
       press('return'),
       { kind: 'bundle-cursor', step: { kind: 'open' } },
     ],
-    // An open bundle: the scroll keys move through its packages, Escape goes
-    // back, alt+f steps the supplier.
+    // An open bundle: the scroll keys move through its packages, and Escape
+    // goes back.
     [
       'an open bundle moves on end',
       BUNDLE,
@@ -337,12 +338,6 @@ describe('route', () => {
       BUNDLE,
       press('escape'),
       { kind: 'bundle-cursor', step: { kind: 'back' } },
-    ],
-    [
-      'an open bundle steps its supplier on alt+f',
-      BUNDLE,
-      alt('f'),
-      { kind: 'bundle-cursor', step: { kind: 'supplier' } },
     ],
     // alt+i, alt+u and alt+x act on the open bundle, else the one at the
     // cursor, and alt+r reads the bundles again.
@@ -454,6 +449,38 @@ describe('route', () => {
     const at: Mode = { ...mode, info };
     expect(route(at, alt('I'))?.kind === 'info').toBe(info);
     if (at.modal === undefined) expect(caps(at).includes('alt+I')).toBe(info);
+  });
+});
+
+describe('menu', () => {
+  // A compile-time contract (#683), which the typecheck runs: a menu's actions
+  // take its layer's kinds, so the factory refuses the other menu's. The calls
+  // sit in a function nothing calls, since only their types are under test.
+  it("refuses one menu's action kinds for the other menu", () => {
+    const swapped = (menu: MenuFactory, keys: never) => [
+      menu('actions', keys, () => true, {
+        // @ts-expect-error a Refresh kind in the Actions menu
+        close: { kind: 'refresh-close' },
+        // @ts-expect-error a Refresh kind in the Actions menu
+        move: (step) => ({ kind: 'refresh-move', step }),
+        // @ts-expect-error a Refresh kind in the Actions menu
+        run: { kind: 'refresh-run' },
+        // @ts-expect-error a Refresh id in the Actions menu
+        key: (id) => ({ kind: 'refresh-key', id }),
+      }),
+      menu('refresh', keys, () => true, {
+        // @ts-expect-error an Actions kind in the Refresh menu
+        close: { kind: 'actions-close' },
+        // @ts-expect-error an Actions kind in the Refresh menu
+        move: (step) => ({ kind: 'actions-move', step }),
+        // @ts-expect-error an Actions kind in the Refresh menu
+        run: { kind: 'actions-run' },
+        // @ts-expect-error an Actions id in the Refresh menu
+        key: (id) => ({ kind: 'actions-key', id }),
+      }),
+    ];
+    // A placeholder for vitest: the expect-errors above are the test.
+    expect(swapped).toBeTypeOf('function');
   });
 });
 
@@ -628,7 +655,6 @@ describe('hints', () => {
         'alt+c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
-        'alt+f Supplied by 4',
         // An open bundle selects a package, so it has Info too (#561).
         ...BUNDLE_VERBS.slice(0, 5),
         'alt+I Info 4',
@@ -728,7 +754,6 @@ describe('hints', () => {
         'alt+c',
         'esc',
         ARROW_KEYS,
-        'alt+f',
         'alt+o',
         'alt+I',
         'alt+D',
@@ -808,7 +833,6 @@ describe('helpGroups', () => {
         head: 'View',
         keys: [
           ['alt+a', 'Tracked or all installed'],
-          ['alt+f', 'Bundle packages by supplier'],
           ['alt+o', 'Show, scroll or hide output'],
           ['alt+c alt+C', 'Next or previous theme'],
           ['alt+I', 'Show or hide what the plugin says about the package'],
@@ -881,7 +905,6 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: alt('R'), help: 'alt+R' },
   { key: typing('x'), help: 'alt+t' },
   { key: alt('x'), cap: 'alt+x', help: 'alt+x' },
-  { key: alt('f'), cap: 'alt+f', help: 'alt+f' },
   { key: alt('1'), cap: 'alt+1-9', help: 'alt+1-9' },
   { key: alt('9'), cap: 'alt+1-9', help: 'alt+1-9' },
   { key: alt('D'), cap: 'alt+D', help: 'alt+D' },

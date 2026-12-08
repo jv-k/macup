@@ -43,8 +43,6 @@ export interface BundleBody {
   readonly description?: string;
   /** The format version, 1 when absent. */
   readonly version: number;
-  /** Parent bundles, merged under this one (ADR 0046). */
-  readonly extends: string[];
   /** Version ceilings by plugin, the applist's own pin shape. */
   readonly pins: Record<string, z.infer<typeof PinEntry>>;
   /** Each target key's packages. */
@@ -78,7 +76,6 @@ export function bundleBodySchema(
           `bundle format version ${String(issue.input)} is newer than this macup supports (${BUNDLE_FORMAT_VERSION}); upgrade macup`,
       })
       .default(BUNDLE_FORMAT_VERSION),
-    extends: z.array(z.string()).default([]),
     ...packageBlockShape(keys, LABELED_TARGETS),
     pins: z.record(z.string(), PinEntry).default({}),
     skip: z.never({ error: BUNDLE_SKIP_MESSAGE }).optional(),

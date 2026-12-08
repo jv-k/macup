@@ -11,6 +11,7 @@ import {
   BREW_ONLY,
   BUNDLED,
   TAB,
+  cursorLine,
   gesture,
   locate,
   openTab,
@@ -26,13 +27,6 @@ const rowsWith = (view: View, text: string): { y: number; line: string }[] =>
     .captureCharFrame()
     .split('\n')
     .flatMap((line, y) => (line.includes(text) ? [{ y, line }] : []));
-
-/** The line the cursor is on. */
-const cursorLine = (view: View): string | undefined =>
-  view
-    .captureCharFrame()
-    .split('\n')
-    .find((line) => line.includes(GLYPHS.cursor));
 
 const names = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `pkg-${String(i + 1).padStart(3, '0')}`);

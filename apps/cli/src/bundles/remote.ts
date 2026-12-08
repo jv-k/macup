@@ -33,7 +33,6 @@ import {
   type RemoteBody,
   type RemoteSource,
   bundleFileStem,
-  checkExtends,
   classifyReference,
   lookupName,
   parseBundleText,
@@ -175,7 +174,7 @@ async function obtain(ref: string, opts: RemoteOptions): Promise<Obtained> {
   }
   // Validate before the write, so the cache never holds a body that fails resolve.
   const name = bundleFileStem(path);
-  checkExtends(parseBundleText(result.stdout, url, name), name, 'cache', url);
+  parseBundleText(result.stdout, url, name);
   await mkdir(dirname(path), { recursive: true });
   await atomicWriteFile(path, result.stdout);
   await atomicWriteFile(originFile(path), `${ref}\n`);

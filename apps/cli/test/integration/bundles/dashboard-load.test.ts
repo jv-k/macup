@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAdoptedSet } from '../../../src/bundles/adopted';
 import { type State, statePath, writeState } from '../../../src/bundles/state';
-import { bundleRows, loadBundles, suppliedBy, supplierOrder } from '../../../src/dashboard/bundles';
+import { bundleRows, loadBundles } from '../../../src/dashboard/bundles';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
 import { writeApplistStore } from '../../fixtures/applist-store';
@@ -66,11 +66,9 @@ describe('loadBundles', () => {
       name: 'kept',
       source: 'file',
       adopted: true,
-      packages: [{ backend: 'brew', name: 'wget', pin: '1.24', from: 'kept' }],
+      packages: [{ backend: 'brew', name: 'wget', pin: '1.24' }],
       problem: expect.stringContaining('no bundle named "kept"'),
     });
-    // The last `f` step, the bundle itself, keeps what its last-known set supplied.
-    expect(kept && suppliedBy(kept.packages, supplierOrder(kept).at(-1))).toHaveLength(1);
     expect(lost).toMatchObject({ name: 'lost', adopted: true, packages: [] });
     expect(lost?.source).toBeUndefined();
   });

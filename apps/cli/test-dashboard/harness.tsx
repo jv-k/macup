@@ -57,7 +57,7 @@ import { runSelfUpdate } from '../src/commands/self-update';
 import { bundlesDir } from '../src/config/paths';
 import { ConfigStore } from '../src/config/store';
 import { Dashboard } from '../src/dashboard/app';
-import { homeRelative, loadBundles } from '../src/dashboard/bundles';
+import { type BundleSourceLabel, homeRelative, loadBundles } from '../src/dashboard/bundles';
 import { checkBackend } from '../src/dashboard/checks';
 import { KITTY_KEYBOARD } from '../src/dashboard/keymap';
 import { trackedPackages } from '../src/dashboard/rows';
@@ -69,7 +69,7 @@ import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/
 import { StreamingExecRunner } from '../src/exec/streaming';
 import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
-import { DEFAULT_THEME, THEMES, type ThemeName } from '../src/ui/theme';
+import { DEFAULT_THEME, GLYPHS, THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
 
 /**
@@ -703,9 +703,10 @@ export const TAB = {
   bundles: 10,
 } as const;
 
-// The bundles tab's fixture: a diamond (stack extends cli and web, and both
-// extend base), a moved bundle with a surplus package (team), and a shadowed
-// name (the editors file, under the inline editors).
+// The bundles tab's fixture: stand-alone bundles that share packages (stack
+// holds what cli and web hold, and both hold base's), a moved bundle with a
+// surplus package (team), and a shadowed name (the editors file, under the
+// inline editors).
 const BUNDLE_APPLIST = `brew:
   formulas: [git]
 bundles: [stack, editors, team]
@@ -718,10 +719,10 @@ bundle-definitions:
 
 const BUNDLE_FILES = {
   base: 'description: Tools for every machine\nbrew:\n  formulas: [git, ripgrep]\n',
-  cli: 'extends: [base]\nbrew:\n  formulas: [jq]\n',
-  web: 'extends: [base]\nnpm: [typescript, prettier]\n',
+  cli: 'brew:\n  formulas: [git, ripgrep, jq]\n',
+  web: 'brew:\n  formulas: [git, ripgrep]\nnpm: [typescript, prettier]\n',
   stack:
-    "description: The whole stack\nextends: [cli, web]\nnpm: [eslint]\npins:\n  npm:\n    typescript: '5.3'\n",
+    "description: The whole stack\nbrew:\n  formulas: [git, ripgrep, jq]\nnpm: [typescript, prettier, eslint]\npins:\n  npm:\n    typescript: '5.3'\n",
   editors: 'brew:\n  casks: [firefox]\n',
   team: 'description: Team tools\nbrew:\n  formulas: [curl, wget]\n',
 };
@@ -857,4 +858,38 @@ export function locate(view: View, text: string): { x: number; y: number } {
   const y = lines.findIndex((line) => line.includes(text));
   if (y < 0) throw new Error(`${text} is not in the frame`);
   return { x: (lines[y] as string).indexOf(text), y };
+}
+
+/** The line the cursor is on. */
+export const cursorLine = (view: View): string | undefined =>
+  view
+    .captureCharFrame()
+    .split('\n')
+    .find((line) => line.includes(GLYPHS.cursor));
+
+/**
+ * Move the BUNDLES cursor to the bundle named `name`, one row a frame, down
+ * and then up, so a test names the bundle it wants and the catalog's order
+ * can change under it. `source` picks one of two definitions that share a
+ * name.
+ * @throws Error when no row of the table holds the bundle.
+ */
+export async function toBundle(
+  view: View,
+  name: string,
+  source?: BundleSourceLabel,
+): Promise<void> {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const row = new RegExp(`${GLYPHS.cursor} +${escaped} +${source ? `${source} ` : '\\S'}`);
+  for (const direction of ['down', 'up'] as const) {
+    // A row the cursor has been on ends the direction: the cursor stopped at
+    // the table's edge, or came round to where it started.
+    const seen = new Set<string | undefined>();
+    for (let line = cursorLine(view); !seen.has(line); line = cursorLine(view)) {
+      if (line && row.test(line)) return;
+      seen.add(line);
+      await view.press(() => view.mockInput.pressArrow(direction));
+    }
+  }
+  throw new Error(`no bundle ${name}${source ? ` (${source})` : ''} in the BUNDLES table`);
 }

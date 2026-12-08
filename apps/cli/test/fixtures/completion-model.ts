@@ -25,7 +25,7 @@ export const HOSTILE_MODEL: CompletionModel = {
         {
           word: 'show',
           description: `Show ${HOSTILE}`,
-          flags: ['--resolved'],
+          flags: ['--json'],
           names: { id: 'bundle_names', argv: ['bundle', 'list', '--names'] },
         },
       ],

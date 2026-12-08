@@ -149,12 +149,11 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
       },
     ],
     [
-      // The shadowed name is a parent in dev's extends chain, which a lookup
-      // of the adopted names alone would miss.
+      // An inline definition shadows the file of the adopted name.
       'a shadowed name',
       {
-        applist: { bundles: ['dev'], 'bundle-definitions': { base: { npm: ['tsx'] } } },
-        bundles: { dev: { extends: ['base'] }, base: { npm: ['tsx'] } },
+        applist: { bundles: ['dev'], 'bundle-definitions': { dev: { npm: ['tsx'] } } },
+        bundles: { dev: { npm: ['tsx'] } },
         state: { bundles: { dev: { ...lastKnown(), packages: [{ target: 'npm', name: 'tsx' }] } } },
       },
       {

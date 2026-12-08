@@ -16,6 +16,7 @@ import {
   pressAlt,
   renderDashboard,
   searchNpm,
+  toBundle,
 } from './harness';
 
 /** The package table's column heads. */
@@ -239,10 +240,8 @@ describe('the Info sidebar (#497)', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      // stack is the seventh bundle, after two starters, and git its first package.
-      await view.press(() => {
-        for (let i = 0; i < 6; i++) view.mockInput.pressArrow('down');
-      });
+      // git is stack's first package.
+      await toBundle(view, 'stack');
       await view.press(() => view.mockInput.pressEnter());
       const bundle = view.captureCharFrame();
       const button = locate(view, ' Info ');

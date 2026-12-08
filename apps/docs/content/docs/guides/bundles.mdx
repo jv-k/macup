@@ -1,6 +1,6 @@
 ---
 title: Bundles
-description: Write a bundle file, compose bundles with extends, pin versions, and adopt bundles in applist.yaml.
+description: Write a bundle file, pin versions, and adopt bundles in applist.yaml.
 ---
 
 # Bundles
@@ -58,10 +58,9 @@ A bundle file lives in the bundles directory,
 ```yaml
 # ~/.config/macup/bundles/frontend-dev.yaml
 description: What a frontend laptop needs
-extends:
-  - base
 brew:
   formulas:
+    - git
     - node
     - pnpm
   casks:
@@ -86,13 +85,12 @@ all. `--dry-run` prints the YAML and writes nothing.
 
 ### The envelope
 
-Three keys describe the bundle rather than list packages:
+Two keys describe the bundle rather than list packages:
 
 | Key | What it does |
 | --- | --- |
 | `description` | One line about what the bundle is for. `bundle show` prints it. |
 | `version` | The bundle format version. It defaults to `1`. A file that declares a newer version than your macup reads is refused, with a message to upgrade macup. |
-| `extends` | The bundles this one builds on. See [Compose bundles with extends](#compose-bundles-with-extends). |
 
 A `name:` key is optional. When it is there, it must agree with the filename,
 or macup refuses the file. It documents the name and cannot contradict it.
@@ -127,45 +125,20 @@ Put the skip in `applist.yaml` on the machine that needs it, and `update`
 leaves the package alone there. See
 [selective updates](/docs/concepts/selective-updates).
 
-## Compose bundles with extends
+## A bundle stands alone
 
-`extends` names other bundles to build on. A child bundle adds to what its
-parents list:
+A bundle lists every package it installs. It does not build on another
+bundle, so what a file lists is what it installs, and you can read it whole in
+one place. Two bundles that share packages each list them: a `frontend-dev`
+and a `backend-dev` that both want `git` both name `git`, and it installs once.
 
-```yaml
-# ~/.config/macup/bundles/base.yaml
-brew:
-  formulas:
-    - git
-    - jq
+To start a new bundle from one you have, copy it and edit the copy:
+
+```bash
+macup bundle export base > ~/.config/macup/bundles/frontend-dev.yaml
 ```
 
-```yaml
-# ~/.config/macup/bundles/frontend-dev.yaml
-extends:
-  - base
-brew:
-  formulas:
-    - node
-```
-
-`frontend-dev` installs `git`, `jq` and `node`. The merge is a union: two
-bundles that both list `git` agree, so `git` installs once. A child cannot
-remove what a parent lists. To leave a parent's package out, split the parent
-into the parts you want, and extend only those.
-
-An `extends` entry is one of two things:
-
-- A bundle name, such as `base`. macup looks for it in `bundle-definitions:` in
-  your applist, then in the bundles directory, then among the starter bundles.
-  It never looks in the cache of fetched bundles, so a bundle you wrote
-  resolves the same way whatever you fetched last.
-- A path relative to the extending file, such as `./base.yaml`. This works for
-  a bundle file. An inline or fetched bundle has no folder to be relative to.
-
-A URL, a GitHub spec or an absolute path in `extends` is refused. A chain that
-comes back to itself, such as `a` extends `b` extends `a`, is refused, and the
-message names the loop.
+To install two bundles' packages on one machine, adopt both under `bundles:`.
 
 ## Pins are ceilings
 
@@ -174,15 +147,11 @@ exact version: `update` may bring the package up to the pin, and never past
 it. See [Pin a package](/docs/recipes/pin-a-package) for how a ceiling behaves
 on update.
 
-Pins act when `update` runs. When two bundles in one chain pin the same
-package, the nearest one wins:
+Pins act when `update` runs. When more than one place pins the same package,
+the first one wins:
 
 1. A pin in `applist.yaml` beats every bundle.
-2. The bundle you installed beats its parents.
-3. A later `extends` entry beats an earlier one.
-
-When the two versions differ, macup warns and names both bundles. When they
-match, it says nothing.
+2. Among the bundles you adopted, the one listed first under `bundles:` wins.
 
 ## Bundles in applist.yaml
 
@@ -247,7 +216,7 @@ Two example bundles live in the macup repository:
 - [`base.yaml`](https://github.com/jv-k/macup/blob/main/examples/bundles/base.yaml)
   lists command-line tools across brew, npm and the App Store.
 - [`team-baseline.yaml`](https://github.com/jv-k/macup/blob/main/examples/bundles/team-baseline.yaml)
-  extends `./base.yaml`, adds team tools and pins `node`.
+  lists base's tools and the team's own, and pins `node`.
 
 ## See also
 

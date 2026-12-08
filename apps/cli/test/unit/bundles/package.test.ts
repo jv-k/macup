@@ -18,7 +18,7 @@ import {
   refFor,
   removalVerdict,
 } from '../../../src/bundles/package';
-import type { FlatPackage, FlatPin } from '../../../src/bundles/resolve';
+import type { ContentsPackage, ContentsPin } from '../../../src/bundles/resolve';
 import type { PackageRecord } from '../../../src/bundles/state';
 import type { MutateFailure } from '../../../src/errors';
 import type { BatchResult } from '../../../src/plugins/operations';
@@ -35,8 +35,8 @@ const listed = (kind: string, name: string, id?: string): PackageStatus => ({
 
 interface Case {
   readonly plugins: readonly Plugin[];
-  readonly pkg: FlatPackage;
-  readonly pins: readonly FlatPin[];
+  readonly pkg: ContentsPackage;
+  readonly pins: readonly ContentsPin[];
   readonly target: string;
   readonly ref: PackageRef;
   readonly record: PackageRecord;
@@ -49,8 +49,8 @@ interface Case {
 const CASES: Record<string, Case> = {
   'a formula takes a flat pin, and a cask of the same name is not it': {
     plugins: BUILT_INS,
-    pkg: { key: 'brew.formulas', name: 'git', from: 'base' },
-    pins: [{ target: 'brew', name: 'git', version: '2.40', from: 'base' }],
+    pkg: { key: 'brew.formulas', name: 'git' },
+    pins: [{ target: 'brew', name: 'git', version: '2.40' }],
     target: 'brew',
     ref: { kind: 'formula', subtype: 'formulas', name: 'git' },
     record: { target: 'brew', kind: 'formula', name: 'git' },
@@ -60,10 +60,10 @@ const CASES: Record<string, Case> = {
   },
   'a cask pin beats a flat pin on a cask': {
     plugins: BUILT_INS,
-    pkg: { key: 'brew.casks', name: 'iterm2', from: 'dev' },
+    pkg: { key: 'brew.casks', name: 'iterm2' },
     pins: [
-      { target: 'brew', name: 'iterm2', version: '3.4', from: 'base' },
-      { target: 'brew', subtype: 'casks', name: 'iterm2', version: '3.5', from: 'dev' },
+      { target: 'brew', name: 'iterm2', version: '3.4' },
+      { target: 'brew', subtype: 'casks', name: 'iterm2', version: '3.5' },
     ],
     target: 'brew',
     ref: { kind: 'cask', subtype: 'casks', name: 'iterm2' },
@@ -75,10 +75,10 @@ const CASES: Record<string, Case> = {
   'a tapped name matches its pin and its listing by identity, and a cask pin does not cover a formula':
     {
       plugins: BUILT_INS,
-      pkg: { key: 'brew.formulas', name: 'user/tap/foo', from: 'base' },
+      pkg: { key: 'brew.formulas', name: 'user/tap/foo' },
       pins: [
-        { target: 'brew', subtype: 'casks', name: 'foo', version: '9.0', from: 'base' },
-        { target: 'brew', name: 'foo', version: '1.0', from: 'base' },
+        { target: 'brew', subtype: 'casks', name: 'foo', version: '9.0' },
+        { target: 'brew', name: 'foo', version: '1.0' },
       ],
       target: 'brew',
       ref: { kind: 'formula', subtype: 'formulas', name: 'user/tap/foo' },
@@ -90,7 +90,7 @@ const CASES: Record<string, Case> = {
   'an App Store app keeps its label as the name and its id in the record, and matches its listing by id':
     {
       plugins: BUILT_INS,
-      pkg: { key: 'appstore', id: '497799835', name: 'Xcode', from: 'base' },
+      pkg: { key: 'appstore', id: '497799835', name: 'Xcode' },
       pins: [],
       target: 'appstore',
       ref: { kind: 'appstore', name: 'Xcode', id: '497799835' },
@@ -101,7 +101,7 @@ const CASES: Record<string, Case> = {
   // #475: the receipt fallback lists an app with no id, so it matches by name.
   'an App Store app with an id matches a fallback row of the same name, which has no id': {
     plugins: BUILT_INS,
-    pkg: { key: 'appstore', id: '1', name: 'Boop', from: 'base' },
+    pkg: { key: 'appstore', id: '1', name: 'Boop' },
     pins: [],
     target: 'appstore',
     ref: { kind: 'appstore', name: 'Boop', id: '1' },
@@ -111,8 +111,8 @@ const CASES: Record<string, Case> = {
   },
   'an npm package has no kind in its record, and another name is not it': {
     plugins: BUILT_INS,
-    pkg: { key: 'npm', name: 'tsx', from: 'dev' },
-    pins: [{ target: 'npm', name: 'tsx', version: '4.0', from: 'dev' }],
+    pkg: { key: 'npm', name: 'tsx' },
+    pins: [{ target: 'npm', name: 'tsx', version: '4.0' }],
     target: 'npm',
     ref: { kind: 'npm', name: 'tsx' },
     record: { target: 'npm', name: 'tsx' },
@@ -121,10 +121,10 @@ const CASES: Record<string, Case> = {
   },
   'a subtyped plugin other than brew gets its id, kinds and subtype pin from its table': {
     plugins: [fakeSubtypedPlugin()],
-    pkg: { key: 'brew.casks', name: 'zed', from: 'base' },
+    pkg: { key: 'brew.casks', name: 'zed' },
     pins: [
-      { target: 'fake', subtype: 'casks', name: 'zed', version: '2.0', from: 'base' },
-      { target: 'fake', name: 'zed', version: '1.0', from: 'base' },
+      { target: 'fake', subtype: 'casks', name: 'zed', version: '2.0' },
+      { target: 'fake', name: 'zed', version: '1.0' },
     ],
     target: 'fake',
     ref: { kind: 'cask', subtype: 'casks', name: 'zed' },
@@ -137,17 +137,17 @@ const CASES: Record<string, Case> = {
 
 describe('bundle package', () => {
   it.each(Object.entries(CASES))('%s', (_, c) => {
-    const flat = { packages: [c.pkg], pins: c.pins };
+    const contents = { packages: [c.pkg], pins: c.pins };
     const plugin = c.plugins.find((p) => p.manifest.id === c.target) as Plugin;
     const pin = c.pin === undefined ? {} : { pin: c.pin };
 
-    expect(bundlePackages(c.plugins, { flat })).toEqual([
-      { target: c.target, ref: c.ref, record: c.record, ...pin, from: c.pkg.from },
+    expect(bundlePackages(c.plugins, { contents })).toEqual([
+      { target: c.target, ref: c.ref, record: c.record, ...pin },
     ]);
     // A dangling bundle's last-known set builds the same row, its pin included.
-    const lastKnown = bundleRecords(c.plugins, flat);
-    expect(bundlePackages(c.plugins, { lastKnown, from: 'gone' })).toEqual([
-      { target: c.target, ref: c.ref, record: c.record, ...pin, from: 'gone' },
+    const lastKnown = bundleRecords(c.plugins, contents);
+    expect(bundlePackages(c.plugins, { lastKnown })).toEqual([
+      { target: c.target, ref: c.ref, record: c.record, ...pin },
     ]);
     expect(refFor(c.plugins, c.record)).toEqual(c.ref);
     expect(recordFor(plugin, c.ref)).toEqual(c.record);

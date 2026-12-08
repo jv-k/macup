@@ -25,7 +25,7 @@ import {
   createDocument,
   planBundleCreate,
 } from '../bundles/create';
-import { bodyDocument, documentText, flatDocument } from '../bundles/document';
+import { bodyDocument, documentText } from '../bundles/document';
 import { type BundleSource, type ResolvedBundle, resolveBundle } from '../bundles/resolve';
 import { starterBundleText } from '../bundles/starter';
 import { BUNDLE_VERBS, type BundleVerbName, nounCommandDef } from '../cli/surface';
@@ -84,7 +84,6 @@ interface ListRow {
   readonly origin?: string;
   readonly shadowed: boolean;
   readonly adopted: boolean;
-  readonly extends?: readonly string[];
   readonly description?: string;
   readonly problem?: string;
 }
@@ -108,26 +107,14 @@ function renderCatalog(entries: readonly CatalogEntry[], color: boolean): string
   }
   const nameW = Math.max(6, ...entries.map((e) => e.name.length)) + 2;
   const sourceW = Math.max(6, ...entries.map((e) => sourceLabel(e.source).length)) + 2;
-  const extendsOf = (e: CatalogEntry) =>
-    e.problem !== undefined ? 'invalid' : e.extends?.length ? e.extends.join(', ') : '-';
-  const extendsW = Math.max(7, ...entries.map((e) => extendsOf(e).length)) + 2;
   const lines = [
     `  ${logui.header('bundles', entries.length, color)}`,
-    p.muted(
-      `    ${pad('bundle', nameW)}${pad('source', sourceW)}${pad('extends', extendsW)}applist`,
-    ),
+    p.muted(`    ${pad('bundle', nameW)}${pad('source', sourceW)}applist`),
   ];
   for (const [i, e] of entries.entries()) {
     const name = e.shadowed ? p.muted(pad(e.name, nameW)) : pad(e.name, nameW);
-    const ext = extendsOf(e);
-    const extCell =
-      e.problem !== undefined
-        ? p.bad(pad(ext, extendsW))
-        : ext === '-'
-          ? p.muted(pad(ext, extendsW))
-          : pad(ext, extendsW);
     const state = e.adopted ? p.good(`${logui.GLYPHS.success} adopted`) : p.muted('-');
-    lines.push(`    ${name}${p.muted(pad(sourceLabel(e.source), sourceW))}${extCell}${state}`);
+    lines.push(`    ${name}${p.muted(pad(sourceLabel(e.source), sourceW))}${state}`);
     if (e.shadowed) {
       const winner = entries.slice(0, i).find((w) => w.name === e.name && !w.shadowed);
       lines.push(
@@ -188,15 +175,10 @@ async function resolveOffline(args: ParsedArgs, deps: CliDeps): Promise<Resolved
 
 async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const resolved = await resolveOffline(args, deps);
-  // Standalone and unannotated, so it pipes to a file (ADR 0046).
-  if (args.resolved === true) {
-    process.stdout.write(documentText(flatDocument(resolved.flat)));
-    return;
-  }
   const p = logui.paint(deps.color);
   const text = await definitionText(resolved);
   const description = resolved.body.description;
-  const targets = new Set(resolved.flat.packages.map((pkg) => pkg.key)).size;
+  const targets = new Set(resolved.contents.packages.map((pkg) => pkg.key)).size;
   logui.print(
     [
       `  ${logui.header(resolved.name, undefined, deps.color)}${description ? `  ${description}` : ''}`,
@@ -207,7 +189,7 @@ async function showVerb(args: ParsedArgs, deps: CliDeps): Promise<void> {
         .split('\n')
         .map((line) => `    ${line}`),
       '',
-      `  resolves to ${p.bold(plural(resolved.flat.packages.length, 'package'))} across ${plural(targets, 'target')}`,
+      `  resolves to ${p.bold(plural(resolved.contents.packages.length, 'package'))} across ${plural(targets, 'target')}`,
     ].join('\n'),
   );
 }
@@ -227,7 +209,6 @@ async function exists(path: string): Promise<boolean> {
 }
 
 function rowLabel(row: CaptureRow, plan: CreatePlan): string {
-  if (row.kind === 'extends') return `extends ${row.name} (${plural(row.count, 'package')})`;
   const pin = capturedPins(plan.pins, [row])[0];
   const marks = [
     ...(row.from === undefined ? [] : [`from ${row.from}`]),
@@ -254,7 +235,7 @@ async function filterRows(
     options: plan.rows.map((row) => ({
       label: rowLabel(row, plan),
       value: row,
-      group: row.kind === 'extends' ? 'extends' : row.key,
+      group: row.key,
     })),
   });
   return isCancel(picked) ? undefined : picked;
@@ -290,13 +271,10 @@ function summary(plan: CreatePlan, rows: readonly CaptureRow[], color: boolean):
   const p = logui.paint(color);
   const lines: string[] = [];
   const counts = new Map<string, number>();
-  for (const row of rows)
-    if (row.kind === 'package') counts.set(row.key, (counts.get(row.key) ?? 0) + 1);
+  for (const row of rows) counts.set(row.key, (counts.get(row.key) ?? 0) + 1);
   const keyW = Math.max(0, ...[...counts.keys()].map((k) => k.length)) + 2;
   for (const [key, n] of counts)
     lines.push(`    ${pad(key, keyW)}${p.muted(plural(n, 'package'))}`);
-  const parents = rows.filter((r) => r.kind === 'extends').map((r) => r.name);
-  if (parents.length > 0) lines.push(`    ${pad('extends', keyW)}${parents.join(', ')}`);
   const pins = capturedPins(plan.pins, rows).length;
   if (pins > 0) lines.push(`    ${pad('pins', keyW)}${p.muted(`${pins} carried`)}`);
   if (plan.omitted.length > 0) {

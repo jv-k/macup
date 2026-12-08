@@ -26,8 +26,7 @@ import { listOnce, missingBinaries } from './probe';
 const TITLE = 'Bundles';
 
 // A shadow is a fact about the bundle sources, not the state file, so it is
-// reported even when the state file is damaged. The resolver names a shadowed
-// `extends` parent as well as a shadowed reference.
+// reported even when the state file is damaged.
 function shadowFindings(set: AdoptedSet): CheckResult[] {
   const seen = new Set<string>();
   return set.bundles.flatMap((b) =>

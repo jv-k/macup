@@ -1,5 +1,5 @@
-// ADR 0046 and ADR 0062: one resolver climbs the ladder for a reference and
-// flattens its extends chain. Every file lives under a mkdtemp sandbox.
+// ADR 0062 and ADR 0097: one resolver climbs the ladder for a reference and
+// reads the one stand-alone body it reaches. Every file lives under a mkdtemp sandbox.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -49,94 +49,42 @@ function context(over: Partial<ResolveContext> = {}): ResolveContext {
   };
 }
 
-describe('resolveBundle: extends (ADR 0046)', () => {
-  it('expands a diamond once in stable order, dedupes by identity, and takes the nearest App Store label in silence', async () => {
-    await file('base', {
-      brew: { formulas: ['git', 'user/tap/foo'] },
-      appstore: { '497799835': 'Xcode (old)' },
-    });
-    // Two spellings of one file, so the diamond is also two names for one visit.
-    await file('left', {
-      extends: ['base'],
-      brew: { formulas: ['ripgrep', 'git'] },
+describe('resolveBundle: one stand-alone body (ADR 0097)', () => {
+  it('reads the definition into its contents in order, each package once by identity, with its pins', async () => {
+    await file('app', {
+      brew: { formulas: ['git', 'user/tap/foo', 'foo', 'jq'] },
       appstore: { '497799835': 'Xcode' },
+      npm: ['tsx'],
+      pins: { brew: { node: '22', casks: { docker: '4.30' } }, npm: { tsx: '4' } },
     });
-    await file('right', { extends: ['./base.yaml'], npm: ['tsx'] });
-    await file('app', { extends: ['left', 'right'], brew: { formulas: ['foo', 'jq'] } });
 
     const resolved = await resolveBundle('app', context());
 
-    // A second visit to base after left would put its old label back.
-    expect(resolved.flat.packages).toEqual([
-      { key: 'brew.formulas', name: 'git', from: 'base' },
-      { key: 'brew.formulas', name: 'user/tap/foo', from: 'base' },
-      { key: 'appstore', id: '497799835', name: 'Xcode', from: 'base' },
-      { key: 'brew.formulas', name: 'ripgrep', from: 'left' },
-      { key: 'npm', name: 'tsx', from: 'right' },
-      { key: 'brew.formulas', name: 'jq', from: 'app' },
+    expect(resolved.contents.packages).toEqual([
+      { key: 'brew.formulas', name: 'git' },
+      { key: 'brew.formulas', name: 'user/tap/foo' },
+      { key: 'brew.formulas', name: 'jq' },
+      { key: 'npm', name: 'tsx' },
+      { key: 'appstore', id: '497799835', name: 'Xcode' },
     ]);
-    // The chain the flatten visited, base once, the bundle itself last.
-    expect(resolved.chain).toEqual(['base', 'left', 'right', 'app']);
+    expect(resolved.contents.pins).toEqual([
+      { target: 'brew', name: 'node', version: '22' },
+      { target: 'brew', subtype: 'casks', name: 'docker', version: '4.30' },
+      { target: 'npm', name: 'tsx', version: '4' },
+    ]);
     expect(resolved.warnings).toEqual([]);
   });
 
-  it('refuses a cycle and names its path', async () => {
-    await file('a', { extends: ['b'] });
-    await file('b', { extends: ['c'] });
-    await file('c', { extends: ['a'] });
-    await expectConfigError(resolveBundle('a', context()), /extends cycle: a -> b -> c -> a/);
-  });
-
-  it('resolves pins nearest first, and warns once for a different value and never for an equal one', async () => {
-    await file('base', {
-      pins: { brew: { node: '20', casks: { docker: '4.30' } }, npm: { tsx: '4' } },
-    });
-    await file('dev', { extends: ['base'], pins: { brew: { node: '22' }, npm: { tsx: '4' } } });
-
-    const resolved = await resolveBundle('dev', context());
-
-    expect(resolved.flat.pins).toEqual([
-      { target: 'brew', name: 'node', version: '22', from: 'dev' },
-      { target: 'brew', subtype: 'casks', name: 'docker', version: '4.30', from: 'base' },
-      { target: 'npm', name: 'tsx', version: '4', from: 'dev' },
-    ]);
-    expect(resolved.warnings).toEqual([
-      'pin brew node: dev pins 22 and base pins 20; using 22 from dev',
-    ]);
-  });
-
   it.each([
-    ['a parent with a newer format version', { version: 2 }, /base\.yaml.*version 2 is newer/s],
+    ['a newer format version', { version: 2 }, /app\.yaml.*version 2 is newer/s],
     [
       'a file whose name: is not its file name',
       { name: 'other' },
-      /name: "other" does not match the file name "base"/,
+      /name: "other" does not match the file name "app"/,
     ],
-  ])('refuses %s as the file loads', async (_label, parent, message) => {
-    await file('base', parent);
-    await file('dev', { extends: ['base'] });
-    await expectConfigError(resolveBundle('dev', context()), message);
-  });
-
-  it.each([
-    ['an absolute path', 'file', '/etc/base.yaml', /an absolute path is not allowed/],
-    ['a home path', 'file', '~/base.yaml', /an absolute path is not allowed/],
-    ['a URL', 'file', 'https://example.com/base.yaml', /a URL is not allowed/],
-    ['a GitHub spec', 'file', 'jv-k/bundles/base', /a GitHub spec is not allowed/],
-    [
-      'a relative path from an inline body',
-      'inline',
-      './base.yaml',
-      /a relative path needs a bundle file/,
-    ],
-  ])('refuses an extends entry that is %s', async (_label, where, entry, message) => {
-    await file('base', {});
-    if (where === 'file') await file('dev', { extends: [entry] });
-    const ctx =
-      where === 'inline'
-        ? context({ definitions: { dev: inline({ extends: [entry] }) } })
-        : context();
-    await expectConfigError(resolveBundle('dev', ctx), message);
+  ])('refuses %s as the file loads', async (_label, body, message) => {
+    await file('app', body);
+    await expectConfigError(resolveBundle('app', context()), message);
   });
 });
 
@@ -147,14 +95,14 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
 
     const byName = await resolveBundle('base', ctx);
     expect(byName.source).toEqual({ kind: 'inline', applistPath: ctx.applistPath });
-    expect(byName.flat.packages).toEqual([{ key: 'npm', name: 'from-inline', from: 'base' }]);
+    expect(byName.contents.packages).toEqual([{ key: 'npm', name: 'from-inline' }]);
     expect(byName.warnings).toEqual([
       `bundle "base" is defined in 2 places; using inline in ${ctx.applistPath}, which shadows file ${path}`,
     ]);
 
     const byPath = await resolveBundle('./bundles/base.yaml', ctx);
     expect(byPath.source).toEqual({ kind: 'path', path });
-    expect(byPath.flat.packages).toEqual([{ key: 'npm', name: 'from-file', from: 'base' }]);
+    expect(byPath.contents.packages).toEqual([{ key: 'npm', name: 'from-file' }]);
     expect(byPath.warnings).toEqual([]);
   });
 
@@ -228,9 +176,9 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
       expect(resolved.source).toEqual({ kind: 'built-in' });
       expect(resolved.portable).toBe(name);
       expect(resolved.body.description).toMatch(/\S/);
-      expect(resolved.flat.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])])).toEqual(
-        packages,
-      );
+      expect(
+        resolved.contents.packages.map((p) => [p.key, p.name, ...(p.id ? [p.id] : [])]),
+      ).toEqual(packages);
       expect(resolved.warnings).toEqual([]);
     },
   );
@@ -241,24 +189,10 @@ describe('resolveBundle: the ladder (ADR 0062)', () => {
     const resolved = await resolveBundle('design', context());
 
     expect(resolved.source).toEqual({ kind: 'file', path });
-    expect(resolved.flat.packages).toEqual([{ key: 'brew.casks', name: 'sketch', from: 'design' }]);
+    expect(resolved.contents.packages).toEqual([{ key: 'brew.casks', name: 'sketch' }]);
     expect(resolved.warnings).toEqual([
       `bundle "design" is defined in 2 places; using file ${path}, which shadows the built-in starter bundle`,
     ]);
-  });
-
-  it('reaches a starter bundle from extends (ADR 0095)', async () => {
-    await file('mine', { extends: ['design'], npm: ['tsx'] });
-
-    const resolved = await resolveBundle('mine', context());
-
-    expect(resolved.chain).toEqual(['design', 'mine']);
-    expect(resolved.flat.packages.at(-1)).toEqual({ key: 'npm', name: 'tsx', from: 'mine' });
-    expect(resolved.flat.packages[0]).toEqual({
-      key: 'brew.casks',
-      name: 'figma',
-      from: 'design',
-    });
   });
 
   it('fails a URL or spec with a config error when the remote source is the null one', async () => {

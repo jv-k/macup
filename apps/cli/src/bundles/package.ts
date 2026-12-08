@@ -3,12 +3,12 @@
  * the bundle pin that applies to it and the bundle that first listed it
  * (#431, ADR 0089).
  *
- * A bundle package has four spellings: the bundle file's flat package and pin,
+ * A bundle package has four spellings: the bundle file's package and pin,
  * the `state.yaml` record, the `PackageRef` a plugin acts on, and the
  * `PackageStatus` a backend lists. This module is the one place that
  * translates between them, so every bundle surface gets the same answers.
  *
- * {@link bundlePackages} builds the rows, from a fresh `FlatBundle` or from a
+ * {@link bundlePackages} builds the rows, from fresh `BundleContents` or from a
  * Last-known set standing in for a dangling bundle, through one path, so the
  * two cannot differ. Callers then ask four questions: the listed row for a
  * package ({@link listedRow}), the ref for a record ({@link refFor}), the
@@ -34,7 +34,7 @@ import {
   subtypeForKind,
 } from '../plugins/subtype-table';
 import type { PackageRef, PackageStatus, Plugin, PluginManifest } from '../plugins/types';
-import type { FlatBundle } from './resolve';
+import type { BundleContents } from './resolve';
 import type { IdentityRule, LastKnownSet, PackageRecord } from './state';
 
 /** One pin as `state.yaml` names it: a package record with its version ceiling. */
@@ -53,23 +53,19 @@ export interface BundlePackage {
   readonly record: PackageRecord;
   /** The bundle pin that applies to it, by the one pin rule. */
   readonly pin?: string;
-  /** The first bundle in traversal order that listed it (ADR 0057). */
-  readonly from: string;
 }
 
 /**
- * Where the rows come from: a bundle's current definition, flattened, or its
- * Last-known set when the definition is not available. A Last-known set
- * names no bundle per package, so every row goes by `from`.
+ * Where the rows come from: the contents of a bundle's current definition, or its
+ * Last-known set when the definition is not available.
  */
 export type BundlePackageSource =
-  | { readonly flat: FlatBundle }
+  | { readonly contents: BundleContents }
   | {
       readonly lastKnown: {
         readonly packages: readonly PackageRecord[];
         readonly pins: readonly PinRecord[];
       };
-      readonly from: string;
     };
 
 function manifestFor(plugins: readonly Plugin[], target: string): PluginManifest | undefined {
@@ -224,24 +220,29 @@ export function removalVerdict(
 // `casks`. The table gives a kind for any subtype id, so the answer stands only
 // when that kind leads back to the same subtype. Undefined for a subtype the
 // target does not declare.
-function pinKind(manifest: PluginManifest, pin: FlatBundle['pins'][number]): string | undefined {
+function pinKind(
+  manifest: PluginManifest,
+  pin: BundleContents['pins'][number],
+): string | undefined {
   if (pin.subtype === undefined) return undefined;
   const { kind } = packageRefForSubtype(manifest, pin.name, pin.subtype);
   return subtypeForKind(manifest, kind)?.id === pin.subtype ? kind : undefined;
 }
 
 /**
- * A flattened bundle as `state.yaml` records it: its packages and its pins,
+ * A bundle's contents as `state.yaml` records them: its packages and its pins,
  * each with the kind its plugin's subtype gives it. What a Last-known set
  * stores (ADR 0080). A pin under a subtype the target does not declare is
  * recorded flat.
  */
 export function bundleRecords(
   plugins: readonly Plugin[],
-  flat: FlatBundle,
+  contents: BundleContents,
 ): { packages: PackageRecord[]; pins: PinRecord[] } {
-  const packages = flat.packages.flatMap((p) => recordForKey(plugins, p.key, p.name, p.id) ?? []);
-  const pins = flat.pins.map((pin): PinRecord => {
+  const packages = contents.packages.flatMap(
+    (p) => recordForKey(plugins, p.key, p.name, p.id) ?? [],
+  );
+  const pins = contents.pins.map((pin): PinRecord => {
     const manifest = manifestFor(plugins, pin.target);
     const kind = manifest === undefined ? undefined : pinKind(manifest, pin);
     return kind === undefined
@@ -259,15 +260,8 @@ interface PinSlot {
   readonly version: string;
 }
 
-// One package before its row: its record and its bundle.
-interface Entry {
-  readonly record: PackageRecord;
-  readonly from: string;
-}
-
-// The bundle pin for a package. The applist beats a bundle and a nearer bundle
-// beats its parents before this: the tracked view and the resolver see to
-// those (ADR 0046). Here a pin matches by Package identity, a flat pin covers
+// The bundle pin for a package. The applist beats a bundle before this: the
+// tracked view sees to that. Here a pin matches by Package identity, a flat pin covers
 // every subtype, and a pin on the package's own subtype beats a flat one
 // (ADR 0035).
 function pinOf(
@@ -289,25 +283,25 @@ function pinOf(
 // A source as entries and pin slots. A Last-known pin with no kind is flat,
 // as `bundleRecords` writes it, and one whose kind names no subtype covers
 // nothing.
-function entriesOf(
+function recordsOf(
   plugins: readonly Plugin[],
   source: BundlePackageSource,
-): { entries: Entry[]; pins: PinSlot[] } {
-  if ('flat' in source) {
-    const entries = source.flat.packages.flatMap((p): Entry[] => {
+): { records: PackageRecord[]; pins: PinSlot[] } {
+  if ('contents' in source) {
+    const records = source.contents.packages.flatMap((p): PackageRecord[] => {
       const record = recordForKey(plugins, p.key, p.name, p.id);
-      return record === undefined ? [] : [{ record, from: p.from }];
+      return record === undefined ? [] : [record];
     });
-    return { entries, pins: [...source.flat.pins] };
+    return { records, pins: [...source.contents.pins] };
   }
-  const { lastKnown, from } = source;
+  const { lastKnown } = source;
   const pins = lastKnown.pins.flatMap((pin): PinSlot[] => {
     const slot = { target: pin.target, name: pin.name, version: pin.version };
     if (pin.kind === undefined) return [slot];
     const subtype = pinSubtype(plugins, pin);
     return subtype === undefined ? [] : [{ ...slot, subtype }];
   });
-  return { entries: lastKnown.packages.map((record) => ({ record, from })), pins };
+  return { records: [...lastKnown.packages], pins };
 }
 
 /**
@@ -320,11 +314,11 @@ export function bundlePackages(
   source: BundlePackageSource,
 ): BundlePackage[] {
   const identity = identityRuleFor(plugins);
-  const { entries, pins } = entriesOf(plugins, source);
-  return entries.flatMap(({ record, from }): BundlePackage[] => {
+  const { records, pins } = recordsOf(plugins, source);
+  return records.flatMap((record): BundlePackage[] => {
     if (keyFor(plugins, record) === undefined) return [];
     const ref = refFor(plugins, record);
     const pin = pinOf(pins, ref, record.target, identity);
-    return [{ target: record.target, ref, record, ...(pin === undefined ? {} : { pin }), from }];
+    return [{ target: record.target, ref, record, ...(pin === undefined ? {} : { pin }) }];
   });
 }

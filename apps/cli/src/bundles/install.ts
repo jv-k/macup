@@ -8,8 +8,8 @@
  * `unavailable`, and every other target gets a `list()` snapshot. A package
  * the snapshot already lists is `already-present`, and only the rest go to
  * `install()`. The plan carries what the preview renders: the bundle's name,
- * description, source and `extends` list, the resolve warnings, and each
- * package's pin ceiling and parent bundle.
+ * description and source, the resolve warnings, and each package's pin
+ * ceiling.
  *
  * Apply takes the state lock first, so a live lock stops it before any
  * `install()` call. It runs every target and never rolls one back, then
@@ -77,8 +77,6 @@ export interface BundleInstallOptions {
 /** One target in a plan: its probe, and its packages split by the snapshot. */
 export interface InstallTarget {
   readonly plugin: Plugin;
-  /** The name of the bundle the plan installs, which a row's `from` names for its own packages. */
-  readonly bundle: string;
   /** The before snapshot, or why the target never ran. */
   readonly probe: TargetProbe;
   /** In the snapshot already. Never sent to `install()`. */
@@ -96,8 +94,6 @@ export interface BundleInstallPlan {
   readonly description?: string;
   /** Where the definition came from. */
   readonly source: BundleSource;
-  /** The bundle's own `extends` list, as written. */
-  readonly extends: readonly string[];
   /** The resolve warnings, then the untracked warning for a path reference. */
   readonly warnings: readonly string[];
   /** What `bundles:` records. Absent for a path reference. */
@@ -146,7 +142,7 @@ function packagesByTarget(
   resolved: ResolvedBundle,
   plugins: readonly Plugin[],
 ): Map<Plugin, BundlePackage[]> {
-  const rows = bundlePackages(plugins, { flat: resolved.flat });
+  const rows = bundlePackages(plugins, { contents: resolved.contents });
   const out = new Map<Plugin, BundlePackage[]>();
   for (const plugin of plugins) {
     const own = rows.filter((row) => row.target === plugin.manifest.id);
@@ -155,8 +151,7 @@ function packagesByTarget(
   return out;
 }
 
-// A report row for one bundle package, with its bundle columns. The `from`
-// column names a parent, so a package the bundle itself lists has none.
+// A report row for one bundle package, with its pin column.
 function bundleEntry<O extends InstallOutcome>(
   target: InstallTarget,
   row: BundlePackage,
@@ -169,7 +164,6 @@ function bundleEntry<O extends InstallOutcome>(
     outcome,
     ...(detail === undefined ? {} : { detail }),
     ...(row.pin === undefined ? {} : { pin: row.pin }),
-    ...(row.from === target.bundle ? {} : { from: row.from }),
   };
 }
 
@@ -264,20 +258,18 @@ export async function planResolved(
   // A writer stops on a damaged state file before any probe (ADR 0080).
   stateForWrite(set);
   const track = (opts.track ?? true) && resolved.portable !== undefined;
-  const bundle = resolved.name;
 
   const targets: InstallTarget[] = [];
   for (const [plugin, rows] of packagesByTarget(resolved, plugins)) {
     const probe = await probeTarget(plugin, deps.ctx);
     if (probe.status !== 'ok') {
-      targets.push({ plugin, bundle, probe, present: [], absent: rows });
+      targets.push({ plugin, probe, present: [], absent: rows });
       continue;
     }
     const listed = (row: BundlePackage) =>
       listedRow(probe.statuses, plugin, row.ref)?.installed === true;
     targets.push({
       plugin,
-      bundle,
       probe,
       present: rows.filter(listed),
       absent: rows.filter((row) => !listed(row)),
@@ -285,7 +277,7 @@ export async function planResolved(
   }
 
   const portable = resolved.portable;
-  const fresh = bundleRecords(plugins, resolved.flat).packages;
+  const fresh = bundleRecords(plugins, resolved.contents).packages;
   const surplus =
     portable === undefined ? [] : freshSurplus(set, spellingsOf(ref, portable), fresh);
   const warnings = [
@@ -297,7 +289,6 @@ export async function planResolved(
     name: resolved.name,
     ...(resolved.body.description === undefined ? {} : { description: resolved.body.description }),
     source: resolved.source,
-    extends: resolved.body.extends,
     warnings,
     ...(portable === undefined ? {} : { portable }),
     track,
@@ -452,7 +443,7 @@ export function lastKnownSetOf(
   plugins: readonly Plugin[],
   at: string,
 ): LastKnownSet {
-  const { packages, pins } = bundleRecords(plugins, resolved.flat);
+  const { packages, pins } = bundleRecords(plugins, resolved.contents);
   const { source } = resolved;
   // A path reference is never tracked, so it never reaches here as a path.
   const recorded: LastKnownSet['source'] =

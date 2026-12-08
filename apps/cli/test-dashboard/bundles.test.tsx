@@ -1,13 +1,13 @@
 // The BUNDLES tab (#350, variant C of the verdict on #29): the bundle table
-// and its detail strip, Enter into one bundle's package table, `f` through
-// its suppliers, and Escape back. The fixture holds a diamond (stack extends
-// cli and web, and both extend base), a moved bundle with a surplus package
-// (team), and a shadowed name (the editors file, under the inline editors).
+// and its detail strip, Enter into one bundle's package table, and Escape
+// back. The fixture holds stand-alone bundles that share packages (ADR 0097),
+// a moved bundle with a surplus package (team), and a shadowed name (the
+// editors file, under the inline editors).
 // The three starter bundles sort in among them, adopted or not (ADR 0095,
 // #675): cli-essentials and design before editors, web-dev last.
 
 import { describe, expect, it } from 'bun:test';
-import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard } from './harness';
+import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard, toBundle } from './harness';
 
 const render = () => renderDashboard(120, 30, BUNDLED);
 
@@ -19,13 +19,8 @@ const body = (view: View): string[] => {
   return lines.slice(head).map((l) => l.slice(2, -2).trimEnd());
 };
 
-const down = (view: View, times: number) =>
-  view.press(() => {
-    for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
-  });
-
 describe('bundles tab', () => {
-  it('lists each bundle with its source, extends, counts and state, and the strip follows the cursor', async () => {
+  it('lists each bundle with its source, counts and state, and the strip follows the cursor', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
@@ -34,7 +29,7 @@ describe('bundles tab', () => {
 
       const rows = body(view);
       expect(rows.find((l) => l.includes('stack'))).toMatch(
-        /stack +file +cli, web +6 +5\/6 +↑3 +! 5\/6 installed/,
+        /stack +file +6 +5\/6 +↑3 +! 5\/6 installed/,
       );
       expect(rows.find((l) => l.includes('team'))).toMatch(/team +file +2 +1\/2 +! Moved \+1 −1/);
       expect(rows.filter((l) => l.includes('editors'))).toEqual([
@@ -46,17 +41,15 @@ describe('bundles tab', () => {
       );
 
       // The shadowed editors file names the definition that wins its name.
-      await down(view, 5);
+      await toBundle(view, 'editors', 'file');
       expect(body(view).join('\n')).toContain(
         'Shadowed by the nearer definition: inline in ~/applist.yaml',
       );
-      // stack resolves through the diamond, base once.
-      await down(view, 1);
-      expect(body(view).join('\n')).toContain(
-        '~/config/macup/bundles/stack.yaml, resolves through base → cli → web → stack',
-      );
+      // The strip says where stack is defined, and nothing more.
+      await toBundle(view, 'stack');
+      expect(body(view).join('\n')).toMatch(/~\/config\/macup\/bundles\/stack\.yaml\s*$/m);
       // team has moved: it adds wget and drops fd, which is surplus.
-      await down(view, 1);
+      await toBundle(view, 'team');
       expect(body(view).join('\n')).toContain(
         'Moved since it was last installed: adds wget, drops fd, surplus fd',
       );
@@ -65,12 +58,12 @@ describe('bundles tab', () => {
     }
   });
 
-  it('opens a bundle on Enter, steps alt+f through its suppliers in resolve order, and goes back on Escape', async () => {
+  it('opens a bundle on Enter, lists its own packages, and goes back on Escape', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 6);
+      await toBundle(view, 'stack');
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).toMatchSnapshot();
       const names = () =>
@@ -80,22 +73,8 @@ describe('bundles tab', () => {
           .filter(Boolean);
       expect(names()).toEqual(['git', 'ripgrep', 'jq', 'typescript', 'prettier', 'eslint']);
       expect(body(view).find((l) => l.includes('typescript'))).toMatch(
-        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +web +↓ Outdated/,
+        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +↓ Outdated/,
       );
-
-      const steps: string[][] = [];
-      for (let i = 0; i < 5; i++) {
-        await pressAlt(view, 'f');
-        steps.push(names() as string[]);
-      }
-      // base, cli, web, stack itself, then every package again.
-      expect(steps).toEqual([
-        ['git', 'ripgrep'],
-        ['jq'],
-        ['typescript', 'prettier'],
-        ['eslint'],
-        ['git', 'ripgrep', 'jq', 'typescript', 'prettier', 'eslint'],
-      ]);
 
       await view.pressEscape();
       expect(body(view)[0]).toMatch(/Bundle +Source/);
@@ -129,7 +108,7 @@ describe('bundles tab', () => {
       await view.answer();
       // team: curl and wget are not macup's, so they stay; fd, which macup
       // installed and the moved definition drops, comes off.
-      await down(view, 7);
+      await toBundle(view, 'team');
       await pressAlt(view, 'x');
       await view.answer();
 
@@ -166,7 +145,7 @@ describe('bundles tab', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      await down(view, 6);
+      await toBundle(view, 'stack');
       await pressAlt(view, 'i');
       await view.answer();
       expect(view.captureCharFrame()).toContain('Install stack');

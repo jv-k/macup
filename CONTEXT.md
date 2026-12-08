@@ -18,7 +18,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no user-facing verb is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no verb on the command line is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -104,6 +104,10 @@ _Avoid_: add, remove (they invite the install/uninstall mental model, which is e
 **Install / Update**:
 Plugin verbs that act on the machine: install puts a package on the machine through its plugin; update upgrades already-installed packages. Distinct from track/untrack, which never touch the machine.
 _Avoid_: upgrade (for update)
+
+**Uninstall / Reinstall**:
+Dashboard verbs that act on one package, only where its plugin can uninstall. Uninstall takes the package off the machine and leaves the applist as it is, so a tracked package stays tracked. Reinstall removes a package and installs it again, and is offered only for a package that is current. Neither is a Back-out: neither reads nor writes Provenance (ADR 0039).
+_Avoid_: remove (that is the deprecated alias of untrack), back-out (that removes a bundle)
 
 **Install run / Update run**:
 One install or update across one or more plugins, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each plugin. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).
@@ -228,7 +232,7 @@ _Avoid_: complete, successful
 ### Surfaces
 
 **Dashboard**:
-The full-screen interactive surface that bare `macup` opens at a terminal. It shows the tracked packages across every plugin and runs the same verbs as the command line: it starts the same Install runs and Update runs. It replaced the prompt wizard (ADR 0064, #250).
+The full-screen interactive surface that bare `macup` opens at a terminal. It has a tab for every plugin's packages together, a tab for each plugin and a tab for bundles. A package tab shows the tracked packages, or everything the plugin has installed. It runs the command line's verbs and starts the same Install runs and Update runs. It also has Uninstall and Reinstall for a package, which the command line does not have (ADR 0039). It replaced the prompt wizard (ADR 0064, #250).
 _Avoid_: wizard (the First-run wizard is one of its windows), TUI, app
 
 **First-run wizard**:
@@ -239,8 +243,20 @@ _Avoid_: onboarding, setup flow
 The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.
 _Avoid_: keybindings, shortcuts, input model
 
+**Check**:
+The Dashboard asking one plugin what it has installed and what is outdated. Each plugin's check runs apart from the others and ends loaded, Unavailable, failed or timed out. A check that timed out is not a failure, because nothing went wrong that a person must fix, and the next check tries it again (ADR 0084). Not the plugin contract's `check()`, which only tests that the plugin can run.
+_Avoid_: scan (that reads what a plugin has installed, to track it), probe, refresh (the button that starts a check or a Rescan)
+
+**Round**:
+One reading of the Adopted set on the Dashboard. A round lasts until a Dashboard verb writes the applist or `state.yaml`, and that write opens the next round (ADR 0093).
+_Avoid_: session (that is one opening of the Dashboard), refresh, tick
+
+**Rescan**:
+The Dashboard scanning its plugins again, as the First-run wizard scans, to offer the installed packages that the applist does not track yet. A person accepts or rejects each plugin's list whole, and only an accepted list is tracked (#677).
+_Avoid_: refresh, sync, re-init
+
 **Command line**:
-The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. The dashboard and the command line run the same verbs.
+The surface where an invocation names its verb, such as `macup brew update`. It prints append-only text and never opens the dashboard, so it reads the same at a terminal, under a pipe, and in CI. Every verb of the command line runs on the Dashboard too.
 _Avoid_: non-interactive mode, plain mode
 
 **Command noun**:

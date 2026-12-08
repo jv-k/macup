@@ -2107,7 +2107,15 @@ export function Dashboard({
       ];
   const protoButtonCells = protoUpdateOuter - CARD_FRAME_CELLS;
   const bottomCards = detail ? (
-    <Card title="Actions" rows={CARD_HEADER_ROWS} focused={false} gap={0} colors={theme}>
+    <Card
+      title="Actions"
+      rows={CARD_HEADER_ROWS}
+      focused={false}
+      gap={0}
+      colors={theme}
+      // PROTOTYPE H: where the shortcuts are, until the bar shows them.
+      bottomTitle={keysPinned || alt ? undefined : ' Hint: hold down alt '}
+    >
       <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
         <HeaderButton
           width={protoButtonCells}

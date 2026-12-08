@@ -126,3 +126,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0096](0096-the-first-run-wizard-is-a-dashboard-window.md) | The first-run wizard is a Dashboard window | accepted |
 | [0097](0097-bundles-are-stand-alone.md) | Bundles are stand-alone, and `extends` leaves the product | accepted |
 | [0098](0098-the-dashboard-checks-for-a-newer-macup-as-it-opens-and-offers-it-as-a-button.md) | The Dashboard checks for a newer macup as it opens, and offers it as a button | accepted |
+| [0099](0099-a-person-disables-a-plugin-in-the-applist-and-settings-edits-it.md) | A person disables a plugin in the applist, and the Settings window edits it | accepted |

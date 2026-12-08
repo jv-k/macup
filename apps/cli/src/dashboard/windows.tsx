@@ -177,9 +177,37 @@ export function FloatingWindow({
         >
           {children}
         </Card>
+        {/* PROTOTYPE H: every window closes from a cross in its top edge. */}
+        <box
+          position="absolute"
+          top={0}
+          right={WINDOW_FOOTER_INSET}
+          zIndex={1}
+          backgroundColor={colors.panel ?? RGBA.defaultBackground()}
+          shouldFill
+        >
+          <text
+            wrapMode="none"
+            fg={colors.muted}
+            onMouseDown={(event: MouseEvent) => {
+              event.stopPropagation();
+              onClose();
+            }}
+          >
+            {' ✕ '}
+          </text>
+        </box>
         {footer === undefined ? null : (
-          <box position="absolute" bottom={0} right={WINDOW_FOOTER_INSET} zIndex={1}>
-            <text wrapMode="none">{footer}</text>
+          <box
+            position="absolute"
+            bottom={0}
+            right={WINDOW_FOOTER_INSET}
+            zIndex={1}
+            flexDirection="row"
+            backgroundColor={colors.panel ?? RGBA.defaultBackground()}
+            shouldFill
+          >
+            {footer}
           </box>
         )}
       </box>
@@ -255,6 +283,21 @@ export function PagerWindow({
       mouse={{ wheel: onScroll, drag: onDrag }}
       colors={colors}
       onClose={onClose}
+      // PROTOTYPE H: the button and the place sit in the window's bottom edge.
+      footer={
+        button === undefined && place === '' ? undefined : (
+          <>
+            <text> </text>
+            {button === undefined ? null : (
+              <>
+                {button.node}
+                <text> </text>
+              </>
+            )}
+            {place === '' ? null : <text wrapMode="none" fg={colors.muted}>{`${place} `}</text>}
+          </>
+        )
+      }
     >
       <box height={rows} flexDirection="column" flexShrink={0}>
         <LinesView lines={lines} top={first} rows={rows} colors={colors} />
@@ -264,16 +307,6 @@ export function PagerWindow({
         <text wrapMode="none">
           <span fg={status.glyphColor}>{lead}</span>
           <span fg={colors.muted}>{words}</span>
-        </text>
-        <box flexGrow={1} />
-        {button === undefined ? null : (
-          <>
-            {button.node}
-            <text>{spaces(CONTROL_GAP)}</text>
-          </>
-        )}
-        <text wrapMode="none" fg={colors.muted}>
-          {place}
         </text>
       </box>
     </FloatingWindow>
@@ -571,10 +604,10 @@ export function LoadingCard({
       onClose={onClose}
       footer={
         art === undefined ? undefined : (
-          <>
+          <text wrapMode="none">
             {' '}
             <VersionTag colors={colors} />{' '}
-          </>
+          </text>
         )
       }
     >

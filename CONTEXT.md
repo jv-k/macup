@@ -31,7 +31,11 @@ _Avoid_: aggregate, meta-plugin, the `all` plugin
 
 **Unavailable**:
 A plugin that cannot run on this machine: a required binary is not on PATH, so `check()` throws `ErrPluginUnavailable`. A runtime fact about the machine, never a user choice. That distinction is why it is not called a skip. The Composite and `bundle install` isolate an unavailable target and carry on; `doctor` and `plugins` report it. In an install or update report it is the outcome of every package whose plugin never ran, and on an ordinary `all` run it never forces a non-zero exit on its own (ADR 0052). Only `bundle install` counts a package stranded under an unavailable target as a shortfall (ADR 0038).
-_Avoid_: skipped, excluded (that is `skip.all`), missing, disabled
+_Avoid_: skipped, excluded (that is `skip.all`), missing, disabled (that is a user choice)
+
+**Disabled**:
+(Planned, ADR 0099.) A plugin a person has turned off. A user choice that the applist records, never a fact about the machine: that is Unavailable. macup treats a disabled plugin as off on every surface: the Dashboard shows no tab for it, the Composite and a bundle leave its packages alone, and an invocation that names it is refused with a non-zero exit. Its tracked packages stay in the applist. In an install or update report, `disabled` is the outcome of every package whose plugin is disabled, and it never forces a non-zero exit, because it is the person's own choice. Stronger than `skip.all`, which keeps a plugin out of the Composite while it stays runnable by name. The opposite is enabled, and every plugin is enabled until a person disables it.
+_Avoid_: off, hidden, removed, uninstalled (a plugin is part of macup and cannot be removed), unavailable, skipped
 
 ### Packages
 
@@ -218,7 +222,7 @@ The bound on what a back-out removes: macup undoes its own action and nothing fu
 _Avoid_: clean uninstall, purge
 
 **Residue**:
-What a back-out should have removed but could not: an unavailable plugin, a declined Elevation, or the plugin's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
+What a back-out should have removed but could not: an unavailable plugin, a Disabled plugin (planned), a declined Elevation, or the plugin's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
 _Avoid_: leftovers, orphans, failures
 
 **State lock**:
@@ -238,6 +242,10 @@ _Avoid_: wizard (the First-run wizard is one of its windows), TUI, app
 **First-run wizard**:
 The floating window that opens over the Dashboard when bare `macup` finds no applist at the default path. It scans the plugins a person ticks, as `init` scans, offers the starter bundles, then writes the applist and installs the bundles. Skipping it writes an empty applist, so it opens once (ADR 0096, #673). `macup setup` opens it again over an applist that exists, and its write merges and never prunes (#674).
 _Avoid_: onboarding, setup flow
+
+**Settings**:
+(Planned, ADR 0099.) The floating window of the Dashboard where a person changes macup's preferences: which plugins are Disabled, which plugins `skip.all` keeps out of the Composite, the theme, the pill style and notifications. Every setting is a value in the applist, so a hand edit and the command line reach the same result.
+_Avoid_: preferences, options, config (that is the applist), plugin manager
 
 **Key map**:
 The one table of the Dashboard's keys, per mode, that its key handling, its hint line and its help all read. A hint names only a key that acts in the current mode.

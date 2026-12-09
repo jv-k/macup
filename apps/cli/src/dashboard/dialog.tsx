@@ -24,6 +24,10 @@
  * with Cancel focused. Its yes button is drawn in the theme's bad colour.
  * Its keys are the key map's `confirm-uninstall` layer, the same keys.
  *
+ * The dialog that asks before macup updates itself (ADR 0098) names the two
+ * versions and how the update is installed. Its keys are the key map's
+ * `confirm-self-update` layer, the same keys.
+ *
  * The Actions menu draws Uninstall below a rule, in the bad colour, and an
  * entry its rows' plugin cannot run faint, taking no click. The top bar's
  * Refresh button opens the same menu with its own entries (#677).
@@ -52,6 +56,7 @@ import {
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitCell, fitWords } from './rows';
+import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-update';
 import { type Screen, altCapCells, contentBox, windowInner } from './size';
 import { FloatingWindow } from './windows';
 
@@ -241,6 +246,30 @@ export function UpdateAllDialog({
       question={`Update ${rows.length} outdated ${noun} ${where}?`}
       lines={listed(rows, packageCells)}
       yes={`Update ${rows.length} ${noun}`}
+      {...dialog}
+    />
+  );
+}
+
+/**
+ * The dialog that asks before macup updates itself (ADR 0098), a floating
+ * window centred on `screen`, over the cards. It says how the update is
+ * installed, and that the Dashboard open now stays on the old version.
+ */
+export function SelfUpdateDialog({
+  update,
+  ...dialog
+}: DialogProps & {
+  /** The newer macup the top bar's button offers. */
+  update: MacupUpdate;
+}): ReactNode {
+  const { question, lines } = selfUpdateQuestion(update);
+  return (
+    <ConfirmDialog
+      title={SELF_UPDATE_LABEL}
+      question={question}
+      lines={lines}
+      yes={`Update to ${update.latest}`}
       {...dialog}
     />
   );

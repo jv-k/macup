@@ -19,6 +19,10 @@
  * `macup setup` opens the wizard whatever is on disk (#674), and tells it
  * whether an applist is there, so its copy says it merges rather than writes.
  *
+ * As it opens, the Dashboard asks once whether a newer macup is out, through
+ * the read-only check of `macup self-update` (ADR 0098), and its Update
+ * macup button runs that command's update through the session.
+ *
  * The renderer asks for the kitty keyboard protocol, so Alt shows each key
  * (#535). A theme that c or C picks is saved as the applist's `ui.theme`
  * through the store, unless `--theme` chose the run's theme.
@@ -32,9 +36,11 @@ import { createRoot } from '@opentui/react';
 import type { LaunchOptions } from '../cli/launch-dashboard';
 import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
+import { type SelfUpdateOptions, runSelfUpdate, runningCopy } from '../commands/self-update';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { type ThemeName, currentTheme, roundPills, themeColors } from '../ui/theme';
+import { getVersion } from '../version';
 import { Dashboard } from './app';
 import { homeRelative, loadBundles } from './bundles';
 import { checkBackend } from './checks';
@@ -42,6 +48,7 @@ import { copyText } from './clipboard';
 import { authorizeOnNormalScreen } from './elevate';
 import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
+import { newerMacup } from './self-update';
 import { DashboardSession } from './session';
 import { openGitHub } from './star';
 import { buildTabs } from './tabs';
@@ -89,6 +96,20 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
     useMouse: true,
     useKittyKeyboard: KITTY_KEYBOARD,
   });
+  // macup's own update (ADR 0098), as `macup self-update` runs it (ADR 0069):
+  // the check reads only, and the update streams to the Update window.
+  const selfUpdate = (options: SelfUpdateOptions = {}) =>
+    runSelfUpdate(
+      {
+        exec: deps.exec,
+        signal,
+        ...runningCopy(process.argv, process.execPath, deps.env),
+        currentVersion: getVersion(),
+        env: deps.env,
+        arch: process.arch,
+      },
+      options,
+    );
   const authorize = (plugins: readonly Plugin[], verb: ElevatableOperation) =>
     authorizeOnNormalScreen(renderer, plugins, verb, {
       exec: deps.exec,
@@ -113,6 +134,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
     // A Dashboard update writes its Run record, as the command line's does (ADR 0078).
     ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
     bundles: bundleDeps,
+    selfUpdate: () => selfUpdate(),
   });
   // A terminal without 24-bit colour, Apple's Terminal among them, gets the
   // theme's 256-colour fallback (#446), at the depth bootstrap decided for the
@@ -149,6 +171,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
           doctor={doctor}
           copy={copy}
           star={star}
+          selfUpdate={() => newerMacup(() => selfUpdate({ check: true }))}
           bundles={bundles}
           session={session}
           theme={currentTheme()}

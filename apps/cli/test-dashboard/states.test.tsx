@@ -88,13 +88,13 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.system);
       },
-      says: ['No updates available', 'The system backend has nothing pending.', 'r Check again'],
+      says: ['No updates available', 'The system plugin has nothing pending.', 'r Check again'],
     },
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
       steps: async () => {},
-      says: ['Checking', 'Waiting for 9 of 9 backends to answer.', 'tab Next tab'],
+      says: ['Checking', 'Waiting for 9 of 9 plugins to answer.', 'tab Next tab'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -161,8 +161,8 @@ describe('the blank, loading and error states', () => {
       await view.wait(SPINNER_FRAME_MS);
       const after = activityLine(view.captureCharFrame());
 
-      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 backends`);
-      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 backends`);
+      expect(before).toStartWith(`${SPINNER_FRAMES[0]} Checking 9 of 9 plugins`);
+      expect(after).toStartWith(`${SPINNER_FRAMES[1]} Checking 9 of 9 plugins`);
     } finally {
       await view.dispose();
     }
@@ -220,7 +220,7 @@ describe('the doctor tab', () => {
         expect(report).toContain(text);
       expect(running).toContain('Running checks');
       expect(running).toContain(
-        'Checking the environment, the config, every backend and the shell.',
+        'Checking the environment, the config, every plugin and the shell.',
       );
       expect(view.captureCharFrame()).toBe(report);
     } finally {

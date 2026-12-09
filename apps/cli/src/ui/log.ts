@@ -522,9 +522,10 @@ export function formatColumns(
  *   [logo]    • Author:   ...
  *   [logo]    • Homepage: ...
  *   [logo]
- *   [logo]    A plugin-based CLI for tracking
- *   [logo]    and updating developer packages
- *   [logo]    on macOS.
+ *   [logo]    Install bundles of apps and tools
+ *   [logo]    for your workflows, and keep every
+ *   [logo]    package and app on your Mac up to
+ *   [logo]    date from one place.
  *
  * The description wraps to the remaining column width so it never
  * overflows the terminal or leaks under the logo.

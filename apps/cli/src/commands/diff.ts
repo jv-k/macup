@@ -175,7 +175,7 @@ export function formatDriftReport(
   lines.push('');
   if (report.drift === 0) {
     const partial = report.backends.some((b) => b.status !== 'ok');
-    lines.push(`  ${green(partial ? 'No drift among the backends that answered.' : 'No drift.')}`);
+    lines.push(`  ${green(partial ? 'No drift among the plugins that answered.' : 'No drift.')}`);
   } else {
     const noun = report.drift === 1 ? 'package' : 'packages';
     lines.push(`  ${yellow(`${report.drift} ${noun} drifted`)}`);
@@ -263,7 +263,7 @@ export function buildDiffCommand(deps: CliDeps) {
         ...(json
           ? {}
           : {
-              during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning backends…', work),
+              during: <T>(work: () => Promise<T>) => withSpinner(deps, 'Scanning plugins…', work),
             }),
       });
       // The view may already have failed the run (ADR 0080), and no drift

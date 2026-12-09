@@ -90,7 +90,7 @@ export function systemFacts(info: SystemInfo): readonly SystemFact[] {
     { label: 'Shell', value: [value(info.shell)] },
     { label: 'macup', value: [value(info.macupVersion)] },
     {
-      label: 'Backends',
+      label: 'Plugins',
       value:
         info.backends.length === 0
           ? [{ text: 'None available', role: 'muted' }]

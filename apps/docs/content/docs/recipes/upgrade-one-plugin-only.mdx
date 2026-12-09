@@ -1,11 +1,11 @@
 ---
-title: Upgrade one backend only
+title: Upgrade one plugin only
 description: Update a single package manager instead of the whole machine.
 ---
 
-# Upgrade one backend only
+# Upgrade one plugin only
 
-Run `update` against one plugin to touch that backend alone. Everything else
+Run `update` against one plugin to touch its packages alone. Everything else
 stays where it is.
 
 ```bash
@@ -19,7 +19,7 @@ This leaves npm, the App Store, Xcode, and macOS untouched. Swap `brew` for any
 plugin id to scope the run elsewhere: `macup npm update`, `macup pnpm update`,
 `macup appstore update`.
 
-## Three scopes for one backend
+## Three scopes for one plugin
 
 `macup brew update` defaults to packages that are both tracked (in your
 [applist.yaml](/docs/guides/configuration)) and outdated. Widen or narrow that
@@ -50,7 +50,7 @@ Check what is outdated before you upgrade with `macup brew list --only-outdated`
 
 </Callout>
 
-## Single backend versus the whole machine
+## Single plugin versus the whole machine
 
 `macup all update` is system-wide. It runs every available manager and is not
 scoped to your applist.
@@ -72,12 +72,12 @@ macup npm update
 ```
 
 The composite [`all`](/docs/reference/all) plugin tracks nothing, so it has no
-tracked filter and no `pin` or `skip` subcommands. A single-backend run gives
+tracked filter and no `pin` or `skip` subcommands. A single-plugin run gives
 you that filtering back.
 
 ## Preview first
 
-`--dry-run` prints the commands a backend would run and executes none of them.
+`--dry-run` prints the commands a plugin would run and executes none of them.
 
 ```bash
 # See the brew upgrades without running them

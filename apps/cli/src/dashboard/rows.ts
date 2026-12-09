@@ -283,7 +283,7 @@ export function activity(
   if (checking > 0) {
     return {
       tone: 'checking',
-      text: `Checking ${checking} of ${all.length} backends${GLYPHS.ellipsis}`,
+      text: `Checking ${checking} of ${all.length} plugins${GLYPHS.ellipsis}`,
     };
   }
   const outdated = rows.filter((r) => r.state === 'outdated').length;
@@ -292,7 +292,7 @@ export function activity(
   const timedOut = inState('timed-out').map(([id]) => id);
   const loaded = inState('loaded').length;
   const counts = [
-    `Checked ${loaded} ${loaded === 1 ? 'backend' : 'backends'}`,
+    `Checked ${loaded} ${loaded === 1 ? 'plugin' : 'plugins'}`,
     `${outdated} outdated`,
   ];
   if (unavailable > 0) counts.push(`${unavailable} unavailable`);

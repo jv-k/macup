@@ -202,7 +202,7 @@ export async function runInitScaffold(input: ScaffoldInput): Promise<number> {
   const pruning = input.prune && plan.scanned.length > 0;
   if (countDetected(plan) === 0 && !pruning) {
     print('Nothing to write.');
-    if (input.prune) print('Nothing to prune: no backend could be scanned, so no key was covered.');
+    if (input.prune) print('Nothing to prune: no plugin could be scanned, so no key was covered.');
     return 0;
   }
 

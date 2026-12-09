@@ -512,7 +512,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     expect(out).toMatch(/git\s+updated/);
     expect(out).toMatch(/npm\s+failed: npm registry down/);
     expect(out).toMatch(/mas\s+unavailable: .*mas not on PATH/);
-    expect(out).toContain('1 backend failed');
+    expect(out).toContain('1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -647,7 +647,7 @@ describe('all update continues within and across backends, and reports (#164)', 
     });
     await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
     expect(stdout()).toMatch(/npm\s+failed: npm registry down/);
-    expect(stdout()).toContain('1 backend failed');
+    expect(stdout()).toContain('1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -759,7 +759,7 @@ describe('all install continues within and across backends, distinguishes alread
     expect(out).toMatch(/npm\s+failed: npm registry down/);
     expect(out).toMatch(/123\s+unavailable/);
     expect(out).toMatch(/appstore\s+unavailable: .*mas not on PATH/);
-    expect(out).toContain('1 installed, 2 failed, 1 unavailable, 1 backend failed');
+    expect(out).toContain('1 installed, 2 failed, 1 unavailable, 1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 
@@ -830,7 +830,7 @@ describe('all install continues within and across backends, distinguishes alread
     await runCommand(allCommand(verb, [brew, npm], store), { rawArgs: [] });
     expect(stdout()).toMatch(/left-pad\s+failed/);
     expect(stdout()).toMatch(/npm\s+failed: npm registry down/);
-    expect(stdout()).toContain('1 failed, 1 backend failed');
+    expect(stdout()).toContain('1 failed, 1 plugin failed');
     expect(process.exitCode).toBe(1);
   });
 

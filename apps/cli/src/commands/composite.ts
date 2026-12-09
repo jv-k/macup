@@ -83,7 +83,7 @@ import { routeOutput, withSpinner } from './spinner';
  */
 export const COMPOSITE_MANIFEST: PluginManifest = {
   id: 'all',
-  displayName: 'All backends',
+  displayName: 'All plugins',
   supportedOS: ['darwin'],
   requires: [],
   configKeys: [],
@@ -295,7 +295,7 @@ async function runCompositeMutation(
   if (total > 0) {
     if (process.stdout.isTTY && !flags.yes) {
       const ans = await confirm({
-        message: `This ${mode}s ${total} package(s) across all backends. Continue?`,
+        message: `This ${mode}s ${total} package(s) across all plugins. Continue?`,
         initialValue: true,
       });
       if (!confirmed(ans)) {

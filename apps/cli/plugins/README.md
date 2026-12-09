@@ -8,7 +8,7 @@ only implementations. Adding a new plugin is typically:
    a `@module` header, and a method that throws carries `@throws`, as
    `src/` does ([coding standards](../../../docs/CODING_STANDARDS.md)).
 2. Import and append it to `BUILTIN_PLUGINS` in
-   [`src/plugins/registry.ts`](../src/plugins/registry.ts), real backends
+   [`src/plugins/registry.ts`](../src/plugins/registry.ts), real plugins
    only. The composite `all` is a host surface built over that list, not a
    member of it (`src/commands/composite.ts`, ADR 0033, ADR 0053).
 3. Write an integration test at `test/integration/plugins/<id>.test.ts` that
@@ -90,8 +90,8 @@ export default brew;
 | `configKeys` | Dotted-path YAML keys in `applist.yaml` that this plugin reads/writes (e.g. `['brew.formulas', 'brew.casks']` or `['npm']`). Two-segment keys resolve to a list nested under a plugin block, and one-segment keys to a top-level list. For a subtyped plugin, derive this from `subtypes` (`SUBTYPES.map((s) => s.configKey)`) rather than declaring it separately. A plugin without subtypes declares it directly. The host reads it: a plugin with at least one key gets `pin`/`unpin`/`skip`/`unskip`. `track`/`untrack` are config mutations handled by the store, not the plugin. |
 | `capabilities` | Declares which operations the plugin implements. Must match the methods actually defined. |
 | `compareVersions` | Optional. Override the default semver comparator for non-semver versioning schemes (brew casks, mas, etc.). |
-| `packageIdentity` | Optional. Map a name to the package it denotes, so a tracked spelling matches the name the backend lists. brew maps `user/tap/foo` to `foo`. Default: the name itself. `init` compares with it and keeps the user's spelling (#170, ADR 0074). |
-| `checkTimeoutMs` | Optional. How long the dashboard's check of this backend may take, in milliseconds, when the default 30 seconds is too short. brew declares `90_000`, since `brew outdated` asks the network. A check that runs past it shows as timed out. See ADR 0084. |
+| `packageIdentity` | Optional. Map a name to the package it denotes, so a tracked spelling matches the name the plugin lists. brew maps `user/tap/foo` to `foo`. Default: the name itself. `init` compares with it and keeps the user's spelling (#170, ADR 0074). |
+| `checkTimeoutMs` | Optional. How long the dashboard's check of this plugin may take, in milliseconds, when the default 30 seconds is too short. brew declares `90_000`, since `brew outdated` asks the network. A check that runs past it shows as timed out. See ADR 0084. |
 | `elevates` | Optional. The operations that need root, each named on its own (`['install', 'update']` for `system`). The host asks for the password once before the run and runs every command those operations issue as `sudo -n <command>`, or `sudo -n env KEY=VALUE <command>` when the call passes an `env`, so that env must hold no secret. The plugin never calls `sudo` itself. A refusal reports each ref as failed and the rest of the run carries on, and a dry run asks for nothing. See ADR 0040 and ADR 0075. |
 
 ## Cross-platform plugins
@@ -108,8 +108,8 @@ running host.
 Plugins should throw `ErrPluginUnavailable` (from `src/errors.ts`) from
 `check()` when their required state isn't met (binary missing, not
 authenticated, etc.). The host's `all` fan-out (`src/commands/composite.ts`)
-catches this and continues with the remaining plugins, so one missing
-backend doesn't abort a bulk operation.
+catches this and continues with the remaining plugins, so one unavailable
+plugin doesn't abort a bulk operation.
 
 Any other errors propagate and abort the current command with exit 1.
 
@@ -136,12 +136,12 @@ defines it (presence is the signal, same as `search`, with no separate
 capabilities flag). `opts` is the same `MutateOptions` the mutation ran under,
 so under `--dry-run` the check prints what it would run and runs nothing,
 like every other mutating verb. brew, npm, and pnpm implement it by running
-their backend's own `doctor` command (`brew doctor`, `npm doctor`,
+the package manager's own `doctor` command (`brew doctor`, `npm doctor`,
 `pnpm doctor`) through the `runUnlessDryRun` helper, which carries that gate.
 
 ## Leaves
 
-A backend with a dependency closure, where listing installs also lists what
+A plugin with a dependency closure, where listing installs also lists what
 was pulled in for them, implements the optional `leaves(ctx, opts?)` method:
 the installed packages a person chose, as `PackageRef[]`, scoped by
 `opts.subtype` the way `list` is. A subtype with no closure answers with
@@ -151,30 +151,30 @@ whose every install is a leaf already (npm, pnpm, pip) declares nothing.
 Presence is the signal, as with `search` and `healthCheck` (ADR 0051). brew
 implements it with `brew leaves` for formulas and the names-only cask listing
 for casks, and turns a non-zero exit into a throw so `init` records a failed
-backend rather than an empty list.
+plugin rather than an empty list.
 
 ## Rollback
 
-A backend that can install a named earlier version implements the optional
+A plugin that can install a named earlier version implements the optional
 `rollback(ctx, ref, version, opts)` method. `macup undo --run` calls it once
 per package in the newest run record, with the version the package had before
 that update run, and reports a package whose plugin lacks the method as not
 reverted (ADR 0078). Build it on `mutateRefs`, so `--dry-run` prints the
 command and a non-zero exit throws `ErrMutateFailed`. npm, pnpm and pip
-implement it. Declare it only when the backend installs the named version
+implement it. Declare it only when the plugin installs the named version
 reliably. Presence is the signal, as with `search`.
 
 ## Uninstall
 
-A backend the bundle back-out can remove from implements the optional
+A plugin the bundle back-out can remove from implements the optional
 `uninstall(ctx, refs, opts)` method. Only the back-out calls it: there is no
 `macup <plugin> uninstall` (ADR 0039). Build it on `mutateRefs`, so
 `--dry-run` prints the command and every ref is attempted. Pass no flag that
-widens what the backend removes, such as `--force`. When the backend refuses a
+widens what the plugin removes, such as `--force`. When the plugin refuses a
 removal by its own rule, pass `mutateRefs` a predicate that recognises the
 refusal, and the failure carries `refused: true` (ADR 0082). `opts.zap` is the
-opt-in for brew's `--zap` on a cask, and every other backend ignores it. A
-backend whose removal needs root names `uninstall` in `elevates`, as appstore
+opt-in for brew's `--zap` on a cask, and every other plugin ignores it. A
+plugin whose removal needs root names `uninstall` in `elevates`, as appstore
 does. Presence is the signal, as with `search`.
 
 ## Kinds for explicit names
@@ -196,10 +196,10 @@ ref, in the same order. The host calls it only under that flag, so `outdated`
 without it runs no extra subprocess. A throw costs this plugin's rows their
 links and never fails the command. Presence is the signal, as with `search`.
 The shared rules live in `src/plugins/changes.ts`: `changesFrom` turns the
-homepage, repository and download URLs a backend reports into the page to
+homepage, repository and download URLs a plugin reports into the page to
 read, with a GitHub source giving its releases page, and `npmViewChanges` is
 the `npm view` lookup npm and pnpm share (ADR 0076). brew reads `brew info --json=v2` and pip reads `pip3 show --verbose`.
-A backend with no page to link but its own description of the update answers
+A plugin with no page to link but its own description of the update answers
 a `title` instead of a `url`: system answers the `softwareupdate` title, and
 the host shows it where a link would go (ADR 0083).
-A backend with nothing to link (appstore, xcode) declares nothing.
+A plugin with nothing to link (appstore, xcode) declares nothing.

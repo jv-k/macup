@@ -465,7 +465,7 @@ describe('doctor — data integrity reads the applist through the store (#147)',
     // A typo'd key with nothing under it yet is the same typo; the read
     // reports the block so the finding does not depend on its contents.
     const section = await runIntegrity([npmWith({})], 'skip:\n  bews: []\npins:\n  all: {}\n');
-    expect(section.results.map((r) => r.label)).toEqual(['Unknown backend', 'Invalid pin']);
+    expect(section.results.map((r) => r.label)).toEqual(['Unknown plugin', 'Invalid pin']);
   });
 });
 

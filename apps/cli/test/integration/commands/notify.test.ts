@@ -97,17 +97,17 @@ describe('the notification text (#88)', () => {
     [
       'an update',
       mutationNotificationText(updateReport),
-      'Updated 3 packages across 2 backends. 2 failed.',
+      'Updated 3 packages across 2 plugins. 2 failed.',
     ],
     [
       'an install',
       mutationNotificationText(installReport),
-      'Installed 1 package across 1 backend. 0 failed.',
+      'Installed 1 package across 1 plugin. 0 failed.',
     ],
     [
       'outdated',
       outdatedNotificationText(outdatedReport),
-      '3 packages outdated across 2 backends. 1 failed.',
+      '3 packages outdated across 2 plugins. 1 failed.',
     ],
   ])('words %s from its report', (_run, text, expected) => {
     expect(text).toBe(expected);
@@ -141,12 +141,12 @@ const NOTIFIER = [
   '-title',
   'macup',
   '-message',
-  'Updated 1 package across 1 backend. 0 failed.',
+  'Updated 1 package across 1 plugin. 0 failed.',
 ];
 const OSASCRIPT = [
   'osascript',
   '-e',
-  'display notification "Updated 1 package across 1 backend. 0 failed." with title "macup"',
+  'display notification "Updated 1 package across 1 plugin. 0 failed." with title "macup"',
 ];
 
 describe('sending the notification (#88)', () => {
@@ -184,7 +184,7 @@ describe('sending the notification (#88)', () => {
     },
   ])('when $when, sends through $channel and hints only when nothing worked', async (row) => {
     const { ctx, run, warn } = contextFor(row);
-    const channel = await sendNotification(ctx, 'Updated 1 package across 1 backend. 0 failed.');
+    const channel = await sendNotification(ctx, 'Updated 1 package across 1 plugin. 0 failed.');
 
     expect(channel).toBe(row.channel);
     expect(run.mock.calls.map(([cmd, args]) => [cmd, ...args])).toEqual(row.calls);

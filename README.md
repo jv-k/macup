@@ -1,13 +1,13 @@
 # macup
 
-One command shows every outdated package on your Mac, and one command updates them. macup puts Homebrew, npm, pnpm, pip, Go, Cargo, the Mac App Store, Xcode, and macOS system updates behind a single interface, and keeps your whole setup in one YAML file you can commit to dotfiles.
+macup installs bundles of apps and tools for your workflows, and keeps every package and app on your Mac up to date from one place. One command shows everything that is outdated, and one command updates it. Homebrew, npm, pnpm, pip, Go, Cargo, the Mac App Store, Xcode, and macOS system updates sit behind a single interface, and your whole setup lives in one YAML file you can commit to dotfiles.
 
 See [docs/README.md](docs/README.md) for the full documentation index.
 
 ## What macup does
 
-- **One view of the whole machine.** `macup outdated` asks every backend at once and shows the answer in one pane. A backend that cannot answer is reported, so a broken probe never looks like a clean result.
-- **Nine backends, one vocabulary.** Every backend takes the same `list`, `install`, and `update`, and `macup all update` runs them together. A failure in one backend does not stop the others.
+- **One view of the whole machine.** `macup outdated` asks every plugin at once and shows the answer in one pane. A plugin that cannot answer is reported, so a broken probe never looks like a clean result.
+- **Nine plugins, one vocabulary.** Every plugin takes the same `list`, `install`, and `update`, and `macup all update` runs them together. A failure in one plugin does not stop the others.
 - **Your setup in one file.** `applist.yaml` records what you track. Commit it, and a new Mac is `macup all install` away. `macup init` writes the first version from what is already installed, and edits keep your comments.
 - **Updates you control.** Pin a package to a maximum version, or skip it. A held package never blocks the rest of the run.
 - **Nothing runs unseen.** `--dry-run` prints every command and runs none of them. A system-wide update asks before it starts.
@@ -16,7 +16,7 @@ See [docs/README.md](docs/README.md) for the full documentation index.
 - **A shell that tells you.** `eval "$(macup init zsh)"` checks once per session in the background. It prints one line when something is outdated and nothing when the machine is current.
 - **Self-diagnosis.** `macup doctor` checks the environment, the plugins, the config, the backup data, and the shell integration, then reports what to fix.
 - **Completions that stay correct.** zsh, bash, and fish completions are generated from the plugin manifests, so they always match the commands you have.
-- **One file to add a backend.** A new package manager is one plugin file and one registry line. Help, completions, and the `all` composite pick it up with no other edit.
+- **One file to add a plugin.** A new package manager is one plugin file and one registry line. Help, completions, and the `all` composite pick it up with no other edit.
 
 <p align="center">
   <img src="img/screenshot.png" alt="macup --help" width="640">
@@ -124,7 +124,7 @@ macup ships with 9 built-in plugins, plus the composite `all` that runs across t
 
 A top-level `macup outdated` shows outdated packages across every available plugin in one pane (add `--json` for machine-readable output).
 
-`macup diff` shows the drift between your applist and the machine: for each backend, what is installed but not tracked and what is tracked but not installed, with the command that resolves each. It writes nothing, and exits 1 when there is drift, so a script can gate on it (add `--json` for machine-readable output).
+`macup diff` shows the drift between your applist and the machine: for each plugin, what is installed but not tracked and what is tracked but not installed, with the command that resolves each. It writes nothing, and exits 1 when there is drift, so a script can gate on it (add `--json` for machine-readable output).
 
 Every plugin that tracks packages (all except `xcode`, `system` and `all`) also supports `pin`, `unpin`, `skip`, `unskip` for packages tracked in your config.
 
@@ -147,7 +147,7 @@ plugins: 8 / 10 available  (platform: darwin)
 
 ### Adding a plugin
 
-See [`apps/cli/plugins/README.md`](apps/cli/plugins/README.md) for the authoring contract. Adding a new backend is one file in `apps/cli/plugins/` plus one registry line. A backend that tracks packages also adds its applist key to `apps/cli/src/config/schema.ts`.
+See [`apps/cli/plugins/README.md`](apps/cli/plugins/README.md) for the authoring contract. Adding a new plugin is one file in `apps/cli/plugins/` plus one registry line. A plugin that tracks packages also adds its applist key to `apps/cli/src/config/schema.ts`.
 
 ## Configuration
 

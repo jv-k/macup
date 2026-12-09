@@ -636,7 +636,7 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     .map((o) => paint(o, `${counts.get(o)} ${STYLE[o].word}`));
   if (backendsFailed > 0) {
     parts.push(
-      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'backend' : 'backends'} failed`),
+      paint('failed', `${backendsFailed} ${backendsFailed === 1 ? 'plugin' : 'plugins'} failed`),
     );
   }
   line(`  ${table.dryRun ? 'Dry run: ' : ''}${parts.join(', ')}`);

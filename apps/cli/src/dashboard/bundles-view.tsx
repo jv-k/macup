@@ -643,7 +643,7 @@ export function BundlePreviewBody({
       glyph: spinner,
       role: 'muted',
       title: `Planning ${PREVIEW_ACTION[state.verb].toLowerCase()} ${state.name}`,
-      why: 'Resolving the bundle and checking each backend. Nothing runs until you confirm it.',
+      why: 'Resolving the bundle and checking each plugin. Nothing runs until you confirm it.',
       keys: [{ key: 'esc', action: 'Cancel' }],
     };
     return <Blank state={planning} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />;

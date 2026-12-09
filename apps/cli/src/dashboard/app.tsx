@@ -288,7 +288,7 @@ function TabBar({
 /** Each column's head. */
 const HEADS: Readonly<Record<ColumnId, string>> = {
   name: 'Name',
-  backend: 'Backend',
+  backend: 'Plugin',
   installed: 'Installed',
   latest: 'Latest',
   pin: 'Pin',

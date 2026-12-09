@@ -44,8 +44,8 @@ macup init --dry-run   # see what it found
 macup init             # write it
 ```
 
-It asks each available backend what is installed and records the names under
-the matching applist key. A backend you do not have is skipped, not an error.
+It asks each available plugin what is installed and records the names under
+the matching applist key. A plugin you do not have is skipped, not an error.
 
 Running it again adds only what is new: it merges into the file rather than
 replacing it, so pins, skip lists, and your own comments survive. If the applist
@@ -66,7 +66,7 @@ untracks what is no longer there, after showing you the list.
 ### Open the dashboard
 
 Run `macup` with no arguments. It opens the dashboard: every package you track,
-across every backend, with the verbs one key away.
+across every plugin, with the verbs one key away.
 
 ```bash
 macup
@@ -81,7 +81,7 @@ The dashboard is the front door for exploring.
 
 ### See what is outdated
 
-One command checks every backend and prints a single summary.
+One command checks every plugin and prints a single summary.
 
 ```bash
 macup outdated

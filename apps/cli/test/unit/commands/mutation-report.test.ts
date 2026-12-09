@@ -435,7 +435,7 @@ describe('renderText', () => {
     const text = renderText(buildMutationReport('update', EVERY_UPDATE_OUTCOME));
     expect(text).toMatch(/pnpm\s+failed: pnpm: global bin dir not found/);
     expect(text).toMatch(/appstore\s+unavailable: mas not on PATH/);
-    expect(text).toContain('1 updated, 1 failed, 1 unavailable, 1 backend failed');
+    expect(text).toContain('1 updated, 1 failed, 1 unavailable, 1 plugin failed');
   });
 
   it('names a dry run in its totals and gives each planned package its own word', () => {

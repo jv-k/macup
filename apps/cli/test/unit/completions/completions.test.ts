@@ -67,11 +67,12 @@ describe('generateZshCompletions', () => {
     expect(out).toContain('_macup()');
   });
 
-  it('groups plugins under a "backend" heading, the glossary term (#192)', () => {
-    // CONTEXT.md avoids "package manager" for a plugin: not every backend is
-    // one. The heading is the text zsh shows above the plugin group.
-    expect(out).toContain("_describe -t plugins 'backend' plugins");
+  it('groups plugins under a "plugin" heading, the glossary term (#192)', () => {
+    // CONTEXT.md retires "backend" and avoids "package manager": not every
+    // plugin drives one. The heading is the text zsh shows above the group.
+    expect(out).toContain("_describe -t plugins 'plugin' plugins");
     expect(out).not.toContain("'package manager'");
+    expect(out).not.toContain("'backend'");
   });
 
   it('offers the shells to the commands that take one', () => {

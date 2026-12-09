@@ -4,7 +4,7 @@ exports[`package table draws the table checking 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  ALL 5 ◐   BREW 3 ◐    NPM 1 ◐    PNPM 1 ◐    PIP 0 ◐    GO 0 ◐    CARGO 0 ◐    APPSTORE 0 ◐    XCODE ◐   …        │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│      Name                                                   Backend   Installed  Latest     Pin     State            │
+│      Name                                                   Plugin    Installed  Latest     Pin     State            │
 │  ❯   git                                                    brew      …          …                  ◐ Checking       │
 │      ripgrep                                                brew      …          …                  ◐ Checking       │
 │      iterm2                                                 brew      …          …                  ◐ Checking       │
@@ -22,7 +22,7 @@ exports[`package table draws the table checking 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git   ◐ Checking                                                                                                    │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ◐ Checking 9 of 9 backends…                                                                                          │
+│ ◐ Checking 9 of 9 plugins…                                                                                           │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -50,7 +50,7 @@ exports[`package table draws the table loaded 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  git  2.40.0 → 2.43.0   ↑ Outdated                                                                                   │
 │  Tracked in the applist under brew formulas                                                                          │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  i Install  t Untrack  s Search  a Installed        ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "
@@ -78,7 +78,7 @@ exports[`package table draws the table failed 1`] = `
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
 │  turbo   ✖ Failed                                                                                                    │
 │  The pnpm check failed. Press r to check again. Fixture miss: pnpm list -g --json. Add a fixture or adjust the…      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                     │
 │ tab Next  ↑↓ Move  space Mark  / Filter  u Update  U All  i Install  t Untrack  r Check  a Installed  ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "

@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-**macup** is a unified CLI for tracking and updating packages + apps on macOS. It aggregates Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
+**macup** is a unified CLI that installs bundles of packages for your workflows, and keeps every package on your Mac up to date from one place. It aggregates Homebrew, npm, pnpm, pip, Go and Cargo globals, the Mac App Store, Xcode, and system updates behind a single consistent interface, with a declarative YAML config that makes a developer's package setup portable and reproducible.
 
 ### 1.1 Elevator pitch
 

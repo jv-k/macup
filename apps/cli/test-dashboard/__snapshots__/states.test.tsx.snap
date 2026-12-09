@@ -4,16 +4,16 @@ exports[`the doctor tab shows the system box and the doctor sections, and r runs
 "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ …   NPM 1    PNPM 1 ✖    PIP 0 ✖    GO 0 ✖    CARGO 0 ✖    APPSTORE 0    XCODE    SYSTEM    BUNDLES   DOCTOR       │
 │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────── │
-│  ╭─ SYSTEM ─────────────────────────╮                                                                                │
-│  │ macOS     macOS 15.1 (24B83)     │                                                                                │
-│  │ Model     Mac16,11               │                                                                                │
-│  │ Chip      Apple M4 Pro (arm64)   │                                                                                │
-│  │ Memory    24 GB                  │                                                                                │
-│  │ Disk      412 GB free of 994 GB  │                                                                                │
-│  │ Shell     /bin/zsh               │                                                                                │
-│  │ macup     1.0.0                  │                                                                                │
-│  │ Backends  brew 4.4.6, npm 10.9.0 │                                                                                │
-│  ╰──────────────────────────────────╯                                                                                │
+│  ╭─ SYSTEM ────────────────────────╮                                                                                 │
+│  │ macOS    macOS 15.1 (24B83)     │                                                                                 │
+│  │ Model    Mac16,11               │                                                                                 │
+│  │ Chip     Apple M4 Pro (arm64)   │                                                                                 │
+│  │ Memory   24 GB                  │                                                                                 │
+│  │ Disk     412 GB free of 994 GB  │                                                                                 │
+│  │ Shell    /bin/zsh               │                                                                                 │
+│  │ macup    1.0.0                  │                                                                                 │
+│  │ Plugins  brew 4.4.6, npm 10.9.0 │                                                                                 │
+│  ╰─────────────────────────────────╯                                                                                 │
 │                                                                                                                      │
 │  ENVIRONMENT                                                                                                         │
 │  ✔ node  v22.11.0                                                                                                    │
@@ -38,7 +38,7 @@ exports[`the doctor tab shows the system box and the doctor sections, and r runs
 │                                                                                                                      │
 │                                                                                                                      │
 │                                                                                                                      │
-│ ! Checked 5 backends, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                    │
+│ ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                     │
 │ tab Next  shift+tab Back  ↑↓ Scroll  r Run again                                                      ? Help  q Quit │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 "

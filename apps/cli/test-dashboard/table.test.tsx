@@ -40,13 +40,13 @@ describe('package table', () => {
       // Columns measured in terminal cells, by Bun's own width table.
       const cellsTo = (line: string, text: string) =>
         Bun.stringWidth(line.slice(0, line.indexOf(text)));
-      const at = lines.findIndex((l) => l.includes('Backend'));
+      const at = lines.findIndex((l) => l.includes('Plugin'));
       const head = lines[at] as string;
       const rows = lines.slice(at + 1).filter((l) => / (brew|npm|pnpm) .*◐ Checking/.test(l));
       expect(rows.map((l) => l.match(/(漢字|🎉)/)?.[1]).filter(Boolean)).toEqual(['漢字', '🎉']);
       for (const row of rows) {
         const backend = row.match(/ (brew|npm|pnpm) /)?.[1] as string;
-        expect(cellsTo(row, ` ${backend} `) + 1, row).toBe(cellsTo(head, 'Backend'));
+        expect(cellsTo(row, ` ${backend} `) + 1, row).toBe(cellsTo(head, 'Plugin'));
         expect(cellsTo(row, '◐ Checking'), row).toBe(cellsTo(head, 'State'));
       }
     } finally {
@@ -60,11 +60,11 @@ describe('package table', () => {
       await view.answer();
       view.hold();
       await view.press(() => view.mockInput.pressKey('r'));
-      expect(view.captureCharFrame()).toContain('Checking 9 of 9 backends');
+      expect(view.captureCharFrame()).toContain('Checking 9 of 9 plugins');
       expect(view.captureCharFrame()).not.toContain('Outdated');
 
       await view.answer();
-      expect(view.captureCharFrame()).toContain('Checked 5 backends, 5 outdated');
+      expect(view.captureCharFrame()).toContain('Checked 5 plugins, 5 outdated');
     } finally {
       await view.dispose();
     }

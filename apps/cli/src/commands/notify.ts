@@ -49,7 +49,7 @@ export function mutationNotificationText(report: MutationReport): string {
   ).length;
   const failed = report.packages.filter((p) => p.outcome === 'failed').length + failedBackends;
   const verb = report.mode === 'install' ? 'Installed' : 'Updated';
-  return `${verb} ${counted(changed.length, 'package')} across ${counted(backends, 'backend')}. ${failed} failed.`;
+  return `${verb} ${counted(changed.length, 'package')} across ${counted(backends, 'plugin')}. ${failed} failed.`;
 }
 
 /**
@@ -59,7 +59,7 @@ export function mutationNotificationText(report: MutationReport): string {
 export function outdatedNotificationText(report: OutdatedReport): string {
   const backends = report.plugins.filter((p) => p.outdated.length > 0).length;
   const failed = report.plugins.filter((p) => p.checkFailed).length;
-  return `${counted(report.totalOutdated, 'package')} outdated across ${counted(backends, 'backend')}. ${failed} failed.`;
+  return `${counted(report.totalOutdated, 'package')} outdated across ${counted(backends, 'plugin')}. ${failed} failed.`;
 }
 
 // AppleScript string literal: backslashes and double quotes escaped, so the

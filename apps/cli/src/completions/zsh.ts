@@ -155,7 +155,7 @@ ${globalSpecs}
 
   case $state in
     (plugin)
-      _describe -t plugins 'backend' plugins
+      _describe -t plugins 'plugin' plugins
       _describe -t commands 'command' commands
       ;;
     (command)

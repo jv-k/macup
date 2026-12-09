@@ -6,7 +6,7 @@ description: The full-screen view macup opens when you run it with no arguments 
 # The dashboard
 
 Run `macup` with no arguments in a terminal and it opens the dashboard: every
-package you track, across every backend, with the verbs one key away.
+package you track, across every plugin, with the verbs one key away.
 
 ```bash
 # Open the dashboard
@@ -17,7 +17,7 @@ The dashboard runs inside the compiled `macup` binary, which every install
 channel ships. A command that names a verb, such as `macup brew update`, never
 opens it.
 
-The dashboard only shows backends that are available on this machine: they are
+The dashboard only shows plugins that are available on this machine: they are
 built in, their `supportedOS` includes your platform, and their required
 binaries are on `PATH` (see [How macup works](/docs/concepts/how-it-works)).
 Check availability with:
@@ -40,23 +40,23 @@ In scripts, call a command directly instead.
 
 ## The layout
 
-- **The tab bar.** An `ALL` tab, one tab for each available backend with the
+- **The tab bar.** An `ALL` tab, one tab for each available plugin with the
   number of packages it tracks, and a `DOCTOR` tab. Tab and Shift-Tab move
   between them. A mark after a tab's count says how its check went: `◐` while
   it runs, `✖` when it failed, `◷` when it timed out, and `!` when the
-  backend's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
-  while any backend is checking, failed or timed out.
+  plugin's command is not installed. The `ALL` tab shows `◐`, `✖` or `◷`
+  while any plugin is checking, failed or timed out.
 - **The package table.** One row for each tracked package: its name, the
   installed version, the latest version when it is outdated, its pin, and its
-  state. The `ALL` tab adds a backend column. Press `a` to show everything the
-  backend has installed instead, tracked or not.
+  state. The `ALL` tab adds a plugin column. Press `a` to show everything the
+  plugin has installed instead, tracked or not.
 - **The detail strip.** The package at the cursor, its version change, and
   where it is tracked.
 - **The activity line.** What macup is doing now. Once the checks answer, it
-  counts the backends checked and the outdated packages, then names each
-  backend that failed or timed out, such as
-  `Checked 5 backends, 5 outdated. 1 failed: pnpm.` While a verb runs it
-  opens into a drawer that shows the backend's own output.
+  counts the plugins checked and the outdated packages, then names each
+  plugin that failed or timed out, such as
+  `Checked 5 plugins, 5 outdated. 1 failed: pnpm.` While a verb runs it
+  opens into a drawer that shows the plugin's own output.
 
 A table longer than the terminal scrolls only when the cursor would leave the
 view, and keeps two rows in view above and below the cursor. Its top rule then
@@ -68,9 +68,9 @@ press `o` a third time to close it. While it is scrolled back, it holds its
 place as output arrives, its last row counts the lines that arrived since, such
 as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
 
-Your tracked packages show at once, read from the applist. Every backend is
+Your tracked packages show at once, read from the applist. Every plugin is
 then checked in parallel, and each tab shows that it is checking until its
-backend answers.
+plugin answers.
 
 The dashboard fits the terminal you give it. As the terminal gets smaller it
 drops table columns first, then the detail strip, then the tab badges. As it
@@ -81,17 +81,17 @@ a wide terminal shows each name and version whole.
 
 A panel with nothing in it says why, and names the key that helps:
 
-- **Checking.** The backend has not answered yet. Its rows show at once from
+- **Checking.** The plugin has not answered yet. Its rows show at once from
   the applist, and the tab fills in when the check lands.
-- **Nothing tracked.** The applist tracks no package for this backend yet.
+- **Nothing tracked.** The applist tracks no package for this plugin yet.
   Press `a` to see what is installed, or `s` to search for something to track.
-- **Not available.** The backend's command is not on `PATH`. Install it, or
-  remove the backend from the applist.
+- **Not available.** The plugin's command is not on `PATH`. Install it, or
+  remove the plugin from the applist.
 - **Check failed.** The check ran and failed. The panel says what failed,
-  then the backend's own message.
+  then the plugin's own message.
 - **Timed out.** The check took longer than its limit: 90 seconds for
   Homebrew, whose check asks the network about every package, and 30 seconds
-  for every other backend. A timed-out check is not a failure, and `r`
+  for every other plugin. A timed-out check is not a failure, and `r`
   checks it again.
 - **No updates available.** The System tab has nothing pending.
 
@@ -103,7 +103,7 @@ nothing to show, such as `No results` or `No output yet`.
 The `DOCTOR` tab runs the same checks as `macup doctor` and shows the result
 in place of the table. A box at the top lists the machine's facts: macOS, the
 model and chip, memory, free disk, the shell, the macup version, and the
-version of each backend. Under it, each section of the doctor's report lists
+version of each plugin. Under it, each section of the doctor's report lists
 its findings, with a hint under a finding that has one, and a last line
 counts them. The arrow keys scroll a report taller than the terminal, and `r`
 runs the checks again.
@@ -120,14 +120,14 @@ runs the checks again.
 | `end` `G`     | Jump to the last row                                         |
 | `space`       | Mark the row at the cursor, or unmark it                     |
 | `u`           | Update the marked rows, or the row at the cursor             |
-| `U`           | Update everything on this tab (`ALL` updates every backend)  |
+| `U`           | Update everything on this tab (`ALL` updates every plugin)  |
 | `i`           | Install the marked rows, or the row at the cursor            |
 | `t`           | Track the marked rows, or untrack them after you confirm     |
 | `/`           | Filter the table by a part of the package name               |
-| `s`           | Search the backend's registry and track what you find        |
+| `s`           | Search the plugin's registry and track what you find        |
 | `a`           | Switch between tracked packages and everything installed     |
 | `o`           | Open the output drawer, scroll it, then close it             |
-| `r`           | Check every backend again, or run the doctor tab again       |
+| `r`           | Check every plugin again, or run the doctor tab again       |
 | `?`           | Open or close the help, which lists every key                |
 | `esc`         | Close the search or the help, clear the filter, or go back   |
 | `q`           | Quit                                                         |
@@ -139,13 +139,13 @@ key cap on a slight background. The `mono` theme draws it in bold between
 brackets instead.
 
 One verb runs at a time. While it runs, the table moves its cursor to the
-package being changed, and the drawer streams the backend's output.
+package being changed, and the drawer streams the plugin's output.
 
 ## Track what you already have
 
-Press `a` on the `ALL` tab or on a backend's tab to see everything the backend
+Press `a` on the `ALL` tab or on a plugin's tab to see everything the plugin
 has installed, tracked or not. A bullet marks the rows the applist tracks, as
-`macup <backend> list --all` marks them. Press `a` again to go back to the
+`macup <plugin> list --all` marks them. Press `a` again to go back to the
 tracked packages. Xcode and System track nothing, so their tabs do not offer
 `a` or `t`.
 
@@ -164,7 +164,7 @@ Enter to keep it and move through the rows, or `esc` to clear it.
 
 ## Search and track
 
-Press `s` to open the search overlay. On the `ALL` tab, or on a backend with
+Press `s` to open the search overlay. On the `ALL` tab, or on a plugin with
 subtypes such as Homebrew's formulas and casks, it first asks where to search.
 Type a name and press Enter, and the results replace the table, each name
 with its description beside it, or `Tracked` when the applist already tracks
@@ -188,6 +188,6 @@ changed nothing prints nothing.
 To see the same picture without opening the dashboard, use the command line:
 
 ```bash
-macup outdated        # outdated packages across every backend
+macup outdated        # outdated packages across every plugin
 macup all update      # update everything, with a confirmation first
 ```

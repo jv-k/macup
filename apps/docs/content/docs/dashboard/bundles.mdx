@@ -1,0 +1,22 @@
+---
+title: Bundles
+description: See, install, update and back out bundles on the BUNDLES tab of the dashboard.
+---
+
+# Bundles
+
+![The BUNDLES tab with the three starter bundles, their package counts and their state](/dashboard/bundles.png)
+
+The `BUNDLES` tab lists every bundle macup can see: where it is defined, how
+many of its packages are installed or outdated, and whether the applist adopts
+it. Press Enter, or click a row and press Enter, to open a bundle as a table
+of its packages, and `esc` goes back.
+
+On the bundle table or in an open bundle, `alt+i` installs the bundle, `alt+u`
+updates it, and `alt+x` backs it out. Install and back-out show a preview
+first: what each package would get, where the bundle is defined, and what the
+run does to the applist. Enter runs an install. A back-out takes `y`, because
+a bare Enter never removes software. `esc` drops either with nothing run.
+The run's output streams into the drawer.
+
+See [Bundles](/docs/guides/bundles) for what a bundle is and how to write one.

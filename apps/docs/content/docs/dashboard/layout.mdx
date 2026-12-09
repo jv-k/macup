@@ -1,0 +1,77 @@
+---
+title: The layout
+description: The parts of the dashboard, and what a panel says when it has nothing to show.
+---
+
+# The layout
+
+![The dashboard on the Homebrew tab, with the tab bar at the top, the package table, the Selected card, the activity line and the hint line](/dashboard/overview.png)
+
+- **The tab bar.** An `ALL` tab, one tab for each available plugin, and a
+  `BUNDLES` tab. Tab and Shift-Tab move between them, and a click opens one.
+  Where the tabs do not fit, `‹2` and `3›` at the ends count the hidden ones,
+  and a click on either opens the nearest. Buttons at the bar's right end open
+  the Refresh menu and the Info, Doctor, System, Help and About windows. They
+  take only the room the tabs leave, and show their keys alone (`R`, `D`, `S`,
+  `?`, `A`, each pressed with `Alt`) where their names do not fit. A mark
+  after a tab's name says how its check went: a spinner while it runs, `↓3`
+  when three packages in its Tracked section have an update, and `✔` when
+  every one is current. Xcode
+  and System track nothing, so their mark counts every update they list, and
+  the `ALL` tab's mark counts what Update all would update. A tab whose check
+  failed or timed out shows no mark, and the activity line names it.
+- **The package table.** One row for each tracked package: its name, the
+  installed version, the latest version when it is outdated, its pin, and its
+  state. The `ALL` tab adds a plugin column. Press `alt+a`, or click
+  `All installed` in the card's header, to show everything the plugin has
+  installed instead, tracked or not. A click on a row moves the cursor to it.
+- **The Selected card.** The package at the cursor, its version change, and
+  where it is tracked.
+- **The activity line.** What macup is doing now. Once the checks answer, it
+  counts the plugins checked and the outdated packages, then names each
+  plugin that failed or timed out, such as
+  `Checked 5 plugins, 5 outdated. 1 failed: pnpm.` While an install runs it
+  opens into a drawer that shows the plugin's own output.
+
+A table longer than the terminal scrolls only when the cursor would leave the
+view, and keeps two rows in view above and below the cursor. Its top rule then
+says which rows show, such as `12–30 of 214`.
+
+The drawer follows the newest output until you scroll it. Press `alt+o` to
+open it, press `alt+o` again to scroll it with the same keys that move the
+cursor, and press `alt+o` a third time to close it. While it is scrolled back, it holds its
+place as output arrives, its last row counts the lines that arrived since, such
+as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
+
+Your tracked packages show at once, read from the applist. Every plugin is
+then checked in parallel, and each tab shows that it is checking until its
+plugin answers. While the first checks run, a loading card lists each
+plugin with a spinner, then the time its check took, and closes by itself
+once every plugin has answered. Escape closes it sooner.
+
+The dashboard fits the terminal you give it. As the terminal gets smaller it
+drops table columns first, then the Selected card, then the tab badges. As it
+gets wider, the name and version columns grow to fit their longest entry, so
+a wide terminal shows each name and version whole.
+
+## When a panel has nothing to show
+
+A panel with nothing in it says why, and names the key that helps:
+
+- **Checking.** The plugin has not answered yet. Its rows show at once from
+  the applist, and the tab fills in when the check lands.
+- **Nothing tracked.** The applist tracks no package for this plugin yet.
+  Press `alt+a` to see what is installed, or `alt+s` to search for something
+  to track.
+- **Not available.** The plugin's command is not on `PATH`. Install it, or
+  remove the plugin from the applist.
+- **Check failed.** The check ran and failed. The panel says what failed,
+  then the plugin's own message.
+- **Timed out.** The check took longer than its limit: 90 seconds for
+  Homebrew, whose check asks the network about every package, and 30 seconds
+  for every other plugin. A timed-out check is not a failure, and `alt+r`
+  checks it again.
+- **No updates available.** The System tab has nothing pending.
+
+The search, the filter and the output drawer say the same when they have
+nothing to show, such as `No results` or `No output yet`.

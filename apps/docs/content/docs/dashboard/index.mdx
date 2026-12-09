@@ -1,0 +1,80 @@
+---
+title: The dashboard
+description: The full-screen view macup opens when you run it with no arguments in a terminal.
+---
+
+# The dashboard
+
+Run `macup` with no arguments in a terminal and it opens the dashboard: every
+package you track, across every plugin, with the verbs one key away. Typing
+filters the table at once, so every shortcut is `Alt` with a key, such as
+`alt+u` to update. See [Keys](/docs/dashboard/keys) for the one setting Terminal.app and
+iTerm2 need.
+
+![The dashboard on the Homebrew tab: four tracked formulas, two of them outdated, with the Selected card and the hint line below the table](/dashboard/overview.png)
+
+```bash
+# Open the dashboard
+macup
+```
+
+With no applist yet, the dashboard opens with the first-run wizard on top. See
+[First run](/docs/getting-started/first-run).
+
+The dashboard runs inside the compiled `macup` binary, which every install
+channel ships. A command that names a verb, such as `macup brew update`, never
+opens it.
+
+The dashboard only shows plugins that are available on this machine: they are
+built in, their `supportedOS` includes your platform, and their required
+binaries are on `PATH` (see [How macup works](/docs/concepts/how-it-works)).
+Check availability with:
+
+```bash
+# List every built-in plugin and whether it's available here
+macup plugins
+```
+
+## In this section
+
+- [The layout](/docs/dashboard/layout): the tab bar, the package table, the
+  Selected card and the activity line, and what an empty panel says.
+- [Packages](/docs/dashboard/packages): the Actions menu, updates, tracking
+  what you already have, the filter and the search.
+- [Bundles](/docs/dashboard/bundles): the `BUNDLES` tab.
+- [Windows](/docs/dashboard/windows): Doctor, System, Help, About and Update.
+- [Keys](/docs/dashboard/keys): every key, and the `Alt` setting a Mac
+  terminal needs.
+- [Colour themes](/docs/dashboard/themes): the themes and how to change one.
+
+## Without a terminal
+
+If stdin or stdout is not a terminal (piped, redirected, or in CI), the
+dashboard does not open. macup prints a one-line hint and exits 0:
+
+```text
+macup — N plugin(s). Run with --help or a command.
+```
+
+In scripts, call a command directly instead. `macup setup`, which opens the
+[first-run wizard](/docs/getting-started/first-run) over the dashboard, exits 1
+with an error instead, because it names something only a terminal can show.
+
+## Updates that need root
+
+When a verb needs administrator rights, the dashboard steps aside, `sudo` asks
+for your password on the normal screen, and the dashboard comes back. macup
+never reads the password.
+
+## When you quit
+
+When you quit, the dashboard prints a report of what the session changed to
+your scrollback, in the same form as the command line's report. A session that
+changed nothing prints nothing.
+
+To see the same picture without opening the dashboard, use the command line:
+
+```bash
+macup outdated        # outdated packages across every plugin
+macup all update      # update everything, with a confirmation first
+```

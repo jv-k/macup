@@ -1,0 +1,38 @@
+---
+title: Windows
+description: Doctor, System, Help, About and Update, the floating windows of the dashboard.
+---
+
+# Windows
+
+Doctor, System, Help, About and Update open in floating windows: cards
+centred over the dashboard, with a shadow and the dashboard dimmed behind
+them. `esc`, `q` or a click outside a window closes it, and only the top window
+takes keys. A window takes no filter text, so its keys need no `Alt`. The hint
+line at the foot shows the open window's keys.
+
+![The Help window open over the dashboard, which is dimmed behind it](/dashboard/help.png)
+
+- Doctor (`alt+D`) runs the same checks as `macup doctor`. A summary line
+  comes first, then each section of the report under a heading that counts its
+  checks, with a fix under each finding that has one. `r` runs the checks
+  again.
+- System (`alt+S`) lists the machine's facts: macOS, the model and chip,
+  memory, free disk, the shell, the macup version, and the version of each
+  plugin.
+- Help (`alt+?`) starts with a few paragraphs about macup and how the keys
+  work, then lists every key, grouped as the key map groups them.
+- About (`alt+A`) shows macup's version, its author, its homepage and its
+  licence.
+- Update opens when `alt+u` or `alt+U` starts an update. Each step has a heading
+  with its place in the run, the package, the version change and the plugin,
+  then the plugin's output, then the result. A summary closes the run. The
+  window follows new output until you scroll back, and `G` follows it again.
+  When the run ends, `y` or the Copy to clipboard button copies the run as
+  plain text.
+
+Doctor, Help and Update page their lines. A status row says which lines show,
+such as `Lines 35 → 47 / 47`. The arrow keys, `j` and `k`, `pgup` and
+`pgdn`, `space`, `g`, `G` and the mouse wheel move through them.
+
+![The Update window after two formulas were updated, with a heading for each step, a summary and the Copy to clipboard button](/dashboard/update.png)

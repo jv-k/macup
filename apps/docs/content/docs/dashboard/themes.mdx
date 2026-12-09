@@ -1,0 +1,28 @@
+---
+title: Colour themes
+description: The colour themes of the dashboard and how to change one.
+---
+
+# Colour themes
+
+The dashboard draws in Monokai Modern by default, on its own dark background.
+Pass `--theme <name>`, or set `ui.theme` in the applist, to choose another:
+
+- `monokai-modern`, `monokai` (Monokai Classic), `monokai-machine`,
+  `monokai-octagon` and `monokai-ristretto`
+- `dracula` and `tokyo-night`
+- `nord`, `one-dark`, `solarized-dark` and `high-contrast`
+- `basic`, which uses the terminal's own colours, and `mono`, which uses none
+
+The Monokai themes, Dracula and Tokyo Night paint their own background, so
+their text keeps a contrast of 4.5:1 or more on any terminal. The others draw
+on the terminal's background. On a terminal without 24-bit colour, the
+dashboard picks the nearest of the 256 colours.
+
+Press `alt+c` in the dashboard for the next theme and `alt+C` for the
+previous one.
+The new theme's name shows in the middle of the screen, and the dashboard saves
+it as `ui.theme` in the applist. A theme chosen with `--theme` lasts for that
+run only, so the dashboard saves nothing then.
+
+![The dashboard after alt+c, with the new theme name Monokai Classic in the middle of the screen](/dashboard/theme.png)

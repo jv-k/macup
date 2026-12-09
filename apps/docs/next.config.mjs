@@ -16,7 +16,8 @@ const config = {
   },
   // Installation, quick-start, and the-wizard moved from guides/ into the
   // getting-started/ section, and the dashboard page replaced the-wizard
-  // (#250). Redirect the old URLs so external links survive.
+  // (#250). The dashboard page then became a section of its own. Redirect the
+  // old URLs so external links survive.
   async redirects() {
     const moved = ['installation', 'quick-start'];
     return [
@@ -25,9 +26,13 @@ const config = {
         destination: `/docs/getting-started/${slug}`,
         permanent: true,
       })),
-      ...['/docs/guides/the-wizard', '/docs/getting-started/the-wizard'].map((source) => ({
+      ...[
+        '/docs/guides/the-wizard',
+        '/docs/getting-started/the-wizard',
+        '/docs/getting-started/the-dashboard',
+      ].map((source) => ({
         source,
-        destination: '/docs/getting-started/the-dashboard',
+        destination: '/docs/dashboard',
         permanent: true,
       })),
       {

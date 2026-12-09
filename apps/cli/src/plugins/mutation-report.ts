@@ -608,9 +608,9 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     if (plugin.status === 'ran') continue;
     const style = STYLE[plugin.status];
     if (plugin.status === 'disabled') {
-      const n = table.packages.filter(
-        (p) => p.pluginId === plugin.pluginId && p.outcome === 'disabled',
-      ).length;
+      // Every package of the plugin, whatever its outcome: `undo --run` gives
+      // them `not-reverted`, and the line must still count them.
+      const n = table.packages.filter((p) => p.pluginId === plugin.pluginId).length;
       line(`  ${paint('disabled', style.glyph)} ${muted(disabledLine(plugin.pluginId, n))}`);
       continue;
     }

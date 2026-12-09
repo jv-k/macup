@@ -50,7 +50,7 @@ export interface TableBlankInput {
   readonly trackable: boolean;
   /** The spinner frame to draw while a check runs. */
   readonly spinner: string;
-  /** Whether the applist disables every plugin this machine has (ADR 0099). */
+  /** Whether the applist disables every plugin this OS supports (ADR 0099). */
   readonly everyDisabled?: boolean;
 }
 

@@ -19,7 +19,7 @@ import { type UndoRunDeps, runUndoRun } from '../../../src/commands/undo-run';
 import { RunStore } from '../../../src/config/runs';
 import { ErrUsage } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
-import { exitCodeFor } from '../../../src/plugins/mutation-report';
+import { exitCodeFor, renderText } from '../../../src/plugins/mutation-report';
 import type { ExecRunner, Logger, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
@@ -218,6 +218,9 @@ describe('undo --run (#252)', () => {
       },
     ]);
     expect(report && exitCodeFor(report)).toBe(1);
+    expect(report && renderText(report)).toContain(
+      'skipping 1 package in npm: the plugin is disabled',
+    );
     expect(exec.calls).toEqual([]);
     expect(await runs.latest()).not.toBeNull();
   });

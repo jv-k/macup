@@ -183,3 +183,19 @@ describe('bundle diff on a Dangling bundle (#434)', () => {
     expect(r.stderr).not.toContain('does not resolve');
   });
 });
+
+describe('bundle diff with a disabled target (ADR 0099)', () => {
+  it('asks the disabled plugin nothing and says it is disabled', async () => {
+    await cli.put(cli.applistPath, { bundles: ['dev'], plugins: { disabled: ['appstore'] } });
+    await cli.put(cli.bundleFile('dev'), {
+      brew: { formulas: ['jq'] },
+      appstore: { '409183694': 'Keynote' },
+    });
+    const machine = new MachineRunner({ formulas: ['jq'], apps: { '409183694': 'Keynote' } });
+
+    const r = await cli.run(['bundle', 'diff', 'dev'], machine);
+
+    expect(machine.ran('mas')).toBe(false);
+    expect(r.stdout + r.stderr).toContain('the plugin is disabled');
+  });
+});

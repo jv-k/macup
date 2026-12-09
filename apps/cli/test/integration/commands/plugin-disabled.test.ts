@@ -6,8 +6,13 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runCommand } from 'citty';
 import { describe, expect, it } from 'vitest';
+import { disabledCommand } from '../../../src/cli/main';
+import { ErrPluginDisabled } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
+import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
+import type { Plugin } from '../../../src/plugins/types';
 import { RecordingRunner } from '../../fixtures/recording-runner';
 import { runMain } from '../../fixtures/run-main';
 
@@ -56,13 +61,20 @@ describe('a disabled plugin named on the command line (ADR 0099)', () => {
       const box = sandbox();
       const run = await runMain(['pip', verb], box);
 
-      expect(run.code).not.toBe(0);
+      expect(run.code).toBe(1);
       expect(run.stderr).toContain(
         'pip is disabled: skipping its packages. Enable it with `macup plugins enable pip`',
       );
       expect(box.exec.calls).toEqual([]);
     },
   );
+
+  it('throws ErrPluginDisabled, exit code 1, from whatever verb follows the name', async () => {
+    const pip = BUILTIN_PLUGINS.find((p) => p.manifest.id === 'pip') as Plugin;
+    const refusal = runCommand(disabledCommand(pip), { rawArgs: ['info', 'ruff'] });
+    await expect(refusal).rejects.toBeInstanceOf(ErrPluginDisabled);
+    await expect(refusal).rejects.toMatchObject({ kind: 'plugin-disabled', exitCode: 1 });
+  });
 });
 
 describe('the Composite with a disabled plugin (ADR 0099)', () => {

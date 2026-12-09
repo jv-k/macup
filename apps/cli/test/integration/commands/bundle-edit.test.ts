@@ -149,6 +149,19 @@ describe('bundle add and remove (#348)', () => {
       '409183694': 'Keynote',
     });
   });
+
+  it('refuses to name an App Store app when the applist disables appstore, and asks it nothing (ADR 0099)', async () => {
+    await cli.put(cli.applistPath, { plugins: { disabled: ['appstore'] } });
+    await cli.put(cli.bundleFile('apps'), { npm: ['typescript'] });
+    const machine = new MachineRunner({ apps: { '409183694': 'Keynote' } });
+
+    const r = await cli.run(['bundle', 'add', 'apps', 'appstore', '409183694'], machine);
+
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain('appstore is disabled');
+    expect(machine.ran('mas')).toBe(false);
+    expect(YAML.parse(await text(cli.bundleFile('apps'))).appstore).toBeUndefined();
+  });
 });
 
 describe('bundle fetch (#348)', () => {

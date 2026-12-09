@@ -121,7 +121,11 @@ async function residueFindings(set: AdoptedSet, deps: CheckDeps): Promise<CheckR
       level: 'warn',
       label: 'Residue',
       detail: `${record.target}:${record.name} was left by backing out ${record.bundle} (${record.reason})`,
-      hint: `run: macup bundle uninstall ${record.bundle} again, or remove it by hand`,
+      // A disabled plugin strands the package again on every back-out (ADR 0099).
+      hint:
+        record.reason === 'disabled'
+          ? `enable ${record.target}, then run: macup bundle uninstall ${record.bundle} again, or remove it by hand`
+          : `run: macup bundle uninstall ${record.bundle} again, or remove it by hand`,
     });
   }
   return results;

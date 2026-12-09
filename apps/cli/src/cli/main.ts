@@ -294,7 +294,7 @@ function buildCommandTree(deps: CliDeps): CommandDef {
  * read or write, it is refused with a non-zero exit and runs no subprocess
  * (ADR 0099).
  */
-function disabledCommand(plugin: Plugin): CommandDef {
+export function disabledCommand(plugin: Plugin): CommandDef {
   const { id, displayName } = plugin.manifest;
   return defineCommand({
     meta: { name: id, description: `${displayName} (disabled)` },

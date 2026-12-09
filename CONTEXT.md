@@ -34,7 +34,7 @@ A plugin that cannot run on this machine: a required binary is not on PATH, so `
 _Avoid_: skipped, excluded (that is `skip.all`), missing, disabled (that is a user choice)
 
 **Disabled**:
-(Planned, ADR 0099.) A plugin a person has turned off. A user choice that the applist records, never a fact about the machine: that is Unavailable. macup treats a disabled plugin as off on every surface: the Dashboard shows no tab for it, the Composite and a bundle leave its packages alone, and an invocation that names it is refused with a non-zero exit. Its tracked packages stay in the applist. In an install or update report, `disabled` is the outcome of every package whose plugin is disabled, and it never forces a non-zero exit, because it is the person's own choice. Stronger than `skip.all`, which keeps a plugin out of the Composite while it stays runnable by name. The opposite is enabled, and every plugin is enabled until a person disables it.
+A plugin a person has turned off (ADR 0099). A user choice that the applist records, never a fact about the machine: that is Unavailable. macup treats a disabled plugin as off on every surface: the Dashboard shows no tab for it, the Composite and a bundle leave its packages alone, and an invocation that names it is refused with a non-zero exit. Its tracked packages stay in the applist. In an install or update report, `disabled` is the outcome of every package whose plugin is disabled, and it never forces a non-zero exit, because it is the person's own choice. Stronger than `skip.all`, which keeps a plugin out of the Composite while it stays runnable by name. The opposite is enabled, and every plugin is enabled until a person disables it.
 _Avoid_: off, hidden, removed, uninstalled (a plugin is part of macup and cannot be removed), unavailable, skipped
 
 ### Packages
@@ -122,11 +122,11 @@ One plugin's share of an Install run or Update run: each of its packages attempt
 _Avoid_: job, constituent plan
 
 **Install outcome**:
-The per-run classification of one package by an install: `installed` (macup put it on the machine this run), `already-present` (it was there before), `failed`, `unavailable` (its plugin never ran), or `planned` (a Dry run would have attempted it). An outcome, not a state: an `already-present` package is Installed exactly as much as an `installed` one. What separates them is whether this run put it there, which is what Provenance records (ADR 0038). Classified host-side by reconciling `list()` snapshots taken before and after the batch, never by the plugin (ADR 0038, ADR 0052).
+The per-run classification of one package by an install: `installed` (macup put it on the machine this run), `already-present` (it was there before), `failed`, `unavailable` (its plugin never ran), `disabled` (its plugin is Disabled, so it was never asked), or `planned` (a Dry run would have attempted it). An outcome, not a state: an `already-present` package is Installed exactly as much as an `installed` one. What separates them is whether this run put it there, which is what Provenance records (ADR 0038). Classified host-side by reconciling `list()` snapshots taken before and after the batch, never by the plugin (ADR 0038, ADR 0052).
 _Avoid_: install status, result, skipped (for already-present)
 
 **Update outcome**:
-The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, `planned` (a Dry run would have attempted it), or `deferred`. The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
+The per-run classification of one package by an update: `updated`, `failed`, `unavailable`, `disabled`, `planned` (a Dry run would have attempted it), or `deferred`. The sibling of Install outcome with no `already-present` case, because an already-current package is filtered out before `update()` is ever called. Classified host-side from the `list()` snapshot after the batch (ADR 0052). The run's exit code follows ADR 0052 rule 4, which owns that rule.
 _Avoid_: update status, result, skipped, up-to-date (for a package the run never touched)
 
 **Deferred**:
@@ -142,11 +142,11 @@ A plugin putting one package back to the version a Run record holds, by installi
 _Avoid_: downgrade, revert (for the plugin operation), restore (that is the applist's backup restore)
 
 **Undo outcome**:
-The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its plugin has no Rollback, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
+The per-run classification of one package by `undo --run`: `reverted` (listed at the recorded version afterwards), `not-reverted` (its plugin has no Rollback or is Disabled, so it stays where the update put it), `failed`, `unavailable`, or `planned`. Any outcome other than `reverted` or `planned` forces a non-zero exit, a stricter rule than an update's (ADR 0078).
 _Avoid_: rolled back, restored, skipped (for not-reverted)
 
 **Back-out outcome**:
-The per-run classification of one package by a Back-out: `removed` (gone from the machine afterwards), `kept` (the rule kept it, with the reason `claimed by <bundle>`, `tracked in the applist` or `not installed by macup`), `failed` (it stayed, as Residue `refused`, `declined-elevation` or `failed`), `unavailable` (its plugin is unavailable or has no `uninstall`, so it stays as Residue `unavailable`), or `planned` (a Dry run would remove it). The report's `detail` carries the reason. `failed` and `unavailable` force a non-zero exit. `kept` never does, because a keep is the rule working (ADR 0039, ADR 0082).
+The per-run classification of one package by a Back-out: `removed` (gone from the machine afterwards), `kept` (the rule kept it, with the reason `claimed by <bundle>`, `tracked in the applist` or `not installed by macup`), `failed` (it stayed, as Residue `refused`, `declined-elevation` or `failed`), `unavailable` (its plugin is unavailable or has no `uninstall`, so it stays as Residue `unavailable`), `disabled` (its plugin is Disabled, so it stays as Residue `disabled`), or `planned` (a Dry run would remove it). The report's `detail` carries the reason. `failed`, `unavailable` and `disabled` force a non-zero exit. `kept` never does, because a keep is the rule working (ADR 0039, ADR 0082).
 _Avoid_: uninstall status, skipped (for kept), refused (for the outcome: that is a Residue reason)
 
 **Dry run**:
@@ -222,7 +222,7 @@ The bound on what a back-out removes: macup undoes its own action and nothing fu
 _Avoid_: clean uninstall, purge
 
 **Residue**:
-What a back-out should have removed but could not: an unavailable plugin, a Disabled plugin (planned), a declined Elevation, or the plugin's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
+What a back-out should have removed but could not: an unavailable plugin, a Disabled plugin, a declined Elevation, or the plugin's own refusal. Observed per-machine fact, recorded in `state.yaml` with its reason and surfaced by `doctor` rather than dropped in silence. It clears itself when the package is gone or something claims it again (ADR 0080).
 _Avoid_: leftovers, orphans, failures
 
 **State lock**:

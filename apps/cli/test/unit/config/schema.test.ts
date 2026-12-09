@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApplistSchema, SCHEMA_VERSION } from '../../../src/config/schema';
+import { ApplistSchema, SCHEMA_VERSION, formatApplistIssueLines } from '../../../src/config/schema';
 
 describe('ApplistSchema', () => {
   it('accepts an empty object, defaulting all arrays and maps', () => {
@@ -63,5 +63,16 @@ describe('ApplistSchema', () => {
 
   it('rejects non-array skip values', () => {
     expect(() => ApplistSchema.parse({ skip: { brew: 'not-an-array' } })).toThrow();
+  });
+
+  it('reads plugins.disabled, and names the valid ids for one it does not know (ADR 0099)', () => {
+    expect(ApplistSchema.parse({ plugins: { disabled: ['pip'] } }).plugins).toEqual({
+      disabled: ['pip'],
+    });
+    const bad = ApplistSchema.safeParse({ plugins: { disabled: ['nope'] } });
+    expect(bad.success).toBe(false);
+    expect(bad.error && formatApplistIssueLines(bad.error)).toEqual([
+      'plugins.disabled[0]: unknown plugin `nope`: expected one of brew, npm, pnpm, pip, go, cargo, appstore, xcode, system',
+    ]);
   });
 });

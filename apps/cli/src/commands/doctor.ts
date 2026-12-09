@@ -23,6 +23,7 @@ import { check as checkConfig } from './doctor/checks/config';
 import { check as checkDataIntegrity } from './doctor/checks/data-integrity';
 import { check as checkEnvironment } from './doctor/checks/environment';
 import { check as checkPlugins } from './doctor/checks/plugins';
+import { isDisabled } from './doctor/checks/probe';
 import { check as checkShellIntegration } from './doctor/checks/shell-integration';
 import {
   type CheckDeps,
@@ -55,7 +56,8 @@ const CHECKS = [
 export async function runDoctorChecks(deps: CheckDeps): Promise<DoctorReport> {
   const [sections, system] = await Promise.all([
     Promise.all(CHECKS.map((check) => check(deps))),
-    collectSystemInfo(deps),
+    // The system box versions the enabled backends alone (ADR 0099).
+    collectSystemInfo({ ...deps, plugins: deps.plugins.filter((p) => !isDisabled(p, deps)) }),
   ]);
   return buildReport(deps.macupVersion, sections, system);
 }
@@ -82,6 +84,7 @@ export function buildCheckDeps(deps: CliDeps): CheckDeps {
     // surface, not a plugin (ADR 0033, ADR 0053), so there is nothing to
     // filter out here any more.
     plugins: BUILTIN_PLUGINS,
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
     paths: deps.resolvePaths(),
     platform: process.platform,
     arch: process.arch,

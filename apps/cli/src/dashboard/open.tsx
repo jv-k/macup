@@ -89,6 +89,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
     env: deps.env,
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   };
   const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec }, round.set);
   const renderer = await createCliRenderer({
@@ -166,6 +167,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
         <Dashboard
           tabs={tabs}
           plugins={deps.registry}
+          disabled={(deps.disabled ?? []).map((p) => p.manifest.id)}
           tracked={tracked}
           check={check}
           doctor={doctor}

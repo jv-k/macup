@@ -132,6 +132,7 @@ export async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
     ctx: deps.pluginContext,
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   };
 }
 

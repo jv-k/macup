@@ -49,6 +49,13 @@ export interface CliDeps {
   readonly themeFromFlag?: boolean;
   /** Plugins usable on this machine, already filtered by OS and PATH. */
   readonly registry: readonly Plugin[];
+  /**
+   * The plugins the applist disables, on this OS, whether on PATH or not
+   * (ADR 0099). None of them is in {@link CliDeps.registry}. A read command
+   * names them, and a run reports their packages as `disabled`. Absent in
+   * deps a test builds by hand, where it reads as none.
+   */
+  readonly disabled?: readonly Plugin[];
   /** Where config lives for this run. Cheap and side-effect free, unlike {@link CliDeps.getStore}. */
   readonly resolvePaths: () => PathResolution;
   /**

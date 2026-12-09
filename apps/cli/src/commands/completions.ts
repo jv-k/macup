@@ -21,7 +21,7 @@ import { resolveShellArg } from './shell';
 export async function runCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const shell = resolveShellArg(args.shell, deps.env);
 
-  printDirect(completionScript(shell, deps.registry));
+  printDirect(completionScript(shell, deps.registry, deps.disabled));
 }
 
 /** `macup completions [shell]`. */

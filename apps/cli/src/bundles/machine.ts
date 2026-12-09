@@ -16,6 +16,7 @@
 
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import type { ConfigStore } from '../config/store';
+import { DISABLED_REASON } from '../plugins/plugin-run';
 import { probe, probeOutcomeReason } from '../plugins/probe';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { PackageStatus, Plugin, PluginContext } from '../plugins/types';
@@ -60,6 +61,8 @@ export interface BundleDeps extends Omit<AdoptedMachine, 'exec'> {
   readonly lock?: StateLockDeps;
   /** The clock for the times `state.yaml` records. */
   readonly now?: () => Date;
+  /** The ids of the plugins the applist disables, never probed (ADR 0099). None when absent. */
+  readonly disabled?: readonly string[];
 }
 
 /** The plugin set a verb works over. */
@@ -140,17 +143,36 @@ export async function withStateLock<T>(
   }
 }
 
-/** One target's probe: its full listing, or why it never ran. */
-export type TargetProbe =
+/** What probing a target answered: its full listing, or why it could not run. */
+export type ProbedTarget =
   | { readonly status: 'ok'; readonly statuses: readonly PackageStatus[] }
   | { readonly status: 'unavailable' | 'failed'; readonly reason: string };
+
+/** One target's probe, or the applist's word that it is disabled and was never probed. */
+export type TargetProbe =
+  | ProbedTarget
+  | { readonly status: 'disabled'; readonly reason: typeof DISABLED_REASON };
+
+/**
+ * A target's probe, unless the applist disables it: a disabled target is
+ * never asked, and every package under it stays where it is (ADR 0099).
+ */
+export function probeUnlessDisabled(
+  plugin: Plugin,
+  deps: Pick<BundleDeps, 'ctx' | 'disabled'>,
+): Promise<TargetProbe> {
+  if (deps.disabled?.includes(plugin.manifest.id) === true) {
+    return Promise.resolve({ status: 'disabled', reason: DISABLED_REASON });
+  }
+  return probeTarget(plugin, deps.ctx);
+}
 
 /**
  * Probe a target with `check()` then a full `list()` (ADR 0050). A target
  * whose `check()` throws `ErrPluginUnavailable` is `unavailable`. Any other
  * error, or a timeout, is `failed`.
  */
-export async function probeTarget(plugin: Plugin, ctx: PluginContext): Promise<TargetProbe> {
+export async function probeTarget(plugin: Plugin, ctx: PluginContext): Promise<ProbedTarget> {
   const outcome = await probe(plugin, ctx, {});
   if (outcome.kind === 'ok') return { status: 'ok', statuses: outcome.statuses };
   return {

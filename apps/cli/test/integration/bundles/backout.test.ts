@@ -117,6 +117,24 @@ describe('bundle back-out (#346)', () => {
     ]);
   });
 
+  it('leaves the package of a disabled plugin as residue disabled, asks it nothing, and exits non-zero (ADR 0099)', async () => {
+    await box.bundle('a', { brew: { formulas: ['wget'] }, pip: ['black'] });
+    await box.state({
+      provenance: [provenance('wget'), { target: 'pip', name: 'black', at: 'x' }],
+    });
+    const machine = new MachineRunner({ formulas: ['wget'], onPath: ['brew', 'pip3'] });
+    const deps = box.deps(await box.applist({ bundles: ['a'] }), machine, { disabled: ['pip'] });
+
+    const report = await applyBackout(await planBackout('a', deps), deps);
+
+    expect(outcomes(report)).toEqual({ wget: 'removed', black: 'disabled' });
+    expect(machine.ran('pip3')).toBe(false);
+    expect((await box.stateOnDisk())?.residue).toEqual([
+      expect.objectContaining({ name: 'black', reason: 'disabled' }),
+    ]);
+    expect(exitCodeFor(report)).toBe(1);
+  });
+
   it('backs out a bundle that is only in state.yaml from its last-known set, and deletes its entry', async () => {
     await box.state({
       provenance: [provenance('wget')],

@@ -123,7 +123,18 @@ describe('doctor — plugins deep probe', () => {
     expect(section.results[0]?.detail).toContain('demo 1.2.3');
   });
 
-  it('a missing binary is a warning, not an error (plugin simply disabled)', async () => {
+  it('a disabled plugin reads as Disabled, unprobed and unwarned, even off PATH (ADR 0099)', async () => {
+    const exec = new FixtureExecRunner({ fixtures: [], onPath: [] });
+    const plugin = fakePlugin('pip', ['pip3'], async () => {
+      throw new Error('a disabled plugin is never probed');
+    });
+    const section = await checkPlugins(makeDeps({ exec, plugins: [plugin], disabled: ['pip'] }));
+    expect(section.results).toEqual([
+      expect.objectContaining({ level: 'ok', label: 'pip', detail: 'Disabled' }),
+    ]);
+  });
+
+  it('a missing binary is a warning, not an error (plugin unavailable)', async () => {
     const exec = new FixtureExecRunner({ fixtures: [], onPath: [] });
     const plugin = fakePlugin('gone', ['gone'], async () => {
       throw new Error('should not be probed when the binary is missing');

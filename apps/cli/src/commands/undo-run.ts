@@ -31,6 +31,7 @@ import {
   buildUndoReport,
 } from '../plugins/mutation-report';
 import { failureForRef, failuresFor, refKey } from '../plugins/operations';
+import { DISABLED_REASON } from '../plugins/plugin-run';
 import { errorMessage, probe, probeOutcomeReason } from '../plugins/probe';
 import type { PackageRef, Plugin, PluginContext } from '../plugins/types';
 
@@ -40,6 +41,8 @@ export interface UndoRunDeps {
   readonly runs: Pick<RunStore, 'latest' | 'remove'>;
   /** The plugins usable on this machine, already filtered by OS and PATH. */
   readonly registry: readonly Plugin[];
+  /** The ids the applist disables: their packages are not reverted (ADR 0099). None when absent. */
+  readonly disabled?: readonly string[];
   /** What each rollback and the listing after it run through. */
   readonly ctx: PluginContext;
   /** Asked once, before anything runs, with how many packages will be put back. Never asked under a dry run. */
@@ -75,13 +78,18 @@ function entry(
 function classify(
   run: StoredRun,
   registry: readonly Plugin[],
+  disabled: ReadonlySet<string>,
 ): { targets: Target[]; settled: PackageOutcomeEntry<UndoOutcome>[]; missing: Set<string> } {
   const targets: Target[] = [];
   const settled: PackageOutcomeEntry<UndoOutcome>[] = [];
   const missing = new Set<string>();
   for (const pkg of run.record.packages) {
     const plugin = registry.find((p) => p.manifest.id === pkg.plugin);
-    if (!plugin) {
+    if (disabled.has(pkg.plugin)) {
+      settled.push(
+        entry(pkg, 'not-reverted', `was ${pkg.version} before the run; ${DISABLED_REASON}`),
+      );
+    } else if (!plugin) {
       missing.add(pkg.plugin);
       settled.push(entry(pkg, 'unavailable', `was ${pkg.version} before the run`));
     } else if (!plugin.rollback) {
@@ -101,13 +109,16 @@ function preview(
   targets: readonly Target[],
   missing: ReadonlySet<string>,
   deps: UndoRunDeps,
+  disabled: ReadonlySet<string>,
 ): void {
   const reverting = new Set(targets.map((t) => t.pkg));
+  const why = (plugin: string) =>
+    disabled.has(plugin) ? 'disabled' : missing.has(plugin) ? 'unavailable' : 'not reverted';
   deps.print(`Undo the update run of ${run.record.startedAt}:`);
   for (const pkg of run.record.packages) {
     const what = reverting.has(pkg)
       ? `back to ${pkg.version}`
-      : `${missing.has(pkg.plugin) ? 'unavailable' : 'not reverted'} (was ${pkg.version})`;
+      : `${why(pkg.plugin)} (was ${pkg.version})`;
     deps.print(`  ${pkg.plugin}  ${pkg.name}  ${what}`);
   }
   deps.print('');
@@ -182,7 +193,8 @@ function inRecordOrder(
  * Put the most recent update run's packages back, after a preview and one
  * confirmation. The record is removed once nothing in it is left to retry:
  * every package reverted or one no backend here can revert. A failed or
- * unavailable package keeps it, so the next `undo --run` tries again.
+ * unavailable package keeps it, so the next `undo --run` tries again, and so
+ * does one under a disabled plugin, which is not reverted (ADR 0099).
  * @returns the report, or null when there was no run to undo or the person
  * declined.
  * @throws ErrInvalidConfig when the newest record is malformed; whatever a
@@ -199,19 +211,33 @@ export async function runUndoRun(
     return null;
   }
 
-  const { targets, settled, missing } = classify(run, deps.registry);
-  preview(run, targets, missing, deps);
+  const disabled = new Set(
+    (deps.disabled ?? []).filter((id) => run.record.packages.some((p) => p.plugin === id)),
+  );
+  const { targets, settled, missing } = classify(run, deps.registry, disabled);
+  preview(run, targets, missing, deps, disabled);
   if (targets.length > 0 && !dryRun && !(await deps.confirm(targets.length))) {
     deps.print('Undo cancelled.');
     return null;
   }
 
   const failures = await rollBack(targets, deps.ctx, dryRun);
-  const unavailable: PluginSummary[] = [...missing].map((pluginId) => ({
-    pluginId,
-    status: 'unavailable',
-    reason: 'not available on this machine',
-  }));
+  const unavailable: PluginSummary[] = [
+    ...[...missing].map(
+      (pluginId): PluginSummary => ({
+        pluginId,
+        status: 'unavailable',
+        reason: 'not available on this machine',
+      }),
+    ),
+    ...[...disabled].map(
+      (pluginId): PluginSummary => ({
+        pluginId,
+        status: 'disabled',
+        reason: DISABLED_REASON,
+      }),
+    ),
+  ];
 
   if (dryRun) {
     const planned = targets.map((t) => {
@@ -226,7 +252,7 @@ export async function runUndoRun(
     [...plugins, ...unavailable],
     inRecordOrder(run, [...entries, ...settled]),
   );
-  if (report.summary.failed === 0 && report.summary.unavailable === 0) {
+  if (report.summary.failed === 0 && report.summary.unavailable === 0 && disabled.size === 0) {
     await deps.runs.remove(run);
   }
   return report;

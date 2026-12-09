@@ -328,6 +328,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       unavailable: 0,
       planned: 0,
       deferred: 0,
+      disabled: 0,
     });
     expect(process.exitCode).toBe(1);
   });
@@ -344,7 +345,7 @@ describe('all update continues within and across backends, and reports (#164)', 
       dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0, disabled: 0 },
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
@@ -618,6 +619,7 @@ describe('all install continues within and across backends, distinguishes alread
       failed: 2,
       unavailable: 1,
       planned: 0,
+      disabled: 0,
     });
     expect(process.exitCode).toBe(1);
   });
@@ -634,7 +636,14 @@ describe('all install continues within and across backends, distinguishes alread
       dryRun: false,
       plugins: [{ pluginId: 'brew', status: 'ran' }],
       packages: [],
-      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
+      summary: {
+        installed: 0,
+        'already-present': 0,
+        failed: 0,
+        unavailable: 0,
+        planned: 0,
+        disabled: 0,
+      },
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });

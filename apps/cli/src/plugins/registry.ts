@@ -42,6 +42,42 @@ export function buildRegistry(plugins: readonly Plugin[], deps: RegistryDeps): P
   });
 }
 
+/** The plugins a run works with, and the ones a person turned off (ADR 0099). */
+export interface PluginSet {
+  /** The usable plugins: `available` less every disabled one, in its order. */
+  readonly enabled: Plugin[];
+  /**
+   * The disabled plugins that support the platform, on PATH or not, so a read
+   * command can name them and a run can report their packages. Registry order.
+   */
+  readonly disabled: Plugin[];
+}
+
+/**
+ * Split the available plugins by the applist's `plugins.disabled` (ADR 0099).
+ * The one place that decides the enabled set: a disabled plugin is off on
+ * every surface, and one that is also off PATH reports as Disabled.
+ * @param available the plugins {@link buildRegistry} kept for this machine.
+ * @param disabledIds the ids `plugins.disabled` lists.
+ * @param platform the host platform, so a plugin for another OS is never named.
+ * @param plugins the candidates a disabled plugin is found in, the built-ins by default.
+ */
+export function splitDisabled(
+  available: readonly Plugin[],
+  disabledIds: readonly string[],
+  platform: NodeJS.Platform,
+  plugins: readonly Plugin[] = BUILTIN_PLUGINS,
+): PluginSet {
+  const off = new Set(disabledIds);
+  const seen = new Set<string>();
+  const disabled = [...plugins, ...available].filter(({ manifest: m }) => {
+    if (!off.has(m.id) || seen.has(m.id) || !m.supportedOS.includes(platform)) return false;
+    seen.add(m.id);
+    return true;
+  });
+  return { enabled: available.filter((p) => !off.has(p.manifest.id)), disabled };
+}
+
 /** A backend the PATH filter dropped, as a read command reports it. */
 export interface DroppedBackend {
   readonly pluginId: string;
@@ -55,15 +91,18 @@ export interface DroppedBackend {
  * and `outdated` can report each one rather than omit it (#401). A backend
  * counts when it supports `deps.platform`, is not in `registry`, misses a
  * required binary on PATH, and has a config key with a `tracked` entry, the
- * applist as written. Order follows `plugins`, the built-ins by default.
+ * applist as written. A disabled backend is not dropped: it is Disabled, and
+ * the caller names it apart (ADR 0099). Order follows `plugins`, the built-ins
+ * by default.
  */
 export function droppedByPath(
   registry: readonly Plugin[],
   deps: RegistryDeps,
   tracked: readonly { readonly key: ApplistKey }[],
   plugins: readonly Plugin[] = BUILTIN_PLUGINS,
+  disabled: readonly Plugin[] = [],
 ): DroppedBackend[] {
-  const kept = new Set(registry.map((p) => p.manifest.id));
+  const kept = new Set([...registry, ...disabled].map((p) => p.manifest.id));
   const named = new Set(tracked.map((t) => t.key));
   return plugins.flatMap(({ manifest: m }) => {
     if (kept.has(m.id) || !m.supportedOS.includes(deps.platform)) return [];

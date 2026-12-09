@@ -376,6 +376,7 @@ const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
   'not-reverted': 'warning',
   removed: 'good',
   kept: 'stream',
+  disabled: 'stream',
 };
 
 /** What each batch verb does to a package, as a step's heading says it. */
@@ -591,10 +592,19 @@ export class DashboardSession {
   /**
    * The plugins the wizard offers (#673): every built-in that tracks
    * packages, unfiltered by PATH as the bundle verbs' set is, so a plugin
-   * whose command is missing shows as unavailable rather than not at all.
+   * whose command is missing shows as unavailable rather than not at all. A
+   * disabled plugin is left out (ADR 0099).
    */
   wizardPlugins(): readonly Plugin[] {
-    return pluginsOf(this.deps.bundles).filter((p) => tracksPackages(p.manifest));
+    const off = new Set(this.deps.bundles.disabled ?? []);
+    return pluginsOf(this.deps.bundles).filter(
+      (p) => tracksPackages(p.manifest) && !off.has(p.manifest.id),
+    );
+  }
+
+  /** The ids of the plugins the applist disables, which the wizard names (ADR 0099). */
+  disabledPlugins(): readonly string[] {
+    return this.deps.bundles.disabled ?? [];
   }
 
   private wizardPlugin(id: string): Plugin | undefined {

@@ -16,6 +16,7 @@ import { probe } from '../plugins/probe';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { PackageChanges, PackageStatus, Plugin, PluginContext } from '../plugins/types';
 import * as log from '../ui/log';
+import { printDisabledNotice } from './disabled-notice';
 import { notifyIfAsked, outdatedNotificationText } from './notify';
 import { withSpinner } from './spinner';
 
@@ -342,7 +343,10 @@ export function buildOutdatedCommand(deps: CliDeps) {
         deps.registry,
         { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
         applist.tracked,
+        undefined,
+        deps.disabled,
       );
+      printDisabledNotice(deps.disabled);
       const notify = (report: OutdatedReport) =>
         notifyIfAsked(
           deps.pluginContext,

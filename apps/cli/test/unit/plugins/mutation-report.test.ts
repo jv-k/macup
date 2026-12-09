@@ -4,6 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  type InstallReport,
   type UndoOutcome,
   type UninstallOutcome,
   buildMutationReport,
@@ -224,6 +225,26 @@ describe('buildMutationReport: unavailable backend', () => {
   });
 });
 
+describe('buildMutationReport: disabled backend (ADR 0099)', () => {
+  it('says one line for its packages in place of their rows, and never fails the run', () => {
+    const run: PluginRun = {
+      kind: 'disabled',
+      pluginId: 'pip',
+      refs: [ref('ruff', 'pip'), ref('black', 'pip')],
+      reason: 'the plugin is disabled',
+    };
+    const report = buildMutationReport('install', [run]) as InstallReport;
+
+    expect(report.summary.disabled).toBe(2);
+    expect(exitCodeFor(report)).toBe(0);
+    expect(renderText(report).split('\n')).toEqual([
+      '  • skipping 2 packages in pip: the plugin is disabled',
+      '',
+      '  2 disabled',
+    ]);
+  });
+});
+
 describe('buildMutationReport: backend that errored out entirely (#164)', () => {
   it('gives the plugin a failed line with its reason and, where its refs are known, one failed entry per ref carrying that reason', () => {
     // `all update` plans each backend with a probe; one whose probe threw a
@@ -270,8 +291,8 @@ describe('buildMutationReport: backend that errored out entirely (#164)', () => 
 // `planned`. Both modes share the rule, so one table drives them.
 describe('buildMutationReport: dry run', () => {
   it.each([
-    { mode: 'install' as const, zero: { installed: 0, 'already-present': 0 } },
-    { mode: 'update' as const, zero: { updated: 0, deferred: 0 } },
+    { mode: 'install' as const, zero: { installed: 0, 'already-present': 0, disabled: 0 } },
+    { mode: 'update' as const, zero: { updated: 0, deferred: 0, disabled: 0 } },
   ])(
     '$mode: every attempted ref planned, a thrown one failed with its detail, the others as a wet run has them',
     ({ mode, zero }) => {
@@ -530,6 +551,7 @@ describe('buildMutationReport: deferred (#254)', () => {
       unavailable: 0,
       planned: 0,
       deferred: 1,
+      disabled: 0,
     });
     expect(exitCodeFor(report)).toBe(0);
     const text = renderText(report);

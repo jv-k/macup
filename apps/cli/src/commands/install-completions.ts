@@ -69,18 +69,20 @@ const HINTS: Record<Shell, string> = {
  * install path. For zsh, also wipes any `.zcompdump*` caches so the
  * next `compinit` picks up the new file.
  * @param registry the real backends, as {@link completionScript} takes them.
+ * @param disabled the disabled plugins, which the script lists marked disabled.
  */
 export async function installCompletions(
   shell: Shell,
   registry: readonly Plugin[],
   deps: InstallDeps,
+  disabled: readonly Plugin[] = [],
 ): Promise<InstallReport> {
   const path = resolveInstallPath(shell, deps);
   const dir = dirname(path);
   const dirCreated = !existsSync(dir);
   await mkdir(dir, { recursive: true });
 
-  const content = completionScript(shell, registry);
+  const content = completionScript(shell, registry, disabled);
   await writeFile(path, content, 'utf8');
 
   let zcompdumpsRemoved: string[] | undefined;
@@ -154,10 +156,12 @@ export function formatInstallReport(report: InstallReport): string {
 export async function runInstallCompletions(args: ParsedArgs, deps: CliDeps): Promise<void> {
   const shell = resolveShellArg(args.shell, deps.env);
 
-  const report = await installCompletions(shell, deps.registry, {
-    home: deps.home,
-    env: deps.env,
-  });
+  const report = await installCompletions(
+    shell,
+    deps.registry,
+    { home: deps.home, env: deps.env },
+    deps.disabled,
+  );
   print(formatInstallReport(report));
 }
 

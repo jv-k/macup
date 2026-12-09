@@ -84,8 +84,29 @@ export interface FailedPlugin {
   readonly failures?: readonly MutateFailure[];
 }
 
+/** Why a disabled plugin's packages were left alone, as a report says it (ADR 0099). */
+export const DISABLED_REASON = 'the plugin is disabled';
+
+/**
+ * A plugin the applist disables, so none of its refs were attempted and it was
+ * never probed (ADR 0099). A person's own choice: it never forces a non-zero
+ * exit.
+ */
+export interface DisabledPlugin {
+  readonly kind: 'disabled';
+  readonly pluginId: string;
+  /** Its tracked refs the run would have acted on, read from the applist alone. */
+  readonly refs: readonly PackageRef[];
+  readonly reason: typeof DISABLED_REASON;
+}
+
 /** What the caller knows about one plugin at the end of the run. */
-export type PluginRun = RanPlugin | DryRanPlugin | UnavailablePlugin | FailedPlugin;
+export type PluginRun =
+  | RanPlugin
+  | DryRanPlugin
+  | UnavailablePlugin
+  | FailedPlugin
+  | DisabledPlugin;
 
 /** One package an update held back before the batch because its app is open (ADR 0077). */
 export interface DeferredPackage {

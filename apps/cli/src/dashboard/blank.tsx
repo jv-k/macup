@@ -50,6 +50,8 @@ export interface TableBlankInput {
   readonly trackable: boolean;
   /** The spinner frame to draw while a check runs. */
   readonly spinner: string;
+  /** Whether the applist disables every plugin this machine has (ADR 0099). */
+  readonly everyDisabled?: boolean;
 }
 
 /** How each problem's panel looks. An unavailable check's reason says how to install what is missing. */
@@ -82,6 +84,15 @@ export function tableBlank(input: TableBlankInput): BlankState {
     };
   }
   const all = tab === ALL_TAB;
+  if (all && input.everyDisabled === true) {
+    return {
+      glyph: GLYPHS.info,
+      role: 'muted',
+      title: 'Every plugin is disabled',
+      why: 'The applist turns every plugin off, so nothing is checked.',
+      next: 'Take a plugin out of plugins.disabled in the applist to turn it on.',
+    };
+  }
   const checking = [...checks.values()].filter((c) => c.state === 'checking').length;
   const check = checks.get(tab);
   if (all ? checking > 0 : check?.state === 'checking') {

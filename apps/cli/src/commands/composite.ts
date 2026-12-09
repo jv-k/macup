@@ -31,6 +31,7 @@ import { type VerbName, commandDefOf, pluginSurface } from '../cli/surface';
 import {
   type MutationMode,
   buildMutationReport,
+  disabledLine,
   printMutationReport,
 } from '../plugins/mutation-report';
 import {
@@ -38,6 +39,7 @@ import {
   type RowMarker,
   type TrackedStore,
   markersOf,
+  planInstall,
   withMarker,
 } from '../plugins/operations';
 import { probe } from '../plugins/probe';
@@ -194,6 +196,7 @@ interface CompositeFlags {
  */
 async function runCompositeMutation(
   constituents: readonly Plugin[],
+  disabled: readonly Plugin[],
   deps: CommandDeps,
   mode: MutationMode,
   flags: CompositeFlags,
@@ -205,7 +208,7 @@ async function runCompositeMutation(
   // `all install` installs each constituent's whole tracked set.
   const plan = await (mode === 'update' ? planUpdateRun : planInstallRun)(
     constituents,
-    { composite: true, showAll: mode === 'update' },
+    { composite: true, showAll: mode === 'update', disabled },
     { dryRun, defer: flags.defer, healthCheck: false },
     planEnv(deps),
   );
@@ -253,7 +256,9 @@ async function runCompositeMutation(
 /**
  * Build the `all` subcommand tree from the constituent plugin list: `list`
  * fans out through {@link listComposite}, `install`/`update` through the
- * host-owned {@link runCompositeMutation}. The verbs and their args are what
+ * host-owned {@link runCompositeMutation}. A `disabled` plugin is never asked:
+ * each verb says one line for it, and a run reports its tracked packages as
+ * `disabled` (ADR 0099). The verbs and their args are what
  * the surface (`cli/surface.ts`, #148) declares for {@link COMPOSITE_MANIFEST}:
  * list, install, and update, with no subtype args and none of track, untrack,
  * pin, unpin, skip, or unskip, since the manifest declares no `track` and no
@@ -264,6 +269,7 @@ async function runCompositeMutation(
 export function buildCompositeCommand(
   constituents: readonly Plugin[],
   deps: CommandDeps,
+  disabled: readonly Plugin[] = [],
 ): CommandDef {
   const { manifest } = COMPOSITE_DECLARATION;
   const surface = pluginSurface(manifest);
@@ -309,6 +315,14 @@ export function buildCompositeCommand(
         () => listComposite(constituents, listCtx, { onlyOutdated }, openTracked(deps, 'read')),
       );
 
+      // A disabled plugin is not listed, so its tracked packages are counted
+      // from the applist alone. The line goes to stderr under --json.
+      const tracked = openTracked(deps, 'read');
+      for (const plugin of disabled) {
+        const { refs } = await planInstall(plugin, tracked, {});
+        log.print(log.info(disabledLine(plugin.manifest.id, refs.length)));
+      }
+
       if (log.isJsonOutput()) {
         // A row a moved bundle marks gains `marker`, as `list` gives it (ADR 0063).
         const packages = statuses.map((s) => withMarker(s, markers));
@@ -324,7 +338,7 @@ export function buildCompositeCommand(
   const install = defineCommand({
     ...define('install'),
     async run({ args }) {
-      await runCompositeMutation(constituents, deps, 'install', {
+      await runCompositeMutation(constituents, disabled, deps, 'install', {
         dryRun: Boolean(args['dry-run']),
         defer: true,
         yes: Boolean(args.yes),
@@ -336,7 +350,7 @@ export function buildCompositeCommand(
   const update = defineCommand({
     ...define('update'),
     async run({ args }) {
-      await runCompositeMutation(constituents, deps, 'update', {
+      await runCompositeMutation(constituents, disabled, deps, 'update', {
         dryRun: Boolean(args['dry-run']),
         defer: args.defer !== false,
         yes: Boolean(args.yes),

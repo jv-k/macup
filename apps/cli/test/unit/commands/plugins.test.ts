@@ -57,6 +57,17 @@ describe('buildPluginsReport', () => {
     expect(r.statuses[0]?.reason).toBe('missing: ruby');
   });
 
+  it('marks a disabled plugin Disabled, also when its binary is off PATH (ADR 0099)', () => {
+    const plugins = [mkPlugin({ id: 'pip', displayName: 'pip (global)', requires: ['pip3'] })];
+    const r = buildPluginsReport(plugins, {
+      platform: 'darwin',
+      onPath: () => false,
+      disabled: ['pip'],
+    });
+    expect(r.statuses[0]).toMatchObject({ available: false, disabled: true, reason: 'disabled' });
+    expect(formatPluginsReport(r).split('\n')[2]).toBe('  • pip   pip (global)  disabled');
+  });
+
   it('marks a plugin unavailable when OS does not match', () => {
     const plugins = [mkPlugin({ id: 'mas', supportedOS: ['darwin'], requires: [] })];
     const r = buildPluginsReport(plugins, {

@@ -144,6 +144,7 @@ export async function runUndoRunAction(args: ParsedArgs, deps: CliDeps): Promise
     {
       runs: new RunStore(runsDir(deps.env, deps.home)),
       registry: deps.registry,
+      disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
       ctx: deps.pluginContext,
       // With nobody to answer where the prompt draws, it proceeds unasked, as
       // `all update` does.

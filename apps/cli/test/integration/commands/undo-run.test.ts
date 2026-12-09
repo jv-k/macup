@@ -19,6 +19,7 @@ import { type UndoRunDeps, runUndoRun } from '../../../src/commands/undo-run';
 import { RunStore } from '../../../src/config/runs';
 import { ErrUsage } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner } from '../../../src/exec/fixtures';
+import { exitCodeFor } from '../../../src/plugins/mutation-report';
 import type { ExecRunner, Logger, Plugin } from '../../../src/plugins/types';
 import { tempApplist } from '../../fixtures/applist';
 import { captureConsole, fakePlugin } from '../../fixtures/fake-plugin';
@@ -200,6 +201,25 @@ describe('undo --run (#252)', () => {
     const { deps, printed } = undoDeps([npmPlugin], new FixtureExecRunner({ fixtures: [] }));
     expect(await runUndoRun(deps)).toBeNull();
     expect(printed).toEqual(['No update runs recorded, so there is nothing to undo.']);
+  });
+
+  it('does not revert the package of a disabled plugin, asks it nothing, and keeps the record (ADR 0099)', async () => {
+    await runs.write(typescriptRun);
+    const exec = new RecordingRunner(new FixtureExecRunner({ fixtures: [], onPath: ['npm'] }));
+    const { deps } = undoDeps([], exec, { disabled: ['npm'] });
+    const report = await runUndoRun(deps);
+
+    expect(report?.packages).toEqual([
+      {
+        pluginId: 'npm',
+        ref: { kind: 'npm', name: 'typescript' },
+        outcome: 'not-reverted',
+        detail: 'was 5.3.3 before the run; the plugin is disabled',
+      },
+    ]);
+    expect(report && exitCodeFor(report)).toBe(1);
+    expect(exec.calls).toEqual([]);
+    expect(await runs.latest()).not.toBeNull();
   });
 
   it('reports a rollback the listing does not bear out as failed, and keeps the record to retry', async () => {

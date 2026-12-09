@@ -27,9 +27,14 @@ const RENDERERS: Record<Shell, (model: CompletionModel) => string> = {
 
 /**
  * The completion script for `shell`, offering every backend in `registry` and
- * the composite `all`.
+ * the composite `all`, then each disabled plugin, marked disabled (ADR 0099).
  * @param registry the real backends only; the composite is appended here.
+ * @param disabled the plugins the applist disables, none by default.
  */
-export function completionScript(shell: Shell, registry: readonly Plugin[]): string {
-  return RENDERERS[shell](completionModel(withComposite(registry)));
+export function completionScript(
+  shell: Shell,
+  registry: readonly Plugin[],
+  disabled: readonly Plugin[] = [],
+): string {
+  return RENDERERS[shell](completionModel(withComposite(registry), disabled));
 }

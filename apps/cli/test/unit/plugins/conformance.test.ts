@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { reservedFlagNames } from '../../../src/cli/surface';
-import { ApplistKeySchema } from '../../../src/config/schema';
+import { ApplistKeySchema, PLUGIN_IDS } from '../../../src/config/schema';
 import { ErrPluginUnavailable } from '../../../src/errors';
 import { FixtureExecRunner } from '../../../src/exec/fixtures';
 import { BUILTIN_PLUGINS } from '../../../src/plugins/registry';
@@ -45,6 +45,12 @@ function ctxWithEmptyPath(): PluginContext {
 function validCheckTimeoutMs(value: number | undefined): boolean {
   return value === undefined || (Number.isInteger(value) && value > 0);
 }
+
+describe('the applist plugin ids', () => {
+  it('are the ids of BUILTIN_PLUGINS, in order, so `plugins.disabled` accepts each one', () => {
+    expect([...PLUGIN_IDS]).toEqual(BUILTIN_PLUGINS.map((p) => p.manifest.id));
+  });
+});
 
 describe('the checkTimeoutMs rule', () => {
   it.each([

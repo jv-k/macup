@@ -47,7 +47,7 @@ import {
   listAfter,
   openAdoptedFor,
   pluginsOf,
-  probeTarget,
+  probeUnlessDisabled,
   resolveRef,
   stamp,
   withStateLock,
@@ -177,15 +177,15 @@ function summaryOf(target: InstallTarget, failed?: string): PluginSummary {
     : { pluginId: id, status: 'failed', reason: failed };
 }
 
-// The rows of a target that never ran: each package `unavailable`, or
-// `failed` with the probe's reason.
+// The rows of a target that never ran: each package `unavailable` or
+// `disabled` as its target is (ADR 0099), or `failed` with the probe's reason.
 function strandedEntries(target: InstallTarget): PackageOutcomeEntry<InstallOutcome>[] {
   const { probe } = target;
   if (probe.status === 'ok') return [];
   return target.absent.map((row) =>
-    probe.status === 'unavailable'
-      ? bundleEntry(target, row, 'unavailable')
-      : bundleEntry(target, row, 'failed', probe.reason),
+    probe.status === 'failed'
+      ? bundleEntry(target, row, 'failed', probe.reason)
+      : bundleEntry(target, row, probe.status),
   );
 }
 
@@ -261,7 +261,7 @@ export async function planResolved(
 
   const targets: InstallTarget[] = [];
   for (const [plugin, rows] of packagesByTarget(resolved, plugins)) {
-    const probe = await probeTarget(plugin, deps.ctx);
+    const probe = await probeUnlessDisabled(plugin, deps);
     if (probe.status !== 'ok') {
       targets.push({ plugin, probe, present: [], absent: rows });
       continue;
@@ -511,11 +511,12 @@ export async function applyBundleInstall(
  * The exit code of a bundle install: zero only when the bundle is fully
  * realized, every package `installed` or `already-present`. A failed
  * package, a package under an unavailable target, or a failed backend is
- * non-zero (ADR 0038 rule 4). A dry run is held to the same rule over its
- * plan, so `planned` alone is zero.
+ * non-zero (ADR 0038 rule 4). A package under a disabled target is no
+ * shortfall: it is the person's own choice (ADR 0099). A dry run is held to
+ * the same rule over its plan, so `planned` alone is zero.
  */
 export function bundleExitCode(report: InstallReport): 0 | 1 {
   const { failed, unavailable } = report.summary;
-  const backendFailed = report.plugins.some((p) => p.status !== 'ran');
+  const backendFailed = report.plugins.some((p) => p.status !== 'ran' && p.status !== 'disabled');
   return failed + unavailable > 0 || backendFailed ? 1 : 0;
 }

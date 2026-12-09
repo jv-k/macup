@@ -77,6 +77,15 @@ describe('completionModel', () => {
   // #146, #148: a plugin offers exactly the verbs its manifest admits, and a
   // verb exactly the flags the parser accepts, with the subtype shortcuts in
   // place of `--subtype`.
+  it('a disabled plugin is still offered after the rest, marked disabled (ADR 0099)', () => {
+    const pip = BUILTIN_PLUGINS.find((p) => p.manifest.id === 'pip') as Plugin;
+    const enabled = BUILTIN_PLUGINS.filter((p) => p !== pip);
+    const heads = completionModel(withComposite(enabled), [pip]).heads.filter(
+      (h) => h.kind === 'plugin',
+    );
+    expect(heads.at(-1)).toMatchObject({ word: 'pip', description: 'pip (global) (disabled)' });
+  });
+
   it('each plugin holds its surface verbs, and each verb its completable flags (#146)', () => {
     for (const plugin of plugins) {
       expect(head(plugin.manifest.id)?.kind).toBe('plugin');

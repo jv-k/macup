@@ -33,6 +33,7 @@ import type { TrackedStore, UnresolvedBundle } from '../plugins/operations';
 import { type DroppedBackend, droppedByPath } from '../plugins/registry';
 import type { Plugin, PluginContext, PluginManifest } from '../plugins/types';
 import * as log from '../ui/log';
+import { printDisabledNotice } from './disabled-notice';
 import { withSpinner } from './spinner';
 import { keepExitCode, viewOver } from './tracked';
 
@@ -299,7 +300,10 @@ export function buildDiffCommand(deps: CliDeps) {
         deps.registry,
         { platform: deps.platform, onPath: (bin) => deps.exec.onPath(bin) },
         applist.tracked,
+        undefined,
+        deps.disabled,
       );
+      printDisabledNotice(deps.disabled);
       const code = await runDiff({
         registry: deps.registry,
         ctx: deps.pluginContext,

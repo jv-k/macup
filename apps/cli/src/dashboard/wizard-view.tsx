@@ -64,6 +64,7 @@ export function useWizard(session: DashboardSession, opens: boolean, ends: Wizar
       ? newWizard(
           session.wizardPlugins().map((p) => p.manifest.id),
           starterEntries(),
+          session.disabledPlugins(),
         )
       : undefined,
   );

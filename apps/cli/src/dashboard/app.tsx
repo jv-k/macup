@@ -271,6 +271,11 @@ export interface DashboardProps {
   readonly tabs: readonly Tab[];
   /** The backends to check, in registry order: one tab each. */
   readonly plugins: readonly Plugin[];
+  /**
+   * The ids of the plugins the applist disables (ADR 0099), which have no tab
+   * and no check. None when absent.
+   */
+  readonly disabled?: readonly string[];
   /** What the applist tracks, shown before any backend answers. */
   readonly tracked: readonly TrackedPackage[];
   /** Check one backend. Resolves with the outcome and never rejects. */
@@ -816,6 +821,7 @@ function useRunLog(session: DashboardSession): {
 export function Dashboard({
   tabs: firstTabs,
   plugins,
+  disabled = [],
   tracked: firstTracked,
   check,
   doctor: runDoctor,
@@ -1899,6 +1905,7 @@ export function Dashboard({
                   filter: viewRows.length > 0 ? filter.value : undefined,
                   trackable,
                   spinner,
+                  everyDisabled: plugins.length === 0 && disabled.length > 0,
                 })}
                 rows={split.table}
                 width={tableContent}

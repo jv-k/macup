@@ -148,6 +148,7 @@ const UPDATE_ORDER = [
   'deferred',
   'failed',
   'unavailable',
+  'disabled',
 ] as const;
 
 const rowKey = (e: PackageOutcomeEntry) => `${e.pluginId}/${refKey(e.ref)}`;

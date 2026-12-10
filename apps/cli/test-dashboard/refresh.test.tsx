@@ -89,7 +89,7 @@ describe('the Refresh button (#677)', () => {
       const applist = await view.applist();
       expect(applist).toContain('casks: [ iterm2, firefox, visual-studio-code ]');
       expect(applist).toContain('npm: [ typescript ]');
-      expect(view.captureCharFrame()).toContain('Showing from all plugins');
+      expect(view.captureCharFrame().split('\n')[0]).toContain(' ALL ');
       expect(rowOf(view, 'firefox')).not.toBe('');
     } finally {
       await view.dispose();

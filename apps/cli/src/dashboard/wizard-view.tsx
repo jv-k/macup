@@ -131,12 +131,15 @@ export function ScanWindow({
   title,
   draw,
   screen,
+  stays = false,
   colors,
   onClose,
 }: {
   title: string;
   draw: (width: number) => readonly ViewLine[];
   screen: Screen;
+  /** Whether a click outside it leaves it open. */
+  stays?: boolean;
   colors: Palette;
   onClose: () => void;
 }): ReactNode {
@@ -154,6 +157,7 @@ export function ScanWindow({
       screen={screen}
       title={title}
       hintsLive
+      stays={stays}
       colors={colors}
       onClose={onClose}
     >
@@ -173,6 +177,7 @@ export function WizardWindow({
   spinner,
   screen,
   colors,
+  onClose,
 }: {
   wizard: Wizard;
   glances: ReadonlyMap<string, BundleGlance>;
@@ -184,8 +189,10 @@ export function WizardWindow({
   spinner: string;
   screen: Screen;
   colors: Palette;
+  /** The `✕` in its top edge: asks whether to skip the setup, as q does. */
+  onClose: () => void;
 }): ReactNode {
-  // The wizard closes only through its own keys, so a click outside it does nothing.
+  // The wizard closes only through its own keys and its `✕`, so a click outside it does nothing.
   return (
     <ScanWindow
       title={wizardTitle(wizard.step)}
@@ -193,8 +200,9 @@ export function WizardWindow({
         wizardLines(wizard, { applistPath, existing, width, spinner, names, glances })
       }
       screen={screen}
+      stays
       colors={colors}
-      onClose={() => {}}
+      onClose={onClose}
     />
   );
 }

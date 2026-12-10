@@ -4,9 +4,10 @@
  * rounded powerline caps where the terminal draws them and square ends
  * elsewhere, the same width either way (ADR 0064, Look). The caps take the
  * pill's fill as their foreground, so they meet the body with no seam. A
- * theme with no colour leaves the pill to the terminal, inverted. The tab bar
- * and the overlays share it. The top and bottom bars' pills are pointed
- * instead: a square left edge, and a Powerline arrow on the right (#533).
+ * theme with no colour leaves the pill to the terminal, inverted. The
+ * overlays share it. The bottom bar's pill is pointed instead: a square left
+ * edge, and a Powerline arrow on the right (#533), as the top bar's
+ * breadcrumb is (`crumb-bar.tsx`).
  *
  * Here too is the Alt key cap (#535): the key that presses a button, tab or
  * menu item, drawn to the left of its label while Alt is held.
@@ -80,9 +81,8 @@ export const brightFill = (colors: Palette, fill: ColorInput | undefined) =>
  * arrow on its right in the fill's colour. Where `roundPills` is false,
  * because the terminal draws no powerline glyphs, or the theme gives no fill,
  * as `mono` does, the right end is a blank cell in the fill, the same width
- * (`pointedPillCells` in `size.ts`). The top bar's macup pill takes the good
- * colour, and its PLUGINS pill and the bottom bar's SHORTCUTS pill the muted
- * one, quieter than the brand (#445).
+ * (`pointedPillCells` in `size.ts`). The bottom bar's SHORTCUTS pill takes
+ * the muted colour (#445).
  */
 export function PointedPill({
   text,

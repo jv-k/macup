@@ -1,17 +1,17 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐   4›             macup   Refresh   Info   Doctor   System   Help   About  
-                                                                                                                                            
- ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │  Tracked 5  All installe╭─ Checking for updates ───────────────────────────────────────────────────────────╮date   Update all 0  1 / 5 │ 
- │     Name                │                                                                                  │   Pin     State           │ 
- │ ❯   git                 │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │           ◐ Checking      │ 
- │     ripgrep             │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │           ◐ Checking      │ 
- │     iterm2              │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │           ◐ Checking      │ 
- │     typescript          │  ◐ npm        Checking                                                           │           ◐ Checking      │ 
- │     turbo               │  ◐ pnpm       Checking                                               _           │           ◐ Checking      │ 
- │                         │  ◐ pip        Checking                                            _/=:           │                           │ 
+exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
+"  MACUP  9 PLUGINS  ALL                                          Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+    ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮╭─────────╮╭──────────╮       ╭───────────╮╭──────╮    
+    │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ ││ XCODE ◐ ││ SYSTEM ◐ │       │ + BUNDLES ││ INFO │    
+ ╭──╯       ╰┴────────┴┴───╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮────┴───────────┴┴──────┴──╮ 
+ │  Tracked 5  All installe│                                                                                  │date   Update all 0  1 / 5 │ 
+ │     Name                │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │   Pin     State           │ 
+ │ ❯   git                 │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │           ◐ Checking      │ 
+ │     ripgrep             │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │           ◐ Checking      │ 
+ │     iterm2              │  ◐ npm        Checking                                                           │           ◐ Checking      │ 
+ │     typescript          │  ◐ pnpm       Checking                                               _           │           ◐ Checking      │ 
+ │     turbo               │  ◐ pip        Checking                                            _/=:           │           ◐ Checking      │ 
  │                         │  ◐ go         Checking                                          *~e:>            │                           │ 
  │                         │  ◐ cargo      Checking                                         /={|              │                           │ 
  │                         │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                           │ 
@@ -34,18 +34,18 @@ exports[`tab bar draws the bar in a wide terminal (140x30) 1`] = `
 "
 `;
 
-exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐   5›  macup   Refresh   Info   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Showing from all plugins ─────────────────────────────────────────────────────────────────────────────────────────╮ 
+exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
+"  MACUP  9 PLUGINS  ALL                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+    ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮          ╭───────────╮╭──────╮    
+    │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ │ 2›       │ + BUNDLES ││ INFO │    
+ ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴┴──────┴┴─────────┴┴─────────────┴──────────┴───────────┴┴──────┴──╮ 
  │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   git                                                    brew      …          …                  ◐ Checking      │ 
  │     ripgrep                                                brew      …          …                  ◐ Checking      │ 
- │     iterm2                                                 brew      …          …                  ◐ Checking      │ 
- │     typescript╭─ Checking for updates ───────────────────────────────────────────────────────────╮ ◐ Checking      │ 
- │     turbo     │                                                                                  │ ◐ Checking      │ 
- │               │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │                 │ 
+ │     iterm2    ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮ ◐ Checking      │ 
+ │     typescript│                                                                                  │ ◐ Checking      │ 
+ │     turbo     │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │ ◐ Checking      │ 
  │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
  │               │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
  │               │  ◐ npm        Checking                                                           │                 │ 
@@ -78,18 +78,18 @@ exports[`tab bar draws the bar in a large terminal (120x40) 1`] = `
 "
 `;
 
-exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
-"  9  ALL ◐  BREW ◐  NPM ◐  PNPM ◐  PIP ◐  GO ◐  CARGO ◐  APP STORE ◐   3›   D  
-                                                                                
- ╭─ Showing from all plugins ─────────────────────────────────────────────────╮ 
- │  Tracked 5  All installed 5                   Update   Update all 0  1 / 5 │ 
- │     Name   ╭─ Checking for updates ─────────────────────────╮ate           │ 
- │ ❯   git    │                                                │Checking      │ 
- │     ripgrep│  Checked 0 / 9 plugins                         │Checking      │ 
- │     iterm2 │                                                │Checking      │ 
- │     typescr│  ◐ brew       Checking                         │Checking      │ 
- │     turbo  │  ◐ npm        Checking                         │Checking      │ 
- │            │  ◐ pnpm       Checking                         │              │ 
+exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
+"  MACUP  9 PLUGINS  ALL     Shortcuts    R    D   S   ?   A   ✕  
+    ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮    ╭───────────╮╭──────╮    
+    │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ │ 5› │ + BUNDLES ││ INFO │    
+ ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴────┴───────────┴┴──────┴──╮ 
+ │  Tracked 5 ╭─ Checking for updates ───────────────────  ✕  ─╮ all 0  1 / 5 │ 
+ │     Name   │                                                │ate           │ 
+ │ ❯   git    │  Checked 0 / 9 plugins                         │Checking      │ 
+ │     ripgrep│                                                │Checking      │ 
+ │     iterm2 │  ◐ brew       Checking                         │Checking      │ 
+ │     typescr│  ◐ npm        Checking                         │Checking      │ 
+ │     turbo  │  ◐ pnpm       Checking                         │Checking      │ 
  │            │  ◐ pip        Checking                         │              │ 
  │            │  ◐ go         Checking                         │              │ 
  │            │  ◐ cargo      Checking                         │              │ 
@@ -106,13 +106,13 @@ exports[`tab bar draws the bar in a standard terminal (80x24) 1`] = `
 "
 `;
 
-exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
-" ╭────────────────╮D  
- │                │   
- │  Checked 0 /   │─╮ 
- │                │i│s
- │  ◐ npm         │ │ 
- │  ◐ pip         │ ┃ 
+exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
+" ╭──────────  ✕  ─╮  
+ │                │── 
+ │  Checked 0 /   │+ B
+ │                │── 
+ │  ◐ npm         │i│s
+ │  ◐ pip         │ │ 
  │  ◐ go          │ ┃ 
  │  ◐ app store   │ ┃ 
  │  ◐ system      │ │ 
@@ -122,19 +122,21 @@ exports[`tab bar draws the bar in a narrow terminal (22x12) 1`] = `
 "
 `;
 
-exports[`tab bar draws the bar in a short terminal (120x15) 1`] = `
-"  9 PLUGINS  ALL ◐  BREW ◐  NPM ◐╭─ Checking for updates ─────────────────────────╮o   Doctor   System   Help   About  
- ╭─ Showing from all plugins ─────│                                                │──────────────────────────────────╮ 
- │  Tracked 5  All installed 5    │  Checked 0 / 9 plugins                         │     Update   Update all 0  1 / 5 │ 
- │     Name                       │                                                │atest     Pin     State           │ 
- │ ❯   git                        │  ◐ brew       Checking                         │                  ◐ Checking      ┃ 
- │     ripgrep                    │  ◐ npm        Checking                         │                  ◐ Checking      ┃ 
- │     iterm2                     │  ◐ pnpm       Checking                         │                  ◐ Checking      │ 
- ╰────────────────────────────────│  ◐ pip        Checking                         │──────────────────────────────────╯ 
- ╭─ Selected ─────────────────────│  ◐ cargo      Checking                         │──────────────────────────────────╮ 
- │ git   ◐ Checking               │  ◐ app store  Checking                         │                                  │ 
- ├────────────────────────────────│  ◐ xcode      Checking                         │──────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA      │  ◐ system     Checking                         │                                  │ 
+exports[`folder tabs draws the tabs in a short terminal (120x17) 1`] = `
+"  MACUP  9 PLUGINS  ALL        ╭─ Checking for updates ───────────────────  ✕  ─╮ System   Help   About   ✕  
+    ╭───────╮╭────────╮╭───────╮╭─│                                                │╮          ╭───────────╮╭──────╮    
+    │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ │  Checked 0 / 9 plugins                         ││ 2›       │ + BUNDLES ││ INFO │    
+ ╭──╯       ╰┴────────┴┴───────┴┴─│                                                │┴──────────┴───────────┴┴──────┴──╮ 
+ │  Tracked 5  All installed 5    │  ◐ brew       Checking                         │     Update   Update all 0  1 / 5 │ 
+ │     Name                       │  ◐ npm        Checking                         │atest     Pin     State           │ 
+ │ ❯   git                        │  ◐ pnpm       Checking                         │                  ◐ Checking      ┃ 
+ │     ripgrep                    │  ◐ pip        Checking                         │                  ◐ Checking      ┃ 
+ │     iterm2                     │  ◐ go         Checking                         │                  ◐ Checking      │ 
+ ╰────────────────────────────────│  ◐ cargo      Checking                         │──────────────────────────────────╯ 
+ ╭─ Selected ─────────────────────│  ◐ app store  Checking                         │──────────────────────────────────╮ 
+ │ git   ◐ Checking               │  ◐ xcode      Checking                         │                                  │ 
+ ├────────────────────────────────│  ◐ system     Checking                         │──────────────────────────────────┤ 
+ │  TRACKED   BREW   FORMULA      │                                                │                                  │ 
  ╰────────────────────────────────╰────────────────────────────────────────────────╯──────────────────────────────────╯ 
                                                                                                                         
   SHORTCUTS                                                                                                  esc Close 

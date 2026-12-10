@@ -6,8 +6,8 @@
  * and `alt+q Quit` show at every width. While a window is open it shows that
  * window's keys (#446). The Help window lists every key (`window-lines.ts`).
  *
- * The bar opens with a SHORTCUTS pill, pointed as the top bar's PLUGINS pill
- * is and in its muted fill (#533), and the pill gives way where it would
+ * The bar opens with a SHORTCUTS pill, pointed as each crumb of the top bar
+ * is, and in the muted fill (#533), and the pill gives way where it would
  * crowd out the hints that never drop (#543). The hints are quiet: each key in bold in the
  * muted colour with no cap fill, and its action dimmer still (#445, round 8).
  * The card borders it sits under are the muted colour, so there is no colour

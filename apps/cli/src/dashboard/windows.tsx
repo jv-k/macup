@@ -2,9 +2,10 @@
  * The Dashboard's floating windows (#446, ADR 0064): a card above the
  * Dashboard with a title, its own scroll track, a fill of the theme's panel
  * colour and a drop shadow, over a backdrop that dims what is behind it. Only
- * the window on top takes keys (`keymap.ts`), and esc, q or a click on the
- * backdrop closes it. No window shows key hints of its own: the bottom bar
- * shows the keys of the open window.
+ * the window on top takes keys (`keymap.ts`), and esc, q, a click on the
+ * backdrop or a click on the `✕` in its top edge (layout H) closes it. No
+ * window shows key hints of its own: the bottom bar shows the keys of the
+ * open window.
  *
  * Doctor, Help and Update are large windows that page their lines
  * (`window-lines.ts`): a status row under the lines says where the view is.
@@ -94,11 +95,16 @@ function seeThrough(colors: Palette, alpha: number): RGBA | undefined {
   return RGBA.fromInts(r, g, b, Math.round(alpha * 255));
 }
 
+/** Cells between the `✕` in a window's top edge and its top right corner. */
+const CLOSE_INSET = 2;
+
 /**
  * A floating window in `box`: the backdrop over the whole screen, which
- * closes the window on a click, the shadow, then the window's card. With
+ * closes the window on a click, the shadow, then the window's card, with a
+ * `✕` in its top edge near the right end that closes it too (layout H). With
  * `hintsLive`, the backdrop stops above the bottom bar, so a click on a hint
- * runs its key as it does on the Dashboard.
+ * runs its key as it does on the Dashboard. A window that `stays` keeps open
+ * on a click outside it, and closes only through its keys and its `✕`.
  */
 export function FloatingWindow({
   box,
@@ -107,6 +113,7 @@ export function FloatingWindow({
   track,
   mouse,
   hintsLive = false,
+  stays = false,
   colors,
   onClose,
   children,
@@ -118,7 +125,10 @@ export function FloatingWindow({
   mouse?: CardMouse | undefined;
   /** Whether the bottom bar stays out from under the backdrop, its hints live to a click. */
   hintsLive?: boolean;
+  /** Whether a click on the backdrop leaves the window open. */
+  stays?: boolean;
   colors: Palette;
+  /** Closes the window, as esc does. */
   onClose: () => void;
   children: ReactNode;
 }): ReactNode {
@@ -137,7 +147,7 @@ export function FloatingWindow({
         {...(dim === undefined ? {} : { backgroundColor: dim })}
         onMouseDown={(event: MouseEvent) => {
           event.stopPropagation();
-          onClose();
+          if (!stays) onClose();
         }}
       />
       {shadow === undefined ? null : (
@@ -174,6 +184,19 @@ export function FloatingWindow({
         >
           {children}
         </Card>
+        <box
+          position="absolute"
+          top={0}
+          right={CLOSE_INSET}
+          zIndex={1}
+          flexDirection="row"
+          backgroundColor={colors.panel ?? RGBA.defaultBackground()}
+          shouldFill
+        >
+          <text>{spaces(CONTROL_GAP)}</text>
+          <WindowButton label={GLYPHS.close} colors={colors} onPress={onClose} />
+          <text>{spaces(CONTROL_GAP)}</text>
+        </box>
       </box>
     </>
   );

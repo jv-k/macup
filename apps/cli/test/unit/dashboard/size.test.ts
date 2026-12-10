@@ -12,6 +12,7 @@ import {
 } from '../../../src/dashboard/layout';
 import {
   bigWindowBox,
+  buttonsFit,
   columnWidths,
   contentBox,
   drawerSplit,
@@ -20,7 +21,7 @@ import {
   overlayRows,
   resultNameCells,
   tabWindow,
-  topBarFit,
+  tabsFit,
 } from '../../../src/dashboard/size';
 
 describe('fitView', () => {
@@ -33,9 +34,8 @@ describe('fitView', () => {
       shortState: false,
       detail: true,
       gap: 1,
-      barGap: 1,
       badges: true,
-      rows: 26,
+      rows: 25,
     },
     {
       size: '80x24',
@@ -45,9 +45,8 @@ describe('fitView', () => {
       shortState: false,
       detail: true,
       gap: 1,
-      barGap: 1,
       badges: true,
-      rows: 10,
+      rows: 9,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -58,9 +57,8 @@ describe('fitView', () => {
       shortState: false,
       detail: true,
       gap: 1,
-      barGap: 1,
       badges: true,
-      rows: 26,
+      rows: 25,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -71,9 +69,8 @@ describe('fitView', () => {
       shortState: true,
       detail: true,
       gap: 1,
-      barGap: 1,
       badges: true,
-      rows: 26,
+      rows: 25,
     },
     {
       size: '42x40',
@@ -83,9 +80,8 @@ describe('fitView', () => {
       shortState: true,
       detail: true,
       gap: 1,
-      barGap: 1,
       badges: true,
-      rows: 26,
+      rows: 25,
     },
     // Without the Selected card the table takes its rows.
     {
@@ -96,9 +92,8 @@ describe('fitView', () => {
       shortState: true,
       detail: false,
       gap: 0,
-      barGap: 1,
       badges: true,
-      rows: 32,
+      rows: 31,
     },
     {
       size: '20x40',
@@ -108,9 +103,8 @@ describe('fitView', () => {
       shortState: true,
       detail: false,
       gap: 0,
-      barGap: 1,
       badges: false,
-      rows: 32,
+      rows: 31,
     },
     {
       size: '120x12',
@@ -120,34 +114,31 @@ describe('fitView', () => {
       shortState: false,
       detail: false,
       gap: 0,
-      barGap: 1,
       badges: true,
-      rows: 4,
+      rows: 3,
     },
-    // Short of height, the gaps go before the table drops under its floor.
+    // Short of height, the gap goes before the table drops under its floor.
     // The Selected card's divider is one of its rows (#560), so one row
     // less and the card goes whole.
     {
-      size: '120x14',
+      size: '120x16',
       width: 120,
-      height: 14,
+      height: 16,
       columns: 6,
       shortState: false,
       detail: false,
       gap: 0,
-      barGap: 1,
       badges: true,
-      rows: 6,
+      rows: 7,
     },
     {
-      size: '120x15',
+      size: '120x17',
       width: 120,
-      height: 15,
+      height: 17,
       columns: 6,
       shortState: false,
       detail: true,
       gap: 0,
-      barGap: 0,
       badges: true,
       rows: 3,
     },
@@ -228,143 +219,96 @@ describe('tabWindow', () => {
   });
 });
 
-describe('topBarFit', () => {
-  // Catches window buttons that push a tab out of the bar when their caps
-  // need not (#446), a bar that drops a button it had room for, one that
-  // mixes labels and caps, one that drops every button where a tab could
-  // clip to keep Doctor's, and one that clips a tab for an arrow it does not
-  // draw (#547).
+describe('tabsFit', () => {
+  // Catches a clipped row that keeps no room for its counts, or keeps room
+  // for a count it does not draw (#547), and one whose wider window hides a
+  // tab on the left behind a count it has no room for (#677). Each count of
+  // one digit takes 3 cells with its gap.
+  it.each([
+    { case: 'all fit', widths: [5, 5, 5], selected: 0, room: 15, fit: [0, 3, 15] },
+    {
+      case: 'the room a lone count leaves goes back to the tabs',
+      widths: [5, 5, 5],
+      selected: 0,
+      room: 14,
+      fit: [0, 2, 13],
+    },
+    {
+      case: 'clipped to the selected tab',
+      widths: [5, 5, 5],
+      selected: 0,
+      room: 12,
+      fit: [0, 1, 8],
+    },
+    {
+      case: 'no wider window that hides the first tab',
+      widths: [5, 5, 9, 5],
+      selected: 1,
+      room: 18,
+      fit: [0, 2, 13],
+    },
+  ])('$case', ({ widths, selected, room, fit }) => {
+    const { start, end, cells } = tabsFit(widths, selected, room);
+    expect([start, end, cells]).toEqual(fit);
+  });
+});
+
+describe('buttonsFit', () => {
+  // Catches a bar that mixes words and caps, drops a button it had room
+  // for, or counts no cells for the round ends (layout H) or the Alt caps
+  // (#535). Doctor takes 11 cells with its gap and ends, Help 9, and a cap 6.
   const BUTTONS = [
     { label: 'Doctor', cap: 'D' },
     { label: 'Help', cap: '?' },
   ];
-  const TWO = [5, 5];
   it.each([
-    // Two tabs of 5 cells, then Doctor and Help, each after a gap and padded a cell each side: 9 + 7.
     {
-      case: 'full labels where they fit',
-      tabs: TWO,
+      case: 'words where they fit',
+      buttons: BUTTONS,
+      room: 20,
+      alt: false,
+      labels: ['Doctor', 'Help'],
+    },
+    { case: 'caps where words do not', buttons: BUTTONS, room: 19, alt: false, labels: ['D', '?'] },
+    { case: 'the first caps that fit', buttons: BUTTONS, room: 11, alt: false, labels: ['D'] },
+    // Alt adds each word's cap, 3 cells each.
+    {
+      case: 'words with their Alt caps',
+      buttons: BUTTONS,
       room: 26,
-      window: [0, 2],
+      alt: true,
       labels: ['Doctor', 'Help'],
     },
     {
-      case: 'key caps where labels do not',
-      tabs: TWO,
+      case: 'caps where Alt leaves no room',
+      buttons: BUTTONS,
       room: 25,
-      window: [0, 2],
+      alt: true,
       labels: ['D', '?'],
     },
-    { case: 'the first caps that fit', tabs: TWO, room: 17, window: [0, 2], labels: ['D'] },
-    // One tab and its ` 1›` arrow, 8 cells, leave Doctor's 4 where both tabs left 3.
+    // A button whose word is its key shows no cap before it.
     {
-      case: 'a tab clipped for the first cap',
-      tabs: TWO,
-      room: 13,
-      window: [0, 1],
-      labels: ['D'],
+      case: 'no cap before a key',
+      buttons: [{ label: '✕', cap: '✕' }],
+      room: 6,
+      alt: true,
+      labels: ['✕'],
     },
-    // The words' 16 cells are two fifths of 40, so four tabs and their ` 1›`
-    // take the rest, with no room kept for an arrow the bar does not show.
-    {
-      case: 'words that clip a tab within their share',
-      tabs: [5, 5, 5, 5, 5],
-      room: 40,
-      window: [0, 4],
-      labels: ['Doctor', 'Help'],
-    },
-    // Clipped to one tab and its ` 2›` arrow, 8 cells, as the bar with no buttons shows it.
-    {
-      case: 'the tabs a clipped bar shows',
-      tabs: [5, 5, 5],
-      room: 14,
-      window: [0, 1],
-      labels: ['D'],
-    },
-  ])('$case', ({ tabs, room, window, labels }) => {
-    const fit = topBarFit(tabs, 0, room, BUTTONS);
-    expect([fit.start, fit.end]).toEqual(window);
-    expect(fit.labels).toEqual(labels);
+  ])('$case', ({ buttons, room, alt, labels }) => {
+    expect(buttonsFit(buttons, room, { alt }).labels).toEqual(labels);
   });
 
   // Catches a bar that drops the button drawn last rather than the one kept
   // least (#533): Info shows first, yet a narrow bar keeps Doctor longest.
   it.each([
-    // Info, Doctor and Help as words: 7 + 9 + 7 after the two tabs' 10.
-    { room: 33, labels: ['Info', 'Doctor', 'Help'], shown: [0, 1, 2] },
-    // Caps alone, 4 cells each: Info goes first, then Help.
-    { room: 18, labels: ['D', '?'], shown: [1, 2] },
-    { room: 14, labels: ['D'], shown: [1] },
+    { room: 29, labels: ['Info', 'Doctor', 'Help'], shown: [0, 1, 2] },
+    { room: 12, labels: ['D', '?'], shown: [1, 2] },
+    { room: 6, labels: ['D'], shown: [1] },
   ])('keeps the buttons in their keep order in $room cells', ({ room, labels, shown }) => {
     const buttons = [{ label: 'Info', cap: 'I' }, ...BUTTONS];
-    const fit = topBarFit(TWO, 0, room, buttons, { keep: ['Doctor', 'Help', 'Info'] });
+    const fit = buttonsFit(buttons, room, { keep: ['Doctor', 'Help', 'Info'] });
     expect(fit.labels).toEqual(labels);
     expect(fit.shown).toEqual(shown);
-  });
-
-  // Catches a macup pill that takes a button's room or the selected tab's,
-  // overlaps the buttons, or hides where a tab could clip to make its room
-  // (#533, #570). The pill takes 9 cells with its gap.
-  const FIVE = [
-    { label: 'Info', cap: 'I' },
-    { label: 'Doctor', cap: 'D' },
-    { label: 'System', cap: 'S' },
-    { label: 'Help', cap: '?' },
-    { label: 'About', cap: 'A' },
-  ];
-  // The Dashboard's eleven tabs at 120 columns, ALL to BUNDLES, in the 105
-  // cells the count leaves: eight tabs, ` 3›` and the five words take 101.
-  const DASHBOARD_TABS = [8, 9, 8, 6, 5, 4, 7, 11, 10, 11, 9];
-  it.each([
-    // Doctor and Help as words take 16 after the two tabs' 10.
-    {
-      case: 'beside the words',
-      tabs: TWO,
-      room: 35,
-      buttons: BUTTONS,
-      window: [0, 2],
-      labels: ['Doctor', 'Help'],
-      brand: true,
-    },
-    {
-      case: 'by clipping a tab at 120 columns',
-      tabs: DASHBOARD_TABS,
-      room: 105,
-      buttons: FIVE,
-      window: [0, 7],
-      labels: ['Info', 'Doctor', 'System', 'Help', 'About'],
-      brand: true,
-    },
-    // The selected tab and its ` 1›` take 8, one more than the words leave.
-    {
-      case: 'not in place of the selected tab',
-      tabs: TWO,
-      room: 32,
-      buttons: BUTTONS,
-      window: [0, 2],
-      labels: ['Doctor', 'Help'],
-      brand: false,
-    },
-  ])(
-    'shows the macup pill before a tab: $case',
-    ({ tabs, room, buttons, window, labels, brand }) => {
-      const fit = topBarFit(tabs, 0, room, buttons, { keep: ['Doctor'], brandCells: 9 });
-      expect([fit.start, fit.end]).toEqual(window);
-      expect(fit.labels).toEqual(labels);
-      // The buttons the bar shows without the pill.
-      expect(fit.labels).toEqual(topBarFit(tabs, 0, room, buttons, { keep: ['Doctor'] }).labels);
-      expect(fit.brand).toBe(brand);
-    },
-  );
-
-  // Catches tabs that take more than the room the words leave, so the words
-  // turn to caps, where the window grown right past a clipped one would hide
-  // a tab on the left (#677): BREW selected at 120 columns, with Refresh.
-  it('keeps the words where a wider tab window would hide a tab on the left', () => {
-    const six = [{ label: 'Refresh', cap: 'R' }, ...FIVE];
-    const fit = topBarFit(DASHBOARD_TABS, 1, 105, six);
-    expect([fit.start, fit.end]).toEqual([0, 7]);
-    expect(fit.labels).toEqual(six.map((b) => b.label));
   });
 });
 
@@ -419,13 +363,13 @@ describe('drawerSplit', () => {
 
 // #399 part 4: the help overlay and the doctor tab take the table's place and
 // hide the Selected card, so they get every row inside the package card's
-// border: the terminal less the top bar and its gap, the card's border (2),
+// border: the terminal less the top bar, the folder tabs over the card's top edge (3), its bottom edge,
 // the activity line and the bottom bar, whether or not the Selected card
 // would have shown.
 describe('overlayRows', () => {
   it.each([
-    { size: '120x40, Selected shown', width: 120, height: 40, detail: true, rows: 34 },
-    { size: '120x12, Selected dropped', width: 120, height: 12, detail: false, rows: 6 },
+    { size: '120x40, Selected shown', width: 120, height: 40, detail: true, rows: 33 },
+    { size: '120x12, Selected dropped', width: 120, height: 12, detail: false, rows: 5 },
   ])('fills the body at $size', ({ width, height, detail, rows }) => {
     const fit = fitView(width, height);
     expect(fit.detail).toBe(detail);

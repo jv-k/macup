@@ -4,8 +4,8 @@
  * Plugin, then State down to its glyph, then Latest), then the Selected card,
  * then the tab markers. Each step has a smaller width floor than the one
  * before it, so the order holds as a terminal narrows. Height decides the
- * Selected card and the blank rows between the cards, because they are the
- * parts that cost rows the table could use. The blank rows go first: a card
+ * Selected card and the blank row between the cards, because they are the
+ * parts that cost rows the table could use. The blank row goes first: a card
  * keeps its gap only while the table keeps its floor.
  *
  * Pure arithmetic over the terminal's size, so it is tested under vitest and
@@ -19,12 +19,11 @@ import {
   ACTIVITY_ROWS,
   ALT_CAP_GAP,
   ALT_CAP_PADDING,
-  BAR_GAP,
   BIG_WINDOW_FOOT_GAP,
   BIG_WINDOW_MAX_WIDTH,
   BIG_WINDOW_TOP_GAP,
   BUTTON_PADDING,
-  BUTTON_WORDS_SHARE,
+  CARD_BORDER,
   CARD_BORDER_ROWS,
   CARD_GAP,
   CARD_HEADER_ROWS,
@@ -32,6 +31,7 @@ import {
   COLUMN_GAP,
   CONTROL_GAP,
   DIVIDER_ROWS,
+  FOLDER_ROWS,
   GLYPH_CELLS,
   HINT_ROWS,
   PAGER_STATUS_GAP,
@@ -103,12 +103,18 @@ const DROP_ORDER: readonly (ColumnId | 'short-state')[] = [
 export const ROW_MARKER = 4;
 
 /**
- * Rows the view spends around the table body: the top bar, the package
- * card's border and header, the column heads, the activity line and the
- * bottom bar.
+ * Rows the view spends around the table body: the top bar, the folder tabs,
+ * whose last row is the package card's top edge, the card's bottom edge and
+ * header, the column heads, the activity line and the bottom bar.
  */
 const ROWS_AROUND_TABLE =
-  TAB_BAR_ROWS + CARD_BORDER_ROWS + CARD_HEADER_ROWS + TABLE_HEAD_ROWS + ACTIVITY_ROWS + HINT_ROWS;
+  TAB_BAR_ROWS +
+  FOLDER_ROWS +
+  CARD_BORDER +
+  CARD_HEADER_ROWS +
+  TABLE_HEAD_ROWS +
+  ACTIVITY_ROWS +
+  HINT_ROWS;
 
 /** Package rows the table keeps before the Selected card gives up its rows. */
 const TABLE_FLOOR = 3;
@@ -119,7 +125,7 @@ export const DETAIL_LINES = 2;
 /** Rows the Selected card takes: its border, its lines and the divider between them. */
 export const DETAIL_ROWS = CARD_BORDER_ROWS + DETAIL_LINES + DIVIDER_ROWS;
 
-/** Below this inner width the tab bar drops its markers: a marked tab would fill it alone. */
+/** Below this inner width the folder tabs drop their markers: a marked tab would fill the row alone. */
 const BADGE_MIN_WIDTH = 20;
 
 /** What fits at one terminal size. */
@@ -132,8 +138,6 @@ export interface Fit {
   readonly detail: boolean;
   /** Blank rows between the package card and the Selected card. */
   readonly gap: number;
-  /** Blank rows between the top bar and the package card. */
-  readonly barGap: number;
   /** Whether the tabs carry their markers. */
   readonly badges: boolean;
   /** Package rows the table body holds, after the Selected card and the gaps. */
@@ -162,14 +166,12 @@ export function fitView(width: number, height: number): Fit {
     rowWidth(columns, shortState) <= inner &&
     height >= ROWS_AROUND_TABLE + TABLE_FLOOR + DETAIL_ROWS;
   let rows = Math.max(0, height - ROWS_AROUND_TABLE - (detail ? DETAIL_ROWS : 0));
-  // The gap between the cards goes first, then the one under the top bar.
+  // The gap between the cards goes while the table would drop under its floor.
   const gap = detail && rows - CARD_GAP >= TABLE_FLOOR ? CARD_GAP : 0;
   rows -= gap;
-  const barGap = rows - BAR_GAP >= TABLE_FLOOR ? BAR_GAP : 0;
-  rows -= barGap;
-  // The top bar sits on the screen's padding, outside any card.
+  // The tabs sit on the screen's padding, over the package card.
   const badges = screenInner(width) >= BADGE_MIN_WIDTH;
-  return { columns, shortState, detail, gap, barGap, badges, rows };
+  return { columns, shortState, detail, gap, badges, rows };
 }
 
 /**
@@ -279,7 +281,7 @@ export function tabWindow(
   }
 }
 
-/** The cells an overflow arrow and its gap take, for `hidden` tabs: `‹2 ` or ` 2›`. */
+/** The cells an overflow count and its gap take, for `hidden` tabs: `‹2 ` or ` 2›`. */
 export const clipCells = (hidden: number): number => 1 + String(hidden).length + CLIP_GAP;
 
 /**
@@ -294,25 +296,51 @@ export const altCapCells = (cap: string | undefined, gap = false): number =>
 export const pointedPillCells = (text: string): number =>
   visualWidth(text) + 2 * PILL_PADDING + PILL_CAP;
 
-/** Cells a header button takes around its `label`: its padding, and its Alt key cap when it shows one. */
-export const headerButtonCells = (label: string, cap?: string): number =>
-  altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING;
+/**
+ * Cells a header button takes around its `label`: its padding, its Alt key
+ * cap when it shows one, and its two ends where it has them, as the top
+ * bar's buttons do (layout H).
+ */
+export const headerButtonCells = (label: string, cap?: string, ends = false): number =>
+  altCapCells(cap) + visualWidth(label) + 2 * BUTTON_PADDING + (ends ? 2 * PILL_CAP : 0);
 
-/** A window button in the top bar: its word, and its key cap, the short form a narrow bar shows. */
+/**
+ * The tabs that fit in `room` cells (#547, #677): the window {@link tabWindow}
+ * gives around `selected`, and the cells it takes with the overflow counts a
+ * clipped row draws at its ends. A clipped row first keeps room for a count
+ * at each end, wide enough for any count. Then the room the counts it shows
+ * leave goes back to the tabs. A wider window that grows to the right of one
+ * that reached the first tab can hide a tab on the left, so it stands only
+ * where its own counts fit.
+ */
+export function tabsFit(
+  widths: readonly number[],
+  selected: number,
+  room: number,
+): { start: number; end: number; cells: number } {
+  const countsOf = (from: number, to: number) =>
+    (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
+  const cellsOf = (from: number, to: number) =>
+    widths.slice(from, to).reduce((sum, w) => sum + w, 0) +
+    TAB_GAP * Math.max(0, to - from - 1) +
+    countsOf(from, to);
+  let [start, end] = tabWindow(widths, selected, room);
+  if (start > 0 || end < widths.length) {
+    [start, end] = tabWindow(widths, selected, room - 2 * clipCells(widths.length));
+    const [wider, widerEnd] = tabWindow(widths, selected, room - countsOf(start, end));
+    if (cellsOf(wider, widerEnd) <= room) [start, end] = [wider, widerEnd];
+  }
+  return { start, end, cells: cellsOf(start, end) };
+}
+
+/** A button in the top bar: its word, and its key cap, the short form a narrow bar shows. */
 export interface BarForm {
   readonly label: string;
   readonly cap: string;
 }
 
-/** Cells `labels` take as top bar buttons, each after a gap and with its Alt key cap in `caps`. */
-const buttonsCells = (
-  labels: readonly string[],
-  caps: readonly (string | undefined)[] = [],
-): number =>
-  labels.reduce((sum, label, i) => sum + CONTROL_GAP + headerButtonCells(label, caps[i]), 0);
-
-/** How the top bar fits its right group, past the tabs and the buttons in display order. */
-export interface TopBarOptions {
+/** How the top bar fits its buttons. */
+export interface ButtonsOptions {
   /** Whether Alt is held, so each word takes its Alt key cap's cells too (#535). */
   readonly alt?: boolean;
   /**
@@ -321,87 +349,42 @@ export interface TopBarOptions {
    * The display order when absent.
    */
   readonly keep?: readonly string[];
-  /** Cells the macup pill takes with its gap, or none where it hides (#533). */
-  readonly brandCells?: number;
 }
 
 /**
- * The top bar's fit in `room` cells (#446): the tabs that show, as
- * {@link tabWindow} gives them with the overflow arrows a clipped bar
- * needs, then the window buttons in the cells the tabs leave. The tabs give
- * up room to the buttons in two cases only (#547): to the buttons' words
- * where those take at most {@link BUTTON_WORDS_SHARE} of the bar, and to
- * the key cap of the button `keep` names first, so no bar drops every
- * button. Otherwise a button never hides a tab. The buttons show their words
- * where all fit, else their key caps, else the caps that fit, dropped in
- * reverse `keep` order, and `shown` gives each shown one's place in
+ * The top bar's buttons that fit in `room` cells, each after a gap and with
+ * its two ends (#446, #533). They show their words where all fit, else their
+ * key caps, else the caps that fit, dropped in reverse `keep` order, so no
+ * button runs off the screen. `shown` gives each shown one's place in
  * `buttons`. While Alt is held (`alt`), each word takes its Alt key cap's
- * cells too (#535), and a key cap alone needs none, since it already shows
- * the key. The macup pill (`brandCells`) takes its room from the tabs, after
- * the buttons have theirs (#570): where the tabs leave too little, as many
- * as it needs clip behind the arrows, so the pill never costs a button its
- * word or its key cap. It hides only where the selected tab alone leaves no
- * room.
+ * cells too, and a key cap alone needs none, since it already shows the key.
  */
-export function topBarFit(
-  widths: readonly number[],
-  selected: number,
-  room: number,
+export function buttonsFit(
   buttons: readonly BarForm[],
-  { alt = false, keep = [], brandCells = 0 }: TopBarOptions = {},
-): { start: number; end: number; labels: string[]; shown: number[]; brand: boolean } {
+  room: number,
+  { alt = false, keep = [] }: ButtonsOptions = {},
+): { labels: string[]; shown: number[] } {
+  const cellsOf = (labels: readonly string[], caps: readonly (string | undefined)[] = []) =>
+    labels.reduce(
+      (sum, label, i) =>
+        sum + CONTROL_GAP + headerButtonCells(label, caps[i] === label ? undefined : caps[i], true),
+      0,
+    );
   const all = buttons.map((_, i) => i);
   const words = buttons.map((b) => b.label);
-  const altCaps = alt ? buttons.map((b) => b.cap) : [];
-  const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
+  if (cellsOf(words, alt ? buttons.map((b) => b.cap) : []) <= room)
+    return { labels: words, shown: all };
   // A label `keep` leaves out drops before any it names, then in reverse `keep` order.
   const rank = (i: number) => {
     const at = keep.indexOf(buttons[i]?.label ?? '');
     return at < 0 ? keep.length + i : at;
   };
   const kept = [...all].sort((a, b) => rank(a) - rank(b));
-  const wordCells = buttonsCells(words, altCaps);
-  const firstCap = buttonsCells(capsOf(kept.slice(0, 1)));
-  const reserve = wordCells <= room * BUTTON_WORDS_SHARE ? wordCells : firstCap;
-  const arrowsOf = (from: number, to: number) =>
-    (from > 0 ? clipCells(from) : 0) + (to < widths.length ? clipCells(widths.length - to) : 0);
-  // The cells the tabs `[from, to)` take with their arrows.
-  const cellsOf = (from: number, to: number) =>
-    widths.slice(from, to).reduce((sum, w) => sum + w, 0) +
-    TAB_GAP * (to - from - 1) +
-    arrowsOf(from, to);
-  // The tabs that fit in `tabRoom`, and the cells they take with their arrows.
-  const fitTabs = (tabRoom: number) => {
-    let [start, end] = tabWindow(widths, selected, tabRoom);
-    if (start > 0 || end < widths.length) {
-      // A clipped bar keeps room for an arrow at each end, wide enough for any count.
-      [start, end] = tabWindow(widths, selected, tabRoom - 2 * clipCells(widths.length));
-      // Then the room the arrows it shows leave goes back to the tabs. A wider
-      // window that grows to the right of a window that reached the first tab
-      // can hide one on the left, so it stands only where its own arrows fit
-      // (#677).
-      const [wider, widerEnd] = tabWindow(widths, selected, tabRoom - arrowsOf(start, end));
-      if (cellsOf(wider, widerEnd) <= tabRoom) [start, end] = [wider, widerEnd];
-    }
-    return { start, end, cells: cellsOf(start, end) };
-  };
-  const tabs = fitTabs(room - reserve);
-  const left = room - tabs.cells;
-  let shown = all;
-  let labels = words;
-  let used = wordCells;
-  if (used > left) {
-    const showing = () => all.filter((i) => kept.includes(i));
-    while (kept.length > 0 && buttonsCells(capsOf(showing())) > left) kept.pop();
-    shown = showing();
-    labels = capsOf(shown);
-    used = buttonsCells(labels);
-  }
-  // The pill takes its room from the tabs, past the buttons as they stand (#570).
-  const pillTabs = used + brandCells > left ? fitTabs(room - used - brandCells) : tabs;
-  const brand = brandCells > 0 && pillTabs.cells + used + brandCells <= room;
-  const { start, end } = brand ? pillTabs : tabs;
-  return { start, end, labels, shown, brand };
+  const capsOf = (shown: readonly number[]) => shown.map((i) => buttons[i]?.cap ?? '');
+  const showing = () => all.filter((i) => kept.includes(i));
+  while (kept.length > 0 && cellsOf(capsOf(showing())) > room) kept.pop();
+  const shown = showing();
+  return { labels: capsOf(shown), shown };
 }
 
 /** One column of a fixed table: its id, and the cells it takes, its gap included unless it is last. */

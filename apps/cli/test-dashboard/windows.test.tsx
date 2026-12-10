@@ -1,6 +1,6 @@
 // The floating windows (#446): Doctor, System, Help and About open on their
-// key and on their top bar button, and close on esc, on q and on a click
-// outside them. The loading card closes by itself once every plugin has
+// key and on their top bar button, and close on esc, on q, on a click
+// outside them and on a click on the `✕` in their top edge (layout H). The loading card closes by itself once every plugin has
 // answered. Doctor groups its checks and runs them again on r, Update shows
 // the run and copies it, and the large windows page their lines.
 
@@ -37,6 +37,13 @@ function locate(view: View, text: string): { x: number; y: number } {
 /** A window's title as its top edge draws it. */
 const titled = (title: string) => `─ ${title} ─`;
 
+/** The cell of the `✕` in the top edge of the window titled `title`. */
+function closeOf(view: View, title: string): { x: number; y: number } {
+  const lines = view.captureCharFrame().split('\n');
+  const y = lines.findIndex((line) => line.includes(titled(title)));
+  return { x: (lines[y] ?? '').indexOf(GLYPHS.close), y };
+}
+
 /** The status row of a pager: the lowest row that says which lines show. */
 const statusRow = (view: View): string =>
   [...view.captureCharFrame().split('\n')]
@@ -44,15 +51,16 @@ const statusRow = (view: View): string =>
     .find((line) => /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line)) ?? '';
 
 describe('the floating windows', () => {
-  // Catches a window that one of its ways out cannot close, a top bar button
-  // that opens nothing, and a window that leaves the Dashboard changed.
+  // Catches a window that one of its ways out cannot close, its `✕`
+  // included, a top bar button that opens nothing, and a window that leaves
+  // the Dashboard changed.
   it.each([
     { name: 'Doctor', key: 'D' },
     { name: 'System', key: 'S' },
     { name: 'Help', key: '?' },
     { name: 'About', key: 'A' },
   ])(
-    'opens $name on $key and on its button, and closes it on esc, q and a click outside',
+    'opens $name on $key and on its button, and closes it on esc, q, its ✕ and a click outside',
     async ({ name, key }) => {
       // Wide enough for the buttons' words.
       const view = await renderDashboard(200, 60);
@@ -77,6 +85,12 @@ describe('the floating windows', () => {
         // The screen's bottom left corner is outside every window.
         await gesture(view, (m) => m.click(0, 59));
         expect(view.captureCharFrame()).toBe(dashboard);
+
+        await pressAlt(view, key);
+        const close = closeOf(view, name);
+        await gesture(view, (m) => m.click(close.x, close.y));
+        expect(view.captureCharFrame()).toBe(dashboard);
+        expect(view.quits).toEqual([]);
       } finally {
         await view.dispose();
       }
@@ -302,12 +316,15 @@ describe('the floating windows', () => {
   });
 
   // Catches a top bar that drops every window button on a tab other than
-  // ALL (#547), one that shows only key caps at 120 columns where the tabs
-  // can clip to give the words room, on the loading card or after it, and a
-  // Doctor button that takes no click.
+  // ALL (#547), one that shows only key caps at 120 columns, on the loading
+  // card or after it, and a Doctor button that takes no click.
   it.each([
     { width: 80, height: 24, words: [] },
-    { width: 120, height: 40, words: ['Refresh', 'Info', 'Doctor', 'System', 'Help', 'About'] },
+    {
+      width: 120,
+      height: 40,
+      words: ['Shortcuts', 'Refresh', 'Doctor', 'System', 'Help', 'About'],
+    },
   ])(
     'shows the Doctor button at $width x $height on BREW, and a click on it opens the doctor',
     async ({ width, height, words }) => {
@@ -320,7 +337,7 @@ describe('the floating windows', () => {
         await openTab(view, TAB.brew);
         for (const word of words) expect(bar()).toContain(` ${word} `);
         const x = bar().lastIndexOf(doctor);
-        expect(x).toBeGreaterThan(bar().lastIndexOf(GLYPHS.overflowRight));
+        expect(x).toBeGreaterThan(0);
         await gesture(view, (m) => m.click(x + 1, 0));
         await view.answer();
         expect(view.captureCharFrame()).toContain(titled('Doctor'));
@@ -384,7 +401,7 @@ describe('the Actions menu and the Update all dialog', () => {
         const frame = view.captureCharFrame();
         const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
         // The table stays drawn under the window.
-        expect(frame).toContain('Showing from all plugins');
+        expect(frame).toContain('All installed');
         expect(frame).toContain('Outdated');
         // The menu's rule, which spans the window, reads as one cell of it.
         const said =

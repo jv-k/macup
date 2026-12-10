@@ -1,24 +1,15 @@
 /**
- * The top bar's tabs and the package card's section control (#445, ADR 0064).
+ * The tabs' markers, the header button and the package card's section
+ * control (#445, ADR 0064).
  *
- * The open tab's label is drawn in the accent colour and underlined, and the
- * others in muted text, so the open tab reads without colour too. After a
- * label comes its marker (`rows.ts`, `tabMark`): `↓N` in the warning colour
- * when N packages of its Tracked section have an update, `✔` in the good
- * colour when every one is current. When the tabs overflow, `‹N` and `N›` at the ends say how
- * many are hidden on each side, and a click on one opens the nearest hidden
- * tab. A click on a tab opens it. At the right end sit the macup pill and
- * the buttons (#446, #533, #677): Update macup, in the warning colour and
- * only while a newer macup is out (ADR 0098), Refresh, which opens its menu, then the
- * ones that open the floating windows, Info, Doctor, System, Help and About,
- * each pressed by a click as its key presses it. They take only the room
- * the tabs leave, and show their key caps where their words do not fit. The pill shows only in the room the buttons leave, and
- * hides where the plugin count is short. The plugin count and the macup
- * pill are pointed pills (`PointedPill`).
+ * A tab's marker follows its label (`rows.ts`, `tabMark`): `↓N` in the
+ * warning colour when N packages of its Tracked section have an update, `✔`
+ * in the good colour when every one is current. The folder tabs draw them
+ * (`folder-tabs.tsx`).
  *
- * While Alt is held (#535), each tab shows its number key, and each button
- * its key, as a bright cap to the left of its label (`AltCap`), and the bar
- * counts the caps' cells as it fits the tabs and buttons.
+ * A header button is a word on the theme's faint fill. The top bar's buttons
+ * close their ends: round where the theme's pills are round, square
+ * elsewhere (layout H).
  *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
@@ -28,28 +19,17 @@
  * @module
  */
 
-import { type MouseEvent, TextAttributes } from '@opentui/core';
+import type { ColorInput, MouseEvent } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
-import { tabKey } from './keymap';
-import {
-  BUTTON_PADDING,
-  CARD_HEADER_ROWS,
-  CLIP_GAP,
-  CONTROL_GAP,
-  TAB_BAR_ROWS,
-  TAB_GAP,
-  TAB_PADDING,
-  spaces,
-} from './layout';
-import { AltCap, type Palette, PointedPill, brightFill, selectedFill } from './pill';
+import { BUTTON_PADDING, CARD_HEADER_ROWS, PILL_CAP, TAB_PADDING, spaces } from './layout';
+import { AltCap, type Palette, brightFill, selectedFill } from './pill';
 import type { TabMark } from './rows';
-import { type BarForm, altCapCells, pointedPillCells, topBarFit } from './size';
-import type { Tab } from './tabs';
+import { altCapCells } from './size';
 
 /** A marker's text and its colour's role. */
-function markText(
+export function markText(
   mark: TabMark | undefined,
 ): readonly [text: string, role: 'muted' | 'warning' | 'good'] | undefined {
   if (mark === undefined) return undefined;
@@ -63,182 +43,25 @@ function markText(
   }
 }
 
-/** The text after a tab's label: a blank, then its marker, when the bar has room for markers. */
-const markerText = (mark: TabMark | undefined, badges: boolean): string => {
-  const text = badges ? markText(mark)?.[0] : undefined;
-  return text === undefined ? '' : `${spaces(TAB_PADDING)}${text}`;
-};
-
-/**
- * Cells one tab takes: its Alt key cap when it shows one, its label and
- * marker, then its padding. The padding of both sides goes after the label,
- * so the first tab starts on the left edge the cards and the hint line share.
- */
-const tabCells = (
-  tab: Tab,
-  mark: TabMark | undefined,
-  badges: boolean,
-  cap: string | undefined,
-): number =>
-  altCapCells(cap, true) +
-  visualWidth(tab.label) +
-  visualWidth(markerText(mark, badges)) +
-  2 * TAB_PADDING;
-
-/** The plugin count that opens the top bar: `9 PLUGINS`, or only the number when `short`. */
-const countText = (plugins: number, short: boolean): string =>
-  short ? String(plugins) : `${plugins} PLUGINS`;
-
-/** The brand pill's word, before the window buttons (#533). */
-const BRAND = 'macup';
-
-/** A button at the right end of the top bar, which opens a window: its word, its key cap, and its press. */
-export interface BarButton extends BarForm {
-  /** The press, with the click, which it may keep from the screen behind the bar. */
-  readonly onPress: (event: MouseEvent) => void;
-  /** Whether it takes a click. One that does not is drawn faint, as Refresh is while a verb or a check runs (#677). */
-  readonly live?: boolean;
-  /**
-   * Whether it calls for a press, as Update macup does (ADR 0098): drawn in
-   * dark letters on the warning colour, the theme's orange.
-   */
-  readonly call?: boolean;
-}
-
-/**
- * The top bar: the plugin count, then the tabs that fit around the open one,
- * then the macup pill and the window buttons at the right end in the cells
- * the tabs leave, `width` cells in all, with the hidden tabs counted at each
- * end ({@link topBarFit}). A click on a tab, or on a count of hidden tabs,
- * calls `onOpen` with the tab's place.
- */
-export function TabBar({
-  tabs,
-  plugins,
-  short,
-  marks,
-  selected,
-  width,
-  badges,
-  buttons = [],
-  keep,
-  alt = false,
-  roundPills,
-  colors,
-  onOpen,
-}: {
-  tabs: readonly Tab[];
-  /** How many plugins the bar's count shows. */
-  plugins: number;
-  /** Whether the count shows only its number, as it does in a narrow terminal. */
-  short: boolean;
-  marks: readonly (TabMark | undefined)[];
-  selected: number;
-  width: number;
-  badges: boolean;
-  /** The window buttons at the right end, in display order, which show only in the room the tabs leave. */
-  buttons?: readonly BarButton[];
-  /** The buttons' labels in the order a narrow bar keeps them, the one kept longest first (#533). */
-  keep?: readonly string[];
-  /** Whether Alt is held, so each tab and button shows its key (#535). */
-  alt?: boolean;
-  /** Whether the pills end in the Powerline arrow, or square where the terminal draws no caps. */
-  roundPills: boolean;
-  colors: Palette;
-  onOpen: (index: number) => void;
-}): ReactNode {
-  const count = countText(plugins, short);
-  const room = width - pointedPillCells(count) - CLIP_GAP;
-  const capOf = (i: number) => (alt ? tabKey(i) : undefined);
-  const cells = tabs.map((t, i) => tabCells(t, marks[i], badges, capOf(i)));
-  const brandCells = short ? 0 : CONTROL_GAP + pointedPillCells(BRAND);
-  const fit = topBarFit(cells, selected, room, buttons, { alt, keep, brandCells });
-  const { start, end, labels, shown } = fit;
-  const pad = spaces(TAB_PADDING);
-  const parts: ReactNode[] = [
-    <text key="count" wrapMode="none">
-      {/* The count is present but not the point, so it takes the muted fill, as SHORTCUTS does below. */}
-      <PointedPill text={count} fill={colors.muted} roundPills={roundPills} colors={colors} />
-      <span>{spaces(CLIP_GAP)}</span>
-    </text>,
-  ];
-  if (start > 0)
-    parts.push(
-      <text key="before" fg={colors.muted} onMouseDown={() => onOpen(start - 1)}>
-        {`${GLYPHS.overflowLeft}${start}${spaces(CLIP_GAP)}`}
-      </text>,
-    );
-  for (let i = start; i < end; i++) {
-    const tab = tabs[i] as Tab;
-    const open = i === selected;
-    const mark = badges ? markText(marks[i]) : undefined;
-    if (i > start && TAB_GAP > 0) parts.push(<text key={`gap-${tab.id}`}>{spaces(TAB_GAP)}</text>);
-    parts.push(
-      <text key={tab.id} wrapMode="none" onMouseDown={() => onOpen(i)}>
-        <AltCap cap={capOf(i)} gap colors={colors} />
-        <span
-          fg={open ? colors.accent : colors.muted}
-          {...(open ? { attributes: TextAttributes.BOLD | TextAttributes.UNDERLINE } : {})}
-        >
-          {tab.label.toUpperCase()}
-        </span>
-        {mark === undefined ? null : <span fg={colors[mark[1]]}>{`${pad}${mark[0]}`}</span>}
-        <span>{`${pad}${pad}`}</span>
-      </text>,
-    );
-  }
-  if (end < tabs.length)
-    parts.push(
-      <text key="after" fg={colors.muted} onMouseDown={() => onOpen(end)}>
-        {`${spaces(CLIP_GAP)}${tabs.length - end}${GLYPHS.overflowRight}`}
-      </text>,
-    );
-  return (
-    <box flexDirection="row" height={TAB_BAR_ROWS} flexShrink={0}>
-      {parts}
-      <box flexGrow={1} />
-      {fit.brand ? (
-        <text key="brand" wrapMode="none" flexShrink={0}>
-          <span>{spaces(CONTROL_GAP)}</span>
-          <PointedPill text={BRAND} fill={colors.good} roundPills={roundPills} colors={colors} />
-        </text>
-      ) : null}
-      {labels.map((label, i) => {
-        const button = buttons[shown[i] ?? -1];
-        // A button that shows only its key needs no cap to show it again.
-        const cap = button?.cap;
-        return (
-          <box key={label} flexDirection="row" flexShrink={0}>
-            <text>{spaces(CONTROL_GAP)}</text>
-            <HeaderButton
-              label={label}
-              cap={alt && cap !== label ? cap : undefined}
-              live={button?.live !== false}
-              call={button?.call === true}
-              colors={colors}
-              onPress={(event) => button?.onPress(event)}
-            />
-          </box>
-        );
-      })}
-    </box>
-  );
-}
-
 export { headerButtonCells } from './size';
 
 /**
- * A button in the package card's header: its word on the theme's faint
- * fill, in the text colour, after its Alt key cap while Alt is held. A
- * button with nothing to do is drawn faint and takes no click. One that
- * calls for a press is filled with the warning colour, as a pill is filled
- * ({@link brightFill}).
+ * A header button: its word on the theme's faint fill, in the text colour,
+ * after its Alt key cap while Alt is held. A button with nothing to do is
+ * drawn faint and takes no click. One that calls for a press is filled with
+ * the warning colour, as a pill is filled ({@link brightFill}), and one that
+ * is switched on is filled as a selected pill is. Where `roundPills` is
+ * given, as the top bar gives it, the fill ends in round caps where it is
+ * true and in a blank cell of the fill where it is false, the same width
+ * (`headerButtonCells` in `size.ts`).
  */
 export function HeaderButton({
   label,
   cap,
   live,
   call = false,
+  on = false,
+  roundPills,
   colors,
   onPress,
 }: {
@@ -248,22 +71,35 @@ export function HeaderButton({
   live: boolean;
   /** Whether it is filled with the warning colour, to call for a press (ADR 0098). */
   call?: boolean;
+  /** Whether it is switched on, as the Shortcuts toggle is (layout H). */
+  on?: boolean;
+  /** Whether its ends are round, or square where false. No ends where absent. */
+  roundPills?: boolean | undefined;
   colors: Palette;
   onPress: (event: MouseEvent) => void;
 }): ReactNode {
   const pad = spaces(BUTTON_PADDING);
+  const style: { fg?: ColorInput | undefined; bg?: ColorInput | undefined; attributes?: number } =
+    !live
+      ? { fg: colors.muted }
+      : on
+        ? selectedFill(colors)
+        : call
+          ? brightFill(colors, colors.warning)
+          : { fg: colors.text, bg: colors.cap };
+  const fill = style.bg;
+  const end = (glyph: string) =>
+    roundPills === undefined ? null : roundPills && fill !== undefined ? (
+      <span fg={fill}>{glyph}</span>
+    ) : (
+      <span {...style}>{spaces(PILL_CAP)}</span>
+    );
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
       <AltCap cap={cap} colors={colors} />
-      <span
-        {...(!live
-          ? { fg: colors.muted }
-          : call
-            ? brightFill(colors, colors.warning)
-            : { fg: colors.text, bg: colors.cap })}
-      >
-        {`${pad}${label}${pad}`}
-      </span>
+      {end(GLYPHS.pillLeft)}
+      <span {...style}>{`${pad}${label}${pad}`}</span>
+      {end(GLYPHS.pillRight)}
     </text>
   );
 }

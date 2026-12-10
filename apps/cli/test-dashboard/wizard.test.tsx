@@ -1,10 +1,19 @@
 // The first-run wizard over the Dashboard (#673, ADR 0096): each step as it
-// draws, going back with esc, and leaving with q. The steps' rules are tested
+// draws, going back with esc, and leaving with q or the `✕` in its top edge. The steps' rules are tested
 // as data in test/unit/dashboard/wizard.test.ts; here is what a person sees
 // and what lands in the applist.
 
 import { describe, expect, it } from 'bun:test';
-import { FIRST_RUN, SETUP, type View, pressKey, renderDashboard, wizardSteps } from './harness';
+import { GLYPHS } from '../src/ui/theme';
+import {
+  FIRST_RUN,
+  SETUP,
+  type View,
+  gesture,
+  pressKey,
+  renderDashboard,
+  wizardSteps,
+} from './harness';
 
 /** The row of the frame that holds `text`. */
 const rowOf = (view: View, text: string): string =>
@@ -55,7 +64,7 @@ describe('the first-run wizard (#673)', () => {
       expect(applist).toContain('- cli-essentials');
       // The Update window closes onto the ALL tab, with the new tracked rows.
       await view.pressEscape();
-      expect(view.captureCharFrame()).toContain('Showing from all plugins');
+      expect(view.captureCharFrame().split('\n')[0]).toContain(' ALL ');
       expect(view.captureCharFrame()).toContain('ripgrep');
     } finally {
       await view.dispose();
@@ -75,16 +84,22 @@ describe('the first-run wizard (#673)', () => {
     }
   });
 
-  // Catches a q that skips without asking, a no that leaves the wizard, and a
-  // yes that writes no applist, so the wizard opens again next time.
+  // Catches a q or a click on the `✕` that skips without asking, a no that
+  // leaves the wizard, and a yes that writes no applist, so the wizard opens
+  // again next time.
   it.each([
-    ['n', 'Set up macup 1 / 5  Welcome', undefined],
-    ['y', 'Showing from all plugins', 'version: 1\n'],
-  ])('asks before it skips, and on %s shows %s', async (answer, shows, written) => {
+    ['q', 'n', 'Set up macup 1 / 5  Welcome', undefined],
+    [GLYPHS.close, 'y', 'All installed', 'version: 1\n'],
+  ])('asks before it skips on %s, and on %s shows %s', async (ask, answer, shows, written) => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
       await wizardSteps(view, 0);
-      await pressKey(view, 'q');
+      if (ask === 'q') await pressKey(view, 'q');
+      else {
+        const close = rowOf(view, 'Set up macup');
+        const y = view.captureCharFrame().split('\n').indexOf(close);
+        await gesture(view, (m) => m.click(close.indexOf(GLYPHS.close), y));
+      }
       expect(view.captureCharFrame()).toContain('macup writes an empty applist at ~/applist.yaml.');
       await pressKey(view, answer);
       await view.answer();

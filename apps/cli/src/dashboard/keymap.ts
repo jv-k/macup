@@ -221,7 +221,7 @@ export interface Mode {
   readonly tab: Tab;
   /**
    * Whether Info has something to show, as `hasInfo` in `info.ts` decides it
-   * for alt+I and the Info button alike (#597).
+   * for alt+I and the INFO tab alike (#597).
    */
   readonly info: boolean;
   /** Whether a verb runs. One verb runs at a time, and a check again waits for it too. */
@@ -239,7 +239,7 @@ export type Action =
   | { readonly kind: 'open-window'; readonly window: OpenableWindow }
   /** esc or q, Alt with q, or a click outside it: close the window on top. */
   | { readonly kind: 'close-window' }
-  /** Alt with I, or the Info button: show or hide the Info sidebar for the selected package (#497, #561). */
+  /** Alt with I, or the INFO tab: show or hide the Info sidebar for the selected package (#497, #561). */
   | { readonly kind: 'info' }
   /** y in a finished Update window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
@@ -255,6 +255,8 @@ export type Action =
   | { readonly kind: 'theme'; readonly step: 1 | -1 }
   /** Alt with 1 to 9: open the tab at that place in the bar, counted from 0 here (#445). */
   | { readonly kind: 'open-tab'; readonly index: number }
+  /** Alt with b: open the BUNDLES tab, which sits on its own at the bar's right end (layout H). */
+  | { readonly kind: 'open-bundles' }
   | { readonly kind: 'move'; readonly move: ScrollMove }
   /** A scroll key for the drawer's output, a window's pager or a bundle's preview. */
   | {
@@ -446,6 +448,7 @@ const HELP = {
   tab: { group: 'Navigate', keys: 'tab', says: 'Next tab' },
   back: { group: 'Navigate', keys: 'shift+tab', says: 'Previous tab' },
   jump: { group: 'Navigate', keys: altCap('1-9'), says: 'Open a tab by its place' },
+  bundles: { group: 'Navigate', keys: altCap('b'), says: 'Open the BUNDLES tab' },
   row: { group: 'Navigate', keys: ARROW_KEYS, says: 'Move the cursor' },
   page: { group: 'Navigate', keys: 'pgup pgdn', says: 'Move a page' },
   start: { group: 'Navigate', keys: 'home', says: 'Jump to the top' },
@@ -600,10 +603,13 @@ export const BUTTON_KEYS = {
 export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } as const;
 
 /**
- * The key that shows or hides the Info sidebar with Alt, which the top bar's
- * Info button sends when clicked (#497). A capital, so i keeps Install.
+ * The key that shows or hides the Info sidebar with Alt, which the INFO tab
+ * sends when clicked (#497). A capital, so i keeps Install.
  */
 export const INFO_KEY = 'I';
+
+/** The key that opens the BUNDLES tab with Alt (layout H). */
+export const BUNDLES_KEY = 'b';
 
 /** The keys that open a tab by its place in the bar with Alt, the first tab first. */
 const TAB_DIGITS: readonly string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -887,6 +893,14 @@ const BINDINGS: readonly Binding[] = [
     action: (_mode, key) => ({ kind: 'open-tab', index: TAB_DIGITS.indexOf(char(key)) }),
     hint: { cap: altCap('1-9'), word: 'Tab', drop: 2 },
     help: HELP.jump,
+  },
+  {
+    layer: 'global',
+    takes: alt(BUNDLES_KEY),
+    live: always,
+    action: () => ({ kind: 'open-bundles' }),
+    hint: { cap: altCap(BUNDLES_KEY), word: 'Bundles', drop: 1 },
+    help: HELP.bundles,
   },
   // Only the row keys have a hint, under the arrows' cap.
   ...scrollBindings('table', (move) => ({ kind: 'move', move }), {

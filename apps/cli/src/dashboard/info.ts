@@ -59,7 +59,7 @@ export const NO_INFO = 'This plugin has no info command.';
 
 /**
  * Whether Info has something to show (#561), the one decision alt+I and the
- * Info button both read (#597): a package `selected`, at a package table's
+ * INFO tab both read (#597): a package `selected`, at a package table's
  * cursor, an open bundle's or a search result highlighted, or a package
  * table with no search open, which has Info even while it has no rows. The
  * bundle table, a bundle's preview and a search with no result highlighted

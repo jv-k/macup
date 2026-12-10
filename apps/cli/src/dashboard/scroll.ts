@@ -1,6 +1,6 @@
 /**
  * The one window helper (#330): which rows of a list longer than its view are
- * in view, and where a key moves the cursor. The table, the drawer, and the
+ * in view, and where a key moves the cursor. The table and the
  * search overlay's pick list and results all scroll through it, so they keep
  * the same context rows. The keys are the shared map in `ui/scroll-keys.ts`,
  * which the pager (`ui/pager.ts`) reads too.

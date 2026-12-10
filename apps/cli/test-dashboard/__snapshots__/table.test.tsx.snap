@@ -4,26 +4,26 @@ exports[`package table draws the table checking 1`] = `
 "  MACUP  9 PLUGINS  ALL                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
     ╭───────╮╭─────╭─ Checking for updates ────────────────────────────────────────────────  ✕  ─╮─────────╮╭──────╮    
     │ ALL ◐ ││ BREW│                                                                             │ BUNDLES ││ INFO │    
- ╭──╯       ╰┴─────│  Checked 0 / 9 plugins                            ┏┳┓┏━┓┏━╸╻ ╻┏━┓           │─────────┴┴──────┴──╮ 
- │ ╭─ Display ─────│                                                   ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0   │──────────────────╮ │ 
- │ │  Tracked 5  A│  ◐ brew       Checking                            ╹ ╹╹ ╹┗━╸┗━┛╹             │e   Update all 0  │ │ 
- │ ╰───────────────│  ◐ npm        Checking                                                      │──────────────────╯ │ 
- │     Name        │  ◐ pnpm       Checking                                           _.         │    State           │ 
- │ ❯   git         │  ◐ pip        Checking                                        //s@:         │    ◐ Checking      │ 
- │     ripgrep     │  ◐ go         Checking                                       (!~+           │    ◐ Checking      │ 
- │     iterm2      │  ◐ cargo      Checking                               _.+a=_     _.@lt.      │    ◐ Checking      │ 
- │     typescript  │  ◐ app store  Checking                             [:@<>#o=><ty>\\:[vr<+:(.  │    ◐ Checking      │ 
- │     turbo       │  ◐ xcode      Checking                            @/-/d.@a=<]>=><o#|:r=<    │    ◐ Checking      │ 
- │                 │  ◐ system     Checking                           fo)/1#r:/*/(d_/"@/10)*     │                    │ 
- │                 │                                                  tr@_(<>o.3#\\=*(<)+0#)1     │                    │ 
- │                 │                                                   [o(=#n*a=>@\`#ol//+a)@     │                    │ 
- ╰─────────────────│                                                    d=\\#\\<-)1())+lt:+=/f([   │─────────── 1 / 5 ──╯ 
-                   │                                                     \\=e_<#_\\~_@+i#L#|@~r/s  │                      
- ╭─ Selected ──────│                                                       {<(.r(#/s)*<>}a*      │────────────────────╮ 
- │ git   ◐ Checking│                                                                             │                    │ 
- ├─────────────────╰─────────────────────────────────────────────────────────────────────────────╯────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ ╭──╯       ╰┴─────│  Checked 0 / 9 plugins                                           _.         │─────────┴┴──────┴──╮ 
+ │ ╭─ Display ─────│                                                               //s@:         │──────────────────╮ │ 
+ │ │  Tracked 5  A│  ◐ brew       Checking                                       (!~+           │                  │ │ 
+ │ ╰───────────────│  ◐ npm        Checking                               _.+a=_     _.@lt.      │──────────────────╯ │ 
+ │     Name        │  ◐ pnpm       Checking                             [:@<>#o=><ty>\\:[vr<+:(.  │    State           │ 
+ │ ❯   git         │  ◐ pip        Checking                            @/-/d.@a=<]>=><o#|:r=<    │    ◐ Checking      │ 
+ │     ripgrep     │  ◐ go         Checking                           fo)/1#r:/*/(d_/"@/10)*     │    ◐ Checking      │ 
+ │     iterm2      │  ◐ cargo      Checking                           tr@_(<>o.3#\\=*(<)+0#)1     │    ◐ Checking      │ 
+ │     typescript  │  ◐ app store  Checking                            [o(=#n*a=>@\`#ol//+a)@     │    ◐ Checking      │ 
+ │     turbo       │  ◐ xcode      Checking                             d=\\#\\<-)1())+lt:+=/f([   │    ◐ Checking      │ 
+ │                 │  ◐ system     Checking                              \\=e_<#_\\~_@+i#L#|@~r/s  │                    │ 
+ │                 │                                                       {<(.r(#/s)*<>}a*      │                    │ 
+ │                 │                                                                             │                    │ 
+ │                 │                                                       ┏┳┓┏━┓┏━╸╻ ╻┏━┓       │                    │ 
+ │                 │                                                       ┃┃┃┣━┫┃  ┃ ┃┣━┛       │                    │ 
+ │                 │                                                       ╹ ╹╹ ╹┗━╸┗━┛╹         │                    │ 
+ │                 │                                                                             │                    │ 
+ │                 ╰──────────────────────────────────────────────────────────────────  v1.0.0  ─╯                    │ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
+          Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS                                                                                                  esc Close 
 "
 `;
@@ -34,7 +34,7 @@ exports[`package table draws the table loaded 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1   ! Checked 5 plugins, 5…  Update   Update all 1  │ │ 
+ │ │  Tracked 3  All installed 6   All 3  Formulas 2  Casks 1        ! Checked 5 plugins, 5 outdated. 4 failed… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   git                                                              2.40.0 →   2.43.0             ↓ Outdated      │ 
@@ -45,13 +45,13 @@ exports[`package table draws the table loaded 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 3 ──╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 1                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;
@@ -62,7 +62,7 @@ exports[`package table draws the table failed 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────┴────────┴╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 1    ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip…  Update   Update all 0  │ │ 
+ │ │  Tracked 1  All installed 1                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   turbo                                                                                          ✖ Failed        │ 
@@ -73,13 +73,13 @@ exports[`package table draws the table failed 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ turbo   ✖ Failed                                                                                                   │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   PNPM  The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call.       │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
 `;

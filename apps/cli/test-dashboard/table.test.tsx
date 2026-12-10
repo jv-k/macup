@@ -4,7 +4,7 @@
 // Frames of the table in the checking, loaded and failed states.
 
 import { describe, expect, it } from 'bun:test';
-import { APPLIST, pressAlt, renderDashboard } from './harness';
+import { APPLIST, cursorLine, pressAlt, renderDashboard } from './harness';
 
 describe('package table', () => {
   it.each([
@@ -72,14 +72,12 @@ describe('package table', () => {
     }
   });
 
-  it('moves the cursor with the arrow keys, and the detail strip follows it', async () => {
+  it('moves the cursor with the arrow keys', async () => {
     const view = await renderDashboard(120, 24);
     try {
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
-      const frame = view.captureCharFrame().split('\n');
-      const strip = frame[frame.findIndex((l) => l.includes('╭─ Selected')) + 1];
-      expect(strip).toContain('ripgrep  14.0.0   ✔ Current');
+      expect(cursorLine(view)).toMatch(/ripgrep +brew +14\.0\.0 .*✔ Current/);
     } finally {
       await view.dispose();
     }

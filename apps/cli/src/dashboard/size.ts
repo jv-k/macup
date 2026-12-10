@@ -1,12 +1,11 @@
 /**
  * The dashboard's size rule (ADR 0064, Layout, amended by #445): the view
  * keeps working at any terminal size by dropping table columns (Pin, then
- * Plugin, then State down to its glyph, then Latest), then the Selected card,
+ * Plugin, then State down to its glyph, then Latest), then the Actions row,
  * then the tab markers. Each step has a smaller width floor than the one
  * before it, so the order holds as a terminal narrows. Height decides the
- * Selected card and the blank row between the cards, because they are the
- * parts that cost rows the table could use. The blank row goes first: a card
- * keeps its gap only while the table keeps its floor.
+ * Actions row too, because it costs a row the table could use: it shows only
+ * while the table keeps its floor (layout H).
  *
  * Pure arithmetic over the terminal's size, so it is tested under vitest and
  * not in the render suite (ADR 0066). It imports nothing from OpenTUI.
@@ -17,6 +16,7 @@
 import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import {
+  ACTIONS_ROWS,
   ACTIVITY_ROWS,
   ALT_CAP_GAP,
   ALT_CAP_PADDING,
@@ -24,15 +24,12 @@ import {
   BIG_WINDOW_MAX_WIDTH,
   BUTTON_PADDING,
   CARD_BORDER,
-  CARD_BORDER_ROWS,
-  CARD_GAP,
   CARD_HEADER_ROWS,
   CLIP_GAP,
   CLOSE_INSET,
   COLUMN_GAP,
   CONTROL_GAP,
   DISPLAY_ROWS,
-  DIVIDER_ROWS,
   FOLDER_ROWS,
   GLYPH_CELLS,
   HINT_ROWS,
@@ -114,14 +111,8 @@ export const ROW_MARKER = 4;
 const ROWS_AROUND_TABLE =
   TAB_BAR_ROWS + FOLDER_ROWS + CARD_BORDER + DISPLAY_ROWS + TABLE_HEAD_ROWS + HINT_ROWS;
 
-/** Package rows the table keeps before the Selected card gives up its rows. */
+/** Package rows the table keeps before the Actions row gives up its row. */
 const TABLE_FLOOR = 3;
-
-/** Lines inside the Selected card: the package line and its facts. */
-export const DETAIL_LINES = 2;
-
-/** Rows the Selected card takes: its border, its lines and the divider between them. */
-export const DETAIL_ROWS = CARD_BORDER_ROWS + DETAIL_LINES + DIVIDER_ROWS;
 
 /** Below this inner width the folder tabs drop their markers: a marked tab would fill the row alone. */
 const BADGE_MIN_WIDTH = 20;
@@ -132,13 +123,14 @@ export interface Fit {
   readonly columns: readonly ColumnId[];
   /** Whether the State column shows only its glyph. */
   readonly shortState: boolean;
-  /** Whether the Selected card shows. */
-  readonly detail: boolean;
-  /** Blank rows between the package card and the Selected card. */
-  readonly gap: number;
+  /**
+   * Whether the Actions row shows under the cards (layout H). Where it does
+   * not, the Update and Update all buttons sit in the Display row.
+   */
+  readonly actions: boolean;
   /** Whether the tabs carry their markers. */
   readonly badges: boolean;
-  /** Package rows the table body holds, after the Selected card and the gaps. */
+  /** Package rows the table body holds, after the Actions row. */
   readonly rows: number;
 }
 
@@ -159,62 +151,25 @@ export function fitView(width: number, height: number): Fit {
     else columns = columns.filter((id) => id !== step);
   }
   // Once the table is down to its last columns and still too wide, the
-  // Selected card goes next. It would be narrower than the row it describes.
-  const detail =
+  // Actions row goes next. Its buttons would be narrower than their words.
+  const actions =
     rowWidth(columns, shortState) <= inner &&
-    height >= ROWS_AROUND_TABLE + TABLE_FLOOR + DETAIL_ROWS;
-  let rows = Math.max(0, height - ROWS_AROUND_TABLE - (detail ? DETAIL_ROWS : 0));
-  // The gap between the cards goes while the table would drop under its floor.
-  const gap = detail && rows - CARD_GAP >= TABLE_FLOOR ? CARD_GAP : 0;
-  rows -= gap;
+    height >= ROWS_AROUND_TABLE + TABLE_FLOOR + ACTIONS_ROWS;
+  const rows = Math.max(0, height - ROWS_AROUND_TABLE - (actions ? ACTIONS_ROWS : 0));
   // The tabs sit on the screen's padding, over the package card.
   const badges = screenInner(width) >= BADGE_MIN_WIDTH;
-  return { columns, shortState, detail, gap, badges, rows };
+  return { columns, shortState, actions, badges, rows };
 }
 
 /**
  * The rows a view in the table's place has, as the search results and the
- * bundles tab are, for `table` table rows: it draws no Display card, and the
- * activity line under the cards takes one of the card's rows (layout H).
+ * bundles tab are, at `fit`: it draws no Display card, and the activity line
+ * under the cards takes one of the card's rows (layout H). Where the Actions
+ * row shows, the search hides it, and the bundles tab draws the activity line
+ * in it, so either view takes that row back.
  */
-export const placeRows = (table: number): number =>
-  table + DISPLAY_ROWS - CARD_HEADER_ROWS - ACTIVITY_ROWS;
-
-/**
- * Rows a view drawn in the table's place may use when it hides the Selected
- * card, as the help overlay and the doctor tab do: the `table` body rows,
- * the card header's and the column heads' rows, and the Selected card's rows
- * and gap when it would show at this size.
- */
-export function overlayRows(fit: Fit, table: number): number {
-  return table + CARD_HEADER_ROWS + TABLE_HEAD_ROWS + (fit.detail ? DETAIL_ROWS + fit.gap : 0);
-}
-
-/** What the open drawer takes from the table body, and what the table keeps. */
-export interface DrawerSplit {
-  /** Lines the drawer card shows inside its border. Zero when there is no room for it. */
-  readonly drawer: number;
-  /** Blank rows between the table and the drawer. */
-  readonly gap: number;
-  /** Package rows the table keeps. */
-  readonly table: number;
-}
-
-/**
- * How the drawer shares `rows` table rows with the table when a verb opens
- * it: a blank row, the drawer card's border, then half of what is left, so
- * the package being changed stays in view above the output. The blank row
- * goes first when the table would drop under its floor. Below a border, a
- * line and a row, the drawer stays shut.
- */
-export function drawerSplit(rows: number): DrawerSplit {
-  for (const gap of [CARD_GAP, 0]) {
-    const drawer = Math.floor((rows - gap - CARD_BORDER_ROWS) / 2);
-    const table = rows - gap - CARD_BORDER_ROWS - drawer;
-    if (drawer >= 1 && (table >= TABLE_FLOOR || gap === 0)) return { drawer, gap, table };
-  }
-  return { drawer: 0, gap: 0, table: rows };
-}
+export const placeRows = (fit: Pick<Fit, 'rows' | 'actions'>): number =>
+  fit.rows + (fit.actions ? ACTIONS_ROWS : 0) + DISPLAY_ROWS - CARD_HEADER_ROWS - ACTIVITY_ROWS;
 
 /** The cells the longest text of each column takes, so the column can grow to fit it. */
 export type ColumnWants = Readonly<Partial<Record<ColumnId, number>>>;

@@ -29,13 +29,14 @@ const FLOWS: readonly Flow[] = [
   {
     name: 'tracks a package from the full list',
     clicks: ['All installed', 'jq', 'alt+t Track'],
-    shows: /Tracked 10 /,
+    // The run window says what the track did (layout H).
+    shows: /✔ Tracked in brew\.formulas: jq/,
     applist: 'formulas: [ git, ripgrep, jq ]',
   },
   {
     name: 'untracks one',
     clicks: ['ripgrep', 'alt+t Untrack', 'y Untrack'],
-    shows: /Tracked 8 /,
+    shows: /─ Untrack finished ─/,
     applist: 'formulas: [ git ]',
   },
   // The BUNDLES tab sits on its own at the right end of the folder tabs

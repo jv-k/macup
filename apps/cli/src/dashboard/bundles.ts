@@ -385,22 +385,7 @@ export function stateLabel(row: BundleRow): string {
   }
 }
 
-/**
- * The detail strip's second line for a bundle: where its definition lives. An
- * adopted definition that a nearer bare name shadows keeps its adopted state,
- * so this line names the definition the bare name reaches instead (ADR 0062,
- * #400).
- */
-export function bundleWhere(entry: BundleEntry): string {
-  return [
-    entry.where,
-    ...(entry.adopted && entry.shadowedBy !== undefined
-      ? [`its bare name reaches the nearer definition: ${entry.shadowedBy}`]
-      : []),
-  ].join(', ');
-}
-
-/** How each bundle state reads in the state column and the detail strip: its glyph and role. */
+/** How each bundle state reads in the state column: its glyph and role. */
 export const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string, role: Role]>> = {
   realized: [GLYPHS.success, 'good'],
   partial: [GLYPHS.warning, 'warning'],

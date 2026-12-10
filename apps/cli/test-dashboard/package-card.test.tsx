@@ -33,7 +33,7 @@ const bottomEdge = (view: View): string =>
   view
     .captureCharFrame()
     .split('\n')
-    .find((line) => /^ ╰─.*╯ $/.test(line) && !line.includes('Selected')) ?? '';
+    .find((line) => /^ ╰─.*╯ $/.test(line)) ?? '';
 
 describe('the package card (layout H)', () => {
   it.each([
@@ -93,7 +93,7 @@ describe('the package card (layout H)', () => {
   // Catches a control dropped from a narrow row while the table still shows
   // only its half, and a short control whose click does not step it.
   it('shows only the half a control shows the rows of where the row has no room for all of it', async () => {
-    const view = await renderDashboard(80, 24);
+    const view = await renderDashboard(64, 24);
     try {
       await openTab(view, TAB.brew);
       await pressAlt(view, 'e');
@@ -121,7 +121,6 @@ describe('the package card (layout H)', () => {
       const row = displayRow(view);
       expect(row).toContain('! Untrack typescript? Nothing is uninstalled.');
       expect(row).not.toContain('Tracked');
-      expect(row).toContain('Update all');
     } finally {
       await view.dispose();
     }

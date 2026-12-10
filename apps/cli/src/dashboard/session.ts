@@ -4,13 +4,13 @@
  * untrack each run through the operations module (ADR 0054), so the dashboard
  * selects, applies and writes exactly as the command line does. A verb tells
  * the table which package it is changing, and every line it has to say,
- * subprocess output included, goes to the drawer: {@link DashboardSession.sink}
+ * subprocess output included, goes to the run window: {@link DashboardSession.sink}
  * is the `StreamSink` the exec runner feeds while the dashboard is open.
  *
  * An install or update is an Install run / Update run (ADR 0087), planned
  * from the table's own listing, so it lists each backend once, and from the
  * refs of the marked rows, so a formula and a cask with one name stay apart.
- * The drawer says each backend's withheld buckets (ADR 0034) and each package
+ * The run window says each backend's withheld buckets (ADR 0034) and each package
  * held back for an open app (ADR 0077), then the run asks its one
  * authorization (ADR 0040), writes the Run record (ADR 0078), and runs a
  * Backend batch per backend.
@@ -27,7 +27,7 @@
  * and back-out plan first through {@link DashboardSession.planBundle}, and the
  * plan's preview shows until Enter runs it; update runs at once. Each asks
  * its one authorization before the first command, as the CLI's bundle verbs
- * do, and each outcome goes to the drawer and the exit report.
+ * do, and each outcome goes to the run window and the exit report.
  *
  * The first-run wizard (#673, ADR 0096) asks each plugin's availability and
  * scans one plugin at a time through the session, and its finish is the
@@ -144,8 +144,8 @@ import { selfUpdateSaid } from './self-update';
 import { type Tab, buildTabs } from './tabs';
 import type { Availability, ScanOutcome } from './wizard';
 
-/** How a drawer line reads. */
-export type DrawerTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
+/** How a line of a run reads. */
+export type RunTone = 'step' | 'stream' | 'good' | 'warning' | 'bad';
 
 /** One package's step of a run, which the Update window heads with a rule (#446). */
 export interface RunStep {
@@ -162,9 +162,9 @@ export interface RunStep {
   readonly key: string;
 }
 
-/** One line of the drawer the activity line opens into while a verb runs. */
-export interface DrawerLine {
-  readonly tone: DrawerTone;
+/** One line a verb said, for the run window and the activity line. */
+export interface RunLine {
+  readonly tone: RunTone;
   /** Plain text: no ANSI, because the renderer styles it from {@link tone}. */
   readonly text: string;
   /** The step a `step` line starts, when it is one package's. */
@@ -346,7 +346,7 @@ interface ApplistChange {
   readonly names: readonly string[];
 }
 
-/** What each verb is doing while it runs, as the drawer and the activity line say it. */
+/** What each verb is doing while it runs, as the run window and the activity line say it. */
 export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   install: 'Installing',
   update: 'Updating',
@@ -363,8 +363,8 @@ export const RUNNING: Readonly<Record<VerbRequest['verb'], string>> = {
   'self-update': 'Updating macup',
 };
 
-/** How each package outcome reads in the drawer, in the tone the report gives it. */
-const OUTCOME_TONE: Readonly<Record<PackageOutcome, DrawerTone>> = {
+/** How each package outcome reads in the run window, in the tone the report gives it. */
+const OUTCOME_TONE: Readonly<Record<PackageOutcome, RunTone>> = {
   installed: 'good',
   updated: 'good',
   'already-present': 'stream',
@@ -386,7 +386,7 @@ const STEP_ACTION: Readonly<Record<MutateVerb, string>> = {
   uninstall: 'Uninstall',
 };
 
-/** One applist write, as the drawer and the exit report say it. */
+/** One applist write, as the run window and the exit report say it. */
 const writeText = ({ verb, key, names }: ApplistChange): string =>
   `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
 
@@ -396,9 +396,9 @@ const writeText = ({ verb, key, names }: ApplistChange): string =>
  * {@link run} settles.
  */
 export class DashboardSession {
-  /** The `StreamSink` that feeds subprocess lines into the drawer. */
+  /** The `StreamSink` that feeds subprocess lines into the run window. */
   readonly sink: UiSink;
-  private readonly listeners = new Set<(line: DrawerLine) => void>();
+  private readonly listeners = new Set<(line: RunLine) => void>();
   private readonly runs: Record<MutationMode, PluginRun[]> = { install: [], update: [] };
   /** The packages an update held back for an open app, for the exit report. */
   private readonly deferred: DeferredPackage[] = [];
@@ -421,10 +421,10 @@ export class DashboardSession {
     this.round = deps.rounds?.first;
     this.sink = new StreamSink({
       emitStream: (text) => this.say('stream', text),
-      // A notice comes styled for the terminal. The drawer styles its own.
+      // A notice comes styled for the terminal. The run window styles its own.
       emitNotice: (text) => this.say('warning', stripVTControlCharacters(text).trim()),
     });
-    // A plugin's own warnings go to the drawer too: printed, they would draw
+    // A plugin's own warnings go to the run window too: printed, they would draw
     // over the dashboard.
     const logger: Logger = {
       info: (m) => this.say('stream', m),
@@ -435,8 +435,8 @@ export class DashboardSession {
     this.ctx = { exec: deps.exec, signal: deps.signal, log: logger };
   }
 
-  /** Hear every drawer line from now on. Returns the function that stops it. */
-  listen(listener: (line: DrawerLine) => void): () => void {
+  /** Hear every line a verb says from now on. Returns the function that stops it. */
+  listen(listener: (line: RunLine) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
@@ -445,7 +445,7 @@ export class DashboardSession {
    * Run one verb. `checks` is what the table shows now, and an install or
    * update reads its before listing from it. `changing` hears the row key of
    * each package as the verb starts on it. Never rejects: a backend that fails
-   * mid-verb is recorded, said in the drawer, and keeps its last check.
+   * mid-verb is recorded, said in the run window, and keeps its last check.
    */
   run(
     request: VerbRequest,
@@ -703,8 +703,8 @@ export class DashboardSession {
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
-  private say(tone: DrawerTone, text: string, step?: RunStep): void {
-    const line: DrawerLine = step === undefined ? { tone, text } : { tone, text, step };
+  private say(tone: RunTone, text: string, step?: RunStep): void {
+    const line: RunLine = step === undefined ? { tone, text } : { tone, text, step };
     for (const listener of this.listeners) listener(line);
   }
 
@@ -900,7 +900,7 @@ export class DashboardSession {
   }
 
   // The bundle operations' deps, with the session's context, so a plugin's
-  // lines go to the drawer.
+  // lines go to the run window.
   private bundleDeps(): BundleDeps {
     return { ...this.deps.bundles, ctx: this.ctx };
   }
@@ -1170,7 +1170,7 @@ export class DashboardSession {
     };
   }
 
-  // Each package's step of a batch, said in the drawer as it starts, and the
+  // Each package's step of a batch, said in the run window as it starts, and the
   // row it changes, which the cursor follows.
   private attempt(
     plugin: Plugin,
@@ -1237,7 +1237,7 @@ export class DashboardSession {
   }
 
   // Keep the run for the exit report, and say each package's outcome in the
-  // drawer in its display words, the backend's message on the line below.
+  // run window in its display words, the backend's message on the line below.
   private record(mode: MutationMode, run: PluginRun): void {
     this.runs[mode].push(run);
     this.sayEntries(buildMutationReport(mode, [run]).packages);

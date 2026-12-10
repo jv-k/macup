@@ -40,7 +40,7 @@ describe('the blank, loading and error states', () => {
     says: readonly string[];
   }>([
     {
-      state: 'nothing tracked on a tab, and the detail strip with nothing selected',
+      state: 'nothing tracked on a tab',
       options: { applist: BREW_ONLY },
       steps: async (view) => {
         await view.answer();
@@ -50,8 +50,6 @@ describe('the blank, loading and error states', () => {
         'Nothing tracked',
         'The applist tracks no npm package yet.',
         'Switch to All installed to see every package.',
-        'Nothing selected',
-        'The package at the cursor shows here.',
       ],
     },
     {
@@ -123,15 +121,6 @@ describe('the blank, loading and error states', () => {
       options: {},
       steps: (view) => searchNpm(view, 'zzz'),
       says: ['Search failed', 'The npm search failed. Fixture miss'],
-    },
-    {
-      state: 'the drawer with no output',
-      options: {},
-      steps: async (view) => {
-        await view.answer();
-        await pressAlt(view, 'o');
-      },
-      says: ['No output yet', 'What a verb prints shows here while it runs.'],
     },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);

@@ -96,7 +96,6 @@ export function FolderTabs({
   selected,
   width,
   badges,
-  focused,
   alt,
   spinner,
   title,
@@ -112,8 +111,6 @@ export function FolderTabs({
   width: number;
   /** Whether the tabs carry their markers. */
   badges: boolean;
-  /** Whether the package card is focused, so its edge takes the accent colour. */
-  focused: boolean;
   /** Whether Alt is held, so each tab shows its key. */
   alt: boolean;
   /** The spinner's frame, the marker of a tab whose check still runs. */
@@ -162,7 +159,8 @@ export function FolderTabs({
     GROUP_GAP,
     width - 2 * EDGE_END - visualWidth(before) - tabCells - rightCells,
   );
-  const edge = borderColor(focused, colors);
+  // The package card is the focused card, so its edge takes the accent colour.
+  const edge = borderColor(true, colors);
   const sideColor = (f: Face) => (f.index === selected ? edge : colors.muted);
   const press = (f: Face) => (event: MouseEvent) =>
     f.index === tabs.length ? onInfo(event) : onOpen(f.index);
@@ -250,7 +248,7 @@ export function FolderTabs({
         {titled ? (
           <>
             <span>{GLYPHS.rule}</span>
-            <span fg={focused ? colors.accent : colors.muted}>{shownTitle}</span>
+            <span fg={colors.accent}>{shownTitle}</span>
             <span>{GLYPHS.rule.repeat(between - visualWidth(shownTitle) - 1)}</span>
           </>
         ) : (

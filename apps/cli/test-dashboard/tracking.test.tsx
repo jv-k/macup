@@ -87,6 +87,9 @@ describe('tracking from the full list', () => {
       await mark(view, 'jq', 'firefox');
       await pressAlt(view, 't');
       await view.answer();
+      // The track runs in the run window, which names it once it ends (layout H).
+      expect(view.captureCharFrame()).toContain('─ Track finished ─');
+      await view.pressEscape();
 
       const applist = await view.applist();
       expect(applist).toContain('formulas: [ git, ripgrep, jq ]');
@@ -109,6 +112,8 @@ describe('tracking from the full list', () => {
       await pressAlt(view, 't');
       await view.press(() => view.mockInput.pressKey('y'));
       await view.answer();
+      expect(view.captureCharFrame()).toContain('─ Untrack finished ─');
+      await view.pressEscape();
 
       expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
       expect(cancelled).toBe(before);

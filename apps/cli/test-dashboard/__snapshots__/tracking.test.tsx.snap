@@ -6,7 +6,7 @@ exports[`tracking from the full list switches a tab to everything installed on a
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6   All 6  Formulas 4  Casks 2   ! Checked 5 plugins, 5…  Update   Update all 1  │ │ 
+ │ │  Tracked 3  All installed 6   All 6  Formulas 4  Casks 2        ! Checked 5 plugins, 5 outdated. 4 failed… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │       Name                                                           Installed  Latest     Pin     State           │ 
  │ ❯   • git                                                            2.40.0 →   2.43.0             ↓ Outdated      │ 
@@ -17,13 +17,13 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │       visual-studio-code                                             1.85.0                        ✔ Current       │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 1                                   Track                Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
 "
 `;
@@ -34,7 +34,7 @@ exports[`tracking from the full list filters the table at once as you type, show
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17   ✕ Filter: RIP   ! Checked 5 plugins, 5 outdated. 4…  Update   Update all 5  │ │ 
+ │ │  Tracked 9  All installed 17   ✕ Filter: RIP     ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
  │ ❯   ripgrep                                                brew      14.0.0                        ✔ Current       │ 
@@ -45,13 +45,13 @@ exports[`tracking from the full list filters the table at once as you type, show
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ ripgrep  14.0.0   ✔ Current                                                                                        │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+          Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
 "
 `;

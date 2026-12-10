@@ -7,13 +7,15 @@
  * window shows key hints of its own: the bottom bar shows the keys of the
  * open window.
  *
- * Doctor, Help and Update are large windows that page their lines
- * (`window-lines.ts`): a status row under the lines says where the view is.
- * System is a card of the machine's facts, About the wordmark, the
- * package's facts and a Star on GitHub button (#564), and the loading card
- * lists each plugin's check while the first checks run, beside the Apple
- * logo and the wordmark. Both draw the version as a plain square tag, dark
- * text on the good colour (#535).
+ * Doctor, Help and the run window are large windows that page their lines
+ * (`window-lines.ts`): a status row under the lines says how the work goes,
+ * and the window's bottom edge holds its button and where the view is
+ * (layout H). System is a card of the machine's facts, About the wordmark,
+ * the package's facts and a Star on GitHub button (#564), and the loading
+ * card lists each plugin's check while the first checks run, beside the
+ * Apple logo with the wordmark under it. Both draw the version as a plain
+ * square tag, dark text on the good colour (#535), and the loading card
+ * draws it in its bottom edge.
  *
  * Colours come from the theme's roles, the panel's fill and the shadow
  * included. A theme that paints no background fills a window with the
@@ -100,8 +102,9 @@ function seeThrough(colors: Palette, alpha: number): RGBA | undefined {
 /**
  * A floating window in `box`: the backdrop over the whole screen, which
  * closes the window on a click, the shadow, then the window's card, with a
- * `✕` in its top edge near the right end that closes it too (layout H). With
- * `hintsLive`, the backdrop stops above the bottom bar, so a click on a hint
+ * `✕` in its top edge near the right end that closes it too (layout H). A
+ * `footer` sits in its bottom edge at the same inset, as a pager's button and
+ * place do. With `hintsLive`, the backdrop stops above the bottom bar, so a click on a hint
  * runs its key as it does on the Dashboard. A window that `stays` keeps open
  * on a click outside it, and closes only through its keys and its `✕`.
  */
@@ -113,6 +116,7 @@ export function FloatingWindow({
   mouse,
   hintsLive = false,
   stays = false,
+  footer,
   colors,
   onClose,
   children,
@@ -122,6 +126,8 @@ export function FloatingWindow({
   title: string;
   track?: Track | undefined;
   mouse?: CardMouse | undefined;
+  /** What sits in the bottom edge, near its right end. */
+  footer?: ReactNode;
   /** Whether the bottom bar stays out from under the backdrop, its hints live to a click. */
   hintsLive?: boolean;
   /** Whether a click on the backdrop leaves the window open. */
@@ -196,6 +202,21 @@ export function FloatingWindow({
           <WindowButton label={GLYPHS.close} colors={colors} onPress={onClose} />
           <text>{spaces(CONTROL_GAP)}</text>
         </box>
+        {footer === undefined ? null : (
+          <box
+            position="absolute"
+            bottom={0}
+            right={CLOSE_INSET}
+            zIndex={1}
+            flexDirection="row"
+            backgroundColor={colors.panel ?? RGBA.defaultBackground()}
+            shouldFill
+          >
+            <text>{spaces(CONTROL_GAP)}</text>
+            {footer}
+            <text>{spaces(CONTROL_GAP)}</text>
+          </box>
+        )}
       </box>
     </>
   );
@@ -211,9 +232,9 @@ export interface PagerStatus {
 /**
  * A large window that pages `lines` (#446): the lines in view from `top`,
  * or the last ones while it is `following`, its scroll track on its right
- * side, then a status row: the status, an optional button, and where the
- * view is in the lines. The wheel scrolls it, and a drag on the thumb moves
- * the view.
+ * side, then a status row. An optional button and where the view is in the
+ * lines sit in its bottom edge (layout H). The wheel scrolls it, and a drag
+ * on the thumb moves the view.
  */
 export function PagerWindow({
   box,
@@ -250,13 +271,8 @@ export function PagerWindow({
   const first = following ? last : Math.min(top, last);
   const buttonCells = button === undefined ? 0 : button.cells + CONTROL_GAP;
   const place = placeText(first, rows, lines.length, inner - buttonCells, following);
-  // The status gets the cells the button and the place leave it.
-  const room = Math.max(
-    0,
-    inner - buttonCells - (place === '' ? 0 : visualWidth(place) + CONTROL_GAP),
-  );
   const lead = status.glyph === undefined ? '' : `${status.glyph}${spaces(GLYPH_GAP)}`;
-  const words = fitWords(status.text, Math.max(0, room - visualWidth(lead))).trimEnd();
+  const words = fitWords(status.text, Math.max(0, inner - visualWidth(lead))).trimEnd();
   return (
     <FloatingWindow
       box={box}
@@ -264,6 +280,17 @@ export function PagerWindow({
       title={title}
       track={{ length: lines.length, size: rows, first, offset: 0 }}
       mouse={{ wheel: onScroll, drag: onDrag }}
+      footer={
+        button === undefined && place === '' ? undefined : (
+          <>
+            {button === undefined ? null : button.node}
+            {button === undefined || place === '' ? null : <text>{spaces(CONTROL_GAP)}</text>}
+            <text wrapMode="none" fg={colors.muted}>
+              {place}
+            </text>
+          </>
+        )
+      }
       colors={colors}
       onClose={onClose}
     >
@@ -275,16 +302,6 @@ export function PagerWindow({
         <text wrapMode="none">
           <span fg={status.glyphColor}>{lead}</span>
           <span fg={colors.muted}>{words}</span>
-        </text>
-        <box flexGrow={1} />
-        {button === undefined ? null : (
-          <>
-            {button.node}
-            <text>{spaces(CONTROL_GAP)}</text>
-          </>
-        )}
-        <text wrapMode="none" fg={colors.muted}>
-          {place}
         </text>
       </box>
     </FloatingWindow>
@@ -405,35 +422,8 @@ function VersionTag({ colors }: { colors: Palette }): ReactNode {
   return <span {...brightFill(colors, colors.good)}>{`${pad}${versionText}${pad}`}</span>;
 }
 
-/** Cells the {@link VersionTag} takes. */
-const VERSION_TAG_CELLS = visualWidth(versionText) + 2 * TAG_PADDING;
-
 /** Whether the theme has colour, so the brand draws its own colours. Under `mono` it is plain. */
 const hasColour = (colors: Palette): boolean => colors.good !== undefined;
-
-/** The wordmark with the version tag to its right, its middle row level with the tag. */
-function WordmarkWithVersion({ colors }: { colors: Palette }): ReactNode {
-  const rows = wordmark();
-  return (
-    <box flexDirection="column" flexShrink={0}>
-      {rows.map((cells, y) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
-        <box key={y} flexDirection="row" height={1}>
-          <BrandRow cells={cells} colored={hasColour(colors)} />
-          {y === 1 ? (
-            <text wrapMode="none">
-              {spaces(CONTROL_GAP)}
-              <VersionTag colors={colors} />
-            </text>
-          ) : null}
-        </box>
-      ))}
-    </box>
-  );
-}
-
-/** Cells the wordmark and its version tag take. */
-const WORDMARK_ROW_CELLS = WORDMARK_WIDTH + CONTROL_GAP + VERSION_TAG_CELLS;
 
 /** The About window's button (#564). */
 const STAR_LABEL = `${GLYPHS.star} Star on GitHub`;
@@ -524,8 +514,9 @@ let apples: readonly Apple[] | undefined;
 
 /**
  * The loading card (#446): how many plugins have answered, then one line for
- * each, and on the right the wordmark and version with the Apple logo under
- * them, at the largest scale that fits. Where none fits, the list alone.
+ * each, and on the right the Apple logo with the wordmark under it, the logo
+ * at the largest scale that fits. Where none fits, the list alone. The
+ * version sits in the card's bottom edge (layout H).
  */
 export function LoadingCard({
   lines,
@@ -545,7 +536,7 @@ export function LoadingCard({
   const nameCells = Math.max(...lines.map((l) => visualWidth(l.name))) + LABEL_GAP;
   const frame = WINDOW_FRAME_CELLS;
   const sizeOf = (art: Apple) => {
-    const brand = Math.max(art.width, WORDMARK_ROW_CELLS);
+    const brand = Math.max(art.width, WORDMARK_WIDTH);
     return {
       width: frame + LOADING_LIST_CELLS + BRAND_GAP + brand,
       height:
@@ -575,6 +566,11 @@ export function LoadingCard({
       box={box}
       screen={screen}
       title="Checking for updates"
+      footer={
+        <text wrapMode="none">
+          <VersionTag colors={colors} />
+        </text>
+      }
       colors={colors}
       onClose={onClose}
     >
@@ -597,11 +593,14 @@ export function LoadingCard({
         </box>
         {art === undefined ? null : (
           <box flexDirection="column" alignItems="center" flexGrow={1} marginLeft={BRAND_GAP}>
-            <WordmarkWithVersion colors={colors} />
-            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
             {art.rows.map((cells, y) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the art's rows never reorder
               <BrandRow key={y} cells={cells} colored={hasColour(colors)} />
+            ))}
+            <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+            {wordmark().map((cells, y) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the wordmark's rows never reorder
+              <BrandRow key={`wordmark-${y}`} cells={cells} colored={hasColour(colors)} />
             ))}
           </box>
         )}

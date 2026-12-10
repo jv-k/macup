@@ -10,7 +10,9 @@
 // sidebar (#497), a floating window at 80x24. So are the views the final
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
-// refused, and the drawer with a verb's output. So is each step of the
+// refused, the run window with a back-out's output, a verb running with its
+// window closed, and the Actions row's hint while Shortcuts is off
+// (layout H). So is each step of the
 // first-run wizard (#673), and its skip question. So are the top bar's
 // Refresh menu and the rescan window it opens (#677). Every scene's top bar
 // shows where the Refresh button hides as the terminal narrows.
@@ -42,6 +44,8 @@ import {
   type RenderOptions,
   TAB,
   type View,
+  gesture,
+  locate,
   openDoctor,
   openTab,
   pressAlt,
@@ -231,9 +235,9 @@ const SCENES: readonly Scene[] = [
       await view.answer();
     },
   },
-  // The back-out's report streams into the drawer.
+  // The back-out's report streams into the run window.
   {
-    name: 'drawer, with output',
+    name: 'run window, backed out',
     options: BUNDLED,
     steps: async (view) => {
       await onBundle(view, 'team');
@@ -317,11 +321,23 @@ const SCENES: readonly Scene[] = [
       await view.press(() => view.mockInput.pressKey('G'));
     },
   },
+  // The window closed while the update runs, so the Update button spins.
   {
-    name: 'drawer, no output',
+    name: 'update running, window closed',
+    steps: async (view) => {
+      await openTab(view, TAB.npm);
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'u');
+      await view.pressEscape();
+    },
+  },
+  {
+    name: 'shortcuts off',
     steps: async (view) => {
       await view.answer();
-      await pressAlt(view, 'o');
+      const shortcuts = locate(view, 'Shortcuts');
+      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
     },
   },
   {

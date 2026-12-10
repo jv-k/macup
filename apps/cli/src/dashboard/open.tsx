@@ -3,7 +3,7 @@
  * (ADR 0064). The CLI reaches this module only through a dynamic `import()`
  * behind the hidden `--dashboard` flag, so no verb loads OpenTUI or its native
  * library. While the dashboard is open, the streamed subprocess output goes
- * to its drawer rather than the terminal. On exit the session's mutation
+ * to its run window rather than the terminal. On exit the session's mutation
  * report prints to scrollback, and a session that changed nothing prints
  * nothing. A verb that needs root suspends the renderer while sudo asks for
  * the password on the normal screen, then the dashboard comes back (ADR 0040).

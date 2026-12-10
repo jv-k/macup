@@ -16,14 +16,14 @@
  * them reach the layer below. A binding holds its keys, a liveness test, its
  * action, a hint word with a drop rank, and a help row in a help group.
  *
- * The map holds the global keys, the table's and the bundles tab's, the
- * drawer while it has the scroll keys, and the modal layers: the search
- * overlay, a bundle's preview, an untrack's confirmation, the Actions menu,
- * Update all's and Uninstall's confirm dialogs (#445, #534), the dialog that
- * asks before macup updates itself (ADR 0098), and the floating
- * window on top (#446): the loading card, Doctor, System, Help, About, Update,
- * or Info where the screen is too narrow for its sidebar (#497), and the
- * first-run wizard above them all (#673). The top bar's Refresh button
+ * The map holds the global keys, the table's and the bundles tab's, and the
+ * modal layers: the search overlay, a bundle's preview, an untrack's
+ * confirmation, the Actions menu, Update all's and Uninstall's confirm
+ * dialogs (#445, #534), the dialog that asks before macup updates itself
+ * (ADR 0098), the floating window on top (#446), and the first-run wizard
+ * above them all (#673). The window is the loading card, Doctor, System,
+ * Help, About, the run window, or Info where the screen is too narrow for
+ * its sidebar (#497). The top bar's Refresh button
  * (#677) opens a menu of its own on Alt with R, whose Rescan entry opens the
  * rescan window. The search overlay, the wizard and the rescan pass every
  * key they take to their hooks, and each one's hint line follows its step
@@ -174,20 +174,21 @@ export type Tab =
     };
 
 /**
- * A floating window (#446). The loading card opens by itself, Update with a
- * verb, and Info on I below the width its sidebar needs (#497).
+ * A floating window (#446). The loading card opens by itself, the run window
+ * with a verb or on Alt with o (layout H), and Info on I below the width its
+ * sidebar needs (#497).
  */
-export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'update' | 'info';
+export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'run' | 'info';
 
 /** The windows a key or a top bar button opens. */
-export type OpenableWindow = Exclude<WindowId, 'loading' | 'update' | 'info'>;
+export type OpenableWindow = Exclude<WindowId, 'loading' | 'run' | 'info'>;
 
 /** The window on top, and what its keys depend on. */
 export interface OpenWindow {
   readonly id: WindowId;
   /** Whether the doctor's checks run, which r waits for. */
   readonly checking?: boolean;
-  /** Whether the update has finished, which y needs to copy it. */
+  /** Whether the run has finished, which y needs to copy its output. */
   readonly done?: boolean;
 }
 
@@ -214,12 +215,8 @@ export type Modal =
 export interface Mode {
   /** The modal layer open, when one is. */
   readonly modal?: Modal;
-  /** The output drawer: shown, with rows to show in, and holding the scroll keys. */
-  readonly drawer: {
-    readonly open: boolean;
-    readonly room: boolean;
-    readonly focused: boolean;
-  };
+  /** Whether a verb has run, so the run window has output to show (layout H). False when absent. */
+  readonly output?: boolean;
   readonly tab: Tab;
   /**
    * Whether Info has something to show, as `hasInfo` in `info.ts` decides it
@@ -243,15 +240,12 @@ export type Action =
   | { readonly kind: 'close-window' }
   /** Alt with I, or the INFO tab: show or hide the Info sidebar for the selected package (#497, #561). */
   | { readonly kind: 'info' }
-  /** y in a finished Update window: copy its output to the clipboard. */
+  /** y in a finished run window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
   /** s in About, or its Star on GitHub button: open macup's GitHub page (#564). */
   | { readonly kind: 'star' }
-  /**
-   * Alt with o shows the drawer, then gives it the scroll keys, or hides it when it
-   * has no room or has them. Escape gives them back and leaves it shown.
-   */
-  | { readonly kind: 'output'; readonly to: 'open' | 'focus' | 'release' | 'close' }
+  /** Alt with o: open the run window on the last verb's output (layout H). */
+  | { readonly kind: 'output' }
   | { readonly kind: 'tab'; readonly step: 1 | -1 }
   /** Alt with c or C: the next or the previous theme, saved as `ui.theme` (#535). */
   | { readonly kind: 'theme'; readonly step: 1 | -1 }
@@ -260,12 +254,8 @@ export type Action =
   /** Alt with b: open the BUNDLES tab, which sits on its own at the bar's right end (layout H). */
   | { readonly kind: 'open-bundles' }
   | { readonly kind: 'move'; readonly move: ScrollMove }
-  /** A scroll key for the drawer's output, a window's pager or a bundle's preview. */
-  | {
-      readonly kind: 'scroll';
-      readonly pane: 'drawer' | 'window' | 'preview';
-      readonly move: ScrollMove;
-    }
+  /** A scroll key for a window's pager or a bundle's preview. */
+  | { readonly kind: 'scroll'; readonly pane: 'window' | 'preview'; readonly move: ScrollMove }
   /** A key typed into the filter, or Backspace, which its input reads. */
   | { readonly kind: 'type' }
   | { readonly kind: 'clear-filter' }
@@ -351,7 +341,6 @@ export interface HelpGroup {
 type LayerId =
   | 'system'
   | Modal['kind']
-  | 'drawer'
   | 'global'
   | 'table'
   | 'bundle-table'
@@ -437,12 +426,12 @@ const bundleFiltered = (mode: Mode): boolean =>
 /** The window on top, when one is. */
 const openWindow = (mode: Mode): OpenWindow | undefined =>
   mode.modal?.kind === 'window' ? mode.modal.window : undefined;
-/** Whether the window on top is an update that still runs. */
-const updating = (mode: Mode): boolean =>
-  openWindow(mode)?.id === 'update' && openWindow(mode)?.done !== true;
-/** Whether the window on top pages its lines: Doctor, Help and Update. */
+/** Whether the window on top is the run window while its verb still runs. */
+const following = (mode: Mode): boolean =>
+  openWindow(mode)?.id === 'run' && openWindow(mode)?.done !== true;
+/** Whether the window on top pages its lines: Doctor, Help and the run window. */
 const pages = (mode: Mode): boolean =>
-  ['doctor', 'help', 'update'].includes(openWindow(mode)?.id ?? '');
+  ['doctor', 'help', 'run'].includes(openWindow(mode)?.id ?? '');
 
 /**
  * The help's rows, in the order it lists them in each group. A binding names
@@ -499,7 +488,7 @@ const HELP = {
   uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
   subtype: { group: 'View', keys: altCap('e'), says: 'Show the next subtype, or all of them' },
-  output: { group: 'View', keys: altCap('o'), says: 'Show, scroll or hide output' },
+  output: { group: 'View', keys: altCap('o'), says: 'Open the run window on the last output' },
   theme: { group: 'View', keys: `${altCap('c')} ${altCap('C')}`, says: 'Next or previous theme' },
   info: {
     group: 'View',
@@ -589,14 +578,18 @@ export const selfUpdates = (mode: Pick<Mode, 'running' | 'selfUpdate'>): boolean
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /**
- * The keys of the package card's Update and Update all buttons, its section
- * control (#447) and its subtype control (layout H), the Update window's Copy
- * button and About's Star on GitHub button (#564). A click sends Alt with the
- * key ({@link altCap}).
+ * The keys of the Actions row's buttons (layout H), the Display row's section
+ * control (#447) and subtype control, the run window's Copy button and
+ * About's Star on GitHub button (#564). A click sends Alt with the key
+ * ({@link altCap}). Install takes i on a package table and on the BUNDLES
+ * tab alike.
  */
 export const BUTTON_KEYS = {
   update: 'u',
   updateAll: 'U',
+  track: 't',
+  install: 'i',
+  backOut: 'x',
   view: 'a',
   subtype: 'e',
   copy: 'y',
@@ -872,9 +865,7 @@ export type MenuFactory = typeof menu;
 /**
  * Every binding, in the order the hint line shows them. The help lists its
  * rows in {@link HELP}'s order instead. The drop ranks keep `alt+? Help`
- * and `alt+q Quit` at every width, drop shift+tab first and the arrows last. The
- * drawer's ranks sit above every other layer's, so while it has the scroll
- * keys the keys it passes down drop first.
+ * and `alt+q Quit` at every width, drop shift+tab first and the arrows last.
  */
 const BINDINGS: readonly Binding[] = [
   {
@@ -941,10 +932,10 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'table',
-    takes: alt('i'),
+    takes: alt(BUTTON_KEYS.install),
     live: idle,
     action: () => ({ kind: 'install' }),
-    hint: { cap: altCap('i'), word: 'Install', drop: 5 },
+    hint: { cap: altCap(BUTTON_KEYS.install), word: 'Install', drop: 5 },
     help: HELP.install,
   },
   // In the tracked view every row is tracked, so alt+t there untracks.
@@ -975,10 +966,14 @@ const BINDINGS: readonly Binding[] = [
   },
   {
     layer: 'table',
-    takes: alt('t'),
+    takes: alt(BUTTON_KEYS.track),
     live: (mode) => canTrack(mode) && idle(mode),
     action: () => ({ kind: 'track' }),
-    hint: { cap: altCap('t'), word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'), drop: 9 },
+    hint: {
+      cap: altCap(BUTTON_KEYS.track),
+      word: (mode) => (trackedView(mode) ? 'Untrack' : 'Track'),
+      drop: 9,
+    },
     help: HELP.track,
   },
   {
@@ -1065,9 +1060,9 @@ const BINDINGS: readonly Binding[] = [
   // runs at a time, as on every tab, but the cursor keys above still act.
   // Back out ranks with Install, its opposite, so an open bundle's hint line
   // at 120 columns offers each step of backing a bundle out (#447).
-  bundleVerb('i', 'bundle-install', 'Install', 7, HELP.install),
+  bundleVerb(BUTTON_KEYS.install, 'bundle-install', 'Install', 7, HELP.install),
   bundleVerb('u', 'bundle-update', 'Update', 6, HELP.update),
-  bundleVerb('x', 'bundle-uninstall', 'Back out', 7, HELP.backOut),
+  bundleVerb(BUTTON_KEYS.backOut, 'bundle-uninstall', 'Back out', 7, HELP.backOut),
   {
     layer: 'bundle-verbs',
     takes: alt('r'),
@@ -1079,11 +1074,8 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'global',
     takes: alt('o'),
-    live: always,
-    action: ({ drawer }) => ({
-      kind: 'output',
-      to: !drawer.open ? 'open' : drawer.room ? 'focus' : 'close',
-    }),
+    live: (mode) => mode.output === true,
+    action: () => ({ kind: 'output' }),
     hint: { cap: altCap('o'), word: 'Output', drop: 2 },
     help: HELP.output,
   },
@@ -1153,7 +1145,7 @@ const BINDINGS: readonly Binding[] = [
     help: HELP.quit,
   },
   // Under every tab, Escape steps back (#558): once the layers above have
-  // taken it, the drawer, an open bundle or a table's filter, it clears the
+  // taken it, an open bundle or a table's filter, it clears the
   // marks, then quits.
   {
     layer: 'back',
@@ -1176,31 +1168,6 @@ const BINDINGS: readonly Binding[] = [
     live: always,
     action: () => ({ kind: 'quit' }),
     help: HELP.quit,
-  },
-  // The drawer, while it has the scroll keys, takes them, Escape and Alt with
-  // o (ADR 0064), and passes every other key to the tab's layer below, a
-  // typed one to the filter. End scrolls to the tail, where the drawer
-  // follows the output again.
-  ...scrollBindings('drawer', (move) => ({ kind: 'scroll', pane: 'drawer', move }), {
-    row: { cap: ARROW_KEYS, word: 'Scroll', drop: 25 },
-    page: { cap: 'pgup pgdn', word: 'Page', drop: 22 },
-    end: { cap: 'end', word: 'Follow', drop: 23 },
-  }),
-  {
-    layer: 'drawer',
-    takes: named('escape'),
-    live: always,
-    action: () => ({ kind: 'output', to: 'release' }),
-    hint: { cap: 'esc', word: 'Back', drop: 21 },
-    help: HELP.escape,
-  },
-  {
-    layer: 'drawer',
-    takes: alt('o'),
-    live: always,
-    action: () => ({ kind: 'output', to: 'close' }),
-    hint: { cap: altCap('o'), word: 'Hide', drop: 24 },
-    help: HELP.output,
   },
   // An untrack waiting to be confirmed: y untracks, q quits, and any other key cancels.
   {
@@ -1287,7 +1254,7 @@ const BINDINGS: readonly Binding[] = [
   {
     layer: 'window',
     takes: named(BUTTON_KEYS.copy),
-    live: (mode) => openWindow(mode)?.id === 'update' && openWindow(mode)?.done === true,
+    live: (mode) => openWindow(mode)?.id === 'run' && openWindow(mode)?.done === true,
     action: () => ({ kind: 'copy' }),
     hint: { cap: BUTTON_KEYS.copy, word: 'Copy', drop: 7 },
     help: HELP.confirm,
@@ -1308,8 +1275,8 @@ const BINDINGS: readonly Binding[] = [
       row: { cap: ARROW_KEYS, word: 'Scroll', drop: 5 },
       page: { cap: 'pgup pgdn', word: 'Page', drop: 4 },
       start: { cap: 'g', word: 'Top', drop: 2 },
-      // A running update's window follows its output again on G.
-      end: { cap: 'G', word: (mode) => (updating(mode) ? 'Follow' : 'End'), drop: 3 },
+      // The run window follows its verb's output again on G.
+      end: { cap: 'G', word: (mode) => (following(mode) ? 'Follow' : 'End'), drop: 3 },
     },
     pages,
     true,
@@ -1407,7 +1374,6 @@ function stack(mode: Mode): readonly Layer[] {
   if (mode.modal !== undefined) return [system, { id: mode.modal.kind, modal: true }];
   return [
     system,
-    ...(mode.drawer.focused ? [{ id: 'drawer', modal: false } as const] : []),
     { id: 'global', modal: false },
     ...tabLayers(mode.tab).map((id) => ({ id, modal: false })),
     { id: 'back', modal: false },
@@ -1440,8 +1406,7 @@ const keyHint = (hint: Hint, mode: Mode): KeyHint => ({
 
 /**
  * The hint line for `mode`: every live binding with a hint that a key can
- * reach, in the table's order. The drawer's hints come first while it has the
- * scroll keys, and a cap shows once, from the top layer that has it, since
+ * reach, in the table's order. A cap shows once, from the top layer that has it, since
  * that layer takes its key. The search overlay's line starts with its step's
  * hints, then its live bindings' hints, such as alt+I Info (#598), the
  * first-run wizard's is its step's hints (#673), and the rescan's its own
@@ -1459,7 +1424,7 @@ export function hints(mode: Mode): readonly KeyHint[] {
   const reached = new Set(stack(mode).map((l) => l.id));
   const hinted = BINDINGS.filter(
     (b) => b.hint !== undefined && reached.has(b.layer) && b.live(mode),
-  ).sort((a, b) => Number(b.layer === 'drawer') - Number(a.layer === 'drawer'));
+  );
   const shown = new Set<string>(own.map((h) => h.key));
   return [
     ...own,

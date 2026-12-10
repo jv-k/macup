@@ -46,8 +46,8 @@ describe('folder tabs', () => {
     ['large', 120, 40],
     ['standard', 80, 24],
     ['narrow', 22, 12],
-    // The shortest that keeps the Selected card, its divider's row counted (#560).
-    ['short', 120, 17],
+    // The shortest that keeps the Actions row (layout H).
+    ['short', 120, 14],
   ])('draws the tabs in a %s terminal (%ix%i)', async (_name, width, height) => {
     const view = await renderDashboard(width, height);
     try {

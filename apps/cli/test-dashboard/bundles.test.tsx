@@ -20,7 +20,7 @@ const body = (view: View): string[] => {
 };
 
 describe('bundles tab', () => {
-  it('lists each bundle with its source, counts and state, and the strip follows the cursor', async () => {
+  it('lists each bundle with its source, counts and state', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
@@ -38,20 +38,6 @@ describe('bundles tab', () => {
       ]);
       expect(rows.find((l) => /^\W*base/.test(l))).toMatch(
         /base +file +2 +2\/2 +↑1 +○ Not adopted/,
-      );
-
-      // The shadowed editors file names the definition that wins its name.
-      await toBundle(view, 'editors', 'file');
-      expect(body(view).join('\n')).toContain(
-        'Shadowed by the nearer definition: inline in ~/applist.yaml',
-      );
-      // The strip says where stack is defined, and nothing more.
-      await toBundle(view, 'stack');
-      expect(body(view).join('\n')).toMatch(/~\/config\/macup\/bundles\/stack\.yaml\s*$/m);
-      // team has moved: it adds wget and drops fd, which is surplus.
-      await toBundle(view, 'team');
-      expect(body(view).join('\n')).toContain(
-        'Moved since it was last installed: adds wget, drops fd, surplus fd',
       );
     } finally {
       await view.dispose();
@@ -133,6 +119,9 @@ describe('bundles tab', () => {
 
       await view.press(() => view.mockInput.pressKey('y'));
       await view.answer();
+      // The back-out runs in the run window, which names it once it ends (layout H).
+      expect(view.captureCharFrame()).toContain('─ Back out finished ─');
+      await view.pressEscape();
       expect(view.captureCharFrame()).toMatch(/Bundle +Source/);
       expect(await view.applist()).toContain('bundles: [ stack, editors ]');
     } finally {
@@ -153,7 +142,7 @@ describe('bundles tab', () => {
       await view.pressEscape();
       await view.answer();
       expect(body(view)[0]).toMatch(/Bundle +Source/);
-      // No verb started: the drawer and the activity line never said one.
+      // No verb started: the run window and the activity line never said one.
       expect(view.captureCharFrame()).not.toContain('Installing');
       expect(await view.applist()).toBe(BUNDLED.applist as string);
       const printed: string[] = [];

@@ -88,7 +88,7 @@ export type RowState =
   | 'failed'
   | 'timed-out';
 
-/** How each row state reads in the state column and the detail strip. */
+/** How each row state reads in the state column. */
 export const STATES: Readonly<
   Record<RowState, readonly [glyph: string, word: string, role: Role]>
 > = {
@@ -337,26 +337,6 @@ export const columnText = (text: string, width: number, last: boolean): string =
 /** Where a row's package comes from: its backend, and its subtype when it has one. */
 export const targetText = (row: Pick<Row, 'backend' | 'subtype'>): string =>
   row.subtype === undefined ? row.backend : `${row.backend} ${row.subtype}`;
-
-/** One of the Selected card's tags: a short word in capitals, and its role. */
-export type RowTag = readonly [word: string, role: Role];
-
-/**
- * The facts the Selected card shows about `row` as tags (#445): tracked or
- * not, first, then the plugin, the kind, and the pin's ceiling. An applist
- * key names its kind in the plural, and a tag says one. The marked count
- * shows in the Display row's chip (layout H).
- */
-export function rowTags(row: Row): RowTag[] {
-  return [
-    row.tracked ? ['TRACKED', 'good'] : ['UNTRACKED', 'muted'],
-    [row.backend.toUpperCase(), 'text'],
-    ...(row.subtype === undefined
-      ? []
-      : [[row.subtype.replace(/s$/, '').toUpperCase(), 'text'] as const]),
-    ...(row.pin === undefined ? [] : [[`PIN ${GLYPHS.ceiling} ${row.pin}`, 'warning'] as const]),
-  ];
-}
 
 /** One choice of the subtype control: a subtype's id, or none for All, its name and its rows. */
 export interface SubtypeChoice {

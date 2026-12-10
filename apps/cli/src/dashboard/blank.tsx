@@ -3,8 +3,8 @@
  * still loading, or a check that did not load. Each state is a short title
  * after its glyph, one line that says why, and, where it helps, one that says
  * what to do next, so no panel is ever a bare line or a blank. The table, the
- * detail strip, the drawer and the search overlay all draw
- * their states here, so the states keep one look.
+ * bundles tab and the search overlay all draw their states here, so the
+ * states keep one look.
  *
  * No state names a key (#479): a key hint shows only in the hint line and the
  * help. The next-step words stay true in every mode the state can show in, so
@@ -133,22 +133,6 @@ export function tableBlank(input: TableBlankInput): BlankState {
   };
 }
 
-/** The detail strip's state when the cursor is on no row. */
-export const NOTHING_SELECTED: BlankState = {
-  glyph: GLYPHS.info,
-  role: 'muted',
-  title: 'Nothing selected',
-  why: 'The package at the cursor shows here.',
-};
-
-/** The drawer's state before any verb said anything. */
-export const NO_OUTPUT: BlankState = {
-  glyph: GLYPHS.info,
-  role: 'muted',
-  title: 'No output yet',
-  why: 'What a verb prints shows here while it runs.',
-};
-
 /** The search overlay's state when the search found nothing under `label`. */
 export const noResults = (label: string, query: string): BlankState => ({
   glyph: GLYPHS.info,
@@ -174,54 +158,29 @@ interface BlankProps {
   colors: Palette;
 }
 
-/** A blank state's title, and the lines under it. */
-export interface BlankRows {
-  head: ReactNode;
-  rest: ReactNode;
-}
-
 /**
- * A blank state's rows apart: its title as the head, then why and what to do
- * next as the rest, so the Selected card can put its rule between them (#586).
- * The head takes one of `rows`, and the rest the others.
+ * A blank state in `rows` lines and `width` cells, after `indent` cells: its
+ * title, why under it, and what to do next under that. Each line shows only
+ * where there is a row for it, so one row shows the title alone.
  */
-export function blankRows({ state, rows, width, indent, colors }: BlankProps): BlankRows {
-  if (rows < 1) return { head: null, rest: null };
+export function Blank({ state, rows, width, indent, colors }: BlankProps): ReactNode {
+  if (rows < 1) return null;
   const under = spaces(indent + GLYPH_CELLS);
   const line = (text: string) => (
     <text wrapMode="none" fg={colors.muted}>
       {`${under}${fitWords(text, width - indent - GLYPH_CELLS).trimEnd()}`}
     </text>
   );
-  return {
-    head: (
+  return (
+    <>
       <text wrapMode="none">
         <span fg={colors[state.role]}>{`${spaces(indent)}${state.glyph}${spaces(GLYPH_GAP)}`}</span>
         <span fg={colors[state.role]} attributes={TextAttributes.BOLD}>
           {state.title}
         </span>
       </text>
-    ),
-    rest: (
-      <>
-        {rows >= 2 ? line(state.why) : null}
-        {rows >= 3 && state.next !== undefined ? line(state.next) : null}
-      </>
-    ),
-  };
-}
-
-/**
- * A blank state in `rows` lines and `width` cells, after `indent` cells: its
- * title, why under it, and what to do next under that. Each line shows only
- * where there is a row for it, so one row shows the title alone.
- */
-export function Blank(props: BlankProps): ReactNode {
-  const { head, rest } = blankRows(props);
-  return (
-    <>
-      {head}
-      {rest}
+      {rows >= 2 ? line(state.why) : null}
+      {rows >= 3 && state.next !== undefined ? line(state.next) : null}
     </>
   );
 }

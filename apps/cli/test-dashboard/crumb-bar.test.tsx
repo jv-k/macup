@@ -26,7 +26,7 @@ const order = (line: string, words: readonly string[]): number[] => {
 describe('top bar', () => {
   // Catches a breadcrumb that misses a crumb, buttons out of the owner's
   // order, an Info button left in the bar, and a breadcrumb that does not
-  // follow the open tab to BUNDLES.
+  // follow the open tab to BUNDLES, or one that counts 0 bundles while the read runs.
   it('draws the breadcrumb, then the buttons in their order, in a wide terminal', async () => {
     const view = await renderDashboard(200, 30);
     try {
@@ -38,7 +38,10 @@ describe('top bar', () => {
       expect(view.styleOf(' MACUP ')[0]?.bg).toBe('#ffd866');
 
       await pressAlt(view, 'b');
-      expect(bar(view)).toMatch(/ MACUP . \d+ BUNDLES /);
+      // The crumb counts every bundle read, once the read lands.
+      expect(bar(view)).toMatch(/ MACUP . BUNDLES /);
+      await view.answer();
+      expect(bar(view)).toMatch(/ MACUP . [1-9]\d* BUNDLES /);
     } finally {
       await view.dispose();
     }

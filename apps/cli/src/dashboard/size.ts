@@ -14,6 +14,7 @@
  * @module
  */
 
+import { GLYPHS } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import {
   ACTIVITY_ROWS,
@@ -21,13 +22,13 @@ import {
   ALT_CAP_PADDING,
   BIG_WINDOW_FOOT_GAP,
   BIG_WINDOW_MAX_WIDTH,
-  BIG_WINDOW_TOP_GAP,
   BUTTON_PADDING,
   CARD_BORDER,
   CARD_BORDER_ROWS,
   CARD_GAP,
   CARD_HEADER_ROWS,
   CLIP_GAP,
+  CLOSE_INSET,
   COLUMN_GAP,
   CONTROL_GAP,
   DIVIDER_ROWS,
@@ -45,6 +46,7 @@ import {
   TABLE_HEAD_ROWS,
   TAB_BAR_ROWS,
   TAB_GAP,
+  TITLE_GAP,
   WINDOW_BORDER,
   WINDOW_MARGIN,
   WINDOW_PADDING,
@@ -426,8 +428,8 @@ export interface WindowBox {
 
 /**
  * The box of a large window, Update, Doctor or Help, on a screen `width` by
- * `height`: as wide as fits up to its most, from one free row under the top
- * bar down to a row above the activity line, which its shadow takes, so the
+ * `height`: as wide as fits up to its most, from the package card's top edge,
+ * under the folder tabs' labels, down to a row above the activity line, which its shadow takes, so the
  * activity line and the bottom bar stay in sight. Where that would leave its
  * side less than {@link WINDOW_MARGIN} cells inside the Dashboard card's, so
  * two borders would stand side by side, it takes the card's own sides and
@@ -435,7 +437,7 @@ export interface WindowBox {
  */
 export function bigWindowBox(width: number, height: number): WindowBox {
   const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
-  const top = TAB_BAR_ROWS + BIG_WINDOW_TOP_GAP;
+  const top = TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER;
   const left = Math.max(0, Math.floor((width - boxWidth) / 2));
   const cardRight = width - SCREEN_PADDING;
   const room = HINT_ROWS + ACTIVITY_ROWS;
@@ -490,6 +492,27 @@ export const windowInner = (box: WindowBox): number => innerCells(box.width);
 
 /** Cells a floating window's border and padding take from its width, both sides. */
 export const WINDOW_FRAME_CELLS = WINDOW_BORDER + 2 * WINDOW_PADDING;
+
+/**
+ * Cells a window's top edge keeps round its title: the corner and a rule on
+ * the left, a gap each side of the title, a rule, then the `✕` with a gap
+ * each side of it, and the inset to the right side (layout H).
+ */
+export const WINDOW_TITLE_FRAME =
+  2 * CARD_BORDER +
+  2 * TITLE_GAP +
+  CARD_BORDER +
+  2 * CONTROL_GAP +
+  visualWidth(GLYPHS.close) +
+  2 * PILL_PADDING +
+  CLOSE_INSET;
+
+/** Cells a window `width` cells wide has for its title, clear of its `✕`. */
+export const windowTitleRoom = (width: number): number => Math.max(0, width - WINDOW_TITLE_FRAME);
+
+/** Cells of content a window needs so `title` fits clear of its `✕`. */
+export const windowTitleCells = (title: string): number =>
+  visualWidth(title) + WINDOW_TITLE_FRAME - WINDOW_FRAME_CELLS;
 
 /** Cells inside a floating window `width` cells wide, its border and padding taken off. */
 export const innerCells = (width: number): number => Math.max(0, width - WINDOW_FRAME_CELLS);

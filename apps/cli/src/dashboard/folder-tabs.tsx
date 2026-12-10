@@ -7,7 +7,7 @@
  * The plugin tabs sit on the left. Those that do not fit are counted as
  * `‹N` and `N›` at the ends, and a click on a count opens the nearest
  * hidden tab, so the tabs scroll. `+ BUNDLES` sits on its own at the right
- * end, and an INFO tab follows it while Info is available and not docked.
+ * end, and an INFO tab follows it while Info is available.
  * A tab's marker follows its label (`rows.ts`, `tabMark`), and a tab whose
  * check still runs shows the spinner as its marker. While Alt is held, each
  * tab shows its key before its label: `1` to `9`, `b` for BUNDLES and `I`

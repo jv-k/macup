@@ -6,8 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACTIVITY_ROWS,
+  CARD_BORDER,
+  FOLDER_ROWS,
   HINT_ROWS,
   SCREEN_PADDING,
+  TAB_BAR_ROWS,
   WINDOW_MARGIN,
 } from '../../../src/dashboard/layout';
 import {
@@ -22,7 +25,10 @@ import {
   resultNameCells,
   tabWindow,
   tabsFit,
+  windowTitleCells,
+  windowTitleRoom,
 } from '../../../src/dashboard/size';
+import { GLYPHS } from '../../../src/ui/theme';
 
 describe('fitView', () => {
   it.each([
@@ -315,12 +321,14 @@ describe('buttonsFit', () => {
 describe('bigWindowBox', () => {
   // Catches a large window whose side runs one cell from the Dashboard
   // card's side, so two borders stand side by side (#446), at a width the
-  // gallery does not draw.
+  // gallery does not draw, and one whose top sits on the folder tabs' labels
+  // rather than on the package card's top edge.
   it.each([80, 100, 110, 111, 113, 115, 116, 120, 200])(
     'draws one border at %i columns',
     (width) => {
       const height = 40;
       const box = bigWindowBox(width, height);
+      expect(box.top).toBe(TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER);
       const right = box.left + box.width - 1;
       const cardRight = width - SCREEN_PADDING - 1;
       // On the card: its sides and its bottom row are the card's own.
@@ -330,6 +338,20 @@ describe('bigWindowBox', () => {
         box.top + box.height === height - ACTIVITY_ROWS - HINT_ROWS;
       const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
       expect(onCard || clear, JSON.stringify(box)).toBe(true);
+    },
+  );
+});
+
+describe('windowTitleCells', () => {
+  // Catches a window as wide as its title alone, so the `✕` in its top edge
+  // covers the title's end: `╭─ title ─  ✕  ─╮` must fit.
+  it.each(['Actions for: @typescript-eslint/eslint-plugin', 'Update all', 'Info git'])(
+    'leaves %s clear of the close button',
+    (title) => {
+      const box = contentBox(windowTitleCells(title), 1, { width: 200, height: 40 });
+      const edge = `╭─ ${title} ─  ${GLYPHS.close}  ─╮`;
+      expect(box.width).toBe(edge.length);
+      expect(windowTitleRoom(box.width)).toBe(title.length);
     },
   );
 });

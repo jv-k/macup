@@ -107,7 +107,7 @@ exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
 `;
 
 exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
-" ╭──────────  ✕  ─╮  
+" ╭─ Check… ─  ✕  ─╮  
  │                │── 
  │  Checked 0 /   │+ B
  │                │── 

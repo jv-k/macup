@@ -52,6 +52,9 @@ export const TAG_GAP = 1;
 /** Cells of padding either side of a tag's word, inside its fill. */
 export const TAG_PADDING = 1;
 
+/** Cells between the `✕` in a window's top edge and its right side, the corner included. */
+export const CLOSE_INSET = 2;
+
 /** Cells between two controls in a row: the header's buttons, its filter and its counter. */
 export const CONTROL_GAP = 1;
 
@@ -75,9 +78,6 @@ export const SHADOW_OFFSET_ROWS = 1;
 
 /** The widest a large window grows: Update, Doctor and Help (#446). */
 export const BIG_WINDOW_MAX_WIDTH = 108;
-
-/** Rows kept free between the top bar and a large window (#446). */
-export const BIG_WINDOW_TOP_GAP = 1;
 
 /** Rows a large window keeps free above the activity line, for its shadow. */
 export const BIG_WINDOW_FOOT_GAP = 1;

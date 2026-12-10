@@ -25,7 +25,7 @@
 import { type ColorInput, type MouseEvent, RGBA, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
-import { visualWidth } from '../ui/width';
+import { clipToWidth, visualWidth } from '../ui/width';
 import {
   ABOUT,
   APPLE_SCALES,
@@ -41,6 +41,7 @@ import { LinesView } from './doctor';
 import {
   BRAND_GAP,
   CARD_BORDER_ROWS,
+  CLOSE_INSET,
   CONTROL_GAP,
   GLYPH_CELLS,
   GLYPH_GAP,
@@ -72,6 +73,7 @@ import {
   innerCells,
   pagerRows,
   windowInner,
+  windowTitleRoom,
 } from './size';
 import { type ViewLine, placeText, wrap } from './window-lines';
 
@@ -94,9 +96,6 @@ function seeThrough(colors: Palette, alpha: number): RGBA | undefined {
   const [r, g, b] = shadow.toInts();
   return RGBA.fromInts(r, g, b, Math.round(alpha * 255));
 }
-
-/** Cells between the `✕` in a window's top edge and its top right corner. */
-const CLOSE_INSET = 2;
 
 /**
  * A floating window in `box`: the backdrop over the whole screen, which
@@ -174,7 +173,7 @@ export function FloatingWindow({
         onMouseDown={(event: MouseEvent) => event.stopPropagation()}
       >
         <Card
-          title={title}
+          title={clipToWidth(title, windowTitleRoom(box.width))}
           focused
           rows={Math.max(0, box.height - CARD_BORDER_ROWS)}
           padding={WINDOW_PADDING}

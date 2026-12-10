@@ -1823,7 +1823,7 @@ export function Dashboard({
         spinner={spinner}
         title={cardTitle}
         // The INFO tab opens Info where its key opens it, docked or floating.
-        info={infoHere && !infoDocked}
+        info={infoHere}
         colors={theme}
         onOpen={openTab}
         onInfo={(event) => {
@@ -2044,7 +2044,8 @@ export function Dashboard({
             ...(onBundles
               ? [
                   {
-                    text: `${bundleView.rows.length} BUNDLES`,
+                    // Every bundle read, whatever the filter keeps.
+                    text: `${bundleState.step === 'done' ? `${bundleState.entries.length} ` : ''}BUNDLES`,
                     fill: theme.pillSelected ?? theme.selection,
                   },
                 ]
@@ -2063,9 +2064,13 @@ export function Dashboard({
             // Update macup calls for a press, and waits for a verb (ADR 0098).
             ...(cap === SELF_UPDATE_KEY ? { call: true, live: selfUpdates(mode) } : {}),
             ...(cap === SHORTCUTS ? { on: shortcutsOn } : {}),
-            onPress: () => {
-              if (cap === SHORTCUTS) setShortcutsOn((on) => !on);
-              else if (cap === GLYPHS.close) onQuit();
+            onPress: (event: MouseEvent) => {
+              // The toggle changes only how the screen looks, so its click
+              // is not one outside the search results that closes them.
+              if (cap === SHORTCUTS) {
+                event.stopPropagation();
+                setShortcutsOn((on) => !on);
+              } else if (cap === GLYPHS.close) onQuit();
               else pressButton(cap);
             },
           }))}

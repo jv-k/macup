@@ -71,10 +71,9 @@ const sideThumbRows = (view: View): number[] =>
     .flatMap((line, y) => (line.trimEnd().endsWith(GLYPHS.thumb) ? [y] : []));
 
 describe('the Info sidebar (#497)', () => {
-  // Catches a sidebar that I or the INFO tab cannot open, or I cannot
-  // close, one that leaves the Dashboard changed once closed, a command not
+  // Catches a sidebar that I or the INFO tab cannot open or close, one that leaves the Dashboard changed once closed, a command not
   // drawn after its `$`, and a Plugin column kept beside the sidebar.
-  it('opens on I and on the INFO tab, with the command and its output, and closes on I', async () => {
+  it('opens and closes on I and on the INFO tab, with the command and its output', async () => {
     // Wide enough for the sidebar to dock.
     const view = await renderDashboard(200, 60);
     try {
@@ -95,9 +94,9 @@ describe('the Info sidebar (#497)', () => {
 
       await gesture(view, (m) => m.click(tab.x + 2, tab.y));
       expect(view.captureCharFrame()).toContain('$ brew info git');
-      // The docked sidebar takes the INFO tab's place.
-      expect(view.captureCharFrame()).not.toContain(INFO_TAB);
-      await pressAlt(view, 'I');
+      // The tab stays while the sidebar docks, so a click closes it again.
+      const docked = locate(view, INFO_TAB);
+      await gesture(view, (m) => m.click(docked.x + 2, docked.y));
       expect(view.captureCharFrame()).toBe(dashboard);
     } finally {
       await view.dispose();

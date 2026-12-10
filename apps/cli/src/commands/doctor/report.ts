@@ -57,6 +57,11 @@ export interface CheckDeps extends Omit<AdoptedMachine, 'applistPath'> {
   /** Plugins to deep-probe. The orchestrator passes every built-in
    * except the composite `all` (probing it would re-run each backend). */
   readonly plugins: readonly Plugin[];
+  /**
+   * The ids the applist disables (ADR 0099): reported as Disabled, never
+   * probed, and never warned about for a missing binary. None when absent.
+   */
+  readonly disabled?: readonly string[];
   readonly paths: PathResolution;
   readonly platform: NodeJS.Platform;
   readonly arch: string;

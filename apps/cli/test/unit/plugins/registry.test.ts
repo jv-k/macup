@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistry, droppedByPath, isOnPath } from '../../../src/plugins/registry';
+import {
+  buildRegistry,
+  droppedByPath,
+  isOnPath,
+  splitDisabled,
+} from '../../../src/plugins/registry';
 import type { Plugin, PluginManifest } from '../../../src/plugins/types';
 
 function plugin(manifest: Partial<PluginManifest> & Pick<PluginManifest, 'id'>): Plugin {
@@ -56,6 +61,18 @@ describe('buildRegistry', () => {
   });
 });
 
+describe('splitDisabled (ADR 0099)', () => {
+  it('takes a disabled plugin out of the enabled set and names it, on PATH or not', () => {
+    const brew = plugin({ id: 'brew' });
+    const pip = plugin({ id: 'pip', requires: ['pip3'] });
+    const mise = plugin({ id: 'mise', supportedOS: ['linux'] });
+    // pip is off PATH, so the registry already dropped it; mise is for another OS.
+    const set = splitDisabled([brew], ['pip', 'mise'], 'darwin', [brew, pip, mise]);
+    expect(set.enabled.map((p) => p.manifest.id)).toEqual(['brew']);
+    expect(set.disabled.map((p) => p.manifest.id)).toEqual(['pip']);
+  });
+});
+
 describe('isOnPath', () => {
   it('finds a binary that exists on the current PATH', () => {
     // `node` must exist since we're running under it.
@@ -82,10 +99,12 @@ describe('droppedByPath (#401)', () => {
     ['on another OS', { supportedOS: ['linux' as const] }, [], []],
     ['with every binary on PATH', { requires: ['npm'] }, [], []],
     ['already in the registry', {}, ['appstore'], []],
-  ])('reports a backend %s accordingly', (_when, over, kept, reasons) => {
+    ['disabled, which outranks off PATH (ADR 0099)', {}, [], [], true],
+  ])('reports a backend %s accordingly', (_when, over, kept, reasons, isDisabled = false) => {
     const p = plugin({ id: 'appstore', requires: ['mas'], configKeys: ['appstore'], ...over });
     const registry = kept.map((id) => plugin({ id }));
-    const dropped = droppedByPath(registry, { platform: 'darwin', onPath }, tracked, [p]);
+    const off = isDisabled ? [p] : [];
+    const dropped = droppedByPath(registry, { platform: 'darwin', onPath }, tracked, [p], off);
     expect(dropped.map((d) => d.reason)).toEqual(reasons);
   });
 });

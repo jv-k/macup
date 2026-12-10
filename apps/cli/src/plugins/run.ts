@@ -43,7 +43,7 @@ import {
   runBatch,
   selectUpdate,
 } from './operations';
-import type { DeferredPackage, PluginRun } from './plugin-run';
+import { DISABLED_REASON, type DeferredPackage, type PluginRun } from './plugin-run';
 import { type ProbeOptions, type ProbeOutcome, probe, probeOutcomeReason } from './probe';
 import type { PackageRef, PackageStatus, Plugin, PluginContext } from './types';
 
@@ -69,6 +69,12 @@ export interface RunScope {
   readonly listings?: ReadonlyMap<string, readonly PackageStatus[]>;
   /** The run is the Composite's, so `skip.all` drops whole backends (ADR 0037). */
   readonly composite?: boolean;
+  /**
+   * The disabled plugins (ADR 0099). Each one with the verb is a plan entry
+   * that never runs, its tracked refs read from the applist alone, so its
+   * packages report as `disabled` and nothing probes it.
+   */
+  readonly disabled?: readonly Plugin[];
 }
 
 /** How a run behaves, whatever it acts on. */
@@ -109,10 +115,12 @@ const NOTHING_WITHHELD: Withheld = { pinnedBlocked: [], pinUnenforceable: [], sk
  * One backend's part of a run. `planned`: it will run `refs`, the listing
  * `before` taken at plan time. `unavailable` or `failed`: its planning probe
  * did not answer, so it never runs, with `reason` and the probe's own `error`.
+ * `disabled`: the applist turns it off, so it was never probed and never runs
+ * (ADR 0099).
  */
 export interface BackendPlan {
   readonly plugin: Plugin;
-  readonly status: 'planned' | 'unavailable' | 'failed';
+  readonly status: 'planned' | 'unavailable' | 'failed' | 'disabled';
   /**
    * The refs it will run, after any were held back for an open app. On a
    * backend that never runs, the refs it would have run where selecting them
@@ -223,6 +231,9 @@ async function planRun(
         : planInstallFor(plugin, scope, full, env, openStore);
     planned.push(await (env.onPlan ? env.onPlan(plugin, plan) : plan()));
   }
+  for (const plugin of scope.disabled ?? []) {
+    if (mutateFor(verb, plugin)) planned.push(await disabledPlan(plugin, scope, openStore));
+  }
 
   const open = verb === 'update' ? await openAppsOf(planned, env) : [];
   const deferred: readonly DeferredPackage[] = full.defer ? open : [];
@@ -264,6 +275,28 @@ function probeFor(
 ): Promise<ProbeOutcome> {
   const listOpts = { subtype: scope.subtype, ...MUTATE_VERBS[verb].listOptions };
   return probe(plugin, env.ctx(), listOpts, opts);
+}
+
+// A disabled backend never runs and is never probed: its packages are the
+// ones the applist tracks for it, or the names given (ADR 0099).
+async function disabledPlan(
+  plugin: Plugin,
+  scope: RunScope,
+  openStore: () => Promise<PolicyStore>,
+): Promise<BackendPlan> {
+  const wanted = scope.refs?.get(plugin.manifest.id);
+  const refs = wanted
+    ? [...wanted]
+    : (await planInstall(plugin, openStore, { subtype: scope.subtype, names: scope.names })).refs;
+  return {
+    plugin,
+    status: 'disabled',
+    refs,
+    before: [],
+    withheld: NOTHING_WITHHELD,
+    unmatched: [],
+    reason: DISABLED_REASON,
+  };
 }
 
 // A backend whose planning probe did not answer never runs.
@@ -503,6 +536,9 @@ async function runBackend(
   const reason = backend.reason ?? backend.status;
   if (backend.status === 'unavailable') return { kind: 'unavailable', pluginId, refs, reason };
   if (backend.status === 'failed') return { kind: 'failed', pluginId, refs, reason };
+  if (backend.status === 'disabled') {
+    return { kind: 'disabled', pluginId, refs, reason: DISABLED_REASON };
+  }
   const { dryRun, healthCheck } = plan.policy;
   const { onAttempt, onHealthCheck, onListAfter } = progress;
   const { run } = await runBatch(plugin, adapters.ctx(), plan.verb, refs, {

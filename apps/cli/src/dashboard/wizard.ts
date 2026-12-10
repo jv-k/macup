@@ -27,6 +27,7 @@
 
 import { parseStarterBundle, targetEntries } from '../bundles/resolve';
 import { STARTER_BUNDLES } from '../bundles/starter';
+import { disabledNotice } from '../commands/disabled-notice';
 import type { PathResolution } from '../config/paths';
 import type { DetectedGroup } from '../plugins/detect';
 import type { PackageOutcomeEntry } from '../plugins/mutation-report';
@@ -124,6 +125,8 @@ export interface Wizard extends ScanPick {
   readonly step: WizardStep;
   /** The plugins that track packages, by id, in registry order. */
   readonly backends: readonly string[];
+  /** The plugins the applist disables, left out of `backends` and named once (ADR 0099). */
+  readonly disabled?: readonly string[];
   readonly availability: ReadonlyMap<string, Availability>;
   /** The plugins a person unticked. Every other plugin that is not unavailable is ticked. */
   readonly unticked: ReadonlySet<string>;
@@ -161,11 +164,19 @@ export function starterEntries(): StarterEntry[] {
   });
 }
 
-/** A new wizard on its Welcome step, over `backends` and `bundles`. */
-export function newWizard(backends: readonly string[], bundles: readonly StarterEntry[]): Wizard {
+/**
+ * A new wizard on its Welcome step, over `backends` and `bundles`. The
+ * `disabled` plugins are not among `backends`, and the Plugins step names them.
+ */
+export function newWizard(
+  backends: readonly string[],
+  bundles: readonly StarterEntry[],
+  disabled: readonly string[] = [],
+): Wizard {
   return {
     step: 'welcome',
     backends,
+    ...(disabled.length > 0 ? { disabled } : {}),
     availability: new Map(),
     unticked: new Set(),
     scans: new Map(),
@@ -648,12 +659,15 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
             'info',
           ),
         ];
-      case 'backends':
+      case 'backends': {
+        const notice = disabledNotice(w.disabled ?? []);
         return [
           [{ text: 'Choose the plugins to scan for installed packages.', role: 'text' }],
           [],
           ...backendLines(w, input),
+          ...(notice === undefined ? [] : [[], ...para(notice, width, 'muted')]),
         ];
+      }
       case 'scan':
         return [
           [{ text: 'Accept or reject what each plugin found, as a whole list.', role: 'text' }],

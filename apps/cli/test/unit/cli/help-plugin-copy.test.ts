@@ -23,3 +23,12 @@ describe('help screen says plugin, not backend or package manager (#192)', () =>
     expect(screen).toMatch(/\ball\s+All plugins\b/);
   });
 });
+
+describe('help screen with a disabled plugin (ADR 0099)', () => {
+  it('still lists it, marked disabled', () => {
+    const pip = BUILTIN_PLUGINS.find((p) => p.manifest.id === 'pip');
+    const registry = BUILTIN_PLUGINS.filter((p) => p !== pip);
+    const deps = { registry, disabled: [pip], color: false } as unknown as CliDeps;
+    expect(buildHelp(deps)).toMatch(/\bpip\s+pip \(global\)\s+disabled\b/);
+  });
+});

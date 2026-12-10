@@ -44,13 +44,15 @@ import { useColor } from '../runtime';
 import * as log from '../ui/log';
 import type { Role } from '../ui/theme';
 import { type UserMutateVerb, failureForRef, refKey } from './operations';
-import type {
-  DeferredPackage,
-  DryRanPlugin,
-  FailedPlugin,
-  PluginRun,
-  RanPlugin,
-  UnavailablePlugin,
+import {
+  DISABLED_REASON,
+  type DeferredPackage,
+  type DisabledPlugin,
+  type DryRanPlugin,
+  type FailedPlugin,
+  type PluginRun,
+  type RanPlugin,
+  type UnavailablePlugin,
 } from './plugin-run';
 import type { Withheld } from './run';
 import type { PackageRef, PackageStatus } from './types';
@@ -59,10 +61,22 @@ import type { PackageRef, PackageStatus } from './types';
 export type MutationMode = UserMutateVerb;
 
 /** Install outcome, as `CONTEXT.md` defines it. */
-export type InstallOutcome = 'installed' | 'already-present' | 'failed' | 'unavailable' | 'planned';
+export type InstallOutcome =
+  | 'installed'
+  | 'already-present'
+  | 'failed'
+  | 'unavailable'
+  | 'planned'
+  | 'disabled';
 
 /** Update outcome, as `CONTEXT.md` defines it. */
-export type UpdateOutcome = 'updated' | 'failed' | 'unavailable' | 'planned' | 'deferred';
+export type UpdateOutcome =
+  | 'updated'
+  | 'failed'
+  | 'unavailable'
+  | 'planned'
+  | 'deferred'
+  | 'disabled';
 
 /**
  * Undo outcome, as `CONTEXT.md` defines it: what `undo --run` did with one
@@ -74,7 +88,13 @@ export type UndoOutcome = 'reverted' | 'not-reverted' | 'failed' | 'unavailable'
  * Back-out outcome, as `CONTEXT.md` defines it: what `bundle uninstall` did
  * with one package the bundle resolves to (ADR 0082 decision 2).
  */
-export type UninstallOutcome = 'removed' | 'kept' | 'failed' | 'unavailable' | 'planned';
+export type UninstallOutcome =
+  | 'removed'
+  | 'kept'
+  | 'failed'
+  | 'unavailable'
+  | 'planned'
+  | 'disabled';
 
 /** Every outcome any report can carry. */
 export type PackageOutcome = InstallOutcome | UpdateOutcome | UndoOutcome | UninstallOutcome;
@@ -102,7 +122,7 @@ export interface PackageOutcomeEntry<O extends PackageOutcome = PackageOutcome> 
  */
 export interface PluginSummary {
   readonly pluginId: string;
-  readonly status: 'ran' | 'unavailable' | 'failed';
+  readonly status: 'ran' | 'unavailable' | 'failed' | 'disabled';
   readonly reason?: string;
 }
 
@@ -218,6 +238,19 @@ function unavailableEntries(run: UnavailablePlugin): PackageOutcomeEntry<'unavai
   return run.refs.map((ref) => ({ pluginId: run.pluginId, ref, outcome: 'unavailable' }));
 }
 
+function disabledEntries(run: DisabledPlugin): PackageOutcomeEntry<'disabled'>[] {
+  return run.refs.map((ref) => ({ pluginId: run.pluginId, ref, outcome: 'disabled' }));
+}
+
+/**
+ * The one human line a run says for a disabled plugin in place of a row per
+ * package (ADR 0099).
+ */
+export function disabledLine(pluginId: string, packages: number): string {
+  const noun = packages === 1 ? 'package' : 'packages';
+  return `skipping ${packages} ${noun} in ${pluginId}: ${DISABLED_REASON}`;
+}
+
 // The backend's own words for a ref where it said any; the plugin's one
 // reason for the rest, since the failure as a whole is all that is known.
 function failedEntries(run: FailedPlugin): PackageOutcomeEntry<'failed'>[] {
@@ -240,7 +273,7 @@ function summarizePlugin(run: PluginRun): PluginSummary {
 function entriesFor<O extends InstallOutcome | UpdateOutcome>(
   run: PluginRun,
   classify: (r: RanPlugin) => PackageOutcomeEntry<O>[],
-): PackageOutcomeEntry<O | 'failed' | 'unavailable' | 'planned'>[] {
+): PackageOutcomeEntry<O | 'failed' | 'unavailable' | 'planned' | 'disabled'>[] {
   switch (run.kind) {
     case 'ran':
       return classify(run);
@@ -250,6 +283,8 @@ function entriesFor<O extends InstallOutcome | UpdateOutcome>(
       return unavailableEntries(run);
     case 'failed':
       return failedEntries(run);
+    case 'disabled':
+      return disabledEntries(run);
   }
 }
 
@@ -319,7 +354,14 @@ export function buildMutationReport(
   const plugins = runs.map(summarizePlugin);
   if (mode === 'install') {
     const packages = runs.flatMap((r) => entriesFor(r, classifyInstall));
-    const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
+    const zero = {
+      installed: 0,
+      'already-present': 0,
+      failed: 0,
+      unavailable: 0,
+      planned: 0,
+      disabled: 0,
+    };
     return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
   }
   const deferred = (opts.deferred ?? []).map(
@@ -331,7 +373,7 @@ export function buildMutationReport(
     }),
   );
   const packages = [...runs.flatMap((r) => entriesFor(r, classifyUpdate)), ...deferred];
-  const zero = { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 };
+  const zero = { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0, disabled: 0 };
   return { mode, dryRun, plugins, packages, summary: count(packages, zero) };
 }
 
@@ -364,7 +406,14 @@ export function buildInstallReport(
   packages: readonly PackageOutcomeEntry<InstallOutcome>[],
   opts: Pick<BuildOptions, 'dryRun'> = {},
 ): InstallReport {
-  const zero = { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 };
+  const zero = {
+    installed: 0,
+    'already-present': 0,
+    failed: 0,
+    unavailable: 0,
+    planned: 0,
+    disabled: 0,
+  };
   return {
     mode: 'install',
     dryRun: opts.dryRun ?? false,
@@ -380,7 +429,7 @@ export function buildUninstallReport(
   packages: readonly PackageOutcomeEntry<UninstallOutcome>[],
   opts: Pick<BuildOptions, 'dryRun'> = {},
 ): UninstallReport {
-  const zero = { removed: 0, kept: 0, failed: 0, unavailable: 0, planned: 0 };
+  const zero = { removed: 0, kept: 0, failed: 0, unavailable: 0, planned: 0, disabled: 0 };
   return {
     mode: 'uninstall',
     dryRun: opts.dryRun ?? false,
@@ -401,14 +450,16 @@ function failedPlugins(report: MutationReport): number {
  * run or not (ADR 0056, ADR 0077). A bundle's named targets are held to the stricter rule, in
  * ADR 0038, not here. An undo report is held to the stricter rule ADR 0078
  * sets: any package not put back, or unavailable, is non-zero too. A back-out
- * report is non-zero when a package `failed` or is `unavailable`, and a
- * `kept` package never forces it, because a keep is the rule working
- * (ADR 0039, ADR 0082 decision 2).
+ * report is non-zero when a package `failed`, is `unavailable` or stays under
+ * a `disabled` plugin (ADR 0099), and a `kept` package never forces it,
+ * because a keep is the rule working (ADR 0039, ADR 0082 decision 2).
+ * Elsewhere `disabled` never forces it: it is the person's own choice.
  */
 export function exitCodeFor(report: MutationReport): 0 | 1 {
   if (report.mode === 'uninstall') {
     const { summary } = report;
-    return summary.failed + summary.unavailable > 0 || failedPlugins(report) > 0 ? 1 : 0;
+    const stays = summary.failed + summary.unavailable + summary.disabled;
+    return stays > 0 || failedPlugins(report) > 0 ? 1 : 0;
   }
   if (report.mode === 'undo') {
     // An undo is asked to put every package back, so one left where the run
@@ -435,10 +486,10 @@ export interface RenderOptions {
 // Summary order: what this run achieved, or would have, first, then what it
 // did not. Only a dry run has `planned`, and it has nothing achieved.
 const OUTCOME_ORDER: Readonly<Record<MutationReport['mode'], readonly PackageOutcome[]>> = {
-  install: ['planned', 'installed', 'already-present', 'failed', 'unavailable'],
-  update: ['planned', 'updated', 'deferred', 'failed', 'unavailable'],
+  install: ['planned', 'installed', 'already-present', 'failed', 'unavailable', 'disabled'],
+  update: ['planned', 'updated', 'deferred', 'failed', 'unavailable', 'disabled'],
   undo: ['planned', 'reverted', 'not-reverted', 'failed', 'unavailable'],
-  uninstall: ['planned', 'removed', 'kept', 'failed', 'unavailable'],
+  uninstall: ['planned', 'removed', 'kept', 'failed', 'unavailable', 'disabled'],
 };
 
 interface OutcomeStyle {
@@ -460,6 +511,7 @@ const STYLE: Readonly<Record<PackageOutcome, OutcomeStyle>> = {
   'not-reverted': { word: 'not reverted', glyph: log.GLYPHS.warning, tone: 'warning' },
   removed: { word: 'removed', glyph: log.GLYPHS.success, tone: 'good' },
   kept: { word: 'kept', glyph: log.GLYPHS.bullet, tone: 'muted' },
+  disabled: { word: 'disabled', glyph: log.GLYPHS.bullet, tone: 'muted' },
 };
 
 /**
@@ -532,6 +584,8 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
     for (const part of text.split('\n')) rows.push({ text: part, detail: false });
   };
   for (const [i, p] of table.packages.entries()) {
+    // A disabled plugin's packages read as its one line below (ADR 0099).
+    if (p.outcome === 'disabled') continue;
     const style = STYLE[p.outcome];
     const id = p.pluginId.padEnd(idPad);
     const name = label(p).padEnd(namePad);
@@ -552,8 +606,15 @@ export function reportRows(table: ReportTable, opts: RenderOptions = {}): Report
   // outcome, so a failed backend is as loud as a failed package.
   for (const plugin of table.plugins) {
     if (plugin.status === 'ran') continue;
-    const id = plugin.pluginId.padEnd(idPad);
     const style = STYLE[plugin.status];
+    if (plugin.status === 'disabled') {
+      // Every package of the plugin, whatever its outcome: `undo --run` gives
+      // them `not-reverted`, and the line must still count them.
+      const n = table.packages.filter((p) => p.pluginId === plugin.pluginId).length;
+      line(`  ${paint('disabled', style.glyph)} ${muted(disabledLine(plugin.pluginId, n))}`);
+      continue;
+    }
+    const id = plugin.pluginId.padEnd(idPad);
     line(
       `  ${paint(plugin.status, style.glyph)} ${id}  ${paint(plugin.status, `${style.word}: ${plugin.reason ?? 'unknown'}`)}`,
     );

@@ -40,8 +40,14 @@ const PackageRecordSchema = z.object({
 
 const ProvenanceRecordSchema = PackageRecordSchema.extend({ at: z.string().min(1) });
 
-/** Why a back-out left a package behind (ADR 0080). */
-export const RESIDUE_REASONS = ['refused', 'unavailable', 'declined-elevation', 'failed'] as const;
+/** Why a back-out left a package behind (ADR 0080, ADR 0099). */
+export const RESIDUE_REASONS = [
+  'refused',
+  'unavailable',
+  'disabled',
+  'declined-elevation',
+  'failed',
+] as const;
 
 const ResidueRecordSchema = ProvenanceRecordSchema.extend({
   bundle: z.string().min(1),

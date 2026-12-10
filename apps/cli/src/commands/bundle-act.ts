@@ -42,7 +42,7 @@ import {
 import type { CliDeps, ParsedArgs } from '../cli/types';
 import { bundleCacheDir, bundlesDir } from '../config/paths';
 import { type ApplistRead, ConfigStore } from '../config/store';
-import { ErrUsage, MacupError } from '../errors';
+import { ErrPluginDisabled, ErrUsage, MacupError } from '../errors';
 import { type Elevation, dryRunElevationNote } from '../plugins/elevation';
 import { exitCodeFor, withheldLines } from '../plugins/mutation-report';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
@@ -132,6 +132,7 @@ export async function bundleDeps(deps: CliDeps): Promise<BundleDeps> {
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
     ctx: deps.pluginContext,
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   };
 }
 
@@ -370,7 +371,12 @@ function targetKey(plugin: Plugin, args: ParsedArgs): string {
 }
 
 // An App Store app's label: the name `list()` gives the installed app with this id.
+// A plugin the applist disables is never asked (ADR 0099).
+/** @throws ErrPluginDisabled when the applist disables the plugin. */
 async function appLabel(plugin: Plugin, id: string, deps: CliDeps): Promise<string> {
+  if (deps.disabled?.some((p) => p.manifest.id === plugin.manifest.id)) {
+    throw new ErrPluginDisabled(plugin.manifest.id);
+  }
   const probe = await probeTarget(plugin, deps.pluginContext);
   if (probe.status !== 'ok') {
     throw new MacupError(`${plugin.manifest.id} cannot name app ${id}: ${probe.reason}`);

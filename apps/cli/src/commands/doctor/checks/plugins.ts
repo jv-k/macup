@@ -2,9 +2,11 @@
  * Doctor section 3: Plugins (deep) — for every built-in plugin, not just
  * the registry-filtered set: binary on PATH → version probe → an actual
  * plugin.list({ onlyOutdated: true }) call under a timeout. "Installed"
- * is not "working". A missing binary is a warning (the plugin is simply
- * disabled); a list() that throws anything other than
- * ErrPluginUnavailable is an error.
+ * is not "working". A missing binary is a warning (the plugin is
+ * unavailable); a list() that throws anything other than
+ * ErrPluginUnavailable is an error. A plugin the applist disables reads as
+ * Disabled, is never probed, and is not warned about for a missing binary
+ * (ADR 0099).
  *
  * @module
  */
@@ -14,7 +16,7 @@ import { pathTo } from '../../../plugins/registry';
 import type { Plugin } from '../../../plugins/types';
 import { versionLine } from '../../../system-info';
 import type { CheckDeps, CheckResult, Section } from '../report';
-import { missingBinaries } from './probe';
+import { isDisabled, missingBinaries } from './probe';
 
 async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult> {
   const m = plugin.manifest;
@@ -27,12 +29,16 @@ async function probePlugin(plugin: Plugin, deps: CheckDeps): Promise<CheckResult
     };
   }
 
+  if (isDisabled(plugin, deps)) {
+    return { level: 'ok', label: m.id, detail: 'Disabled', hint: 'turned off in the applist' };
+  }
+
   const missing = missingBinaries(plugin, deps);
   if (missing.length > 0) {
     return {
       level: 'warn',
       label: m.id,
-      detail: `\`${missing.join('`, `')}\` not on PATH — plugin disabled`,
+      detail: `\`${missing.join('`, `')}\` not on PATH — plugin unavailable`,
     };
   }
 

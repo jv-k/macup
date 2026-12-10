@@ -21,6 +21,11 @@ export interface PluginStatus {
   id: string;
   displayName: string;
   available: boolean;
+  /**
+   * The applist disables it (ADR 0099). A disabled plugin is not available,
+   * and reads as Disabled even when its binary is off PATH.
+   */
+  disabled?: boolean;
   /** Short reason string when `available` is false. */
   reason?: string;
   supportedOS: readonly NodeJS.Platform[];
@@ -44,6 +49,8 @@ export interface PluginsReport {
 export interface PluginsReportDeps {
   platform: NodeJS.Platform;
   onPath: (binary: string) => boolean;
+  /** The ids the applist's `plugins.disabled` lists. None when absent. */
+  disabled?: readonly string[];
 }
 
 /** Which plugins are usable here and why the rest are not. */
@@ -56,10 +63,13 @@ export function buildPluginsReport(
     const osSupported = m.supportedOS.includes(deps.platform);
     const missing = m.requires.filter((bin) => !deps.onPath(bin));
 
-    const available = osSupported && missing.length === 0;
+    const disabled = osSupported && deps.disabled?.includes(m.id) === true;
+    const available = osSupported && missing.length === 0 && !disabled;
     let reason: string | undefined;
     if (!osSupported) {
       reason = `unsupported on ${deps.platform} (needs ${m.supportedOS.join('/')})`;
+    } else if (disabled) {
+      reason = 'disabled';
     } else if (missing.length > 0) {
       reason = `missing: ${missing.join(', ')}`;
     }
@@ -68,6 +78,7 @@ export function buildPluginsReport(
       id: m.id,
       displayName: m.displayName,
       available,
+      ...(disabled ? { disabled } : {}),
       reason,
       supportedOS: m.supportedOS,
       requires: m.requires,
@@ -99,6 +110,7 @@ export interface FormatOptions {
  *
  *     ✔ brew       Homebrew              list, install, update, track, untrack  [formulas|casks]
  *     ✖ appstore   App Store (mas)       missing: mas
+ *     • pip        pip (global)          disabled
  *     ✔ all        All (composite)       list, install, update
  */
 export function formatPluginsReport(report: PluginsReport, opts: FormatOptions = {}): string {
@@ -115,12 +127,19 @@ export function formatPluginsReport(report: PluginsReport, opts: FormatOptions =
   lines.push('');
 
   for (const s of report.statuses) {
-    const glyph = s.available ? good(GLYPHS.success) : bad(GLYPHS.error);
+    const glyph = s.available
+      ? good(GLYPHS.success)
+      : s.disabled
+        ? muted(GLYPHS.bullet)
+        : bad(GLYPHS.error);
     const id = s.id.padEnd(idPad);
     const name = s.displayName.padEnd(namePad);
 
     let trailing: string;
-    if (!s.available) {
+    if (s.disabled) {
+      // A person's own choice, not a fault, so it is muted rather than red.
+      trailing = muted('disabled');
+    } else if (!s.available) {
       trailing = bad(s.reason ?? 'unavailable');
     } else {
       const cmds: string[] = [];
@@ -156,6 +175,7 @@ export async function runPlugins(
   const report = buildPluginsReport(withComposite(plugins), {
     platform: deps.platform,
     onPath: (b) => deps.exec.onPath(b),
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   });
   print(formatPluginsReport(report, { color: deps.color }));
 }

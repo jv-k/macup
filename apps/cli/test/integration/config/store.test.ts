@@ -446,3 +446,16 @@ describe('ConfigStore: the ui block (#248)', () => {
     expect(written).toContain('- eslint');
   });
 });
+
+describe('ConfigStore: the plugins block (ADR 0099)', () => {
+  it('accepts plugins.disabled and writes its lines back byte for byte after a list edit', async () => {
+    const block = 'plugins:\n  disabled:\n    - pip # off here\n';
+    await seed(`npm:\n  - typescript\n${block}`);
+    const s = await store();
+    s.add('npm', ['eslint']);
+    await s.save('edit');
+    const written = await readFile(applistPath, 'utf8');
+    expect(written).toContain(block);
+    expect(written).toContain('- eslint');
+  });
+});

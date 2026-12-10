@@ -106,7 +106,13 @@ export function buildHelp(deps: CliDeps): string {
   // The row names the verbs the manifest's capabilities admit; the config
   // verbs (pin, unpin, skip, unskip) are the same for every tracking backend
   // and get the PIN / SKIP section below instead.
-  const pluginRows: logui.ColumnRow[] = withComposite(deps.registry).map((plugin) => {
+  // A disabled plugin keeps a row, marked disabled, so a person can find it
+  // (ADR 0099).
+  const disabledRows: logui.ColumnRow[] = (deps.disabled ?? []).map((plugin) => ({
+    label: s.dim(plugin.manifest.id),
+    desc: s.dim(`${plugin.manifest.displayName}  disabled`),
+  }));
+  const enabledRows: logui.ColumnRow[] = withComposite(deps.registry).map((plugin) => {
     const m = plugin.manifest;
     const cmds = pluginSurface(m)
       .verbs.filter((v) => v.admittedBy === 'capability')
@@ -117,7 +123,7 @@ export function buildHelp(deps: CliDeps): string {
         : '';
     return { label: s.bold(m.id), desc: `${m.displayName}  ${cmds.join(', ')}${subtypeHint}` };
   });
-  say(cols(pluginRows));
+  say(cols([...enabledRows, ...disabledRows]));
   say('');
 
   // Top-level (cross-plugin) commands, projected from the one registry

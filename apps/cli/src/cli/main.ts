@@ -35,8 +35,9 @@ import { defineCommand } from 'citty';
 import { buildCompositeCommand } from '../commands/composite';
 import { commandsFromManifest } from '../commands/from-manifest';
 import { nounCommands } from '../commands/nouns';
-import { ErrUsage, MacupError } from '../errors';
+import { ErrPluginDisabled, ErrUsage, MacupError } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
+import type { Plugin } from '../plugins/types';
 import * as logui from '../ui/log';
 import { getVersion } from '../version';
 import {
@@ -175,9 +176,13 @@ async function start(
   // Startup: warn for plugins that can't load (missing binaries on the
   // supported OS). Skipped silently for plugins whose `supportedOS` doesn't
   // include this platform — those just don't appear in `deps.registry`.
+  // A disabled plugin is off, not missing, so its binary is not warned about
+  // (ADR 0099).
+  const disabled = new Set((deps.disabled ?? []).map((p) => p.manifest.id));
   for (const plugin of BUILTIN_PLUGINS) {
     const { id, requires, supportedOS } = plugin.manifest;
     if (!supportedOS.includes(process.platform as NodeJS.Platform)) continue;
+    if (disabled.has(id)) continue;
     for (const bin of requires) {
       if (!deps.exec.onPath(bin)) {
         console.warn(logui.warning(`Plugin "${id}" unavailable: \`${bin}\` not found on PATH.`));
@@ -208,19 +213,28 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       recordRun: deps.recordRun,
     });
   }
+  // A disabled plugin keeps its name, and every verb under it is refused
+  // before anything runs (ADR 0099).
+  for (const plugin of deps.disabled ?? []) {
+    pluginSubCommands[plugin.manifest.id] = disabledCommand(plugin);
+  }
   // The composite `all` is a host surface, not a plugin (ADR 0033, ADR 0053,
   // issue #140): `deps.registry` holds only the real backends, so it doubles as
   // the constituent list the host fans `all` out over.
-  pluginSubCommands.all = buildCompositeCommand(deps.registry, {
-    exec: deps.exec,
-    log: deps.log,
-    getStore: deps.getStore,
-    ...(deps.trackedView === undefined ? {} : { trackedView: deps.trackedView }),
-    suppressBar: deps.suppressBar,
-    signal: deps.signal,
-    pluginContext: deps.pluginContext,
-    recordRun: deps.recordRun,
-  });
+  pluginSubCommands.all = buildCompositeCommand(
+    deps.registry,
+    {
+      exec: deps.exec,
+      log: deps.log,
+      getStore: deps.getStore,
+      ...(deps.trackedView === undefined ? {} : { trackedView: deps.trackedView }),
+      suppressBar: deps.suppressBar,
+      signal: deps.signal,
+      pluginContext: deps.pluginContext,
+      recordRun: deps.recordRun,
+    },
+    deps.disabled,
+  );
 
   // Only the tree citty dispatches gets the boundary. The dashboard runs the
   // same verbs through the operations module and reports failures inline so
@@ -271,6 +285,22 @@ function buildCommandTree(deps: CliDeps): CommandDef {
       }
 
       await launchDashboard(deps);
+    },
+  });
+}
+
+/**
+ * The command a disabled plugin's name dispatches to: whatever verb follows,
+ * read or write, it is refused with a non-zero exit and runs no subprocess
+ * (ADR 0099).
+ */
+export function disabledCommand(plugin: Plugin): CommandDef {
+  const { id, displayName } = plugin.manifest;
+  return defineCommand({
+    meta: { name: id, description: `${displayName} (disabled)` },
+    /** @throws {ErrPluginDisabled} always: the plugin is disabled. */
+    run() {
+      throw new ErrPluginDisabled(id);
     },
   });
 }

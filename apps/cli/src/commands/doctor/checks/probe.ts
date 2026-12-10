@@ -37,6 +37,11 @@ export function listOnce(plugin: Plugin, deps: CheckDeps): Promise<ProbeOutcome>
   return outcome;
 }
 
+/** Whether the applist disables the plugin, so no check may ask it anything (ADR 0099). */
+export function isDisabled(plugin: Plugin, deps: Pick<CheckDeps, 'disabled'>): boolean {
+  return deps.disabled?.includes(plugin.manifest.id) === true;
+}
+
 /** Binaries from manifest.requires missing on PATH (per the exec runner). */
 export function missingBinaries(plugin: Plugin, deps: CheckDeps): string[] {
   return plugin.manifest.requires.filter((bin) => !deps.exec.onPath(bin));

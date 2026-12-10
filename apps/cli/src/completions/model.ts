@@ -121,14 +121,20 @@ export interface CompletionModel {
 /**
  * The completion model for `plugins`, which the caller passes with the
  * composite already appended. The registry is filtered by OS and PATH, so the
- * model names only the plugins it is given (ADR 0071).
+ * model names only the plugins it is given (ADR 0071). A `disabled` plugin
+ * follows them, its description marked disabled, so a person can still find
+ * it (ADR 0099).
  */
-export function completionModel(plugins: readonly Plugin[]): CompletionModel {
-  const pluginHeads = plugins.map(
+export function completionModel(
+  plugins: readonly Plugin[],
+  disabled: readonly Plugin[] = [],
+): CompletionModel {
+  const marked = new Set(disabled);
+  const pluginHeads = [...plugins, ...disabled].map(
     (p): PluginNode => ({
       kind: 'plugin',
       word: p.manifest.id,
-      description: p.manifest.displayName,
+      description: marked.has(p) ? `${p.manifest.displayName} (disabled)` : p.manifest.displayName,
       verbs: pluginSurface(p.manifest).verbs.map((v) => ({
         word: v.name,
         // `--subtype` takes a value, and its shortcuts are what TAB offers.

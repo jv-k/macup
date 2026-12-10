@@ -21,9 +21,10 @@ async function install(
   ref: string,
   machine: MachineRunner,
   opts: { dryRun?: boolean; track?: boolean } = {},
+  disabled: readonly string[] = [],
 ) {
   const store = await box.applist({});
-  const deps = box.deps(store, machine);
+  const deps = box.deps(store, machine, { disabled });
   const plan = await planBundleInstall(ref, deps, opts);
   return { plan, result: await applyBundleInstall(plan, deps) };
 }
@@ -67,6 +68,17 @@ describe('bundle install (#346)', () => {
       expect.objectContaining({ pluginId: 'npm', status: 'unavailable' }),
     );
     expect(bundleExitCode(result.report)).toBe(1);
+  });
+
+  it('reports the packages of a disabled target as disabled, asks it nothing, and is no shortfall (ADR 0099)', async () => {
+    await box.bundle('dev', { brew: { formulas: ['jq'] }, pip: ['ruff'] });
+    const machine = new MachineRunner({ onPath: ['brew', 'pip3'] });
+
+    const { result } = await install('dev', machine, {}, ['pip']);
+
+    expect(outcomes(result.report)).toEqual({ jq: 'installed', ruff: 'disabled' });
+    expect(machine.ran('pip3')).toBe(false);
+    expect(bundleExitCode(result.report)).toBe(0);
   });
 
   it('plans a dry run with no install command and no write', async () => {

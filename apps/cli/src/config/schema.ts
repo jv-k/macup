@@ -74,6 +74,40 @@ export const UiSchema = z.object({
 export type UiConfig = z.infer<typeof UiSchema>;
 
 /**
+ * The id of every plugin macup ships, in registry order. A literal set,
+ * because this module cannot reach the registry; the conformance test keeps
+ * it equal to the ids of `BUILTIN_PLUGINS`.
+ */
+export const PLUGIN_IDS = [
+  'brew',
+  'npm',
+  'pnpm',
+  'pip',
+  'go',
+  'cargo',
+  'appstore',
+  'xcode',
+  'system',
+] as const;
+
+/** The wording for a `plugins.disabled` entry that names no plugin. */
+export function unknownPluginMessage(input: string): string {
+  return `unknown plugin \`${input}\`: expected one of ${PLUGIN_IDS.join(', ')}`;
+}
+
+/**
+ * The `plugins` block: `disabled` lists the plugins a person has turned off
+ * (ADR 0099). Only the exceptions are stored, so a plugin a later release adds
+ * is enabled. The block is optional, so an applist written before it existed
+ * still parses and is written back without one.
+ */
+export const PluginsSchema = z.object({
+  disabled: z
+    .array(z.enum(PLUGIN_IDS, { error: (issue) => unknownPluginMessage(String(issue.input)) }))
+    .default([]),
+});
+
+/**
  * An inline bundle definition: the bundle body without `name`, since the map
  * key is its identity (ADR 0041). Built from the applist's literal key set,
  * because this module cannot reach the registry; the conformance test keeps
@@ -110,6 +144,8 @@ export const ApplistSchema = z.object({
   // ends, as `--notify` does for one run (#88, ADR 0079). Absent means off.
   notify: z.boolean().optional(),
   ui: UiSchema.optional(),
+  // The Disabled plugins (ADR 0099). Absent means every plugin is enabled.
+  plugins: PluginsSchema.optional(),
 });
 
 /** @see {@link ApplistSchema} */

@@ -38,7 +38,7 @@ import {
   identityOf,
   openAdoptedFor,
   pluginsOf,
-  probeTarget,
+  probeUnlessDisabled,
   resolveRef,
 } from './machine';
 import { bundlePackages, listedRow, refFor } from './package';
@@ -66,8 +66,8 @@ export interface DiffRow {
 export interface DiffTarget {
   /** The plugin id of the bundle target. */
   readonly pluginId: string;
-  readonly status: 'ok' | 'unavailable' | 'failed';
-  /** Why the target did not probe. */
+  readonly status: 'ok' | 'unavailable' | 'failed' | 'disabled';
+  /** Why the target did not probe, or that the applist disables it (ADR 0099). */
   readonly reason?: string;
   /** The resolved packages in resolve order, then the removed ones. */
   readonly packages: readonly DiffRow[];
@@ -151,7 +151,7 @@ async function diffTargets(
     const id = plugin.manifest.id;
     const targetRows = pending.filter((row) => row.target === id);
     if (targetRows.length === 0) continue;
-    const probe = await probeTarget(plugin, deps.ctx);
+    const probe = await probeUnlessDisabled(plugin, deps);
     if (probe.status !== 'ok') {
       targets.push({
         pluginId: id,

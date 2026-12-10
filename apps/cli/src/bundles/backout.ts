@@ -60,7 +60,7 @@ import {
   listAfter,
   openAdoptedFor,
   pluginsOf,
-  probeTarget,
+  probeUnlessDisabled,
   resolveRef,
   stamp,
   withStateLock,
@@ -179,7 +179,7 @@ async function probeFor(
   if (plugin.uninstall === undefined) {
     return { status: 'unavailable', reason: `${target} cannot uninstall a package` };
   }
-  return probeTarget(plugin, deps.ctx);
+  return probeUnlessDisabled(plugin, deps);
 }
 
 function entry(
@@ -198,8 +198,9 @@ function summaryOf(target: BackoutTarget): PluginSummary {
 }
 
 // A target that never ran leaves its packages as residue: `unavailable` for
-// a missing backend or a plugin with no `uninstall`, `failed` for a probe
-// that errored. Undefined for a target that can remove.
+// a missing backend or a plugin with no `uninstall`, `disabled` for one the
+// applist turns off (ADR 0099), `failed` for a probe that errored. Undefined
+// for a target that can remove.
 function stranded(
   target: BackoutTarget,
 ): { readonly reason: ResidueReason; readonly message: string } | undefined {
@@ -209,17 +210,18 @@ function stranded(
       ? { reason: 'unavailable', message: 'no plugin' }
       : undefined;
   }
-  return { reason: probe.status === 'failed' ? 'failed' : 'unavailable', message: probe.reason };
+  return { reason: probe.status, message: probe.reason };
 }
 
-// The row of a package that stays: `unavailable` for that residue reason,
-// `failed` for every other, with the reason in `detail` (ADR 0082 decision 2).
+// The row of a package that stays: `unavailable` or `disabled` for that
+// residue reason, `failed` for every other, with the reason in `detail` (ADR
+// 0082 decision 2).
 function residueEntry(
   row: BackoutRow,
   reason: ResidueReason,
   message: string,
 ): PackageOutcomeEntry<UninstallOutcome> {
-  const outcome = reason === 'unavailable' ? 'unavailable' : 'failed';
+  const outcome = reason === 'unavailable' || reason === 'disabled' ? reason : 'failed';
   return entry(row.record.target, row.ref, outcome, `${reason}: ${message}`);
 }
 

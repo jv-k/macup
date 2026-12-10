@@ -21,7 +21,7 @@ import {
 } from '../bundles/tracked-store';
 import { type PathResolution, expandUserPath, resolveConfigPaths } from '../config/paths';
 import { type RecordRun, RunStore, runsDir } from '../config/runs';
-import { UiSchema, formatApplistIssueLines } from '../config/schema';
+import { PLUGIN_IDS, UiSchema, formatApplistIssueLines } from '../config/schema';
 import { ConfigStore } from '../config/store';
 import { ErrUsage } from '../errors';
 import { buildExecRunner } from '../exec/build';
@@ -29,7 +29,7 @@ import { fileLogSink, guardedSink, runRecordLine } from '../exec/logging';
 import { ExecaExecRunner } from '../exec/run';
 import { NULL_SINK, type UiSink } from '../exec/streaming';
 import { errorMessage } from '../plugins/probe';
-import { defaultRegistry } from '../plugins/registry';
+import { defaultRegistry, splitDisabled } from '../plugins/registry';
 import type { ExecRunner, Plugin, PluginContext } from '../plugins/types';
 import { useColor } from '../runtime';
 import * as logui from '../ui/log';
@@ -78,7 +78,10 @@ export interface BootstrapInput {
   readonly cwd?: string;
   /** Filesystem probe for path resolution; injectable so the precedence order is testable in-process. */
   readonly exists?: (path: string) => boolean;
-  /** The plugins this run dispatches to; defaults to the built-ins on this OS and PATH. */
+  /**
+   * The plugins usable on this machine; defaults to the built-ins on this OS
+   * and PATH. The applist's `plugins.disabled` is taken out of it here.
+   */
   readonly registry?: readonly Plugin[];
   /**
    * The runner every subprocess goes through, before the --debug, streaming,
@@ -133,6 +136,25 @@ function readUiBlock(applistPath: string): {
     pills: pills.success ? pills.data : undefined,
     ignored: formatApplistIssueLines(parsed.error),
   };
+}
+
+/**
+ * The plugin ids the applist's `plugins.disabled` lists, read on their own so
+ * the command tree can be built before the store loads (ADR 0099). Lenient as
+ * {@link readUiBlock} is: an unreadable file or an id that names no plugin is
+ * left out, and the store rejects the applist for every command that loads it.
+ */
+export function readDisabledIds(applistPath: string): string[] {
+  let doc: unknown;
+  try {
+    doc = parseYaml(readFileSync(applistPath, 'utf8'));
+  } catch {
+    return [];
+  }
+  const disabled = (doc as { plugins?: { disabled?: unknown } } | null)?.plugins?.disabled;
+  if (!Array.isArray(disabled)) return [];
+  const known = new Set<string>(PLUGIN_IDS);
+  return disabled.filter((id): id is string => typeof id === 'string' && known.has(id));
 }
 
 /**
@@ -224,7 +246,6 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   // piped output isn't polluted, and under --debug the tracer owns output.
   const useStreaming = !input.debug && process.stdout.isTTY === true;
 
-  const registry = input.registry ?? defaultRegistry();
   const sigintController = new AbortController();
   const baseExec = input.exec ?? new ExecaExecRunner();
   // The sink the runner streams to forwards to whichever sink is current, the
@@ -271,6 +292,14 @@ export function bootstrap(input: BootstrapInput): CliDeps {
   const resolvePaths = () => configPathsFor(input, env, home, exists);
 
   const { applistPath } = resolvePaths();
+
+  // The one split of the plugin set by `plugins.disabled` (ADR 0099): every
+  // command builds over `registry`, and a disabled plugin is never in it.
+  const plugins = splitDisabled(
+    input.registry ?? defaultRegistry(),
+    readDisabledIds(applistPath),
+    process.platform,
+  );
 
   // The run record (#124, ADR 0045): written before anything can fail or shell
   // out, so a run that dies on a usage error or a bad applist still leaves it.
@@ -335,7 +364,8 @@ export function bootstrap(input: BootstrapInput): CliDeps {
     debug: input.debug,
     color,
     themeFromFlag: input.theme !== undefined,
-    registry,
+    registry: plugins.enabled,
+    disabled: plugins.disabled,
     resolvePaths,
     getStore,
     trackedView,

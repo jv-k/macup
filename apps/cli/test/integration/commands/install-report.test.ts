@@ -64,6 +64,7 @@ describe('install renders the report (#163)', () => {
       failed: 1,
       unavailable: 0,
       planned: 0,
+      disabled: 0,
     });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'already-present' },
@@ -90,7 +91,14 @@ describe('install renders the report (#163)', () => {
       dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { installed: 0, 'already-present': 0, failed: 0, unavailable: 0, planned: 0 },
+      summary: {
+        installed: 0,
+        'already-present': 0,
+        failed: 0,
+        unavailable: 0,
+        planned: 0,
+        disabled: 0,
+      },
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
@@ -131,6 +139,7 @@ describe('install renders the report (#163)', () => {
       failed: 0,
       unavailable: 0,
       planned: 2,
+      disabled: 0,
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });

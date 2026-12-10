@@ -21,7 +21,7 @@ import { type ResidueRecord, samePackage } from '../../../bundles/state';
 import { ConfigStore, adoptedSource } from '../../../config/store';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
-import { listOnce, missingBinaries } from './probe';
+import { isDisabled, listOnce, missingBinaries } from './probe';
 
 const TITLE = 'Bundles';
 
@@ -100,7 +100,7 @@ async function residueStands(
 ): Promise<boolean> {
   if (claimsOn(set, record).length > 0) return false;
   const plugin = deps.plugins.find((p) => p.manifest.id === record.target);
-  if (plugin === undefined || !listable(plugin, deps)) return true;
+  if (plugin === undefined || isDisabled(plugin, deps) || !listable(plugin, deps)) return true;
   const outcome = await listOnce(plugin, deps);
   if (outcome.kind !== 'ok') return true;
   return outcome.statuses.some((s) => samePackage(record, recordFor(plugin, s.ref), set.identity));
@@ -121,7 +121,11 @@ async function residueFindings(set: AdoptedSet, deps: CheckDeps): Promise<CheckR
       level: 'warn',
       label: 'Residue',
       detail: `${record.target}:${record.name} was left by backing out ${record.bundle} (${record.reason})`,
-      hint: `run: macup bundle uninstall ${record.bundle} again, or remove it by hand`,
+      // A disabled plugin strands the package again on every back-out (ADR 0099).
+      hint:
+        record.reason === 'disabled'
+          ? `enable ${record.target}, then run: macup bundle uninstall ${record.bundle} again, or remove it by hand`
+          : `run: macup bundle uninstall ${record.bundle} again, or remove it by hand`,
     });
   }
   return results;

@@ -21,7 +21,7 @@ import { type ApplistRead, ConfigStore } from '../../../config/store';
 import { semverCompare } from '../../../plugins/selection';
 import type { Plugin } from '../../../plugins/types';
 import type { CheckDeps, CheckResult, Section } from '../report';
-import { listOnce, missingBinaries } from './probe';
+import { isDisabled, listOnce, missingBinaries } from './probe';
 
 async function verifyPlugin(
   plugin: Plugin,
@@ -35,7 +35,11 @@ async function verifyPlugin(
   // list?) are a separate doctor concern; here we verify the names resolve.
   const pins = found.pins.filter((p) => p.pluginId === m.id);
   const skips = found.skips.filter((s) => s.pluginId === m.id);
-  if (tracked.length === 0 && pins.length === 0 && skips.length === 0) {
+  // A disabled plugin is never asked, so its tracked names are left unverified (ADR 0099).
+  if (
+    isDisabled(plugin, deps) ||
+    (tracked.length === 0 && pins.length === 0 && skips.length === 0)
+  ) {
     return [];
   }
 

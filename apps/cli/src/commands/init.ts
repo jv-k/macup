@@ -34,6 +34,7 @@ import { ErrUsage } from '../errors';
 import { detectInstalled } from '../plugins/detect';
 import { print, printDirect, printErr } from '../ui/log';
 import { canPrompt, confirm, confirmed } from '../ui/prompt';
+import { printDisabledNotice } from './disabled-notice';
 import { type ScaffoldStore, runInitScaffold } from './init-scaffold';
 import { SUPPORTED_SHELLS, type Shell, isShell } from './shell';
 import { keepExitCode, viewOver } from './tracked';
@@ -150,6 +151,7 @@ async function runInitScaffoldAction(
   opts: { dryRun: boolean; force: boolean; prune: boolean },
 ): Promise<number> {
   const paths = deps.resolvePaths();
+  printDisabledNotice(deps.disabled);
   // A prune asks whether a tracked name is installed at all, so its scan also
   // records the full listing where it files leaves (#178).
   const plan = await detectInstalled(deps.registry, deps.pluginContext, {

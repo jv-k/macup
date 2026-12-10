@@ -37,6 +37,7 @@ import type { LaunchOptions } from '../cli/launch-dashboard';
 import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import { type SelfUpdateOptions, runSelfUpdate, runningCopy } from '../commands/self-update';
+import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
 import { type ThemeName, currentTheme, roundPills, themeColors } from '../ui/theme';
@@ -54,6 +55,16 @@ import { openGitHub } from './star';
 import { buildTabs } from './tabs';
 import { themeSaver } from './theme-cycle';
 import { opensWizard } from './wizard';
+
+/**
+ * Whether the applist disables every built-in this OS supports (ADR 0099). An
+ * empty registry alone is not enough: a plugin off PATH is Unavailable.
+ */
+function everyPluginDisabled(deps: CliDeps): boolean {
+  const off = new Set((deps.disabled ?? []).map((p) => p.manifest.id));
+  const here = BUILTIN_PLUGINS.filter((p) => p.manifest.supportedOS.includes(deps.platform));
+  return off.size > 0 && here.every((p) => off.has(p.manifest.id));
+}
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
 export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}): Promise<void> {
@@ -89,6 +100,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
     env: deps.env,
     home: deps.home,
     cwd: deps.cwd ?? process.cwd(),
+    disabled: (deps.disabled ?? []).map((p) => p.manifest.id),
   };
   const bundles = () => loadBundles({ ...bundleDeps, exec: deps.exec }, round.set);
   const renderer = await createCliRenderer({
@@ -166,6 +178,7 @@ export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}):
         <Dashboard
           tabs={tabs}
           plugins={deps.registry}
+          everyDisabled={everyPluginDisabled(deps)}
           tracked={tracked}
           check={check}
           doctor={doctor}

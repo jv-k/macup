@@ -81,6 +81,7 @@ describe('update renders the report (#162)', () => {
       unavailable: 0,
       planned: 0,
       deferred: 0,
+      disabled: 0,
     });
     expect(report.packages).toEqual([
       { pluginId: 'fake', ref: { kind: 'fake', name: 'alpha' }, outcome: 'updated' },
@@ -107,7 +108,7 @@ describe('update renders the report (#162)', () => {
       dryRun: false,
       plugins: [{ pluginId: 'fake', status: 'ran' }],
       packages: [],
-      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0 },
+      summary: { updated: 0, failed: 0, unavailable: 0, planned: 0, deferred: 0, disabled: 0 },
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
@@ -147,6 +148,7 @@ describe('update renders the report (#162)', () => {
       unavailable: 0,
       planned: 2,
       deferred: 0,
+      disabled: 0,
     });
     expect(process.exitCode).toBe(io.savedExitCode);
   });
@@ -165,6 +167,7 @@ describe('update renders the report (#162)', () => {
       unavailable: 0,
       planned: 0,
       deferred: 0,
+      disabled: 0,
     });
   });
 

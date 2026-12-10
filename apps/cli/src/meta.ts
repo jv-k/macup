@@ -336,6 +336,12 @@ export function docsMetadata(): DocsMetadata {
           'Packages excluded from all updates. A plugin entry may instead be a per-subtype map (`skip.brew.casks`). `skip.all` lists plugin ids to leave out of `macup all install` and `macup all update`.',
       },
       {
+        key: 'plugins.disabled',
+        type: 'string[]',
+        description:
+          'Plugin ids to turn off. A disabled plugin has no Dashboard tab, `all` and bundles leave its packages alone, and a command that names it is refused. Its tracked packages stay in the applist. Every plugin is enabled when absent.',
+      },
+      {
         key: 'notify',
         type: 'boolean',
         description:

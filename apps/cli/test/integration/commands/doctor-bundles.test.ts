@@ -82,7 +82,10 @@ interface Machine {
 
 const brewMachine: Machine = { plugin: brew, fixtures: recording('brew'), onPath: ['brew'] };
 
-function checks(machine: Machine = brewMachine): Promise<DoctorReport> {
+function checks(
+  machine: Machine = brewMachine,
+  disabled: readonly string[] = [],
+): Promise<DoctorReport> {
   const deps: CheckDeps = {
     env,
     home,
@@ -91,6 +94,7 @@ function checks(machine: Machine = brewMachine): Promise<DoctorReport> {
     log: { info() {}, warn() {}, error() {}, debug() {} },
     signal: new AbortController().signal,
     plugins: [machine.plugin],
+    disabled,
     paths: {
       applistPath: join(home, 'applist.yaml'),
       configDir: home,
@@ -107,9 +111,13 @@ function checks(machine: Machine = brewMachine): Promise<DoctorReport> {
   return runDoctorChecks(deps);
 }
 
-async function doctor(scene: Scene, machine?: Machine): Promise<DoctorReport> {
+async function doctor(
+  scene: Scene,
+  machine?: Machine,
+  disabled: readonly string[] = [],
+): Promise<DoctorReport> {
   await setScene(scene);
-  return checks(machine);
+  return checks(machine, disabled);
 }
 
 const bundlesSection = (report: DoctorReport): readonly CheckResult[] =>
@@ -233,6 +241,20 @@ describe('doctor: the Bundles section (ADR 0080)', () => {
     const results = bundlesSection(await doctor({ state: { residue: [residue] } }, fallback));
     expect(results.filter((r) => r.label === 'Residue')).toEqual([
       expect.objectContaining({ detail: 'appstore:Boop was left by backing out old (failed)' }),
+    ]);
+  });
+
+  it('shows residue under a disabled plugin without asking it, and says to enable it first (ADR 0099)', async () => {
+    // wget is not installed, so a probe would hide the record: a disabled plugin is never probed.
+    const residue = { ...formula('wget'), at, bundle: 'old', reason: 'disabled' as const };
+    const results = bundlesSection(
+      await doctor({ state: { residue: [residue] } }, brewMachine, ['brew']),
+    );
+    expect(results.filter((r) => r.label === 'Residue')).toEqual([
+      expect.objectContaining({
+        detail: 'brew:wget was left by backing out old (disabled)',
+        hint: 'enable brew, then run: macup bundle uninstall old again, or remove it by hand',
+      }),
     ]);
   });
 

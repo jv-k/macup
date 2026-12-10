@@ -46,6 +46,22 @@ export class ErrPluginUnavailable extends MacupError {
 }
 
 /**
+ * An invocation named a plugin the applist disables (ADR 0099). A user choice,
+ * unlike {@link ErrPluginUnavailable}: the named verb is refused whatever it is,
+ * and the message names the command that turns the plugin back on.
+ */
+export class ErrPluginDisabled extends MacupError {
+  /** @see {@link MacupError.kind} */
+  override readonly kind = 'plugin-disabled';
+
+  constructor(readonly pluginId: string) {
+    super(
+      `${pluginId} is disabled: skipping its packages. Enable it with \`macup plugins enable ${pluginId}\``,
+    );
+  }
+}
+
+/**
  * The applist on disk does not satisfy the schema, or a staged mutation would
  * not. Raised on the way in and on the way out: validating only on load let a
  * bad in-memory edit overwrite good data and surface a file already lost (#48).

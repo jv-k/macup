@@ -1179,7 +1179,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
     ‹3 │ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›  │ + BUNDLES ││ INFO │    
  ╭─────╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 1      ! Checked 5 plugins, 5 outdated. 4… │ │ 
+ │ │  Tracked 1  All installed 1   ! The pnpm check failed. Fixture miss… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
  │ ❯   turbo                                                  ✖ Failed        │ 
@@ -1191,7 +1191,7 @@ exports[`the gallery draws PNPM, tracked at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   PNPM      Shortcuts     R     D     S     ?     A     ✕   
- 6  │ │   Tracked 1  All installed 1       ! Checked 5 plugins, 5 outdated. 4… │ │ 
+ 6  │ │   Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss… │ │ 
 23         Rescan         Update all 0            Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
@@ -1203,7 +1203,7 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────┴────────┴╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 1                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   turbo                                                                                          ✖ Failed        │ 
@@ -1215,7 +1215,7 @@ exports[`the gallery draws PNPM, tracked at 120x40 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   PNPM                       Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 6  │ │   Tracked 1  All installed 1                  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 1  All installed 1     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
 39            Rescan              Update all 0                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit 
 "
@@ -1227,7 +1227,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──┴────────┴┴─────────┴┴────────┴╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 1                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 1  All installed 1                                                                    ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │ ❯   turbo                                                                                                                                                                          ✖ Failed        │ 
@@ -1239,7 +1239,7 @@ exports[`the gallery draws PNPM, tracked at 200x60 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   PNPM                                                                                                       Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 6  │ │   Tracked 1  All installed 1                                                                                                  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 1  All installed 1                                                                     ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
 59            Rescan              Update all 0                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit 
 "

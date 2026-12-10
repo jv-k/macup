@@ -62,7 +62,7 @@ exports[`package table draws the table failed 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────┴────────┴╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 1                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 1  All installed 1    ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   turbo                                                                                          ✖ Failed        │ 

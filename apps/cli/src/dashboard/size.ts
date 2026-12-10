@@ -433,18 +433,19 @@ export interface WindowBox {
 /**
  * The box of a large window, Update, Doctor or Help, on a screen `width` by
  * `height`: as wide as fits up to its most, from the package card's top edge,
- * under the folder tabs' labels, down to a row above the activity line, which its shadow takes, so the
- * activity line and the bottom bar stay in sight. Where that would leave its
+ * under the folder tabs' labels, down to a row above the bottom bar, or
+ * above the activity line where it shows under the cards, `activityBelow`,
+ * which its shadow takes, so the activity line and the bottom bar stay in sight. Where that would leave its
  * side less than {@link WINDOW_MARGIN} cells inside the Dashboard card's, so
  * two borders would stand side by side, it takes the card's own sides and
  * bottom row instead, and casts no shadow.
  */
-export function bigWindowBox(width: number, height: number): WindowBox {
+export function bigWindowBox(width: number, height: number, activityBelow = true): WindowBox {
   const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
   const top = TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER;
   const left = Math.max(0, Math.floor((width - boxWidth) / 2));
   const cardRight = width - SCREEN_PADDING;
-  const room = HINT_ROWS + ACTIVITY_ROWS;
+  const room = HINT_ROWS + (activityBelow ? ACTIVITY_ROWS : 0);
   if (left - SCREEN_PADDING <= WINDOW_MARGIN || cardRight - (left + boxWidth) <= WINDOW_MARGIN)
     return {
       left: SCREEN_PADDING,

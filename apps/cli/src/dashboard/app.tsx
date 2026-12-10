@@ -487,7 +487,16 @@ function cell(
   }
 }
 
-/** The cells the longest text of each of `columns` takes over `rows`, for {@link columnWidths}. */
+/** Whether the row's Installed cell ends with the outdated arrow: an outdated row with a version installed. */
+const outdatedFrom = (row: Row): boolean => row.state === 'outdated' && row.installed !== undefined;
+
+/** The cells the outdated arrow takes after an installed version. */
+const ARROW_CELLS = visualWidth(` ${GLYPHS.arrow}`);
+
+/**
+ * The cells the longest text of each of `columns` takes over `rows`, for
+ * {@link columnWidths}, the outdated arrow included after an installed version.
+ */
 function columnWants(
   rows: readonly Row[],
   columns: readonly ColumnId[],
@@ -499,7 +508,11 @@ function columnWants(
       column,
       Math.max(
         0,
-        ...rows.map((row) => visualWidth(cell(row, column, undefined, showTracked, short)[0])),
+        ...rows.map(
+          (row) =>
+            visualWidth(cell(row, column, undefined, showTracked, short)[0]) +
+            (column === 'installed' && outdatedFrom(row) ? ARROW_CELLS : 0),
+        ),
       ),
     ]),
   );
@@ -587,7 +600,7 @@ function TableRow({
           // warning colour, where the cell has room for it (layout H).
           const arrow = ` ${GLYPHS.arrow}`;
           const room = widths[column] - (last ? 0 : COLUMN_GAP) - visualWidth(arrow);
-          if (column === 'installed' && row.state === 'outdated' && visualWidth(text) <= room) {
+          if (column === 'installed' && outdatedFrom(row) && visualWidth(text) <= room) {
             return (
               <span key={column}>
                 <span fg={colors[role]}>{text}</span>
@@ -1132,7 +1145,8 @@ export function Dashboard({
   const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
   const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
   // The large window's lines, laid out at its width, and the part in view.
-  const bigBox = bigWindowBox(width, height);
+  // The activity line shows under the cards where no Display row holds it: on BUNDLES and in search.
+  const bigBox = bigWindowBox(width, height, onBundles || search.overlay !== undefined);
   const pageRows = pagerRows(bigBox);
   const pluginNames = plugins.map(
     (p) => tabs.find((t) => t.id === p.manifest.id)?.label ?? p.manifest.id,
@@ -1156,18 +1170,25 @@ export function Dashboard({
     setFollowing(shownWindow === 'update' && top >= lastWindowTop);
   };
 
-  // Follow the package being changed: the cursor moves to its row, on the ALL
-  // tab when the open tab does not hold it.
+  // Follow the package being changed: the cursor moves to its row, on the
+  // ALL tab when the open tab does not hold it. Where the open tab holds it
+  // under another subtype, the tab shows all its subtypes instead.
   const followAt = changing === undefined ? -1 : rows.findIndex((r) => r.key === changing);
+  const subtypeHides =
+    followAt < 0 && subtypeBy[tabId] !== undefined && everyViewRow.some((r) => r.key === changing);
   useEffect(() => {
     if (changing === undefined) return;
     if (followAt >= 0) setCursor(followAt);
+    else if (subtypeHides)
+      setSubtypeBy((prev) =>
+        Object.fromEntries(Object.entries(prev).filter(([tab]) => tab !== tabId)),
+      );
     else if (tabId !== ALL_TAB) {
       // The filter belongs to the table it was typed on.
       filter.clear();
       setSelected(allTab);
     }
-  }, [changing, followAt, tabId, allTab, filter.clear]);
+  }, [changing, followAt, subtypeHides, tabId, allTab, filter.clear]);
 
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
@@ -2014,6 +2035,7 @@ export function Dashboard({
                       />
                     )
               }
+              urgent={shownActivity !== activityLine}
               buttons={updateButtons}
               roundPills={roundPills}
               colors={theme}

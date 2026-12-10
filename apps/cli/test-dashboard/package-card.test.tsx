@@ -90,6 +90,68 @@ describe('the package card (layout H)', () => {
     }
   });
 
+  // Catches a control dropped from a narrow row while the table still shows
+  // only its half, and a short control whose click does not step it.
+  it('shows only the half a control shows the rows of where the row has no room for all of it', async () => {
+    const view = await renderDashboard(80, 24);
+    try {
+      await openTab(view, TAB.brew);
+      await pressAlt(view, 'e');
+      expect(displayRow(view)).toContain(' Formulas 2 ');
+      expect(displayRow(view)).not.toContain('Casks');
+
+      const formulas = locate(view, 'Formulas 2');
+      await gesture(view, (m) => m.click(formulas.x, formulas.y));
+      expect(displayRow(view)).toContain(' Casks 1 ');
+      expect(cursorLine(view)).toContain('iterm2');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a question cut short by the parts beside it, so the person must
+  // answer y or n to words they cannot read.
+  it('gives a question on the activity line the room of the parts beside it', async () => {
+    const view = await renderDashboard(80, 24);
+    try {
+      await openTab(view, TAB.npm);
+      await typeText(view, 't');
+      await pressAlt(view, 't');
+
+      const row = displayRow(view);
+      expect(row).toContain('! Untrack typescript? Nothing is uninstalled.');
+      expect(row).not.toContain('Tracked');
+      expect(row).toContain('Update all');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an update that throws the person off the tab when the package
+  // it changes is under a subtype the tab does not show.
+  it('shows every subtype, rather than leave the tab, to follow a package under another subtype', async () => {
+    const view = await renderDashboard(120, 24);
+    try {
+      await openTab(view, TAB.brew);
+      await view.press(() => view.mockInput.pressKey(' '));
+      await pressAlt(view, 'e');
+      await pressAlt(view, 'e');
+      expect(cursorLine(view)).toContain('iterm2');
+      // The verb waits behind the gate, so the frame is taken while it runs.
+      view.hold();
+      await pressAlt(view, 'u');
+      // Escape closes the Update window over the table while the update runs.
+      await view.pressEscape();
+
+      expect(cursorLine(view)).toMatch(/git .*Updating/);
+      expect(bottomEdge(view)).toContain(' / 3 ');
+      expect(view.captureCharFrame().split('\n')[0]).toContain('BREW');
+      await view.answer();
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a cross that clears nothing, or the wrong one: the filter's
   // clearing the marks, or the chip's the filter.
   it("clears the filter on a click on the pill's cross, and the marks on the chip's", async () => {

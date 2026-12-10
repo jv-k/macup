@@ -324,11 +324,18 @@ describe('bigWindowBox', () => {
   // card's side, so two borders stand side by side (#446), at a width the
   // gallery does not draw, and one whose top sits on the folder tabs' labels
   // rather than on the package card's top edge.
-  it.each([80, 100, 110, 111, 113, 115, 116, 120, 200])(
-    'draws one border at %i columns',
-    (width) => {
+  // Under a package tab the activity line sits in the Display row, so the
+  // card's bottom row is the one over the bottom bar (layout H).
+  it.each(
+    [80, 100, 110, 111, 113, 115, 116, 120, 200].flatMap((width) => [
+      { width, activityBelow: true },
+      { width, activityBelow: false },
+    ]),
+  )(
+    'draws one border at $width columns, the activity line below: $activityBelow',
+    ({ width, activityBelow }) => {
       const height = 40;
-      const box = bigWindowBox(width, height);
+      const box = bigWindowBox(width, height, activityBelow);
       expect(box.top).toBe(TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER);
       const right = box.left + box.width - 1;
       const cardRight = width - SCREEN_PADDING - 1;
@@ -336,7 +343,7 @@ describe('bigWindowBox', () => {
       const onCard =
         box.left === SCREEN_PADDING &&
         right === cardRight &&
-        box.top + box.height === height - ACTIVITY_ROWS - HINT_ROWS;
+        box.top + box.height === height - (activityBelow ? ACTIVITY_ROWS : 0) - HINT_ROWS;
       const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
       expect(onCard || clear, JSON.stringify(box)).toBe(true);
     },

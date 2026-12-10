@@ -239,8 +239,8 @@ exports[`the gallery draws loading card, part answered at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
  │                                                       ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
@@ -300,7 +300,7 @@ exports[`the gallery draws ALL, tracked at 80x24 1`] = `
  │     turbo          pnpm                                    ✖ Failed        ┃ 
  │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      ┃ 
  │     Command Line…  xcode     15.0.0.0…                     ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -333,8 +333,8 @@ exports[`the gallery draws ALL, tracked at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
  │                                                                                                                    │ 
   14 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -369,8 +369,8 @@ exports[`the gallery draws ALL, tracked at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   34 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -405,7 +405,7 @@ exports[`the gallery draws ALL, Alt held at 80x24 1`] = `
  │     turbo          pnpm                                    ✖ Failed        ┃ 
  │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      ┃ 
  │     Command Line…  xcode     15.0.0.0…                     ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -438,8 +438,8 @@ exports[`the gallery draws ALL, Alt held at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
  │                                                                                                                    │ 
   14 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -474,8 +474,8 @@ exports[`the gallery draws ALL, Alt held at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   34 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -510,7 +510,7 @@ exports[`the gallery draws ALL, two marked at 80x24 1`] = `
  │     turbo          pnpm                                    ✖ Failed        ┃ 
  │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      ┃ 
  │     Command Line…  xcode     15.0.0.0…                     ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -543,8 +543,8 @@ exports[`the gallery draws ALL, two marked at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
  │                                                                                                                    │ 
   14 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
@@ -579,8 +579,8 @@ exports[`the gallery draws ALL, two marked at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   34 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 4 / 9 ──╯ 
@@ -615,7 +615,7 @@ exports[`the gallery draws actions menu at 80x24 1`] = `
  │     turbo          pnp│  ──────────────────────  │         ✖ Failed        ┃ 
  │     Xcode          xco│   Uninstall 1 package…   │         ↓ Outdated      ┃ 
  │     Command Line…  xco╰──────────────────────────╯         ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -649,7 +649,7 @@ exports[`the gallery draws actions menu at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1           ╭─ Actions for: git ─  ✕  ─╮                             ↓ Outdated      │ 
  │                                           │   Update 1 package       │                                             │ 
  │                                           │   Untrack 1 package      │                                             │ 
@@ -692,8 +692,8 @@ exports[`the gallery draws actions menu at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   8 more rows the same as the one above
  │                                                                                   ╭─ Actions for: git ─  ✕  ─╮                                                                                     │ 
@@ -817,8 +817,8 @@ exports[`the gallery draws update all, confirm at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   6 more rows the same as the one above
  │                                                                    ╭─ Update all ─────────────────────────────────────  ✕  ─╮                                                                      │ 
@@ -945,8 +945,8 @@ exports[`the gallery draws uninstall, confirm at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   7 more rows the same as the one above
  │                                                          ╭─ Uninstall ──────────────────────────────────────────────────────────  ✕  ─╮                                                            │ 
@@ -1034,8 +1034,8 @@ exports[`the gallery draws ALL, all installed at 120x40 1`] = `
  │       GarageBand                               appstore  10.4.11                                   ✔ Current       │ 
  │       Xcode                                    xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │       Command Line Tools                       xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │       macOS Sequoia 15.4-24E5228e              system     →                                        ↓ Outdated      │ 
- │       Safari17.5-20H30SafariSeed1              system     →                                        ↓ Outdated      │ 
+ │       macOS Sequoia 15.4-24E5228e              system                                              ↓ Outdated      │ 
+ │       Safari17.5-20H30SafariSeed1              system                                              ↓ Outdated      │ 
  │                                                                                                                    │ 
   6 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
@@ -1078,8 +1078,8 @@ exports[`the gallery draws ALL, all installed at 200x60 1`] = `
  │       GarageBand                                                                                                               appstore  10.4.11                                   ✔ Current       │ 
  │       Xcode                                                                                                                    xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │       Command Line Tools                                                                                                       xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │       macOS Sequoia 15.4-24E5228e                                                                                              system     →                                        ↓ Outdated      │ 
- │       Safari17.5-20H30SafariSeed1                                                                                              system     →                                        ↓ Outdated      │ 
+ │       macOS Sequoia 15.4-24E5228e                                                                                              system                                              ↓ Outdated      │ 
+ │       Safari17.5-20H30SafariSeed1                                                                                              system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   26 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 17 ──╯ 
@@ -1104,7 +1104,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO │ 4›   │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴──────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6     ! Checked 5…  Update   Update all 1  │ │ 
+ │ │  Tracked 3  All installed 6   All 3  ! Ch…  Update   Update all 1  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
  │ ❯   git                      2.40.0 →   2.43.0             ↓ Outdated      │ 
@@ -1123,7 +1123,7 @@ exports[`the gallery draws BREW, tracked at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Shortcuts     R     D     S     ?     A     ✕   
- 6  │ │   Tracked 3  All installed 6      ! Checked 5…  Update   Update all 1  │ │ 
+ 6  │ │   Tracked 3  All installed 6     All 3   ! Ch…  Update   Update all 1  │ │ 
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -1800,8 +1800,8 @@ exports[`the gallery draws SYSTEM, tracked at 80x24 1`] = `
  │ │     ! Checked 5 plugins, 5 outdated. 4 failed…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E…   →                            ↓ Outdated      │ 
- │     Safari17.5-20H30Safari…   →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E…                                ↓ Outdated      │ 
+ │     Safari17.5-20H30Safari…                                ↓ Outdated      │ 
  │                                                                            │ 
   5 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
@@ -1828,8 +1828,8 @@ exports[`the gallery draws SYSTEM, tracked at 120x40 1`] = `
  │ │                       ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                       →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                       →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                    ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                    ↓ Outdated      │ 
  │                                                                                                                    │ 
   21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
@@ -1856,8 +1856,8 @@ exports[`the gallery draws SYSTEM, tracked at 200x60 1`] = `
  │ │                                                                                                       ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                                       →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                                       →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                                                                    ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                                                                    ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   41 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
@@ -1965,7 +1965,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO │ 4›   │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴──────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 3  All installed 6     ! Checked 5…  Update   Update all 1  │ │ 
+ │ │  Tracked 3  All installed 6   All 6  ! Ch…  Update   Update all 1  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │       Name                   Installed  Latest     Pin     State           │ 
  │ ❯   • git                    2.40.0 →   2.43.0             ↓ Outdated      │ 
@@ -1987,7 +1987,7 @@ exports[`the gallery draws BREW, all installed at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   BREW      Shortcuts     R     D     S     ?     A     ✕   
- 6  │ │   Tracked 3  All installed 6      ! Checked 5…  Update   Update all 1  │ │ 
+ 6  │ │   Tracked 3  All installed 6     All 6   ! Ch…  Update   Update all 1  │ │ 
 24   SHORTCUTS    ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit 
 "
 `;
@@ -2074,14 +2074,14 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
  │                                                                            ┃ 
  │  ── Applist ────────────────────────────────────────────────── 1 check ──  ┃ 
  │                                                                            ┃ 
- │   ✔ applist.yaml  valid (0 pins, 0 skips)                                  │ 
+ │   ✔ applist.yaml  valid (0 pins, 0 skips)                                  ┃ 
  │                                                                            │ 
  │  ── Plugins ────────────────────────────────────────────────── 1 check ──  │ 
  │                                                                            │ 
-  1 more row the same as the one above
- │  Ran 5 checks                                           Lines 1 → 15 / 21  │ 
+ │   ✖ pnpm          list probe failed                                        │ 
+ │                                                                            │ 
+ │  Ran 5 checks                                           Lines 1 → 16 / 21  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
@@ -2122,9 +2122,9 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  ╰────│                                                                                                          │9 ──╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│  Ran 5 checks                                                                         Lines 1 → 21 / 21  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
+ │ git│                                                                                                          │    │ 
+ ├────│  Ran 5 checks                                                                         Lines 1 → 21 / 21  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
 
@@ -2167,9 +2167,9 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │─────────────────────────────────── 1 / 9 ──╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  Ran 5 checks                                                                         Lines 1 → 21 / 21  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│  Ran 5 checks                                                                         Lines 1 → 21 / 21  │────────────────────────────────────────────┤ 
+ │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
 
@@ -2190,10 +2190,9 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  │     applist.                                                               │ 
  │     ↳ Run the checks again.                                                │ 
  │                                                                            │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  │                                                           Lines 1 → 3 / 3  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
@@ -2220,9 +2219,9 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
  ╰────│                                                                                                          │9 ──╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ git│                                                                                         Lines 1 → 2 / 2  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
+ │ git│                                                                                                          │    │ 
+ ├────│                                                                                         Lines 1 → 2 / 2  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
 
@@ -2257,9 +2256,9 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │─────────────────────────────────── 1 / 9 ──╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                         Lines 1 → 2 / 2  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│                                                                                         Lines 1 → 2 / 2  │────────────────────────────────────────────┤ 
+ │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
 
@@ -2365,8 +2364,8 @@ exports[`the gallery draws system window at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   5 more rows the same as the one above
  │                                                                              ╭─ System ────────────────────  ✕  ─╮                                                                                 │ 
@@ -2500,8 +2499,8 @@ exports[`the gallery draws about window at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   1 more row the same as the one above
  │                                                             ╭─ About ────────────────────────────────────────────────────────  ✕  ─╮                                                               │ 
@@ -2593,8 +2592,8 @@ exports[`the gallery draws info sidebar at 120x40 1`] = `
  │     turbo                                        ✖ Failed        │ │   Poured from bottle using the                │ 
  │     Xcode                  15.2 →     15.4       ↓ Outdated      │ │   formulae.brew.sh API on 2026-03-02 at       │ 
  │     Command Line Tools     15.0.0.0…             ✔ Current       │ │   10:12:01                                    │ 
- │     macOS Sequoia 15.4-2…   →                    ↓ Outdated      │ │ From:                                         │ 
- │     Safari17.5-20H30Safa…   →                    ↓ Outdated      │ │   https://github.com/Homebrew/homebrew-core/b │ 
+ │     macOS Sequoia 15.4-2…                        ↓ Outdated      │ │ From:                                         │ 
+ │     Safari17.5-20H30Safa…                        ↓ Outdated      │ │   https://github.com/Homebrew/homebrew-core/b │ 
  │                                                                  │ │   lob/HEAD/Formula/g/git.rb                   │ 
  │                                                                  │ │ License: GPL-2.0-only                         │ 
  │                                                                  │ │ ==> Dependencies                              │ 
@@ -2635,8 +2634,8 @@ exports[`the gallery draws info sidebar at 200x60 1`] = `
  │     turbo                                                                                                               ✖ Failed        │ │   Poured from bottle using the formulae.brew.sh API on │ 
  │     Xcode                                                                     15.2 →                 15.4               ↓ Outdated      │ │   2026-03-02 at 10:12:01                               │ 
  │     Command Line Tools                                                        15.0.0.0.1.1694021235                     ✔ Current       │ │ From:                                                  │ 
- │     macOS Sequoia 15.4-24E5228e                                                →                                        ↓ Outdated      │ │   https://github.com/Homebrew/homebrew-core/blob/HEAD/ │ 
- │     Safari17.5-20H30SafariSeed1                                                →                                        ↓ Outdated      │ │   Formula/g/git.rb                                     │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                         ↓ Outdated      │ │   https://github.com/Homebrew/homebrew-core/blob/HEAD/ │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                         ↓ Outdated      │ │   Formula/g/git.rb                                     │ 
  │                                                                                                                                         │ │ License: GPL-2.0-only                                  │ 
  │                                                                                                                                         │ │ ==> Dependencies                                       │ 
  │                                                                                                                                         │ │ Required: gettext ✔, pcre2 ✔                           │ 
@@ -2676,7 +2675,7 @@ exports[`the gallery draws info sidebar, running at 80x24 1`] = `
  │ │  ◐ Running                                                           │   ┃ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   ┃ 
  │     Command Line…  xcode     15.0.0.0…                     ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -2710,8 +2709,8 @@ exports[`the gallery draws info sidebar, running at 120x40 1`] = `
  │     turbo                                        ✖ Failed        │ │                                               │ 
  │     Xcode                  15.2 →     15.4       ↓ Outdated      │ │                                               │ 
  │     Command Line Tools     15.0.0.0…             ✔ Current       │ │                                               │ 
- │     macOS Sequoia 15.4-2…   →                    ↓ Outdated      │ │                                               │ 
- │     Safari17.5-20H30Safa…   →                    ↓ Outdated      │ │                                               │ 
+ │     macOS Sequoia 15.4-2…                        ↓ Outdated      │ │                                               │ 
+ │     Safari17.5-20H30Safa…                        ↓ Outdated      │ │                                               │ 
  │                                                                  │ │                                               │ 
   14 more rows the same as the one above
  ╰───────────────────────────────────────────────────────── 1 / 9 ──╯ │                                               │ 
@@ -2746,8 +2745,8 @@ exports[`the gallery draws info sidebar, running at 200x60 1`] = `
  │     turbo                                                                                                               ✖ Failed        │ │                                                        │ 
  │     Xcode                                                                     15.2 →                 15.4               ↓ Outdated      │ │                                                        │ 
  │     Command Line Tools                                                        15.0.0.0.1.1694021235                     ✔ Current       │ │                                                        │ 
- │     macOS Sequoia 15.4-24E5228e                                                →                                        ↓ Outdated      │ │                                                        │ 
- │     Safari17.5-20H30SafariSeed1                                                →                                        ↓ Outdated      │ │                                                        │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                         ↓ Outdated      │ │                                                        │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                         ↓ Outdated      │ │                                                        │ 
  │                                                                                                                                         │ │                                                        │ 
   34 more rows the same as the one above
  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ │                                                        │ 
@@ -4324,10 +4323,10 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │                                                                            │ 
  │   This Dashboard shows the same packages as the command line and runs the  │ 
  │   same installs and updates. Every action here is also a command, such     │ 
+ │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
- │  macup 1.0.0                                            Lines 1 → 15 / 86  │ 
+ │  macup 1.0.0                                            Lines 1 → 16 / 86  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4354,7 +4353,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               ┃    │ 
  │    │                                                                                                          ┃    │ 
  │    │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃    │ 
- │    │   Every action here is also a command, such as macup brew update or macup doctor.                        │    │ 
+ │    │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃    │ 
  │    │                                                                                                          │    │ 
  │    │  ── Keys ──────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
@@ -4372,10 +4371,10 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   tab              Next tab                                                                              │    │ 
  ╰────│   shift+tab        Previous tab                                                                          │9 ──╯ 
       │   alt+1-9          Open a tab by its place                                                               │      
- ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                          Lines 1 → 30 / 75  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╭─ Se│   alt+b            Open the BUNDLES tab                                                                  │────╮ 
+ │ git│                                                                                                          │    │ 
+ ├────│  macup 1.0.0                                                                          Lines 1 → 31 / 75  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
@@ -4425,8 +4424,8 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   alt+b            Open the BUNDLES tab                                                                  ┃                                            │ 
  │                                            │   ↑↓               Move the cursor                                                                       ┃                                            │ 
  │                                            │   pgup pgdn        Move a page                                                                           ┃                                            │ 
- │                                            │   home             Jump to the top                                                                       │                                            │ 
- │                                            │   end              Jump to the bottom                                                                    │                                            │ 
+ │                                            │   home             Jump to the top                                                                       ┃                                            │ 
+ │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
  │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │                                            │ 
  │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      │                                            │ 
  │                                            │                                                                                                          │                                            │ 
@@ -4442,10 +4441,10 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   alt+i            Install                                                                               │                                            │ 
  ╰────────────────────────────────────────────│   alt+x            Back out a bundle                                                                     │─────────────────────────────────── 1 / 9 ──╯ 
                                               │   alt+t            Track or untrack                                                                      │                                              
- ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                          Lines 1 → 50 / 75  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ ╭─ Selected ─────────────────────────────────│   alt+s            Search and track                                                                      │────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                          Lines 1 → 51 / 75  │────────────────────────────────────────────┤ 
+ │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
@@ -4462,6 +4461,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
+ │   alt+a            Tracked or all installed                                │ 
  │   alt+e            Show the next subtype, or all of them                   │ 
  │   alt+o            Show, scroll or hide output                             │ 
  │   alt+c alt+C      Next or previous theme                                  │ 
@@ -4478,9 +4478,8 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   s                Star macup on GitHub, in About                          ┃ 
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
- │  macup 1.0.0                                           Lines 72 → 86 / 86  │ 
+ │  macup 1.0.0                                           Lines 71 → 86 / 86  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4495,13 +4494,14 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
- │ ╭─ │   alt+u            Update                                                                                │──╮ │ 
- │ │ │   alt+U            Update all outdated                                                                   │  │ │ 
- │ ╰──│   alt+i            Install                                                                               │──╯ │ 
- │    │   alt+x            Back out a bundle                                                                     │    │ 
- │ ❯  │   alt+t            Track or untrack                                                                      │    │ 
- │    │   alt+s            Search and track                                                                      │    │ 
- │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │led │ 
+ │ ╭─ │                                                                                                          │──╮ │ 
+ │ │ │   alt+u            Update                                                                                │  │ │ 
+ │ ╰──│   alt+U            Update all outdated                                                                   │──╯ │ 
+ │    │   alt+i            Install                                                                               │    │ 
+ │ ❯  │   alt+x            Back out a bundle                                                                     │    │ 
+ │    │   alt+t            Track or untrack                                                                      │    │ 
+ │    │   alt+s            Search and track                                                                      │led │ 
+ │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │    │ 
  │    │   alt+R            Refresh: check for updates, or rescan for new packages                                │    │ 
  │    │   n                Rescan for new packages, in Refresh                                                   │    │ 
  │    │   alt+M            Update macup itself, when a newer version is out                                      │    │ 
@@ -4512,7 +4512,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   alt+a            Tracked or all installed                                                              │    │ 
  │    │   alt+e            Show the next subtype, or all of them                                                 │    │ 
- │    │   alt+o            Show, scroll or hide output                                                           │    │ 
+ │    │   alt+o            Show, scroll or hide output                                                           ┃    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
  │    │   alt+I            Show or hide what the plugin says about the package                                   ┃    │ 
  │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
@@ -4522,20 +4522,19 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │                                                                                                          ┃    │ 
  │    │   alt+D            Check the setup and show how to fix it                                                ┃    │ 
  │    │   alt+S            Show the facts about this Mac                                                         ┃    │ 
- │    │   alt+A            Show the version, the author and the homepage                                         ┃    │ 
- ╰────│   s                Star macup on GitHub, in About                                                        ┃9 ──╯ 
-      │   alt+?            Show this help                                                                        ┃      
- ╭─ Se│                                                                                                          │────╮ 
- │ git│  macup 1.0.0                                                                         Lines 46 → 75 / 75  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   BREW   FORMULA                                                                                          │ 
+ ╰────│   alt+A            Show the version, the author and the homepage                                         ┃9 ──╯ 
+      │   s                Star macup on GitHub, in About                                                        ┃      
+ ╭─ Se│   alt+?            Show this help                                                                        ┃────╮ 
+ │ git│                                                                                                          │    │ 
+ ├────│  macup 1.0.0                                                                         Lines 45 → 75 / 75  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯ ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
- 6  │ │  │   alt+U            Update all outdated                                                                   │  │ │ 
+ 6  │ │  │   alt+u            Update                                                                                │  │ │ 
 40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close 
 "
 `;
@@ -4545,23 +4544,24 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                        ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ────────────────────────────────│  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │──────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17           │                                                                                                          │, pip, go, cargo.  Update   Update all 5  │ │ 
- │ ╰──────────────────────────────────────────│   tab              Next tab                                                                              │──────────────────────────────────────────╯ │ 
- │     Name                                   │   shift+tab        Previous tab                                                                          │         Latest     Pin     State           │ 
- │ ❯   git                                    │   alt+1-9          Open a tab by its place                                                               │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   alt+b            Open the BUNDLES tab                                                                  │                            ✔ Current       │ 
- │     iterm2                                 │   ↑↓               Move the cursor                                                                       │                            • Not installed │ 
- │     typescript                             │   pgup pgdn        Move a page                                                                           │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │   home             Jump to the top                                                                       │                            ✖ Failed        │ 
- │     Xcode                                  │   end              Jump to the bottom                                                                    │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │   enter            Open actions or bundles, track a search result, or run a preview                      │                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
+ │ ╭─ Display ────────────────────────────────│                                                                                                          │──────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17           │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │, pip, go, cargo.  Update   Update all 5  │ │ 
+ │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
+ │     Name                                   │   tab              Next tab                                                                              │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   shift+tab        Previous tab                                                                          │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   alt+1-9          Open a tab by its place                                                               │                            ✔ Current       │ 
+ │     iterm2                                 │   alt+b            Open the BUNDLES tab                                                                  │                            • Not installed │ 
+ │     typescript                             │   ↑↓               Move the cursor                                                                       │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │   pgup pgdn        Move a page                                                                           │                            ✖ Failed        │ 
+ │     Xcode                                  │   home             Jump to the top                                                                       │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │   end              Jump to the bottom                                                                    │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │   enter            Open actions or bundles, track a search result, or run a preview                      │                            ↓ Outdated      │ 
+ │                                            │                                                                                                          │                                            │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
- │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
+ │                                            │   space            Mark the row, or page down in a window                                                ┃                                            │ 
+ │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -4592,20 +4592,19 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │   alt+D            Check the setup and show how to fix it                                                ┃                                            │ 
  │                                            │   alt+S            Show the facts about this Mac                                                         ┃                                            │ 
- │                                            │   alt+A            Show the version, the author and the homepage                                         ┃                                            │ 
- ╰────────────────────────────────────────────│   s                Star macup on GitHub, in About                                                        ┃─────────────────────────────────── 1 / 9 ──╯ 
-                                              │   alt+?            Show this help                                                                        ┃                                              
- ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated          │  macup 1.0.0                                                                         Lines 26 → 75 / 75  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA                                                                                                                                                                          │ 
+ ╰────────────────────────────────────────────│   alt+A            Show the version, the author and the homepage                                         ┃─────────────────────────────────── 1 / 9 ──╯ 
+                                              │   s                Star macup on GitHub, in About                                                        ┃                                              
+ ╭─ Selected ─────────────────────────────────│   alt+?            Show this help                                                                        ┃────────────────────────────────────────────╮ 
+ │ git  2.40.0 → 2.43.0   ↓ Outdated          │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│  macup 1.0.0                                                                         Lines 25 → 75 / 75  │────────────────────────────────────────────┤ 
+ │  TRACKED   BREW   FORMULA                  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- 6  │ │   Tracked 9  All installed 17            │                                                                                                          │, pip, go, cargo.  Update   Update all 5  │ │ 
+ 6  │ │   Tracked 9  All installed 17            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │, pip, go, cargo.  Update   Update all 5  │ │ 
 60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close 
 "
 `;
@@ -4659,8 +4658,8 @@ exports[`the gallery draws drawer, no output at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
  │                                                                                                                    │ 
   1 more row the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -4702,8 +4701,8 @@ exports[`the gallery draws drawer, no output at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
@@ -4736,10 +4735,9 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
  ╭─ Updating ───────────────────────────────────────────────────────────  ✕  ─╮ 
  │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ───────────────────── npm ──  │ 
  │                                                                            │ 
-  14 more rows the same as the one above
+  15 more rows the same as the one above
  │  ◐ 1 / 1 Update typescript                     Lines 1 → 1 / 1, following  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
 
 mono:
@@ -4764,9 +4762,9 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  ╰────│                                                                                                          │1 ──╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   NPM                                                                                                     │ 
+ │ typ│                                                                                                          │    │ 
+ ├────│  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
 
@@ -4793,9 +4791,9 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │─────────────────────────────────── 1 / 1 ──╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   NPM                                                                                                                                                                                     │ 
+ │ typescript  5.3.3 → 5.4.0   ↓ Outdated     │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│  ◐ 1 / 1 Update typescript                                                   Lines 1 → 1 / 1, following  │────────────────────────────────────────────┤ 
+ │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close
 
@@ -4821,16 +4819,15 @@ exports[`the gallery draws update window, finished at 80x24 1`] = `
  │                                                                            │ 
  │   ✔ Updated: 1 package                                                     │ 
  │                                                                            │ 
-  7 more rows the same as the one above
+  8 more rows the same as the one above
  │                                        Copy to clipboard  Lines 1 → 8 / 8  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-  1 more row the same as the one above
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Shortcuts     R     D     S     ?     A     ✕   
  4  ╭─ Update finished ──────────────────────────────────────────────────── ⟨✕⟩ ─╮ 
-21  │                                       ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │ 
+22  │                                       ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │ 
 24   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End        esc Close 
 "
 `;
@@ -4853,9 +4850,9 @@ exports[`the gallery draws update window, finished at 120x40 1`] = `
  ╰────│                                                                                                          │1 ──╯ 
       │                                                                                                          │      
  ╭─ Se│                                                                                                          │────╮ 
- │ typ│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │    │ 
- ├────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────┤ 
- │  TRACKED   NPM                                                                                                     │ 
+ │ typ│                                                                                                          │    │ 
+ ├────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────┤ 
+ │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close
 
@@ -4863,7 +4860,7 @@ mono:
  1   MACUP   9 PLUGINS   NPM                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭────╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
  6  │ │  │   │ updated typescript                                                                                   │  │ │ 
-36  │ typ│                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │    │ 
+37  ├────│                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │────┤ 
 40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;
@@ -4886,9 +4883,9 @@ exports[`the gallery draws update window, finished at 200x60 1`] = `
  ╰────────────────────────────────────────────│                                                                                                          │─────────────────────────────────── 1 / 1 ──╯ 
                                               │                                                                                                          │                                              
  ╭─ Selected ─────────────────────────────────│                                                                                                          │────────────────────────────────────────────╮ 
- │ typescript  5.3.3   ✔ Current              │                                                                      Copy to clipboard  Lines 1 → 8 / 8  │                                            │ 
- ├────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯────────────────────────────────────────────┤ 
- │  TRACKED   NPM                                                                                                                                                                                     │ 
+ │ typescript  5.3.3   ✔ Current              │                                                                                                          │                                            │ 
+ ├────────────────────────────────────────────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────────────────────────────────────────────┤ 
+ │  TRACKED   NPM                             ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯                                            │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close
 
@@ -4896,7 +4893,7 @@ mono:
  1   MACUP   9 PLUGINS   NPM                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──┴────────┴┴─────────┴╯       ╰┴──────┴┴───╭─ Update finished ────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  6  │ │   Tracked 1  All installed 4             │   │ updated typescript                                                                                   │, pip, go, cargo.  Update   Update all 0  │ │ 
-56  │ typescript  5.3.3   ✔ Current              │                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │                                            │ 
+57  ├────────────────────────────────────────────│                                                                     ⟨Copy to clipboard⟩ Lines 1 → 8 / 8  │────────────────────────────────────────────┤ 
 60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
 "
 `;
@@ -4907,7 +4904,7 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO │ 3›     │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 4       ! Untrack…  Update   Update all 1  │ │ 
+ │ │  ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
  │ ❯   typescript               5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4924,7 +4921,6 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Shortcuts     R     D     S     ?     A     ✕   
- 6  │ │   Tracked 1  All installed 4        ! Untrack…  Update   Update all 1  │ │ 
 24   SHORTCUTS                                       y Untrack  esc Cancel  q Quit 
 "
 `;
@@ -4935,7 +4931,7 @@ exports[`the gallery draws untrack, confirm at 120x40 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 4            ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
+ │ │                                          ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   typescript                                                       5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4952,7 +4948,6 @@ exports[`the gallery draws untrack, confirm at 120x40 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   NPM                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 6  │ │   Tracked 1  All installed 4             ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
 40   SHORTCUTS                                                                               y Untrack  esc Cancel  q Quit 
 "
 `;
@@ -4963,7 +4958,7 @@ exports[`the gallery draws untrack, confirm at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──┴────────┴┴─────────┴╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │  Tracked 1  All installed 4                                                                                            ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
+ │ │                                                                                                                          ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │ ❯   typescript                                                                                                                                       5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4980,7 +4975,6 @@ exports[`the gallery draws untrack, confirm at 200x60 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 6  │ │   Tracked 1  All installed 4                                                                                             ! Untrack typescript? Nothing is uninstalled.  Update   Update all 1  │ │ 
 60   SHORTCUTS                                                                                                                                                               y Untrack  esc Cancel  q Quit 
 "
 `;
@@ -5028,8 +5022,8 @@ exports[`the gallery draws wizard, welcome at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   4 more rows the same as the one above
  │                     ╭─ Set up macup 1 / 5  Welcome ──────────────────────────────────  ✕  ─╮                       │ 
@@ -5069,8 +5063,8 @@ exports[`the gallery draws wizard, welcome at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   14 more rows the same as the one above
  │                                                             ╭─ Set up macup 1 / 5  Welcome ──────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5143,8 +5137,8 @@ exports[`the gallery draws wizard, plugins at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   2 more rows the same as the one above
  │                     ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                       │ 
@@ -5188,8 +5182,8 @@ exports[`the gallery draws wizard, plugins at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   12 more rows the same as the one above
  │                                                             ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5267,8 +5261,8 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   3 more rows the same as the one above
  │                     ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                       │ 
@@ -5309,8 +5303,8 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   13 more rows the same as the one above
  │                                                             ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5385,8 +5379,8 @@ exports[`the gallery draws wizard, bundles at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   3 more rows the same as the one above
  │                     ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮                       │ 
@@ -5428,8 +5422,8 @@ exports[`the gallery draws wizard, bundles at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   13 more rows the same as the one above
  │                                                             ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5504,8 +5498,8 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   2 more rows the same as the one above
  │                     ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                       │ 
@@ -5548,8 +5542,8 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   12 more rows the same as the one above
  │                                                             ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5599,7 +5593,7 @@ exports[`the gallery draws refresh menu at 80x24 1`] = `
  │     turbo          p╰─────────────────────────────╯        ✖ Failed        ┃ 
  │     Xcode          xcode     15.2 →     15.4               ↓ Outdated      ┃ 
  │     Command Line…  xcode     15.0.0.0…                     ✔ Current       ┃ 
- │     macOS Sequoi…  system     →                            ↓ Outdated      │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
                                                                                 
  ╭─ Selected ─────────────────────────────────────────────────────────────────╮ 
@@ -5633,8 +5627,8 @@ exports[`the gallery draws refresh menu at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                system                                              ↓ Outdated      │ 
  │                                         ╭─ Refresh ─────────────  ✕  ─╮                                            │ 
  │                                         │   Check for updates         │                                            │ 
  │                                         │   Rescan for new packages   │                                            │ 
@@ -5674,8 +5668,8 @@ exports[`the gallery draws refresh menu at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   9 more rows the same as the one above
  │                                                                                 ╭─ Refresh ─────────────  ✕  ─╮                                                                                    │ 
@@ -5795,8 +5789,8 @@ exports[`the gallery draws rescan window at 200x60 1`] = `
  │     turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e                                                                                                system     →                                        ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                system     →                                        ↓ Outdated      │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   6 more rows the same as the one above
  │                                                             ╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮                                                               │ 
@@ -5871,8 +5865,8 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
  │ │  Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5 unavailable. 1…  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
   4 more rows the same as the one above
  │                     ╭─ Set up╭─ Skip setup ─────────────────────────────────  ✕  ─╮──  ✕  ─╮                       │ 
@@ -5912,8 +5906,8 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
  │ │  Tracked 2  All installed 12                                                                         ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm.  Update   Update all 2  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system     →                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1                                                                                                            system     →                            ↓ Outdated      │ 
+ │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
   14 more rows the same as the one above
  │                                                             ╭─ Set up╭─ Skip setup ─────────────────────────────────  ✕  ─╮──  ✕  ─╮                                                               │ 

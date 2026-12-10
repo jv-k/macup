@@ -174,9 +174,11 @@ export interface DisplayControl {
  * in the cells it is given, and is absent while a window says what the line
  * would. `buttons` are the Update buttons and the cells they take, which
  * keep their place at every width. The parts on the left show in their
- * order where each fits whole in the room the buttons leave, the filter
- * pill down to the ellipsis and a character, so a narrow row drops a part
- * rather than cut one.
+ * order where each fits whole in the room the buttons leave, so a narrow
+ * row cuts no part: a control that does not fit shows only the half it
+ * shows the rows of, which a click steps on, and the filter pill keeps
+ * down to the ellipsis and a character. While the activity line asks a
+ * question or warns, `urgent`, it takes the room of the parts on the left.
  */
 export function DisplayCard({
   width,
@@ -185,6 +187,7 @@ export function DisplayCard({
   filter,
   marked,
   activity,
+  urgent,
   buttons,
   roundPills,
   colors,
@@ -197,6 +200,7 @@ export function DisplayCard({
   filter: string;
   marked: number;
   activity: ((cells: number) => ReactNode) | undefined;
+  urgent: boolean;
   buttons: { readonly node: ReactNode; readonly cells: number };
   roundPills: boolean;
   colors: Palette;
@@ -207,9 +211,10 @@ export function DisplayCard({
   // The room the buttons and the gap before them leave.
   let room = width - CARD_FRAME_CELLS - buttons.cells - CONTROL_GAP;
   const parts: ReactNode[] = [];
+  const fits = (cells: number) => cells + (parts.length > 0 ? CONTROL_GAP : 0) <= room;
   const show = (cells: number, node: ReactNode, key: string) => {
+    if (urgent || !fits(cells)) return;
     const gap = parts.length > 0 ? CONTROL_GAP : 0;
-    if (cells + gap > room) return;
     room -= cells + gap;
     parts.push(
       <box key={key} marginLeft={gap} flexShrink={0}>
@@ -219,15 +224,18 @@ export function DisplayCard({
   };
   for (const [i, c] of [sections, subtypes].entries()) {
     if (c === undefined) continue;
+    const whole = fits(segmentCells(c.segments, c.cap));
+    const shown = c.segments[c.active];
+    const segments = whole || shown === undefined ? c.segments : [shown];
     show(
-      segmentCells(c.segments, c.cap),
+      segmentCells(segments, c.cap),
       <Segments
-        segments={c.segments}
-        active={c.active}
+        segments={segments}
+        active={whole ? c.active : 0}
         cap={c.cap}
         roundPills={roundPills}
         colors={colors}
-        onPick={c.onPick}
+        onPick={whole ? c.onPick : () => c.onPick((c.active + 1) % c.segments.length)}
       />,
       `control-${i}`,
     );

@@ -3,9 +3,16 @@
 // 0099, ADR 0022, #696). Driven through the entry point over a sandbox
 // applist, since the file on disk is what a person sees change.
 
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { LogLevels, consola } from 'consola';
 import { describe, expect, it } from 'vitest';
 import { runMain } from '../../fixtures/run-main';
@@ -72,19 +79,41 @@ describe('macup plugins disable and enable (ADR 0099)', () => {
     },
   );
 
+  // pip is valid, so a refusal is all or nothing.
   it.each([
-    ['nope', 'unknown plugin `nope`: expected one of '],
-    ['all', '`all` is not a plugin, so it cannot be disabled'],
-  ])('disable %s exits non-zero, names the valid ids and writes nothing', async (id, message) => {
+    [['pip', 'nope'], 'unknown plugin `nope`: expected one of '],
+    [['pip', 'all'], '`all` is not a plugin, so it cannot be disabled'],
+    [[], 'name the plugins to disable: one or more of '],
+  ])('disable %j exits non-zero, names the valid ids and writes nothing', async (ids, message) => {
     const box = sandbox();
 
-    // pip is valid, so the refusal is all or nothing.
-    const run = await box.run(['disable', 'pip', id]);
+    const run = await box.run(['disable', ...ids]);
 
     expect(run.code).toBe(1);
     expect(run.stderr).toContain(message);
     expect(run.stderr).toContain('brew, npm, pnpm, pip, go, cargo, appstore, xcode, system');
     expect(box.text()).toBe(APPLIST);
+  });
+
+  // A first run has no applist at the default path, or one with no keys yet.
+  it.each([
+    ['no applist', undefined],
+    ['an applist of comments only', '# set up later\n'],
+  ])('disable on %s writes plugins.disabled', async (_name, text) => {
+    const home = mkdtempSync(join(tmpdir(), 'macup-plugins-toggle-'));
+    const applist = join(home, 'config', 'macup', 'applist.yaml');
+    if (text !== undefined) {
+      mkdirSync(dirname(applist), { recursive: true });
+      writeFileSync(applist, text, 'utf8');
+    }
+
+    const run = await runMain(['plugins', 'disable', 'pip'], {
+      env: { HOME: home, XDG_CONFIG_HOME: join(home, 'config') },
+      home,
+    });
+
+    expect(run.code).toBe(0);
+    expect(readFileSync(applist, 'utf8')).toContain('plugins:\n  disabled:\n    - pip\n');
   });
 
   it('--dry-run prints the edit and writes nothing', async () => {

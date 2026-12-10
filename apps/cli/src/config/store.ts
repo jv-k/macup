@@ -865,7 +865,9 @@ export class ConfigStore {
    */
   disablePlugins(ids: readonly string[]): { changed: string[]; unchanged: string[] } {
     const doc = this.requireDoc();
-    if (!(doc.contents instanceof YAMLMap)) doc.contents = new YAMLMap();
+    // A new or comments-only file parses with no contents. A map made through
+    // the document carries its schema, which `setIn` needs to build `plugins`.
+    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
     let list = doc.getIn(['plugins', 'disabled']);
     const listed = new Set(this.disabledPlugins());
     const changed: string[] = [];

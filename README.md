@@ -145,6 +145,8 @@ plugins: 8 / 10 available  (platform: darwin)
   ...
 ```
 
+`macup plugins disable pip` turns a plugin off on every surface, by listing it under `plugins.disabled` in your applist. `macup plugins enable pip` turns it back on. Both take several ids, `--dry-run` and `--json`.
+
 ### Adding a plugin
 
 See [`apps/cli/plugins/README.md`](apps/cli/plugins/README.md) for the authoring contract. Adding a new plugin is one file in `apps/cli/plugins/` plus one registry line. A plugin that tracks packages also adds its applist key to `apps/cli/src/config/schema.ts`.

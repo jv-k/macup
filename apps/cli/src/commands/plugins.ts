@@ -8,12 +8,14 @@
  * @module
  */
 
-import { defineCommand } from 'citty';
-import { nounCommandDef } from '../cli/surface';
+import { type CommandDef, defineCommand } from 'citty';
+import { PLUGINS_VERBS, type PluginsVerbName, nounCommandDef } from '../cli/surface';
 import type { CliDeps, ParsedArgs } from '../cli/types';
+import { PLUGIN_IDS, unknownPluginMessage } from '../config/schema';
+import { ErrUsage } from '../errors';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { Plugin, PluginCapabilities } from '../plugins/types';
-import { GLYPHS, paint, print } from '../ui/log';
+import { GLYPHS, info, isJsonOutput, paint, print, printDocument, success, trace } from '../ui/log';
 import { withComposite } from './composite';
 
 /** One plugin's availability on this machine, with the resolved binary path when it has one. */
@@ -180,10 +182,121 @@ export async function runPlugins(
   print(formatPluginsReport(report, { color: deps.color }));
 }
 
-/** `macup plugins`. */
-export function buildPluginsCommand(deps: CliDeps) {
+// ─── disable and enable ──────────────────────────────────────────────────────
+
+/** The `--json` document of `plugins disable` and `plugins enable`. */
+export interface PluginsToggleReport {
+  readonly verb: PluginsVerbName;
+  /** The ids this run added to `plugins.disabled`, or took out of it. */
+  readonly changed: string[];
+  /** The ids named that were already in the state asked for. */
+  readonly unchanged: string[];
+  /** `plugins.disabled` after the edit. */
+  readonly disabled: string[];
+  readonly dryRun: boolean;
+}
+
+const VALID_IDS = PLUGIN_IDS.join(', ');
+
+/**
+ * The plugin ids a toggle verb names, each checked before the applist is
+ * read, so a refusal writes nothing. A repeated id counts once.
+ * @throws ErrUsage when none is named, one names no plugin, or one is `all`.
+ */
+function toggleIds(verb: PluginsVerbName, args: ParsedArgs): string[] {
+  const ids = ((args._ as unknown[] | undefined) ?? []).map(String);
+  if (ids.length === 0) {
+    throw new ErrUsage(`name the plugins to ${verb}: one or more of ${VALID_IDS}`);
+  }
+  for (const id of ids) {
+    if (id === 'all') {
+      throw new ErrUsage(
+        `\`all\` is not a plugin, so it cannot be ${verb}d: name the plugins, one or more of ${VALID_IDS}`,
+      );
+    }
+    if (!(PLUGIN_IDS as readonly string[]).includes(id)) {
+      throw new ErrUsage(unknownPluginMessage(id));
+    }
+  }
+  return [...new Set(ids)];
+}
+
+/**
+ * `macup plugins disable <id>...` and `macup plugins enable <id>...`: add the
+ * ids to the applist's `plugins.disabled`, or take them out, through the
+ * comment-preserving writer (ADR 0099, ADR 0022). An id already in the state
+ * asked for is reported and exits 0. A plugin that is Unavailable can be
+ * disabled, since the ids are the schema's, not the registry's. Under
+ * `--names` it prints the ids the verb can act on, for the shells.
+ * @throws ErrUsage when no id is named, an id names no plugin, or one is `all`.
+ * @throws ErrInvalidConfig when the applist does not load, or the edit would not.
+ */
+export async function runPluginsToggle(
+  verb: PluginsVerbName,
+  args: ParsedArgs,
+  deps: CliDeps,
+): Promise<void> {
+  if (args.names === true) {
+    const off = new Set((deps.disabled ?? []).map((p) => p.manifest.id));
+    const ids = PLUGIN_IDS.filter((id) => off.has(id) === (verb === 'enable'));
+    for (const id of ids) process.stdout.write(`${id}\n`);
+    return;
+  }
+  const ids = toggleIds(verb, args);
+  const dryRun = args['dry-run'] === true;
+  const store = await deps.getStore();
+  const { changed, unchanged } =
+    verb === 'disable' ? store.disablePlugins(ids) : store.enablePlugins(ids);
+  const disabled = store.disabledPlugins();
+  const { applistPath } = deps.resolvePaths();
+
+  let backupPath: string | undefined;
+  if (dryRun) store.discard();
+  else if (changed.length > 0) backupPath = (await store.save(verb)).backupPath;
+
+  const state = verb === 'disable' ? 'disabled' : 'enabled';
+  for (const id of unchanged) {
+    print(info(`${id} is already ${state}, so nothing changed.`));
+  }
+  if (changed.length > 0) {
+    const shown = changed.join(', ');
+    print(
+      dryRun
+        ? info(`[dry-run] would ${verb} ${shown} in ${applistPath}`)
+        : success(`${verb === 'disable' ? 'Disabled' : 'Enabled'} ${shown} in ${applistPath}`),
+    );
+    print(
+      trace(`plugins.disabled: ${disabled.length > 0 ? `[${disabled.join(', ')}]` : '(none)'}`),
+    );
+    if (backupPath) print(trace(`Backup: ${backupPath}`));
+  }
+  if (isJsonOutput()) {
+    const report: PluginsToggleReport = { verb, changed, unchanged, disabled, dryRun };
+    printDocument(report);
+  }
+}
+
+/**
+ * `macup plugins`: the availability report bare, and the verbs that disable
+ * and enable a plugin. citty runs a parent's `run` after the verb's, so the
+ * report prints only when no verb was named.
+ */
+export function buildPluginsCommand(deps: CliDeps): CommandDef {
   return defineCommand({
     ...nounCommandDef('plugins'),
-    run: ({ args }) => runPlugins(args, deps),
+    subCommands: Object.fromEntries(
+      PLUGINS_VERBS.map((verb) => [
+        verb.name,
+        defineCommand({
+          meta: { name: verb.name, description: verb.description },
+          args: verb.args,
+          run: ({ args }) => runPluginsToggle(verb.name, args as ParsedArgs, deps),
+        }),
+      ]),
+    ),
+    run: async ({ args }) => {
+      if ((args._ as unknown[]).length > 0) return;
+      await runPlugins(args, deps);
+    },
   });
 }

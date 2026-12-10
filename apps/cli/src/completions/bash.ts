@@ -81,6 +81,22 @@ export function renderBash(model: CompletionModel): string {
     )
     .join('\n');
 
+  // The same cases for the verbs that take several names, for every slot
+  // past the first.
+  const repeatCases = model.heads
+    .flatMap((h) =>
+      h.kind === 'noun'
+        ? []
+        : h.verbs.flatMap((v) =>
+            v.names && v.repeatNames
+              ? [
+                  `      ${h.word}/${v.word}) COMPREPLY=( $(compgen -W "$(${lookupFn(v.names)})" -- "$cur") ) ;;`,
+                ]
+              : [],
+          ),
+    )
+    .join('\n');
+
   // `<head>/<verb>) ...` cases offering the verb's flags, and `<noun>/*) ...`
   // cases offering a noun's flags past its first slot.
   const flagCases = model.heads
@@ -140,7 +156,18 @@ ${nameCases}
     return
   fi
 
-  if [[ \${COMP_CWORD} -ge 3 && "$cur" == -* ]]; then
+${
+  repeatCases === ''
+    ? ''
+    : `  if [[ \${COMP_CWORD} -ge 4 && "$cur" != -* ]]; then
+    case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
+${repeatCases}
+    esac
+    return
+  fi
+
+`
+}  if [[ \${COMP_CWORD} -ge 3 && "$cur" == -* ]]; then
     case "\${COMP_WORDS[1]}/\${COMP_WORDS[2]}" in
 ${flagCases}
     esac

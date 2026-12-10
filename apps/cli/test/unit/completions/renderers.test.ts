@@ -52,7 +52,8 @@ const zshMissing: Missing = (zsh, m) => {
       if (!second.includes(`'${v.word}[`)) gaps.push(`${h.word} ${v.word}`);
       const rest = arm(zsh, `        ${h.word}:${v.word}) `);
       if (v.flags.some((f) => !rest.includes(`'${f}'`))) gaps.push(`${h.word} ${v.word} <flags>`);
-      if (rest.includes('(( CURRENT == 3 )) && _macup_') !== Boolean(v.names)) {
+      const slot = v.repeatNames ? '(( CURRENT >= 3 ))' : '(( CURRENT == 3 ))';
+      if (rest.includes(`${slot} && _macup_`) !== Boolean(v.names)) {
         gaps.push(`${h.word} ${v.word} <names>`);
       }
     }
@@ -68,6 +69,7 @@ const bashMissing: Missing = (bash, m) => {
   const second = block(bash, '-eq 2 ]]');
   const names = block(bash, '-eq 3 &&');
   const flags = block(bash, '-ge 3 &&');
+  const repeats = block(bash, '-ge 4 &&');
   const offered = (text: string, words: readonly string[]) =>
     words.every((w) =>
       new RegExp(`[" ]${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[" ]`).test(text),
@@ -100,6 +102,11 @@ const bashMissing: Missing = (bash, m) => {
       }
       if (arm(names, `      ${h.word}/${v.word}) `).includes('$(_macup_') !== Boolean(v.names)) {
         gaps.push(`${h.word} ${v.word} <names>`);
+      }
+      if (
+        arm(repeats, `      ${h.word}/${v.word}) `).includes('$(_macup_') !== Boolean(v.repeatNames)
+      ) {
+        gaps.push(`${h.word} ${v.word} <more names>`);
       }
     }
   }
@@ -134,7 +141,8 @@ const fishMissing: Missing = (fish, m) => {
       for (const f of v.flags) {
         if (!has(`-n "${gate}" -l ${f.slice(2)} `)) gaps.push(`${h.word} ${v.word} ${f}`);
       }
-      const lookup = `-n "${gate}; and test (count (commandline -opc)) -eq 3" -a "(__macup_`;
+      const count = v.repeatNames ? '-ge 3' : '-eq 3';
+      const lookup = `-n "${gate}; and test (count (commandline -opc)) ${count}" -a "(__macup_`;
       if (has(lookup) !== Boolean(v.names)) gaps.push(`${h.word} ${v.word} <names>`);
     }
   }

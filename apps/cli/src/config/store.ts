@@ -853,6 +853,59 @@ export class ConfigStore {
   }
 
   /**
+   * The plugin ids `plugins.disabled` lists, in file order (ADR 0099). None when the key is absent.
+   */
+  disabledPlugins(): string[] {
+    const list = this.requireDoc().getIn(['plugins', 'disabled']);
+    return list instanceof YAMLSeq ? list.items.map(scalarValue) : [];
+  }
+
+  /**
+   * Stage ids into `plugins.disabled`, creating the block when it is absent (ADR 0099). @returns the ids added, and the ids already listed.
+   */
+  disablePlugins(ids: readonly string[]): { changed: string[]; unchanged: string[] } {
+    const doc = this.requireDoc();
+    // A new or comments-only file parses with no contents. A map made through
+    // the document carries its schema, which `setIn` needs to build `plugins`.
+    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+    let list = doc.getIn(['plugins', 'disabled']);
+    const listed = new Set(this.disabledPlugins());
+    const changed: string[] = [];
+    const unchanged: string[] = [];
+    for (const id of ids) {
+      if (listed.has(id)) {
+        unchanged.push(id);
+        continue;
+      }
+      if (!(list instanceof YAMLSeq)) {
+        list = new YAMLSeq();
+        doc.setIn(['plugins', 'disabled'], list);
+      }
+      (list as YAMLSeq).add(id);
+      listed.add(id);
+      changed.push(id);
+    }
+    return { changed, unchanged };
+  }
+
+  /**
+   * Stage ids out of `plugins.disabled`. An emptied list goes, and so does a `plugins` block left with no key (ADR 0099). @returns the ids removed, and the ids that were not listed.
+   */
+  enablePlugins(ids: readonly string[]): { changed: string[]; unchanged: string[] } {
+    const doc = this.requireDoc();
+    const listed = new Set(this.disabledPlugins());
+    const changed = ids.filter((id, i) => listed.has(id) && ids.indexOf(id) === i);
+    const unchanged = ids.filter((id) => !changed.includes(id));
+    if (changed.length === 0) return { changed, unchanged };
+    const list = doc.getIn(['plugins', 'disabled']) as YAMLSeq;
+    list.items = list.items.filter((node) => !changed.includes(scalarValue(node)));
+    if (list.items.length === 0) doc.deleteIn(['plugins', 'disabled']);
+    const block = doc.get('plugins');
+    if (block instanceof YAMLMap && block.items.length === 0) doc.delete('plugins');
+    return { changed, unchanged };
+  }
+
+  /**
    * Whether the applist asks every install, update and outdated run to notify when it ends (`notify: true`, #88). Off when the key is absent.
    */
   notify(): boolean {

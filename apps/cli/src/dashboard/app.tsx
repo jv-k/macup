@@ -255,6 +255,7 @@ import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 import {
   type WindowLine,
   helpWindowLines,
+  keepRunLines,
   layoutLines,
   placeLabel,
   plainText,
@@ -740,13 +741,14 @@ function useChecks(
 function useRunLog(session: DashboardSession): {
   readonly said: readonly RunLine[];
   start(): void;
+  stop(): void;
 } {
   const [said, setSaid] = useState<readonly RunLine[]>([]);
   const recording = useRef(false);
   useEffect(
     () =>
       session.listen((line) => {
-        if (recording.current) setSaid((prev) => [...prev, line]);
+        if (recording.current) setSaid((prev) => keepRunLines([...prev, line]));
       }),
     [session],
   );
@@ -754,7 +756,12 @@ function useRunLog(session: DashboardSession): {
     recording.current = true;
     setSaid([]);
   }, []);
-  return { said, start };
+  // A search, a rescan or the wizard says lines after the verb ends, and
+  // they are not the run's, so the log stops when the verb settles.
+  const stop = useCallback(() => {
+    recording.current = false;
+  }, []);
+  return { said, start, stop };
 }
 
 /** The whole dashboard surface. */
@@ -1100,6 +1107,7 @@ export function Dashboard({
       if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
       // The newer macup is on disk, so the button has no more to offer (ADR 0098).
       if (result.selfUpdated === true) setNewer(undefined);
+      runLog.stop();
       setChanging(undefined);
       setRunning(undefined);
     });
@@ -1612,10 +1620,14 @@ export function Dashboard({
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, and the run window all of them.
   const newest = runLog.said.at(-1);
+  // A row whose check did not load says why, as the Selected card did.
+  const cursorReason = rows[at]?.reason;
   const activityLine: Activity =
-    running === undefined
-      ? activity(checks, allRows)
-      : { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
+    running !== undefined
+      ? { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` }
+      : cursorReason !== undefined
+        ? { tone: 'warning', text: cursorReason }
+        : activity(checks, allRows);
   const shownActivity: Activity =
     confirming !== undefined
       ? { tone: 'warning', text: confirmText(confirming) }

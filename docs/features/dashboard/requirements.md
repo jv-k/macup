@@ -31,7 +31,7 @@ Running `macup` with no arguments at a terminal opens the dashboard: a full-scre
 ### Scrolling
 
 16. A list longer than its view scrolls only when the cursor would leave it, and keeps two rows of context above and below the cursor. The table's top rule says which rows show (`12–30 of 214`). The arrows move, PgUp and PgDn page, and Home and End jump. A window's pager also takes `j`/`k` and `g`/`G`, as the pager does, while a table types them into its filter.
-17. The run window follows the tail until the person scrolls it back. While it is scrolled back it holds its place, and `G` returns it to the tail. Long lines wrap.
+17. The run window follows the tail until the person scrolls it back. While it is scrolled back it holds its place, and `G` returns it to the tail. It keeps every package's step heading and the last 500 lines of output. Long lines wrap.
 
 ## Source of truth
 

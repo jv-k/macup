@@ -340,6 +340,20 @@ const RESULT_TONES: Readonly<Partial<Record<RunTone, Tone>>> = {
   bad: 'bad',
 };
 
+/** How many of a run's output lines the run window keeps, past its step lines. */
+export const RUN_KEEP = 500;
+
+/**
+ * A run's lines with the oldest output dropped past {@link RUN_KEEP}. Each
+ * step line stays, so the run window keeps every package's heading. A run
+ * says its results last, so they stay as well.
+ */
+export function keepRunLines(said: readonly RunLine[]): readonly RunLine[] {
+  if (said.length <= RUN_KEEP) return said;
+  const cut = said.length - RUN_KEEP;
+  return said.filter((line, i) => i >= cut || line.step !== undefined);
+}
+
 /**
  * The run window's lines (#446) from the lines a run said: a heading rule
  * for each package's step, `── 3 / 11   Update fd  9.0.0 → 10.1.0 ──── brew

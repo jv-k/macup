@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { GLYPH_CELLS, WINDOW_LINE_INDENT } from '../../../src/dashboard/layout';
 import type { RunLine } from '../../../src/dashboard/session';
 import {
+  RUN_KEEP,
   type ViewLine,
   type WindowLine,
+  keepRunLines,
   layoutLines,
   placeLabel,
   placeText,
@@ -211,5 +213,34 @@ describe('updateWindowLines', () => {
     expect(updateWindowLines([step(1, 'git')], true, () => undefined).slice(-1)).toEqual([
       { kind: 'result', tone: 'warning', text: 'Nothing changed' },
     ]);
+  });
+});
+
+describe('keepRunLines', () => {
+  // Catches a run log that grows without end, which slows every frame of a
+  // long install, and a cap that drops a package's step heading with it.
+  it('keeps the newest output past the cap, and every step line', () => {
+    const step: RunLine = {
+      tone: 'step',
+      text: 'Update fd',
+      step: {
+        index: 1,
+        total: 1,
+        action: 'Update',
+        name: 'fd',
+        backend: 'brew',
+        kind: 'formula',
+        key: 'fd',
+      },
+    };
+    const output = Array.from(
+      { length: RUN_KEEP + 10 },
+      (_, i): RunLine => ({ tone: 'stream', text: `line ${i}` }),
+    );
+    const kept = keepRunLines([step, ...output]);
+    expect(kept).toHaveLength(RUN_KEEP + 1);
+    expect(kept[0]).toBe(step);
+    expect(kept[1]?.text).toBe('line 10');
+    expect(kept.at(-1)?.text).toBe(`line ${RUN_KEEP + 9}`);
   });
 });

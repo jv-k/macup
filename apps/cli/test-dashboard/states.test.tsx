@@ -163,6 +163,7 @@ describe('the check time limit', () => {
     const view = await renderDashboard(200, 24, { hang: ['npm'], checkTimeoutMs: 20 });
     try {
       await view.answer();
+      const all = view.captureCharFrame();
       await tabTo(view, TAB.npm);
       const timedOut = view.captureCharFrame();
       view.unhang();
@@ -173,7 +174,9 @@ describe('the check time limit', () => {
 
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
-      expect(activityLine(timedOut)).toContain('1 timed out: npm');
+      expect(activityLine(all)).toContain('1 timed out: npm');
+      // The row at the cursor says why its check did not load.
+      expect(activityLine(timedOut)).toContain('The npm check took longer than');
       expect(again).toMatch(/typescript +5\.3\.3 → +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
     } finally {

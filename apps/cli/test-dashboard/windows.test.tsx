@@ -195,6 +195,25 @@ describe('the floating windows', () => {
     }
   });
 
+  // Catches a run log that keeps recording once its verb ends, so a later
+  // search's or rescan's lines join the finished run's window and its Copy.
+  it('keeps a line said after the run ends out of the run window', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.npm);
+      await pressAlt(view, 'u');
+      await view.answer();
+      await act(async () => {
+        view.session.sink.onUserAction('a later search line\n', 'stdout');
+      });
+      await view.renderOnce();
+      expect(view.captureCharFrame()).toContain(titled('Update finished'));
+      expect(view.captureCharFrame()).not.toContain('a later search line');
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a running status row that counts the step as `1 of 1`, where the
   // design (#446, #548) gives it as `1 / 1`, or drops the spinner or the label.
   it('shows the running step in the run window status row as index / total', async () => {

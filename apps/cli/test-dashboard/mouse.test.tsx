@@ -56,11 +56,11 @@ describe('the mouse', () => {
     try {
       const installed = locate(view, 'All installed');
       await gesture(view, (m) => m.click(installed.x, installed.y));
-      // The counter counts every installed package, as the half says.
-      expect(view.captureCharFrame()).toMatch(/All installed (\d+) [^\n]* 1 \/ \1 /);
+      // The cursor's place in the card's bottom edge counts every installed package, as the half says.
+      expect(view.captureCharFrame()).toMatch(/All installed (\d+) [\s\S]*─ 1 \/ \1 ─/);
       const tracked = locate(view, 'Tracked');
       await gesture(view, (m) => m.click(tracked.x, tracked.y));
-      expect(view.captureCharFrame()).toMatch(/Tracked 3 [^\n]* 1 \/ 3 /);
+      expect(view.captureCharFrame()).toMatch(/Tracked 3 [\s\S]*─ 1 \/ 3 ─/);
     } finally {
       await view.dispose();
     }
@@ -114,8 +114,10 @@ describe('the mouse', () => {
   // Catches an output drawer that scrolls only by key: no track on its
   // border, the wheel over it lost, or a drag on its thumb that moves nothing.
   it('draws a scroll track on the output drawer, and scrolls it with the wheel and a drag on its thumb', async () => {
-    // One package, so the package card has no track of its own.
-    const view = await renderDashboard(120, 24, { applist: BREW_ONLY });
+    // One package, so the package card has no track of its own. A row taller
+    // than the standard terminal, so the drawer keeps three lines under the
+    // Display card.
+    const view = await renderDashboard(120, 25, { applist: BREW_ONLY });
     try {
       await view.pressEscape();
       const lines = Array.from({ length: 600 }, (_, i) => `Line ${i + 1}`);
@@ -147,19 +149,20 @@ describe('the mouse', () => {
   // bundles outgrow it, or a wheel that moves the view and leaves the cursor
   // out of it.
   it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
-    // At 120 by 18 the card shows 3 of the 10 bundles, the three starters counted.
+    // At 120 by 18 the card shows 4 of the 10 bundles, the three starters counted.
     const view = await renderDashboard(120, 18, BUNDLED);
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
       const base = locate(view, ' base ');
-      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([base.y]);
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([base.y, base.y + 1]);
 
       // Three rows a notch, the cursor past its context row, and the thumb partway down.
       await gesture(view, (m) => m.scroll(base.x, base.y, 'down'));
-      expect(view.captureCharFrame()).toContain('Bundles 4–6 / 10');
+      expect(view.captureCharFrame()).toContain('Bundles 4–7 / 10');
       expect(cursorLine(view)).toMatch(/editors +inline/);
-      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([locate(view, 'inline').y]);
+      const inline = locate(view, 'inline').y;
+      expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([inline, inline + 1]);
     } finally {
       await view.dispose();
     }

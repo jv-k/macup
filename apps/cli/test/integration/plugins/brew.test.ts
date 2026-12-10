@@ -35,8 +35,14 @@ describe('brew plugin — manifest', () => {
   // lives — no `configKeyFor` method, and `configKeys` is derived from it.
   it("declares the subtype table itself — each entry's kind, applist key, and shortcut flag", () => {
     expect(brewPlugin.manifest.subtypes).toEqual([
-      { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-      { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+      {
+        id: 'formulas',
+        displayName: 'Formulas',
+        kind: 'formula',
+        configKey: 'brew.formulas',
+        flag: 'formula',
+      },
+      { id: 'casks', displayName: 'Casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
     ]);
     expect(brewPlugin.manifest).not.toHaveProperty('configKeyFor');
   });

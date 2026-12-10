@@ -22,10 +22,14 @@ import {
 /** How long one spinner frame shows, and a little more. */
 const SPINNER_FRAME_MS = 150;
 
-/** The activity line: two rows above the frame's foot, without the frame's side. */
+/**
+ * The activity line: the last run of words on the Display row before the
+ * Update button (layout H).
+ */
 const activityLine = (frame: string): string => {
-  const rows = frame.trimEnd().split('\n');
-  return (rows[rows.length - 2] ?? '').slice(1).trim();
+  const rows = frame.split('\n');
+  const row = rows[rows.findIndex((line) => line.includes('─ Display ─')) + 1] ?? '';
+  return row.slice(0, row.indexOf(' Update ')).trim().split(/ {2,}/).at(-1) ?? '';
 };
 
 describe('the blank, loading and error states', () => {
@@ -166,7 +170,8 @@ describe('the blank, loading and error states', () => {
 
 describe('the check time limit', () => {
   it('times out a hanging backend apart from a failure, and alt+r checks it again', async () => {
-    const view = await renderDashboard(120, 24, { hang: ['npm'], checkTimeoutMs: 20 });
+    // Wide enough for the whole activity line on the Display row.
+    const view = await renderDashboard(200, 24, { hang: ['npm'], checkTimeoutMs: 20 });
     try {
       await view.answer();
       await tabTo(view, TAB.npm);
@@ -180,7 +185,7 @@ describe('the check time limit', () => {
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
       expect(activityLine(timedOut)).toContain('1 timed out: npm');
-      expect(again).toMatch(/typescript +5\.3\.3 +5\.4\.0 +↓ Outdated/);
+      expect(again).toMatch(/typescript +5\.3\.3 → +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
     } finally {
       await view.dispose();

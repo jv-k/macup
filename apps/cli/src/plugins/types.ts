@@ -117,6 +117,8 @@ export interface PluginCapabilities {
 export interface SubtypeEntry {
   /** The id named by `--subtype=<id>`, a search target's `subtype`, and `PackageRef.subtype`. */
   readonly id: string;
+  /** The name the Dashboard's subtype control shows for it, such as `Casks` (layout H). */
+  readonly displayName: string;
   /** @see {@link PackageKind} */
   readonly kind: PackageKind;
   /** The applist key track/untrack mutate for this subtype. */

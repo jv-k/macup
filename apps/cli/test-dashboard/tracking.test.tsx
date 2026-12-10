@@ -120,7 +120,8 @@ describe('tracking from the full list', () => {
   });
 
   it('changes nothing for a mark of tracked and untracked packages, and says to mark one kind', async () => {
-    const view = await renderDashboard(120, 24);
+    // Wide enough for the whole notice on the Display row, beside the chip and the Update buttons.
+    const view = await renderDashboard(200, 24);
     try {
       await openTab(view, NPM_TAB);
       const before = await view.applist();

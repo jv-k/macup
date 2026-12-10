@@ -49,8 +49,8 @@ const widget: Plugin = {
     requires: [],
     configKeys: ['npm', 'pnpm'],
     subtypes: [
-      { id: 'alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
-      { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+      { id: 'alpha', displayName: 'Alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
+      { id: 'beta', displayName: 'Beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
     ],
     capabilities: {
       list: true,

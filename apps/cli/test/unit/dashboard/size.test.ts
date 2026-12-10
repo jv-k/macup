@@ -22,6 +22,7 @@ import {
   fitColumns,
   fitView,
   overlayRows,
+  placeRows,
   resultNameCells,
   tabWindow,
   tabsFit,
@@ -41,7 +42,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     {
       size: '80x24',
@@ -52,7 +53,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 9,
+      rows: 8,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -64,7 +65,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -76,7 +77,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     {
       size: '42x40',
@@ -87,7 +88,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     // Without the Selected card the table takes its rows.
     {
@@ -99,7 +100,7 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: true,
-      rows: 31,
+      rows: 30,
     },
     {
       size: '20x40',
@@ -110,7 +111,7 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: false,
-      rows: 31,
+      rows: 30,
     },
     {
       size: '120x12',
@@ -121,15 +122,15 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: true,
-      rows: 3,
+      rows: 2,
     },
     // Short of height, the gap goes before the table drops under its floor.
     // The Selected card's divider is one of its rows (#560), so one row
     // less and the card goes whole.
     {
-      size: '120x16',
+      size: '120x17',
       width: 120,
-      height: 16,
+      height: 17,
       columns: 6,
       shortState: false,
       detail: false,
@@ -138,9 +139,9 @@ describe('fitView', () => {
       rows: 7,
     },
     {
-      size: '120x17',
+      size: '120x18',
       width: 120,
-      height: 17,
+      height: 18,
       columns: 6,
       shortState: false,
       detail: true,
@@ -395,6 +396,6 @@ describe('overlayRows', () => {
   ])('fills the body at $size', ({ width, height, detail, rows }) => {
     const fit = fitView(width, height);
     expect(fit.detail).toBe(detail);
-    expect(overlayRows(fit, fit.rows)).toBe(rows);
+    expect(overlayRows(fit, placeRows(fit.rows))).toBe(rows);
   });
 });

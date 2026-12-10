@@ -6,6 +6,6 @@ import type { SubtypeEntry } from '../../src/plugins/types';
 
 /** Unflagged first subtype, flagged second. No built-in has this shape (#487). */
 export const UNFLAGGED_FIRST_SUBTYPES: readonly SubtypeEntry[] = [
-  { id: 'alpha', kind: 'alpha', configKey: 'npm' },
-  { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+  { id: 'alpha', displayName: 'Alpha', kind: 'alpha', configKey: 'npm' },
+  { id: 'beta', displayName: 'Beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
 ];

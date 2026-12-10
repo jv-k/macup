@@ -13,8 +13,10 @@
  *
  * The section control switches the package card between the tracked
  * packages and every installed one. The active half is filled, as a selected
- * pill is, and each half shows its count. A click on a half picks it. While
- * Alt is held, the key that switches it shows before it (#447).
+ * pill is, the other on the faint fill, and each half shows its count. A
+ * click on a half picks it. While Alt is held, the key that switches it shows
+ * before it (#447). The subtype control is drawn the same way (layout H), and
+ * both close their ends as the top bar's buttons do.
  *
  * @module
  */
@@ -110,18 +112,23 @@ export interface Segment {
   readonly count: number;
 }
 
-/** Cells the section control takes, with its Alt key cap when it shows one. */
+/** Cells the section control takes, with its Alt key cap when it shows one, and its two ends. */
 export const segmentCells = (segments: readonly Segment[], cap?: string): number =>
   segments.reduce(
     (sum, s) => sum + visualWidth(s.label) + String(s.count).length + 3 * TAB_PADDING,
-    altCapCells(cap),
+    altCapCells(cap) + 2 * PILL_CAP,
   );
 
-/** The section control: its Alt key cap while Alt is held, then each half's label and count, the active one filled. */
+/**
+ * The section control: its Alt key cap while Alt is held, then each half's
+ * label and count, the active one filled and the others on the faint fill.
+ * Its ends are round where `roundPills` is true, and square elsewhere.
+ */
 export function Segments({
   segments,
   active,
   cap,
+  roundPills,
   colors,
   onPick,
 }: {
@@ -129,10 +136,26 @@ export function Segments({
   active: number;
   /** The key that switches it, shown while Alt is held. */
   cap?: string | undefined;
+  /** Whether its ends are round, or square where false. */
+  roundPills: boolean;
   colors: Palette;
   onPick: (index: number) => void;
 }): ReactNode {
   const pad = spaces(TAB_PADDING);
+  // Filled as a selected pill is, or inverted where the theme gives no fill.
+  const styleOf = (
+    i: number,
+  ): { fg?: ColorInput | undefined; bg?: ColorInput | undefined; attributes?: number } =>
+    i === active ? selectedFill(colors) : { fg: colors.muted, bg: colors.cap };
+  // An end takes the fill of the segment beside it.
+  const end = (i: number, glyph: string) => {
+    const style = styleOf(i);
+    return roundPills && style.bg !== undefined ? (
+      <span fg={style.bg}>{glyph}</span>
+    ) : (
+      <span {...style}>{spaces(PILL_CAP)}</span>
+    );
+  };
   return (
     <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
       {cap === undefined ? null : (
@@ -140,16 +163,13 @@ export function Segments({
           <AltCap cap={cap} colors={colors} />
         </text>
       )}
-      {segments.map((segment, i) => {
-        const on = i === active;
-        // Filled as a selected pill is, or inverted where the theme gives no fill.
-        const style = on ? selectedFill(colors) : { fg: colors.muted };
-        return (
-          <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
-            <span {...style}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>
-          </text>
-        );
-      })}
+      {segments.map((segment, i) => (
+        <text key={segment.label} wrapMode="none" onMouseDown={() => onPick(i)}>
+          {i === 0 ? end(i, GLYPHS.pillLeft) : null}
+          <span {...styleOf(i)}>{`${pad}${segment.label}${pad}${segment.count}${pad}`}</span>
+          {i === segments.length - 1 ? end(i, GLYPHS.pillRight) : null}
+        </text>
+      ))}
     </box>
   );
 }

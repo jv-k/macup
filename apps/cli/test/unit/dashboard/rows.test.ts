@@ -17,7 +17,9 @@ import {
   activity,
   fitCell,
   fitWords,
+  ofSubtype,
   rowTags,
+  subtypeChoices,
   tabMark,
   tableRows,
   trackedPackages,
@@ -234,26 +236,55 @@ describe('tableRows', () => {
   });
 });
 
-// #445: the Selected card's tags, the tracked one first.
+// #445: the Selected card's tags, the tracked one first. The marked count
+// shows in the Display row's chip instead (layout H).
 describe('rowTags', () => {
   const row = (extra: Partial<Row>): Row =>
     ({ key: 'k', backend: 'brew', name: 'git', state: 'current', tracked: true, ...extra }) as Row;
 
   it.each([
     {
-      case: 'a tracked, pinned formula with rows marked',
+      case: 'a tracked, pinned formula',
       row: row({ subtype: 'formulas', pin: '0.10' }),
-      marked: 3,
-      words: ['TRACKED', '3 MARKED', 'BREW', 'FORMULA', 'PIN ≤ 0.10'],
+      words: ['TRACKED', 'BREW', 'FORMULA', 'PIN ≤ 0.10'],
     },
     {
       case: 'an untracked package',
       row: row({ tracked: false }),
-      marked: 0,
       words: ['UNTRACKED', 'BREW'],
     },
-  ])('tags $case', ({ row, marked, words }) => {
-    expect(rowTags(row, marked).map(([word]) => word)).toEqual(words);
+  ])('tags $case', ({ row, words }) => {
+    expect(rowTags(row).map(([word]) => word)).toEqual(words);
+  });
+});
+
+// Layout H: the subtype control reads each row's subtype field, never its
+// key, and names each subtype as the manifest does.
+describe('subtypeChoices', () => {
+  const row = (name: string, subtype: string | undefined): Row =>
+    ({
+      // A key that names another kind, so a filter on the key would put the row elsewhere.
+      key: `brew:other:${name}`,
+      backend: 'brew',
+      name,
+      state: 'current',
+      tracked: true,
+      ...(subtype === undefined ? {} : { subtype }),
+    }) as Row;
+  const rows = [row('git', 'formulas'), row('iterm2', 'casks'), row('jq', 'formulas')];
+
+  it('offers All, then each subtype by its display name with its count, and keeps only its rows', () => {
+    const choices = subtypeChoices(brewPlugin.manifest.subtypes, rows);
+
+    expect(choices.map(({ id, label, count }) => [id, label, count])).toEqual([
+      [undefined, 'All', 3],
+      ['formulas', 'Formulas', 2],
+      ['casks', 'Casks', 1],
+    ]);
+    expect(ofSubtype(rows, 'casks').map((r) => r.name)).toEqual(['iterm2']);
+    expect(ofSubtype(rows, undefined)).toEqual(rows);
+    // A plugin without subtypes, as npm, gets no control.
+    expect(subtypeChoices(npmPlugin.manifest.subtypes, rows)).toEqual([]);
   });
 });
 

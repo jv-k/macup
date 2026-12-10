@@ -35,11 +35,13 @@ function mkPlugin(id: string, subtypes?: PluginManifest['subtypes']): Plugin {
 }
 
 const widget = mkPlugin('widget', [
-  { id: 'alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
-  { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+  { id: 'alpha', displayName: 'Alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
+  { id: 'beta', displayName: 'Beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
 ]);
 const plain = mkPlugin('plain');
-const solo = mkPlugin('solo', [{ id: 'alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' }]);
+const solo = mkPlugin('solo', [
+  { id: 'alpha', displayName: 'Alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
+]);
 const PLUGINS = { widget, plain, solo };
 type PluginId = keyof typeof PLUGINS;
 

@@ -9,7 +9,17 @@ import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { act } from 'react';
 import { GLYPHS } from '../src/ui/theme';
-import { type View, gesture, locate, pressAlt, renderDashboard } from './harness';
+import {
+  BUNDLED,
+  TAB,
+  type View,
+  gesture,
+  locate,
+  openTab as openTabAt,
+  pressAlt,
+  renderDashboard,
+  typeText,
+} from './harness';
 
 /** The rows of the folder tabs: their labels, then the package card's top edge. */
 const LABELS_ROW = 2;
@@ -124,6 +134,22 @@ describe('folder tabs', () => {
       const xcode = locate(view, 'XCODE');
       await gesture(view, (m) => m.click(xcode.x, xcode.y));
       expect(openTab(view)).toBe('XCODE');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a long filter in the BUNDLES title that pushes the plugin tabs
+  // into their counts, or that drops out of the edge with its end unseen.
+  it('keeps the plugin tabs and the end of a 60-character filter in view on the BUNDLES tab', async () => {
+    const view = await renderDashboard(120, 30, BUNDLED);
+    try {
+      await openTabAt(view, TAB.bundles);
+      await view.answer();
+      await typeText(view, `${'x'.repeat(50)}end-of-it!`);
+
+      for (const tab of ['ALL', 'BREW', 'NPM', 'PNPM']) expect(labels(view)).toContain(`│ ${tab}`);
+      expect(view.captureCharFrame().split('\n')[EDGE_ROW]).toContain('end-of-it!');
     } finally {
       await view.dispose();
     }

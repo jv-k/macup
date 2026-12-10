@@ -63,6 +63,9 @@ const titled = (title: string) => `─ ${title} ─`;
 /** The INFO tab as the folder tabs draw it, between its sides (layout H). */
 const INFO_TAB = '│ INFO │';
 
+/** The docked card's own folder tab for `name`, from its cross (layout H). */
+const docked = (name: string) => `${GLYPHS.close} INFO  ${name} │`;
+
 /** The rows that draw a thumb in the screen's last column of cells but one, the sidebar's right edge. */
 const sideThumbRows = (view: View): number[] =>
   view
@@ -71,9 +74,9 @@ const sideThumbRows = (view: View): number[] =>
     .flatMap((line, y) => (line.trimEnd().endsWith(GLYPHS.thumb) ? [y] : []));
 
 describe('the Info sidebar (#497)', () => {
-  // Catches a sidebar that I or the INFO tab cannot open or close, one that leaves the Dashboard changed once closed, a command not
-  // drawn after its `$`, and a Plugin column kept beside the sidebar.
-  it('opens and closes on I and on the INFO tab, with the command and its output', async () => {
+  // Catches a sidebar that I, the INFO tab or its own tab's cross cannot open or close, one that leaves the Dashboard changed once
+  // closed, a command not drawn after its `$`, a Plugin column kept beside the sidebar, and an INFO tab left beside the docked card's own.
+  it("opens on I and on the INFO tab, and closes on I and on its own tab's cross, with the command and its output", async () => {
     // Wide enough for the sidebar to dock.
     const view = await renderDashboard(200, 60);
     try {
@@ -85,7 +88,7 @@ describe('the Info sidebar (#497)', () => {
       await pressAlt(view, 'I');
       await view.answer();
       const frame = view.captureCharFrame();
-      expect(frame).toContain(titled('Info git'));
+      expect(frame).toContain(docked('git'));
       expect(frame).toContain('$ brew info git');
       expect(frame).toContain('==> Dependencies');
       expect(heads(view)).not.toContain('Plugin');
@@ -94,9 +97,10 @@ describe('the Info sidebar (#497)', () => {
 
       await gesture(view, (m) => m.click(tab.x + 2, tab.y));
       expect(view.captureCharFrame()).toContain('$ brew info git');
-      // The tab stays while the sidebar docks, so a click closes it again.
-      const docked = locate(view, INFO_TAB);
-      await gesture(view, (m) => m.click(docked.x + 2, docked.y));
+      // The docked card's own tab takes the INFO tab's place, and its cross closes the card.
+      expect(view.captureCharFrame()).not.toContain(INFO_TAB);
+      const close = locate(view, docked('git'));
+      await gesture(view, (m) => m.click(close.x, close.y));
       expect(view.captureCharFrame()).toBe(dashboard);
     } finally {
       await view.dispose();
@@ -116,7 +120,7 @@ describe('the Info sidebar (#497)', () => {
 
       view.hold();
       await view.press(() => view.mockInput.pressArrow('down'));
-      expect(view.captureCharFrame()).toContain(titled('Info ripgrep'));
+      expect(view.captureCharFrame()).toContain(docked('ripgrep'));
       const command = locate(view, '$ brew info ripgrep');
       const spinner = locate(view, 'Running');
       expect(spinner.y).toBe(command.y + 2);
@@ -144,7 +148,7 @@ describe('the Info sidebar (#497)', () => {
       const entry = locate(view, 'Show the info');
       await gesture(view, (m) => m.click(entry.x, entry.y));
       await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Info git'));
+      expect(view.captureCharFrame()).toContain(docked('git'));
       expect(view.captureCharFrame()).toContain('$ brew info git');
     } finally {
       await view.dispose();
@@ -182,7 +186,7 @@ describe('the Info sidebar (#497)', () => {
       await view.answer();
       view.hold();
       await pressAlt(view, 'I');
-      expect(view.captureCharFrame()).toContain(titled('Info golang.org/x/tools/gopls'));
+      expect(view.captureCharFrame()).toContain(docked('golang.org/x/tools/gopls'));
       expect(view.captureCharFrame()).toContain('Running');
       expect(view.captureCharFrame()).not.toContain('$ go');
 
@@ -252,11 +256,11 @@ describe('the Info sidebar (#497)', () => {
 
       await pressAlt(view, 'I');
       await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Info git'));
+      expect(view.captureCharFrame()).toContain(docked('git'));
       expect(view.captureCharFrame()).toContain('$ brew info git');
       await view.press(() => view.mockInput.pressArrow('down'));
       await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Info ripgrep'));
+      expect(view.captureCharFrame()).toContain(docked('ripgrep'));
       expect(view.captureCharFrame()).toContain('$ brew info ripgrep');
       await pressAlt(view, 'I');
       await view.press(() => view.mockInput.pressArrow('up'));
@@ -279,13 +283,13 @@ describe('the Info sidebar (#497)', () => {
       await view.answer();
       await pressAlt(view, 'I');
       await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Info git'));
+      expect(view.captureCharFrame()).toContain(docked('git'));
 
       await openTab(view, TAB.bundles);
       await view.answer();
       const bundles = view.captureCharFrame();
       expect(bundles).not.toContain(INFO_TAB);
-      expect(bundles).not.toContain('Info git');
+      expect(bundles).not.toContain(docked('git'));
       await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(bundles);
     } finally {
@@ -306,10 +310,10 @@ describe('the Info sidebar (#497)', () => {
 
       await pressAlt(view, 'I');
       await view.answer();
-      expect(view.captureCharFrame()).toContain(titled('Info typescript'));
+      expect(view.captureCharFrame()).toContain(docked('typescript'));
       expect(view.captureCharFrame()).toContain('$ npm view typescript');
       await view.press(() => view.mockInput.pressArrow('up'));
-      expect(view.captureCharFrame()).toContain(titled('Info eslint-config-prettier'));
+      expect(view.captureCharFrame()).toContain(docked('eslint-config-prettier'));
       await view.answer();
       await view.press(() => view.mockInput.pressArrow('down'));
       await pressAlt(view, 'I');

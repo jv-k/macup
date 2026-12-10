@@ -14,7 +14,14 @@
  * for INFO.
  *
  * The card's title, where it has one, sits in the top edge between the
- * plugin tabs and BUNDLES.
+ * plugin tabs and BUNDLES. A filter after it, as the BUNDLES tab's, keeps
+ * {@link FILTER_ROOM} cells from the tabs at the most, and a filter longer
+ * than its room shows its end after an ellipsis, so a long one hides neither
+ * the tabs nor its own end.
+ *
+ * The docked Info card has a folder tab of its own, {@link InfoTab}:
+ * `✕ INFO <name>`, whose cross closes the card. The INFO tab here hides while
+ * it shows.
  *
  * @module
  */
@@ -22,12 +29,12 @@
 import { type MouseEvent, TextAttributes } from '@opentui/core';
 import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
-import { visualWidth } from '../ui/width';
+import { clipToWidth, visualWidth } from '../ui/width';
 import { borderColor } from './card';
 import { BUNDLES_KEY, INFO_KEY, tabKey } from './keymap';
 import { FOLDER_LEAD, FOLDER_ROWS, TITLE_GAP, spaces } from './layout';
 import { AltCap, type Palette } from './pill';
-import type { TabMark } from './rows';
+import { type TabMark, fitEnd } from './rows';
 import { altCapCells, tabsFit } from './size';
 import { markText } from './tab-bar';
 import { BUNDLES_TAB, type Tab } from './tabs';
@@ -40,6 +47,15 @@ const EDGE_END = 1 + FOLDER_LEAD;
 
 /** Cells between the plugin tabs and the tabs at the right end, at the least. */
 const GROUP_GAP = 1;
+
+/** Cells between the card's title and the filter after it. */
+const FILTER_GAP = 2;
+
+/** The fewest cells of the filter that show: the ellipsis and a few characters. */
+const FILTER_MIN = 4;
+
+/** The most cells a filter after the title keeps from the plugin tabs: the ellipsis and its last characters. */
+const FILTER_ROOM = 12;
 
 /** One tab as the row draws it. */
 interface Face {
@@ -84,6 +100,7 @@ export function FolderTabs({
   alt,
   spinner,
   title,
+  filter,
   info,
   colors,
   onOpen,
@@ -103,6 +120,8 @@ export function FolderTabs({
   spinner?: string | undefined;
   /** The package card's title, in the edge between the plugin tabs and BUNDLES. */
   title?: string | undefined;
+  /** A filter after the title, which takes only the room the tabs leave it. */
+  filter?: string | undefined;
   info: boolean;
   colors: Palette;
   onOpen: (index: number) => void;
@@ -129,7 +148,9 @@ export function FolderTabs({
   // The title keeps its room, a rule cell either side, before the plugin tabs take theirs.
   const titleText = title === undefined ? '' : `${spaces(TITLE_GAP)}${title}${spaces(TITLE_GAP)}`;
   const titleCells = titleText === '' ? 0 : visualWidth(titleText) + 2;
-  const room = width - 2 * EDGE_END - rightCells - Math.max(GROUP_GAP, titleCells);
+  const filterCells =
+    filter === undefined ? 0 : FILTER_GAP + Math.min(visualWidth(filter), FILTER_ROOM);
+  const room = width - 2 * EDGE_END - rightCells - Math.max(GROUP_GAP, titleCells + filterCells);
   const at = left.findIndex((f) => f.index === selected);
   const fit = tabsFit(left.map(faceCells), Math.max(0, at), room);
   const shown = left.slice(fit.start, fit.end);
@@ -175,7 +196,13 @@ export function FolderTabs({
         : `${GLYPHS.joinUp}${GLYPHS.rule.repeat(f.inner)}${GLYPHS.joinUp}`}
     </span>
   );
-  // The title sits in the edge between the groups, where it fits with a rule either side.
+  // The title sits in the edge between the groups, where it fits with a rule
+  // either side, and the filter after it in what is left, its end in view.
+  const filterRoom = between - titleCells - FILTER_GAP;
+  const shownTitle =
+    filter === undefined || filterRoom < FILTER_MIN
+      ? titleText
+      : `${titleText}${spaces(FILTER_GAP - TITLE_GAP)}${fitEnd(filter, filterRoom)}${spaces(TITLE_GAP)}`;
   const titled = titleCells > 0 && titleCells <= between;
   const lead = GLYPHS.rule.repeat(EDGE_END - 1 + visualWidth(before));
 
@@ -223,14 +250,76 @@ export function FolderTabs({
         {titled ? (
           <>
             <span>{GLYPHS.rule}</span>
-            <span fg={focused ? colors.accent : colors.muted}>{titleText}</span>
-            <span>{GLYPHS.rule.repeat(between - visualWidth(titleText) - 1)}</span>
+            <span fg={focused ? colors.accent : colors.muted}>{shownTitle}</span>
+            <span>{GLYPHS.rule.repeat(between - visualWidth(shownTitle) - 1)}</span>
           </>
         ) : (
           <span>{GLYPHS.rule.repeat(between)}</span>
         )}
         {right.map(foot)}
         <span>{`${GLYPHS.rule.repeat(EDGE_END - 1)}${GLYPHS.cornerTopRight}`}</span>
+      </text>
+    </box>
+  );
+}
+
+/** The Info tab's cross, with a cell of padding each side. */
+const INFO_CLOSE = ` ${GLYPHS.close} `;
+
+/** Cells between the INFO word and the package's name. */
+const INFO_NAME_GAP = 2;
+
+/**
+ * The docked Info card's folder tab (layout H), `width` cells wide, the
+ * card's width: `✕ INFO <name>` over the card, whose top edge it draws and
+ * opens under the tab. A click on the cross calls `onClose`. While Alt is
+ * held, the INFO key shows before the word. A name too long for the tab is
+ * cut with an ellipsis.
+ */
+export function InfoTab({
+  name,
+  width,
+  alt,
+  colors,
+  onClose,
+}: {
+  name: string;
+  width: number;
+  alt: boolean;
+  colors: Palette;
+  onClose: (event: MouseEvent) => void;
+}): ReactNode {
+  const cap = alt ? INFO_KEY : undefined;
+  // The tab's cells inside its sides past the name, and the room the name has.
+  const fixed = visualWidth(INFO_CLOSE) + altCapCells(cap, true) + visualWidth(INFO_LABEL) + 1;
+  const room = width - 2 * EDGE_END - 2 - fixed - INFO_NAME_GAP;
+  const shownName = name === '' || room < 1 ? '' : clipToWidth(name, room);
+  const nameText = shownName === '' ? '' : `${spaces(INFO_NAME_GAP)}${shownName}`;
+  const inner = fixed + visualWidth(nameText);
+  const edge = borderColor(false, colors);
+  return (
+    <box flexDirection="column" height={FOLDER_ROWS} flexShrink={0}>
+      <text wrapMode="none" fg={edge}>
+        {`${spaces(EDGE_END)}${GLYPHS.cornerTopLeft}${GLYPHS.rule.repeat(inner)}${GLYPHS.cornerTopRight}`}
+      </text>
+      <box flexDirection="row" height={1}>
+        <text wrapMode="none" flexShrink={0} fg={edge}>
+          {`${spaces(EDGE_END)}${GLYPHS.side}`}
+        </text>
+        <text wrapMode="none" flexShrink={0} fg={colors.bad} onMouseDown={onClose}>
+          {INFO_CLOSE}
+        </text>
+        <text wrapMode="none" flexShrink={0}>
+          <AltCap cap={cap} gap colors={colors} />
+          <span fg={colors.accent} attributes={TextAttributes.BOLD}>
+            {INFO_LABEL}
+          </span>
+          <span fg={colors.muted}>{nameText}</span>
+          <span fg={edge}>{` ${GLYPHS.side}`}</span>
+        </text>
+      </box>
+      <text wrapMode="none" fg={edge}>
+        {`${GLYPHS.cornerTopLeft}${GLYPHS.rule.repeat(EDGE_END - 1)}${GLYPHS.cornerBottomRight}${spaces(inner)}${GLYPHS.cornerBottomLeft}${GLYPHS.rule.repeat(Math.max(0, width - EDGE_END - inner - 3))}${GLYPHS.cornerTopRight}`}
       </text>
     </box>
   );

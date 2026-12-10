@@ -288,8 +288,14 @@ const REFUSAL_RE = /Refusing to uninstall/;
 // everything else — the command factory's flags, the composite's kind
 // lookup, completions, and docs.
 const SUBTYPES = [
-  { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-  { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+  {
+    id: 'formulas',
+    displayName: 'Formulas',
+    kind: 'formula',
+    configKey: 'brew.formulas',
+    flag: 'formula',
+  },
+  { id: 'casks', displayName: 'Casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
 ] as const;
 
 const brew: Plugin = {

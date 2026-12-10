@@ -5,15 +5,15 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮╭─────────╮╭──────────╮       ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ ││ XCODE ◐ ││ SYSTEM ◐ │       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮────┴───────────┴┴──────┴──╮ 
- │  Tracked 5  All installe│                                                                                  │date   Update all 0  1 / 5 │ 
- │     Name                │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │   Pin     State           │ 
- │ ❯   git                 │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │           ◐ Checking      │ 
- │     ripgrep             │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │           ◐ Checking      │ 
- │     iterm2              │  ◐ npm        Checking                                                           │           ◐ Checking      │ 
- │     typescript          │  ◐ pnpm       Checking                                               _           │           ◐ Checking      │ 
- │     turbo               │  ◐ pip        Checking                                            _/=:           │           ◐ Checking      │ 
- │                         │  ◐ go         Checking                                          *~e:>            │                           │ 
- │                         │  ◐ cargo      Checking                                         /={|              │                           │ 
+ │ ╭─ Display ─────────────│                                                                                  │─────────────────────────╮ │ 
+ │ │  Tracked 5  All insta│  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │  Update   Update all 0  │ │ 
+ │ ╰───────────────────────│                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │─────────────────────────╯ │ 
+ │     Name                │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │   Pin     State           │ 
+ │ ❯   git                 │  ◐ npm        Checking                                                           │           ◐ Checking      │ 
+ │     ripgrep             │  ◐ pnpm       Checking                                               _           │           ◐ Checking      │ 
+ │     iterm2              │  ◐ pip        Checking                                            _/=:           │           ◐ Checking      │ 
+ │     typescript          │  ◐ go         Checking                                          *~e:>            │           ◐ Checking      │ 
+ │     turbo               │  ◐ cargo      Checking                                         /={|              │           ◐ Checking      │ 
  │                         │  ◐ app store  Checking                                _.:*a=_       _]~lt._      │                           │ 
  │                         │  ◐ xcode      Checking                              [:@</}#o=>.:ry>\\*/(vr<._:(.  │                           │ 
  │                         │  ◐ system     Checking                            @#*-/do/@a=<)#/=><fr>|:ry"<    │                           │ 
@@ -22,14 +22,14 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
  │                         │                                                   ty#_(</do.3#3\\~*(<)_ 0#)+>     │                           │ 
  │                         │                                                   [fr(=#i=*a=>_->#ol:([+a)=#     │                           │ 
  │                         │                                                    do=\\#=><-)1#11)+le}[+=/i[([   │                           │ 
- ╰─────────────────────────│                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │───────────────────────────╯ 
-                           │                                                       +@>doa)+[}/(#<)f.+e:{.#    │                             
- ╭─ Selected ──────────────│                                                          "{<s "      ")}o"       │───────────────────────────╮ 
- │ git   ◐ Checking        │                                                                                  │                           │ 
- ├─────────────────────────╰──────────────────────────────────────────────────────────────────────────────────╯───────────────────────────┤ 
+ │                         │                                                      \\=et0<#_\\<#)@+if.+#|@#tr/s  │                           │ 
+ ╰─────────────────────────│                                                       +@>doa)+[}/(#<)f.+e:{.#    │────────────────── 1 / 5 ──╯ 
+                           │                                                          "{<s "      ")}o"       │                             
+ ╭─ Selected ──────────────│                                                                                  │───────────────────────────╮ 
+ │ git   ◐ Checking        ╰──────────────────────────────────────────────────────────────────────────────────╯                           │ 
+ ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                                                                                                              │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                                            
   SHORTCUTS                                                                                                                      esc Close 
 "
 `;
@@ -39,15 +39,15 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ │ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴┴──────┴┴─────────┴┴─────────────┴──────────┴───────────┴┴──────┴──╮ 
- │  Tracked 5  All installed 5                                                           Update   Update all 0  1 / 5 │ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 5  All installed 5                                                           Update   Update all 0  │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   git                                                    brew      …          …                  ◐ Checking      │ 
- │     ripgrep                                                brew      …          …                  ◐ Checking      │ 
- │     iterm2    ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮ ◐ Checking      │ 
- │     typescript│                                                                                  │ ◐ Checking      │ 
- │     turbo     │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │ ◐ Checking      │ 
- │               │                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │                 │ 
- │               │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │                 │ 
+ │ ❯   git       ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮ ◐ Checking      │ 
+ │     ripgrep   │                                                                                  │ ◐ Checking      │ 
+ │     iterm2    │  Checked 0 / 9 plugins                              ┏┳┓┏━┓┏━╸╻ ╻┏━┓              │ ◐ Checking      │ 
+ │     typescript│                                                     ┃┃┃┣━┫┃  ┃ ┃┣━┛  v1.0.0      │ ◐ Checking      │ 
+ │     turbo     │  ◐ brew       Checking                              ╹ ╹╹ ╹┗━╸┗━┛╹                │ ◐ Checking      │ 
  │               │  ◐ npm        Checking                                                           │                 │ 
  │               │  ◐ pnpm       Checking                                               _           │                 │ 
  │               │  ◐ pip        Checking                                            _/=:           │                 │ 
@@ -66,14 +66,14 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
  │               │                                                          "{<s "      ")}o"       │                 │ 
  │               │                                                                                  │                 │ 
  │               ╰──────────────────────────────────────────────────────────────────────────────────╯                 │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ │                                                                                                                    │ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
                                                                                                                         
  ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
  │ git   ◐ Checking                                                                                                   │ 
  ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                                                                                          │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
   SHORTCUTS                                                                                                  esc Close 
 "
 `;
@@ -83,25 +83,25 @@ exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮    ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ │ 5› │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴────┴───────────┴┴──────┴──╮ 
- │  Tracked 5 ╭─ Checking for updates ───────────────────  ✕  ─╮ all 0  1 / 5 │ 
+ │ ╭─ Display ╭─ Checking for updates ───────────────────  ✕  ─╮────────────╮ │ 
+ │ │  Tracked│                                                │date all 0  │ │ 
+ │ ╰──────────│  Checked 0 / 9 plugins                         │────────────╯ │ 
  │     Name   │                                                │ate           │ 
- │ ❯   git    │  Checked 0 / 9 plugins                         │Checking      │ 
- │     ripgrep│                                                │Checking      │ 
- │     iterm2 │  ◐ brew       Checking                         │Checking      │ 
- │     typescr│  ◐ npm        Checking                         │Checking      │ 
- │     turbo  │  ◐ pnpm       Checking                         │Checking      │ 
- │            │  ◐ pip        Checking                         │              │ 
- │            │  ◐ go         Checking                         │              │ 
+ │ ❯   git    │  ◐ brew       Checking                         │Checking      │ 
+ │     ripgrep│  ◐ npm        Checking                         │Checking      │ 
+ │     iterm2 │  ◐ pnpm       Checking                         │Checking      │ 
+ │     typescr│  ◐ pip        Checking                         │Checking      │ 
+ │     turbo  │  ◐ go         Checking                         │Checking      │ 
  │            │  ◐ cargo      Checking                         │              │ 
  │            │  ◐ app store  Checking                         │              │ 
- ╰────────────│  ◐ xcode      Checking                         │──────────────╯ 
-              │  ◐ system     Checking                         │                
- ╭─ Selected ─│                                                │──────────────╮ 
- │ git   ◐ Che╰────────────────────────────────────────────────╯              │ 
+ │            │  ◐ xcode      Checking                         │              │ 
+ ╰────────────│  ◐ system     Checking                         │───── 1 / 5 ──╯ 
+              │                                                │                
+ ╭─ Selected ─╰────────────────────────────────────────────────╯──────────────╮ 
+ │ git   ◐ Checking                                                           │ 
  ├────────────────────────────────────────────────────────────────────────────┤ 
  │  TRACKED   BREW   FORMULA                                                  │ 
  ╰────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                
   SHORTCUTS                                                          esc Close 
 "
 `;
@@ -111,13 +111,13 @@ exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
  │                │── 
  │  Checked 0 /   │+ B
  │                │── 
- │  ◐ npm         │i│s
+ │  ◐ npm         │ │ 
  │  ◐ pip         │ │ 
- │  ◐ go          │ ┃ 
- │  ◐ app store   │ ┃ 
- │  ◐ system      │ │ 
- ╰────────────────╯─╯ 
-                      
+ │  ◐ go          │ │ 
+ │  ◐ app store   │ │ 
+ │  ◐ system      │ ┃ 
+ ╰────────────────╯ │ 
+ ╰───────── 1 / 5 ──╯ 
             esc Close 
 "
 `;
@@ -127,18 +127,18 @@ exports[`folder tabs draws the tabs in a short terminal (120x17) 1`] = `
     ╭───────╮╭────────╮╭───────╮╭─│                                                │╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ │  Checked 0 / 9 plugins                         ││ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴─│                                                │┴──────────┴───────────┴┴──────┴──╮ 
- │  Tracked 5  All installed 5    │  ◐ brew       Checking                         │     Update   Update all 0  1 / 5 │ 
- │     Name                       │  ◐ npm        Checking                         │atest     Pin     State           │ 
- │ ❯   git                        │  ◐ pnpm       Checking                         │                  ◐ Checking      ┃ 
- │     ripgrep                    │  ◐ pip        Checking                         │                  ◐ Checking      ┃ 
- │     iterm2                     │  ◐ go         Checking                         │                  ◐ Checking      │ 
- ╰────────────────────────────────│  ◐ cargo      Checking                         │──────────────────────────────────╯ 
- ╭─ Selected ─────────────────────│  ◐ app store  Checking                         │──────────────────────────────────╮ 
- │ git   ◐ Checking               │  ◐ xcode      Checking                         │                                  │ 
- ├────────────────────────────────│  ◐ system     Checking                         │──────────────────────────────────┤ 
- │  TRACKED   BREW   FORMULA      │                                                │                                  │ 
- ╰────────────────────────────────╰────────────────────────────────────────────────╯──────────────────────────────────╯ 
-                                                                                                                        
+ │ ╭─ Display ────────────────────│  ◐ brew       Checking                         │────────────────────────────────╮ │ 
+ │ │  Tracked 5  All installed 5 │  ◐ npm        Checking                         │         Update   Update all 0  │ │ 
+ │ ╰──────────────────────────────│  ◐ pnpm       Checking                         │────────────────────────────────╯ │ 
+ │     Name                       │  ◐ pip        Checking                         │atest     Pin     State           │ 
+ │ ❯   git                        │  ◐ go         Checking                         │                  ◐ Checking      │ 
+ │     ripgrep                    │  ◐ cargo      Checking                         │                  ◐ Checking      │ 
+ │     iterm2                     │  ◐ app store  Checking                         │                  ◐ Checking      │ 
+ │     typescript                 │  ◐ xcode      Checking                         │                  ◐ Checking      │ 
+ │     turbo                      │  ◐ system     Checking                         │                  ◐ Checking      │ 
+ │                                │                                                │                                  │ 
+ │                                ╰────────────────────────────────────────────────╯                                  │ 
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
   SHORTCUTS                                                                                                  esc Close 
 "
 `;

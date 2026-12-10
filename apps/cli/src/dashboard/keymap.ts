@@ -155,6 +155,8 @@ export interface TableTab {
   readonly filtered: boolean;
   /** Whether any row is marked. */
   readonly marked?: boolean;
+  /** Whether the tab shows the subtype control, which Alt with e steps (layout H). */
+  readonly subtyped?: boolean;
 }
 
 /** The open tab: a package table or the bundles tab. */
@@ -297,6 +299,8 @@ export type Action =
   /** Escape on the table with rows marked and an empty filter: drop every mark (#445). */
   | { readonly kind: 'clear-marks' }
   | { readonly kind: 'view' }
+  /** Alt with e: the subtype control's next choice, All after the last (layout H). */
+  | { readonly kind: 'subtype' }
   | { readonly kind: 'check' }
   | { readonly kind: 'run-doctor' }
   | { readonly kind: 'search' }
@@ -494,6 +498,7 @@ const HELP = {
   confirm: { group: 'Act', keys: 'y', says: 'Confirm a question, or copy a finished update' },
   uninstall: { group: 'Act', keys: 'd', says: 'Uninstall, in the actions' },
   view: { group: 'View', keys: altCap('a'), says: 'Tracked or all installed' },
+  subtype: { group: 'View', keys: altCap('e'), says: 'Show the next subtype, or all of them' },
   output: { group: 'View', keys: altCap('o'), says: 'Show, scroll or hide output' },
   theme: { group: 'View', keys: `${altCap('c')} ${altCap('C')}`, says: 'Next or previous theme' },
   info: {
@@ -584,14 +589,16 @@ export const selfUpdates = (mode: Pick<Mode, 'running' | 'selfUpdate'>): boolean
 export const DIALOG_KEYS = { yes: 'y', no: 'n' } as const;
 
 /**
- * The keys of the package card's Update and Update all buttons and its
- * section control (#447), the Update window's Copy button and About's Star on
- * GitHub button (#564). A click sends Alt with the key ({@link altCap}).
+ * The keys of the package card's Update and Update all buttons, its section
+ * control (#447) and its subtype control (layout H), the Update window's Copy
+ * button and About's Star on GitHub button (#564). A click sends Alt with the
+ * key ({@link altCap}).
  */
 export const BUTTON_KEYS = {
   update: 'u',
   updateAll: 'U',
   view: 'a',
+  subtype: 'e',
   copy: 'y',
   star: 's',
 } as const;
@@ -1006,6 +1013,15 @@ const BINDINGS: readonly Binding[] = [
     action: () => ({ kind: 'view' }),
     hint: { cap: altCap(BUTTON_KEYS.view), word: 'View', drop: 7 },
     help: HELP.view,
+  },
+  // alt+e steps the subtype control, where the tab shows one.
+  {
+    layer: 'table',
+    takes: alt(BUTTON_KEYS.subtype),
+    live: (mode) => table(mode)?.subtyped === true,
+    action: () => ({ kind: 'subtype' }),
+    hint: { cap: altCap(BUTTON_KEYS.subtype), word: 'Subtype', drop: 7 },
+    help: HELP.subtype,
   },
   // An open bundle: Escape goes back to the bundle table, and the scroll keys
   // move through its packages.

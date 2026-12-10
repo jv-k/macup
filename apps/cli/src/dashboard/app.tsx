@@ -129,9 +129,10 @@ import {
   UninstallDialog,
   UpdateAllDialog,
 } from './dialog';
+import { DisplayCard } from './display-card';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
-import { FolderTabs } from './folder-tabs';
+import { FolderTabs, InfoTab } from './folder-tabs';
 import { HintLine } from './help';
 import {
   type InfoCache,
@@ -170,7 +171,9 @@ import {
   CARD_BORDER_ROWS,
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
+  COLUMN_GAP,
   CONTROL_GAP,
+  DISPLAY_ROWS,
   DOUBLE_CLICK_MS,
   FOLDER_ROWS,
   GLYPH_CELLS,
@@ -205,8 +208,10 @@ import {
   columnText,
   fitCell,
   fitWords,
+  ofSubtype,
   rowTags,
   stateText,
+  subtypeChoices,
   tabMark,
   tableRows,
   targetText,
@@ -238,10 +243,11 @@ import {
   innerCells,
   overlayRows,
   pagerRows,
+  placeRows,
   windowInner,
 } from './size';
 import type { StarOutcome } from './star';
-import { HeaderButton, Segments, headerButtonCells, segmentCells } from './tab-bar';
+import { HeaderButton, headerButtonCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
 import { useThemeCycle } from './theme-cycle';
 import { ThemeFlash } from './theme-flash';
@@ -514,16 +520,32 @@ function TableHead({
 }): ReactNode {
   // The name's head sits over the names, past the tracked mark. A State
   // column cut to its glyph has no room for its head.
-  const head = (c: ColumnId) =>
-    c === 'name' && showTracked
-      ? `${spaces(GLYPH_CELLS)}${HEADS[c]}`
-      : c === 'state' && short
-        ? ''
-        : HEADS[c];
-  const heads = columns
-    .map((c, i) => columnText(head(c), widths[c], i === columns.length - 1))
-    .join('');
-  return <text wrapMode="none" fg={colors.muted}>{`${spaces(ROW_MARKER)}${heads}`}</text>;
+  const lead = (c: ColumnId) => (c === 'name' && showTracked ? GLYPH_CELLS : 0);
+  const head = (c: ColumnId) => (c === 'state' && short ? '' : HEADS[c]);
+  // Each head is bold and underlined across its column, and the underline
+  // stops at the gap before the next column (layout H).
+  return (
+    <text wrapMode="none" fg={colors.muted}>
+      <span>{spaces(ROW_MARKER)}</span>
+      {columns.map((c, i) => {
+        const last = i === columns.length - 1;
+        const cells = widths[c] - (last ? 0 : COLUMN_GAP) - lead(c);
+        return (
+          <span key={c}>
+            {spaces(lead(c))}
+            {head(c) === '' ? (
+              spaces(cells)
+            ) : (
+              <span attributes={TextAttributes.BOLD | TextAttributes.UNDERLINE}>
+                {fitCell(head(c), cells)}
+              </span>
+            )}
+            {last ? '' : spaces(COLUMN_GAP)}
+          </span>
+        );
+      })}
+    </text>
+  );
 }
 
 function TableRow({
@@ -559,7 +581,21 @@ function TableRow({
         <span fg={colors.selection}>{fitCell(marker, ROW_MARKER)}</span>
         {columns.map((column, i) => {
           const [text, role] = cell(row, column, changing, showTracked, short);
-          const fitted = columnText(text, widths[column], i === columns.length - 1);
+          const last = i === columns.length - 1;
+          const fitted = columnText(text, widths[column], last);
+          // An outdated row ends its Installed cell with an arrow in the
+          // warning colour, where the cell has room for it (layout H).
+          const arrow = ` ${GLYPHS.arrow}`;
+          const room = widths[column] - (last ? 0 : COLUMN_GAP) - visualWidth(arrow);
+          if (column === 'installed' && row.state === 'outdated' && visualWidth(text) <= room) {
+            return (
+              <span key={column}>
+                <span fg={colors[role]}>{text}</span>
+                <span fg={colors.warning}>{arrow}</span>
+                <span>{spaces(widths[column] - visualWidth(text) - visualWidth(arrow))}</span>
+              </span>
+            );
+          }
           return column === 'name' && cursor ? (
             <span key={column} fg={colors.selection} attributes={TextAttributes.BOLD}>
               {fitted}
@@ -592,17 +628,16 @@ function confirmText(rows: readonly Row[]): string {
  */
 function detailStrip({
   row,
-  marked,
   width,
   colors,
-}: { row: Row | undefined; marked: number; width: number; colors: Palette }): SelectedRows {
+}: { row: Row | undefined; width: number; colors: Palette }): SelectedRows {
   if (row === undefined) {
     return blankRows({ state: NOTHING_SELECTED, rows: DETAIL_LINES, width, indent: 0, colors });
   }
   const pad = spaces(TAG_PADDING);
   let room = width;
   const tags: ReactNode[] = [];
-  for (const [word, role] of rowTags(row, marked)) {
+  for (const [word, role] of rowTags(row)) {
     const cells = visualWidth(word) + 2 * TAG_PADDING + (tags.length > 0 ? TAG_GAP : 0);
     if (cells > room) break;
     room -= cells;
@@ -874,6 +909,9 @@ export function Dashboard({
   const versionsAtStart = useRef<ReadonlyMap<string, string>>(new Map());
   // The tabs that show everything installed rather than what the applist tracks.
   const [installedTabs, setInstalledTabs] = useState<ReadonlySet<string>>(() => new Set());
+  // The subtype each tab shows, by its id, where the tab has a subtype control
+  // and shows one rather than all (layout H).
+  const [subtypeBy, setSubtypeBy] = useState<Readonly<Record<string, string>>>({});
   // The table's filter, or the bundle table's, which typing fills (#558).
   const filter = useFilterInput();
   // A line the activity line says until the next key, and the rows an untrack waits to untrack.
@@ -969,6 +1007,8 @@ export function Dashboard({
     (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
   const fit = fitView(width, height);
   const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
+  // The rows a view in the table's place has, as the search results and the bundles tab are.
+  const place = placeRows(split.table);
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
   const drawer = useDrawer(session, content, split.drawer);
@@ -984,7 +1024,7 @@ export function Dashboard({
         names,
         ...(target.subtype === undefined ? {} : { subtype: target.subtype }),
       }),
-    overlayListRows(split.table),
+    overlayListRows(place),
   );
   // The spinner turns while anything runs: a verb, a search, a backend's check or the doctor.
   const checking = [...checks.values()].some((c) => c.state === 'checking');
@@ -1007,7 +1047,18 @@ export function Dashboard({
   // s searches only where a backend on the tab can search and track what it finds.
   const searchable = searchTargets(plugins, tabId).length > 0;
   const view: TableView = trackable && installedTabs.has(tabId) ? 'installed' : 'tracked';
-  const viewRows = tableRows(plugins, tracked, checks, tabId, view);
+  // A plugin with subtypes shows all its rows, or one subtype's by the row's
+  // subtype field (layout H). The ALL tab has no subtype control.
+  const everyViewRow = tableRows(plugins, tracked, checks, tabId, view);
+  const subtypes = subtypeChoices(
+    plugins.find((p) => p.manifest.id === tabId)?.manifest.subtypes,
+    everyViewRow,
+  );
+  const subtypeAt = Math.max(
+    0,
+    subtypes.findIndex((c) => c.id !== undefined && c.id === subtypeBy[tabId]),
+  );
+  const viewRows = ofSubtype(everyViewRow, subtypes[subtypeAt]?.id);
   const needle = filter.value.toLowerCase();
   const rows =
     needle === '' ? viewRows : viewRows.filter((r) => r.name.toLowerCase().includes(needle));
@@ -1072,7 +1123,7 @@ export function Dashboard({
   }, [infoKey]);
   // The bundles tab draws no header row, so its body takes that row too.
   const bundleArea =
-    split.table +
+    place +
     CARD_HEADER_ROWS +
     TABLE_HEAD_ROWS -
     (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0);
@@ -1344,6 +1395,7 @@ export function Dashboard({
           view,
           filtered: filter.value !== '',
           marked: marks.marked.size > 0,
+          subtyped: subtypes.length > 0,
         },
     info: infoHere,
     running: running !== undefined,
@@ -1408,6 +1460,8 @@ export function Dashboard({
           return next;
         });
         return setCursor(0);
+      case 'subtype':
+        return pickSubtype((subtypeAt + 1) % Math.max(1, subtypes.length));
       case 'check':
         return checkHere();
       case 'run-doctor':
@@ -1589,6 +1643,17 @@ export function Dashboard({
     setCursor(0);
   };
 
+  // A click on a subtype, or alt+e, shows that subtype's rows, or all of them.
+  // The filter stays, and the cursor goes to the first row.
+  const pickSubtype = (index: number) => {
+    const id = subtypes[index]?.id;
+    setSubtypeBy((prev) => ({
+      ...Object.fromEntries(Object.entries(prev).filter(([tab]) => tab !== tabId)),
+      ...(id === undefined ? {} : { [tabId]: id }),
+    }));
+    setCursor(0);
+  };
+
   // The top bar and the status lines sit on the screen's padding.
   const inner = screenInner(width);
   const overlay = search.overlay !== undefined;
@@ -1616,35 +1681,35 @@ export function Dashboard({
     columnWants(rows, columns, marksTracked, short),
     short,
   );
-  // The package table: a header row, the column heads, then the rows.
+  // The package table: the Display card, the column heads, then the rows.
   const table = !overlay && !onBundles;
   // The bundles card scrolls while it lists the bundles or an open bundle's
   // packages, and not while a preview takes its place.
   const bundleList = !overlay && onBundles && previewing === undefined;
   // The package card's rows inside its border. Without the Selected card, a
   // view in the table's place takes its rows and its gap too.
-  const cardRows = detail
-    ? CARD_HEADER_ROWS +
-      TABLE_HEAD_ROWS +
-      split.table -
-      (onBundles ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0)
-    : overlayRows(fit, split.table);
+  const cardRows = table
+    ? DISPLAY_ROWS + TABLE_HEAD_ROWS + split.table
+    : detail
+      ? bundleArea
+      : overlayRows(fit, place);
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
   // The package card's title, in its top edge between the folder tabs: what
-  // the card shows, and where a longer list is. A plugin tab's card has none,
-  // because the breadcrumb names the tab (layout H).
+  // the card shows, and where a longer list is, then the bundle table's
+  // filter. A plugin tab's card has none, because the breadcrumb names the
+  // tab, and its filter shows in the Display row (layout H).
   const cardTitle = overlay
     ? 'Search'
     : onBundles
-      ? `${
-          bundleLength > bundlePage
-            ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
-            : 'Bundles'
-        }${bundleOpen || filter.value === '' ? '' : `  Filter: ${filter.value}`}`
+      ? bundleLength > bundlePage
+        ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
+        : 'Bundles'
       : undefined;
-  // The header's right end: the filter, the two update buttons, and the
-  // cursor's place in the list, which hides when the header has no room for it.
-  const filterText = filter.value !== '' ? `Filter: ${filter.value}` : '';
+  const titleFilter =
+    !overlay && onBundles && !bundleOpen && filter.value !== ''
+      ? `Filter: ${filter.value}`
+      : undefined;
+  // The cursor's place in the list, in the package card's bottom edge.
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
   const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
@@ -1659,16 +1724,6 @@ export function Dashboard({
   const updateAllLabel = `Update all ${outdated.length}`;
   // While Alt is held, each button shows the key that presses it (#535).
   const capFor = (key: string): string | undefined => (alt ? key : undefined);
-  const showCounter =
-    counterText !== '' &&
-    (trackable ? segmentCells(segments, capFor(BUTTON_KEYS.view)) : 0) +
-      (filterText === '' ? 0 : visualWidth(filterText) + CONTROL_GAP) +
-      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
-      CONTROL_GAP +
-      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)) +
-      CONTROL_GAP +
-      visualWidth(counterText) <=
-      tableContent;
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
   // The activity line shows the newest line the verb said, the drawer the ones before it.
@@ -1803,7 +1858,34 @@ export function Dashboard({
   // The Selected card's rows: the bundle or package at the cursor.
   const selectedRows = onBundles
     ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
-    : detailStrip({ row: rows[at], marked: marks.marked.size, width: tableContent, colors: theme });
+    : detailStrip({ row: rows[at], width: tableContent, colors: theme });
+
+  // The Update and Update all buttons, at the Display row's right end.
+  const updateButtons = {
+    node: (
+      <>
+        <HeaderButton
+          label={updateLabel}
+          cap={capFor(BUTTON_KEYS.update)}
+          live={canUpdate}
+          colors={theme}
+          onPress={() => pressButton(BUTTON_KEYS.update)}
+        />
+        <text>{spaces(CONTROL_GAP)}</text>
+        <HeaderButton
+          label={updateAllLabel}
+          cap={capFor(BUTTON_KEYS.updateAll)}
+          live={outdated.length > 0 && running === undefined}
+          colors={theme}
+          onPress={() => pressButton(BUTTON_KEYS.updateAll)}
+        />
+      </>
+    ),
+    cells:
+      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
+      CONTROL_GAP +
+      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)),
+  };
 
   // The folder tabs, the package card they open into, and the Selected card under it.
   const cards = (
@@ -1822,8 +1904,10 @@ export function Dashboard({
         alt={alt}
         spinner={spinner}
         title={cardTitle}
-        // The INFO tab opens Info where its key opens it, docked or floating.
-        info={infoHere}
+        filter={titleFilter}
+        // The INFO tab opens Info where its key opens it. While Info docks,
+        // its own tab closes it instead.
+        info={infoHere && !infoDocked}
         colors={theme}
         onOpen={openTab}
         onInfo={(event) => {
@@ -1835,6 +1919,7 @@ export function Dashboard({
       />
       <Card
         openTop
+        place={table && counterText !== '' ? counterText : undefined}
         focused={!scrolling}
         rows={cardRows}
         onMouseDown={keepLayer}
@@ -1845,7 +1930,7 @@ export function Dashboard({
                 length: rows.length,
                 size: split.table,
                 first,
-                offset: CARD_HEADER_ROWS + TABLE_HEAD_ROWS,
+                offset: DISPLAY_ROWS + TABLE_HEAD_ROWS,
               },
               viewTo,
             )
@@ -1867,7 +1952,7 @@ export function Dashboard({
             search={search}
             tracked={tracked}
             spinner={spinner}
-            rows={split.table}
+            rows={place}
             width={tableContent}
             roundPills={roundPills}
             colors={theme}
@@ -1893,43 +1978,54 @@ export function Dashboard({
           />
         ) : (
           <>
-            <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
-              {trackable ? (
-                <Segments
-                  segments={segments}
-                  active={view === 'installed' ? 1 : 0}
-                  cap={capFor(BUTTON_KEYS.view)}
-                  colors={theme}
-                  onPick={(i) => pickView(i === 1)}
-                />
-              ) : null}
-              <box flexGrow={1} />
-              {filterText === '' ? null : (
-                <text wrapMode="none" fg={theme.selection}>
-                  {`${filterText}${spaces(CONTROL_GAP)}`}
-                </text>
-              )}
-              <HeaderButton
-                label={updateLabel}
-                cap={capFor(BUTTON_KEYS.update)}
-                live={canUpdate}
-                colors={theme}
-                onPress={() => pressButton(BUTTON_KEYS.update)}
-              />
-              <text>{spaces(CONTROL_GAP)}</text>
-              <HeaderButton
-                label={updateAllLabel}
-                cap={capFor(BUTTON_KEYS.updateAll)}
-                live={outdated.length > 0 && running === undefined}
-                colors={theme}
-                onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-              />
-              {showCounter ? (
-                <text wrapMode="none" fg={theme.muted}>
-                  {`${spaces(CONTROL_GAP)}${counterText}`}
-                </text>
-              ) : null}
-            </box>
+            <DisplayCard
+              width={tableContent}
+              sections={
+                trackable
+                  ? {
+                      segments,
+                      active: view === 'installed' ? 1 : 0,
+                      cap: capFor(BUTTON_KEYS.view),
+                      onPick: (i) => pickView(i === 1),
+                    }
+                  : undefined
+              }
+              subtypes={
+                subtypes.length === 0
+                  ? undefined
+                  : {
+                      segments: subtypes,
+                      active: subtypeAt,
+                      cap: capFor(BUTTON_KEYS.subtype),
+                      onPick: pickSubtype,
+                    }
+              }
+              filter={filter.value}
+              marked={marks.marked.size}
+              activity={
+                windowSays
+                  ? undefined
+                  : (cells) => (
+                      <ActivityLine
+                        line={shownActivity}
+                        spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+                        width={cells}
+                        colors={theme}
+                      />
+                    )
+              }
+              buttons={updateButtons}
+              roundPills={roundPills}
+              colors={theme}
+              onClearFilter={(event) => {
+                event.stopPropagation();
+                clearFilter();
+              }}
+              onClearMarks={(event) => {
+                event.stopPropagation();
+                marks.clear();
+              }}
+            />
             <TableHead
               columns={columns}
               widths={widths}
@@ -1990,8 +2086,9 @@ export function Dashboard({
   );
 
   // The Info sidebar's card, or its window where the screen is too narrow
-  // (#497): the package's name in its title, then what its command printed,
-  // scrolled by the wheel and its thumb when it is longer than the card.
+  // (#497): the package's name in its folder tab, or in the window's title,
+  // then what its command printed, scrolled by the wheel and its thumb when it
+  // is longer than the card.
   const infoTitle = `Info ${infoSubject?.name ?? ''}`.trimEnd();
   const infoEntry = infoKey === undefined ? undefined : infoCache.get(infoKey);
   // The window is as wide as the small windows, and as tall as its lines,
@@ -2010,18 +2107,25 @@ export function Dashboard({
     (top) => setInfoTop(Math.max(0, Math.min(lastInfoTop, top))),
   );
   const infoBody = <LinesView lines={infoView} top={infoFirst} rows={infoSize} colors={theme} />;
+  // The docked card has no title: its folder tab `✕ INFO <name>` names the
+  // package, and its cross closes the card (layout H).
   const infoCard = (
-    <Card
-      title={infoTitle}
-      focused={false}
-      rows={infoSize}
-      // Level with the package card's top edge, the folder tabs' last row.
-      gap={FOLDER_ROWS - CARD_BORDER}
-      colors={theme}
-      {...infoScroll}
-    >
-      {infoBody}
-    </Card>
+    <>
+      <InfoTab
+        name={infoSubject?.name ?? ''}
+        width={sideCells}
+        alt={alt}
+        colors={theme}
+        onClose={(event) => {
+          // The search results stay open under a docked card (#561).
+          event.stopPropagation();
+          setInfoShown(false);
+        }}
+      />
+      <Card openTop focused={false} rows={infoSize} colors={theme} {...infoScroll}>
+        {infoBody}
+      </Card>
+    </>
   );
 
   return (
@@ -2104,7 +2208,7 @@ export function Dashboard({
             onView={drawer.viewFrom}
           />
         ) : null}
-        {windowSays ? (
+        {table ? null : windowSays ? (
           <box height={ACTIVITY_ROWS} flexShrink={0} />
         ) : (
           <ActivityLine

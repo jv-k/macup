@@ -19,7 +19,7 @@ import type { ConfigStore } from '../config/store';
 import { type TrackedStore, identityRule, sameTracked } from '../plugins/operations';
 import { pinFor } from '../plugins/selection';
 import { kindForConfigKey } from '../plugins/subtype-table';
-import type { PackageKind, PackageStatus, Plugin } from '../plugins/types';
+import type { PackageKind, PackageStatus, Plugin, SubtypeEntry } from '../plugins/types';
 import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, CHECKING } from './checks';
@@ -343,19 +343,49 @@ export type RowTag = readonly [word: string, role: Role];
 
 /**
  * The facts the Selected card shows about `row` as tags (#445): tracked or
- * not, first, then how many rows are `marked`, the plugin, the kind, and the
- * pin's ceiling. An applist key names its kind in the plural, and a tag says
- * one.
+ * not, first, then the plugin, the kind, and the pin's ceiling. An applist
+ * key names its kind in the plural, and a tag says one. The marked count
+ * shows in the Display row's chip (layout H).
  */
-export function rowTags(row: Row, marked: number): RowTag[] {
+export function rowTags(row: Row): RowTag[] {
   return [
     row.tracked ? ['TRACKED', 'good'] : ['UNTRACKED', 'muted'],
-    ...(marked > 0 ? [[`${marked} MARKED`, 'accent'] as const] : []),
     [row.backend.toUpperCase(), 'text'],
     ...(row.subtype === undefined
       ? []
       : [[row.subtype.replace(/s$/, '').toUpperCase(), 'text'] as const]),
     ...(row.pin === undefined ? [] : [[`PIN ${GLYPHS.ceiling} ${row.pin}`, 'warning'] as const]),
+  ];
+}
+
+/** One choice of the subtype control: a subtype's id, or none for All, its name and its rows. */
+export interface SubtypeChoice {
+  readonly id: string | undefined;
+  readonly label: string;
+  readonly count: number;
+}
+
+/** The rows of `rows` in the subtype `subtype`, by the row's subtype field, or every row for none. */
+export const ofSubtype = (rows: readonly Row[], subtype: string | undefined): readonly Row[] =>
+  subtype === undefined ? rows : rows.filter((r) => r.subtype === subtype);
+
+/**
+ * The subtype control's choices over `rows` (layout H): All, then each of
+ * `subtypes` by the name its manifest gives, each with its count. None for a
+ * plugin without subtypes, so the control does not show.
+ */
+export function subtypeChoices(
+  subtypes: readonly SubtypeEntry[] | undefined,
+  rows: readonly Row[],
+): SubtypeChoice[] {
+  if (subtypes === undefined || subtypes.length === 0) return [];
+  return [
+    { id: undefined, label: 'All', count: rows.length },
+    ...subtypes.map((s) => ({
+      id: s.id,
+      label: s.displayName,
+      count: ofSubtype(rows, s.id).length,
+    })),
   ];
 }
 
@@ -368,6 +398,20 @@ export function fitCell(text: string, width: number): string {
   const cells = Math.max(0, width);
   const fitted = clipToWidth(text, cells);
   return `${fitted}${spaces(cells - visualWidth(fitted))}`;
+}
+
+/**
+ * `text` in `width` cells or fewer: all of it where it fits, else its end
+ * after an ellipsis, so the end of a long filter stays in view as it grows.
+ */
+export function fitEnd(text: string, width: number): string {
+  if (visualWidth(text) <= width) return text;
+  let tail = '';
+  for (const char of [...text].reverse()) {
+    if (visualWidth(`${GLYPHS.ellipsis}${char}${tail}`) > width) break;
+    tail = `${char}${tail}`;
+  }
+  return `${GLYPHS.ellipsis}${tail}`;
 }
 
 /**

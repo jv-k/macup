@@ -38,8 +38,8 @@ function mkManifest(extra?: Partial<PluginManifest>): PluginManifest {
 const subtyped = mkManifest({
   configKeys: ['npm', 'pnpm'],
   subtypes: [
-    { id: 'alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
-    { id: 'beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
+    { id: 'alpha', displayName: 'Alpha', kind: 'alpha', configKey: 'npm', flag: 'alpha' },
+    { id: 'beta', displayName: 'Beta', kind: 'beta', configKey: 'pnpm', flag: 'beta' },
   ],
 });
 
@@ -101,7 +101,7 @@ describe('pluginSurface — args and flags', () => {
   it('gives a plugin with one subtype no subtype args', () => {
     const one = mkManifest({
       configKeys: ['npm'],
-      subtypes: [{ id: 'only', kind: 'only', configKey: 'npm', flag: 'only' }],
+      subtypes: [{ id: 'only', displayName: 'Only', kind: 'only', configKey: 'npm', flag: 'only' }],
     });
     for (const verb of pluginSurface(one).verbs) {
       expect(Object.keys(verb.args), verb.name).not.toContain('subtype');

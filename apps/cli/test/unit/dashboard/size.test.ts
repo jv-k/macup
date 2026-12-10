@@ -22,6 +22,7 @@ import {
   fitColumns,
   fitView,
   overlayRows,
+  placeRows,
   resultNameCells,
   tabWindow,
   tabsFit,
@@ -41,7 +42,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     {
       size: '80x24',
@@ -52,7 +53,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 9,
+      rows: 8,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -64,7 +65,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -76,7 +77,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     {
       size: '42x40',
@@ -87,7 +88,7 @@ describe('fitView', () => {
       detail: true,
       gap: 1,
       badges: true,
-      rows: 25,
+      rows: 24,
     },
     // Without the Selected card the table takes its rows.
     {
@@ -99,7 +100,7 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: true,
-      rows: 31,
+      rows: 30,
     },
     {
       size: '20x40',
@@ -110,7 +111,7 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: false,
-      rows: 31,
+      rows: 30,
     },
     {
       size: '120x12',
@@ -121,15 +122,15 @@ describe('fitView', () => {
       detail: false,
       gap: 0,
       badges: true,
-      rows: 3,
+      rows: 2,
     },
     // Short of height, the gap goes before the table drops under its floor.
     // The Selected card's divider is one of its rows (#560), so one row
     // less and the card goes whole.
     {
-      size: '120x16',
+      size: '120x17',
       width: 120,
-      height: 16,
+      height: 17,
       columns: 6,
       shortState: false,
       detail: false,
@@ -138,9 +139,9 @@ describe('fitView', () => {
       rows: 7,
     },
     {
-      size: '120x17',
+      size: '120x18',
       width: 120,
-      height: 17,
+      height: 18,
       columns: 6,
       shortState: false,
       detail: true,
@@ -323,11 +324,18 @@ describe('bigWindowBox', () => {
   // card's side, so two borders stand side by side (#446), at a width the
   // gallery does not draw, and one whose top sits on the folder tabs' labels
   // rather than on the package card's top edge.
-  it.each([80, 100, 110, 111, 113, 115, 116, 120, 200])(
-    'draws one border at %i columns',
-    (width) => {
+  // Under a package tab the activity line sits in the Display row, so the
+  // card's bottom row is the one over the bottom bar (layout H).
+  it.each(
+    [80, 100, 110, 111, 113, 115, 116, 120, 200].flatMap((width) => [
+      { width, activityBelow: true },
+      { width, activityBelow: false },
+    ]),
+  )(
+    'draws one border at $width columns, the activity line below: $activityBelow',
+    ({ width, activityBelow }) => {
       const height = 40;
-      const box = bigWindowBox(width, height);
+      const box = bigWindowBox(width, height, activityBelow);
       expect(box.top).toBe(TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER);
       const right = box.left + box.width - 1;
       const cardRight = width - SCREEN_PADDING - 1;
@@ -335,7 +343,7 @@ describe('bigWindowBox', () => {
       const onCard =
         box.left === SCREEN_PADDING &&
         right === cardRight &&
-        box.top + box.height === height - ACTIVITY_ROWS - HINT_ROWS;
+        box.top + box.height === height - (activityBelow ? ACTIVITY_ROWS : 0) - HINT_ROWS;
       const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
       expect(onCard || clear, JSON.stringify(box)).toBe(true);
     },
@@ -395,6 +403,6 @@ describe('overlayRows', () => {
   ])('fills the body at $size', ({ width, height, detail, rows }) => {
     const fit = fitView(width, height);
     expect(fit.detail).toBe(detail);
-    expect(overlayRows(fit, fit.rows)).toBe(rows);
+    expect(overlayRows(fit, placeRows(fit.rows))).toBe(rows);
   });
 });

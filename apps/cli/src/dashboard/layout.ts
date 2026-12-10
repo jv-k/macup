@@ -36,8 +36,18 @@ export const DIVIDER_ROWS = 1;
 /** Blank rows between two stacked cards, while the height allows them. */
 export const CARD_GAP = 1;
 
-/** Rows the package card's header takes: the section control, the filter and the counter. */
+/** Rows the package card's header takes: the Display card's one row (layout H). */
 export const CARD_HEADER_ROWS = 1;
+
+/** Rows the Display card takes at the top of the package card: its border and its one row. */
+export const DISPLAY_ROWS = CARD_BORDER_ROWS + CARD_HEADER_ROWS;
+
+/**
+ * Cells the Display row keeps for the activity line before a long filter
+ * takes them, so the filter pill shows the end of the filter and the
+ * activity line still says something.
+ */
+export const ACTIVITY_ROOM = 24;
 
 /**
  * Cells of padding a tab keeps for each side of its label in the top bar,
@@ -260,7 +270,7 @@ export const FOLDER_ROWS = 3;
 /** Cells of the package card's top edge between its left corner and the first folder tab. */
 export const FOLDER_LEAD = 2;
 
-/** Rows the activity line takes under the table. */
+/** Rows the activity line takes under the cards, on a view with no Display row. */
 export const ACTIVITY_ROWS = 1;
 
 /** Rows the bottom bar takes at the foot of the screen. */

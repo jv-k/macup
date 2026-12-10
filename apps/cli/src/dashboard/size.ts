@@ -31,6 +31,7 @@ import {
   CLOSE_INSET,
   COLUMN_GAP,
   CONTROL_GAP,
+  DISPLAY_ROWS,
   DIVIDER_ROWS,
   FOLDER_ROWS,
   GLYPH_CELLS,
@@ -106,17 +107,12 @@ export const ROW_MARKER = 4;
 
 /**
  * Rows the view spends around the table body: the top bar, the folder tabs,
- * whose last row is the package card's top edge, the card's bottom edge and
- * header, the column heads, the activity line and the bottom bar.
+ * whose last row is the package card's top edge, the card's bottom edge, the
+ * Display card, whose row holds the activity line, the column heads and the
+ * bottom bar (layout H).
  */
 const ROWS_AROUND_TABLE =
-  TAB_BAR_ROWS +
-  FOLDER_ROWS +
-  CARD_BORDER +
-  CARD_HEADER_ROWS +
-  TABLE_HEAD_ROWS +
-  ACTIVITY_ROWS +
-  HINT_ROWS;
+  TAB_BAR_ROWS + FOLDER_ROWS + CARD_BORDER + DISPLAY_ROWS + TABLE_HEAD_ROWS + HINT_ROWS;
 
 /** Package rows the table keeps before the Selected card gives up its rows. */
 const TABLE_FLOOR = 3;
@@ -175,6 +171,14 @@ export function fitView(width: number, height: number): Fit {
   const badges = screenInner(width) >= BADGE_MIN_WIDTH;
   return { columns, shortState, detail, gap, badges, rows };
 }
+
+/**
+ * The rows a view in the table's place has, as the search results and the
+ * bundles tab are, for `table` table rows: it draws no Display card, and the
+ * activity line under the cards takes one of the card's rows (layout H).
+ */
+export const placeRows = (table: number): number =>
+  table + DISPLAY_ROWS - CARD_HEADER_ROWS - ACTIVITY_ROWS;
 
 /**
  * Rows a view drawn in the table's place may use when it hides the Selected
@@ -429,18 +433,19 @@ export interface WindowBox {
 /**
  * The box of a large window, Update, Doctor or Help, on a screen `width` by
  * `height`: as wide as fits up to its most, from the package card's top edge,
- * under the folder tabs' labels, down to a row above the activity line, which its shadow takes, so the
- * activity line and the bottom bar stay in sight. Where that would leave its
+ * under the folder tabs' labels, down to a row above the bottom bar, or
+ * above the activity line where it shows under the cards, `activityBelow`,
+ * which its shadow takes, so the activity line and the bottom bar stay in sight. Where that would leave its
  * side less than {@link WINDOW_MARGIN} cells inside the Dashboard card's, so
  * two borders would stand side by side, it takes the card's own sides and
  * bottom row instead, and casts no shadow.
  */
-export function bigWindowBox(width: number, height: number): WindowBox {
+export function bigWindowBox(width: number, height: number, activityBelow = true): WindowBox {
   const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
   const top = TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER;
   const left = Math.max(0, Math.floor((width - boxWidth) / 2));
   const cardRight = width - SCREEN_PADDING;
-  const room = HINT_ROWS + ACTIVITY_ROWS;
+  const room = HINT_ROWS + (activityBelow ? ACTIVITY_ROWS : 0);
   if (left - SCREEN_PADDING <= WINDOW_MARGIN || cardRight - (left + boxWidth) <= WINDOW_MARGIN)
     return {
       left: SCREEN_PADDING,

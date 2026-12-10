@@ -454,7 +454,13 @@ describe('the gallery', () => {
  * line in the muted colour.
  */
 const infoParts = (width: number): readonly { part: string; text: string; role: Role }[] => [
-  { part: 'title', text: 'Info git', role: width < INFO_DOCK_MIN_WIDTH ? 'accent' : 'muted' },
+  // The floating window's title, or the docked card's folder tab: its label, then the name.
+  ...(width < INFO_DOCK_MIN_WIDTH
+    ? [{ part: 'title', text: 'Info git', role: 'accent' as const }]
+    : [
+        { part: 'tab', text: 'INFO', role: 'accent' as const },
+        { part: 'name', text: 'git │', role: 'muted' as const },
+      ]),
   { part: '$', text: '$', role: 'muted' },
   { part: 'command', text: 'brew info git', role: 'text' },
   { part: '==> heading', text: '==> git: stable', role: 'accent' },
@@ -496,7 +502,8 @@ describe('the Info sidebar under every theme', () => {
           const differs = rowsThatDiffer(modern, frame);
           if (theme !== 'mono') expect(differs).toBe('');
           const inks = infoParts(width).map(({ part, text, role }) => {
-            const runs = view.styleOf(text);
+            // The name's run ends on the tab's edge, which draws in the edge's colour.
+            const runs = view.styleOf(text).filter((run) => run.text.trim() !== '│');
             for (const run of runs) expect(run.fg).toBe(ink(theme, role));
             return `${part} ${runs[0]?.fg}`;
           });

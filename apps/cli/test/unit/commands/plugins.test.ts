@@ -132,8 +132,20 @@ describe('formatPluginsReport', () => {
         id: 'brew',
         displayName: 'Homebrew',
         subtypes: [
-          { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-          { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+          {
+            id: 'formulas',
+            displayName: 'Formulas',
+            kind: 'formula',
+            configKey: 'brew.formulas',
+            flag: 'formula',
+          },
+          {
+            id: 'casks',
+            displayName: 'Casks',
+            kind: 'cask',
+            configKey: 'brew.casks',
+            flag: 'cask',
+          },
         ],
       }),
     ];

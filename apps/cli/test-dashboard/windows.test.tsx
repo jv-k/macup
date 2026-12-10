@@ -272,12 +272,18 @@ describe('the floating windows', () => {
       await view.answer();
       await pressAlt(view, 'A');
       const tag = ` v${ABOUT.version} `;
+      // The window's part of the row, between its sides, past the table under it.
       const row =
         view
           .captureCharFrame()
           .split('\n')
           .find((line) => line.includes(tag)) ?? '';
-      expect(row.replace(/│/g, '').trim()).toBe(tag.trim());
+      expect(
+        row
+          .split('│')
+          .find((part) => part.includes(tag))
+          ?.trim(),
+      ).toBe(tag.trim());
       // Monokai Modern's background under its green, in bold.
       expect(view.styleOf(tag)).toEqual([
         { text: tag, fg: '#2d2a2e', bg: '#a9dc76', attributes: TextAttributes.BOLD },

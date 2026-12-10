@@ -183,9 +183,12 @@ function Divider({
  * the accent colour. `divider` names the row inside the border a
  * {@link Divider} takes, which the right side joins. An `openTop` card draws
  * no top edge, because the folder tabs over it draw that edge (layout H).
+ * `place` sits at the right end of its bottom edge, as the package card's
+ * cursor place does (layout H).
  */
 export function Card({
   openTop = false,
+  place,
   title,
   titleColor,
   focused,
@@ -201,6 +204,8 @@ export function Card({
 }: {
   /** Whether the folder tabs over the card draw its top edge, so it draws none. */
   openTop?: boolean;
+  /** Text at the right end of the bottom edge, such as `1 / 9`. */
+  place?: string | undefined;
   title?: string | undefined;
   titleColor?: ColorInput | undefined;
   focused: boolean;
@@ -245,6 +250,12 @@ export function Card({
         borderColor={border}
         paddingLeft={padding}
         paddingRight={padding}
+        {...(place === undefined
+          ? {}
+          : {
+              bottomTitle: `${spaces(TITLE_GAP)}${place}${spaces(TITLE_GAP)}`,
+              bottomTitleAlignment: 'right' as const,
+            })}
         {...(title === undefined
           ? {}
           : {

@@ -116,8 +116,14 @@ describe("a subtyped plugin whose flags are not brew's (#437)", () => {
       manifest: {
         ...base.manifest,
         subtypes: [
-          { id: 'alpha', kind: 'formula', configKey: 'brew.formulas', flag: 'alpha' },
-          { id: 'beta', kind: 'cask', configKey: 'brew.casks', flag: 'beta' },
+          {
+            id: 'alpha',
+            displayName: 'Alpha',
+            kind: 'formula',
+            configKey: 'brew.formulas',
+            flag: 'alpha',
+          },
+          { id: 'beta', displayName: 'Beta', kind: 'cask', configKey: 'brew.casks', flag: 'beta' },
         ],
       },
     };

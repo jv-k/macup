@@ -174,8 +174,14 @@ function displayNameOf(id: string): string {
 }
 
 const BREW_SUBTYPES: readonly SubtypeEntry[] = [
-  { id: 'formulas', kind: 'formula', configKey: 'brew.formulas', flag: 'formula' },
-  { id: 'casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
+  {
+    id: 'formulas',
+    displayName: 'Formulas',
+    kind: 'formula',
+    configKey: 'brew.formulas',
+    flag: 'formula',
+  },
+  { id: 'casks', displayName: 'Casks', kind: 'cask', configKey: 'brew.casks', flag: 'cask' },
 ];
 
 /**

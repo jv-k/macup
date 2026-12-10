@@ -843,6 +843,7 @@ describe('helpGroups', () => {
         head: 'View',
         keys: [
           ['alt+a', 'Tracked or all installed'],
+          ['alt+e', 'Show the next subtype, or all of them'],
           ['alt+o', 'Show, scroll or hide output'],
           ['alt+c alt+C', 'Next or previous theme'],
           ['alt+I', 'Show or hide what the plugin says about the package'],

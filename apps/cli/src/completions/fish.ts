@@ -103,10 +103,12 @@ export function renderFish(model: CompletionModel): string {
       for (const flag of verb.flags) {
         lines.push(`complete -c macup -n "${gate}" ${long(flag)} ${described(flag)}`);
       }
-      // Names fill the first slot after the verb, `macup bundle show <TAB>`, and no later one.
+      // Names fill the first slot after the verb, `macup bundle show <TAB>`, and
+      // no later one, unless the verb takes several.
       if (verb.names) {
+        const count = verb.repeatNames ? '-ge 3' : '-eq 3';
         lines.push(
-          `complete -c macup -n "${gate}; and test (count (commandline -opc)) -eq 3" -a "(${lookupFn(verb.names)})"`,
+          `complete -c macup -n "${gate}; and test (count (commandline -opc)) ${count}" -a "(${lookupFn(verb.names)})"`,
         );
       }
     }

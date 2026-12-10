@@ -131,9 +131,10 @@ describe('completionModel', () => {
   // verbs never share a lookup.
   it('plugins holds disable and enable, the enabled ids after disable and the disabled after enable', () => {
     const verbs = (head('plugins') as VerbNounNode).verbs;
-    expect(verbs.map((v) => [v.word, v.names, v.flags])).toEqual([
-      ['disable', ENABLED_PLUGIN_LOOKUP, ['--dry-run', '--json']],
-      ['enable', DISABLED_PLUGIN_LOOKUP, ['--dry-run', '--json']],
+    // Each takes several ids, so every slot after the verb offers them.
+    expect(verbs.map((v) => [v.word, v.names, v.flags, v.repeatNames])).toEqual([
+      ['disable', ENABLED_PLUGIN_LOOKUP, ['--dry-run', '--json'], true],
+      ['enable', DISABLED_PLUGIN_LOOKUP, ['--dry-run', '--json'], true],
     ]);
     expect(model.lookups).toEqual([
       ENABLED_PLUGIN_LOOKUP,

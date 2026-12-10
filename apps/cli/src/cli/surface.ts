@@ -332,6 +332,8 @@ export interface NounVerb {
   readonly hidden?: ArgsDef;
   /** Where the shells get the values for the verb's first positional. Absent: they offer none. */
   readonly names?: NameLookup;
+  /** The verb takes several names, so the shells offer the lookup at every slot after it, not only the first. */
+  readonly repeatNames?: boolean;
 }
 
 /** The verbs of `macup bundle`. */
@@ -583,6 +585,7 @@ export const PLUGINS_VERBS: readonly PluginsVerb[] = [
     args: pluginsVerbArgs('disable'),
     hidden: { names: PLUGINS_NAMES_ARG },
     names: ENABLED_PLUGIN_LOOKUP,
+    repeatNames: true,
   },
   {
     name: 'enable',
@@ -590,6 +593,7 @@ export const PLUGINS_VERBS: readonly PluginsVerb[] = [
     args: pluginsVerbArgs('enable'),
     hidden: { names: PLUGINS_NAMES_ARG },
     names: DISABLED_PLUGIN_LOOKUP,
+    repeatNames: true,
   },
 ];
 

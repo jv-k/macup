@@ -46,6 +46,8 @@ export interface VerbNode {
   readonly flags: readonly string[];
   /** Where the names for the verb's first slot come from. Absent: that slot offers nothing. */
   readonly names?: NameLookup;
+  /** Every slot after the verb offers the names, not only the first. */
+  readonly repeatNames?: boolean;
 }
 
 /** A plugin id, and the verbs its manifest admits. */
@@ -154,6 +156,7 @@ export function completionModel(
               description: v.description,
               flags: nounVerbFlags(v).map((f) => f.flag),
               ...(v.names ? { names: v.names } : {}),
+              ...(v.repeatNames ? { repeatNames: true } : {}),
             })),
           }
         : {

@@ -68,12 +68,14 @@ function nounSlot(n: NounNode): string {
   ].join('; ');
 }
 
-// What follows a verb past its own slot: the names in the first slot after it
-// and no later one, and its flags. The rest state's `*::` spec narrows `words`
-// to the words after `macup`, so that slot is `CURRENT == 3`.
+// What follows a verb past its own slot: the names in the first slot after it,
+// or in every later one for a verb that takes several, and its flags. The rest
+// state's `*::` spec narrows `words` to the words after `macup`, so that slot
+// is `CURRENT == 3`.
 function verbRest(v: VerbNode): string {
+  const slot = v.repeatNames ? '(( CURRENT >= 3 ))' : '(( CURRENT == 3 ))';
   return [
-    ...(v.names ? [`(( CURRENT == 3 )) && ${lookupFn(v.names)}`] : []),
+    ...(v.names ? [`${slot} && ${lookupFn(v.names)}`] : []),
     ...(v.flags.length > 0 ? [flagValues(v.flags)] : []),
   ].join('; ');
 }

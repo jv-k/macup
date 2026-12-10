@@ -242,9 +242,12 @@ export function HeaderButton({
   colors,
   onPress,
   fill,
+  ink,
   round = true,
   width,
 }: {
+  /** PROTOTYPE: a live button's word colour on the faint fill, where it takes no fill. */
+  ink?: ColorInput | undefined;
   /** PROTOTYPE: the cells the button takes, its label centred in them. */
   width?: number | undefined;
   /** PROTOTYPE: a live button's fill: the selected row's, or a colour with dark text on it. */
@@ -276,7 +279,9 @@ export function HeaderButton({
           ? brightFill(colors, fill)
           : call
             ? brightFill(colors, colors.warning)
-            : { fg: colors.text, bg: colors.cap };
+            : ink !== undefined
+              ? { fg: ink, bg: colors.cap, attributes: TextAttributes.BOLD }
+              : { fg: colors.text, bg: colors.cap };
   return (
     <text wrapMode="none" {...(live ? { onMouseDown: onPress } : {})}>
       <AltCap cap={cap} colors={colors} />

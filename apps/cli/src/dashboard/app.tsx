@@ -171,6 +171,7 @@ import {
   CARD_BORDER_ROWS,
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
+  CARD_PADDING,
   CONTROL_GAP,
   DIVIDER_ROWS,
   DOUBLE_CLICK_MS,
@@ -871,9 +872,15 @@ const RUN_NOUN: Readonly<Record<VerbRequest['verb'], string>> = {
 };
 // PROTOTYPE H: the cells the Display card keeps for the activity beside a long filter.
 const PROTO_ACTIVITY_ROOM = 36;
-// PROTOTYPE H: the Actions row (a card of one row) takes fewer rows than
+// PROTOTYPE H: the Actions row (one row, no card) takes fewer rows than
 // the Selected card did, and the table and bundles take the rest.
-const PROTO_BOTTOM_GAIN = DETAIL_ROWS - (CARD_BORDER_ROWS + CARD_HEADER_ROWS);
+const PROTO_BOTTOM_GAIN = DETAIL_ROWS - CARD_HEADER_ROWS;
+// PROTOTYPE H: what an Actions button does, which the colour schemes read.
+type ProtoKind = 'add' | 'bulk' | 'remove' | 'neutral';
+// PROTOTYPE H: the Actions buttons' colour scheme, from MACUP_ACTION_COLORS:
+// `mixed` as before, `quiet` (coloured words on the faint fill), `primary`
+// (one filled button) or `risk` (a fill by what the button does).
+const PROTO_SCHEME = process.env.MACUP_ACTION_COLORS ?? 'mixed';
 
 export function Dashboard({
   tabs: firstTabs,
@@ -2206,12 +2213,19 @@ export function Dashboard({
     live: boolean;
     /** The verbs this button stands for while one runs with its window closed. */
     verbs: readonly VerbRequest['verb'][];
+    /** Whether it acts on the whole list, so it sits under the list beside a docked side card. */
+    list?: true;
+    kind: ProtoKind;
+    /** Whether it is the view's main action. */
+    primary?: true;
   }[] = onBundles
     ? [
         {
           label: `${GLYPHS.down} Install bundle`,
           key: 'i',
           fill: theme.good,
+          kind: 'add',
+          primary: true,
           verbs: ['bundle-install', 'bundle-update', 'install', 'update', 'reinstall'],
           live: previewing === undefined && bundleView.rows[bundleView.at] !== undefined,
         },
@@ -2219,6 +2233,7 @@ export function Dashboard({
           label: '↩ Back out',
           key: 'x',
           fill: 'selected',
+          kind: 'remove',
           verbs: ['bundle-uninstall', 'uninstall'],
           // A bundle that is not adopted has nothing to back out.
           live:
@@ -2232,6 +2247,7 @@ export function Dashboard({
           label: view === 'installed' ? 'Track' : 'Untrack',
           key: 't',
           fill: undefined,
+          kind: view === 'installed' ? 'neutral' : 'remove',
           verbs: ['track', 'untrack', 'rescan', 'setup'],
           live: trackable && rows[at] !== undefined,
         },
@@ -2239,6 +2255,8 @@ export function Dashboard({
           label: updateLabel,
           key: BUTTON_KEYS.update,
           fill: theme.good,
+          kind: 'add',
+          primary: true,
           verbs: [
             'update',
             'install',
@@ -2255,6 +2273,8 @@ export function Dashboard({
           key: BUTTON_KEYS.updateAll,
           fill: theme.warning,
           verbs: ['update-all'],
+          list: true,
+          kind: 'bulk',
           live: outdated.length > 0 && running === undefined,
         },
       ];
@@ -2263,18 +2283,56 @@ export function Dashboard({
   // spins and opens the window again.
   const runsHidden = (verbs: readonly VerbRequest['verb'][]): boolean =>
     running !== undefined && shownWindow !== 'update' && verbs.includes(running);
+  const protoRole: Readonly<Record<ProtoKind, ColorInput | undefined>> = {
+    add: theme.good,
+    bulk: theme.warning,
+    remove: theme.bad,
+    neutral: undefined,
+  };
+  const protoColors = (
+    b: (typeof protoActions)[number],
+  ): { fill?: 'selected' | ColorInput | undefined; ink?: ColorInput | undefined } =>
+    PROTO_SCHEME === 'quiet'
+      ? { ink: protoRole[b.kind] }
+      : PROTO_SCHEME === 'primary'
+        ? { fill: b.primary ? 'selected' : undefined }
+        : PROTO_SCHEME === 'risk'
+          ? { fill: protoRole[b.kind] }
+          : { fill: b.fill };
+  const protoButton = (b: (typeof protoActions)[number]): ReactNode => (
+    <box key={b.key} marginLeft={CONTROL_GAP} flexShrink={0}>
+      <HeaderButton
+        width={protoButtonCells}
+        label={runsHidden(b.verbs) ? `${spinner} ${b.label}` : b.label}
+        cap={capFor(b.key)}
+        {...protoColors(b)}
+        live={b.live || runsHidden(b.verbs)}
+        colors={theme}
+        onPress={() => (runsHidden(b.verbs) ? setShownWindow('update') : pressButton(b.key))}
+      />
+    </box>
+  );
+  // PROTOTYPE H: where the shortcuts are, until the bar shows them.
+  const protoHint = (
+    <box flexGrow={1} justifyContent="center" flexDirection="row">
+      {keysPinned || alt ? null : (
+        <text wrapMode="none" fg={theme.muted}>
+          Hint: hold down alt
+        </text>
+      )}
+    </box>
+  );
+  // PROTOTYPE H: the Actions row has no card: it sits in line with the
+  // cards' contents, across both columns.
   const bottomCards = detail ? (
-    <Card
-      title="Actions"
-      rows={CARD_HEADER_ROWS}
-      focused={false}
-      gap={0}
-      colors={theme}
-      // PROTOTYPE H: where the shortcuts are, until the bar shows them.
-      bottomTitle={keysPinned || alt ? undefined : ' Hint: hold down alt '}
-      bottomAlign="center"
-    >
-      <box flexDirection="row" height={CARD_HEADER_ROWS} flexShrink={0}>
+    <>
+      <box
+        flexDirection="row"
+        height={CARD_HEADER_ROWS}
+        flexShrink={0}
+        paddingLeft={CARD_BORDER + CARD_PADDING}
+        paddingRight={CARD_BORDER + CARD_PADDING}
+      >
         <HeaderButton
           width={protoButtonCells}
           label="Rescan"
@@ -2282,22 +2340,29 @@ export function Dashboard({
           colors={theme}
           onPress={() => runRefresh('rescan')}
         />
-        <box flexGrow={1} />
-        {protoActions.map((b, n) => (
-          <box key={b.key} marginLeft={n === 0 ? 0 : CONTROL_GAP} flexShrink={0}>
-            <HeaderButton
-              width={protoButtonCells}
-              label={runsHidden(b.verbs) ? `${spinner} ${b.label}` : b.label}
-              cap={capFor(b.key)}
-              fill={b.fill}
-              live={b.live || runsHidden(b.verbs)}
-              colors={theme}
-              onPress={() => (runsHidden(b.verbs) ? setShownWindow('update') : pressButton(b.key))}
-            />
-          </box>
-        ))}
+        {docked ? (
+          // PROTOTYPE H: beside a docked side card the buttons split by
+          // column: the list's under the list, the subject's under the card.
+          <>
+            {protoActions.filter((b) => b.list).map(protoButton)}
+            {protoHint}
+            <box
+              flexDirection="row"
+              justifyContent="flex-end"
+              width={sideCells - CARD_FRAME_CELLS}
+              flexShrink={0}
+            >
+              {protoActions.filter((b) => !b.list).map(protoButton)}
+            </box>
+          </>
+        ) : (
+          <>
+            {protoHint}
+            {protoActions.map(protoButton)}
+          </>
+        )}
       </box>
-    </Card>
+    </>
   ) : null;
 
   // The Info sidebar's card, or its window where the screen is too narrow
@@ -2313,7 +2378,8 @@ export function Dashboard({
   const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), screen);
   const infoSize = infoFloats
     ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
-    : tableCardRows + (detail ? CARD_BORDER_ROWS + CARD_HEADER_ROWS : 0);
+    : // PROTOTYPE H: the Actions card spans both columns, so the side card ends with the list's.
+      tableCardRows;
   const lastInfoTop = Math.max(0, infoView.length - infoSize);
   const infoFirst = Math.min(infoTop, lastInfoTop);
   const infoScroll = scrollable(
@@ -2390,7 +2456,6 @@ export function Dashboard({
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
               {topCards}
-              {bottomCards}
             </box>
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
               <box flexShrink={0}>
@@ -2420,11 +2485,9 @@ export function Dashboard({
             </box>
           </box>
         ) : (
-          <>
-            {topCards}
-            {bottomCards}
-          </>
+          topCards
         )}
+        {bottomCards}
         {split.drawer > 0 ? (
           <Drawer
             view={drawer.view}

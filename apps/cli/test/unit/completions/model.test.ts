@@ -8,6 +8,8 @@ import {
   BUNDLE_NAME_LOOKUP,
   BUNDLE_VERBS,
   COMPLETABLE_COMMANDS,
+  DISABLED_PLUGIN_LOOKUP,
+  ENABLED_PLUGIN_LOOKUP,
   GLOBAL_FLAGS,
   nounFlags,
   nounVerbFlags,
@@ -123,7 +125,21 @@ describe('completionModel', () => {
       'update',
       'diff',
     ]);
-    expect(model.lookups).toEqual([BUNDLE_NAME_LOOKUP]);
+  });
+
+  // ADR 0099, #696: each verb completes the ids it can act on, so the two
+  // verbs never share a lookup.
+  it('plugins holds disable and enable, the enabled ids after disable and the disabled after enable', () => {
+    const verbs = (head('plugins') as VerbNounNode).verbs;
+    expect(verbs.map((v) => [v.word, v.names, v.flags])).toEqual([
+      ['disable', ENABLED_PLUGIN_LOOKUP, ['--dry-run', '--json']],
+      ['enable', DISABLED_PLUGIN_LOOKUP, ['--dry-run', '--json']],
+    ]);
+    expect(model.lookups).toEqual([
+      ENABLED_PLUGIN_LOOKUP,
+      DISABLED_PLUGIN_LOOKUP,
+      BUNDLE_NAME_LOOKUP,
+    ]);
   });
 
   it('each shell noun offers the shells, and no other noun does', () => {

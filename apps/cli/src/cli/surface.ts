@@ -535,6 +535,64 @@ export const BUNDLE_VERBS: readonly BundleVerb[] = [
   },
 ];
 
+/** The verbs of `macup plugins`. */
+export type PluginsVerbName = 'disable' | 'enable';
+
+/** A verb of `macup plugins`, named by {@link PluginsVerbName}. */
+export interface PluginsVerb extends NounVerb {
+  readonly name: PluginsVerbName;
+}
+
+/** The lookup that lists the plugin ids `plugins disable` can turn off: every enabled one. */
+export const ENABLED_PLUGIN_LOOKUP: NameLookup = {
+  id: 'enabled_plugins',
+  argv: ['plugins', 'disable', '--names'],
+};
+
+/** The lookup that lists the plugin ids `plugins enable` can turn on: every disabled one. */
+export const DISABLED_PLUGIN_LOOKUP: NameLookup = {
+  id: 'disabled_plugins',
+  argv: ['plugins', 'enable', '--names'],
+};
+
+// The ids are checked by the verb, not by citty, so a missing one is refused
+// with the valid ids named, and `--names` runs with none.
+const pluginsVerbArgs = (action: string): ArgsDef => ({
+  ids: { type: 'positional', required: false, description: `The plugin ids to ${action}.` },
+  'dry-run': {
+    type: 'boolean',
+    description: 'Print the edit to the applist, and write nothing.',
+  },
+  json: { type: 'boolean', description: 'Emit the ids changed as JSON instead of text.' },
+});
+
+const PLUGINS_NAMES_ARG = {
+  type: 'boolean',
+  description: 'Print one plugin id per line, for the shells.',
+} as const;
+
+/**
+ * The verbs of `macup plugins`, which edit `plugins.disabled` in the applist
+ * (ADR 0099). Each completes the ids it can act on: the enabled ones after
+ * `disable`, the disabled ones after `enable`.
+ */
+export const PLUGINS_VERBS: readonly PluginsVerb[] = [
+  {
+    name: 'disable',
+    description: 'Turn plugins off on every surface, by listing them in plugins.disabled',
+    args: pluginsVerbArgs('disable'),
+    hidden: { names: PLUGINS_NAMES_ARG },
+    names: ENABLED_PLUGIN_LOOKUP,
+  },
+  {
+    name: 'enable',
+    description: 'Turn disabled plugins back on, by taking them out of plugins.disabled',
+    args: pluginsVerbArgs('enable'),
+    hidden: { names: PLUGINS_NAMES_ARG },
+    names: DISABLED_PLUGIN_LOOKUP,
+  },
+];
+
 /**
  * The stand-alone commands, and the single source for their descriptions. Help,
  * the shells' completions, and the docs reference all project from this list, so
@@ -580,7 +638,12 @@ export const TOP_LEVEL_COMMANDS: readonly TopLevelCommand[] = [
     args: SELF_UPDATE_ARGS,
   },
   { name: 'config', description: 'Show config path, schema, and pin/skip counts' },
-  { name: 'plugins', description: 'List built-in plugins and their availability' },
+  {
+    name: 'plugins',
+    description: 'List built-in plugins and their availability, or disable and enable them',
+    argHint: '[disable|enable]',
+    verbs: PLUGINS_VERBS,
+  },
   { name: 'cleanup', description: 'Delete all backup files, after you confirm' },
   { name: 'restore', description: 'Pick a backup and restore the applist from it' },
   {

@@ -15,6 +15,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { LogLevels, consola } from 'consola';
 import { describe, expect, it } from 'vitest';
+import type { CliDeps } from '../../../src/cli/types';
+import { runPluginsToggle } from '../../../src/commands/plugins';
+import { ErrUsage } from '../../../src/errors';
 import { runMain } from '../../fixtures/run-main';
 
 const APPLIST = [
@@ -88,11 +91,15 @@ describe('macup plugins disable and enable (ADR 0099)', () => {
     const box = sandbox();
 
     const run = await box.run(['disable', ...ids]);
+    const refusal = runPluginsToggle('disable', { _: ids }, {} as CliDeps);
 
     expect(run.code).toBe(1);
     expect(run.stderr).toContain(message);
     expect(run.stderr).toContain('brew, npm, pnpm, pip, go, cargo, appstore, xcode, system');
     expect(box.text()).toBe(APPLIST);
+    // Refused before any dependency is touched, so none is needed.
+    await expect(refusal).rejects.toBeInstanceOf(ErrUsage);
+    await expect(refusal).rejects.toMatchObject({ exitCode: 1 });
   });
 
   // A first run has no applist at the default path, or one with no keys yet.

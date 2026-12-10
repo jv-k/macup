@@ -1,11 +1,11 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
-"  9 PLUGINS  ‹2 NPM ↓1  PNPM  PIP  GO  CARGO  APP STORE   3›        macup   Refresh   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+"  MACUP  9 PLUGINS  NPM                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+       ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                  ╭───────────╮    
+    ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
+ ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ─────────┴───────────┴──╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
- │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -29,14 +29,14 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
-"  9 PLUGINS  ‹1 BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›   macup   Refresh   Info   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+"  MACUP  9 PLUGINS  NPM                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+       ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                       ╭───────────╮╭──────╮    
+    ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                    │ + BUNDLES ││ INFO │    
+ ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ──────────────┴───────────┴┴──────┴──╮ 
  │      SEARCH NPM  prettier                                                                                        │ 
  │ ❯   prettier                Prettier is an opinionated code formatter                                              │ 
  │     eslint-config-prettier  Turns off rules that conflict with Prettier                                            │ 
  │     typescript              Tracked                                                                                │ 
- │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -57,14 +57,14 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-"  9 PLUGINS  ALL ↓5  BREW ↓1  NPM ↓1  PNPM  PIP  GO  CARGO   4›     macup   Refresh   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Search ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+"  MACUP  9 PLUGINS  ALL                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮             ╭───────────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›          │ + BUNDLES │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ────┴───────────┴──╮ 
  │      SEARCH  Which plugin?                                                                                       │ 
  │ ❯   brew formulas                                                                                                  │ 
  │     brew casks                                                                                                     │ 
  │     npm                                                                                                            │ 
- │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 

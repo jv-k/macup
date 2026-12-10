@@ -67,9 +67,13 @@ export const GLYPHS = {
   /** Where a rule across a box meets its left side and its right side (#560). */
   joinLeft: '├',
   joinRight: '┤',
+  /** Where a folder tab's side meets the package card's top edge (layout H). */
+  joinUp: '┴',
+  /** The button that closes a window or quits, in the top bar and every window's top edge (layout H). */
+  close: '✕',
   /** The thumb on a card's scroll track, heavier than the side it runs along (#445). */
   thumb: '┃',
-  /** Either end of a top bar that hides tabs, before the count it hides: `‹2` and `3›`. */
+  /** Either end of a tab row that hides tabs, before the count it hides: `‹2` and `3›`. */
   overflowLeft: '‹',
   overflowRight: '›',
   /** The thin brackets either side of a key cap where the theme gives the

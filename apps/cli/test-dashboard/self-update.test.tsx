@@ -30,13 +30,13 @@ const topBar = (view: Awaited<ReturnType<typeof renderDashboard>>): string =>
 describe("macup's own update", () => {
   // Catches a button that shows before the check answers, sits out of its
   // place, or is not the theme's orange.
-  it('shows Update macup in the warning colour, before Refresh, once a newer macup is out', async () => {
+  it('shows Update macup in the warning colour, before Shortcuts, once a newer macup is out', async () => {
     const view = await renderDashboard(200, 30, NEWER);
     try {
       expect(topBar(view)).not.toContain('Update macup');
       await view.answer();
-      expect(topBar(view)).toMatch(
-        new RegExp(` macup ${GLYPHS.pillPoint} {2}Update macup {3}Refresh {3}Info `),
+      expect(topBar(view)).toContain(
+        ` Update macup ${GLYPHS.pillRight} ${GLYPHS.pillLeft} Shortcuts `,
       );
       // Monokai Modern's background on its orange.
       expect(view.styleOf(BUTTON)).toEqual([
@@ -55,7 +55,7 @@ describe("macup's own update", () => {
     const view = await renderDashboard(200, 30, options);
     try {
       await view.answer();
-      expect(topBar(view)).toMatch(new RegExp(` macup ${GLYPHS.pillPoint} {2}Refresh `));
+      expect(topBar(view)).toContain(' Shortcuts ');
       expect(view.captureCharFrame()).not.toContain('Update macup');
     } finally {
       await view.dispose();
@@ -113,8 +113,8 @@ describe("macup's own update", () => {
     const view = await renderDashboard(80, 30, NEWER);
     try {
       await view.answer();
-      // Doctor's key stays, and Update macup's is kept next (`WINDOW_BUTTONS_KEPT`).
-      expect(topBar(view)).toMatch(/ M {3}D {3}S {2}$/);
+      // The keys fit where the words do not, Update macup's first.
+      expect(topBar(view)).toContain(` M ${GLYPHS.pillRight} ${GLYPHS.pillLeft} R `);
       expect(view.styleOf(' M ')[0]).toMatchObject({ fg: '#2d2a2e', bg: '#fc9867' });
     } finally {
       await view.dispose();

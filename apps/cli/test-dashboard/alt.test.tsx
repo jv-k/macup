@@ -5,10 +5,11 @@
 // test/unit/dashboard/keymap.test.ts.
 
 import { describe, expect, it } from 'bun:test';
+import { GLYPHS } from '../src/ui/theme';
 import { TAB, openTab, renderDashboard } from './harness';
 
 describe('the Alt key caps', () => {
-  // Catches a tab, a top bar button or a menu entry without its cap, an Alt
+  // Catches a tab, BUNDLES and INFO included, a top bar button or a menu entry without its cap, an Alt
   // chord that does not act as its key, and caps a key without Alt leaves on.
   it('shows each key while Alt is held, acts on Alt with a key, and drops the caps on a key without Alt', async () => {
     const view = await renderDashboard(200, 60, { kitty: true });
@@ -18,7 +19,9 @@ describe('the Alt key caps', () => {
       await view.alt(true);
       const held = view.captureCharFrame();
       expect(held).toContain(' 3  NPM');
-      expect(held).toContain(' ?  Help');
+      expect(held).toContain(' b  + BUNDLES');
+      expect(held).toContain(' I  INFO');
+      expect(held).toContain(` ? ${GLYPHS.pillLeft} Help`);
       expect(held).toContain(' u  Update 1 package');
 
       view.hold();

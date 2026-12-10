@@ -58,7 +58,7 @@ describe('verbs', () => {
       const frame = view.captureCharFrame();
       const cursorRow = frame.split('\n').find((line) => line.includes(GLYPHS.cursor));
 
-      expect(frame).toContain('Showing from all plugins');
+      expect(frame).toContain('All installed');
       expect(cursorRow).toContain('typescript');
       expect(cursorRow).toContain('Updating');
       await view.answer();

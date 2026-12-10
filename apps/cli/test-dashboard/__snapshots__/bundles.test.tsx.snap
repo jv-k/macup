@@ -1,9 +1,10 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, counts and state, and the strip follows the cursor 1`] = `
-"  9 PLUGINS  ‹6 CARGO  APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+"  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ 
  │     Bundle                                             Source    Packages  Installed  Outdated  State              │ 
  │ ❯   base                                               file      2         2/2        ↑1        ○ Not adopted      │ 
  │     cli                                                file      3         3/3        ↑1        ○ Not adopted      │ 
@@ -15,7 +16,6 @@ exports[`bundles tab lists each bundle with its source, counts and state, and th
  │     team                                               file      2         1/2                  ! Moved +1 −1      │ 
  │     web                                                file      4         3/4        ↑2        ○ Not adopted      │ 
  │     web-dev                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
@@ -35,9 +35,10 @@ exports[`bundles tab lists each bundle with its source, counts and state, and th
 `;
 
 exports[`bundles tab opens a bundle on Enter, lists its own packages, and goes back on Escape 1`] = `
-"  9 PLUGINS  ‹7 APP STORE  XCODE ↓1  SYSTEM ↓2  BUNDLES      macup   Refresh   Info   Doctor   System   Help   About  
-                                                                                                                        
- ╭─ Bundles ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
+"  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                    ╭───────────╮╭──────╮    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›                 │ + BUNDLES ││ INFO │    
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Bundles ──────────╯           ╰┴──────┴──╮ 
  │     Name                                              Target         Installed  Latest     Pin     State           │ 
  │ ❯   git                                               brew formulas  2.40.0     2.43.0             ↓ Outdated      │ 
  │     ripgrep                                           brew formulas  14.0.0                        ✔ Current       │ 
@@ -45,7 +46,6 @@ exports[`bundles tab opens a bundle on Enter, lists its own packages, and goes b
  │     typescript                                        npm            5.3.3      5.4.0      5.3     ↓ Outdated      │ 
  │     prettier                                          npm                                          • Not installed │ 
  │     eslint                                            npm            9.39.2     10.2.0             ↓ Outdated      │ 
- │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 

@@ -15,15 +15,7 @@
 import type { ColorInput, MouseEvent } from '@opentui/core';
 import { type ReactNode, useRef } from 'react';
 import { GLYPHS } from '../ui/theme';
-import {
-  CARD_BORDER,
-  CARD_BORDER_ROWS,
-  CARD_PADDING,
-  DIVIDER_ROWS,
-  TITLE_GAP,
-  WHEEL_ROWS,
-  spaces,
-} from './layout';
+import { CARD_BORDER, CARD_PADDING, DIVIDER_ROWS, TITLE_GAP, WHEEL_ROWS, spaces } from './layout';
 import type { Palette } from './pill';
 import { type Thumb, thumb, topForDrag } from './scrollbar';
 
@@ -64,21 +56,26 @@ export const scrollable = (
   },
 });
 
-/** One cell of the right side: a corner, a divider's join, the plain side, the track, or the thumb. */
+/**
+ * One cell of the right side: a corner, a divider's join, the plain side,
+ * the track, or the thumb. `top` is the rows of top edge the card draws: none
+ * under the folder tabs, which draw it.
+ */
 function sideCell(
   row: number,
   rows: number,
   divider: number | undefined,
   track: Track | undefined,
   at: Thumb | undefined,
+  top: number,
 ) {
-  if (row === 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
+  if (row === 0 && top > 0) return { glyph: GLYPHS.cornerTopRight, part: 'side' as const };
   if (row === rows - 1) return { glyph: GLYPHS.cornerBottomRight, part: 'side' as const };
-  if (divider !== undefined && row === CARD_BORDER + divider) {
+  if (divider !== undefined && row === top + divider) {
     return { glyph: GLYPHS.joinRight, part: 'side' as const };
   }
   if (track === undefined || at === undefined) return { glyph: GLYPHS.side, part: 'side' as const };
-  const cell = row - 1 - track.offset;
+  const cell = row - top - track.offset;
   if (cell < 0 || cell >= track.size) return { glyph: GLYPHS.side, part: 'side' as const };
   return cell >= at.start && cell < at.start + at.cells
     ? { glyph: GLYPHS.thumb, part: 'thumb' as const }
@@ -88,6 +85,7 @@ function sideCell(
 /** The card's right side, drawn cell by cell so the scroll track can sit in it. */
 function Side({
   rows,
+  top,
   border,
   divider,
   track,
@@ -95,6 +93,8 @@ function Side({
   colors,
 }: {
   rows: number;
+  /** Rows of top edge the card draws. */
+  top: number;
   border: ColorInput | undefined;
   divider: number | undefined;
   track: Track | undefined;
@@ -105,7 +105,9 @@ function Side({
   // Where a drag on the thumb started: the row pressed and the view then.
   const pressed = useRef<{ y: number; from: number } | undefined>(undefined);
   const drag = mouse?.drag;
-  const cells = Array.from({ length: rows }, (_, row) => sideCell(row, rows, divider, track, at));
+  const cells = Array.from({ length: rows }, (_, row) =>
+    sideCell(row, rows, divider, track, at, top),
+  );
   return (
     <box flexDirection="column" width={1} flexShrink={0}>
       {cells.map(({ glyph, part }, row) => (
@@ -141,7 +143,7 @@ function Side({
 }
 
 /** A card's border colour: the accent when it is focused, the muted colour when not. */
-const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined =>
+export const borderColor = (focused: boolean, colors: Palette): ColorInput | undefined =>
   focused ? colors.accent : colors.muted;
 
 /**
@@ -179,9 +181,11 @@ function Divider({
  * A card `rows` rows tall inside its border, `gap` blank rows below what is
  * above it. Its `title` sits in the top edge. `focused` draws the border in
  * the accent colour. `divider` names the row inside the border a
- * {@link Divider} takes, which the right side joins.
+ * {@link Divider} takes, which the right side joins. An `openTop` card draws
+ * no top edge, because the folder tabs over it draw that edge (layout H).
  */
 export function Card({
+  openTop = false,
   title,
   titleColor,
   focused,
@@ -195,6 +199,8 @@ export function Card({
   colors,
   children,
 }: {
+  /** Whether the folder tabs over the card draw its top edge, so it draws none. */
+  openTop?: boolean;
   title?: string | undefined;
   titleColor?: ColorInput | undefined;
   focused: boolean;
@@ -213,10 +219,11 @@ export function Card({
 }): ReactNode {
   const border = borderColor(focused, colors);
   const wheel = mouse?.wheel;
+  const top = openTop ? 0 : CARD_BORDER;
   return (
     <box
       flexDirection="row"
-      height={rows + CARD_BORDER_ROWS}
+      height={rows + top + CARD_BORDER}
       marginTop={gap}
       flexShrink={0}
       {...(onMouseDown === undefined ? {} : { onMouseDown })}
@@ -233,7 +240,7 @@ export function Card({
       <box
         flexGrow={1}
         flexDirection="column"
-        border={['top', 'left', 'bottom']}
+        border={openTop ? ['left', 'bottom'] : ['top', 'left', 'bottom']}
         borderStyle="rounded"
         borderColor={border}
         paddingLeft={padding}
@@ -249,7 +256,8 @@ export function Card({
         {children}
       </box>
       <Side
-        rows={rows + CARD_BORDER_ROWS}
+        rows={rows + top + CARD_BORDER}
+        top={top}
         border={border}
         divider={divider}
         track={track}

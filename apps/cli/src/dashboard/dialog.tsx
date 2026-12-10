@@ -51,13 +51,12 @@ import {
   DIALOG_BUTTON_PADDING,
   DIALOG_BUTTON_ROWS,
   DIALOG_LIST_ROWS,
-  TITLE_GAP,
   spaces,
 } from './layout';
 import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitCell, fitWords } from './rows';
 import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-update';
-import { type Screen, altCapCells, contentBox, windowInner } from './size';
+import { type Screen, altCapCells, contentBox, windowInner, windowTitleCells } from './size';
 import { FloatingWindow } from './windows';
 
 /** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
@@ -162,7 +161,12 @@ function ConfirmDialog({
       0,
     ) + DIALOG_BUTTON_GAP;
   const box = contentBox(
-    Math.max(visualWidth(question), buttons, ...[...lines, ...notes].map(visualWidth)),
+    Math.max(
+      windowTitleCells(title),
+      visualWidth(question),
+      buttons,
+      ...[...lines, ...notes].map(visualWidth),
+    ),
     lines.length + notes.length * 2 + DIALOG_FRAME_ROWS,
     screen,
   );
@@ -361,7 +365,7 @@ export function ActionsMenu<E extends MenuEntry>({
   const ruled = (entry: E) => entry.id === 'uninstall';
   const box = contentBox(
     Math.max(
-      visualWidth(title) + 2 * TITLE_GAP,
+      windowTitleCells(title),
       ...entries.map((e) => altCapCells(capOf(e)) + visualWidth(e.label) + 2 * BUTTON_PADDING),
     ),
     entries.length + entries.filter(ruled).length,

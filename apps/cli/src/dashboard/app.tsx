@@ -121,6 +121,7 @@ import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
+import { CrumbBar } from './crumb-bar';
 import {
   ActionsMenu,
   SelfUpdateDialog,
@@ -130,6 +131,7 @@ import {
 } from './dialog';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
 import { type DrawerView, useDrawer } from './drawer';
+import { FolderTabs } from './folder-tabs';
 import { HintLine } from './help';
 import {
   type InfoCache,
@@ -164,16 +166,18 @@ import {
 } from './keymap';
 import {
   ACTIVITY_ROWS,
+  CARD_BORDER,
   CARD_BORDER_ROWS,
   CARD_FRAME_CELLS,
   CARD_HEADER_ROWS,
   CONTROL_GAP,
   DOUBLE_CLICK_MS,
+  FOLDER_ROWS,
   GLYPH_CELLS,
   GLYPH_GAP,
+  HINT_ROWS,
   INFO_GAP,
   LABEL_GAP,
-  PLUGIN_COUNT_MIN_WIDTH,
   SCREEN_PADDING,
   TABLE_HEAD_ROWS,
   TAG_GAP,
@@ -237,7 +241,7 @@ import {
   windowInner,
 } from './size';
 import type { StarOutcome } from './star';
-import { HeaderButton, Segments, TabBar, headerButtonCells, segmentCells } from './tab-bar';
+import { HeaderButton, Segments, headerButtonCells, segmentCells } from './tab-bar';
 import { ALL_TAB, BUNDLES_TAB, type Tab } from './tabs';
 import { useThemeCycle } from './theme-cycle';
 import { ThemeFlash } from './theme-flash';
@@ -336,35 +340,42 @@ function palette(colors: Readonly<Record<Role, string>>): Palette {
   return out as Palette;
 }
 
+/** The Shortcuts toggle's word in the top bar, which has no key of its own (layout H). */
+const SHORTCUTS = 'Shortcuts';
+
 /**
- * The top bar's window buttons in the order it draws them (#533), and the
- * key each sends when clicked, as the key map routes it. A narrow bar shows
+ * The top bar's buttons in the order it draws them (#533, layout H), and the
+ * key each sends when clicked, as the key map routes it. Shortcuts and the
+ * close button have no key, so their cap is their word. A narrow bar shows
  * the keys alone, and keeps them in {@link WINDOW_BUTTONS_KEPT} order.
  */
 const WINDOW_BUTTONS = [
   // Shown only while a newer macup is out (ADR 0098).
   [SELF_UPDATE_LABEL, SELF_UPDATE_KEY],
+  [SHORTCUTS, SHORTCUTS],
   ['Refresh', REFRESH_KEY],
-  ['Info', INFO_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
   ['Help', WINDOW_KEYS.help],
   ['About', WINDOW_KEYS.about],
+  [GLYPHS.close, GLYPHS.close],
 ] as const satisfies readonly (readonly [label: string, cap: string])[];
 
 /**
  * The order a narrow top bar keeps its buttons in, the one kept longest
- * first: Doctor stays, then Update macup while it shows (ADR 0098), Info
- * drops first, then Refresh (#497, #677).
+ * first: the close button stays, as the way out for a mouse, then Doctor,
+ * then Update macup while it shows (ADR 0098). Refresh drops next to last
+ * (#497, #677), and Shortcuts first, since Alt shows the shortcuts too.
  */
 const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
+  GLYPHS.close,
   'Doctor',
   SELF_UPDATE_LABEL,
   'System',
   'Help',
   'About',
   'Refresh',
-  'Info',
+  SHORTCUTS,
 ];
 
 /** How long Copy to clipboard reads `✔ Copied` after it copies, in milliseconds. */
@@ -372,6 +383,8 @@ const COPIED_MS = 2000;
 
 /** What a click on the skip question's buttons sends the wizard, as its keys do (#673). */
 const KEY_YES: WizardKey = { name: 'y' };
+/** What a click on the wizard's `✕` sends it: q, which asks whether to skip the setup. */
+const KEY_QUIT: WizardKey = { name: 'q' };
 const KEY_NO: WizardKey = { name: 'n' };
 
 /** The verbs whose run opens in the Update window rather than the drawer (#446). */
@@ -897,6 +910,9 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
+  // The Shortcuts toggle (layout H): while it is on, the shortcuts bar stays
+  // shown. While it is off, the bar shows only while Alt is held.
+  const [shortcutsOn, setShortcutsOn] = useState(true);
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -1017,7 +1033,7 @@ export function Dashboard({
   // The Info sidebar shows the selection (#497, #561): the row at a package
   // table's cursor, the package at an open bundle's, or the search result
   // highlighted. `hasInfo` decides where it has something to show, once for
-  // alt+I, through the mode, and the Info button alike (#597).
+  // alt+I, through the mode, and the INFO tab alike (#597).
   // It docks where the screen has room for it and floats where it does not.
   // It works out the info command of its package, shows it, then runs it,
   // once a session for each package. A step that lands after the selection
@@ -1365,6 +1381,8 @@ export function Dashboard({
         return clearFilter();
       case 'open-tab':
         return openTab(action.index);
+      case 'open-bundles':
+        return openTab(tabs.findIndex((t) => t.id === BUNDLES_TAB));
       case 'theme':
         return themes.step(action.step);
       case 'move':
@@ -1612,7 +1630,9 @@ export function Dashboard({
       (onBundles ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0)
     : overlayRows(fit, split.table);
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
-  // The package card's title: what the card shows, and where a longer list is.
+  // The package card's title, in its top edge between the folder tabs: what
+  // the card shows, and where a longer list is. A plugin tab's card has none,
+  // because the breadcrumb names the tab (layout H).
   const cardTitle = overlay
     ? 'Search'
     : onBundles
@@ -1621,9 +1641,7 @@ export function Dashboard({
             ? `Bundles ${counter(bundleFirst + 1, bundleFirst + bundlePage, bundleLength)}`
             : 'Bundles'
         }${bundleOpen || filter.value === '' ? '' : `  Filter: ${filter.value}`}`
-      : tabId === ALL_TAB
-        ? 'Showing from all plugins'
-        : `${label} packages`;
+      : undefined;
   // The header's right end: the filter, the two update buttons, and the
   // cursor's place in the list, which hides when the header has no room for it.
   const filterText = filter.value !== '' ? `Filter: ${filter.value}` : '';
@@ -1787,14 +1805,38 @@ export function Dashboard({
     ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
     : detailStrip({ row: rows[at], marked: marks.marked.size, width: tableContent, colors: theme });
 
-  // The package card and the Selected card under it.
+  // The folder tabs, the package card they open into, and the Selected card under it.
   const cards = (
     <>
-      <Card
+      <FolderTabs
+        tabs={tabs}
+        marks={tabs.map((t) =>
+          t.id === BUNDLES_TAB
+            ? loadMark(bundleState.step === 'loading')
+            : tabMark(t.id, plugins, tracked, checks),
+        )}
+        selected={selected}
+        width={inner - sideRoom}
+        badges={fit.badges}
+        focused={!scrolling}
+        alt={alt}
+        spinner={spinner}
         title={cardTitle}
+        // The INFO tab opens Info where its key opens it, docked or floating.
+        info={infoHere}
+        colors={theme}
+        onOpen={openTab}
+        onInfo={(event) => {
+          // Info shows beside the search results, so its click is not one
+          // outside them that closes them (#561).
+          event.stopPropagation();
+          pressButton(INFO_KEY);
+        }}
+      />
+      <Card
+        openTop
         focused={!scrolling}
         rows={cardRows}
-        gap={fit.barGap}
         onMouseDown={keepLayer}
         colors={theme}
         {...(table
@@ -1973,7 +2015,8 @@ export function Dashboard({
       title={infoTitle}
       focused={false}
       rows={infoSize}
-      gap={fit.barGap}
+      // Level with the package card's top edge, the folder tabs' last row.
+      gap={FOLDER_ROWS - CARD_BORDER}
       colors={theme}
       {...infoScroll}
     >
@@ -1995,21 +2038,24 @@ export function Dashboard({
         paddingRight={SCREEN_PADDING}
         onMouseDown={closeLayer}
       >
-        <TabBar
-          tabs={tabs}
-          plugins={plugins.length}
-          short={width < PLUGIN_COUNT_MIN_WIDTH}
-          marks={tabs.map((t) =>
-            t.id === BUNDLES_TAB
-              ? loadMark(bundleState.step === 'loading')
-              : tabMark(t.id, plugins, tracked, checks),
-          )}
-          selected={selected}
-          width={inner}
-          badges={fit.badges}
+        <CrumbBar
+          crumbs={[
+            { text: 'MACUP', fill: theme.accent },
+            ...(onBundles
+              ? [
+                  {
+                    // Every bundle read, whatever the filter keeps.
+                    text: `${bundleState.step === 'done' ? `${bundleState.entries.length} ` : ''}BUNDLES`,
+                    fill: theme.pillSelected ?? theme.selection,
+                  },
+                ]
+              : [
+                  { text: `${plugins.length} PLUGINS`, fill: theme.muted },
+                  { text: label, fill: theme.pillSelected ?? theme.selection },
+                ]),
+          ]}
           buttons={WINDOW_BUTTONS.filter(
-            ([, cap]) =>
-              (cap !== INFO_KEY || infoHere) && (cap !== SELF_UPDATE_KEY || newer !== undefined),
+            ([, cap]) => cap !== SELF_UPDATE_KEY || newer !== undefined,
           ).map(([label, cap]) => ({
             label,
             cap,
@@ -2017,18 +2063,22 @@ export function Dashboard({
             ...(cap === REFRESH_KEY ? { live: !busy } : {}),
             // Update macup calls for a press, and waits for a verb (ADR 0098).
             ...(cap === SELF_UPDATE_KEY ? { call: true, live: selfUpdates(mode) } : {}),
+            ...(cap === SHORTCUTS ? { on: shortcutsOn } : {}),
             onPress: (event: MouseEvent) => {
-              // Info shows beside the search results, so its click is
-              // not one outside them that closes them (#561).
-              if (cap === INFO_KEY) event.stopPropagation();
-              pressButton(cap);
+              // The toggle changes only how the screen looks, so its click
+              // is not one outside the search results that closes them.
+              if (cap === SHORTCUTS) {
+                event.stopPropagation();
+                setShortcutsOn((on) => !on);
+              } else if (cap === GLYPHS.close) onQuit();
+              else pressButton(cap);
             },
           }))}
           keep={WINDOW_BUTTONS_KEPT}
+          width={inner}
           alt={alt}
           roundPills={roundPills}
           colors={theme}
-          onOpen={openTab}
         />
         {infoDocked ? (
           <box flexDirection="row" flexShrink={0}>
@@ -2064,13 +2114,17 @@ export function Dashboard({
             colors={theme}
           />
         )}
-        <HintLine
-          hints={hints}
-          width={inner}
-          roundPills={roundPills}
-          colors={theme}
-          onPress={pressHint}
-        />
+        {shortcutsOn || alt ? (
+          <HintLine
+            hints={hints}
+            width={inner}
+            roundPills={roundPills}
+            colors={theme}
+            onPress={pressHint}
+          />
+        ) : (
+          <box height={HINT_ROWS} flexShrink={0} />
+        )}
       </box>
       {openWizard !== undefined && firstRun !== undefined ? (
         <>
@@ -2083,6 +2137,7 @@ export function Dashboard({
             spinner={spinner}
             screen={screen}
             colors={theme}
+            onClose={() => wizardHook.key(KEY_QUIT)}
           />
           {openWizard.asking === undefined ? null : (
             <SkipSetupDialog

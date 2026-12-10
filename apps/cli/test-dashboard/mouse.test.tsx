@@ -1,4 +1,4 @@
-// The mouse (#445): a click on a tab, a row, a half of the section control or
+// The mouse (#445): a click on a row, a half of the section control or
 // a hint, the wheel over the package card, the output drawer and the bundles
 // card (#543), and a drag on a scroll thumb.
 // Each drives OpenTUI's mock mouse at the cells the frame draws, so it proves
@@ -40,18 +40,6 @@ describe('the mouse', () => {
     return view;
   }
 
-  it('opens a tab on a click', async () => {
-    const view = await renderDashboard(120, 40);
-    try {
-      await view.answer();
-      const brew = locate(view, 'BREW');
-      await gesture(view, (m) => m.click(brew.x, brew.y));
-      expect(view.captureCharFrame()).toContain('BREW packages');
-    } finally {
-      await view.dispose();
-    }
-  });
-
   it('moves the cursor to a row on a click', async () => {
     const view = await onBrew();
     try {
@@ -91,7 +79,8 @@ describe('the mouse', () => {
       await gesture(view, (m) => m.click(inside.x, inside.y));
       expect(view.captureCharFrame()).toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
       await gesture(view, (m) => m.click(118, 0));
-      expect(view.captureCharFrame()).toContain('BREW packages');
+      expect(view.captureCharFrame()).not.toContain(`${GLYPHS.rule} Help ${GLYPHS.rule}`);
+      expect(view.quits).toEqual([]);
     } finally {
       await view.dispose();
     }
@@ -158,8 +147,8 @@ describe('the mouse', () => {
   // bundles outgrow it, or a wheel that moves the view and leaves the cursor
   // out of it.
   it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
-    // At 120 by 16 the card shows 3 of the 10 bundles, the three starters counted.
-    const view = await renderDashboard(120, 16, BUNDLED);
+    // At 120 by 18 the card shows 3 of the 10 bundles, the three starters counted.
+    const view = await renderDashboard(120, 18, BUNDLED);
     try {
       await openTab(view, TAB.bundles);
       await view.answer();

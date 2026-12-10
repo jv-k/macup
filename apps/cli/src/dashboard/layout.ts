@@ -36,9 +36,6 @@ export const DIVIDER_ROWS = 1;
 /** Blank rows between two stacked cards, while the height allows them. */
 export const CARD_GAP = 1;
 
-/** Blank rows between the top bar and the first card, while the height allows them. */
-export const BAR_GAP = 1;
-
 /** Rows the package card's header takes: the section control, the filter and the counter. */
 export const CARD_HEADER_ROWS = 1;
 
@@ -54,6 +51,9 @@ export const TAG_GAP = 1;
 
 /** Cells of padding either side of a tag's word, inside its fill. */
 export const TAG_PADDING = 1;
+
+/** Cells between the `✕` in a window's top edge and its right side, the corner included. */
+export const CLOSE_INSET = 2;
 
 /** Cells between two controls in a row: the header's buttons, its filter and its counter. */
 export const CONTROL_GAP = 1;
@@ -78,9 +78,6 @@ export const SHADOW_OFFSET_ROWS = 1;
 
 /** The widest a large window grows: Update, Doctor and Help (#446). */
 export const BIG_WINDOW_MAX_WIDTH = 108;
-
-/** Rows kept free between the top bar and a large window (#446). */
-export const BIG_WINDOW_TOP_GAP = 1;
 
 /** Rows a large window keeps free above the activity line, for its shadow. */
 export const BIG_WINDOW_FOOT_GAP = 1;
@@ -136,18 +133,6 @@ export const DIALOG_BUTTON_PADDING = 1;
 /** The packages a confirm dialog lists before it says how many more there are. */
 export const DIALOG_LIST_ROWS = 8;
 
-/** Terminal columns below which the top bar's plugin count shows only its number (#445). */
-export const PLUGIN_COUNT_MIN_WIDTH = 100;
-
-/**
- * The most of the top bar the buttons' words may take (#547). Up to this
- * share the tabs clip behind the arrows to make room for the words. Past it
- * the tabs keep their room and the buttons show their key caps, so the words
- * show at 120 columns and not at 100. Half, since Refresh joined the window
- * buttons (#677).
- */
-export const BUTTON_WORDS_SHARE = 1 / 2;
-
 /** The Info sidebar's share of the terminal's width (#497, #566). */
 export const INFO_SHARE = 0.41;
 
@@ -189,9 +174,8 @@ export const ALT_CAP_PADDING = 1;
 export const ALT_CAP_GAP = 1;
 
 /**
- * Cells between two tabs in the top bar, past the {@link TAB_PADDING} every
- * tab keeps either side of its label. That padding already parts the tabs,
- * so the bar adds none of its own.
+ * Cells between two folder tabs. Each tab's own sides part it from the
+ * next, so the row adds none.
  */
 export const TAB_GAP = 0;
 
@@ -201,7 +185,7 @@ export const PILL_PADDING = 1;
 /** Cells each end of a pill takes: a round cap, or a square pill's blank end. */
 export const PILL_CAP = 1;
 
-/** Cells between a clipped top bar's overflow arrow, `‹N` or `N›`, and the tab beside it. */
+/** Cells between a clipped tab row's overflow count, `‹N` or `N›`, and the tab beside it. */
 export const CLIP_GAP = 1;
 
 /** Cells between two table columns. */
@@ -264,8 +248,17 @@ export const SCROLL_CONTEXT = 2;
 /** Rows the table's column heads take. */
 export const TABLE_HEAD_ROWS = 1;
 
-/** Rows the top bar takes: the plugin count, the tabs and the buttons. */
+/** Rows the top bar takes: the breadcrumb and the buttons (layout H). */
 export const TAB_BAR_ROWS = 1;
+
+/**
+ * Rows the folder tabs take (layout H): the tabs' tops, their labels, then
+ * the package card's top edge, which opens under the selected tab.
+ */
+export const FOLDER_ROWS = 3;
+
+/** Cells of the package card's top edge between its left corner and the first folder tab. */
+export const FOLDER_LEAD = 2;
 
 /** Rows the activity line takes under the table. */
 export const ACTIVITY_ROWS = 1;

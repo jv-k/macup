@@ -60,6 +60,9 @@ const GO_INFO: readonly FixtureEntry[] = [
 /** A card's or a window's title as its top edge draws it. */
 const titled = (title: string) => `─ ${title} ─`;
 
+/** The INFO tab as the folder tabs draw it, between its sides (layout H). */
+const INFO_TAB = '│ INFO │';
+
 /** The rows that draw a thumb in the screen's last column of cells but one, the sidebar's right edge. */
 const sideThumbRows = (view: View): number[] =>
   view
@@ -68,16 +71,15 @@ const sideThumbRows = (view: View): number[] =>
     .flatMap((line, y) => (line.trimEnd().endsWith(GLYPHS.thumb) ? [y] : []));
 
 describe('the Info sidebar (#497)', () => {
-  // Catches a sidebar that I or its button cannot open or close, one that
-  // leaves the Dashboard changed once closed, a command not drawn after its
-  // `$`, and a Plugin column kept beside the sidebar.
-  it('opens on I and on the Info button, with the command and its output, and closes the same ways', async () => {
-    // Wide enough for the buttons' words.
+  // Catches a sidebar that I or the INFO tab cannot open or close, one that leaves the Dashboard changed once closed, a command not
+  // drawn after its `$`, and a Plugin column kept beside the sidebar.
+  it('opens and closes on I and on the INFO tab, with the command and its output', async () => {
+    // Wide enough for the sidebar to dock.
     const view = await renderDashboard(200, 60);
     try {
       await view.answer();
       const dashboard = view.captureCharFrame();
-      const button = locate(view, ' Info ');
+      const tab = locate(view, INFO_TAB);
       expect(heads(view)).toContain('Plugin');
 
       await pressAlt(view, 'I');
@@ -90,9 +92,11 @@ describe('the Info sidebar (#497)', () => {
       await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(dashboard);
 
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await gesture(view, (m) => m.click(tab.x + 2, tab.y));
       expect(view.captureCharFrame()).toContain('$ brew info git');
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      // The tab stays while the sidebar docks, so a click closes it again.
+      const docked = locate(view, INFO_TAB);
+      await gesture(view, (m) => m.click(docked.x + 2, docked.y));
       expect(view.captureCharFrame()).toBe(dashboard);
     } finally {
       await view.dispose();
@@ -233,9 +237,9 @@ describe('the Info sidebar (#497)', () => {
     }
   });
 
-  // Catches I or the Info button doing nothing in an open bundle (#561), and
+  // Catches I or the INFO tab doing nothing in an open bundle (#561), and
   // a sidebar that keeps the first package's info after the cursor moves.
-  it("shows the info of an open bundle's package at the cursor, on I and on the Info button", async () => {
+  it("shows the info of an open bundle's package at the cursor, on I and on the INFO tab", async () => {
     const view = await renderDashboard(200, 60, BUNDLED);
     try {
       await openTab(view, TAB.bundles);
@@ -244,7 +248,7 @@ describe('the Info sidebar (#497)', () => {
       await toBundle(view, 'stack');
       await view.press(() => view.mockInput.pressEnter());
       const bundle = view.captureCharFrame();
-      const button = locate(view, ' Info ');
+      const tab = locate(view, INFO_TAB);
 
       await pressAlt(view, 'I');
       await view.answer();
@@ -258,18 +262,18 @@ describe('the Info sidebar (#497)', () => {
       await view.press(() => view.mockInput.pressArrow('up'));
       expect(view.captureCharFrame()).toBe(bundle);
 
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await gesture(view, (m) => m.click(tab.x + 2, tab.y));
       expect(view.captureCharFrame()).toContain('$ brew info git');
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(bundle);
     } finally {
       await view.dispose();
     }
   });
 
-  // Catches an Info button drawn over the bundle table, which selects no
+  // Catches an INFO tab drawn over the bundle table, which selects no
   // package (#561), and a sidebar there left showing a table's package.
-  it('draws no Info button on the bundle table, where I shows no sidebar', async () => {
+  it('draws no INFO tab on the bundle table, where I shows no sidebar', async () => {
     const view = await renderDashboard(200, 60, BUNDLED);
     try {
       await view.answer();
@@ -280,7 +284,8 @@ describe('the Info sidebar (#497)', () => {
       await openTab(view, TAB.bundles);
       await view.answer();
       const bundles = view.captureCharFrame();
-      expect(bundles).not.toContain('Info');
+      expect(bundles).not.toContain(INFO_TAB);
+      expect(bundles).not.toContain('Info git');
       await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(bundles);
     } finally {
@@ -288,16 +293,16 @@ describe('the Info sidebar (#497)', () => {
     }
   });
 
-  // Catches I or the Info button doing nothing over the search results
+  // Catches I or the INFO tab doing nothing over the search results
   // (#561), and a sidebar that stays on one result as the highlight moves.
-  it('shows the info of the highlighted search result, on I and on the Info button', async () => {
+  it('shows the info of the highlighted search result, on I and on the INFO tab', async () => {
     const view = await renderDashboard(200, 60);
     try {
       await searchNpm(view, 'prettier');
       // typescript is the third result.
       for (let i = 0; i < 2; i++) await view.press(() => view.mockInput.pressArrow('down'));
       const results = view.captureCharFrame();
-      const button = locate(view, ' Info ');
+      const tab = locate(view, INFO_TAB);
 
       await pressAlt(view, 'I');
       await view.answer();
@@ -310,10 +315,10 @@ describe('the Info sidebar (#497)', () => {
       await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(results);
 
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await gesture(view, (m) => m.click(tab.x + 2, tab.y));
       expect(view.captureCharFrame()).toContain(titled('Search'));
       expect(view.captureCharFrame()).toContain('typescript@5.4.5');
-      await gesture(view, (m) => m.click(button.x + 1, button.y));
+      await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(results);
     } finally {
       await view.dispose();

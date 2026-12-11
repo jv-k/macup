@@ -34,10 +34,11 @@ which the renderer can learn after the first frame. Elsewhere the bar always sho
 Actions row never asks for a held Alt. Once the person presses Shortcuts, their choice stands, and
 no later report changes it (the owner, 2026-12-11).
 
-**`✕` in the top bar quits, and so does each quitting key, under one rule.** `✕`, `q`, `alt+q`,
-`esc` with nothing left to close and `ctrl+c` quit at once when no verb runs. While a verb runs,
-each asks first in a Quit dialog, with the focus on Cancel, and quits once that question is open.
-The question takes the keys before any window on top (the owner, 2026-12-11).
+**`✕` in the top bar quits, and so does each quitting key, under one rule.** `✕`, `alt+q` with no
+window on top, `q` in a menu, a dialog or a preview, `esc` with nothing left to close and `ctrl+c`
+quit at once when no verb runs. While a verb runs, each asks first in a Quit dialog, with the focus
+on Cancel, and quits once that question is open. The question draws above any window on top and
+takes the keys before it (the owner, 2026-12-11).
 
 **The tabs are folder tabs.** They are three rows of box-drawing characters, and the package
 card's top edge opens under the selected tab. The plugin tabs sit on the left, and the tabs that

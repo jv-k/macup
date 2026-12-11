@@ -86,11 +86,18 @@ export const WINDOW_Z = 20;
 export const WINDOW_LAYERS = 3;
 
 /**
- * The layer the shortcuts bar draws on over the bottom row while Alt is held,
- * above the windows, so a window that reaches the bottom row, or its shadow,
- * does not hide the keys it takes.
+ * The layer the Quit question draws from, above the windows, since it can
+ * open over any of them while a verb runs. Its backdrop then dims the window
+ * under it and takes a click on that window as Cancel.
  */
-export const BAR_Z = WINDOW_Z + WINDOW_LAYERS;
+export const QUESTION_Z = WINDOW_Z + WINDOW_LAYERS;
+
+/**
+ * The layer the shortcuts bar draws on over the bottom row while Alt is held,
+ * above the windows and the Quit question, so a window that reaches the
+ * bottom row, or its shadow, does not hide the keys it takes.
+ */
+export const BAR_Z = QUESTION_Z + WINDOW_LAYERS;
 
 /**
  * Whether the shortcuts bar shows. While it is hidden, the bottom row is the
@@ -129,6 +136,7 @@ export function FloatingWindow({
   mouse,
   hintsLive = false,
   stays = false,
+  z = WINDOW_Z,
   footer,
   colors,
   onClose,
@@ -145,6 +153,8 @@ export function FloatingWindow({
   hintsLive?: boolean;
   /** Whether a click on the backdrop leaves the window open. */
   stays?: boolean;
+  /** The layer the backdrop draws on, with the shadow and the card above it. */
+  z?: number;
   colors: Palette;
   /** Closes the window, as esc does. */
   onClose: () => void;
@@ -162,7 +172,7 @@ export function FloatingWindow({
         top={0}
         width={screen.width}
         height={Math.max(0, screen.height - (live ? HINT_ROWS : 0))}
-        zIndex={WINDOW_Z}
+        zIndex={z}
         {...(dim === undefined ? {} : { backgroundColor: dim })}
         onMouseDown={(event: MouseEvent) => {
           event.stopPropagation();
@@ -176,7 +186,7 @@ export function FloatingWindow({
           top={box.top + SHADOW_OFFSET_ROWS}
           width={box.width}
           height={box.height}
-          zIndex={WINDOW_Z + 1}
+          zIndex={z + 1}
           backgroundColor={shadow}
         />
       )}
@@ -186,7 +196,7 @@ export function FloatingWindow({
         top={box.top}
         width={box.width}
         height={box.height}
-        zIndex={WINDOW_Z + WINDOW_LAYERS - 1}
+        zIndex={z + WINDOW_LAYERS - 1}
         backgroundColor={colors.panel ?? RGBA.defaultBackground()}
         shouldFill
         flexDirection="column"

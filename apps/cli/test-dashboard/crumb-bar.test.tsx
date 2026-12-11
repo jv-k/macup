@@ -186,13 +186,15 @@ describe('top bar', () => {
     },
   );
 
-  // Catches a capabilities report that undoes the person's own choice.
-  it('keeps a press of Shortcuts when the terminal reports its capabilities again', async () => {
-    const view = await renderDashboard(140, 30, { kitty: true });
+  // Catches a capabilities report that undoes the person's own choice, made
+  // before the terminal's first report came.
+  it('keeps a press of Shortcuts when the terminal reports the kitty protocol later', async () => {
+    const view = await renderDashboard(140, 30);
     try {
       await view.answer();
+      // Off, then on again: the person chose on.
       await toggleShortcuts(view);
-      expect(bottom(view)).toContain('SHORTCUTS');
+      await toggleShortcuts(view);
       await view.report({ kitty_keyboard: true });
       expect(bottom(view)).toContain('SHORTCUTS');
     } finally {
@@ -201,8 +203,18 @@ describe('top bar', () => {
   });
 
   // Catches a close button that takes no click, and a quitting key that asks
-  // with nothing to ask about.
-  it.each(QUITS)('quits at once on $how while no verb runs', async ({ quit }) => {
+  // with nothing to ask about. Bare q quits from a menu or a dialog, and the
+  // Actions menu opens only while no verb runs.
+  it.each([
+    ...QUITS,
+    {
+      how: 'q in the Actions menu',
+      quit: async (view: View) => {
+        await view.press(() => view.mockInput.pressEnter());
+        await pressKey(view, 'q');
+      },
+    },
+  ])('quits at once on $how while no verb runs', async ({ quit }) => {
     const view = await renderDashboard(140, 30);
     try {
       await view.answer();
@@ -228,6 +240,17 @@ describe('top bar', () => {
       await quit(view);
       expect(view.quits).toEqual([]);
       expect(view.captureCharFrame()).toContain('Quit while updating?');
+      if (overWindow) {
+        // The question's backdrop covers the window under it, so a click on
+        // that window's close button answers Cancel and leaves the window open.
+        const lines = view.captureCharFrame().split('\n');
+        const y = lines.findIndex((line, row) => row > 0 && line.includes(GLYPHS.close));
+        const x = (lines[y] as string).indexOf(GLYPHS.close);
+        await gesture(view, (m) => m.click(x, y));
+        expect(view.captureCharFrame()).not.toContain('Quit while updating?');
+        expect(view.captureCharFrame().split('\n')[y]).toContain(GLYPHS.close);
+        await quit(view);
+      }
       // The focus is on Cancel, so enter keeps the Dashboard open.
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).not.toContain('Quit while updating?');

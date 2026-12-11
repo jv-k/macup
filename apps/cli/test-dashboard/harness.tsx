@@ -41,8 +41,8 @@
 // A dashboard can take its keys over the kitty keyboard protocol, as the
 // Dashboard asks a terminal for it, so a test can hold Alt down and let it go
 // (#535). Such a terminal reports the protocol after the first frame, as a
-// real one answers the renderer's query. A theme that c or C picks is saved through the same store, unless
-// the test says --theme chose the run's theme.
+// real one answers the renderer's query. A theme that c or C picks is saved
+// through the same store, unless the test says --theme chose the run's theme.
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

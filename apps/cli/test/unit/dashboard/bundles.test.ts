@@ -14,7 +14,6 @@ import {
   type CursorStep,
   type TabPackage,
   bundleRows,
-  bundleWhere,
   stateLabel,
   stepCursor,
   tabPackages,
@@ -140,25 +139,6 @@ describe('bundleRows', () => {
     expect(
       row && [row.state, stateLabel(row), row.installed, row.packages.length, row.outdated],
     ).toEqual([state, label, installed, total, outdated]);
-  });
-});
-
-describe('bundleWhere', () => {
-  it.each([
-    ['a definition', entry({}), '~/.config/macup/bundles/b.yaml'],
-    [
-      // The state column says Shadowed, and the strip's note names the winner.
-      'a shadowed definition nothing adopts',
-      entry({ adopted: false, shadowedBy: 'inline in ~/applist.yaml' }),
-      '~/.config/macup/bundles/b.yaml',
-    ],
-    [
-      'an adopted definition a nearer bare name shadows',
-      entry({ shadowedBy: 'inline in ~/applist.yaml' }),
-      '~/.config/macup/bundles/b.yaml, its bare name reaches the nearer definition: inline in ~/applist.yaml',
-    ],
-  ])('places %s', (_, given, where) => {
-    expect(bundleWhere(given)).toBe(where);
   });
 });
 

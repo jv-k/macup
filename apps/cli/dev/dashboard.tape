@@ -1,5 +1,5 @@
 # vhs tape — records the dashboard bare `macup` opens: the Homebrew tab, two
-# outdated formulas marked, and the update running in the activity drawer.
+# outdated formulas marked, and the update running in the run window.
 # Run with: vhs dev/dashboard.tape   (or: pnpm screenshots:dashboard)
 #
 # Uses dev/sandbox.sh --fake-brew, which seeds tracked formulas and shadows

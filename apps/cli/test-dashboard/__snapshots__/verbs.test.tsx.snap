@@ -6,7 +6,7 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
     ‹2 │ NPM ✔ ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │           │ + BUNDLES ││ INFO │    
  ╭────╭─ Update finished ──────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
  │ ╭─ │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ─────────────────────────────────────────────────── npm ──  │──╮ │ 
- │ │ │   │ updated typescript                                                                                   │  │ │ 
+ │ │ │     updated typescript                                                                                   │. │ │ 
  │ ╰──│                                                                                                          │──╯ │ 
  │    │   ✔ Updated: typescript                                                                                  │    │ 
  │ ❯  │                                                                                                          │    │ 
@@ -17,13 +17,13 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
- ╰────│                                                                                                          │1 ──╯ 
-      │                                                                                                          │      
- ╭─ Se│                                                                                                          │────╮ 
- │ typ│                                                                                                          │    │ 
- ├────│                                                                      Copy to clipboard  Lines 1 → 8 / 8  │────┤ 
- │  TR╰──────────────────────────────────────────────────────────────────────────────────────────────────────────╯    │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ │    │                                                                                                          │    │ 
+ ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯1 ──╯ 
+          Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;

@@ -44,11 +44,17 @@ function closeOf(view: View, title: string): { x: number; y: number } {
   return { x: (lines[y] ?? '').indexOf(GLYPHS.close), y };
 }
 
-/** The status row of a pager: the lowest row that says which lines show. */
+/** The bottom edge of a pager: the lowest row that says which lines show. */
 const statusRow = (view: View): string =>
   [...view.captureCharFrame().split('\n')]
     .reverse()
     .find((line) => /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line)) ?? '';
+
+/** A pager's status row: the row over its bottom edge. */
+const stepRow = (view: View): string => {
+  const lines = view.captureCharFrame().split('\n');
+  return lines[lines.lastIndexOf(statusRow(view)) - 1] ?? '';
+};
 
 describe('the floating windows', () => {
   // Catches a window that one of its ways out cannot close, its `✕`
@@ -104,6 +110,8 @@ describe('the floating windows', () => {
     try {
       const loading = view.captureCharFrame();
       expect(loading).toContain(titled('Checking for updates'));
+      // The version sits in the card's bottom edge (layout H).
+      expect(loading).toMatch(new RegExp(`╰─+ +v${ABOUT.version.replaceAll('.', '\\.')} +─+╯`));
       expect(loading).toContain('Checked 0 / 9 plugins');
       expect(loading).toMatch(/◐ brew +Checking/);
 
@@ -160,8 +168,9 @@ describe('the floating windows', () => {
   });
 
   // Catches an update that opens no window, a step without its heading rule,
-  // and a copy that carries colour or never says it copied.
-  it('runs u in the Update window, then copies the run as plain text on y', async () => {
+  // a copy that carries colour or never says it copied, and a Copy button or
+  // a place back in the status row, out of the bottom edge (layout H).
+  it('runs u in the run window, then copies the run as plain text on y', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.npm);
@@ -172,7 +181,7 @@ describe('the floating windows', () => {
       expect(done).toMatch(/── 1 \/ 1 {3}Update typescript {2}5\.3\.3 → 5\.4\.0 ─+ npm ──/);
       expect(done).toContain(`${GLYPHS.success} Updated: typescript`);
       expect(done).toContain('── Summary ');
-      expect(done).toContain('Copy to clipboard');
+      expect(statusRow(view)).toMatch(/╰─+ {2}Copy to clipboard {2}Lines 1 → \d+ \/ \d+ ─╯/);
 
       await pressKey(view, 'y');
       expect(view.copies).toHaveLength(1);
@@ -186,9 +195,28 @@ describe('the floating windows', () => {
     }
   });
 
+  // Catches a run log that keeps recording once its verb ends, so a later
+  // search's or rescan's lines join the finished run's window and its Copy.
+  it('keeps a line said after the run ends out of the run window', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await openTab(view, TAB.npm);
+      await pressAlt(view, 'u');
+      await view.answer();
+      await act(async () => {
+        view.session.sink.onUserAction('a later search line\n', 'stdout');
+      });
+      await view.renderOnce();
+      expect(view.captureCharFrame()).toContain(titled('Update finished'));
+      expect(view.captureCharFrame()).not.toContain('a later search line');
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a running status row that counts the step as `1 of 1`, where the
   // design (#446, #548) gives it as `1 / 1`, or drops the spinner or the label.
-  it('shows the running step in the Update status row as index / total', async () => {
+  it('shows the running step in the run window status row as index / total', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.npm);
@@ -196,7 +224,7 @@ describe('the floating windows', () => {
       await pressAlt(view, 'u');
       // Any spinner frame, so the check does not hang on which frame is drawn.
       const spinner = `[${SPINNER_FRAMES.join('')}]`;
-      expect(statusRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
+      expect(stepRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
       await view.answer();
     } finally {
       await view.dispose();
@@ -236,7 +264,7 @@ describe('the floating windows', () => {
     }
   });
 
-  // Catches a loading card or an Update window that one of the ways out
+  // Catches a loading card or a run window that one of the ways out
   // cannot close, so a person is stuck behind it.
   it.each([
     { window: 'Checking for updates', way: 'esc' },
@@ -408,7 +436,7 @@ describe('the Actions menu and the Update all dialog', () => {
         const title = titled(what === 'menu' ? 'Actions for: git' : 'Update all');
         // The table stays drawn under the window.
         expect(frame).toContain('All installed');
-        expect(frame).toContain('Outdated');
+        expect(frame).toContain('Failed');
         // The menu's rule, which spans the window, reads as one cell of it.
         const said =
           what === 'menu'
@@ -477,13 +505,13 @@ describe('the Actions menu and the Update all dialog', () => {
       await pressKey(view, 'n');
       expect(view.captureCharFrame()).toBe(dashboard);
 
-      // y removes it: the dialog closes and the drawer says it uninstalls.
+      // y removes it: the dialog closes and the run window says it uninstalls.
       await view.press(() => view.mockInput.pressEnter());
       await pressKey(view, 'd');
       view.hold();
       await pressKey(view, 'y');
       expect(view.captureCharFrame()).not.toContain(titled('Uninstall'));
-      expect(view.captureCharFrame()).toContain(`Uninstalling${GLYPHS.ellipsis}`);
+      expect(view.captureCharFrame()).toContain(titled('Uninstalling'));
       await view.answer();
     } finally {
       await view.dispose();
@@ -508,7 +536,7 @@ describe('the Actions menu and the Update all dialog', () => {
         await pressKey(view, 'd');
       },
       pressed: 'Uninstall',
-      after: (frame: string) => expect(frame).toContain(`Uninstalling${GLYPHS.ellipsis}`),
+      after: (frame: string) => expect(frame).toContain(titled('Uninstalling')),
     },
   ])(
     'moves the $dialog dialog focus on an arrow, so enter presses $pressed',

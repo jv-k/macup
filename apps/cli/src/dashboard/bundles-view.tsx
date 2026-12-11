@@ -1,6 +1,6 @@
 /**
  * The BUNDLES tab (#350), variant C of the verdict on #29: one full-width
- * table of bundles with a detail strip, the shape of a backend tab. Enter
+ * table of bundles, the shape of a backend tab. Enter
  * opens the bundle at the cursor as a package table, and Escape goes back.
  * The tab reads its bundles the first time it opens, and r reads them again
  * with the backends' checks.
@@ -9,7 +9,7 @@
  * open bundle (#351). Install and back-out plan first and show the preview
  * of ADR 0057 in place of the table (`bundle-preview.ts`). Enter runs an
  * install, y runs a back-out (ADR 0039), and Escape drops either with nothing
- * run. The run streams into the drawer.
+ * run. The run streams into the run window.
  *
  * A click on a row puts the cursor there, as it does on a package table (#447).
  *
@@ -28,7 +28,7 @@ import type { Plugin } from '../plugins/types';
 import { capital } from '../ui/log';
 import type { ScrollMove } from '../ui/scroll-keys';
 import { GLYPHS, type Role } from '../ui/theme';
-import { Blank, type BlankState, NOTHING_SELECTED, blankRows } from './blank';
+import { Blank, type BlankState } from './blank';
 import { PREVIEW_ACTION, previewLines } from './bundle-preview';
 import {
   BUNDLE_STATES,
@@ -37,18 +37,15 @@ import {
   type BundleTabView,
   type Cursor,
   type CursorStep,
-  bundleWhere,
   stateLabel,
   stepCursor,
   tabView,
 } from './bundles';
-import type { SelectedRows } from './card';
 import type { BackendCheck } from './checks';
 import { LinesView } from './doctor';
-import { DETAIL_GAP, DETAIL_STATE_GAP, spaces } from './layout';
-import { PackageLine } from './package-line';
+import { spaces } from './layout';
 import type { Palette } from './pill';
-import { type Row, STATES, columnText, fitCell, fitWords, stateText, targetText } from './rows';
+import { type Row, STATES, columnText, fitCell, stateText, targetText } from './rows';
 import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
@@ -289,12 +286,6 @@ export const NO_BUNDLES: BlankState = {
   why: 'No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.',
 };
 
-/** The detail strip's state when the cursor is on no bundle, as the package card says it (#447). */
-export const NO_BUNDLE_SELECTED: BlankState = {
-  ...NOTHING_SELECTED,
-  why: 'The bundle at the cursor shows here.',
-};
-
 /** An open bundle's state when it holds no package. */
 export const NO_PACKAGES: BlankState = {
   glyph: GLYPHS.info,
@@ -392,107 +383,6 @@ export function BundleTabBody({
 
 /** Rows a table body of the tab holds in `rows`: past its head. */
 export const bundleBodyRows = (rows: number): number => Math.max(0, rows - 1);
-
-/** Lines the tab's detail strip takes, past its divider: one more than a backend tab's. */
-export const BUNDLE_DETAIL_LINES = 3;
-
-/**
- * The rows of the Selected card under the bundle table: the bundle at the
- * cursor, or the package in an open bundle, its top line as the head (#560).
- */
-export function bundleStrip({
-  view,
-  width,
-  colors,
-}: {
-  view: BundleTabView;
-  width: number;
-  colors: Palette;
-}): SelectedRows {
-  const line = (text: string, role: Role = 'muted') => (
-    <text wrapMode="none" fg={colors[role]}>
-      {fitWords(text, width).trimEnd()}
-    </text>
-  );
-  const { open } = view;
-  if (open !== undefined) {
-    const row = view.packages[view.packageAt];
-    if (row === undefined) {
-      return { head: line(`${open.entry.name} has no package to show here.`), rest: null };
-    }
-    const where = [
-      capital(targetText(row)),
-      ...(row.pin === undefined ? [] : [`pinned at ${row.pin}`]),
-    ].join(', ');
-    return {
-      head: <PackageLine row={row} colors={colors} />,
-      rest: (
-        <>
-          {line(row.reason ?? where)}
-          {line(
-            `${open.entry.name}, ${open.packages.length} package${open.packages.length === 1 ? '' : 's'}`,
-          )}
-        </>
-      ),
-    };
-  }
-  const row = view.rows[view.at];
-  if (row === undefined) {
-    return blankRows({
-      state: NO_BUNDLE_SELECTED,
-      rows: BUNDLE_DETAIL_LINES,
-      width,
-      indent: 0,
-      colors,
-    });
-  }
-  const { entry } = row;
-  const [, role] = BUNDLE_STATES[row.state];
-  const where = capital(bundleWhere(entry));
-  return {
-    head: (
-      <text wrapMode="none">
-        <span fg={colors.text} attributes={TextAttributes.BOLD}>
-          {entry.name}
-        </span>
-        {entry.description === undefined ? null : (
-          <span fg={colors.muted}>{`${spaces(DETAIL_GAP)}${entry.description}`}</span>
-        )}
-        <span fg={colors[role]}>{`${spaces(DETAIL_STATE_GAP)}${bundleStateText(row)}`}</span>
-      </text>
-    ),
-    rest: (
-      <>
-        {line(where)}
-        {line(...stripNote(row))}
-      </>
-    ),
-  };
-}
-
-const listed = (names: readonly string[]): string =>
-  names.length === 0 ? 'none' : names.join(', ');
-
-/** The strip's last line: why a bundle is in its state, or its counts. */
-function stripNote(row: BundleRow): [text: string, role: Role] {
-  const { entry } = row;
-  const total = row.packages.length;
-  switch (row.state) {
-    case 'unresolved':
-      return [entry.problem ?? '', 'bad'];
-    case 'shadowed':
-      return [`Shadowed by the nearer definition: ${entry.shadowedBy ?? ''}`.trimEnd(), 'muted'];
-    case 'moved':
-      return [
-        `Moved since it was last installed: adds ${listed(entry.moved?.added ?? [])}, drops ${listed(
-          entry.moved?.dropped ?? [],
-        )}, surplus ${listed(entry.surplus)}`,
-        'accent',
-      ];
-    default:
-      return [`${row.installed} of ${total} installed, ${row.outdated} outdated`, 'muted'];
-  }
-}
 
 /** Where a bundle install or back-out is before it runs: planning, or its preview showing. */
 export type BundleActionState =

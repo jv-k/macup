@@ -15,11 +15,7 @@ import type { SelfUpdateResult } from '../../../src/commands/self-update';
 import type { ConfigStore } from '../../../src/config/store';
 import { type BackendCheck, checkBackend } from '../../../src/dashboard/checks';
 import { type Row, tableRows, trackedPackages } from '../../../src/dashboard/rows';
-import {
-  DashboardSession,
-  type DrawerLine,
-  type VerbRequest,
-} from '../../../src/dashboard/session';
+import { DashboardSession, type RunLine, type VerbRequest } from '../../../src/dashboard/session';
 import { ErrMutateFailed, ErrSelfUpdate } from '../../../src/errors';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../../../src/exec/fixtures';
 import type { ExecRunner, PackageRef, Plugin, PluginManifest } from '../../../src/plugins/types';
@@ -107,13 +103,13 @@ const GIT_AND_FOO: readonly PackageRef[] = [
  * every command the session ran after the first checks, with each
  * authorization it asked for as `authorize <ids> <verb>` and the Run record
  * as `record <plugin>/<name>@<version>,...`. Only the cases that check the
- * drawer pass `listen`, so the rest ignore what the session says.
+ * run window pass `listen`, so the rest ignore what the session says.
  */
 async function updateAll(
   applist: ReturnType<typeof tempApplist>,
   text: string,
   request: VerbRequest,
-  listen: (line: DrawerLine) => void = () => {},
+  listen: (line: RunLine) => void = () => {},
 ): Promise<string[]> {
   const store = await applist.store(text);
   const recordings = [
@@ -187,7 +183,7 @@ describe('DashboardSession', () => {
     `);
   });
 
-  it('says each step in the drawer with an ellipsis, and each outcome in display words', async () => {
+  it('says each step in the run window with an ellipsis, and each outcome in display words', async () => {
     const { session, checks, rows } = await npmSession(applist);
     const said: string[] = [];
     session.listen((line) => {
@@ -279,7 +275,7 @@ describe('DashboardSession', () => {
     ]);
   });
 
-  it('says each backend the ALL tab excludes by skip.all in the drawer', async () => {
+  it('says each backend the ALL tab excludes by skip.all in the run window', async () => {
     const warned: string[] = [];
     await updateAll(
       applist,
@@ -293,7 +289,7 @@ describe('DashboardSession', () => {
     expect(warned).toEqual(['Excluded by skip.all: system']);
   });
 
-  it("says each backend's withheld buckets in the drawer", async () => {
+  it("says each backend's withheld buckets in the run window", async () => {
     const store = await applist.store(
       'npm: [typescript, eslint]\npins:\n  npm:\n    typescript: 5.3.3\nskip:\n  npm: [eslint]\n',
     );

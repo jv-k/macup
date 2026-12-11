@@ -3,9 +3,8 @@
  * one row holds, from the left, the Tracked and All installed segments, the
  * subtype control where the plugin has subtypes, the filter as a pill
  * `✕ Filter: <text>`, and the marked count as a chip `✕ N selected`. The
- * activity line sits at the right end, before the Update and Update all
- * buttons, which keep their place on the row until the Actions row takes
- * them.
+ * activity line sits at the right end. On a screen too short for the Actions
+ * row, the Update and Update all buttons follow it (layout H).
  *
  * A click on the pill's `✕` clears the filter, and a click on the chip's
  * `✕` clears the marks. A filter longer than its room shows its end, after an
@@ -172,8 +171,8 @@ export interface DisplayControl {
  * The Display card `width` cells wide, the package card's inner width. The
  * controls it is not given do not show. `activity` draws the activity line
  * in the cells it is given, and is absent while a window says what the line
- * would. `buttons` are the Update buttons and the cells they take, which
- * keep their place at every width. The parts on the left show in their
+ * would. `buttons` are the Update buttons and the cells they take, where the
+ * row holds them, and they keep their place at every width. The parts on the left show in their
  * order where each fits whole in the room the buttons leave, so a narrow
  * row cuts no part: a control that does not fit shows only the half it
  * shows the rows of, which a click steps on, and the filter pill keeps
@@ -201,7 +200,7 @@ export function DisplayCard({
   marked: number;
   activity: ((cells: number) => ReactNode) | undefined;
   urgent: boolean;
-  buttons: { readonly node: ReactNode; readonly cells: number };
+  buttons?: { readonly node: ReactNode; readonly cells: number } | undefined;
   roundPills: boolean;
   colors: Palette;
   onClearFilter: (event: MouseEvent) => void;
@@ -209,7 +208,7 @@ export function DisplayCard({
 }): ReactNode {
   const chip = marked > 0 ? markedChipCells(marked) : 0;
   // The room the buttons and the gap before them leave.
-  let room = width - CARD_FRAME_CELLS - buttons.cells - CONTROL_GAP;
+  let room = width - CARD_FRAME_CELLS - (buttons === undefined ? 0 : buttons.cells + CONTROL_GAP);
   const parts: ReactNode[] = [];
   const fits = (cells: number) => cells + (parts.length > 0 ? CONTROL_GAP : 0) <= room;
   const show = (cells: number, node: ReactNode, key: string) => {
@@ -273,11 +272,11 @@ export function DisplayCard({
         {parts}
         <box flexGrow={1} />
         {activity === undefined || activityCells <= GLYPH_CELLS ? null : (
-          <box flexShrink={0} marginRight={CONTROL_GAP}>
+          <box flexShrink={0} marginRight={buttons === undefined ? 0 : CONTROL_GAP}>
             {activity(activityCells)}
           </box>
         )}
-        {buttons.node}
+        {buttons?.node}
       </box>
     </Card>
   );

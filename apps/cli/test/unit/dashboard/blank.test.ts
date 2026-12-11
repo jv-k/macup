@@ -5,8 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   type BlankState,
-  NOTHING_SELECTED,
-  NO_OUTPUT,
   type TableBlankInput,
   noResults,
   searchFailed,
@@ -81,8 +79,6 @@ describe('the blank states', () => {
     ],
     ['nothing tracked', tableBlank(TABLE)],
     ['nothing tracked, with no view to switch to', tableBlank({ ...TABLE, trackable: false })],
-    ['nothing selected', NOTHING_SELECTED],
-    ['no output yet', NO_OUTPUT],
     ['no search results', noResults('npm', 'zzz')],
     ['a search that failed', searchFailed('The npm search failed. Fixture miss')],
     ['the bundles being read', reading('⠋')],

@@ -1,7 +1,8 @@
 /**
- * The dashboard (ADR 0064, #445): the top bar of tabs, then the cards, the
- * package card and the Selected card for the package at the cursor, then the
- * activity line and the key hints. The cards are the only borders (`card.tsx`).
+ * The dashboard (ADR 0064, #445, layout H in ADR 0100): the top bar, the
+ * folder tabs and the package card under them, then the Actions row
+ * (`actions-row.ts`) and the key hints. The cards are the only borders
+ * (`card.tsx`).
  * Tracked packages show at once from the applist, every backend is checked in
  * parallel with a checking mark on its tab until it answers, and r checks
  * every backend again. Tab, Shift-Tab and 1 to 9 move between tabs, the
@@ -18,9 +19,10 @@
  * the marked rows or the row at the cursor, U updates the tab's outdated
  * tracked packages, or on the ALL tab everything outdated, as `macup all
  * update` does, i installs, and t tracks the untracked rows or, once y
- * confirms, untracks the tracked ones. While a verb runs, the activity line opens into a
- * drawer of its output, which o shows, then scrolls, then hides
- * (`drawer.ts`), and the cursor follows the package being changed, onto the
+ * confirms, untracks the tracked ones. Every verb runs in the run window,
+ * which follows its output, and Alt with o opens it again once it is closed.
+ * While a verb runs with its window closed, its button on the Actions row
+ * shows the spinner. The cursor follows the package being changed, onto the
  * ALL tab when the open tab does not hold it. s opens the search and track
  * overlay in place of the table, and ? opens the Help window, which lists
  * every key.
@@ -32,8 +34,8 @@
  *
  * Floating windows sit above it all (#446, `windows.tsx`): the loading card
  * while the first checks run, which closes by itself once every plugin has
- * answered, Doctor on D, System on S, About on A, Help on ?, and Update,
- * which u and U open with the run's output. The top bar's buttons open
+ * answered, Doctor on D, System on S, About on A, Help on ?, and the run
+ * window, which every verb opens with its output. The top bar's buttons open
  * Doctor, System and About too. Only the window on top takes keys, and esc,
  * q or a click outside it closes it. The Actions menu on enter, and Update
  * all's and Uninstall's confirm dialogs, float on the same layer (#536,
@@ -43,7 +45,7 @@
  * The first-run wizard floats above everything when bare `macup` finds no
  * applist at the default path (#673, ADR 0096, `wizard-view.tsx`). It takes
  * every key until it ends: its finish writes the applist and installs the
- * ticked bundles in the Update window, then the ALL tab shows the new tracked
+ * ticked bundles in the run window, then the ALL tab shows the new tracked
  * rows, and its skip writes an empty applist. `macup setup` opens it over
  * an applist on disk (#674): its finish merges into it, and its skip leaves
  * it as it is.
@@ -60,7 +62,7 @@
  * 0098, `self-update.ts`). When one is, the top bar shows an Update macup
  * button in the warning colour, the theme's orange, before Refresh. The
  * button, or Alt with M, opens a dialog that asks first, and yes runs the
- * self-update in the Update window. Once it has updated, the button goes,
+ * self-update in the run window. Once it has updated, the button goes,
  * and the Dashboard open now stays on the old version until it is opened
  * again. While a verb runs the button is faint.
  *
@@ -104,20 +106,28 @@ import type { Plugin } from '../plugins/types';
 import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
-import { Blank, NOTHING_SELECTED, NO_OUTPUT, blankRows, tableBlank } from './blank';
+import {
+  ALT_HINT,
+  type ActionButton,
+  actionButtonCells,
+  bundleButtons,
+  middleCells,
+  packageButtons,
+  spins,
+} from './actions-row';
+import { ActionsRow } from './actions-row-view';
+import { Blank, tableBlank } from './blank';
 import { ABOUT } from './brand';
 import type { BundleEntry } from './bundles';
 import {
-  BUNDLE_DETAIL_LINES,
   BundlePreviewBody,
   BundleTabBody,
   bundleBodyRows,
-  bundleStrip,
   useBundleAction,
   useBundleLoad,
   useBundleTab,
 } from './bundles-view';
-import { Card, SelectedCard, type SelectedRows, scrollable } from './card';
+import { Card, scrollable } from './card';
 import { type BackendCheck, CHECKING } from './checks';
 import type { CopyOutcome } from './clipboard';
 import { sgrColor } from './colors';
@@ -131,7 +141,6 @@ import {
 } from './dialog';
 import { DisplayCard } from './display-card';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
-import { type DrawerView, useDrawer } from './drawer';
 import { FolderTabs, InfoTab } from './folder-tabs';
 import { HintLine } from './help';
 import {
@@ -183,8 +192,6 @@ import {
   LABEL_GAP,
   SCREEN_PADDING,
   TABLE_HEAD_ROWS,
-  TAG_GAP,
-  TAG_PADDING,
   TITLE_GAP,
   WHEEL_ROWS,
   cardInner,
@@ -192,7 +199,6 @@ import {
   spaces,
 } from './layout';
 import { SearchOverlayView, overlayListRows, useSearchOverlay } from './overlay';
-import { PackageLine } from './package-line';
 import type { Palette } from './pill';
 import { type RefreshId, refreshEntries } from './rescan';
 import { RescanWindow, useRescan } from './rescan-view';
@@ -209,7 +215,6 @@ import {
   fitCell,
   fitWords,
   ofSubtype,
-  rowTags,
   stateText,
   subtypeChoices,
   tabMark,
@@ -222,26 +227,21 @@ import { highlighted, searchTargets } from './search';
 import { type MacupUpdate, SELF_UPDATE_LABEL } from './self-update';
 import {
   type DashboardSession,
-  type DrawerLine,
-  type DrawerTone,
   type InfoSubject,
   RUNNING,
+  type RunLine,
   type VerbRequest,
   canRemove,
 } from './session';
 import {
   type ColumnId,
   type ColumnWants,
-  DETAIL_LINES,
-  DETAIL_ROWS,
   ROW_MARKER,
   bigWindowBox,
   centredBox,
   columnWidths,
-  drawerSplit,
   fitView,
   innerCells,
-  overlayRows,
   pagerRows,
   placeRows,
   windowInner,
@@ -255,6 +255,7 @@ import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 import {
   type WindowLine,
   helpWindowLines,
+  keepRunLines,
   layoutLines,
   placeLabel,
   plainText,
@@ -304,7 +305,7 @@ export interface DashboardProps {
   readonly selfUpdate?: () => Promise<MacupUpdate | undefined>;
   /** Read every bundle for the bundles tab. Reads only, and never fetches. */
   readonly bundles: () => Promise<readonly BundleEntry[]>;
-  /** Runs the verbs, records them for the exit report, and feeds the drawer. */
+  /** Runs the verbs, records them for the exit report, and feeds the run window. */
   readonly session: DashboardSession;
   /** The theme the Dashboard opens in, which c and C step from (#535). */
   readonly theme: ThemeName;
@@ -393,14 +394,22 @@ const KEY_YES: WizardKey = { name: 'y' };
 const KEY_QUIT: WizardKey = { name: 'q' };
 const KEY_NO: WizardKey = { name: 'n' };
 
-/** The verbs whose run opens in the Update window rather than the drawer (#446). */
-const UPDATE_VERBS: ReadonlySet<VerbRequest['verb']> = new Set([
-  'update',
-  'update-all',
-  'bundle-update',
-  'setup',
-  'self-update',
-]);
+/** What the run window's title calls each verb once it ends: `Back out finished` (layout H). */
+const RUN_NOUNS: Readonly<Record<VerbRequest['verb'], string>> = {
+  install: 'Install',
+  update: 'Update',
+  'update-all': 'Update',
+  reinstall: 'Reinstall',
+  track: 'Track',
+  untrack: 'Untrack',
+  uninstall: 'Uninstall',
+  'bundle-install': 'Install',
+  'bundle-update': 'Update',
+  'bundle-uninstall': 'Back out',
+  setup: 'Setup',
+  rescan: 'Rescan',
+  'self-update': 'Update',
+};
 
 /** A check's line in the loading card: its glyph and role, and what it says. */
 function loadingLine(
@@ -634,54 +643,13 @@ function confirmText(rows: readonly Row[]): string {
   return `Untrack ${what}? Nothing is uninstalled.`;
 }
 
-/**
- * The rows of the Selected card: the package line for the row at the cursor
- * as the head, then its facts as tags on the faint fill (`rowTags`), as many
- * as fit, and a failed check's reason after them.
- */
-function detailStrip({
-  row,
-  width,
-  colors,
-}: { row: Row | undefined; width: number; colors: Palette }): SelectedRows {
-  if (row === undefined) {
-    return blankRows({ state: NOTHING_SELECTED, rows: DETAIL_LINES, width, indent: 0, colors });
-  }
-  const pad = spaces(TAG_PADDING);
-  let room = width;
-  const tags: ReactNode[] = [];
-  for (const [word, role] of rowTags(row)) {
-    const cells = visualWidth(word) + 2 * TAG_PADDING + (tags.length > 0 ? TAG_GAP : 0);
-    if (cells > room) break;
-    room -= cells;
-    tags.push(
-      <span key={word}>
-        {tags.length > 0 ? spaces(TAG_GAP) : ''}
-        <span fg={colors[role]} bg={colors.pillMuted} attributes={TextAttributes.BOLD}>
-          {`${pad}${word}${pad}`}
-        </span>
-      </span>,
-    );
-  }
-  const reason = row.reason === undefined ? '' : fitWords(` ${row.reason}`, room).trimEnd();
-  return {
-    head: <PackageLine row={row} colors={colors} />,
-    rest: (
-      <text wrapMode="none">
-        {tags}
-        <span fg={colors.muted}>{reason}</span>
-      </text>
-    ),
-  };
-}
-
 const ACTIVITY: Readonly<Record<Activity['tone'], readonly [glyph: string, role: Role]>> = {
   checking: [GLYPHS.activity, 'muted'],
   good: [GLYPHS.success, 'good'],
   warning: [GLYPHS.warning, 'warning'],
 };
 
-/** A line of `width` cells that opens with a status glyph: the activity line, or a drawer line. */
+/** A line of `width` cells that opens with a status glyph, as the activity line does. */
 function GlyphLine({
   glyph,
   glyphColor,
@@ -718,90 +686,6 @@ function ActivityLine({
       textColor={colors.text}
       width={width}
     />
-  );
-}
-
-/** How each drawer line reads: its leading glyph and its role. */
-const DRAWER: Readonly<Record<DrawerTone, readonly [glyph: string, role: Role]>> = {
-  step: [GLYPHS.arrow, 'accent'],
-  stream: [' ', 'muted'],
-  good: [GLYPHS.success, 'good'],
-  warning: [GLYPHS.warning, 'warning'],
-  bad: [GLYPHS.error, 'bad'],
-};
-
-/** What the marker of a scrolled-back drawer says after its arrow: how many lines arrived since. */
-const newLinesText = (arrived: number): string =>
-  arrived === 0 ? 'No new lines' : `${arrived} new ${arrived === 1 ? 'line' : 'lines'}`;
-
-/**
- * The drawer: a card of the lines a verb said, the newest at the bottom,
- * `gap` blank rows below the card above it. It follows the tail until the
- * person scrolls it back, when its last row counts the lines that arrived
- * since. While it
- * takes the scroll keys, it is the focused card and its title carries the
- * cursor. Its scroll track shows where the view is in what it keeps, and the
- * wheel or a drag on the thumb scrolls it, as the package card (#543).
- */
-function Drawer({
-  view,
-  empty,
-  focused,
-  height,
-  gap,
-  width,
-  colors,
-  onView,
-}: {
-  view: DrawerView;
-  empty: boolean;
-  focused: boolean;
-  height: number;
-  gap: number;
-  width: number;
-  colors: Palette;
-  /** The wheel or a drag on the thumb moved the view to start at row `from` (#543). */
-  onView: (from: number) => void;
-}): ReactNode {
-  return (
-    <Card
-      title={focused ? `${GLYPHS.cursor} Output` : 'Output'}
-      focused={focused}
-      rows={height}
-      gap={gap}
-      {...scrollable(
-        { length: view.length, size: view.size, first: view.first, offset: 0 },
-        onView,
-      )}
-      colors={colors}
-    >
-      {empty ? (
-        <Blank state={NO_OUTPUT} rows={height} width={width} indent={0} colors={colors} />
-      ) : (
-        view.rows.map((row) => {
-          const [glyph, role] = DRAWER[row.tone];
-          return (
-            <GlyphLine
-              key={`${row.line}-${row.part}`}
-              glyph={row.part === 0 ? glyph : ' '}
-              glyphColor={colors[role]}
-              text={row.text}
-              textColor={row.tone === 'stream' ? colors.muted : colors.text}
-              width={width}
-            />
-          );
-        })
-      )}
-      {view.back ? (
-        <GlyphLine
-          glyph={GLYPHS.down}
-          glyphColor={colors.accent}
-          text={newLinesText(view.arrived)}
-          textColor={colors.accent}
-          width={width}
-        />
-      ) : null}
-    </Card>
   );
 }
 
@@ -851,20 +735,20 @@ function useChecks(
 }
 
 /**
- * What a run said, from the moment `start` is called, for the Update window.
- * Lines said before it, or after `stop`, are not kept.
+ * What a run said, from the moment `start` is called, for the run window.
+ * Lines said before the first run are not kept.
  */
 function useRunLog(session: DashboardSession): {
-  readonly said: readonly DrawerLine[];
+  readonly said: readonly RunLine[];
   start(): void;
   stop(): void;
 } {
-  const [said, setSaid] = useState<readonly DrawerLine[]>([]);
+  const [said, setSaid] = useState<readonly RunLine[]>([]);
   const recording = useRef(false);
   useEffect(
     () =>
       session.listen((line) => {
-        if (recording.current) setSaid((prev) => [...prev, line]);
+        if (recording.current) setSaid((prev) => keepRunLines([...prev, line]));
       }),
     [session],
   );
@@ -872,6 +756,8 @@ function useRunLog(session: DashboardSession): {
     recording.current = true;
     setSaid([]);
   }, []);
+  // A search, a rescan or the wizard says lines after the verb ends, and
+  // they are not the run's, so the log stops when the verb settles.
   const stop = useCallback(() => {
     recording.current = false;
   }, []);
@@ -907,17 +793,17 @@ export function Dashboard({
   const [cursor, setCursor] = useState(0);
   const [checks, checkAgain, mergeChecks, checkTimes] = useChecks(plugins, check, clock);
   const marks = useMultiSelect();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  // Which card the scroll keys move: the table, or the open drawer once o gives it them.
-  const [focus, setFocus] = useState<'table' | 'drawer'>('table');
   // The floating window on top (#446): the loading card while the first checks run.
   const [shownWindow, setShownWindow] = useState<WindowId | undefined>('loading');
-  // A large window's first line in view, and whether Update follows new output.
+  // A large window's first line in view, and whether the run window follows new output.
   const [windowTop, setWindowTop] = useState(0);
   const [following, setFollowing] = useState(false);
   // Whether Copy to clipboard reads `✔ Copied`.
   const [copied, setCopied] = useState(false);
   const runLog = useRunLog(session);
+  // The verb the run window shows, the running one or the last to run. None
+  // until a verb runs, so Alt with o has nothing to open.
+  const [runVerb, setRunVerb] = useState<VerbRequest['verb'] | undefined>();
   // Each outdated row's versions when the update started, for its step's heading.
   const versionsAtStart = useRef<ReadonlyMap<string, string>>(new Map());
   // The tabs that show everything installed rather than what the applist tracks.
@@ -985,7 +871,7 @@ export function Dashboard({
     0,
     tabs.findIndex((t) => t.id === ALL_TAB),
   );
-  // The first-run wizard (#673). Its finish runs the setup verb in the Update
+  // The first-run wizard (#673). Its finish runs the setup verb in the run
   // window and opens the ALL tab on the new tracked rows. Its skip writes an
   // empty applist with no window, so the empty Dashboard shows, and says so
   // on the activity line when the write fails, since the wizard opens again.
@@ -1019,13 +905,10 @@ export function Dashboard({
     openWizard !== undefined &&
     (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
   const fit = fitView(width, height);
-  const split = drawerOpen ? drawerSplit(fit.rows) : { drawer: 0, gap: 0, table: fit.rows };
   // The rows a view in the table's place has, as the search results and the bundles tab are.
-  const place = placeRows(split.table);
+  const place = placeRows(fit);
   // The cards' contents sit inside their border and padding.
   const content = cardInner(width);
-  const drawer = useDrawer(session, content, split.drawer);
-  const scrolling = focus === 'drawer' && split.drawer > 0;
   const search = useSearchOverlay(
     session,
     plugins,
@@ -1078,7 +961,7 @@ export function Dashboard({
   const allRows = tableRows(plugins, tracked, checks, ALL_TAB);
   const at = Math.min(cursor, Math.max(0, rows.length - 1));
   // The table scrolls only when the cursor would leave it.
-  const [first, moveView] = useMovableWindow(at, split.table, rows.length);
+  const [first, moveView] = useMovableWindow(at, fit.rows, rows.length);
   const { state: doctorState, run: runDoctorAgain } = doctor;
   // The loading card closes by itself once every plugin has answered or run
   // out of time. Later checks show on the activity line instead.
@@ -1135,18 +1018,19 @@ export function Dashboard({
     if (infoKey !== undefined) setInfoTop(0);
   }, [infoKey]);
   // The bundles tab draws no header row, so its body takes that row too.
-  const bundleArea =
-    place +
-    CARD_HEADER_ROWS +
-    TABLE_HEAD_ROWS -
-    (fit.detail ? BUNDLE_DETAIL_LINES - DETAIL_LINES : 0);
+  const bundleArea = place + CARD_HEADER_ROWS + TABLE_HEAD_ROWS;
   const bundlePage = bundleBodyRows(bundleArea);
   const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
   const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
   const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
   // The large window's lines, laid out at its width, and the part in view.
-  // The activity line shows under the cards where no Display row holds it: on BUNDLES and in search.
-  const bigBox = bigWindowBox(width, height, onBundles || search.overlay !== undefined);
+  // The activity line shows under the cards where neither the Display row
+  // nor the Actions row holds it: in search, and on BUNDLES with no Actions row.
+  const bigBox = bigWindowBox(
+    width,
+    height,
+    search.overlay !== undefined || (onBundles && !fit.actions),
+  );
   const pageRows = pagerRows(bigBox);
   const pluginNames = plugins.map(
     (p) => tabs.find((t) => t.id === p.manifest.id)?.label ?? p.manifest.id,
@@ -1157,17 +1041,17 @@ export function Dashboard({
       ? doctorWindowLines(doctorState)
       : shownWindow === 'help'
         ? helpWindowLines(helpGroups(), pluginNames)
-        : shownWindow === 'update'
+        : shownWindow === 'run'
           ? updateWindowLines(runLog.said, runDone, (key) => versionsAtStart.current.get(key))
           : [];
   const laidOut = layoutLines(windowLines, windowInner(bigBox), spinner);
   const lastWindowTop = Math.max(0, laidOut.length - pageRows);
   const windowFirst = following ? lastWindowTop : Math.min(windowTop, lastWindowTop);
-  // Move the large window's view to `to`. Update follows its output again once the view reaches its end.
+  // Move the large window's view to `to`. The run window follows its output again once the view reaches its end.
   const windowTo = (to: number) => {
     const top = Math.max(0, Math.min(lastWindowTop, to));
     setWindowTop(top);
-    setFollowing(shownWindow === 'update' && top >= lastWindowTop);
+    setFollowing(shownWindow === 'run' && top >= lastWindowTop);
   };
 
   // Follow the package being changed: the cursor moves to its row, on the
@@ -1190,28 +1074,27 @@ export function Dashboard({
     }
   }, [changing, followAt, subtypeHides, tabId, allTab, filter.clear]);
 
+  // Open the run window on its output, its view at the newest line.
+  const openRun = () => {
+    setShownWindow('run');
+    setFollowing(true);
+  };
+
+  // Every verb runs in the run window (#446, layout H), which follows its output.
   const start = (request: VerbRequest) => {
     setRunning(request.verb);
-    // An update runs in the Update window (#446), which follows its output.
-    // The other verbs open the drawer.
-    if (UPDATE_VERBS.has(request.verb)) {
-      versionsAtStart.current = new Map(
-        allRows.flatMap((r): [string, string][] =>
-          r.installed !== undefined && r.latest !== undefined
-            ? [[r.key, `${r.installed} ${GLYPHS.arrow} ${r.latest}`]]
-            : [],
-        ),
-      );
-      runLog.start();
-      setCopied(false);
-      setWindowTop(0);
-      setFollowing(true);
-      setShownWindow('update');
-    } else {
-      runLog.stop();
-      setDrawerOpen(true);
-    }
-    drawer.follow();
+    setRunVerb(request.verb);
+    versionsAtStart.current = new Map(
+      allRows.flatMap((r): [string, string][] =>
+        r.installed !== undefined && r.latest !== undefined
+          ? [[r.key, `${r.installed} ${GLYPHS.arrow} ${r.latest}`]]
+          : [],
+      ),
+    );
+    runLog.start();
+    setCopied(false);
+    setWindowTop(0);
+    openRun();
     marks.clear();
     void session.run(request, checks, setChanging).then((result) => {
       mergeChecks(result.checks);
@@ -1224,6 +1107,7 @@ export function Dashboard({
       if (request.verb.startsWith('bundle-') || result.applist !== undefined) readBundlesAgain();
       // The newer macup is on disk, so the button has no more to offer (ADR 0098).
       if (result.selfUpdated === true) setNewer(undefined);
+      runLog.stop();
       setChanging(undefined);
       setRunning(undefined);
     });
@@ -1348,7 +1232,7 @@ export function Dashboard({
     if ((id === 'doctor' || id === 'system') && doctorState.step === 'idle') runDoctorAgain();
   };
 
-  // Copy the finished update's output, as plain text, and say so on its button.
+  // Copy the finished run's output, as plain text, and say so on its button.
   const copyRun = () => {
     void copy(plainText(windowLines)).then((outcome) => {
       if (outcome.via === 'none') return setNotice(`Could not copy the output. ${outcome.reason}`);
@@ -1401,7 +1285,7 @@ export function Dashboard({
                       : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
-    drawer: { open: drawerOpen, room: split.drawer > 0, focused: scrolling },
+    output: runVerb !== undefined,
     tab: onBundles
       ? {
           kind: 'bundles',
@@ -1442,13 +1326,8 @@ export function Dashboard({
         return copyRun();
       case 'star':
         return starRun();
-      // o shows the drawer, then gives it the scroll keys, then hides it, and
-      // Escape gives the keys back and leaves it shown.
       case 'output':
-        if (action.to === 'open') return setDrawerOpen(true);
-        setFocus(action.to === 'focus' ? 'drawer' : 'table');
-        if (action.to === 'close') setDrawerOpen(false);
-        return;
+        return openRun();
       case 'tab':
         setSelected((i) => (i + action.step + tabs.length) % tabs.length);
         return clearFilter();
@@ -1459,9 +1338,8 @@ export function Dashboard({
       case 'theme':
         return themes.step(action.step);
       case 'move':
-        return setCursor(scrollTo(action.move, at, rows.length, split.table));
+        return setCursor(scrollTo(action.move, at, rows.length, fit.rows));
       case 'scroll':
-        if (action.pane === 'drawer') return drawer.scroll(action.move);
         if (action.pane === 'preview') return bundleAction.scroll(action.move, bundleArea);
         return windowTo(scrollTo(action.move, windowFirst, lastWindowTop + 1, pageRows));
       // A typed key or Backspace edits the filter, and Escape clears it. The
@@ -1497,7 +1375,7 @@ export function Dashboard({
       case 'mark': {
         const row = rows[at];
         if (row !== undefined) marks.toggle(row.key);
-        return setCursor(scrollTo('row-down', at, rows.length, split.table));
+        return setCursor(scrollTo('row-down', at, rows.length, fit.rows));
       }
       // Alt with U asks first, in a dialog that lists what it will update (#445).
       case 'update-all':
@@ -1628,8 +1506,7 @@ export function Dashboard({
 
   // The wheel over the package card, or a drag on its thumb, moves its view,
   // and the cursor stays in the view it lands on.
-  const viewTo = (top: number) =>
-    setCursor(cursorInView(at, moveView(top), split.table, rows.length));
+  const viewTo = (top: number) => setCursor(cursorInView(at, moveView(top), fit.rows, rows.length));
 
   // The wheel over the bundles card moves its view, and the cursor stays in
   // the view it lands on, as on the package card (#543).
@@ -1678,11 +1555,12 @@ export function Dashboard({
   // The top bar and the status lines sit on the screen's padding.
   const inner = screenInner(width);
   const overlay = search.overlay !== undefined;
-  const detail = fit.detail && !overlay;
+  // The search hides the Actions row, and takes its row (layout H).
+  const actionsShown = fit.actions && !overlay;
   const hints = keyMapHints(mode);
-  // The docked Info sidebar takes its cells and its gap from the package and
-  // Selected cards, and the table, an open bundle or the search results fit
-  // what is left (#497, #561).
+  // The docked Info sidebar takes its cells and its gap from the package
+  // card, and the table, an open bundle or the search results fit what is
+  // left (#497, #561).
   const sideCells = infoDocked ? infoCells(width) : 0;
   const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
@@ -1707,13 +1585,9 @@ export function Dashboard({
   // The bundles card scrolls while it lists the bundles or an open bundle's
   // packages, and not while a preview takes its place.
   const bundleList = !overlay && onBundles && previewing === undefined;
-  // The package card's rows inside its border. Without the Selected card, a
-  // view in the table's place takes its rows and its gap too.
-  const cardRows = table
-    ? DISPLAY_ROWS + TABLE_HEAD_ROWS + split.table
-    : detail
-      ? bundleArea
-      : overlayRows(fit, place);
+  // The package card's rows inside its border: the Display card, the column
+  // heads and the table, or a view in the table's place.
+  const cardRows = table ? DISPLAY_ROWS + TABLE_HEAD_ROWS + fit.rows : bundleArea;
   const label = (tabs[selected]?.label ?? tabId).toUpperCase();
   // The package card's title, in its top edge between the folder tabs: what
   // the card shows, and where a longer list is, then the bundle table's
@@ -1732,7 +1606,6 @@ export function Dashboard({
       : undefined;
   // The cursor's place in the list, in the package card's bottom edge.
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
-  const canUpdate = running === undefined && targets().some((r) => r.state === 'outdated');
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
   const installedCount = trackable
     ? tableRows(plugins, tracked, checks, tabId, 'installed').length
@@ -1741,29 +1614,31 @@ export function Dashboard({
     { label: 'Tracked', count: trackedCount },
     { label: 'All installed', count: installedCount },
   ];
-  const updateLabel = marks.marked.size > 0 ? `Update ${marks.marked.size} marked` : 'Update';
-  const updateAllLabel = `Update all ${outdated.length}`;
   // While Alt is held, each button shows the key that presses it (#535).
   const capFor = (key: string): string | undefined => (alt ? key : undefined);
   const changingText =
     running === undefined ? undefined : `${spinner} ${RUNNING[running]}${GLYPHS.ellipsis}`;
-  // The activity line shows the newest line the verb said, the drawer the ones before it.
-  const { newest } = drawer;
+  // The activity line shows the newest line the verb said, and the run window all of them.
+  const newest = runLog.said.at(-1);
+  // A row whose check did not load says why, as the Selected card did.
+  const cursorReason = rows[at]?.reason;
   const activityLine: Activity =
-    running === undefined
-      ? activity(checks, allRows)
-      : { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` };
+    running !== undefined
+      ? { tone: 'checking', text: newest?.text ?? `${RUNNING[running]}${GLYPHS.ellipsis}` }
+      : cursorReason !== undefined
+        ? { tone: 'warning', text: cursorReason }
+        : activity(checks, allRows);
   const shownActivity: Activity =
     confirming !== undefined
       ? { tone: 'warning', text: confirmText(confirming) }
       : notice !== undefined
         ? { tone: 'warning', text: notice }
         : activityLine;
-  // The loading card and a running update's window say how the work goes, so
+  // The loading card and a running verb's window say how the work goes, so
   // the activity line under them says nothing rather than say it twice.
   const windowSays =
     shownActivity === activityLine &&
-    (shownWindow === 'loading' || (shownWindow === 'update' && running !== undefined));
+    (shownWindow === 'loading' || (shownWindow === 'run' && running !== undefined));
 
   // The windows' screen.
   const screen = { width, height };
@@ -1825,9 +1700,10 @@ export function Dashboard({
       )
     ) : shownWindow === 'help' ? (
       pager('Help', { text: `macup ${ABOUT.version}` })
-    ) : shownWindow === 'update' ? (
+    ) : shownWindow === 'run' && runVerb !== undefined ? (
       pager(
-        runDone ? 'Update finished' : 'Updating',
+        // `Backing out` while the verb runs, then `Back out finished` (layout H).
+        runDone ? `${RUN_NOUNS[runVerb]} finished` : RUNNING[runVerb],
         // Once the run ends, its Summary says how it went, so the row holds only Copy and the place.
         runDone || lastStep === undefined
           ? { text: '' }
@@ -1876,39 +1752,95 @@ export function Dashboard({
       />
     ) : null;
 
-  // The Selected card's rows: the bundle or package at the cursor.
-  const selectedRows = onBundles
-    ? bundleStrip({ view: bundleView, width: tableContent, colors: theme })
-    : detailStrip({ row: rows[at], width: tableContent, colors: theme });
-
-  // The Update and Update all buttons, at the Display row's right end.
-  const updateButtons = {
-    node: (
-      <>
-        <HeaderButton
-          label={updateLabel}
-          cap={capFor(BUTTON_KEYS.update)}
-          live={canUpdate}
-          colors={theme}
-          onPress={() => pressButton(BUTTON_KEYS.update)}
-        />
-        <text>{spaces(CONTROL_GAP)}</text>
-        <HeaderButton
-          label={updateAllLabel}
-          cap={capFor(BUTTON_KEYS.updateAll)}
-          live={outdated.length > 0 && running === undefined}
-          colors={theme}
-          onPress={() => pressButton(BUTTON_KEYS.updateAll)}
-        />
-      </>
-    ),
-    cells:
-      headerButtonCells(updateLabel, capFor(BUTTON_KEYS.update)) +
-      CONTROL_GAP +
-      headerButtonCells(updateAllLabel, capFor(BUTTON_KEYS.updateAll)),
+  // The Actions row's buttons (layout H): the tab's, live by what the cursor
+  // and the marks hold.
+  const bundleHere = bundleView.open ?? bundleView.rows[bundleView.at];
+  const actionButtons: readonly ActionButton[] = onBundles
+    ? bundleButtons({
+        bundle: bundleHere === undefined ? undefined : { adopted: bundleHere.entry.adopted },
+        previewing: previewing !== undefined,
+        running: running !== undefined,
+        busy,
+      })
+    : packageButtons({
+        view,
+        outdated: outdated.length,
+        targets: targets(),
+        tracks,
+        running: running !== undefined,
+        busy,
+      });
+  // Beside a docked side card, the list's buttons sit under the list and the
+  // rest under the side card's contents.
+  const actionSide = infoDocked ? sideCells - CARD_FRAME_CELLS : undefined;
+  const listButtons = actionButtons.filter((b) => b.list).length;
+  const actionCells = actionButtonCells(
+    outdated.length,
+    actionSide === undefined
+      ? [{ count: actionButtons.length, room: content - CONTROL_GAP }]
+      : [
+          { count: listButtons, room: tableContent },
+          { count: actionButtons.length - listButtons, room: actionSide },
+        ],
+  );
+  const actionMiddle = middleCells(content, actionButtons, actionCells, actionSide);
+  const runShown = shownWindow === 'run';
+  // A button whose verb runs with its window closed opens the window again.
+  // Rescan has no key: it opens the rescan window, as the Refresh menu's entry does.
+  const pressAction = (button: ActionButton) => {
+    if (spins(button, running, runShown)) return openRun();
+    if (button.key === undefined) return runRefresh('rescan');
+    pressButton(button.key);
   };
+  // The row's middle: the activity line on BUNDLES, which has no Display row,
+  // and elsewhere the hint to hold Alt while the shortcuts bar is hidden.
+  const actionsMiddle = onBundles ? (
+    windowSays ? null : (
+      <ActivityLine
+        line={shownActivity}
+        spinner={shownActivity.tone === 'checking' ? spinner : undefined}
+        width={actionMiddle}
+        colors={theme}
+      />
+    )
+  ) : shortcutsOn || alt || actionMiddle < visualWidth(ALT_HINT) ? null : (
+    <text wrapMode="none" fg={theme.muted}>
+      {ALT_HINT}
+    </text>
+  );
 
-  // The folder tabs, the package card they open into, and the Selected card under it.
+  // On a screen too short for the Actions row, Update and Update all sit at
+  // the Display row's right end.
+  const displayButtons = actionsShown
+    ? []
+    : [BUTTON_KEYS.update, BUTTON_KEYS.updateAll].flatMap((key) =>
+        actionButtons.filter((b) => b.key === key),
+      );
+  const updateButtons =
+    displayButtons.length === 0
+      ? undefined
+      : {
+          node: displayButtons.map((b, i) => (
+            <box key={b.label} marginLeft={i === 0 ? 0 : CONTROL_GAP} flexShrink={0}>
+              <HeaderButton
+                label={b.label}
+                cap={b.key === undefined ? undefined : capFor(b.key)}
+                live={b.live}
+                colors={theme}
+                onPress={() => pressAction(b)}
+              />
+            </box>
+          )),
+          cells: displayButtons.reduce(
+            (sum, b, i) =>
+              sum +
+              (i === 0 ? 0 : CONTROL_GAP) +
+              headerButtonCells(b.label, b.key === undefined ? undefined : capFor(b.key)),
+            0,
+          ),
+        };
+
+  // The folder tabs and the package card they open into.
   const cards = (
     <>
       <FolderTabs
@@ -1921,7 +1853,6 @@ export function Dashboard({
         selected={selected}
         width={inner - sideRoom}
         badges={fit.badges}
-        focused={!scrolling}
         alt={alt}
         spinner={spinner}
         title={cardTitle}
@@ -1941,7 +1872,7 @@ export function Dashboard({
       <Card
         openTop
         place={table && counterText !== '' ? counterText : undefined}
-        focused={!scrolling}
+        focused
         rows={cardRows}
         onMouseDown={keepLayer}
         colors={theme}
@@ -1949,7 +1880,7 @@ export function Dashboard({
           ? scrollable(
               {
                 length: rows.length,
-                size: split.table,
+                size: fit.rows,
                 first,
                 offset: DISPLAY_ROWS + TABLE_HEAD_ROWS,
               },
@@ -2067,14 +1998,14 @@ export function Dashboard({
                   spinner,
                   everyDisabled,
                 })}
-                rows={split.table}
+                rows={fit.rows}
                 width={tableContent}
                 indent={ROW_MARKER}
                 colors={theme}
               />
             ) : (
               rows
-                .slice(first, first + split.table)
+                .slice(first, first + fit.rows)
                 .map((row, i) => (
                   <TableRow
                     key={row.key}
@@ -2094,16 +2025,6 @@ export function Dashboard({
           </>
         )}
       </Card>
-      {detail ? (
-        <SelectedCard
-          lines={onBundles ? BUNDLE_DETAIL_LINES : DETAIL_LINES}
-          width={tableContent}
-          gap={fit.gap}
-          colors={theme}
-          head={selectedRows.head}
-          rest={selectedRows.rest}
-        />
-      ) : null}
     </>
   );
 
@@ -2119,9 +2040,8 @@ export function Dashboard({
   const infoInner = infoFloats ? innerCells(infoWindowWidth) : sideCells - CARD_FRAME_CELLS;
   const infoView = infoLines(infoEntry, infoInner, spinner);
   const infoBox = centredBox(infoWindowWidth, infoWindowRows(infoView.length, height), screen);
-  const infoSize = infoFloats
-    ? Math.max(0, infoBox.height - CARD_BORDER_ROWS)
-    : cardRows + (detail ? DETAIL_ROWS + fit.gap : 0);
+  // Docked, the card ends level with the package card, over the Actions row (layout H).
+  const infoSize = infoFloats ? Math.max(0, infoBox.height - CARD_BORDER_ROWS) : cardRows;
   const lastInfoTop = Math.max(0, infoView.length - infoSize);
   const infoFirst = Math.min(infoTop, lastInfoTop);
   const infoScroll = scrollable(
@@ -2218,19 +2138,21 @@ export function Dashboard({
         ) : (
           cards
         )}
-        {split.drawer > 0 ? (
-          <Drawer
-            view={drawer.view}
-            empty={drawer.empty}
-            focused={scrolling}
-            height={split.drawer}
-            gap={split.gap}
-            width={content}
+        {actionsShown ? (
+          <ActionsRow
+            buttons={actionButtons}
+            cells={actionCells}
+            side={actionSide}
+            middle={actionsMiddle}
+            spinner={spinner}
+            spins={(b) => spins(b, running, runShown)}
+            alt={alt}
+            roundPills={roundPills}
             colors={theme}
-            onView={drawer.viewFrom}
+            onPress={pressAction}
           />
         ) : null}
-        {table ? null : windowSays ? (
+        {table || (onBundles && actionsShown) ? null : windowSays ? (
           <box height={ACTIVITY_ROWS} flexShrink={0} />
         ) : (
           <ActivityLine

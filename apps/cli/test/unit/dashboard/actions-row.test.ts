@@ -1,0 +1,157 @@
+// Layout H: the Actions row's rules. Which buttons each tab shows, when a
+// button is dead, the fill each kind takes and the one width they share are
+// data, so they are proved here and the render suite checks only the drawing
+// (ADR 0066).
+
+import { describe, expect, it } from 'vitest';
+import {
+  ACTION_FILLS,
+  type ActionButton,
+  type PackageTab,
+  actionButtonCells,
+  bundleButtons,
+  middleCells,
+  packageButtons,
+  spins,
+} from '../../../src/dashboard/actions-row';
+import { GLYPHS } from '../../../src/ui/theme';
+
+/** A tracked package tab at rest, its cursor on a tracked, outdated brew row. */
+const TAB: PackageTab = {
+  view: 'tracked',
+  outdated: 3,
+  targets: [{ backend: 'brew', tracked: true, state: 'outdated' }],
+  tracks: () => true,
+  running: false,
+  busy: false,
+};
+
+const words = (buttons: readonly ActionButton[]) =>
+  buttons.map((b) => `${b.label}${b.key === undefined ? '' : ` (${b.key})`}`);
+
+describe('the buttons each tab shows', () => {
+  it.each([
+    [
+      'a tracked view',
+      packageButtons(TAB),
+      ['Rescan', 'Update all 3 (U)', 'Untrack (t)', 'Update (u)'],
+    ],
+    [
+      'everything installed',
+      packageButtons({
+        ...TAB,
+        view: 'installed',
+        targets: [{ backend: 'brew', tracked: false, state: 'outdated' }],
+      }),
+      ['Rescan', 'Update all 3 (U)', 'Track (t)', 'Update (u)'],
+    ],
+    [
+      'BUNDLES',
+      bundleButtons({ bundle: { adopted: true }, previewing: false, running: false, busy: false }),
+      ['Rescan', `${GLYPHS.down} Install bundle (i)`, `${GLYPHS.undo} Back out (x)`],
+    ],
+  ])('shows its buttons in order on %s', (_tab, buttons, want) => {
+    expect(words(buttons)).toEqual(want);
+    expect(buttons.every((b) => b.live)).toBe(true);
+  });
+});
+
+describe('dead buttons', () => {
+  // Catches a Track that offers to track a package the applist tracks
+  // already, and a Back out that offers to back out a bundle never adopted.
+  it.each([
+    [
+      'Track, on a tracked package',
+      packageButtons({
+        ...TAB,
+        view: 'installed',
+        targets: [{ backend: 'brew', tracked: true, state: 'current' }],
+      }),
+      'Track',
+    ],
+    [
+      'Back out, on a bundle not adopted',
+      bundleButtons({ bundle: { adopted: false }, previewing: false, running: false, busy: false }),
+      `${GLYPHS.undo} Back out`,
+    ],
+  ])('makes %s dead', (_case, buttons, label) => {
+    expect(buttons.find((b) => b.label === label)?.live).toBe(false);
+  });
+});
+
+describe('fills', () => {
+  // Catches a fill that drifts from the risk scheme: what adds good, what
+  // changes many warning, what takes away bad, and Rescan and Track bare.
+  it('fills each button by what it does', () => {
+    const fills = Object.fromEntries(
+      [
+        ...packageButtons(TAB),
+        ...packageButtons({ ...TAB, view: 'installed' }),
+        ...bundleButtons({ bundle: undefined, previewing: false, running: false, busy: false }),
+      ].map((b) => [b.label, ACTION_FILLS[b.kind]]),
+    );
+    expect(fills).toEqual({
+      Rescan: undefined,
+      'Update all 3': 'warning',
+      Untrack: 'bad',
+      Track: undefined,
+      Update: 'good',
+      [`${GLYPHS.down} Install bundle`]: 'good',
+      [`${GLYPHS.undo} Back out`]: 'bad',
+    });
+  });
+});
+
+describe('actionButtonCells', () => {
+  // Catches a width measured without the spinner, so a spinning label
+  // overflows its button, and a row of buttons that overflows its room.
+  it.each([
+    // The spinner, a space and `↓ Install bundle` (18), the padding (2) and the ends (2).
+    { room: 200, cells: 22 },
+    // Four buttons and three gaps in 75 cells.
+    { room: 75, cells: 18 },
+  ])('gives each button $cells cells in $room', ({ room, cells }) => {
+    expect(actionButtonCells(3, [{ count: 4, room }])).toBe(cells);
+  });
+
+  it('narrows every button to the tightest group beside a docked card', () => {
+    expect(
+      actionButtonCells(3, [
+        { count: 2, room: 60 },
+        { count: 2, room: 31 },
+      ]),
+    ).toBe(15);
+  });
+});
+
+describe('spins', () => {
+  const update = packageButtons(TAB)[3] as ActionButton;
+  // Catches a spinner on a button while its window shows, or on a button
+  // that does not stand for the running verb.
+  it.each([
+    { running: 'update', shown: false, spins: true },
+    { running: 'install', shown: false, spins: true },
+    { running: 'update', shown: true, spins: false },
+    { running: 'update-all', shown: false, spins: false },
+    { running: undefined, shown: false, spins: false },
+  ] as const)(
+    'spins Update while $running runs, its window shown $shown',
+    ({ running, shown, spins: want }) => {
+      expect(spins(update, running, shown)).toBe(want);
+    },
+  );
+});
+
+describe('middleCells', () => {
+  const buttons = packageButtons(TAB);
+  // Catches a middle that overlaps a button, or that forgets the docked
+  // card's width on the right.
+  it.each([
+    // Two groups of two buttons of 10 and a gap, then a gap each side of the middle.
+    { side: undefined, middle: 100 - 21 - 21 - 2 },
+    // Two list buttons and a gap, the side card's 40, then the two gaps.
+    { side: 40, middle: 100 - 21 - 40 - 2 },
+  ])('leaves the middle $middle cells beside $side', ({ side, middle }) => {
+    expect(middleCells(100, buttons, 10, side)).toBe(middle);
+  });
+});

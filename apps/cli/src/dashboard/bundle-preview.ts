@@ -8,9 +8,8 @@
  * bundle report uses (`renderText` through `bundleReportText`'s options), so
  * the dashboard's preview and the CLI's are one render. A back-out's report
  * carries each kept package's reason on the line under it. Around the rows
- * come the bundle's name and description, where it is defined, as the
- * Selected card says it, the resolve warnings, and what the run does to the
- * applist.
+ * come the bundle's name and description, where it is defined, the resolve
+ * warnings, and what the run does to the applist.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *

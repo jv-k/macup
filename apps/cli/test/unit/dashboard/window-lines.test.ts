@@ -4,10 +4,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { GLYPH_CELLS, WINDOW_LINE_INDENT } from '../../../src/dashboard/layout';
-import type { DrawerLine } from '../../../src/dashboard/session';
+import type { RunLine } from '../../../src/dashboard/session';
 import {
+  RUN_KEEP,
   type ViewLine,
   type WindowLine,
+  keepRunLines,
   layoutLines,
   placeLabel,
   placeText,
@@ -24,7 +26,7 @@ describe('layoutLines', () => {
   // terminal rows and the pager's count is wrong, and a continuation row that
   // starts at the window's edge instead of under its own column.
   it.each([
-    { kind: 'out', line: { kind: 'out', text: LONG }, column: '│ ' },
+    { kind: 'out', line: { kind: 'out', text: LONG }, column: 'one' },
     { kind: 'result', line: { kind: 'result', tone: 'good', text: LONG }, column: 'one' },
     {
       kind: 'check',
@@ -40,15 +42,26 @@ describe('layoutLines', () => {
     const rows = layoutLines([line as WindowLine], width).map(text);
     expect(rows.length).toBeGreaterThan(1);
     for (const row of rows) expect(visualWidth(row)).toBeLessThanOrEqual(width);
-    // The first row's column: where the gutter or the first word starts.
+    // The first row's column: where the first word starts.
     const at = (rows[0] as string).indexOf(column);
-    for (const row of rows.slice(1)) {
-      const starts = column === '│ ' ? row.indexOf(column) : row.length - row.trimStart().length;
-      expect(starts, row).toBe(at);
-    }
+    for (const row of rows.slice(1)) expect(row.length - row.trimStart().length, row).toBe(at);
     // No word is lost to the wrap.
     const words = rows.join(' ').split(/\s+/);
     for (const word of LONG.split(' ')) expect(words).toContain(word);
+  });
+
+  // Catches a rule back down the left of a tool's output in the run window
+  // (layout H), or output that starts out of line with a result's words.
+  it("puts a tool's output level with a result's words, with no rule on its left", () => {
+    const [out, result] = layoutLines(
+      [
+        { kind: 'out', text: 'Pouring git' },
+        { kind: 'result', tone: 'good', text: 'Updated: git' },
+      ],
+      60,
+    ).map(text);
+    expect(out).toBe(`${' '.repeat(WINDOW_LINE_INDENT + GLYPH_CELLS)}Pouring git`);
+    expect(out?.indexOf('Pouring')).toBe(result?.indexOf('Updated'));
   });
 
   // Catches messages that start in a different column for each check.
@@ -147,12 +160,12 @@ describe('plainText', () => {
 });
 
 describe('updateWindowLines', () => {
-  const step = (index: number, name: string): DrawerLine => ({
+  const step = (index: number, name: string): RunLine => ({
     tone: 'step',
     text: `Update ${name}`,
     step: { index, total: 2, action: 'Update', name, backend: 'brew', kind: 'formula', key: name },
   });
-  const said: DrawerLine[] = [
+  const said: RunLine[] = [
     step(1, 'git'),
     { tone: 'stream', text: '==> Upgrading git' },
     { tone: 'good', text: 'Updated: git' },
@@ -200,5 +213,34 @@ describe('updateWindowLines', () => {
     expect(updateWindowLines([step(1, 'git')], true, () => undefined).slice(-1)).toEqual([
       { kind: 'result', tone: 'warning', text: 'Nothing changed' },
     ]);
+  });
+});
+
+describe('keepRunLines', () => {
+  // Catches a run log that grows without end, which slows every frame of a
+  // long install, and a cap that drops a package's step heading with it.
+  it('keeps the newest output past the cap, and every step line', () => {
+    const step: RunLine = {
+      tone: 'step',
+      text: 'Update fd',
+      step: {
+        index: 1,
+        total: 1,
+        action: 'Update',
+        name: 'fd',
+        backend: 'brew',
+        kind: 'formula',
+        key: 'fd',
+      },
+    };
+    const output = Array.from(
+      { length: RUN_KEEP + 10 },
+      (_, i): RunLine => ({ tone: 'stream', text: `line ${i}` }),
+    );
+    const kept = keepRunLines([step, ...output]);
+    expect(kept).toHaveLength(RUN_KEEP + 1);
+    expect(kept[0]).toBe(step);
+    expect(kept[1]?.text).toBe('line 10');
+    expect(kept.at(-1)?.text).toBe(`line ${RUN_KEEP + 9}`);
   });
 });

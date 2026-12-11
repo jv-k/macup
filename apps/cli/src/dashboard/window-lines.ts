@@ -29,7 +29,7 @@ import {
   WINDOW_LINE_INDENT,
   spaces,
 } from './layout';
-import type { DrawerLine, DrawerTone } from './session';
+import type { RunLine, RunTone } from './session';
 
 /**
  * One run of a drawn line: its text, its role, whether it is bold, and the
@@ -74,7 +74,7 @@ export type WindowLine =
       readonly place?: StepPlace;
       readonly right?: string;
     }
-  /** A line of a tool's output, indented behind a faint gutter. */
+  /** A line of a tool's output, indented level with the results' words. */
   | { readonly kind: 'out'; readonly text: string }
   /** What an action came to, after its glyph. */
   | { readonly kind: 'result'; readonly tone: Tone; readonly text: string }
@@ -193,11 +193,12 @@ export function layoutLines(
         return [[]];
       case 'head':
         return [headLine(line, width)];
+      // A tool's output keeps the results' indent, with no rule down its left (layout H).
       case 'out': {
-        const gutter = `${indent}${GLYPHS.gutter}${spaces(GLYPH_GAP)}`;
-        return wrap(line.text, width - visualWidth(gutter)).map(
+        const lead = spaces(WINDOW_LINE_INDENT + GLYPH_CELLS);
+        return wrap(line.text, width - visualWidth(lead)).map(
           (row): ViewLine => [
-            { text: gutter, role: 'muted' },
+            { text: lead, role: 'muted' },
             { text: row, role: 'muted' },
           ],
         );
@@ -332,23 +333,37 @@ export function plainText(lines: readonly WindowLine[]): string {
     .join('\n');
 }
 
-/** The tone of a run's result line, by the drawer tone the session said it in. */
-const RESULT_TONES: Readonly<Partial<Record<DrawerTone, Tone>>> = {
+/** The tone of a run's result line, by the tone the session said it in. */
+const RESULT_TONES: Readonly<Partial<Record<RunTone, Tone>>> = {
   good: 'good',
   warning: 'warning',
   bad: 'bad',
 };
 
+/** How many of a run's output lines the run window keeps, past its step lines. */
+export const RUN_KEEP = 500;
+
 /**
- * The Update window's lines (#446) from the lines a run said: a heading rule
+ * A run's lines with the oldest output dropped past {@link RUN_KEEP}. Each
+ * step line stays, so the run window keeps every package's heading. A run
+ * says its results last, so they stay as well.
+ */
+export function keepRunLines(said: readonly RunLine[]): readonly RunLine[] {
+  if (said.length <= RUN_KEEP) return said;
+  const cut = said.length - RUN_KEEP;
+  return said.filter((line, i) => i >= cut || line.step !== undefined);
+}
+
+/**
+ * The run window's lines (#446) from the lines a run said: a heading rule
  * for each package's step, `── 3 / 11   Update fd  9.0.0 → 10.1.0 ──── brew
- * formula ──`, the tool's output under it behind a gutter, then a blank line
+ * formula ──`, the tool's output under it, then a blank line
  * and each result with its glyph. `versions` gives a step's versions, from
  * its row. Once the run is `done`, a Summary heading ends it, with how many
  * results came out each way.
  */
 export function updateWindowLines(
-  said: readonly DrawerLine[],
+  said: readonly RunLine[],
   done: boolean,
   versions: (key: string) => string | undefined,
 ): WindowLine[] {

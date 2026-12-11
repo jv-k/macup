@@ -106,7 +106,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
       title: 'BUNDLE UNINSTALL A',
     },
   ])(
-    '$verb runs its bundle operation, says the outcome in the drawer, and keeps it for the exit report',
+    '$verb runs its bundle operation, says the outcome in the run window, and keeps it for the exit report',
     async ({ verb, machine: setup, applist, state, command, adopted, said, title }) => {
       await box.bundle('a', { brew: { formulas: ['jq', 'wget'] } });
       await box.state(state);
@@ -165,7 +165,7 @@ describe('DashboardSession bundle verbs (#351)', () => {
     expect(machine.ran('brew upgrade')).toBe(false);
   });
 
-  it('says a pinned, outdated package as a warning in the drawer after a bundle update (#466)', async () => {
+  it('says a pinned, outdated package as a warning in the run window after a bundle update (#466)', async () => {
     await box.bundle('a', { brew: { formulas: ['jq'] }, pins: { brew: { jq: '1.6.0' } } });
     await box.state({});
     const machine = new MachineRunner({ formulas: ['jq'], outdated: { jq: '1.7.0' } });

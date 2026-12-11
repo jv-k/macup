@@ -25,13 +25,11 @@ export const CARD_BORDER_ROWS = 2 * CARD_BORDER;
 
 /**
  * Cells of padding inside every card, each side: the package card, the
- * Selected card and the output drawer. The search overlay and the help draw
- * in the package card's place, so they sit inside the same padding.
+ * Display card and the side cards. The search overlay draws in the package
+ * card's place, so it sits inside the same padding. The Actions row has no
+ * card, and lines up with the cards' contents inside it (layout H).
  */
 export const CARD_PADDING = 1;
-
-/** Rows a rule across a card takes, as the Selected card's divider does (#560). */
-export const DIVIDER_ROWS = 1;
 
 /** Blank rows between two stacked cards, while the height allows them. */
 export const CARD_GAP = 1;
@@ -56,10 +54,7 @@ export const ACTIVITY_ROOM = 24;
  */
 export const TAB_PADDING = 1;
 
-/** Cells between two tags in the Selected card. */
-export const TAG_GAP = 1;
-
-/** Cells of padding either side of a tag's word, inside its fill. */
+/** Cells of padding either side of a tag's word, inside its fill, as the version tag has it. */
 export const TAG_PADDING = 1;
 
 /** Cells between the `✕` in a window's top edge and its right side, the corner included. */
@@ -216,17 +211,11 @@ export const HELP_KEY_GAP = 2;
 /** Cells between two columns of the help overlay. */
 export const HELP_COLUMN_GAP = 4;
 
-/** Cells between a status glyph and the text after it, in the activity line and the drawer. */
+/** Cells between a status glyph and the text after it, as the activity line has it. */
 export const GLYPH_GAP = 1;
 
 /** Cells a status glyph and its gap take before the text of a line. */
 export const GLYPH_CELLS = 1 + GLYPH_GAP;
-
-/** Cells between the package name and the installed version in the detail strip. */
-export const DETAIL_GAP = 2;
-
-/** Cells before the state in the detail strip, set further off than the versions. */
-export const DETAIL_STATE_GAP = 3;
 
 /** Cells between a search result's name and its note. */
 export const NOTE_GAP = 2;
@@ -249,9 +238,6 @@ export const FACT_GAP = 2;
 /** Blank rows between two blocks of the doctor tab's report. */
 export const BLOCK_GAP = 1;
 
-/** Rows the scrolled-back drawer's new-lines marker takes at its foot. */
-export const MARKER_ROWS = 1;
-
 /** Rows of context a scrolled list keeps in view above and below its cursor. */
 export const SCROLL_CONTEXT = 2;
 
@@ -272,6 +258,9 @@ export const FOLDER_LEAD = 2;
 
 /** Rows the activity line takes under the cards, on a view with no Display row. */
 export const ACTIVITY_ROWS = 1;
+
+/** Rows the Actions row takes under the cards: its one row of buttons, with no card (layout H). */
+export const ACTIONS_ROWS = 1;
 
 /** Rows the bottom bar takes at the foot of the screen. */
 export const HINT_ROWS = 1;

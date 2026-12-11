@@ -1,6 +1,6 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`bundles tab lists each bundle with its source, counts and state, and the strip follows the cursor 1`] = `
+exports[`bundles tab lists each bundle with its source, counts and state 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
     ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
@@ -21,15 +21,15 @@ exports[`bundles tab lists each bundle with its source, counts and state, and th
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ base  Tools for every machine   ○ Not adopted                                                                      │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │ ~/config/macup/bundles/base.yaml                                                                                   │ 
- │ 2 of 2 installed, 1 outdated                                                                                       │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;
@@ -55,15 +55,15 @@ exports[`bundles tab opens a bundle on Enter, lists its own packages, and goes b
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-                                                                                                                        
- ╭─ Selected ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮ 
- │ git  2.40.0 → 2.43.0   ↓ Outdated                                                                                  │ 
- ├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤ 
- │ Brew formulas                                                                                                      │ 
- │ stack, 6 packages                                                                                                  │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
- ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
+          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
   SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+x Back out         alt+? Help  alt+q Quit 
 "
 `;

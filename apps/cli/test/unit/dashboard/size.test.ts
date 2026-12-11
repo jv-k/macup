@@ -1,5 +1,5 @@
 // The dashboard's size rule (ADR 0064, #260, #445): as the terminal shrinks it
-// drops table columns first, then the Selected card, then the tab markers. Pure
+// drops table columns first, then the Actions row, then the tab markers. Pure
 // arithmetic, so it is proved here under vitest and not in the render suite
 // (ADR 0066).
 
@@ -18,10 +18,8 @@ import {
   buttonsFit,
   columnWidths,
   contentBox,
-  drawerSplit,
   fitColumns,
   fitView,
-  overlayRows,
   placeRows,
   resultNameCells,
   tabWindow,
@@ -39,21 +37,20 @@ describe('fitView', () => {
       height: 40,
       columns: 6,
       shortState: false,
-      detail: true,
-      gap: 1,
+      actions: true,
       badges: true,
-      rows: 24,
+      rows: 29,
     },
+    // The standard terminal keeps more than ten package rows under the Actions row (layout H).
     {
       size: '80x24',
       width: 80,
       height: 24,
       columns: 6,
       shortState: false,
-      detail: true,
-      gap: 1,
+      actions: true,
       badges: true,
-      rows: 8,
+      rows: 13,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -62,10 +59,9 @@ describe('fitView', () => {
       height: 40,
       columns: 5,
       shortState: false,
-      detail: true,
-      gap: 1,
+      actions: true,
       badges: true,
-      rows: 24,
+      rows: 29,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -74,10 +70,9 @@ describe('fitView', () => {
       height: 40,
       columns: 4,
       shortState: true,
-      detail: true,
-      gap: 1,
+      actions: true,
       badges: true,
-      rows: 24,
+      rows: 29,
     },
     {
       size: '42x40',
@@ -85,20 +80,18 @@ describe('fitView', () => {
       height: 40,
       columns: 3,
       shortState: true,
-      detail: true,
-      gap: 1,
+      actions: true,
       badges: true,
-      rows: 24,
+      rows: 29,
     },
-    // Without the Selected card the table takes its rows.
+    // Without the Actions row the table takes its row.
     {
       size: '30x40',
       width: 30,
       height: 40,
       columns: 3,
       shortState: true,
-      detail: false,
-      gap: 0,
+      actions: false,
       badges: true,
       rows: 30,
     },
@@ -108,44 +101,28 @@ describe('fitView', () => {
       height: 40,
       columns: 3,
       shortState: true,
-      detail: false,
-      gap: 0,
+      actions: false,
       badges: false,
       rows: 30,
     },
+    // Short of height, the Actions row goes before the table drops under its floor.
     {
-      size: '120x12',
+      size: '120x13',
       width: 120,
-      height: 12,
+      height: 13,
       columns: 6,
       shortState: false,
-      detail: false,
-      gap: 0,
+      actions: false,
       badges: true,
-      rows: 2,
-    },
-    // Short of height, the gap goes before the table drops under its floor.
-    // The Selected card's divider is one of its rows (#560), so one row
-    // less and the card goes whole.
-    {
-      size: '120x17',
-      width: 120,
-      height: 17,
-      columns: 6,
-      shortState: false,
-      detail: false,
-      gap: 0,
-      badges: true,
-      rows: 7,
+      rows: 3,
     },
     {
-      size: '120x18',
+      size: '120x14',
       width: 120,
-      height: 18,
+      height: 14,
       columns: 6,
       shortState: false,
-      detail: true,
-      gap: 0,
+      actions: true,
       badges: true,
       rows: 3,
     },
@@ -377,32 +354,18 @@ describe('contentBox', () => {
   });
 });
 
-describe('drawerSplit', () => {
+// #399 part 4, layout H: the search results and the bundles tab take the
+// table's place, and get every row inside the package card's border past its
+// header and column heads: the terminal less the top bar, the folder tabs over
+// the card's top edge (3), its bottom edge, the activity line and the bottom
+// bar. The Actions row's row is theirs too, where it would show.
+describe('placeRows', () => {
   it.each([
-    // A blank row, the card's border, then half of what is left, and the table keeps the other half.
-    { rows: 30, drawer: 13, gap: 1, table: 14 },
-    // The blank row goes first, before the table drops under its floor.
-    { rows: 7, drawer: 2, gap: 0, table: 3 },
-    { rows: 4, drawer: 1, gap: 0, table: 1 },
-    // No room for a border, a line and a row: the drawer stays shut.
-    { rows: 3, drawer: 0, gap: 0, table: 3 },
-  ])('gives the drawer $drawer of $rows rows', ({ rows, drawer, gap, table }) => {
-    expect(drawerSplit(rows)).toEqual({ drawer, gap, table });
-  });
-});
-
-// #399 part 4: the help overlay and the doctor tab take the table's place and
-// hide the Selected card, so they get every row inside the package card's
-// border: the terminal less the top bar, the folder tabs over the card's top edge (3), its bottom edge,
-// the activity line and the bottom bar, whether or not the Selected card
-// would have shown.
-describe('overlayRows', () => {
-  it.each([
-    { size: '120x40, Selected shown', width: 120, height: 40, detail: true, rows: 33 },
-    { size: '120x12, Selected dropped', width: 120, height: 12, detail: false, rows: 5 },
-  ])('fills the body at $size', ({ width, height, detail, rows }) => {
+    { size: '120x40, the Actions row shown', width: 120, height: 40, actions: true, rows: 31 },
+    { size: '120x12, the Actions row dropped', width: 120, height: 12, actions: false, rows: 3 },
+  ])('fills the body at $size', ({ width, height, actions, rows }) => {
     const fit = fitView(width, height);
-    expect(fit.detail).toBe(detail);
-    expect(overlayRows(fit, placeRows(fit.rows))).toBe(rows);
+    expect(fit.actions).toBe(actions);
+    expect(placeRows(fit)).toBe(rows);
   });
 });

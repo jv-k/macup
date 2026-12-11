@@ -40,7 +40,7 @@ describe('the blank, loading and error states', () => {
     says: readonly string[];
   }>([
     {
-      state: 'nothing tracked on a tab, and the detail strip with nothing selected',
+      state: 'nothing tracked on a tab',
       options: { applist: BREW_ONLY },
       steps: async (view) => {
         await view.answer();
@@ -50,8 +50,6 @@ describe('the blank, loading and error states', () => {
         'Nothing tracked',
         'The applist tracks no npm package yet.',
         'Switch to All installed to see every package.',
-        'Nothing selected',
-        'The package at the cursor shows here.',
       ],
     },
     {
@@ -124,15 +122,6 @@ describe('the blank, loading and error states', () => {
       steps: (view) => searchNpm(view, 'zzz'),
       says: ['Search failed', 'The npm search failed. Fixture miss'],
     },
-    {
-      state: 'the drawer with no output',
-      options: {},
-      steps: async (view) => {
-        await view.answer();
-        await pressAlt(view, 'o');
-      },
-      says: ['No output yet', 'What a verb prints shows here while it runs.'],
-    },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);
     try {
@@ -174,6 +163,7 @@ describe('the check time limit', () => {
     const view = await renderDashboard(200, 24, { hang: ['npm'], checkTimeoutMs: 20 });
     try {
       await view.answer();
+      const all = view.captureCharFrame();
       await tabTo(view, TAB.npm);
       const timedOut = view.captureCharFrame();
       view.unhang();
@@ -184,7 +174,9 @@ describe('the check time limit', () => {
 
       expect(timedOut).toMatch(/typescript +◷ Timed out/);
       expect(timedOut).not.toContain('✖ Failed');
-      expect(activityLine(timedOut)).toContain('1 timed out: npm');
+      expect(activityLine(all)).toContain('1 timed out: npm');
+      // The row at the cursor says why its check did not load.
+      expect(activityLine(timedOut)).toContain('The npm check took longer than');
       expect(again).toMatch(/typescript +5\.3\.3 → +5\.4\.0 +↓ Outdated/);
       expect(again).not.toContain('Timed out');
     } finally {

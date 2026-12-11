@@ -18,7 +18,6 @@ import {
   fitCell,
   fitWords,
   ofSubtype,
-  rowTags,
   subtypeChoices,
   tabMark,
   tableRows,
@@ -233,28 +232,6 @@ describe('tableRows', () => {
       ['Command Line Tools', 'current'],
       ['Xcode', 'outdated'],
     ]);
-  });
-});
-
-// #445: the Selected card's tags, the tracked one first. The marked count
-// shows in the Display row's chip instead (layout H).
-describe('rowTags', () => {
-  const row = (extra: Partial<Row>): Row =>
-    ({ key: 'k', backend: 'brew', name: 'git', state: 'current', tracked: true, ...extra }) as Row;
-
-  it.each([
-    {
-      case: 'a tracked, pinned formula',
-      row: row({ subtype: 'formulas', pin: '0.10' }),
-      words: ['TRACKED', 'BREW', 'FORMULA', 'PIN ≤ 0.10'],
-    },
-    {
-      case: 'an untracked package',
-      row: row({ tracked: false }),
-      words: ['UNTRACKED', 'BREW'],
-    },
-  ])('tags $case', ({ row, words }) => {
-    expect(rowTags(row).map(([word]) => word)).toEqual(words);
   });
 });
 

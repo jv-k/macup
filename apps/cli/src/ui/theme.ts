@@ -64,9 +64,6 @@ export const GLYPHS = {
   cornerTopRight: '╮',
   cornerBottomLeft: '╰',
   cornerBottomRight: '╯',
-  /** Where a rule across a box meets its left side and its right side (#560). */
-  joinLeft: '├',
-  joinRight: '┤',
   /** Where a folder tab's side meets the package card's top edge (layout H). */
   joinUp: '┴',
   /** The button that closes a window or quits, in the top bar and every window's top edge (layout H). */
@@ -85,8 +82,8 @@ export const GLYPHS = {
   pillRight: '',
   /** The Powerline arrow that ends a pointed pill on its right (#533). */
   pillPoint: '\uE0B0',
-  /** The faint gutter before a line of a tool's output in the Update window (#446). */
-  gutter: '│',
+  /** Before Back out, on the Dashboard's Actions row (layout H). */
+  undo: '↩',
 } as const;
 
 /**

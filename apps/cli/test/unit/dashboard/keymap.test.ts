@@ -30,9 +30,9 @@ const typing = (char: string, mods: Partial<Key> = {}): Key =>
 /** Alt with the key that types `char`, as the kitty protocol reports it (#558). */
 const alt = (char: string): Key => typing(char, { meta: true });
 
-/** The ALL tab at rest: tracks, searches, the tracked view, no filter, no drawer, no verb. */
+/** The ALL tab at rest: tracks, searches, the tracked view, no filter, no verb running, a verb run before. */
 const TABLE: Mode = {
-  drawer: { open: false, room: false, focused: false },
+  output: true,
   tab: { kind: 'table', trackable: true, searchable: true, view: 'tracked', filtered: false },
   info: true,
   running: false,
@@ -45,8 +45,6 @@ const on = (change: Partial<Mode>, tab: Partial<Extract<Mode['tab'], { kind: 'ta
     tab: { ...TABLE.tab, ...tab },
   }) as Mode;
 
-const DRAWER = { open: true, room: true, focused: false };
-const FOCUSED = { ...DRAWER, focused: true };
 /** A floating window on top of the table (#446). */
 const win = (window: Extract<NonNullable<Mode['modal']>, { kind: 'window' }>['window']): Mode =>
   on({ modal: { kind: 'window', window } });
@@ -101,19 +99,8 @@ describe('route', () => {
     ['alt+D opens the doctor', TABLE, alt('D'), { kind: 'open-window', window: 'doctor' }],
     ['alt+S opens the system facts', TABLE, alt('S'), { kind: 'open-window', window: 'system' }],
     ['alt+A opens about', TABLE, alt('A'), { kind: 'open-window', window: 'about' }],
-    ['alt+o shows a closed drawer', TABLE, alt('o'), { kind: 'output', to: 'open' }],
-    [
-      'alt+o gives an open drawer with room the scroll keys',
-      on({ drawer: DRAWER }),
-      alt('o'),
-      { kind: 'output', to: 'focus' },
-    ],
-    [
-      'alt+o hides an open drawer with no room',
-      on({ drawer: { open: true, room: false, focused: false } }),
-      alt('o'),
-      { kind: 'output', to: 'close' },
-    ],
+    // Layout H: alt+o opens the run window, while a verb runs or after.
+    ['alt+o opens the run window', on({ running: true }), alt('o'), { kind: 'output' }],
     ['tab moves to the next tab', TABLE, press('tab'), { kind: 'tab', step: 1 }],
     // #535: alt+c and alt+C step through the themes, on every tab.
     ['alt+c picks the next theme', BUNDLES, alt('c'), { kind: 'theme', step: 1 }],
@@ -254,39 +241,8 @@ describe('route', () => {
     ['a window closes on Escape', win({ id: 'system' }), press('escape'), { kind: 'close-window' }],
     ['a window closes on q', win({ id: 'loading' }), press('q'), { kind: 'close-window' }],
     ['the help closes on ?', win({ id: 'help' }), press('?'), { kind: 'close-window' }],
-    // The drawer with the scroll keys takes them, Escape and alt+o, and passes the rest down.
-    [
-      'the focused drawer scrolls on down',
-      on({ drawer: FOCUSED }),
-      press('down'),
-      { kind: 'scroll', pane: 'drawer', move: 'row-down' },
-    ],
-    [
-      'the focused drawer follows on end',
-      on({ drawer: FOCUSED }),
-      press('end'),
-      { kind: 'scroll', pane: 'drawer', move: 'end' },
-    ],
-    [
-      'the focused drawer gives the keys back on Escape, before the filter',
-      on({ drawer: FOCUSED }, { filtered: true }),
-      press('escape'),
-      { kind: 'output', to: 'release' },
-    ],
-    [
-      'the focused drawer hides on alt+o',
-      on({ drawer: FOCUSED }),
-      alt('o'),
-      { kind: 'output', to: 'close' },
-    ],
-    [
-      'the focused drawer passes alt+u to the table',
-      on({ drawer: FOCUSED }),
-      alt('u'),
-      { kind: 'update' },
-    ],
     // A window that pages: the scroll keys and space move its lines, r runs
-    // the doctor again, and y copies a finished update.
+    // the doctor again, and y copies a finished run.
     [
       'the doctor pages on pgdn',
       DOCTOR,
@@ -300,18 +256,13 @@ describe('route', () => {
       { kind: 'scroll', pane: 'window', move: 'page-down' },
     ],
     [
-      'the update goes to its end on G',
-      win({ id: 'update', done: false }),
+      'the run window goes to its end on G',
+      win({ id: 'run', done: false }),
       typing('G'),
       { kind: 'scroll', pane: 'window', move: 'end' },
     ],
     ['the doctor runs again on r', DOCTOR, press('r'), { kind: 'run-doctor' }],
-    [
-      'a finished update copies on y',
-      win({ id: 'update', done: true }),
-      press('y'),
-      { kind: 'copy' },
-    ],
+    ['a finished run copies on y', win({ id: 'run', done: true }), press('y'), { kind: 'copy' }],
     ['about stars macup on GitHub on s', win({ id: 'about' }), typing('s'), { kind: 'star' }],
     // The bundle table: the scroll keys move its cursor, and Enter opens the bundle at it.
     [
@@ -386,9 +337,9 @@ describe('route', () => {
 
   // Catches a table that runs a shortcut from its old bare key, or holds back
   // a character the filter needs (#558): each types into the filter, on a
-  // package table, the bundle table, and past a drawer that has the scroll keys.
+  // package table and the bundle table.
   it.each(
-    [TABLE, BUNDLES, on({ drawer: FOCUSED })].flatMap((mode) =>
+    [TABLE, BUNDLES].flatMap((mode) =>
       ['u', 'U', 'q', 'j', 'G', '/', '?', '@', '.', '-', '1', 'ü'].map(
         (char) => [char, mode.tab.kind, mode] as const,
       ),
@@ -402,7 +353,8 @@ describe('route', () => {
   it.each([
     ['a window holds u', win({ id: 'help' }), press('u')],
     ['the doctor does not run again while it checks', CHECKING, press('r')],
-    ['an update still running does not copy', win({ id: 'update', done: false }), press('y')],
+    ['a run still running does not copy', win({ id: 'run', done: false }), press('y')],
+    ['alt+o opens nothing before a verb runs', on({ output: false }), alt('o')],
     ['about does not star on S', win({ id: 'about' }), typing('S')],
     ['the help does not star on s', win({ id: 'help' }), typing('s')],
     ['the system window does not scroll', win({ id: 'system' }), press('down')],
@@ -536,8 +488,7 @@ const BUNDLE_VERBS = [
 describe('hints', () => {
   // Catches a hint line that drifts from what its mode answers to: q missing
   // from the confirmation, alt+o from the doctor, r offered while the doctor
-  // checks, a paging window that hides g, G or space, a focused drawer that
-  // hides the keys it passes down or ranks them above its own, a main bar
+  // checks, a paging window that hides g, G or space, a main bar
   // without the D and S windows the top bar also opens (#543), and a table
   // that names a bare shortcut where its key types into the filter (#558).
   it.each([
@@ -593,33 +544,13 @@ describe('hints', () => {
     ['the doctor at rest', DOCTOR, ['esc Close -', 'r Run again 6', ...PAGER('G End 3')]],
     ['the doctor checking', CHECKING, ['esc Close -', ...PAGER('G End 3')]],
     [
-      'a finished update',
-      win({ id: 'update', done: true }),
+      'a finished run',
+      win({ id: 'run', done: true }),
       ['esc Close -', 'y Copy 7', ...PAGER('G End 3')],
     ],
-    ['a running update', win({ id: 'update' }), ['esc Close -', ...PAGER('G Follow 3')]],
+    ['a running verb', win({ id: 'run' }), ['esc Close -', ...PAGER('G Follow 3')]],
     ['the loading card', win({ id: 'loading' }), ['esc Close -']],
     ['the about window', win({ id: 'about' }), ['esc Close -', 's Star on GitHub -']],
-    [
-      'the focused drawer, a verb running',
-      on({ drawer: FOCUSED, running: true }),
-      [
-        `${ARROW_KEYS} Scroll 25`,
-        'pgup pgdn Page 22',
-        'end Follow 23',
-        'esc Back 21',
-        'alt+o Hide 24',
-        'tab Plugin 8',
-        'shift+tab Back 1',
-        'alt+1-9 Tab 2',
-        'alt+b Bundles 1',
-        'type Filter 10',
-        'alt+c Theme 9',
-        'alt+a View 7',
-        'alt+I Info 4',
-        ...TAIL.slice(1),
-      ],
-    ],
     [
       'the bundle table, a filter typed',
       { ...BUNDLES, tab: { kind: 'bundles', open: false, filtered: true } },
@@ -726,13 +657,13 @@ describe('hints', () => {
     expect(words.map((h) => `${h.key} ${h.action}`)).toEqual(['alt+t Track', 'alt+a View']);
   });
 
-  // Catches the dead hints of the gallery's "drawer, a verb running": the
+  // Catches the dead hints of a verb running: the
   // verb keys offered while the handler drops them, on the table and on the
   // bundles tab, whose cursor keys still act.
   it.each([
     [
       'the table',
-      on({ running: true, drawer: DRAWER }),
+      on({ running: true }),
       VERB_KEYS,
       [
         'tab',
@@ -844,7 +775,7 @@ describe('helpGroups', () => {
         keys: [
           ['alt+a', 'Tracked or all installed'],
           ['alt+e', 'Show the next subtype, or all of them'],
-          ['alt+o', 'Show, scroll or hide output'],
+          ['alt+o', 'Open the run window on the last output'],
           ['alt+c alt+C', 'Next or previous theme'],
           ['alt+I', 'Show or hide what the plugin says about the package'],
           ['esc', 'Close the window or menu, go back, clear the filter or the marks, or quit'],
@@ -947,10 +878,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],
   ['a filter typed', on({}, { filtered: true })],
   ['a verb running', on({ running: true })],
-  ['a verb running, the drawer open', on({ running: true, drawer: DRAWER })],
-  ['the drawer open, no room', on({ drawer: { open: true, room: false, focused: false } })],
-  ['the drawer focused', on({ drawer: FOCUSED })],
-  ['the drawer focused, a filter typed', on({ drawer: FOCUSED }, { filtered: true })],
+  ['no verb run yet', on({ output: false })],
   ['the bundle table', BUNDLES],
   [
     'the bundle table, a filter typed',
@@ -958,7 +886,6 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ],
   ['an open bundle', BUNDLE],
   ['an open bundle, a verb running', { ...BUNDLE, running: true }],
-  ['the bundle table, the drawer focused', { ...BUNDLES, drawer: FOCUSED }],
   ['a preview being planned', preview('bundle-uninstall', false)],
   ['an install preview', preview('bundle-install')],
   ['a back-out preview', preview('bundle-uninstall')],
@@ -968,7 +895,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the doctor checking, a verb running', { ...CHECKING, running: true }],
   ['the help window', win({ id: 'help' })],
   ['the info window', win({ id: 'info' })],
-  ['a finished update window', win({ id: 'update', done: true })],
+  ['a finished run window', win({ id: 'run', done: true })],
   ['the loading card', win({ id: 'loading' })],
   ['the about window', win({ id: 'about' })],
   ['the confirm open', on({ modal: { kind: 'confirm' } })],

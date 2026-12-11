@@ -3915,7 +3915,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 86 ─╯ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4052,11 +4052,11 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
- │   alt+a            Tracked or all installed                                │ 
  │   alt+e            Show the next subtype, or all of them                   │ 
  │   alt+o            Open the run window on the last output                  │ 
  │   alt+c alt+C      Next or previous theme                                  │ 
- │   alt+I            Show or hide what the plugin says about the package     │ 
+ │   alt+I            Show or hide what the plugin says about the package,    │ 
+ │                    or the bundle card                                      │ 
  │   esc              Close the window or menu, go back, clear the filter or  │ 
  │                    the marks, or quit                                      │ 
  │   alt+q            Close the window, or quit as esc and ctrl+c do          │ 
@@ -4070,7 +4070,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰─────────────────────────────────────────────────────── Lines 71 → 86 / 86 ─╯ 
+ ╰─────────────────────────────────────────────────────── Lines 72 → 87 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4105,7 +4105,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+e            Show the next subtype, or all of them                                                 │    │ 
  │    │   alt+o            Open the run window on the last output                                                ┃    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
- │    │   alt+I            Show or hide what the plugin says about the package                                   ┃    │ 
+ │    │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃    │ 
  │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
  │    │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -4176,7 +4176,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   alt+e            Show the next subtype, or all of them                                                 ┃                                            │ 
  │                                            │   alt+o            Open the run window on the last output                                                ┃                                            │ 
  │                                            │   alt+c alt+C      Next or previous theme                                                                ┃                                            │ 
- │                                            │   alt+I            Show or hide what the plugin says about the package                                   ┃                                            │ 
+ │                                            │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃                                            │ 
  │                                            │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃                                            │ 
  │                                            │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 

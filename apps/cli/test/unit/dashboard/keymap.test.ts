@@ -784,7 +784,7 @@ describe('helpGroups', () => {
           ['alt+e', 'Show the next subtype, or all of them'],
           ['alt+o', 'Open the run window on the last output'],
           ['alt+c alt+C', 'Next or previous theme'],
-          ['alt+I', 'Show or hide what the plugin says about the package'],
+          ['alt+I', 'Show or hide what the plugin says about the package, or the bundle card'],
           ['esc', 'Close the window or menu, go back, clear the filter or the marks, or quit'],
           ['alt+q', 'Close the window, or quit as esc and ctrl+c do'],
         ],

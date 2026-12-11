@@ -447,7 +447,7 @@ export const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string
 const bundleStateText = (row: BundleRow): string =>
   `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
 
-/** Where the tab's cursors are: on the bundle table, or in one bundle's package table. */
+/** Where the tab's cursors are: on the bundle table, or in the bundle card's packages. */
 export interface Cursor {
   readonly at: number;
   /** The key of the bundle Enter opened. */
@@ -459,7 +459,7 @@ export interface Cursor {
 export interface BundleTabView {
   readonly rows: readonly BundleRow[];
   readonly at: number;
-  /** The bundle Enter opened, while its package table shows. */
+  /** The bundle Enter moved the cursor into, while the cursor is in its card. */
   readonly open?: BundleRow;
   /** The open bundle's packages. */
   readonly packages: readonly Row[];

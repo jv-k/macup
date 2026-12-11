@@ -493,7 +493,7 @@ const HELP = {
   info: {
     group: 'View',
     keys: altCap('I'),
-    says: 'Show or hide what the plugin says about the package',
+    says: 'Show or hide what the plugin says about the package, or the bundle card',
   },
   escape: {
     group: 'View',

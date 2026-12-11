@@ -987,8 +987,10 @@ export function Dashboard({
   // On BUNDLES the bundle card takes Info's place (layout H). It shows the
   // bundle at the cursor, or the one Enter moved into, while no preview
   // shows. It docks where the screen has room and the person has not closed
-  // it, and alt+I and the INFO tab close it and dock it again. Where it
-  // cannot dock, the cursor in it floats it over the list.
+  // it. alt+I and its tab's cross close it, and alt+I and the INFO tab dock
+  // it again. Where it cannot dock, the cursor in it floats it over the list.
+  // The Actions menu floats on the same layer, so the floating card steps
+  // aside while the menu is open.
   const bundleShown =
     previewing === undefined ? (bundleView.open ?? bundleView.rows[bundleView.at]) : undefined;
   const bundleCardHere = onBundles && bundleShown !== undefined && infoDocks(width);
@@ -1590,8 +1592,7 @@ export function Dashboard({
   const actionsShown = fit.actions && !overlay;
   const hints = keyMapHints(mode);
   // The docked Info sidebar takes its cells and its gap from the package
-  // card, and the table, an open bundle or the search results fit what is
-  // left (#497, #561).
+  // card, and the table or the search results fit what is left (#497, #561).
   // On BUNDLES the bundle card docks in its place, at its own width.
   const docked = infoDocked || bundleDocked;
   const sideCells = bundleDocked ? bundleCardCells(content) : infoDocked ? infoCells(width) : 0;
@@ -2292,7 +2293,7 @@ export function Dashboard({
       ) : (
         window
       )}
-      {shownWindow === undefined && bundleFloats ? (
+      {shownWindow === undefined && bundleFloats && menu === undefined ? (
         <FloatingWindow
           box={cardBox}
           screen={screen}

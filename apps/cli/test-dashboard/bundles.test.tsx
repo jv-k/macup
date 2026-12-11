@@ -109,7 +109,8 @@ describe('bundles tab', () => {
   });
 
   // Catches an Enter that does nothing where the card cannot dock: a
-  // terminal too narrow for it, or a card the person closed with alt+I.
+  // terminal too narrow for it, or a card the person closed with alt+I, and
+  // a floating card drawn through the Actions menu over it.
   it.each([
     { where: 'a terminal too narrow for the card', width: 100, close: false },
     { where: 'a card the person closed', width: 120, close: true },
@@ -130,6 +131,12 @@ describe('bundles tab', () => {
         expect(frame).toContain('─ Info stack ─');
         expect(frame).toMatch(/Status +! 5\/6 installed/);
         expect(frame).toMatch(/❯ +git /);
+        // The Actions menu floats on the card's layer, so the card steps aside under it.
+        await view.press(() => view.mockInput.pressEnter());
+        expect(view.captureCharFrame()).toContain('Actions for: git');
+        expect(view.captureCharFrame()).not.toContain('─ Info stack ─');
+        await view.pressEscape();
+        expect(view.captureCharFrame()).toBe(frame);
         await view.pressEscape();
         expect(view.captureCharFrame()).toBe(list);
       } finally {

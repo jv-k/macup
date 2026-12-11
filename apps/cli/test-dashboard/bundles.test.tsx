@@ -1,33 +1,46 @@
 // The BUNDLES tab (#350, variant C of the verdict on #29): the bundle table
-// and its detail strip, Enter into one bundle's package table, and Escape
-// back. The fixture holds stand-alone bundles that share packages (ADR 0097),
-// a moved bundle with a surplus package (team), and a shadowed name (the
-// editors file, under the inline editors).
+// beside the bundle card for the bundle at the cursor (layout H), Enter into
+// the card's packages and the Actions menu there, the card floating where it
+// cannot dock, and Escape back. The fixture holds stand-alone bundles that
+// share packages (ADR 0097), a moved bundle with a surplus package (team),
+// and a shadowed name (the editors file, under the inline editors).
 // The three starter bundles sort in among them, adopted or not (ADR 0095,
 // #675): cli-essentials and design before editors, web-dev last.
 
 import { describe, expect, it } from 'bun:test';
+import { GLYPHS } from '../src/ui/theme';
 import { BUNDLED, TAB, type View, openTab, pressAlt, renderDashboard, toBundle } from './harness';
 
-const render = () => renderDashboard(120, 30, BUNDLED);
+const render = (width = 120) => renderDashboard(width, 30, BUNDLED);
 
-/** The frame's lines from the bundle table's head down to the hint line. */
-const body = (view: View): string[] => {
+/** Where the bundle list's card meets the docked bundle card on a line. */
+const SEAM = /│ │|╯ ╰|╮ ╭/;
+
+/** The frame's lines from the bundle table's head down, each split into the list's part and the docked card's. */
+const halves = (view: View): (readonly [list: string, card: string])[] => {
   const lines = view.captureCharFrame().split('\n');
-  const head = lines.findIndex((l) => /Bundle +Source|Name +Target/.test(l));
-  // Each line without the screen's padding and the card's sides.
-  return lines.slice(head).map((l) => l.slice(2, -2).trimEnd());
+  const head = lines.findIndex((l) => /Bundle +Source/.test(l));
+  // Each line without the screen's padding and the cards' outer sides.
+  return lines.slice(head).map((l) => {
+    const [list = '', card = ''] = l.slice(2, -2).split(SEAM);
+    return [list.trimEnd(), card.trimEnd()] as const;
+  });
 };
+const listLines = (view: View): string[] => halves(view).map(([list]) => list);
+const cardLines = (view: View): string[] => halves(view).map(([, card]) => card);
 
 describe('bundles tab', () => {
-  it('lists each bundle with its source, counts and state', async () => {
-    const view = await render();
+  it('lists each bundle with its source, counts and status, beside the card for the bundle at the cursor', async () => {
+    // Wide enough for every column of the list beside the card.
+    const view = await render(200);
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
+      await toBundle(view, 'stack');
       expect(view.captureCharFrame()).toMatchSnapshot();
 
-      const rows = body(view);
+      const rows = listLines(view);
+      expect(rows[0]).toMatch(/Bundle +Source +Packages +Installed +Outdated +Status$/);
       expect(rows.find((l) => l.includes('stack'))).toMatch(
         /stack +file +6 +5\/6 +↑3 +! 5\/6 installed/,
       );
@@ -39,12 +52,30 @@ describe('bundles tab', () => {
       expect(rows.find((l) => /^\W*base/.test(l))).toMatch(
         /base +file +2 +2\/2 +↑1 +○ Not adopted/,
       );
+
+      // The card: the bundle's facts, then its packages with a Tracked column.
+      const card = () => cardLines(view).join('\n');
+      expect(card()).toMatch(/Status +! 5\/6 installed/);
+      expect(card()).toMatch(/Source +file/);
+      expect(card()).toMatch(/Packages +6, 5 installed, 3 outdated/);
+      expect(card()).toMatch(/Where +~\/config\/macup\/bundles\/stack\.yaml/);
+      expect(card()).toMatch(/Name +.*Tracked +Status/);
+      expect(card()).toMatch(new RegExp(`git +.*${GLYPHS.success} +↓ Outdated`));
+      // The card follows the cursor, and says why a bundle is in its state.
+      await toBundle(view, 'editors', 'file');
+      expect(card()).toContain('Shadowed by the nearer definition: inline in ~/applist.yaml');
+      await toBundle(view, 'team');
+      expect(card()).toContain('Moved since it was last installed: adds wget, drops fd, surplus');
     } finally {
       await view.dispose();
     }
   });
 
-  it('opens a bundle on Enter, lists its own packages, and goes back on Escape', async () => {
+  // Catches an Enter that leaves the cursor in the list, a card that keeps
+  // the first package's menu as the cursor moves, an Info entry in the
+  // menu of a package the card already shows, and an Escape that leaves
+  // the cursor in the card.
+  it('moves the cursor into the card on Enter, opens the Actions menu with no Info entry on Enter there, and goes back on Escape', async () => {
     const view = await render();
     try {
       await openTab(view, TAB.bundles);
@@ -53,25 +84,60 @@ describe('bundles tab', () => {
       await view.press(() => view.mockInput.pressEnter());
       expect(view.captureCharFrame()).toMatchSnapshot();
       const names = () =>
-        body(view)
-          .slice(1)
-          .map((l) => l.match(/^ *❯? +(\S+) +(brew|npm) /)?.[1])
+        cardLines(view)
+          .map((l) => l.match(/^ *❯? +(\S+) +(?:✔ +)?[↓✔•] /)?.[1])
           .filter(Boolean);
       expect(names()).toEqual(['git', 'ripgrep', 'jq', 'typescript', 'prettier', 'eslint']);
-      expect(body(view).find((l) => l.includes('typescript'))).toMatch(
-        /typescript +npm +5\.3\.3 +5\.4\.0 +5\.3 +↓ Outdated/,
-      );
+      // The list keeps its cursor on stack while the card has its own.
+      expect(listLines(view).find((l) => l.trimStart().startsWith('❯'))).toContain('stack');
+      expect(cardLines(view).find((l) => l.trimStart().startsWith('❯'))).toContain('git');
+
+      await view.press(() => view.mockInput.pressArrow('down'));
+      await view.press(() => view.mockInput.pressEnter());
+      const menu = view.captureCharFrame();
+      expect(menu).toContain('Actions for: ripgrep');
+      expect(menu).toContain('Reinstall');
+      expect(menu).not.toMatch(/│ +Info +│/);
+      await view.pressEscape();
 
       await view.pressEscape();
-      expect(body(view)[0]).toMatch(/Bundle +Source/);
-      expect(body(view).find((l) => l.trimStart().startsWith('❯'))).toContain('stack');
+      expect(cardLines(view).find((l) => l.trimStart().startsWith('❯'))).toBeUndefined();
+      expect(listLines(view).find((l) => l.trimStart().startsWith('❯'))).toContain('stack');
     } finally {
       await view.dispose();
     }
   });
 
-  // Catches the help letting a key through to the bundles behind it: the
-  // help is a modal layer, so Enter there opens no bundle.
+  // Catches an Enter that does nothing where the card cannot dock: a
+  // terminal too narrow for it, or a card the person closed with alt+I.
+  it.each([
+    { where: 'a terminal too narrow for the card', width: 100, close: false },
+    { where: 'a card the person closed', width: 120, close: true },
+  ])(
+    'opens the card as a floating window on Enter at $where, and Escape closes it',
+    async ({ width, close }) => {
+      const view = await render(width);
+      try {
+        await openTab(view, TAB.bundles);
+        await view.answer();
+        await toBundle(view, 'stack');
+        if (close) await pressAlt(view, 'I');
+        const list = view.captureCharFrame();
+        expect(list).not.toContain(`${GLYPHS.close} INFO`);
+
+        await view.press(() => view.mockInput.pressEnter());
+        const frame = view.captureCharFrame();
+        expect(frame).toContain('─ Info stack ─');
+        expect(frame).toMatch(/Status +! 5\/6 installed/);
+        expect(frame).toMatch(/❯ +git /);
+        await view.pressEscape();
+        expect(view.captureCharFrame()).toBe(list);
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+
   it('holds the bundle keys while the help is open', async () => {
     const view = await render();
     try {
@@ -141,7 +207,7 @@ describe('bundles tab', () => {
 
       await view.pressEscape();
       await view.answer();
-      expect(body(view)[0]).toMatch(/Bundle +Source/);
+      expect(listLines(view)[0]).toMatch(/Bundle +Source/);
       // No verb started: the run window and the activity line never said one.
       expect(view.captureCharFrame()).not.toContain('Installing');
       expect(await view.applist()).toBe(BUNDLED.applist as string);
@@ -154,7 +220,8 @@ describe('bundles tab', () => {
   });
 
   it('says it is reading until the read answers, then lists the starter bundles an empty applist has not adopted', async () => {
-    const view = await renderDashboard(120, 30);
+    // Wide enough for every column of the list beside the card.
+    const view = await renderDashboard(200, 30);
     try {
       // Escape closes the loading card, then BUNDLES is the last tab (#446).
       await view.pressEscape();
@@ -162,7 +229,7 @@ describe('bundles tab', () => {
       expect(view.captureCharFrame()).toContain('Reading bundles');
 
       await view.answer();
-      const rows = body(view).filter((l) => /built-in/.test(l));
+      const rows = listLines(view).filter((l) => /built-in/.test(l));
       expect(rows).toEqual([
         expect.stringMatching(/cli-essentials +built-in +10 .*○ Not adopted/),
         expect.stringMatching(/design +built-in +3 .*○ Not adopted/),

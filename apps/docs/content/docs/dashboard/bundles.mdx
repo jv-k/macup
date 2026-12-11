@@ -9,10 +9,15 @@ description: See, install, update and back out bundles on the BUNDLES tab of the
 
 The `BUNDLES` tab lists every bundle macup can see: where it is defined, how
 many of its packages are installed or outdated, and whether the applist adopts
-it. Press Enter, or click a row and press Enter, to open a bundle as a table
-of its packages, and `esc` goes back.
+it. The bundle card beside the list shows the bundle at the cursor: its
+status, source and packages, where it is defined, why it is in its state, and
+a tick on each package the applist tracks. Press Enter to move the cursor into
+the card's packages, Enter again to open the actions menu for the package at
+it, and `esc` to go back. The card's `✕` or `alt+I` closes it, and `alt+I` or
+the `INFO` tab docks it again. Where the terminal is too narrow for the card,
+or you closed it, Enter opens it as a floating window.
 
-On the bundle table or in an open bundle, `alt+i` installs the bundle, `alt+u`
+On the bundle table or in the bundle card, `alt+i` installs the bundle, `alt+u`
 updates it, and `alt+x` backs it out. Install and back-out show a preview
 first: what each package would get, where the bundle is defined, and what the
 run does to the applist. Enter runs an install. A back-out takes `y`, because

@@ -66,8 +66,11 @@
  * and the Dashboard open now stays on the old version until it is opened
  * again. While a verb runs the button is faint.
  *
- * The bundles tab lists every bundle and opens one as its package table
- * (`bundles-view.tsx`, #350). There i installs, u updates and x backs out the
+ * The bundles tab lists every bundle beside the bundle card for the one at
+ * the cursor (`bundles-view.tsx`, `bundle-card.tsx`, #350, layout H). Enter
+ * moves the cursor into the card's packages, and Enter there opens the
+ * Actions menu for the package at it. Where the card cannot dock, Enter
+ * opens it as a floating window. There i installs, u updates and x backs out the
  * bundle at the cursor (#351). Install and back-out show their preview in
  * place of the table first: Enter runs an install, y runs a back-out (a bare
  * Enter must not delete software, ADR 0039), Escape drops it with nothing
@@ -118,6 +121,7 @@ import {
 import { ActionsRow } from './actions-row-view';
 import { Blank, tableBlank } from './blank';
 import { ABOUT } from './brand';
+import { BundleCard, bundleCardLines, bundleCardPage } from './bundle-card';
 import type { BundleEntry } from './bundles';
 import {
   BundlePreviewBody,
@@ -238,6 +242,7 @@ import {
   type ColumnWants,
   ROW_MARKER,
   bigWindowBox,
+  bundleCardCells,
   centredBox,
   columnWidths,
   fitView,
@@ -853,6 +858,8 @@ export function Dashboard({
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
+  // Whether the bundle card docks on BUNDLES, until the person closes it (layout H).
+  const [bundleCardOn, setBundleCardOn] = useState(true);
   const [infoCache, setInfoCache] = useState<InfoCache>(() => new Map());
   const [infoTop, setInfoTop] = useState(0);
   // The theme c and C step through, and the change flashing on screen (#535).
@@ -977,28 +984,36 @@ export function Dashboard({
   }, [onBundles, bundleState.step, readBundlesAgain]);
   const bundleView = bundleTab.view;
   const bundleOpen = bundleView.open !== undefined;
+  // On BUNDLES the bundle card takes Info's place (layout H). It shows the
+  // bundle at the cursor, or the one Enter moved into, while no preview
+  // shows. It docks where the screen has room and the person has not closed
+  // it, and alt+I and the INFO tab close it and dock it again. Where it
+  // cannot dock, the cursor in it floats it over the list.
+  const bundleShown =
+    previewing === undefined ? (bundleView.open ?? bundleView.rows[bundleView.at]) : undefined;
+  const bundleCardHere = onBundles && bundleShown !== undefined && infoDocks(width);
+  const bundleDocked = bundleCardHere && bundleCardOn;
+  const bundleFloats = onBundles && bundleOpen && bundleShown !== undefined && !bundleDocked;
   // The Info sidebar shows the selection (#497, #561): the row at a package
-  // table's cursor, the package at an open bundle's, or the search result
-  // highlighted. `hasInfo` decides where it has something to show, once for
-  // alt+I, through the mode, and the INFO tab alike (#597).
+  // table's cursor, or the search result highlighted. `hasInfo` decides
+  // where it has something to show, once for alt+I, through the mode, and
+  // the INFO tab alike (#597).
   // It docks where the screen has room for it and floats where it does not.
   // It works out the info command of its package, shows it, then runs it,
   // once a session for each package. A step that lands after the selection
   // moved on is dropped, and a command worked out for a package no longer
   // selected does not run (ADR 0094).
   const infoSubject: InfoSubject | undefined = onBundles
-    ? previewing === undefined
-      ? bundleView.packages[bundleView.packageAt]
-      : undefined
+    ? undefined
     : search.overlay === undefined
       ? rows[at]
       : highlighted(search.overlay, plugins);
   const infoHere = hasInfo({
     tab: onBundles ? 'bundles' : 'table',
     searching: search.overlay !== undefined,
-    selected: infoSubject !== undefined,
+    selected: onBundles ? bundleCardHere : infoSubject !== undefined,
   });
-  const infoOn = infoShown && infoHere;
+  const infoOn = infoShown && infoHere && !onBundles;
   const infoDocked = infoOn && infoDocks(width);
   const infoFloats = infoOn && !infoDocked;
   const infoKey = infoOn ? infoSubject?.key : undefined;
@@ -1020,8 +1035,8 @@ export function Dashboard({
   // The bundles tab draws no header row, so its body takes that row too.
   const bundleArea = place + CARD_HEADER_ROWS + TABLE_HEAD_ROWS;
   const bundlePage = bundleBodyRows(bundleArea);
-  const bundleLength = bundleOpen ? bundleView.packages.length : bundleView.rows.length;
-  const bundleAt = bundleOpen ? bundleView.packageAt : bundleView.at;
+  const bundleLength = bundleView.rows.length;
+  const bundleAt = bundleView.at;
   const [bundleFirst, moveBundleView] = useMovableWindow(bundleAt, bundlePage, bundleLength);
   // The large window's lines, laid out at its width, and the part in view.
   // The activity line shows under the cards where neither the Display row
@@ -1114,8 +1129,14 @@ export function Dashboard({
   };
 
   // The rows a verb acts on: the marked rows, wherever they are and in
-  // either view, or else the row at the cursor.
+  // either view, or else the row at the cursor. On BUNDLES it is the package
+  // at the bundle card's cursor, tracked as the applist tracks it.
+  const trackedKeys = new Set(allRows.filter((r) => r.tracked).map((r) => r.key));
   const targets = (): Row[] => {
+    if (onBundles) {
+      const row = bundleOpen ? bundleView.packages[bundleView.packageAt] : undefined;
+      return row === undefined ? [] : [{ ...row, tracked: trackedKeys.has(row.key) }];
+    }
     if (marks.marked.size > 0) {
       const every = [...allRows, ...tableRows(plugins, tracked, checks, ALL_TAB, 'installed')];
       return [...new Map(every.map((r) => [r.key, r])).values()].filter((r) =>
@@ -1149,7 +1170,10 @@ export function Dashboard({
   // ask first. A faint entry takes no key or click, and the cursor passes it.
   const removes = (backend: string): boolean =>
     plugins.some((p) => p.manifest.id === backend && canRemove(p));
-  const entries = actionsFor(targets(), tracks, removes);
+  // The bundle card holds the bundle, so its packages offer no Info entry.
+  const entries = actionsFor(targets(), tracks, removes).filter(
+    (e) => !(onBundles && e.id === 'info'),
+  );
   const runnable = entries.flatMap((entry, i) => (entry.faint ? [] : [i]));
   const runEntry = (index: number) => {
     const entry = entries[index];
@@ -1248,6 +1272,12 @@ export function Dashboard({
     });
   };
 
+  // Close the docked bundle card, and take the cursor out of it.
+  const closeBundleCard = () => {
+    setBundleCardOn(false);
+    if (bundleOpen) bundleTab.step({ kind: 'back' }, bundlePage);
+  };
+
   // The window on top: one a key opened, or else Info where it floats.
   const onTop: WindowId | undefined = shownWindow ?? (infoFloats ? 'info' : undefined);
   // Close the window on top. Closing the Info window hides the sidebar too.
@@ -1319,8 +1349,9 @@ export function Dashboard({
       case 'close-window':
         return closeWindow();
       // The key map offers Info only where `hasInfo` says it has something
-      // to show (#561, #597).
+      // to show (#561, #597). On BUNDLES it closes the bundle card, or docks it again.
       case 'info':
+        if (onBundles) return bundleDocked ? closeBundleCard() : setBundleCardOn(true);
         return setInfoShown((shown) => !shown);
       case 'copy':
         return copyRun();
@@ -1440,7 +1471,7 @@ export function Dashboard({
       case 'cancel':
         return setConfirming(undefined);
       case 'bundle-cursor':
-        return bundleTab.step(action.step, bundlePage);
+        return bundleTab.step(action.step, bundleOpen ? cardPage : bundlePage);
       case 'read-bundles':
         return checkHere();
       case 'bundle-verb': {
@@ -1561,10 +1592,12 @@ export function Dashboard({
   // The docked Info sidebar takes its cells and its gap from the package
   // card, and the table, an open bundle or the search results fit what is
   // left (#497, #561).
-  const sideCells = infoDocked ? infoCells(width) : 0;
-  const sideRoom = infoDocked ? sideCells + INFO_GAP : 0;
+  // On BUNDLES the bundle card docks in its place, at its own width.
+  const docked = infoDocked || bundleDocked;
+  const sideCells = bundleDocked ? bundleCardCells(content) : infoDocked ? infoCells(width) : 0;
+  const sideRoom = docked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
-  const tableFit = infoDocked ? fitView(width - sideRoom, height) : fit;
+  const tableFit = docked ? fitView(width - sideRoom, height) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
   // cells to the table while the sidebar is open.
   const columns = tableFit.columns.filter(
@@ -1601,9 +1634,7 @@ export function Dashboard({
         : 'Bundles'
       : undefined;
   const titleFilter =
-    !overlay && onBundles && !bundleOpen && filter.value !== ''
-      ? `Filter: ${filter.value}`
-      : undefined;
+    !overlay && onBundles && filter.value !== '' ? `Filter: ${filter.value}` : undefined;
   // The cursor's place in the list, in the package card's bottom edge.
   const counterText = rows.length > 0 ? `${at + 1} / ${rows.length}` : '';
   const trackedCount = trackable ? trackedRows.length : viewRows.length;
@@ -1772,7 +1803,7 @@ export function Dashboard({
       });
   // Beside a docked side card, the list's buttons sit under the list and the
   // rest under the side card's contents.
-  const actionSide = infoDocked ? sideCells - CARD_FRAME_CELLS : undefined;
+  const actionSide = docked ? sideCells - CARD_FRAME_CELLS : undefined;
   const listButtons = actionButtons.filter((b) => b.list).length;
   const actionCells = actionButtonCells(
     outdated.length,
@@ -1857,9 +1888,9 @@ export function Dashboard({
         spinner={spinner}
         title={cardTitle}
         filter={titleFilter}
-        // The INFO tab opens Info where its key opens it. While Info docks,
-        // its own tab closes it instead.
-        info={infoHere && !infoDocked}
+        // The INFO tab opens Info where its key opens it. While Info or the
+        // bundle card docks, its own tab closes it instead.
+        info={infoHere && !docked}
         colors={theme}
         onOpen={openTab}
         onInfo={(event) => {
@@ -1872,7 +1903,8 @@ export function Dashboard({
       <Card
         openTop
         place={table && counterText !== '' ? counterText : undefined}
-        focused
+        // The cursor in the docked bundle card takes the focus from the list.
+        focused={!(bundleDocked && bundleOpen)}
         rows={cardRows}
         onMouseDown={keepLayer}
         colors={theme}
@@ -2070,6 +2102,56 @@ export function Dashboard({
     </>
   );
 
+  // The bundle card: docked beside the bundle list under its folder tab
+  // `✕ INFO <bundle>`, whose cross closes it, or floating over the list
+  // where it cannot dock, as the Info window floats. Its package list keeps
+  // the cursor in view.
+  const cardWindowWidth = centredBox(smallWindowWidth(width), 0, screen).width;
+  const bundleInner = bundleDocked ? sideCells - CARD_FRAME_CELLS : innerCells(cardWindowWidth);
+  const cardBox = centredBox(
+    cardWindowWidth,
+    infoWindowRows(
+      bundleShown === undefined ? 0 : bundleCardLines(bundleShown, bundleInner),
+      height,
+    ),
+    screen,
+  );
+  const cardSize = bundleDocked ? cardRows : Math.max(0, cardBox.height - CARD_BORDER_ROWS);
+  const cardPage =
+    bundleShown === undefined ? 0 : bundleCardPage(bundleShown, cardSize, bundleInner);
+  const [cardFirst] = useMovableWindow(
+    bundleView.packageAt,
+    cardPage,
+    bundleShown?.packages.length ?? 0,
+  );
+  const bundleBody =
+    bundleShown === undefined ? null : (
+      <BundleCard
+        row={bundleShown}
+        focus={bundleOpen ? bundleView.packageAt : undefined}
+        first={cardFirst}
+        rows={cardSize}
+        width={bundleInner}
+        tracked={trackedKeys}
+        colors={theme}
+        onPress={bundleTab.placePackage}
+      />
+    );
+  const bundleCard = (
+    <>
+      <InfoTab
+        name={bundleShown?.entry.name ?? ''}
+        width={sideCells}
+        alt={alt}
+        colors={theme}
+        onClose={closeBundleCard}
+      />
+      <Card openTop focused={bundleOpen} rows={cardSize} colors={theme}>
+        {bundleBody}
+      </Card>
+    </>
+  );
+
   return (
     <box
       width="100%"
@@ -2126,13 +2208,13 @@ export function Dashboard({
           roundPills={roundPills}
           colors={theme}
         />
-        {infoDocked ? (
+        {docked ? (
           <box flexDirection="row" flexShrink={0}>
             <box flexDirection="column" flexGrow={1}>
               {cards}
             </box>
             <box width={sideCells} marginLeft={INFO_GAP} flexDirection="column" flexShrink={0}>
-              {infoCard}
+              {bundleDocked ? bundleCard : infoCard}
             </box>
           </box>
         ) : (
@@ -2210,6 +2292,18 @@ export function Dashboard({
       ) : (
         window
       )}
+      {shownWindow === undefined && bundleFloats ? (
+        <FloatingWindow
+          box={cardBox}
+          screen={screen}
+          title={`Info ${bundleShown?.entry.name ?? ''}`.trimEnd()}
+          hintsLive
+          colors={theme}
+          onClose={() => bundleTab.step({ kind: 'back' }, bundlePage)}
+        >
+          {bundleBody}
+        </FloatingWindow>
+      ) : null}
       {shownWindow === undefined && infoFloats ? (
         <FloatingWindow
           box={infoBox}
@@ -2225,9 +2319,9 @@ export function Dashboard({
       {menu !== undefined ? (
         <ActionsMenu
           title={
-            marks.marked.size > 0
+            marks.marked.size > 0 && !onBundles
               ? `Actions for: ${marks.marked.size} marked ${marks.marked.size === 1 ? 'row' : 'rows'}`
-              : `Actions for: ${rows[at]?.name ?? ''}`
+              : `Actions for: ${targets()[0]?.name ?? ''}`
           }
           entries={entries}
           keyOf={(entry) => actionKey(entry.id)}

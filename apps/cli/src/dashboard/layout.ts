@@ -154,6 +154,15 @@ export const INFO_MAX_CELLS = 58;
 /** Terminal columns below which I opens Info as a floating window rather than the sidebar (#497, #566). */
 export const INFO_DOCK_MIN_WIDTH = 110;
 
+/** The bundle card's share of the package card's content width on the BUNDLES tab (layout H). */
+export const BUNDLE_CARD_SHARE = 0.48;
+
+/** Cells the bundle card takes at least, its border included (layout H). */
+export const BUNDLE_CARD_MIN_CELLS = 44;
+
+/** Cells the bundle card takes at most, its border included (layout H). */
+export const BUNDLE_CARD_MAX_CELLS = 76;
+
 /** Cells between the package card and the Info sidebar (#497). */
 export const INFO_GAP = 1;
 

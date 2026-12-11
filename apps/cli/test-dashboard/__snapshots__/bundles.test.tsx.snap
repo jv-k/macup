@@ -1,69 +1,69 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`bundles tab lists each bundle with its source, counts and state 1`] = `
-"  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ 
- │     Bundle                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   base                                               file      2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                file      3         3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     editors                                            inline    1         1/1                  ✔ Fully realized   │ 
- │     editors                                            file      1         1/1        ↑1        • Shadowed         │ 
- │     stack                                              file      6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                               file      2         1/2                  ! Moved +1 −1      │ 
- │     web                                                file      4         3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
+exports[`bundles tab lists each bundle with its source, counts and status, beside the card for the bundle at the cursor 1`] = `
+"  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭───────────────╮                                                         
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  stack │                                                         
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯               ╰───────────────────────────────────────────────────────╮ 
+ │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Status    ! 5/6 installed                                            │ 
+ │     base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Source    file                                                       │ 
+ │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │     Packages  6, 5 installed, 3 outdated                                 │ 
+ │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
+ │     design                                                built-in  3         0/3                  ○ Not adopted      │ │                                                                          │ 
+ │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │ ❯   stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │     jq                brew formulas                      ✔ Current       │ 
+ │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
+ │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │     prettier          npm                                • Not installed │ 
+ │                                                                                                                       │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
+          Rescan                         ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
 
-exports[`bundles tab opens a bundle on Enter, lists its own packages, and goes back on Escape 1`] = `
+exports[`bundles tab moves the cursor into the card on Enter, opens the Actions menu with no Info entry on Enter there, and goes back on Escape 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                    ╭───────────╮╭──────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›                 │ + BUNDLES ││ INFO │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Bundles ──────────╯           ╰┴──────┴──╮ 
- │     Name                                              Target         Installed  Latest     Pin     State           │ 
- │ ❯   git                                               brew formulas  2.40.0     2.43.0             ↓ Outdated      │ 
- │     ripgrep                                           brew formulas  14.0.0                        ✔ Current       │ 
- │     jq                                                brew formulas  1.6                           ✔ Current       │ 
- │     typescript                                        npm            5.3.3      5.4.0      5.3     ↓ Outdated      │ 
- │     prettier                                          npm                                          • Not installed │ 
- │     eslint                                            npm            9.39.2     10.2.0             ↓ Outdated      │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- │                                                                                                                    │ 
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+x Back out         alt+? Help  alt+q Quit 
+    ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭───────────────╮                                   
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  stack │                                   
+ ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯               ╰─────────────────────────────────╮ 
+ │     Bundle          Source    Installed  Status             │ │     Status    ! 5/6 installed                      │ 
+ │     base            file      2/2        ○ Not adopted      │ │     Source    file                                 │ 
+ │     cli             file      3/3        ○ Not adopted      │ │     Packages  6, 5 installed, 3 outdated           │ 
+ │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
+ │     design          built-in  0/3        ○ Not adopted      │ │                                                    │ 
+ │     editors         inline    1/1        ✔ Fully realized   │ │     Name                  Tracked  Status          │ 
+ │     editors         file      1/1        • Shadowed         │ │ ❯   git                   ✔        ↓ Outdated      │ 
+ │ ❯   stack           file      5/6        ! 5/6 installed    │ │     ripgrep                        ✔ Current       │ 
+ │     team            file      1/2        ! Moved +1 −1      │ │     jq                             ✔ Current       │ 
+ │     web             file      3/4        ○ Not adopted      │ │     typescript                     ↓ Outdated      │ 
+ │     web-dev         built-in  3/7        ○ Not adopted      │ │     prettier                       • Not installed │ 
+ │                                                             │ │     eslint                         ↓ Outdated      │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │                                                    │ 
+ ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
+          Rescan           ! Checked 5 plugins, 4 outdated. 4…          ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;

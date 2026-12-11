@@ -119,14 +119,19 @@ describe('the mouse', () => {
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
-      const base = locate(view, ' base ');
+      // The row, not the bundle card's tab, which names base too.
+      const base = locate(view, ' base  ');
       expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([base.y, base.y + 1]);
 
       // Three rows a notch, the cursor past its context row, and the thumb partway down.
       await gesture(view, (m) => m.scroll(base.x, base.y, 'down'));
       expect(view.captureCharFrame()).toContain('Bundles 4–7 / 10');
       expect(cursorLine(view)).toMatch(/editors +inline/);
-      const inline = locate(view, 'inline').y;
+      // The row, not the bundle card's facts, which say inline too.
+      const inline = view
+        .captureCharFrame()
+        .split('\n')
+        .findIndex((line) => /editors +inline/.test(line));
       expect(rowsWith(view, GLYPHS.thumb).map((r) => r.y)).toEqual([inline, inline + 1]);
     } finally {
       await view.dispose();

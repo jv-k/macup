@@ -7,6 +7,7 @@
 // worked.
 
 import { describe, expect, it } from 'bun:test';
+import { GLYPHS } from '../src/ui/theme';
 import { BUNDLED, type RenderOptions, gesture, locate, renderDashboard } from './harness';
 
 /** One flow: what it starts from, the text clicked at each step, and what shows it worked. */
@@ -40,12 +41,14 @@ const FLOWS: readonly Flow[] = [
     applist: 'formulas: [ git ]',
   },
   // The BUNDLES tab sits on its own at the right end of the folder tabs
-  // (layout H). Backing team out removes fd, which macup installed for it,
-  // keeps curl and wget, and drops team from the applist's bundles.
+  // (layout H). Enter moves the cursor into the bundle card, and the Actions
+  // row's Back out button acts on the bundle. Backing team out removes fd,
+  // which macup installed for it, keeps curl and wget, and drops team from
+  // the applist's bundles.
   {
     name: 'opens a bundle and backs it out',
     options: BUNDLED,
-    clicks: ['+ BUNDLES', 'team', 'enter Open', 'alt+x Back out', 'y Back out'],
+    clicks: ['+ BUNDLES', 'team', 'enter Open', `${GLYPHS.undo} Back out`, 'y Back out'],
     shows: /✔ Removed: fd/,
     applist: 'bundles: [ stack, editors ]',
   },

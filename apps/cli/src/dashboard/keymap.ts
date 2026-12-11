@@ -1018,8 +1018,10 @@ const BINDINGS: readonly Binding[] = [
     hint: { cap: altCap(BUTTON_KEYS.subtype), word: 'Subtype', drop: 7 },
     help: HELP.subtype,
   },
-  // An open bundle: Escape goes back to the bundle table, and the scroll keys
-  // move through its packages.
+  // The cursor in the bundle card (layout H): Escape takes it back to the
+  // bundle table, the scroll keys move it through the card's packages, and
+  // Enter opens the Actions menu for the package at it. Enter ranks with the
+  // table's Enter, so the one key to act shows at 80 columns.
   {
     layer: 'bundle-open',
     takes: named('escape'),
@@ -1035,6 +1037,14 @@ const BINDINGS: readonly Binding[] = [
       row: { cap: ARROW_KEYS, word: 'Move', drop: 8 },
     },
   ),
+  {
+    layer: 'bundle-open',
+    takes: isReturn,
+    live: idle,
+    action: () => ({ kind: 'open-actions' }),
+    hint: { cap: 'enter', word: 'Actions', drop: 10 },
+    help: HELP.open,
+  },
   // The bundle table: the scroll keys move its cursor, Enter opens the bundle
   // at it, and a typed key filters it by name (#558). Enter ranks with the
   // filter, so the one key into a bundle shows at 80 columns, and shows only
@@ -1058,8 +1068,8 @@ const BINDINGS: readonly Binding[] = [
   // Under either: Alt with i, u and x acts on the open bundle, else the one at
   // the cursor, and Alt with r reads the bundles and checks every backend again. One verb
   // runs at a time, as on every tab, but the cursor keys above still act.
-  // Back out ranks with Install, its opposite, so an open bundle's hint line
-  // at 120 columns offers each step of backing a bundle out (#447).
+  // Back out ranks with Install, its opposite (#447). Where the hint line
+  // drops it, the Actions row's Back out button still offers it (layout H).
   bundleVerb(BUTTON_KEYS.install, 'bundle-install', 'Install', 7, HELP.install),
   bundleVerb('u', 'bundle-update', 'Update', 6, HELP.update),
   bundleVerb(BUTTON_KEYS.backOut, 'bundle-uninstall', 'Back out', 7, HELP.backOut),

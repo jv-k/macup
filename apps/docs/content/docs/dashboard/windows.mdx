@@ -23,13 +23,21 @@ while you hold `Alt` or while Shortcuts is on.
   plugin.
 - Settings (`alt+,`) lists every plugin macOS supports, each with one of
   three settings: Enabled, Not in all, or Disabled. `↑↓` move between the
-  plugins, and `←→` change the setting at the cursor. Each change writes the
+  rows, and `←→` change the setting at the cursor. Each change writes the
   applist at once, as `macup plugins disable` and `enable` do. Not in all
   lists the plugin under `skip.all`, so `macup all` and Update all on the
   `ALL` tab leave it out, and its tab stays. Disabled lists it under
   `plugins.disabled`: its tab goes, and nothing checks it. A plugin whose
   command is not on `PATH` says `not available` beside its setting, and you
-  can still change it. While a verb runs, the settings cannot change, and the
+  can still change it. Under the plugins, the Appearance section holds the
+  theme (`ui.theme`) and the pill style (`ui.pills`: `auto`, `round` or
+  `square`), and the Notifications section holds `notify`, on or off. Each row
+  shows the value in the applist, or the default when the key is absent, and
+  says which. A new theme or pill style shows at once. The theme row changes
+  the theme as `alt+c` does, so the two always agree. Where `--theme` or
+  `MACUP_PILLS` sets the value for this run, the row says so. A change still
+  writes the applist, and the window says it takes effect once the flag or
+  the variable is gone. While a verb runs, the settings cannot change, and the
   window says so. A write that fails shows its error in the window, and the
   setting stays as it was. `q` closes Settings, as `esc` does.
 - Help (`alt+?`) starts with a few paragraphs about macup and how the keys

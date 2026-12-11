@@ -166,6 +166,8 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
     ...(deps.recordRun ? { recordRun: deps.recordRun } : {}),
     bundles: bundleDeps,
     selfUpdate: () => selfUpdate(),
+    // MACUP_PILLS outranks the pill style Settings writes (ADR 0064).
+    env: deps.env,
   });
   // A terminal without 24-bit colour, Apple's Terminal among them, gets the
   // theme's 256-colour fallback (#446), at the depth bootstrap decided for the
@@ -207,9 +209,11 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
           session={session}
           theme={currentTheme()}
           colorsFor={colorsFor}
-          // A pick is saved as `ui.theme`, unless --theme chose the run's
-          // theme, when it lasts for this run only (#535).
-          {...(deps.themeFromFlag === true ? {} : { saveTheme: themeSaver(store) })}
+          // A pick on c or C is saved as `ui.theme`, unless --theme chose the
+          // run's theme, when it lasts for this run only (#535). Settings
+          // saves its pick either way, through the same saver (#698).
+          saveTheme={themeSaver(store)}
+          themeFromFlag={deps.themeFromFlag === true}
           plain={!deps.color}
           roundPills={roundPills()}
           onQuit={quit}

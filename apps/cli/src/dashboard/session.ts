@@ -98,17 +98,22 @@ import {
   type PluginSetting,
   type PluginSettingStore,
   type PolicyStore,
+  type PreferenceChange,
+  type PreferenceStore,
+  type PreferenceValues,
   type TrackChange,
   explicitRef,
   infoCommandLine,
   planInstall,
   pluginSetting,
+  preferences,
   resolveInfoCommand,
   runBatch,
   runInfoCommand,
   trackGroups,
   untrackGroups,
   writePluginSetting,
+  writePreference,
 } from '../plugins/operations';
 import type { DeferredPackage, PluginRun } from '../plugins/plugin-run';
 import { errorMessage } from '../plugins/probe';
@@ -131,8 +136,10 @@ import type {
   PluginContext,
   SearchResult,
 } from '../plugins/types';
+import { useRoundPills } from '../runtime';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
+import type { PillStyle } from '../ui/theme';
 import { type BackendCheck, isProblem, problemText } from './checks';
 import type { RescanOutcome } from './rescan';
 import {
@@ -301,7 +308,7 @@ export interface VerbResult {
 }
 
 /** The applist a session reads and writes. */
-export type SessionStore = TableStore & PolicyStore & PluginSettingStore;
+export type SessionStore = TableStore & PolicyStore & PluginSettingStore & PreferenceStore;
 
 /** The rounds a session reads the adopted set in (ADR 0093). */
 export interface SessionRounds {
@@ -334,6 +341,15 @@ export type SettingResult =
       /** The plugins the Dashboard shows now, one tab each, in registry order. */
       readonly plugins: readonly Plugin[];
       readonly applist: NonNullable<VerbResult['applist']>;
+    }
+  | { readonly saved: false; readonly error: string };
+
+/** What a change of preference left for the Dashboard to draw (#698). */
+export type PreferenceResult =
+  | {
+      readonly saved: true;
+      /** Whether pills get rounded caps now, as the pill style and `MACUP_PILLS` decide. */
+      readonly roundPills: boolean;
     }
   | { readonly saved: false; readonly error: string };
 
@@ -383,6 +399,11 @@ export interface SessionDeps {
    * cannot run.
    */
   readonly selfUpdate?: () => Promise<SelfUpdateResult>;
+  /**
+   * The environment, whose `MACUP_PILLS` outranks the applist's pill style
+   * (ADR 0064). Absent, nothing outranks it.
+   */
+  readonly env?: NodeJS.ProcessEnv;
 }
 
 /** One applist write the session made, for the exit report. */
@@ -438,6 +459,12 @@ const SETTING_REPORT: Readonly<Record<PluginSetting, string>> = {
   'not-in-all': 'not in all (skip.all)',
   disabled: 'disabled (plugins.disabled)',
 };
+
+/** A preference change as the exit report says it: the applist key and its new value. */
+const PREFERENCE_REPORT = (change: PreferenceChange): string =>
+  change.key === 'pills'
+    ? `Set ui.pills to ${change.value}`
+    : `Set notify to ${change.value ? 'on' : 'off'}`;
 
 /** One applist write, as the run window and the exit report say it. */
 const writeText = ({ verb, key, names }: ApplistChange): string =>
@@ -693,6 +720,33 @@ export class DashboardSession {
         if (!result.saved) return { saved: false, error: errorMessage(result.error) };
         if (result.changed) this.settingWrites.push(`Set ${id} to ${SETTING_REPORT[setting]}`);
         return { saved: true, plugins: this.plugins(), applist: this.applistNow() };
+      }),
+    );
+  }
+
+  /** The theme, the pill style and `notify` as the applist holds them, or their defaults (#698). */
+  preferences(): PreferenceValues {
+    return preferences(this.deps.store);
+  }
+
+  /** The pill style `MACUP_PILLS` holds for this run, which outranks the applist's (ADR 0064). */
+  pillsVariable(): PillStyle | undefined {
+    const style = this.deps.env?.MACUP_PILLS?.toLowerCase();
+    return style === 'round' || style === 'square' ? style : undefined;
+  }
+
+  /**
+   * Write the pill style or `notify` to the applist at once (#698). The
+   * Dashboard asks only while no verb runs. A write that fails leaves the
+   * value as it was, and says why. {@link settled} waits for the write.
+   */
+  setPreference(change: PreferenceChange): Promise<PreferenceResult> {
+    return this.read(
+      writePreference(this.deps.store, change).then((result): PreferenceResult => {
+        if (!result.saved) return { saved: false, error: errorMessage(result.error) };
+        if (result.changed) this.settingWrites.push(PREFERENCE_REPORT(change));
+        const pills = this.deps.store.uiPills() ?? 'auto';
+        return { saved: true, roundPills: useRoundPills(this.deps.env ?? {}, pills) };
       }),
     );
   }

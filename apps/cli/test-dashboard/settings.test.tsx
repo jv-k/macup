@@ -169,6 +169,138 @@ describe('the Settings window', () => {
   });
 });
 
+/** The window's row named `label`, from the label to the end of the row. */
+const rowOf = (view: View, label: string): string =>
+  (
+    frame(view)
+      .split('\n')
+      .find((line) => line.includes(` ${label} `)) ?? ''
+  )
+    .replace(/│/g, '')
+    .trim();
+
+/** Open Settings once the first checks have answered, and put its cursor on preference `row`: 0 the theme, 1 the pill style, 2 notify. */
+async function settingsOnPreference(view: View, row: number): Promise<void> {
+  await view.answer();
+  await pressAlt(view, ',');
+  // Nine plugins come first.
+  for (let i = 0; i < 9 + row; i++) await view.press(() => view.mockInput.pressArrow('down'));
+}
+
+describe('the Appearance and Notifications sections (#698)', () => {
+  // Catches a pill style or notify that Settings does not write, a write that
+  // drops the applist's comments, and pill ends that wait for a restart.
+  it('steps the pill style and notify, writes each, and draws the new pill ends at once', async () => {
+    const view = await renderDashboard(140, 40, { applist: `# my tools\n${APPLIST}` });
+    try {
+      await settingsOnPreference(view, 1);
+      expect(rowOf(view, 'Pill style')).toMatch(/● auto .*default/);
+      expect(frame(view)).toContain(GLYPHS.pillLeft);
+
+      await stepRight(view);
+      await stepRight(view);
+      expect(rowOf(view, 'Pill style')).toMatch(/● square .*in the applist/);
+      expect(await view.applist()).toMatch(/# my tools\n[\s\S]*ui:\n {2}pills: square\n/);
+      expect(frame(view)).not.toContain(GLYPHS.pillLeft);
+
+      await view.press(() => view.mockInput.pressArrow('down'));
+      expect(rowOf(view, 'Notify')).toMatch(/● Off .*default/);
+      await stepRight(view);
+      expect(rowOf(view, 'Notify')).toMatch(/● On .*in the applist/);
+      expect(await view.applist()).toContain('notify: true\n');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a theme that Settings saves but does not draw, and a Settings
+  // row that still shows the theme from before alt+c changed it.
+  it('draws a theme Settings picks at once, and shows the theme alt+c picks', async () => {
+    const view = await renderDashboard(140, 40);
+    try {
+      await settingsOnPreference(view, 0);
+      expect(rowOf(view, 'Theme')).toContain('Monokai Modern →  default');
+
+      await stepRight(view);
+      expect(rowOf(view, 'Theme')).toContain('Monokai Classic →  in the applist');
+      expect(frame(view)).toContain('Saved as your theme');
+      expect(await view.applist()).toContain('ui:\n  theme: monokai\n');
+
+      await view.pressEscape();
+      await pressAlt(view, 'c');
+      await view.answer();
+      await pressAlt(view, ',');
+      expect(rowOf(view, 'Theme')).toContain('Monokai Machine →  in the applist');
+      expect(await view.applist()).toContain('ui:\n  theme: monokai-machine\n');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a pick under --theme or MACUP_PILLS that changes what this run
+  // draws, or that saves nothing, and a window that does not say when it shows.
+  it.each([
+    {
+      by: '--theme',
+      options: { themeFromFlag: true },
+      row: 0,
+      label: 'Theme',
+      note: '--theme sets Monokai Modern for this run',
+      after: 'Monokai Classic →  in the applist',
+      written: 'ui:\n  theme: monokai\n',
+    },
+    {
+      by: 'MACUP_PILLS',
+      options: { pillsVariable: 'square' as const },
+      row: 1,
+      label: 'Pill style',
+      note: 'MACUP_PILLS sets square for this run',
+      after: '● round',
+      written: 'ui:\n  pills: round\n',
+    },
+  ])('names $by on its row, and saves a pick for a run without it', async (each) => {
+    const view = await renderDashboard(140, 40, each.options);
+    try {
+      await settingsOnPreference(view, each.row);
+      expect(frame(view)).toContain(each.note);
+
+      await stepRight(view);
+      expect(rowOf(view, each.label)).toContain(each.after);
+      expect(await view.applist()).toContain(each.written);
+      expect(frame(view)).toContain(each.note);
+      expect(frame(view)).toContain('Saved to the applist. It takes effect once');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a failed write that the window shows as done, or a theme left
+  // on screen that the applist does not hold.
+  it.each([
+    { row: 0, label: 'Theme', before: 'Monokai Modern →  default' },
+    { row: 1, label: 'Pill style', before: '● auto' },
+  ])(
+    'shows why the $label did not save, and leaves it as it was',
+    async ({ row, label, before }) => {
+      const view = await renderDashboard(140, 40);
+      try {
+        view.store.save = async () => {
+          throw new Error('EACCES: permission denied');
+        };
+        await settingsOnPreference(view, row);
+        const ink = view.styleOf('Appearance')[0]?.fg;
+        await stepRight(view);
+        expect(frame(view)).toContain('The setting did not change. EACCES');
+        expect(rowOf(view, label)).toContain(before);
+        expect(view.styleOf('Appearance')[0]?.fg).toBe(ink);
+        expect(frame(view)).toContain(GLYPHS.pillLeft);
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+});
+
 describe('the disabled note on the folder tabs', () => {
   // Catches a note that pushes a plugin tab, or the count of hidden tabs,
   // off a narrow row.

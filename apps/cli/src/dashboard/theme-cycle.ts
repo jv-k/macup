@@ -11,6 +11,10 @@
  * run of presses ends with the last pick on disk. A save that fails says so
  * on the activity line.
  *
+ * The Settings window steps the theme through the same cycle and the same
+ * save (#698), so the two never disagree. A Settings pick whose save fails
+ * goes back to the theme before it, and the window shows why.
+ *
  * Imports nothing from OpenTUI at run time, so it is tested under vitest
  * (ADR 0066).
  *
@@ -35,6 +39,14 @@ export interface ThemeCycle {
   readonly name: ThemeName;
   readonly flash: ThemeChange | undefined;
   readonly step: (by: 1 | -1) => void;
+  /**
+   * The step Settings takes (#698): the same pick and save as {@link step},
+   * resolving with why the save failed, or undefined once it lands. A failed
+   * save shows the theme before it again.
+   */
+  readonly pick: (by: 1 | -1) => Promise<string | undefined>;
+  /** How many saves have landed, so a reader of the applist draws again after each. */
+  readonly saves: number;
 }
 
 /** What the flash says under the theme's name: whether the pick was saved, and whether it shows. */
@@ -46,10 +58,11 @@ export function themeNote(saved: boolean, plain: boolean): string {
 /**
  * Save each pick as the applist's `ui.theme` through `store`'s own write
  * path, which backs the file up first. A pick waits for the save before it,
- * and saves the theme picked last, so the last pick is what lands.
+ * and saves the theme picked last, so the last pick is what lands. A save
+ * that fails drops the staged theme, so a later save does not write it (#530).
  */
 export function themeSaver(
-  store: Pick<ConfigStore, 'setUiTheme' | 'save'>,
+  store: Pick<ConfigStore, 'setUiTheme' | 'save' | 'discard'>,
 ): (theme: ThemeName) => Promise<void> {
   let latest: ThemeName | undefined;
   let queue: Promise<void> = Promise.resolve();
@@ -60,7 +73,12 @@ export function themeSaver(
       .then(async () => {
         if (latest === undefined) return;
         store.setUiTheme(latest);
-        await store.save('theme');
+        try {
+          await store.save('theme');
+        } catch (error) {
+          store.discard();
+          throw error;
+        }
       });
     return queue;
   };
@@ -80,6 +98,7 @@ export function useThemeCycle(
 ): ThemeCycle {
   const [name, setName] = useState(first);
   const [flash, setFlash] = useState<ThemeChange | undefined>();
+  const [saves, setSaves] = useState(0);
   // The pick so far, read by a second press before the first has drawn.
   const latest = useRef(first);
   const timer = useRef<ReturnType<Clock['setTimeout']> | undefined>(undefined);
@@ -89,14 +108,38 @@ export function useThemeCycle(
     },
     [clock],
   );
-  const step = (by: 1 | -1) => {
+  // Show the theme `by` steps to, flash its name, and save it.
+  const change = (by: 1 | -1): { next: ThemeName; saved: Promise<void> | undefined } => {
     const next = stepTheme(latest.current, by);
     latest.current = next;
     setName(next);
     setFlash({ name: next, note: themeNote(save !== undefined, plain) });
     if (timer.current !== undefined) clock.clearTimeout(timer.current);
     timer.current = clock.setTimeout(() => setFlash(undefined), THEME_FLASH_MS);
-    save?.(next).catch((err: unknown) => failed(`Could not save the theme. ${errorMessage(err)}`));
+    const saved = save?.(next);
+    void saved?.then(() => setSaves((n) => n + 1)).catch(() => {});
+    return { next, saved };
   };
-  return { name, flash, step };
+  const step = (by: 1 | -1) => {
+    change(by).saved?.catch((err: unknown) =>
+      failed(`Could not save the theme. ${errorMessage(err)}`),
+    );
+  };
+  const pick = async (by: 1 | -1): Promise<string | undefined> => {
+    const before = latest.current;
+    const { next, saved } = change(by);
+    try {
+      await saved;
+      return undefined;
+    } catch (err) {
+      // A later pick stands. Only this one goes back.
+      if (latest.current === next) {
+        latest.current = before;
+        setName(before);
+        setFlash(undefined);
+      }
+      return errorMessage(err);
+    }
+  };
+  return { name, flash, step, pick, saves };
 }

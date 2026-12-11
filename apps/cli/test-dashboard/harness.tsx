@@ -382,8 +382,10 @@ export interface RenderOptions {
   readonly state?: string;
   /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own, and the terminal reports it. */
   readonly kitty?: boolean;
-  /** Whether `--theme` chose the run's theme, so c and C save nothing. */
+  /** Whether `--theme` chose the run's theme, so c and C save nothing, and Settings saves for a later run. */
   readonly themeFromFlag?: boolean;
+  /** The pill style `MACUP_PILLS` holds, which outranks the applist's. None when absent. */
+  readonly pillsVariable?: 'round' | 'square';
   /** Whether the terminal takes no colour, so every theme draws as mono. */
   readonly plain?: boolean;
   /** Whether no applist is on disk, so the first-run wizard opens over the Dashboard (#673). */
@@ -561,6 +563,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     authorize: async () => undefined,
     bundles: { store, applistPath: join(dir, 'applist.yaml'), env, home: dir, cwd: dir },
     selfUpdate: () => selfUpdate(false),
+    env: options.pillsVariable === undefined ? {} : { MACUP_PILLS: options.pillsVariable },
   });
   streaming.setSink(session.sink);
   const quits: number[] = [];
@@ -576,11 +579,12 @@ export async function renderDashboard(width: number, height: number, options: Re
     copies.push(text);
     return { via: 'osc52' } as const;
   };
-  // A theme save is in flight until the next `answer()`, as a check is.
+  // A theme save is in flight until the next `answer()`, as a check is. A
+  // save that fails is the Dashboard's to report, so `answer()` does not throw.
   const save = themeSaver(store);
   const saveTheme = (theme: ThemeName) => {
     const saved = save(theme);
-    inFlight.push(saved);
+    inFlight.push(saved.catch(() => undefined));
     return saved;
   };
   // The renderer's timers run on this clock, so a test moves time on rather than waiting.
@@ -600,7 +604,8 @@ export async function renderDashboard(width: number, height: number, options: Re
       theme={options.theme ?? DEFAULT_THEME}
       colorsFor={(theme) => THEMES[options.plain ? 'mono' : theme].colors}
       plain={options.plain ?? false}
-      {...(options.themeFromFlag ? {} : { saveTheme })}
+      saveTheme={saveTheme}
+      themeFromFlag={options.themeFromFlag ?? false}
       roundPills={options.roundPills ?? true}
       onQuit={() => quits.push(1)}
       {...(options.firstRun || options.setup

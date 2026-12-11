@@ -24,6 +24,7 @@
 import type { ApplistKey } from '../config/schema';
 import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrAmbiguousPackage, ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../errors';
+import { DEFAULT_THEME, type PillStyle, type ThemeName } from '../ui/theme';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText, boundedFailureMessage } from './helpers';
 import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
@@ -1233,4 +1234,64 @@ export async function writePluginSetting(
     store.discard();
     return { saved: false, error };
   }
+}
+
+/**
+ * The preferences Settings edits beside the plugins (ADR 0099, #698): the
+ * theme (`ui.theme`), the pill style (`ui.pills`) and `notify`.
+ */
+export interface Preferences {
+  readonly theme: ThemeName;
+  readonly pills: PillStyle;
+  readonly notify: boolean;
+}
+
+/** One preference as the applist holds it: its value, and whether the key is set or the default stands. */
+export interface PreferenceValue<V> {
+  readonly value: V;
+  readonly set: boolean;
+}
+
+/** Each preference as the applist holds it. */
+export type PreferenceValues = {
+  readonly [K in keyof Preferences]: PreferenceValue<Preferences[K]>;
+};
+
+/** What the preferences read and write in the applist. */
+export type PreferenceStore = ApplistStore &
+  Pick<ConfigStore, 'uiTheme' | 'uiPills' | 'setUiPills' | 'notify' | 'hasNotify' | 'setNotify'>;
+
+/** Each preference in the applist, or its default where the key is absent. */
+export function preferences(
+  store: Pick<PreferenceStore, 'uiTheme' | 'uiPills' | 'notify' | 'hasNotify'>,
+): PreferenceValues {
+  const theme = store.uiTheme();
+  const pills = store.uiPills();
+  return {
+    theme: { value: theme ?? DEFAULT_THEME, set: theme !== undefined },
+    pills: { value: pills ?? 'auto', set: pills !== undefined },
+    notify: { value: store.notify(), set: store.hasNotify() },
+  };
+}
+
+/** A change to the pill style or to `notify`, the preferences {@link writePreference} writes. */
+export type PreferenceChange =
+  | { readonly key: 'pills'; readonly value: PillStyle }
+  | { readonly key: 'notify'; readonly value: boolean };
+
+/**
+ * Write the pill style or `notify` with one save, as Settings does (#698).
+ * The theme has its own writer, `themeSaver`, which the theme-cycle key
+ * shares. A failed save is a result, and discards the staged change, so the
+ * value stays as it was.
+ */
+export function writePreference(
+  store: PreferenceStore,
+  change: PreferenceChange,
+): Promise<ApplistWriteResult<PreferenceChange>> {
+  return writeApplist(store, change.key, () => {
+    if (change.key === 'pills') store.setUiPills(change.value);
+    else store.setNotify(change.value);
+    return change;
+  });
 }

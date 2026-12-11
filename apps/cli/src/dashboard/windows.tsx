@@ -85,8 +85,12 @@ export const WINDOW_Z = 20;
 /** The layers a window takes from {@link WINDOW_Z} up: its backdrop, its shadow and its card. */
 export const WINDOW_LAYERS = 3;
 
-/** The layer the shortcuts bar draws on over the bottom row, under the windows' backdrop. */
-export const BAR_Z = WINDOW_Z - 1;
+/**
+ * The layer the shortcuts bar draws on over the bottom row while Alt is held,
+ * above the windows, so a window that reaches the bottom row, or its shadow,
+ * does not hide the keys it takes.
+ */
+export const BAR_Z = WINDOW_Z + WINDOW_LAYERS;
 
 /**
  * Whether the shortcuts bar shows. While it is hidden, the bottom row is the

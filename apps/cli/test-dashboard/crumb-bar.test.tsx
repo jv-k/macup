@@ -123,6 +123,21 @@ describe('top bar', () => {
     }
   });
 
+  // Catches a bar that a window reaching the bottom row hides while Alt is
+  // held, as Doctor does on the standard terminal.
+  it('draws the shortcuts bar over a window that reaches the bottom row while Alt is held', async () => {
+    const view = await renderDashboard(80, 24, { kitty: true });
+    try {
+      await view.answer();
+      await pressAlt(view, 'D');
+      await view.answer();
+      await view.alt(true);
+      expect(bottom(view)).toContain('esc Close');
+    } finally {
+      await view.dispose();
+    }
+  });
+
   // Catches a Shortcuts button that does not keep the bar shown, or one that
   // draws the bar over the Actions row instead of in a row under it.
   it('gives the shortcuts bar its own row under the Actions row while Shortcuts is on', async () => {
@@ -154,7 +169,7 @@ describe('top bar', () => {
   });
 
   // Catches a close button that quits in the middle of a verb without asking,
-  // and a dialog whose yes does not quit.
+  // and a question, or its keys, that stays once the verb ends.
   it('asks before it quits on a click on the close button while a verb runs', async () => {
     const view = await renderDashboard(140, 30);
     try {
@@ -167,7 +182,12 @@ describe('top bar', () => {
       await gesture(view, (m) => m.click(close.x, close.y));
       expect(view.quits).toEqual([]);
       expect(view.captureCharFrame()).toContain('Quit while updating?');
+      // Once the verb ends, the question and its keys go: y types into the filter.
+      await view.answer();
+      expect(view.captureCharFrame()).not.toContain('Quit while updating?');
       await pressKey(view, 'y');
+      expect(view.quits).toEqual([]);
+      await gesture(view, (m) => m.click(close.x, close.y));
       expect(view.quits).toEqual([1]);
     } finally {
       await view.dispose();

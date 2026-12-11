@@ -114,8 +114,9 @@ While the shortcuts bar is hidden, the middle of the row says
 The shortcuts bar lists the keys that act now, under a `SHORTCUTS` pill. A
 click on a key presses it. It shows in two ways:
 
-- While you hold `Alt`, the bar draws over the Actions row, and the row
-  comes back when you let go. Nothing else on the screen moves.
+- While you hold `Alt`, the bar draws over the bottom row, which is the
+  Actions row where it shows, and the row comes back when you let go. Nothing
+  else on the screen moves.
 - While Shortcuts is on, the bar keeps a row of its own under the Actions row,
   and the table gives up one row for it. A click on Shortcuts in the top bar
   turns it on or off. Shortcuts is off when the dashboard opens.
@@ -135,23 +136,31 @@ shows each name and version whole.
 ## When a view has nothing to show
 
 A view with nothing in it shows its state in the middle. A plain state is its
-title alone, in capitals, such as `NO MATCH` for a filter that matches nothing.
+title alone, in capitals, on a muted pill:
+
+- `CHECKING…`: the plugin has not answered yet. Its rows show at once from the
+  applist, and the tab fills in when the check lands.
+- `NOTHING TRACKED`: the applist tracks no package for this plugin yet. Press
+  `alt+a` to see what is installed, or `alt+s` to search for something to
+  track.
+- `NOTHING INSTALLED`: the plugin has nothing installed, in the All installed
+  view.
+- `NO UPDATES AVAILABLE`: the System tab has nothing pending.
+- `NO MATCH`: the filter matches no row. The search shows `NO RESULTS` when it
+  finds nothing.
+- `NONE`: the `BUNDLES` tab has no bundle, and `NO PACKAGES` marks a bundle
+  with no packages.
+
 A problem is a small card in the state's colour, titled with the state, with
 the reason inside:
 
-- **Checking.** The plugin has not answered yet. Its rows show at once from
-  the applist, and the tab fills in when the check lands.
-- **Nothing tracked.** The applist tracks no package for this plugin yet.
-  Press `alt+a` to see what is installed, or `alt+s` to search for something
-  to track.
-- **Not available.** The plugin's command is not on `PATH`. Install it, or
-  remove the plugin from the applist.
-- **Check failed.** The check ran and failed. The card says what failed, then
-  the plugin's own message.
-- **Timed out.** The check took longer than its limit: 90 seconds for
-  Homebrew, whose check asks the network about every package, and 30 seconds
-  for every other plugin. A timed-out check is not a failure, and `alt+r`
-  checks it again.
-- **No updates available.** The System tab has nothing pending.
-
-The search says the same when it finds nothing, as `NO RESULTS`.
+- Not available: the plugin's command is not on `PATH`. Install it, or remove
+  the plugin from the applist.
+- Check failed: the check ran and failed. The card says what failed, then the
+  plugin's own message.
+- Timed out: the check took longer than its limit, 90 seconds for Homebrew,
+  whose check asks the network about every package, and 30 seconds for every
+  other plugin. A timed-out check is not a failure, and `alt+r` checks it
+  again.
+- A failed read of the applist, and bundles that fail to load, show their
+  error the same way.

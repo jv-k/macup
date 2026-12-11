@@ -25,12 +25,14 @@ screen. `✕` is kept longest. Button ends are round where the theme's pills are
 (`roundPills`), and square elsewhere. The breadcrumb never uses the Apple logo glyph (U+F8FF),
 because only an Apple font draws it.
 
-**Shortcuts is a toggle.** While it is on, the shortcuts bar stays shown and the button is filled.
-The shortcuts bar shows while Alt is held or Shortcuts is on. It draws over the bottom row, so
-nothing under it moves.
+**Shortcuts is a toggle, off at the start.** While it is on, the shortcuts bar stays shown in a row
+of its own under the Actions row, and the button is filled. While it is off, the layout keeps no
+row for the bar. Holding Alt draws the bar over the bottom row, so nothing under it moves (the
+owner, 2026-12-11).
 
-**`✕` in the top bar quits.** It quits at once when no verb runs. While a verb runs, it asks first,
-as `q` does.
+**`✕` in the top bar quits.** It quits at once when no verb runs. While a verb runs, it asks first
+in a Quit dialog, with the focus on Cancel. `q`, `esc` and `ctrl+c` still quit at once, so no
+earlier question existed for `✕` to share.
 
 **The tabs are folder tabs.** They are three rows of box-drawing characters, and the package
 card's top edge opens under the selected tab. The plugin tabs sit on the left, and the tabs that

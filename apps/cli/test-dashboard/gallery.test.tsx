@@ -467,29 +467,41 @@ function rowsThatDiffer(color: string, mono: string): string {
     .join('\n');
 }
 
+/**
+ * How long one gallery case may take. Each case draws its scene once per
+ * theme, so a large size on a CI runner can pass bun's 5-second default. A
+ * case cut off there keeps drawing into the next ones and fails them too,
+ * as `run window, backed out` did on CI.
+ */
+const CASE_TIMEOUT_MS = 30_000;
+
 describe('the gallery', () => {
   const cases = SCENES.flatMap((scene) =>
     SIZES.map(([width, height]) => ({ ...scene, size: `${width}x${height}`, width, height })),
   );
 
-  it.each(cases)('draws $name at $size', async ({ options, steps, width, height }) => {
-    const frames = new Map<ThemeName, string>();
-    for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
-      const view = await renderDashboard(width, height, { ...options, theme });
-      try {
-        await steps(view);
-        frames.set(theme, view.captureCharFrame());
-      } finally {
-        await view.dispose();
+  it.each(cases)(
+    'draws $name at $size',
+    async ({ options, steps, width, height }) => {
+      const frames = new Map<ThemeName, string>();
+      for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
+        const view = await renderDashboard(width, height, { ...options, theme });
+        try {
+          await steps(view);
+          frames.set(theme, view.captureCharFrame());
+        } finally {
+          await view.dispose();
+        }
       }
-    }
-    const modern = frames.get(DEFAULT_THEME) ?? '';
-    const mono = frames.get('mono') ?? '';
+      const modern = frames.get(DEFAULT_THEME) ?? '';
+      const mono = frames.get('mono') ?? '';
 
-    for (const [theme, frame] of frames)
-      if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
-    expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
-  });
+      for (const [theme, frame] of frames)
+        if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
+      expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
+    },
+    CASE_TIMEOUT_MS,
+  );
 });
 
 /**

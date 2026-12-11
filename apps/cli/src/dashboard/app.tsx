@@ -752,7 +752,8 @@ function useChecks(
       const mine = round.current;
       for (const plugin of some) {
         void check(plugin).then((outcome) => {
-          if (round.current !== mine) return;
+          // A plugin Settings disabled while its check ran keeps no answer.
+          if (round.current !== mine || !current.current.includes(plugin)) return;
           setChecks((prev) => new Map(prev).set(plugin.manifest.id, outcome));
           setTimes((prev) => new Map(prev).set(plugin.manifest.id, clock.now() - started.current));
         });
@@ -875,7 +876,7 @@ export function Dashboard({
   const [settingRows, setSettingRows] = useState(() => session.settings());
   const [settingsAt, setSettingsAt] = useState(0);
   const [settingsError, setSettingsError] = useState<string | undefined>();
-  // A change still being written, which a second press waits for.
+  // Whether a change is still being written. A press meanwhile changes nothing.
   const settingWrite = useRef(false);
   // The applist disables every plugin this OS supports, so the ALL tab says so.
   const everyDisabled =

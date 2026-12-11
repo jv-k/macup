@@ -6,7 +6,7 @@
  * that a change writes the applist at once, or why a setting cannot change
  * now, or why the last change did not save.
  *
- * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
+ * Imports nothing from OpenTUI, so its lines are tested under vitest (ADR 0066).
  *
  * @module
  */

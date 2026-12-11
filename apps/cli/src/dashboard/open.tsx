@@ -103,7 +103,10 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
   // bundle verb marks the bundle's packages tracked.
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, round.view);
   // The doctor tab runs the doctor's own checks, stopped by the same quit.
-  const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
+  // Settings can change the disabled plugins while the Dashboard is open, so
+  // each run reads them from the applist (ADR 0099).
+  const doctor = () =>
+    runDoctorChecks({ ...buildCheckDeps(deps), disabled: store.disabledPlugins(), signal });
   // The bundles tab reads the round's adopted set and the other bundles,
   // offline (#350), and its verbs act on them through the bundle operations
   // (#351). Their plugin set is the built-ins, unfiltered by PATH, as the

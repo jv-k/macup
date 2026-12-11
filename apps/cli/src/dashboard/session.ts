@@ -432,6 +432,13 @@ const STEP_ACTION: Readonly<Record<MutateVerb, string>> = {
   uninstall: 'Uninstall',
 };
 
+/** Each plugin setting as the exit report says it: the applist key it writes. */
+const SETTING_REPORT: Readonly<Record<PluginSetting, string>> = {
+  enabled: 'enabled',
+  'not-in-all': 'not in all (skip.all)',
+  disabled: 'disabled (plugins.disabled)',
+};
+
 /** One applist write, as the run window and the exit report say it. */
 const writeText = ({ verb, key, names }: ApplistChange): string =>
   `${verb === 'track' ? 'Tracked in' : 'Untracked from'} ${key}: ${names.join(', ')}`;
@@ -449,6 +456,8 @@ export class DashboardSession {
   /** The packages an update held back for an open app, for the exit report. */
   private readonly deferred: DeferredPackage[] = [];
   private readonly writes: ApplistChange[] = [];
+  /** Each setting Settings wrote, as the exit report says it (ADR 0099). */
+  private readonly settingWrites: string[] = [];
   /** What each uninstall and reinstall removed, or failed to, for the exit report (#534). */
   private readonly removals: PackageOutcomeEntry<UninstallOutcome>[] = [];
   private readonly removalPlugins: PluginSummary[] = [];
@@ -680,12 +689,11 @@ export class DashboardSession {
    */
   setPlugin(id: string, setting: PluginSetting): Promise<SettingResult> {
     return this.read(
-      writePluginSetting(this.deps.store, id, setting).then(
-        (result): SettingResult =>
-          result.saved
-            ? { saved: true, plugins: this.plugins(), applist: this.applistNow() }
-            : { saved: false, error: errorMessage(result.error) },
-      ),
+      writePluginSetting(this.deps.store, id, setting).then((result): SettingResult => {
+        if (!result.saved) return { saved: false, error: errorMessage(result.error) };
+        if (result.changed) this.settingWrites.push(`Set ${id} to ${SETTING_REPORT[setting]}`);
+        return { saved: true, plugins: this.plugins(), applist: this.applistNow() };
+      }),
     );
   }
 
@@ -764,12 +772,9 @@ export class DashboardSession {
   printReport(color: boolean, print: (text: string) => void = log.print): void {
     const p = log.paint(color);
     const blocks: string[] = [];
-    if (this.writes.length > 0) {
-      blocks.push(
-        this.writes
-          .map((change) => `  ${p.good(log.GLYPHS.success)} ${writeText(change)}`)
-          .join('\n'),
-      );
+    const written = [...this.writes.map(writeText), ...this.settingWrites];
+    if (written.length > 0) {
+      blocks.push(written.map((text) => `  ${p.good(log.GLYPHS.success)} ${text}`).join('\n'));
     }
     if (this.removals.length > 0) {
       const report = buildUninstallReport(this.removalPlugins, this.removals);

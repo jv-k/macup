@@ -5,6 +5,7 @@
 // real session and store through the render harness (ADR 0066).
 
 import { describe, expect, it } from 'bun:test';
+import { act } from 'react';
 import { GLYPHS } from '../src/ui/theme';
 import {
   APPLIST,
@@ -70,12 +71,17 @@ describe('the Settings window', () => {
       expect(await view.applist()).toContain('plugins:\n  disabled:\n    - pip\n');
       expect(labels(view)).not.toContain(' PIP ');
       expect(labels(view)).toContain('+ 1 disabled');
+      expect(frame(view)).toContain('8 PLUGINS');
 
       await stepRight(view);
       expect(settingOf(view, 'pip')).toContain(`${GLYPHS.mark} Enabled`);
       expect(await view.applist()).not.toContain('plugins:');
       expect(labels(view)).toContain(' PIP ');
       expect(labels(view)).not.toContain('disabled');
+      expect(frame(view)).toContain('9 PLUGINS');
+      const report: string[] = [];
+      view.session.printReport(false, (text) => report.push(text));
+      expect(report.join('\n')).toContain('Set pip to disabled (plugins.disabled)');
     } finally {
       await view.dispose();
     }
@@ -96,6 +102,27 @@ describe('the Settings window', () => {
       await pressKey(view, 'q');
       expect(frame(view)).not.toContain('─ Settings ─');
       expect(view.quits).toHaveLength(0);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches the answer of a check that was running when pip was disabled,
+  // which puts pip back in the activity line's counts with no tab.
+  it('drops the late answer of a plugin disabled while its check ran', async () => {
+    const view = await renderDashboard(140, 40);
+    try {
+      await view.pressEscape();
+      await pressAlt(view, ',');
+      for (let i = 0; i < 3; i++) await view.press(() => view.mockInput.pressArrow('down'));
+      for (let i = 0; i < 2; i++) {
+        await view.press(() => view.mockInput.pressArrow('right'));
+        await act(() => view.session.settled());
+        await view.renderOnce();
+      }
+      expect(labels(view)).not.toContain(' PIP ');
+      await view.answer();
+      expect(frame(view)).toContain('3 failed: pnpm, go, cargo.');
     } finally {
       await view.dispose();
     }

@@ -16,7 +16,6 @@ import {
   pressAlt,
   renderDashboard,
   searchNpm,
-  toBundle,
 } from './harness';
 
 /** The package table's column heads. */
@@ -241,43 +240,10 @@ describe('the Info sidebar (#497)', () => {
     }
   });
 
-  // Catches I or the INFO tab doing nothing in an open bundle (#561), and
-  // a sidebar that keeps the first package's info after the cursor moves.
-  it("shows the info of an open bundle's package at the cursor, on I and on the INFO tab", async () => {
-    const view = await renderDashboard(200, 60, BUNDLED);
-    try {
-      await openTab(view, TAB.bundles);
-      await view.answer();
-      // git is stack's first package.
-      await toBundle(view, 'stack');
-      await view.press(() => view.mockInput.pressEnter());
-      const bundle = view.captureCharFrame();
-      const tab = locate(view, INFO_TAB);
-
-      await pressAlt(view, 'I');
-      await view.answer();
-      expect(view.captureCharFrame()).toContain(docked('git'));
-      expect(view.captureCharFrame()).toContain('$ brew info git');
-      await view.press(() => view.mockInput.pressArrow('down'));
-      await view.answer();
-      expect(view.captureCharFrame()).toContain(docked('ripgrep'));
-      expect(view.captureCharFrame()).toContain('$ brew info ripgrep');
-      await pressAlt(view, 'I');
-      await view.press(() => view.mockInput.pressArrow('up'));
-      expect(view.captureCharFrame()).toBe(bundle);
-
-      await gesture(view, (m) => m.click(tab.x + 2, tab.y));
-      expect(view.captureCharFrame()).toContain('$ brew info git');
-      await pressAlt(view, 'I');
-      expect(view.captureCharFrame()).toBe(bundle);
-    } finally {
-      await view.dispose();
-    }
-  });
-
-  // Catches an INFO tab drawn over the bundle table, which selects no
-  // package (#561), and a sidebar there left showing a table's package.
-  it('draws no INFO tab on the bundle table, where I shows no sidebar', async () => {
+  // Catches package Info left docked on BUNDLES, where the bundle card takes
+  // its place (layout H), a card that I, its cross or the INFO tab cannot
+  // close or dock again, and an INFO tab drawn beside the docked card.
+  it('docks the bundle card in place of Info on BUNDLES, closes it on I or its cross, and docks it again on I or the INFO tab', async () => {
     const view = await renderDashboard(200, 60, BUNDLED);
     try {
       await view.answer();
@@ -287,9 +253,21 @@ describe('the Info sidebar (#497)', () => {
 
       await openTab(view, TAB.bundles);
       await view.answer();
+      // base is the first bundle.
       const bundles = view.captureCharFrame();
-      expect(bundles).not.toContain(INFO_TAB);
+      expect(bundles).toContain(docked('base'));
       expect(bundles).not.toContain(docked('git'));
+      expect(bundles).not.toContain(INFO_TAB);
+
+      await pressAlt(view, 'I');
+      expect(view.captureCharFrame()).not.toContain(docked('base'));
+      const tab = locate(view, INFO_TAB);
+      await gesture(view, (m) => m.click(tab.x + 2, tab.y));
+      expect(view.captureCharFrame()).toBe(bundles);
+
+      const cross = locate(view, docked('base'));
+      await gesture(view, (m) => m.click(cross.x, cross.y));
+      expect(view.captureCharFrame()).toContain(INFO_TAB);
       await pressAlt(view, 'I');
       expect(view.captureCharFrame()).toBe(bundles);
     } finally {

@@ -1697,7 +1697,7 @@ exports[`the gallery draws BUNDLES, tracked at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮                    ╭───────────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM │ 6›                 │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴────────┴┴──────┴─ Bundles ──────────╯           ╰──╮ 
- │     Bundle               Source    Packages  Installed  State              │ 
+ │     Bundle               Source    Packages  Installed  Status             │ 
  │ ❯   cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
  │     design               built-in  3         0/3        ○ Not adopted      │ 
  │     web-dev              built-in  7         3/7        ○ Not adopted      │ 
@@ -1716,45 +1716,69 @@ mono:
 
 exports[`the gallery draws BUNDLES, tracked at 120x40 1`] = `
 "  MACUP  3 BUNDLES                            Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                         ╭───────────╮    
-    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›                      │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Bundles ───────────────╯           ╰──╮ 
- │     Bundle                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   cli-essentials                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     web-dev                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
-  28 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Checked 5 plugins, 5 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
+    ╭────────╮╭─────────╮                       ╭───────────╮       ╭────────────────────────╮                          
+    │ ALL ↓5 ││ BREW ↓1 │ 8›                    │ + BUNDLES │       │ ✕ INFO  cli-essentials │                          
+ ╭──┴────────┴┴─────────┴─ Bundles ─────────────╯           ╰──╮ ╭──╯                        ╰────────────────────────╮ 
+ │     Bundle          Source    Installed  Status             │ │     Status    ○ Not adopted                        │ 
+ │ ❯   cli-essentials  built-in  3/10       ○ Not adopted      │ │     Source    built-in                             │ 
+ │     design          built-in  0/3        ○ Not adopted      │ │     Packages  10, 3 installed, 1 outdated          │ 
+ │     web-dev         built-in  3/7        ○ Not adopted      │ │     Where     built into macup                     │ 
+ │                                                             │ │                                                    │ 
+ │                                                             │ │     Name                  Tracked  Status          │ 
+ │                                                             │ │     git                   ✔        ↓ Outdated      │ 
+ │                                                             │ │     gh                             • Not installed │ 
+ │                                                             │ │     jq                             ✔ Current       │ 
+ │                                                             │ │     ripgrep               ✔        ✔ Current       │ 
+ │                                                             │ │     fd                             • Not installed │ 
+ │                                                             │ │     bat                            • Not installed │ 
+ │                                                             │ │     fzf                            • Not installed │ 
+ │                                                             │ │     eza                            • Not installed │ 
+ │                                                             │ │     zoxide                         • Not installed │ 
+ │                                                             │ │     tmux                           • Not installed │ 
+ │                                                             │ │                                                    │ 
+  16 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
+          Rescan           ! Checked 5 plugins, 5 outdated. 4…          ↓ Install bundle        ↩ Back out        
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   3 BUNDLES                              Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-39            Rescan           ! Checked 5 plugins, 5 outdated. 4 failed…     ↓ Install bundle          ↩ Back out         
+39            Rescan            ! Checked 5 plugins, 5 outdated. 4…           ↓ Install bundle          ↩ Back out         
 40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, tracked at 200x60 1`] = `
 "  MACUP  3 BUNDLES                                                                                                            Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                                ╭───────────╮    
-    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Bundles ──────────────────────────────────────────────────────────────────────╯           ╰──╮ 
- │     Bundle                                                                                                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   cli-essentials                                                                                                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                                                                                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     web-dev                                                                                                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                                                                                                    │ 
-  48 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan                                       ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                 ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮       ╭────────────────────────╮                                                
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │       │ ✕ INFO  cli-essentials │                                                
+ ╭──┴────────┴┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ ╭──╯                        ╰──────────────────────────────────────────────╮ 
+ │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Status    ○ Not adopted                                              │ 
+ │ ❯   cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Source    built-in                                                   │ 
+ │     design                                                built-in  3         0/3                  ○ Not adopted      │ │     Packages  10, 3 installed, 1 outdated                                │ 
+ │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │     Where     built into macup                                           │ 
+ │                                                                                                                       │ │                                                                          │ 
+ │                                                                                                                       │ │     Name              Target         Latest     Tracked  Status          │ 
+ │                                                                                                                       │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │                                                                                                                       │ │     gh                brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     jq                brew formulas                      ✔ Current       │ 
+ │                                                                                                                       │ │     ripgrep           brew formulas             ✔        ✔ Current       │ 
+ │                                                                                                                       │ │     fd                brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     bat               brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     fzf               brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     eza               brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     zoxide            brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │     tmux              brew formulas                      • Not installed │ 
+ │                                                                                                                       │ │                                                                          │ 
+  36 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
+          Rescan                         ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   3 BUNDLES                                                                                                              Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-59            Rescan                                        ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                  ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
+59            Rescan                          ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                ↓ Install bundle          ↩ Back out         
+60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2510,7 +2534,7 @@ exports[`the gallery draws BUNDLES, read at 80x24 1`] = `
     ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮                ╭───────────╮    
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
- │     Bundle               Source    Packages  Installed  State              │ 
+ │     Bundle               Source    Packages  Installed  Status             │ 
  │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
  │     cli                  file      3         3/3        ○ Not adopted      │ 
  │     cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
@@ -2536,134 +2560,152 @@ mono:
 
 exports[`the gallery draws BUNDLES, read at 120x40 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ 
- │     Bundle                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   base                                               file      2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                file      3         3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     editors                                            inline    1         1/1                  ✔ Fully realized   │ 
- │     editors                                            file      1         1/1        ↑1        • Shadowed         │ 
- │     stack                                              file      6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                               file      2         1/2                  ! Moved +1 −1      │ 
- │     web                                                file      4         3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
+    ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭──────────────╮                                    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  base │                                    
+ ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯              ╰──────────────────────────────────╮ 
+ │     Bundle          Source    Installed  Status             │ │     Status    ○ Not adopted                        │ 
+ │ ❯   base            file      2/2        ○ Not adopted      │ │     Source    file                                 │ 
+ │     cli             file      3/3        ○ Not adopted      │ │     Packages  2, 2 installed, 1 outdated           │ 
+ │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
+ │     design          built-in  0/3        ○ Not adopted      │ │                                                    │ 
+ │     editors         inline    1/1        ✔ Fully realized   │ │     Name                  Tracked  Status          │ 
+ │     editors         file      1/1        • Shadowed         │ │     git                   ✔        ↓ Outdated      │ 
+ │     stack           file      5/6        ! 5/6 installed    │ │     ripgrep                        ✔ Current       │ 
+ │     team            file      1/2        ! Moved +1 −1      │ │                                                    │ 
+ │     web             file      3/4        ○ Not adopted      │ │                                                    │ 
+ │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │                                                             │ │                                                    │ 
   21 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
+ ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
+          Rescan           ! Checked 5 plugins, 4 outdated. 4…          ↓ Install bundle        ↩ Back out        
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-39            Rescan           ! Checked 5 plugins, 4 outdated. 4 failed…     ↓ Install bundle          ↩ Back out         
+39            Rescan            ! Checked 5 plugins, 4 outdated. 4…           ↓ Install bundle          ↩ Back out         
 40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, read at 200x60 1`] = `
 "  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                                   ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                   │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Bundles ─────────────────────────────────────────────────────────────────────────╯           ╰──╮ 
- │     Bundle                                                                                                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   base                                                                                                                               file      2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                                                                                                file      3         3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                                                                                                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                                                                                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     editors                                                                                                                            inline    1         1/1                  ✔ Fully realized   │ 
- │     editors                                                                                                                            file      1         1/1        ↑1        • Shadowed         │ 
- │     stack                                                                                                                              file      6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                                                                                                               file      2         1/2                  ! Moved +1 −1      │ 
- │     web                                                                                                                                file      4         3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                                                                                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                                                                                                    │ 
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭──────────────╮                                                          
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  base │                                                          
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯              ╰────────────────────────────────────────────────────────╮ 
+ │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Status    ○ Not adopted                                              │ 
+ │ ❯   base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Source    file                                                       │ 
+ │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │     Packages  2, 2 installed, 1 outdated                                 │ 
+ │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
+ │     design                                                built-in  3         0/3                  ○ Not adopted      │ │                                                                          │ 
+ │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │                                                                          │ 
+ │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
   41 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan                                       ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                 ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
+          Rescan                         ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-59            Rescan                                        ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                  ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
+59            Rescan                          ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                ↓ Install bundle          ↩ Back out         
+60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 80x24 1`] = `
 "  MACUP  10 BUNDLES          Shortcuts   R   D   S   ?   A   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮               ╭───────────╮╭──────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM │ 6›            │ + BUNDLES ││ INFO │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴─ Bundles ─────╯           ╰┴──────┴──╮ 
- │     Name              Target         Installed  Latest     State           │ 
- │ ❯   git               brew formulas  2.40.0     2.43.0     ↓ Outdated      │ 
- │     ripgrep           brew formulas  14.0.0                ✔ Current       │ 
- │     jq                brew formulas  1.6                   ✔ Current       │ 
- │     typescript        npm            5.3.3      5.4.0      ↓ Outdated      │ 
- │     prettier          npm                                  • Not installed │ 
- │     eslint            npm            9.39.2     10.2.0     ↓ Outdated      │ 
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮                ╭───────────╮    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
+ │ ╭─ Info stack ───────────────────────────────────────────────────  ✕  ─╮   │ 
+ │ │      Status    ! 5/6 installed                                       │   │ 
+ │ │      Source    file                                                  │   │ 
+ │ │      Packages  6, 5 installed, 3 outdated                            │   │ 
+ │ │      Where     ~/config/macup/bundles/stack.yaml                     │   │ 
+ │ │                                                                      │   │ 
+ │ │      Name                       Latest     Tracked  Status           │   │ 
+ │ │  ❯   git                        2.43.0     ✔        ↓ Outdated       │   │ 
+ │ │      ripgrep                                        ✔ Current        │   │ 
+ │ │      jq                                             ✔ Current        │   │ 
+ │ │      typescript                 5.4.0               ↓ Outdated       │   │ 
+ │ │      prettier                                       • Not installed  │   │ 
+ │ │      eslint                     10.2.0              ↓ Outdated       │   │ 
+ │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  9 more rows the same as the one above
+  2 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
           Rescan        ! Ch…   ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back         alt+? Help  alt+q Quit
+  SHORTCUTS   alt+c Theme  esc Back  enter Actions      alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES            Shortcuts     R     D     S     ?     A     ✕   
+ 5  │ ╭─ Info stack ─────────────────────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23            Rescan         ! Ch…    ↓ Install bundle          ↩ Back out         
-24   SHORTCUTS    tab Plugin  alt+c Theme  esc Back         alt+? Help  alt+q Quit 
+24   SHORTCUTS    alt+c Theme  esc Back  enter Actions      alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 120x40 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮                    ╭───────────╮╭──────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE │ 2›                 │ + BUNDLES ││ INFO │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴─ Bundles ──────────╯           ╰┴──────┴──╮ 
- │     Name                                              Target         Installed  Latest     Pin     State           │ 
- │ ❯   git                                               brew formulas  2.40.0     2.43.0             ↓ Outdated      │ 
- │     ripgrep                                           brew formulas  14.0.0                        ✔ Current       │ 
- │     jq                                                brew formulas  1.6                           ✔ Current       │ 
- │     typescript                                        npm            5.3.3      5.4.0      5.3     ↓ Outdated      │ 
- │     prettier                                          npm                                          • Not installed │ 
- │     eslint                                            npm            9.39.2     10.2.0             ↓ Outdated      │ 
- │                                                                                                                    │ 
-  25 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+x Back out         alt+? Help  alt+q Quit
+    ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭───────────────╮                                   
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  stack │                                   
+ ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯               ╰─────────────────────────────────╮ 
+ │     Bundle          Source    Installed  Status             │ │     Status    ! 5/6 installed                      │ 
+ │     base            file      2/2        ○ Not adopted      │ │     Source    file                                 │ 
+ │     cli             file      3/3        ○ Not adopted      │ │     Packages  6, 5 installed, 3 outdated           │ 
+ │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml    │ 
+ │     design          built-in  0/3        ○ Not adopted      │ │                                                    │ 
+ │     editors         inline    1/1        ✔ Fully realized   │ │     Name                  Tracked  Status          │ 
+ │     editors         file      1/1        • Shadowed         │ │ ❯   git                   ✔        ↓ Outdated      │ 
+ │ ❯   stack           file      5/6        ! 5/6 installed    │ │     ripgrep                        ✔ Current       │ 
+ │     team            file      1/2        ! Moved +1 −1      │ │     jq                             ✔ Current       │ 
+ │     web             file      3/4        ○ Not adopted      │ │     typescript                     ↓ Outdated      │ 
+ │     web-dev         built-in  3/7        ○ Not adopted      │ │     prettier                       • Not installed │ 
+ │                                                             │ │     eslint                         ↓ Outdated      │ 
+ │                                                             │ │                                                    │ 
+  20 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
+          Rescan           ! Checked 5 plugins, 4 outdated. 4…          ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install          alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-39            Rescan           ! Checked 5 plugins, 4 outdated. 4 failed…     ↓ Install bundle          ↩ Back out         
-40   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+x Back out         alt+? Help  alt+q Quit 
+39            Rescan            ! Checked 5 plugins, 4 outdated. 4…           ↓ Install bundle          ↩ Back out         
+40   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, a bundle open at 200x60 1`] = `
 "  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                           ╭───────────╮╭──────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                           │ + BUNDLES ││ INFO │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Bundles ─────────────────────────────────────────────────────────────────╯           ╰┴──────┴──╮ 
- │     Name                                                                                                                              Target         Installed  Latest     Pin     State           │ 
- │ ❯   git                                                                                                                               brew formulas  2.40.0     2.43.0             ↓ Outdated      │ 
- │     ripgrep                                                                                                                           brew formulas  14.0.0                        ✔ Current       │ 
- │     jq                                                                                                                                brew formulas  1.6                           ✔ Current       │ 
- │     typescript                                                                                                                        npm            5.3.3      5.4.0      5.3     ↓ Outdated      │ 
- │     prettier                                                                                                                          npm                                          • Not installed │ 
- │     eslint                                                                                                                            npm            9.39.2     10.2.0             ↓ Outdated      │ 
- │                                                                                                                                                                                                    │ 
-  45 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan                                       ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                 ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭───────────────╮                                                         
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  stack │                                                         
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯               ╰───────────────────────────────────────────────────────╮ 
+ │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Status    ! 5/6 installed                                            │ 
+ │     base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Source    file                                                       │ 
+ │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │     Packages  6, 5 installed, 3 outdated                                 │ 
+ │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/stack.yaml                          │ 
+ │     design                                                built-in  3         0/3                  ○ Not adopted      │ │                                                                          │ 
+ │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │ ❯   git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │ ❯   stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │     jq                brew formulas                      ✔ Current       │ 
+ │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │     typescript        npm            5.4.0               ↓ Outdated      │ 
+ │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │     prettier          npm                                • Not installed │ 
+ │                                                                                                                       │ │     eslint            npm            10.2.0              ↓ Outdated      │ 
+ │                                                                                                                       │ │                                                                          │ 
+  40 more rows the same as the one above
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
+          Rescan                         ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-59            Rescan                                        ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                  ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  esc Back  ↑↓ Move  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System         alt+? Help  alt+q Quit 
+59            Rescan                          ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                ↓ Install bundle          ↩ Back out         
+60   SHORTCUTS    tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2852,7 +2894,7 @@ exports[`the gallery draws BUNDLES, back-out refused at 80x24 1`] = `
     ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮                ╭───────────╮    
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP │ 5›             │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴─ Bundles ──────╯           ╰──╮ 
- │     Bundle               Source    Packages  Installed  State              │ 
+ │     Bundle               Source    Packages  Installed  Status             │ 
  │ ❯   base                 file      2         2/2        ○ Not adopted      │ 
  │     cli                  file      3         3/3        ○ Not adopted      │ 
  │     cli-essentials       built-in  10        3/10       ○ Not adopted      │ 
@@ -2878,59 +2920,59 @@ mono:
 
 exports[`the gallery draws BUNDLES, back-out refused at 120x40 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ──────╯           ╰──╮ 
- │     Bundle                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   base                                               file      2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                file      3         3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     editors                                            inline    1         1/1                  ✔ Fully realized   │ 
- │     editors                                            file      1         1/1        ↑1        • Shadowed         │ 
- │     stack                                              file      6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                               file      2         1/2                  ! Moved +1 −1      │ 
- │     web                                                file      4         3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                    │ 
+    ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭──────────────╮                                    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  base │                                    
+ ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯              ╰──────────────────────────────────╮ 
+ │     Bundle          Source    Installed  Status             │ │     Status    ○ Not adopted                        │ 
+ │ ❯   base            file      2/2        ○ Not adopted      │ │     Source    file                                 │ 
+ │     cli             file      3/3        ○ Not adopted      │ │     Packages  2, 2 installed, 1 outdated           │ 
+ │     cli-essentials  built-in  3/10       ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml     │ 
+ │     design          built-in  0/3        ○ Not adopted      │ │                                                    │ 
+ │     editors         inline    1/1        ✔ Fully realized   │ │     Name                  Tracked  Status          │ 
+ │     editors         file      1/1        • Shadowed         │ │     git                   ✔        ↓ Outdated      │ 
+ │     stack           file      5/6        ! 5/6 installed    │ │     ripgrep                        ✔ Current       │ 
+ │     team            file      1/2        ! Moved +1 −1      │ │                                                    │ 
+ │     web             file      3/4        ○ Not adopted      │ │                                                    │ 
+ │     web-dev         built-in  3/7        ○ Not adopted      │ │                                                    │ 
+ │                                                             │ │                                                    │ 
   21 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan         ! Bundle "base" is not adopted here: it is…    ↓ Install bundle        ↩ Back out        
+ ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
+          Rescan        ! Bundle "base" is not adopted here: it…        ↓ Install bundle        ↩ Back out        
   SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-39            Rescan          ! Bundle "base" is not adopted here: it is…     ↓ Install bundle          ↩ Back out         
+39            Rescan         ! Bundle "base" is not adopted here: it…         ↓ Install bundle          ↩ Back out         
 40   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install          alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`the gallery draws BUNDLES, back-out refused at 200x60 1`] = `
 "  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                                   ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                   │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Bundles ─────────────────────────────────────────────────────────────────────────╯           ╰──╮ 
- │     Bundle                                                                                                                             Source    Packages  Installed  Outdated  State              │ 
- │ ❯   base                                                                                                                               file      2         2/2        ↑1        ○ Not adopted      │ 
- │     cli                                                                                                                                file      3         3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                                                                                                                     built-in  10        3/10       ↑1        ○ Not adopted      │ 
- │     design                                                                                                                             built-in  3         0/3                  ○ Not adopted      │ 
- │     editors                                                                                                                            inline    1         1/1                  ✔ Fully realized   │ 
- │     editors                                                                                                                            file      1         1/1        ↑1        • Shadowed         │ 
- │     stack                                                                                                                              file      6         5/6        ↑3        ! 5/6 installed    │ 
- │     team                                                                                                                               file      2         1/2                  ! Moved +1 −1      │ 
- │     web                                                                                                                                file      4         3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                                                                                                            built-in  7         3/7        ↑2        ○ Not adopted      │ 
- │                                                                                                                                                                                                    │ 
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭──────────────╮                                                          
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  base │                                                          
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯              ╰────────────────────────────────────────────────────────╮ 
+ │     Bundle                                                Source    Packages  Installed  Outdated  Status             │ │     Status    ○ Not adopted                                              │ 
+ │ ❯   base                                                  file      2         2/2        ↑1        ○ Not adopted      │ │     Source    file                                                       │ 
+ │     cli                                                   file      3         3/3        ↑1        ○ Not adopted      │ │     Packages  2, 2 installed, 1 outdated                                 │ 
+ │     cli-essentials                                        built-in  10        3/10       ↑1        ○ Not adopted      │ │     Where     ~/config/macup/bundles/base.yaml                           │ 
+ │     design                                                built-in  3         0/3                  ○ Not adopted      │ │                                                                          │ 
+ │     editors                                               inline    1         1/1                  ✔ Fully realized   │ │     Name              Target         Latest     Tracked  Status          │ 
+ │     editors                                               file      1         1/1        ↑1        • Shadowed         │ │     git               brew formulas  2.43.0     ✔        ↓ Outdated      │ 
+ │     stack                                                 file      6         5/6        ↑3        ! 5/6 installed    │ │     ripgrep           brew formulas                      ✔ Current       │ 
+ │     team                                                  file      2         1/2                  ! Moved +1 −1      │ │                                                                          │ 
+ │     web                                                   file      4         3/4        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │     web-dev                                               built-in  7         3/7        ↑2        ○ Not adopted      │ │                                                                          │ 
+ │                                                                                                                       │ │                                                                          │ 
   41 more rows the same as the one above
- ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
-          Rescan          ! Bundle "base" is not adopted here: it is not under bundles: in the applist, and state.yaml has no last-known set for it.    ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit
+ ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
+          Rescan         ! Bundle "base" is not adopted here: it is not under bundles: in the applist, and state.yaml has…                              ↓ Install bundle        ↩ Back out        
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
-59            Rescan           ! Bundle "base" is not adopted here: it is not under bundles: in the applist, and state.yaml has no last-known set for it.     ↓ Install bundle          ↩ Back out         
-60   SHORTCUTS    tab Plugin  alt+1-9 Tab  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+D Doctor  alt+S System      alt+? Help  alt+q Quit 
+59            Rescan          ! Bundle "base" is not adopted here: it is not under bundles: in the applist, and state.yaml has…                               ↓ Install bundle          ↩ Back out         
+60   SHORTCUTS    tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
 
@@ -2965,62 +3007,62 @@ mono:
 
 exports[`the gallery draws run window, backed out at 120x40 1`] = `
 "  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›             │ + BUNDLES │    
- ╭──┴─╭─ Back out finished ────────────────────────────────────────────────────────────────────────────────  ✕  ─╮ ╰──╮ 
+    ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭──────────────╮                                    
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  team │                                    
+ ╭──┴─╭─ Back out finished ────────────────────────────────────────────────────────────────────────────────  ✕  ─╮────╮ 
  │    │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
  │    │   ✔ Removed: fd                                                                                          │    │ 
  │    │     Kept: curl                                                                                           │    │ 
  │    │     not installed by macup                                                                               │    │ 
- │    │     Kept: wget                                                                                           │d   │ 
+ │    │     Kept: wget                                                                                           │    │ 
  │    │     not installed by macup                                                                               │    │ 
- │    │                                                                                                          │    │ 
+ │    │                                                                                                          │led │ 
  │ ❯  │  ── Summary ───────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
  │    │   ✔ Removed: 1 package                                                                                   │    │ 
  │    │                                                                                                          │    │ 
   21 more rows the same as the one above
  ╰────╰──────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 11 / 11 ─╯────╯ 
-          Rescan          ! Checked 5 plugins, 4 outdated. 4 failed…    ↓ Install bundle        ↩ Back out        
+          Rescan           ! Checked 5 plugins, 4 outdated. 4…          ↓ Install bundle        ↩ Back out        
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close
 
 mono:
  1   MACUP   10 BUNDLES                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 4  ╭──┴─╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮ ╰──╮ 
+ 4  ╭──┴─╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────╮ 
 38  ╰────╰────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 11 / 11 ─╯────╯ 
-39            Rescan           ! Checked 5 plugins, 4 outdated. 4 failed…     ↓ Install bundle          ↩ Back out         
+39            Rescan            ! Checked 5 plugins, 4 outdated. 4…           ↓ Install bundle          ↩ Back out         
 40   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;
 
 exports[`the gallery draws run window, backed out at 200x60 1`] = `
 "  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
-    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                                   ╭───────────╮    
-    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                   │ + BUNDLES │    
- ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────────────╯           ╰──╮ 
- │     Bundle                                 │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │es  Installed  Outdated  State              │ 
- │     base                                   │                                                                                                          │    2/2        ↑1        ○ Not adopted      │ 
- │     cli                                    │   ✔ Removed: fd                                                                                          │    3/3        ↑1        ○ Not adopted      │ 
- │     cli-essentials                         │     Kept: curl                                                                                           │    3/10       ↑1        ○ Not adopted      │ 
- │     design                                 │     not installed by macup                                                                               │    0/3                  ○ Not adopted      │ 
- │     editors                                │     Kept: wget                                                                                           │    1/1                  ✔ Fully realized   │ 
- │     editors                                │     not installed by macup                                                                               │    1/1        ↑1        • Shadowed         │ 
- │     stack                                  │                                                                                                          │    5/6        ↑3        ! 5/6 installed    │ 
- │ ❯   team                                   │  ── Summary ───────────────────────────────────────────────────────────────────────────────────────────  │    1/2                  ○ Not adopted      │ 
- │     web                                    │                                                                                                          │    3/4        ↑2        ○ Not adopted      │ 
- │     web-dev                                │   ✔ Removed: 1 package                                                                                   │    3/7        ↑2        ○ Not adopted      │ 
+    ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭──────────────╮                                                          
+    │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  team │                                                          
+ ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ────────────────────────────────────────────────────────────────────────────────  ✕  ─╮────────────────────────────────────────────╮ 
+ │     Bundle                                 │  ── Backing out team… ─────────────────────────────────────────────────────────────────────────────────  │                                            │ 
+ │     base                                   │                                                                                                          │                                            │ 
+ │     cli                                    │   ✔ Removed: fd                                                                                          │                                            │ 
+ │     cli-essentials                         │     Kept: curl                                                                                           │bundles/team.yaml                           │ 
+ │     design                                 │     not installed by macup                                                                               │                                            │ 
+ │     editors                                │     Kept: wget                                                                                           │        Latest     Tracked  Status          │ 
+ │     editors                                │     not installed by macup                                                                               │rmulas                      ✔ Current       │ 
+ │     stack                                  │                                                                                                          │rmulas                      • Not installed │ 
+ │ ❯   team                                   │  ── Summary ───────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
+ │     web                                    │                                                                                                          │                                            │ 
+ │     web-dev                                │   ✔ Removed: 1 package                                                                                   │                                            │ 
  │                                            │                                                                                                          │                                            │ 
   41 more rows the same as the one above
  ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 11 / 11 ─╯────────────────────────────────────────────╯ 
-          Rescan                                       ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                 ↓ Install bundle        ↩ Back out        
+          Rescan                         ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
   SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close
 
 mono:
  1   MACUP   10 BUNDLES                                                                                                             Shortcuts     Refresh     Doctor     System     Help     About     ✕   
- 4  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────────────╯           ╰──╮ 
+ 4  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────╭─ Back out finished ──────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮────────────────────────────────────────────╮ 
 58  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────── ⟨Copy to clipboard⟩ Lines 1 → 11 / 11 ─╯────────────────────────────────────────────╯ 
-59            Rescan                                        ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                  ↓ Install bundle          ↩ Back out         
+59            Rescan                          ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                                ↓ Install bundle          ↩ Back out         
 60   SHORTCUTS    y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                               esc Close 
 "
 `;
@@ -3873,7 +3915,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 86 ─╯ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4010,11 +4052,11 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
- │   alt+a            Tracked or all installed                                │ 
  │   alt+e            Show the next subtype, or all of them                   │ 
  │   alt+o            Open the run window on the last output                  │ 
  │   alt+c alt+C      Next or previous theme                                  │ 
- │   alt+I            Show or hide what the plugin says about the package     │ 
+ │   alt+I            Show or hide what the plugin says about the package,    │ 
+ │                    or the bundle card                                      │ 
  │   esc              Close the window or menu, go back, clear the filter or  │ 
  │                    the marks, or quit                                      │ 
  │   alt+q            Close the window, or quit as esc and ctrl+c do          │ 
@@ -4028,7 +4070,7 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰─────────────────────────────────────────────────────── Lines 71 → 86 / 86 ─╯ 
+ ╰─────────────────────────────────────────────────────── Lines 72 → 87 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4063,7 +4105,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+e            Show the next subtype, or all of them                                                 │    │ 
  │    │   alt+o            Open the run window on the last output                                                ┃    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
- │    │   alt+I            Show or hide what the plugin says about the package                                   ┃    │ 
+ │    │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃    │ 
  │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
  │    │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃    │ 
  │    │                                                                                                          ┃    │ 
@@ -4134,7 +4176,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   alt+e            Show the next subtype, or all of them                                                 ┃                                            │ 
  │                                            │   alt+o            Open the run window on the last output                                                ┃                                            │ 
  │                                            │   alt+c alt+C      Next or previous theme                                                                ┃                                            │ 
- │                                            │   alt+I            Show or hide what the plugin says about the package                                   ┃                                            │ 
+ │                                            │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃                                            │ 
  │                                            │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃                                            │ 
  │                                            │   alt+q            Close the window, or quit as esc and ctrl+c do                                        ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 

@@ -22,6 +22,9 @@ import {
   ALT_CAP_PADDING,
   BIG_WINDOW_FOOT_GAP,
   BIG_WINDOW_MAX_WIDTH,
+  BUNDLE_CARD_MAX_CELLS,
+  BUNDLE_CARD_MIN_CELLS,
+  BUNDLE_CARD_SHARE,
   BUTTON_PADDING,
   CARD_BORDER,
   CARD_HEADER_ROWS,
@@ -480,3 +483,13 @@ export const innerCells = (width: number): number => Math.max(0, width - WINDOW_
 /** Rows of lines a pager shows in `box`: inside the border, above its gap and its status row. */
 export const pagerRows = (box: WindowBox): number =>
   Math.max(0, box.height - WINDOW_BORDER - PAGER_STATUS_GAP - PAGER_STATUS_ROWS);
+
+/**
+ * Cells the bundle card takes on BUNDLES (layout H), its border included:
+ * 48% of the package card's `content` width, from 44 to 76.
+ */
+export const bundleCardCells = (content: number): number =>
+  Math.max(
+    BUNDLE_CARD_MIN_CELLS,
+    Math.min(BUNDLE_CARD_MAX_CELLS, Math.floor(content * BUNDLE_CARD_SHARE)),
+  );

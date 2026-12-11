@@ -1,5 +1,5 @@
 // Layout H: the Actions row drawn. Its buttons on a package tab and on
-// BUNDLES, their fills, their split beside a docked Info card, the spinner on
+// BUNDLES, their fills, their split beside a docked Info card or bundle card, the spinner on
 // the button of a verb whose window is closed, the middle's hint, and the
 // Display row that holds Update and Update all on a screen too short for the
 // row. Which buttons show and when they are dead is proved under vitest
@@ -102,8 +102,8 @@ describe('the Actions row (layout H)', () => {
   });
 
   // Catches a row that keeps every button on the left, or under the list,
-  // while the Info card docks beside it.
-  it('puts Rescan and Update all under the list, and the rest under a docked Info card', async () => {
+  // while the Info card or the bundle card docks beside it.
+  it('puts Rescan and Update all under the list, and the rest under a docked Info card or bundle card', async () => {
     const view = await renderDashboard(200, 60);
     try {
       await view.answer();
@@ -112,6 +112,14 @@ describe('the Actions row (layout H)', () => {
       const card = locate(view, '$ brew info git').x;
       expect(locate(view, 'Update all').x).toBeLessThan(card);
       expect(locate(view, 'Untrack').x).toBeGreaterThanOrEqual(card);
+
+      await openTab(view, TAB.bundles);
+      await view.answer();
+      // The bundle card's left edge, where the two cards' bottom edges meet.
+      const side = locate(view, '╯ ╰').x + 2;
+      expect(locate(view, 'Rescan').x).toBeLessThan(side);
+      expect(locate(view, 'Install bundle').x).toBeGreaterThan(side);
+      expect(locate(view, 'Back out').x).toBeGreaterThan(side);
     } finally {
       await view.dispose();
     }

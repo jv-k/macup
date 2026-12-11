@@ -15,6 +15,7 @@ import {
 } from '../../../src/dashboard/layout';
 import {
   bigWindowBox,
+  bundleCardCells,
   buttonsFit,
   columnWidths,
   contentBox,
@@ -367,5 +368,17 @@ describe('placeRows', () => {
     const fit = fitView(width, height);
     expect(fit.actions).toBe(actions);
     expect(placeRows(fit)).toBe(rows);
+  });
+});
+
+// Layout H: the bundle card takes 48% of the content width, held between 44
+// and 76 cells, so it neither starves the bundle list nor crowds it out.
+describe('bundleCardCells', () => {
+  it.each([
+    { held: 'at its floor', content: 80, cells: 44 },
+    { held: 'at its share', content: 120, cells: 57 },
+    { held: 'at its ceiling', content: 200, cells: 76 },
+  ])('holds the card $held', ({ content, cells }) => {
+    expect(bundleCardCells(content)).toBe(cells);
   });
 });

@@ -13,7 +13,9 @@ import {
   type Cursor,
   type CursorStep,
   type TabPackage,
+  bundleNote,
   bundleRows,
+  bundleWhere,
   stateLabel,
   stepCursor,
   tabPackages,
@@ -139,6 +141,59 @@ describe('bundleRows', () => {
     expect(
       row && [row.state, stateLabel(row), row.installed, row.packages.length, row.outdated],
     ).toEqual([state, label, installed, total, outdated]);
+  });
+});
+
+describe('bundleWhere', () => {
+  // Catches a card that drops where a bundle lives, or that hides which
+  // definition an adopted bundle's bare name reaches (ADR 0062, #400).
+  it.each([
+    ['a definition', entry({}), '~/.config/macup/bundles/b.yaml'],
+    [
+      // The note names the winner of a shadowed definition nothing adopts.
+      'a shadowed definition nothing adopts',
+      entry({ adopted: false, shadowedBy: 'inline in ~/applist.yaml' }),
+      '~/.config/macup/bundles/b.yaml',
+    ],
+    [
+      'an adopted definition a nearer bare name shadows',
+      entry({ shadowedBy: 'inline in ~/applist.yaml' }),
+      '~/.config/macup/bundles/b.yaml, its bare name reaches the nearer definition: inline in ~/applist.yaml',
+    ],
+  ])('places %s', (_, given, where) => {
+    expect(bundleWhere(given)).toBe(where);
+  });
+});
+
+describe('bundleNote', () => {
+  // Catches a card that loses why a bundle is in its state: the problem of
+  // one that does not resolve, the shadow over one, or a moved bundle's
+  // changes. A bundle its counts explain has no note.
+  it.each([
+    ['unresolved', entry({ problem: 'no bundle named "b"' }), 'no bundle named "b"', 'bad'],
+    [
+      'shadowed',
+      entry({ adopted: false, shadowedBy: 'inline in ~/applist.yaml' }),
+      'Shadowed by the nearer definition: inline in ~/applist.yaml',
+      'muted',
+    ],
+    [
+      'moved',
+      entry({
+        packages: [formula('ripgrep')],
+        moved: { added: ['ripgrep'], dropped: ['fd'] },
+        surplus: ['fd'],
+      }),
+      'Moved since it was last installed: adds ripgrep, drops fd, surplus fd',
+      'accent',
+    ],
+    ['realized', entry({ packages: [formula('ripgrep')] }), undefined, undefined],
+  ])('notes a bundle %s', (state, given, text, role) => {
+    const [row] = bundleRows([given], PLUGINS, CHECKS);
+
+    expect(row?.state).toBe(state);
+    const note = row && bundleNote(row);
+    expect(note && [note.text, note.role]).toEqual(text && [text, role]);
   });
 });
 

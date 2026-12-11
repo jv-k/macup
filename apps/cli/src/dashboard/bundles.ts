@@ -385,6 +385,54 @@ export function stateLabel(row: BundleRow): string {
   }
 }
 
+/**
+ * Where a bundle's definition lives, as the bundle card says it (layout H).
+ * An adopted definition that a nearer bare name shadows keeps its adopted
+ * state, so the card names the definition the bare name reaches too (ADR
+ * 0062, #400).
+ */
+export function bundleWhere(entry: BundleEntry): string {
+  return [
+    entry.where,
+    ...(entry.adopted && entry.shadowedBy !== undefined
+      ? [`its bare name reaches the nearer definition: ${entry.shadowedBy}`]
+      : []),
+  ].join(', ');
+}
+
+const listed = (names: readonly string[]): string =>
+  names.length === 0 ? 'none' : names.join(', ');
+
+/**
+ * Why a bundle is in its state, as the bundle card says it under its facts
+ * (layout H): why it does not resolve, which definition shadows it, or what
+ * it gained, lost and left surplus since its last install. A bundle in any
+ * other state has no note, because its counts say it.
+ */
+export function bundleNote(
+  row: BundleRow,
+): { readonly text: string; readonly role: Role } | undefined {
+  const { entry } = row;
+  switch (row.state) {
+    case 'unresolved':
+      return { text: entry.problem ?? '', role: 'bad' };
+    case 'shadowed':
+      return {
+        text: `Shadowed by the nearer definition: ${entry.shadowedBy ?? ''}`.trimEnd(),
+        role: 'muted',
+      };
+    case 'moved':
+      return {
+        text: `Moved since it was last installed: adds ${listed(entry.moved?.added ?? [])}, drops ${listed(
+          entry.moved?.dropped ?? [],
+        )}, surplus ${listed(entry.surplus)}`,
+        role: 'accent',
+      };
+    default:
+      return undefined;
+  }
+}
+
 /** How each bundle state reads in the state column: its glyph and role. */
 export const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string, role: Role]>> = {
   realized: [GLYPHS.success, 'good'],
@@ -399,7 +447,7 @@ export const BUNDLE_STATES: Readonly<Record<BundleState, readonly [glyph: string
 const bundleStateText = (row: BundleRow): string =>
   `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
 
-/** Where the tab's cursors are: on the bundle table, or in one bundle's package table. */
+/** Where the tab's cursors are: on the bundle table, or in the bundle card's packages. */
 export interface Cursor {
   readonly at: number;
   /** The key of the bundle Enter opened. */
@@ -411,7 +459,7 @@ export interface Cursor {
 export interface BundleTabView {
   readonly rows: readonly BundleRow[];
   readonly at: number;
-  /** The bundle Enter opened, while its package table shows. */
+  /** The bundle Enter moved the cursor into, while the cursor is in its card. */
   readonly open?: BundleRow;
   /** The open bundle's packages. */
   readonly packages: readonly Row[];

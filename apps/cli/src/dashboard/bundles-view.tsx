@@ -1,9 +1,10 @@
 /**
- * The BUNDLES tab (#350), variant C of the verdict on #29: one full-width
- * table of bundles, the shape of a backend tab. Enter
- * opens the bundle at the cursor as a package table, and Escape goes back.
- * The tab reads its bundles the first time it opens, and r reads them again
- * with the backends' checks.
+ * The BUNDLES tab (#350), variant C of the verdict on #29: one table of
+ * bundles, the shape of a backend tab, beside the bundle card for the bundle
+ * at the cursor (`bundle-card.tsx`, layout H). Enter moves the cursor into
+ * the card's package list, and Escape moves it back to the table. The tab
+ * reads its bundles the first time it opens, and r reads them again with the
+ * backends' checks.
  *
  * i installs, u updates and x backs out the bundle at the cursor, or the
  * open bundle (#351). Install and back-out plan first and show the preview
@@ -45,7 +46,7 @@ import type { BackendCheck } from './checks';
 import { LinesView } from './doctor';
 import { spaces } from './layout';
 import type { Palette } from './pill';
-import { type Row, STATES, columnText, fitCell, stateText, targetText } from './rows';
+import { columnText, fitCell } from './rows';
 import { scrollTo } from './scroll';
 import type { BundlePreview, DashboardSession } from './session';
 import { type FixedColumn, ROW_MARKER, fitColumns } from './size';
@@ -89,10 +90,12 @@ export interface BundleTab {
   /** Move the cursors by one step the key map routed, with `page` rows in view. */
   step(step: CursorStep, page: number): void;
   /**
-   * Put the cursor on row `index` of the list in view, the bundles or an open
-   * bundle's packages, as the wheel does to keep it in the view it moves to (#543).
+   * Put the cursor on bundle `index` of the table, out of the bundle card, as
+   * a click on a row and the wheel do (#543).
    */
   place(index: number): void;
+  /** Put the cursor on package `index` in the bundle card of the bundle at the cursor, as a click there does. */
+  placePackage(index: number): void;
 }
 
 /**
@@ -118,19 +121,19 @@ export function useBundleTab(
   };
   const step = (taken: CursorStep, page: number) =>
     move(stepCursor(latest.current, viewAt(latest.current), taken, page));
-  const place = (index: number) => {
-    const now = latest.current;
-    const open = viewAt(now).open !== undefined;
-    move(open ? { ...now, packageAt: index } : { ...now, at: index });
+  const place = (index: number) => move({ at: index, packageAt: 0 });
+  const placePackage = (index: number) => {
+    const now = viewAt(latest.current);
+    const row = now.open ?? now.rows[now.at];
+    if (row !== undefined) move({ at: now.at, opened: row.entry.key, packageAt: index });
   };
-  return { view, step, place };
+  return { view, step, place, placePackage };
 }
 
 const bundleStateText = (row: BundleRow): string =>
   `${BUNDLE_STATES[row.state][0]} ${stateLabel(row)}`;
 
 type BundleColumn = 'bundle' | 'source' | 'packages' | 'installed' | 'outdated' | 'state';
-type PackageColumn = 'name' | 'target' | 'installed' | 'latest' | 'pin' | 'state';
 
 /** The bundle table's columns and their floors, the gap included: `state` fits `✖ Does not resolve`. */
 const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
@@ -143,33 +146,13 @@ const BUNDLE_COLUMNS: readonly FixedColumn<BundleColumn>[] = [
 ];
 const BUNDLE_DROP: readonly BundleColumn[] = ['outdated', 'packages', 'source', 'installed'];
 
-/** The package table's columns and their floors, the gap included. */
-const PACKAGE_COLUMNS: readonly FixedColumn<PackageColumn>[] = [
-  { id: 'name', cells: 16 },
-  { id: 'target', cells: 15 },
-  { id: 'installed', cells: 11 },
-  { id: 'latest', cells: 11 },
-  { id: 'pin', cells: 8 },
-  { id: 'state', cells: 15 },
-];
-const PACKAGE_DROP: readonly PackageColumn[] = ['pin', 'installed', 'target', 'latest'];
-
 const BUNDLE_HEADS: Readonly<Record<BundleColumn, string>> = {
   bundle: 'Bundle',
   source: 'Source',
   packages: 'Packages',
   installed: 'Installed',
   outdated: 'Outdated',
-  state: 'State',
-};
-
-const PACKAGE_HEADS: Readonly<Record<PackageColumn, string>> = {
-  name: 'Name',
-  target: 'Target',
-  installed: 'Installed',
-  latest: 'Latest',
-  pin: 'Pin',
-  state: 'State',
+  state: 'Status',
 };
 
 function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: string, role: Role] {
@@ -190,26 +173,8 @@ function bundleCell(row: BundleRow, column: BundleColumn): readonly [text: strin
   }
 }
 
-function packageCell(row: Row, column: PackageColumn): readonly [text: string, role: Role] {
-  const pending = row.state === 'checking' ? GLYPHS.ellipsis : '';
-  switch (column) {
-    case 'name':
-      return [row.name, 'text'];
-    case 'target':
-      return [targetText(row), 'muted'];
-    case 'installed':
-      return [row.installed ?? pending, 'muted'];
-    case 'latest':
-      return [row.latest ?? pending, row.state === 'outdated' ? 'good' : 'muted'];
-    case 'pin':
-      return [row.pin ?? '', 'info'];
-    case 'state':
-      return [stateText(row.state), STATES[row.state][2]];
-  }
-}
-
-/** One row of either table: the cursor's marker, then each cell in its role. A click on it presses it. */
-function TableLine<Id extends string>({
+/** One row of a table: the cursor's marker, then each cell in its role. A click on it presses it. */
+export function TableLine<Id extends string>({
   cells,
   columns,
   cursor,
@@ -244,7 +209,8 @@ function TableLine<Id extends string>({
   );
 }
 
-function HeadLine<Id extends string>({
+/** A table's head: each column's name over its cells. */
+export function HeadLine<Id extends string>({
   columns,
   heads,
   colors,
@@ -286,7 +252,7 @@ export const NO_BUNDLES: BlankState = {
   why: 'No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.',
 };
 
-/** An open bundle's state when it holds no package. */
+/** The bundle card's package list when its bundle holds no package. */
 export const NO_PACKAGES: BlankState = {
   glyph: GLYPHS.info,
   role: 'muted',
@@ -309,9 +275,9 @@ export const planning = (
 });
 
 /**
- * The tab's body in `rows` rows: the read's state, the bundle table, or the
- * open bundle's package table, each from row `first`. A
- * click on a row calls `onPress` with its index in the list.
+ * The tab's body in `rows` rows: the read's state, or the bundle table from
+ * row `first`. The table stays while the cursor is in the bundle card. A
+ * click on a row calls `onPress` with its index in the table.
  */
 export function BundleTabBody({
   load,
@@ -332,51 +298,27 @@ export function BundleTabBody({
   colors: Palette;
   onPress: (index: number) => void;
 }): ReactNode {
-  const blank = (state: BlankState, height: number) => (
-    <Blank state={state} rows={height} width={width} indent={ROW_MARKER} colors={colors} />
+  const blank = (state: BlankState) => (
+    <Blank state={state} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />
   );
-  if (load.step === 'idle' || load.step === 'loading') return blank(reading(spinner), rows);
-  if (load.step === 'failed') return blank(readFailed(load.reason), rows);
-  const { open } = view;
-  if (open === undefined) {
-    const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, width);
-    if (view.rows.length === 0) return blank(NO_BUNDLES, rows);
-    return (
-      <>
-        <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />
-        {view.rows.slice(first, first + bundleBodyRows(rows)).map((row, i) => (
-          <TableLine
-            key={row.entry.key}
-            cells={(id: BundleColumn) => bundleCell(row, id)}
-            columns={columns}
-            cursor={first + i === view.at}
-            first="bundle"
-            colors={colors}
-            onPress={() => onPress(first + i)}
-          />
-        ))}
-      </>
-    );
-  }
-  const columns = fitColumns(PACKAGE_COLUMNS, PACKAGE_DROP, width);
+  if (load.step === 'idle' || load.step === 'loading') return blank(reading(spinner));
+  if (load.step === 'failed') return blank(readFailed(load.reason));
+  if (view.rows.length === 0) return blank(NO_BUNDLES);
+  const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, width);
   return (
     <>
-      <HeadLine columns={columns} heads={PACKAGE_HEADS} colors={colors} />
-      {view.packages.length === 0
-        ? blank(NO_PACKAGES, bundleBodyRows(rows))
-        : view.packages
-            .slice(first, first + bundleBodyRows(rows))
-            .map((row, i) => (
-              <TableLine
-                key={row.key}
-                cells={(id: PackageColumn) => packageCell(row, id)}
-                columns={columns}
-                cursor={first + i === view.packageAt}
-                first="name"
-                colors={colors}
-                onPress={() => onPress(first + i)}
-              />
-            ))}
+      <HeadLine columns={columns} heads={BUNDLE_HEADS} colors={colors} />
+      {view.rows.slice(first, first + bundleBodyRows(rows)).map((row, i) => (
+        <TableLine
+          key={row.entry.key}
+          cells={(id: BundleColumn) => bundleCell(row, id)}
+          columns={columns}
+          cursor={first + i === view.at}
+          first="bundle"
+          colors={colors}
+          onPress={() => onPress(first + i)}
+        />
+      ))}
     </>
   );
 }

@@ -291,6 +291,13 @@ describe('route', () => {
       press('escape'),
       { kind: 'bundle-cursor', step: { kind: 'back' } },
     ],
+    // Layout H: Enter in the bundle card opens the Actions menu for its package.
+    [
+      'enter in the bundle card opens the Actions menu',
+      BUNDLE,
+      press('return'),
+      { kind: 'open-actions' },
+    ],
     // alt+i, alt+u and alt+x act on the open bundle, else the one at the
     // cursor, and alt+r reads the bundles again.
     ['alt+i installs a bundle', BUNDLES, alt('i'), { kind: 'bundle-verb', verb: 'bundle-install' }],
@@ -359,7 +366,6 @@ describe('route', () => {
     ['the help does not star on s', win({ id: 'help' }), typing('s')],
     ['the system window does not scroll', win({ id: 'system' }), press('down')],
     ['the bundles tab offers no alt+U', BUNDLES, alt('U')],
-    ['an open bundle opens nothing on Enter', BUNDLE, press('return')],
     ['an open bundle takes no filter', BUNDLE, typing('x')],
     ['backspace edits no empty filter', TABLE, press('backspace')],
     // #677: the Refresh button and its entries wait for a verb or a check.
@@ -593,7 +599,8 @@ describe('hints', () => {
         'alt+c Theme 9',
         'esc Back 9',
         `${ARROW_KEYS} Move 8`,
-        // An open bundle selects a package, so it has Info too (#561).
+        'enter Actions 10',
+        // alt+I closes the bundle card (layout H).
         ...BUNDLE_VERBS.slice(0, 5),
         'alt+I Info 4',
         ...TAIL.slice(1),
@@ -777,7 +784,7 @@ describe('helpGroups', () => {
           ['alt+e', 'Show the next subtype, or all of them'],
           ['alt+o', 'Open the run window on the last output'],
           ['alt+c alt+C', 'Next or previous theme'],
-          ['alt+I', 'Show or hide what the plugin says about the package'],
+          ['alt+I', 'Show or hide what the plugin says about the package, or the bundle card'],
           ['esc', 'Close the window or menu, go back, clear the filter or the marks, or quit'],
           ['alt+q', 'Close the window, or quit as esc and ctrl+c do'],
         ],

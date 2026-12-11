@@ -5,7 +5,17 @@
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
-import { type View, gesture, locate, pressAlt, renderDashboard } from './harness';
+import {
+  TAB,
+  type View,
+  gesture,
+  locate,
+  openTab,
+  pressAlt,
+  pressKey,
+  renderDashboard,
+  toggleShortcuts,
+} from './harness';
 
 /** The top bar's row. */
 const bar = (view: View): string => view.captureCharFrame().split('\n')[0] as string;
@@ -22,6 +32,28 @@ const order = (line: string, words: readonly string[]): number[] => {
     return at;
   });
 };
+
+/** Each way to quit: the close button, and the keys the Key map gives the quit action. */
+const QUITS: readonly {
+  readonly how: string;
+  readonly quit: (view: View) => Promise<void>;
+  readonly overWindow: boolean;
+}[] = [
+  {
+    how: 'a click on the close button',
+    quit: async (view) => {
+      const close = locate(view, GLYPHS.close);
+      await gesture(view, (m) => m.click(close.x, close.y));
+    },
+    overWindow: false,
+  },
+  { how: 'alt+q', quit: (view) => pressAlt(view, 'q'), overWindow: false },
+  {
+    how: 'ctrl+c over the run window',
+    quit: (view) => view.press(() => view.mockInput.pressKey('c', { ctrl: true })),
+    overWindow: true,
+  },
+];
 
 describe('top bar', () => {
   // Catches a breadcrumb that misses a crumb, buttons out of the owner's
@@ -89,33 +121,148 @@ describe('top bar', () => {
     expect(square.indexOf('Doctor')).toBe(round.indexOf('Doctor'));
   });
 
-  // Catches a Shortcuts button that keeps the bar shown when off, or hides
-  // it while Alt is held.
-  it('hides the shortcuts bar while Shortcuts is off, except while Alt is held', async () => {
+  // Catches a bar that keeps a row of its own while Shortcuts is off, that
+  // shows without Alt, or that moves a row of the screen when it shows.
+  it('draws the shortcuts bar over the Actions row while Alt is held, and moves no other row', async () => {
     const view = await renderDashboard(140, 30, { kitty: true });
     try {
       await view.answer();
-      expect(bottom(view)).toContain('SHORTCUTS');
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
+      const up = view.captureCharFrame().split('\n');
+      expect(bottom(view)).toContain('Rescan');
       expect(bottom(view)).not.toContain('SHORTCUTS');
       await view.alt(true);
+      const held = view.captureCharFrame().split('\n');
       expect(bottom(view)).toContain('SHORTCUTS');
+      // Alt puts keys in the tabs and the Display row, but every border from
+      // the package card's top edge to the bottom row stays where it was.
+      const borders = (lines: readonly string[]) =>
+        lines.slice(4, -2).map((line) => line.replace(/[^│─╭╮╰╯]/gu, ' '));
+      expect(borders(held)).toEqual(borders(up));
       await view.alt(false);
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
+      expect(view.captureCharFrame().split('\n')).toEqual(up);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a bar that a window reaching the bottom row hides while Alt is
+  // held, as Doctor does on the standard terminal.
+  it('draws the shortcuts bar over a window that reaches the bottom row while Alt is held', async () => {
+    const view = await renderDashboard(80, 24, { kitty: true });
+    try {
+      await view.answer();
+      await pressAlt(view, 'D');
+      await view.answer();
+      await view.alt(true);
+      expect(bottom(view)).toContain('esc Close');
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a default that ignores the terminal: a held Alt shows the bar
+  // only over the kitty protocol, so elsewhere Shortcuts starts on and gives
+  // the bar its own row under the Actions row, and the hint never asks for
+  // Alt there, even once a press turns Shortcuts off.
+  it.each([
+    { kitty: false, presses: 0, last: 'SHORTCUTS', hint: false },
+    { kitty: false, presses: 1, last: 'Rescan', hint: false },
+    { kitty: true, presses: 0, last: 'Rescan', hint: true },
+  ])(
+    'starts Shortcuts by the terminal (kitty protocol: $kitty, presses: $presses)',
+    async ({ kitty, presses, last, hint }) => {
+      const view = await renderDashboard(140, 30, { kitty });
+      try {
+        await view.answer();
+        for (let press = 0; press < presses; press += 1) await toggleShortcuts(view);
+        expect(bottom(view)).toContain(last);
+        expect(view.captureCharFrame().includes('Hint: hold down alt')).toBe(hint);
+        // With Shortcuts on, the bar has its own row under the Actions row.
+        if (last === 'SHORTCUTS')
+          expect(view.captureCharFrame().split('\n').at(-3)).toContain('Rescan');
+      } finally {
+        await view.dispose();
+      }
+    },
+  );
+
+  // Catches a capabilities report that undoes the person's own choice, made
+  // before the terminal's first report came.
+  it('keeps a press of Shortcuts when the terminal reports the kitty protocol later', async () => {
+    const view = await renderDashboard(140, 30);
+    try {
+      await view.answer();
+      // Off, then on again: the person chose on.
+      await toggleShortcuts(view);
+      await toggleShortcuts(view);
+      await view.report({ kitty_keyboard: true });
       expect(bottom(view)).toContain('SHORTCUTS');
     } finally {
       await view.dispose();
     }
   });
 
-  // Catches a close button that takes no click.
-  it('quits on a click on the close button', async () => {
+  // Catches a close button that takes no click, and a quitting key that asks
+  // with nothing to ask about. Bare q quits from a menu or a dialog, and the
+  // Actions menu opens only while no verb runs.
+  it.each([
+    ...QUITS,
+    {
+      how: 'q in the Actions menu',
+      quit: async (view: View) => {
+        await view.press(() => view.mockInput.pressEnter());
+        await pressKey(view, 'q');
+      },
+    },
+  ])('quits at once on $how while no verb runs', async ({ quit }) => {
     const view = await renderDashboard(140, 30);
     try {
       await view.answer();
-      const close = locate(view, GLYPHS.close);
-      await gesture(view, (m) => m.click(close.x, close.y));
+      await quit(view);
+      expect(view.quits).toEqual([1]);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a close button or a quitting key that quits in the middle of a
+  // verb without asking, a question with the focus on Quit, one that a
+  // window on top hides from the keys, and a question, or its keys, that
+  // stays once the verb ends.
+  it.each(QUITS)('asks before it quits on $how while a verb runs', async ({ quit, overWindow }) => {
+    const view = await renderDashboard(140, 30);
+    try {
+      await openTab(view, TAB.npm);
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'u');
+      if (!overWindow) await view.pressEscape();
+      await quit(view);
+      expect(view.quits).toEqual([]);
+      expect(view.captureCharFrame()).toContain('Quit while updating?');
+      if (overWindow) {
+        // The question's backdrop covers the window under it, so a click on
+        // that window's close button answers Cancel and leaves the window open.
+        const lines = view.captureCharFrame().split('\n');
+        const y = lines.findIndex((line, row) => row > 0 && line.includes(GLYPHS.close));
+        const x = (lines[y] as string).indexOf(GLYPHS.close);
+        await gesture(view, (m) => m.click(x, y));
+        expect(view.captureCharFrame()).not.toContain('Quit while updating?');
+        expect(view.captureCharFrame().split('\n')[y]).toContain(GLYPHS.close);
+        await quit(view);
+      }
+      // The focus is on Cancel, so enter keeps the Dashboard open.
+      await view.press(() => view.mockInput.pressEnter());
+      expect(view.captureCharFrame()).not.toContain('Quit while updating?');
+      expect(view.quits).toEqual([]);
+      await quit(view);
+      expect(view.captureCharFrame()).toContain('Quit while updating?');
+      // Once the verb ends, the question and its keys go: y no longer quits.
+      await view.answer();
+      expect(view.captureCharFrame()).not.toContain('Quit while updating?');
+      await pressKey(view, 'y');
+      expect(view.quits).toEqual([]);
+      await quit(view);
       expect(view.quits).toEqual([1]);
     } finally {
       await view.dispose();

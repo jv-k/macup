@@ -1,15 +1,16 @@
 ---
 title: Windows
-description: Doctor, System, Help, About and Update, the floating windows of the dashboard.
+description: Doctor, System, Help, About and the run window, the floating windows of the dashboard.
 ---
 
 # Windows
 
-Doctor, System, Help, About and Update open in floating windows: cards
+Doctor, System, Help, About and the run window open in floating windows: cards
 centred over the dashboard, with a shadow and the dashboard dimmed behind
-them. `esc`, `q` or a click outside a window closes it, and only the top window
-takes keys. A window takes no filter text, so its keys need no `Alt`. The hint
-line at the foot shows the open window's keys.
+them. `esc`, `q`, the `✕` in a window's top edge or a click outside a window
+closes it, and only the top window takes keys. A window takes no filter text,
+so its keys need no `Alt`. The shortcuts bar shows the open window's keys
+while you hold `Alt` or while Shortcuts is on.
 
 ![The Help window open over the dashboard, which is dimmed behind it](/dashboard/help.png)
 
@@ -24,15 +25,21 @@ line at the foot shows the open window's keys.
   work, then lists every key, grouped as the key map groups them.
 - About (`alt+A`) shows macup's version, its author, its homepage and its
   licence.
-- Update opens when `alt+u` or `alt+U` starts an update. Each step has a heading
-  with its place in the run, the package, the version change and the plugin,
-  then the plugin's output, then the result. A summary closes the run. The
-  window follows new output until you scroll back, and `G` follows it again.
-  When the run ends, `y` or the Copy to clipboard button copies the run as
-  plain text.
+- The run window opens when a verb starts: an update, an install, a track or
+  untrack, an uninstall or a bundle's install or back-out. Its title says what
+  runs, such as `Updating`, and then what ended, such as `Update finished`.
+  For an update, each step has a heading with its place in the run, the
+  package, the version change and the plugin, then the plugin's output, then
+  the result. A summary closes the run. The window follows new output until
+  you scroll back, and `G` follows it again. When the run ends, `y` or the
+  Copy to clipboard button in the bottom edge copies the run as plain text.
 
-Doctor, Help and Update page their lines. A status row says which lines show,
-such as `Lines 35 → 47 / 47`. The arrow keys, `j` and `k`, `pgup` and
-`pgdn`, `space`, `g`, `G` and the mouse wheel move through them.
+Closing the run window leaves its verb running. The verb's button in the
+Actions row then shows a spinner, and a click on it, or `alt+o`, opens the
+window again. Once the verb ends, `alt+o` opens the window on its output.
 
-![The Update window after two formulas were updated, with a heading for each step, a summary and the Copy to clipboard button](/dashboard/update.png)
+Doctor, Help and the run window page their lines. The bottom edge says which
+lines show, such as `Lines 35 → 47 / 47`. The arrow keys, `j` and `k`, `pgup`
+and `pgdn`, `space`, `g`, `G` and the mouse wheel move through them.
+
+![The run window after two formulas were updated, with a heading for each step, a summary and the Copy to clipboard button](/dashboard/update.png)

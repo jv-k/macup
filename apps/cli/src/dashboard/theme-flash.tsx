@@ -14,10 +14,10 @@ import { LINE_ROWS, WINDOW_PADDING } from './layout';
 import type { Palette } from './pill';
 import { type Screen, contentBox } from './size';
 import type { ThemeChange } from './theme-cycle';
-import { WINDOW_LAYERS, WINDOW_Z } from './windows';
+import { BAR_Z } from './windows';
 
-/** The layer the flash draws on, above a floating window's backdrop, shadow and card. */
-const FLASH_Z = WINDOW_Z + WINDOW_LAYERS;
+/** The layer the flash draws on, above every floating window and the Quit question. */
+const FLASH_Z = BAR_Z;
 
 /** Rows the flash holds inside its border: the theme's name and the note under it. */
 const FLASH_LINES = 2 * LINE_ROWS;

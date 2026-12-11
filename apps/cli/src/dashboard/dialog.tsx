@@ -56,7 +56,7 @@ import { AltCap, type Palette, selectedFill } from './pill';
 import { type Row, fitCell, fitWords } from './rows';
 import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-update';
 import { type Screen, altCapCells, contentBox, windowInner, windowTitleCells } from './size';
-import { FloatingWindow } from './windows';
+import { FloatingWindow, QUESTION_Z } from './windows';
 
 /** Rows the dialog holds besides its list: the question, a blank row and the buttons. */
 const DIALOG_FRAME_ROWS = 3;
@@ -129,6 +129,7 @@ function ConfirmDialog({
   lines,
   yes,
   bad = false,
+  z,
   focus,
   alt = false,
   screen,
@@ -136,6 +137,8 @@ function ConfirmDialog({
   onYes,
   onNo,
 }: DialogProps & {
+  /** The layer the dialog draws from, where it can open over a window. */
+  z?: number;
   title: string;
   question: string;
   lines: readonly string[];
@@ -168,6 +171,7 @@ function ConfirmDialog({
       screen={screen}
       title={title}
       hintsLive
+      {...(z === undefined ? {} : { z })}
       colors={colors}
       onClose={onNo}
     >
@@ -300,6 +304,24 @@ export function SkipSetupDialog(dialog: DialogProps): ReactNode {
       question="Skip setup?"
       lines={[]}
       yes="Skip setup"
+      {...dialog}
+    />
+  );
+}
+
+/**
+ * The question the close button and each quitting key ask while a verb runs (layout H),
+ * `doing` the verb's word, as `Updating`. Quit stops the run, and Cancel
+ * keeps the Dashboard open.
+ */
+export function QuitDialog({ doing, ...dialog }: DialogProps & { doing: string }): ReactNode {
+  return (
+    <ConfirmDialog
+      title="Quit"
+      question={`Quit while ${doing.toLowerCase()}?`}
+      lines={['Quitting stops the run. What it finished stays done.']}
+      yes="Quit"
+      z={QUESTION_Z}
       {...dialog}
     />
   );

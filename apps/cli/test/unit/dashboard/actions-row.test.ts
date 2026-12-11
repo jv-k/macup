@@ -9,6 +9,7 @@ import {
   type ActionButton,
   type PackageTab,
   actionButtonCells,
+  altHint,
   bundleButtons,
   middleCells,
   packageButtons,
@@ -153,5 +154,18 @@ describe('middleCells', () => {
     { side: 40, middle: 100 - 21 - 40 - 2 },
   ])('leaves the middle $middle cells beside $side', ({ side, middle }) => {
     expect(middleCells(100, buttons, 10, side)).toBe(middle);
+  });
+});
+
+describe('altHint', () => {
+  // Catches a hint that runs into a button, and a short form that shows
+  // where the full one fits.
+  it.each([
+    { cells: 19, hint: 'Hint: hold down alt' },
+    { cells: 18, hint: 'hold alt' },
+    { cells: 8, hint: 'hold alt' },
+    { cells: 7, hint: '' },
+  ])('shows "$hint" in $cells cells', ({ cells, hint }) => {
+    expect(altHint(cells)).toBe(hint);
   });
 });

@@ -209,7 +209,17 @@ export function actionButtonCells(
 }
 
 /** The words the middle of the row shows while the shortcuts bar is hidden, which Alt shows. */
-export const ALT_HINT = 'Hint: hold down alt';
+const ALT_HINT = 'Hint: hold down alt';
+
+/** The hint's short form, where the buttons leave too little room for the whole hint. */
+const ALT_HINT_SHORT = 'hold alt';
+
+/**
+ * The hint the row's middle shows in `cells`: the whole hint where it fits,
+ * then its short form, then nothing, so the buttons keep their labels whole.
+ */
+export const altHint = (cells: number): string =>
+  [ALT_HINT, ALT_HINT_SHORT].find((hint) => visualWidth(hint) <= cells) ?? '';
 
 /**
  * The cells the row leaves its middle, `row` cells wide: past `buttons`, each

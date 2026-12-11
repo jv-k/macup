@@ -1,6 +1,7 @@
 // The dashboard's verbs (ADR 0064, #263): an update opens the Update window
-// with its output (#446), and the cursor follows the package it is changing,
-// onto the ALL tab when the open tab does not hold it.
+// with its output (#446), an update of two or more marked rows asks first and
+// lists them in the window, and the cursor follows the package it is
+// changing, onto the ALL tab when the open tab does not hold it.
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
@@ -28,6 +29,41 @@ describe('verbs', () => {
       await pressAlt(view, 'u');
       await view.answer();
       expect(view.captureCharFrame()).toMatchSnapshot();
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches an Update of marked rows that starts without asking, a dialog
+  // that leaves a package out, a Cancel that still runs, and a window that
+  // does not list what it is updating (#718 follow-up).
+  it('asks before it updates two marked rows, and lists them at the top of the Update window', async () => {
+    const view = await renderDashboard(120, 40);
+    try {
+      await view.answer();
+      // Mark git, the first row of the ALL tab, and typescript, the fourth.
+      for (const key of ['space', 'down', 'down', 'space'] as const)
+        await view.press(() => press(view, key));
+
+      await pressAlt(view, 'u');
+      let frame = view.captureCharFrame();
+      expect(frame).toContain('─ Update ─');
+      expect(frame).toContain('Update 2 selected packages?');
+      expect(frame).toMatch(/git +brew +2\.40\.0 → 2\.43\.0/);
+      expect(frame).toMatch(/typescript +npm +5\.3\.3 → 5\.4\.0/);
+      await view.pressEscape();
+      expect(view.captureCharFrame()).not.toContain('─ Updating');
+
+      // The marks stay after Cancel, so alt+u asks again, and y runs it.
+      await pressAlt(view, 'u');
+      view.hold();
+      await view.press(() => view.mockInput.pressKey('y'));
+      frame = view.captureCharFrame();
+      expect(frame).toContain('─ Updating 2 packages ─');
+      const queue = frame.split('\n').filter((line) => /[○●◐◓◑◒✔] (git|typescript) /.test(line));
+      expect(queue).toHaveLength(2);
+      await view.answer();
+      expect(view.captureCharFrame()).toContain('─ Update finished ─');
     } finally {
       await view.dispose();
     }

@@ -116,7 +116,7 @@ import {
   bundleButtons,
   middleCells,
   packageButtons,
-  spins,
+  showsRun,
 } from './actions-row';
 import { ActionsRow } from './actions-row-view';
 import { Blank, tableBlank } from './blank';
@@ -142,6 +142,7 @@ import {
   SkipSetupDialog,
   UninstallDialog,
   UpdateAllDialog,
+  UpdateSelectedDialog,
 } from './dialog';
 import { DisplayCard } from './display-card';
 import { LinesView, doctorWindowLines, systemLines, useDoctor } from './doctor';
@@ -225,6 +226,14 @@ import {
   tableRows,
   targetText,
 } from './rows';
+import {
+  type QueueEntry,
+  lastStep as lastStepOf,
+  queueLines,
+  queueStates,
+  runFraction,
+  updateQueue,
+} from './run-queue';
 import { scrollTo, useMovableWindow } from './scroll';
 import { cursorInView, topForDrag } from './scrollbar';
 import { highlighted, searchTargets } from './search';
@@ -258,6 +267,7 @@ import { useThemeCycle } from './theme-cycle';
 import { ThemeFlash } from './theme-flash';
 import { useFilterInput, useMultiSelect, useSpinner } from './widgets';
 import {
+  type ViewLine,
   type WindowLine,
   helpWindowLines,
   keepRunLines,
@@ -811,6 +821,8 @@ export function Dashboard({
   const [runVerb, setRunVerb] = useState<VerbRequest['verb'] | undefined>();
   // Each outdated row's versions when the update started, for its step's heading.
   const versionsAtStart = useRef<ReadonlyMap<string, string>>(new Map());
+  // The packages an Update run set out to update, which its window lists (#718 follow-up).
+  const [runQueue, setRunQueue] = useState<readonly QueueEntry[]>([]);
   // The tabs that show everything installed rather than what the applist tracks.
   const [installedTabs, setInstalledTabs] = useState<ReadonlySet<string>>(() => new Set());
   // The subtype each tab shows, by its id, where the tab has a subtype control
@@ -839,11 +851,19 @@ export function Dashboard({
     };
   }, []);
   // The confirm dialog while one is open, as its key layer, and the button
-  // with the focus: 0 for yes. Update all's opens on yes, and Uninstall's
-  // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
-  // activity line instead, through `confirming` above.
+  // with the focus: 0 for yes. Update all's opens on yes, and so does
+  // Update's over two or more rows, which holds the rows it updates and
+  // takes Update all's keys. Uninstall's (#534) holds the rows it removes
+  // and opens on Cancel. Untrack asks on the activity line instead, through
+  // `confirming` above.
   const [dialog, setDialog] = useState<
-    | { readonly kind: 'confirm-all' | 'confirm-self-update'; readonly focus: 0 | 1 }
+    | {
+        readonly kind: 'confirm-all';
+        readonly focus: 0 | 1;
+        /** The rows Update updates, or undefined for Update all. */
+        readonly rows?: readonly Row[];
+      }
+    | { readonly kind: 'confirm-self-update'; readonly focus: 0 | 1 }
     | { readonly kind: 'confirm-uninstall'; readonly rows: readonly Row[]; readonly focus: 0 | 1 }
     | undefined
   >();
@@ -1052,7 +1072,13 @@ export function Dashboard({
     height,
     search.overlay !== undefined || (onBundles && !fit.actions),
   );
-  const pageRows = pagerRows(bigBox);
+  // An Update of two or more packages lists them at the run window's top,
+  // each with how it stands (#718 follow-up).
+  const runHead =
+    shownWindow === 'run'
+      ? queueLines(runQueue, queueStates(runQueue, runLog.said, running === undefined), spinner)
+      : [];
+  const pageRows = pagerRows(bigBox, runHead.length);
   const pluginNames = plugins.map(
     (p) => tabs.find((t) => t.id === p.manifest.id)?.label ?? p.manifest.id,
   );
@@ -1113,6 +1139,13 @@ export function Dashboard({
       ),
     );
     runLog.start();
+    setRunQueue(
+      request.verb === 'update'
+        ? updateQueue(request.rows)
+        : request.verb === 'update-all'
+          ? updateQueue(outdated)
+          : [],
+    );
     setCopied(false);
     setWindowTop(0);
     openRun();
@@ -1189,7 +1222,15 @@ export function Dashboard({
     if (entry.id === 'untrack') return setConfirming(entry.rows);
     if (entry.id === 'uninstall')
       return setDialog({ kind: 'confirm-uninstall', rows: entry.rows, focus: 1 });
+    if (entry.id === 'update') return askUpdate(entry.rows);
     start({ verb: entry.id, rows: entry.rows });
+  };
+  // Update over two or more outdated rows asks first, in a dialog that lists
+  // them, as Update all does. One row updates at once.
+  const askUpdate = (rows: readonly Row[]) => {
+    const queue = rows.filter((r) => r.state === 'outdated');
+    if (queue.length < 2) return start({ verb: 'update', rows: [...rows] });
+    setDialog({ kind: 'confirm-all', focus: 0, rows: queue });
   };
   const uninstall = () => {
     setDialog(undefined);
@@ -1220,6 +1261,8 @@ export function Dashboard({
   const outdated = trackedRows.filter((r) => r.state === 'outdated');
   const updateAll = () => {
     setDialog(undefined);
+    if (dialog?.kind === 'confirm-all' && dialog.rows !== undefined)
+      return start({ verb: 'update', rows: [...dialog.rows] });
     if (tabId !== ALL_TAB) return start({ verb: 'update-all', backends: [tabId] });
     start({ verb: 'update-all', backends: plugins.map((p) => p.manifest.id), composite: true });
   };
@@ -1465,7 +1508,7 @@ export function Dashboard({
       case 'refresh-close':
         return setRefreshMenu(undefined);
       case 'update':
-        return start({ verb: 'update', rows: targets() });
+        return askUpdate(targets());
       case 'install':
         return start({ verb: 'install', rows: targets() });
       case 'track':
@@ -1692,11 +1735,13 @@ export function Dashboard({
     title: string,
     status: PagerStatus,
     button?: { node: ReactNode; cells: number },
+    head?: readonly ViewLine[],
   ) => (
     <PagerWindow
       box={bigBox}
       screen={screen}
       title={title}
+      {...(head === undefined ? {} : { head })}
       lines={laidOut}
       top={windowFirst}
       following={following && !runDone}
@@ -1708,7 +1753,7 @@ export function Dashboard({
     />
   );
   // The step the update is on, from the last step line it said.
-  const lastStep = [...runLog.said].reverse().find((line) => line.step !== undefined)?.step;
+  const lastStep = lastStepOf(runLog.said);
   const copyLabel = copied ? `${GLYPHS.success} Copied` : 'Copy to clipboard';
   const window =
     shownWindow === 'loading' ? (
@@ -1739,15 +1784,22 @@ export function Dashboard({
     ) : shownWindow === 'run' && runVerb !== undefined ? (
       pager(
         // `Backing out` while the verb runs, then `Back out finished` (layout H).
-        runDone ? `${RUN_NOUNS[runVerb]} finished` : RUNNING[runVerb],
+        // An Update of two or more packages says how many.
+        runDone
+          ? `${RUN_NOUNS[runVerb]} finished`
+          : runQueue.length > 1
+            ? `${RUNNING[runVerb]} ${runQueue.length} packages`
+            : RUNNING[runVerb],
         // Once the run ends, its Summary says how it went, so the row holds only Copy and the place.
         runDone || lastStep === undefined
           ? { text: '' }
           : {
               glyph: spinner,
               glyphColor: theme.accent,
-              // The step reads as the design gives it (#446, #548).
-              text: `${placeLabel(lastStep)}${spaces(CONTROL_GAP)}${lastStep.action} ${lastStep.name}`,
+              // The step's place, a bar as far as the run has got, then the step (#446, #548).
+              lead: placeLabel(lastStep),
+              progress: runFraction(runLog.said, runDone) ?? 0,
+              text: `${lastStep.action} ${lastStep.name}`,
             },
         runDone
           ? {
@@ -1762,6 +1814,7 @@ export function Dashboard({
               cells: windowButtonCells(copyLabel, capFor(BUTTON_KEYS.copy)),
             }
           : undefined,
+        runHead,
       )
     ) : shownWindow === 'system' ? (
       <SystemWindow
@@ -1824,7 +1877,7 @@ export function Dashboard({
   // A button whose verb runs with its window closed opens the window again.
   // Rescan has no key: it opens the rescan window, as the Refresh menu's entry does.
   const pressAction = (button: ActionButton) => {
-    if (spins(button, running, runShown)) return openRun();
+    if (showsRun(button, running, runShown)) return openRun();
     if (button.key === undefined) return runRefresh('rescan');
     pressButton(button.key);
   };
@@ -2227,8 +2280,8 @@ export function Dashboard({
             cells={actionCells}
             side={actionSide}
             middle={actionsMiddle}
-            spinner={spinner}
-            spins={(b) => spins(b, running, runShown)}
+            progress={runFraction(runLog.said, runDone)}
+            showsRun={(b) => showsRun(b, running, runShown)}
             alt={alt}
             roundPills={roundPills}
             colors={theme}
@@ -2362,6 +2415,16 @@ export function Dashboard({
           screen={screen}
           colors={theme}
           onYes={selfUpdate}
+          onNo={() => setDialog(undefined)}
+        />
+      ) : dialog?.kind === 'confirm-all' && dialog.rows !== undefined ? (
+        <UpdateSelectedDialog
+          rows={dialog.rows}
+          focus={dialog.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={updateAll}
           onNo={() => setDialog(undefined)}
         />
       ) : dialog?.kind === 'confirm-all' ? (

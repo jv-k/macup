@@ -49,10 +49,11 @@ const statusRow = (view: View): string =>
     .reverse()
     .find((line) => /Lines \d+ → \d+ \/ \d+|\d+→\d+ \/ \d+/.test(line)) ?? '';
 
-/** A pager's status row: the row over its bottom edge. */
+/** A pager's status row: two rows over its bottom edge, a blank row between. */
 const stepRow = (view: View): string => {
   const lines = view.captureCharFrame().split('\n');
-  return lines[lines.lastIndexOf(statusRow(view)) - 1] ?? '';
+  // The status row sits over a blank row, above the window's bottom edge.
+  return lines[lines.lastIndexOf(statusRow(view)) - 2] ?? '';
 };
 
 describe('the floating windows', () => {
@@ -214,8 +215,8 @@ describe('the floating windows', () => {
   });
 
   // Catches a running status row that counts the step as `1 of 1`, where the
-  // design (#446, #548) gives it as `1 / 1`, or drops the spinner or the label.
-  it('shows the running step in the run window status row as index / total', async () => {
+  // design (#446, #548) gives it as `1 / 1`, or drops the spinner, the bar or the label.
+  it('shows the running step in the run window status row as index / total, a bar, then the step', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.npm);
@@ -223,7 +224,7 @@ describe('the floating windows', () => {
       await pressAlt(view, 'u');
       // Any spinner frame, so the check does not hang on which frame is drawn.
       const spinner = `[${SPINNER_FRAMES.join('')}]`;
-      expect(stepRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 Update typescript`));
+      expect(stepRow(view)).toMatch(new RegExp(`${spinner} 1 / 1 ─+ Update typescript`));
       await view.answer();
     } finally {
       await view.dispose();

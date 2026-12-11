@@ -790,6 +790,210 @@ mono:
 "
 `;
 
+exports[`the gallery draws update two marked, confirm at 80x24 1`] = `
+"  MACUP  9 PLUGINS  ALL     Shortcuts   R   D   S   ?   A   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴─────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17   ✕ 2 selected      ! The pnpm check… │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name        ╭─ Update ──────────────────────  ✕  ─╮    State           │ 
+ │   ◆ git         │  Update 2 selected packages?        │    ↓ Outdated      │ 
+ │     ripgrep     │                                     │    ✔ Current       │ 
+ │     iterm2      │  git         brew  2.40.0 → 2.43.0  │    • Not installed │ 
+ │   ◆ typescript  │  typescript  npm   5.3.3 → 5.4.0    │    ↓ Outdated      │ 
+ │ ❯   turbo       │                                     │    ✖ Failed        │ 
+ │     Xcode       │   Update 2 packages    Cancel       │    ↓ Outdated      │ 
+ │     Command Line╰─────────────────────────────────────╯    ✔ Current       │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │     Safari17.5-2…  system                                  ↓ Outdated      │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────── 5 / 9 ──╯ 
+       Rescan       Update all 5          Untrack         Update        
+  SHORTCUTS                         esc Cancel  enter Choose  y Update  q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
+ 6  │ │   Tracked 9  All installed 17     ✕ 2 selected       ! The pnpm check… │ │ 
+ 8  │     Name        ╭─ Update ────────────────────── ⟨✕⟩ ─╮    State           │ 
+23         Rescan         Update all 5            Untrack           Update         
+24   SHORTCUTS                          esc Cancel  enter Choose  y Update  q Quit 
+"
+`;
+
+exports[`the gallery draws update two marked, confirm at 120x40 1`] = `
+"  MACUP  9 PLUGINS  ALL                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17   ✕ 2 selected    ! The pnpm check failed. Fixture miss: pnpm list -g --json… │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                       Plugin    Installed              Latest     Pin     State           │ 
+ │   ◆ git                                        brew      2.40.0 →               2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                     brew                                                • Not installed │ 
+ │   ◆ typescript                                 npm       5.3.3 →                5.4.0              ↓ Outdated      │ 
+ │ ❯   turbo                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
+ │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e     ╭─ Update ──────────────────────  ✕  ─╮                        ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1     │  Update 2 selected packages?        │                        ↓ Outdated      │ 
+ │                                     │                                     │                                        │ 
+ │                                     │  git         brew  2.40.0 → 2.43.0  │                                        │ 
+ │                                     │  typescript  npm   5.3.3 → 5.4.0    │                                        │ 
+ │                                     │                                     │                                        │ 
+ │                                     │   Update 2 packages    Cancel       │                                        │ 
+ │                                     ╰─────────────────────────────────────╯                                        │ 
+ │                                                                                                                    │ 
+  13 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 5 / 9 ──╯ 
+          Rescan            Update all 5                                  Untrack               Update          
+  SHORTCUTS                                                                 esc Cancel  enter Choose  y Update  q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17     ✕ 2 selected     ! The pnpm check failed. Fixture miss: pnpm list -g --json… │ │ 
+16  │     macOS Sequoia 15.4-24E5228e     ╭─ Update ────────────────────── ⟨✕⟩ ─╮                        ↓ Outdated      │ 
+39            Rescan              Update all 5                                    Untrack                 Update           
+40   SHORTCUTS                                                                  esc Cancel  enter Choose  y Update  q Quit 
+"
+`;
+
+exports[`the gallery draws update two marked, confirm at 200x60 1`] = `
+"  MACUP  9 PLUGINS  ALL                                                                                                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                        ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17   ✕ 2 selected                                                  ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name                                                                                                                       Plugin    Installed              Latest     Pin     State           │ 
+ │   ◆ git                                                                                                                        brew      2.40.0 →               2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                                                                                                    brew      14.0.0                                    ✔ Current       │ 
+ │     iterm2                                                                                                                     brew                                                • Not installed │ 
+ │   ◆ typescript                                                                                                                 npm       5.3.3 →                5.4.0              ↓ Outdated      │ 
+ │ ❯   turbo                                                                                                                      pnpm                                                ✖ Failed        │ 
+ │     Xcode                                                                                                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
+ │     Command Line Tools                                                                                                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
+ │                                                                                                                                                                                                    │ 
+  7 more rows the same as the one above
+ │                                                                             ╭─ Update ──────────────────────  ✕  ─╮                                                                                │ 
+ │                                                                             │  Update 2 selected packages?        │                                                                                │ 
+ │                                                                             │                                     │                                                                                │ 
+ │                                                                             │  git         brew  2.40.0 → 2.43.0  │                                                                                │ 
+ │                                                                             │  typescript  npm   5.3.3 → 5.4.0    │                                                                                │ 
+ │                                                                             │                                     │                                                                                │ 
+ │                                                                             │   Update 2 packages    Cancel       │                                                                                │ 
+ │                                                                             ╰─────────────────────────────────────╯                                                                                │ 
+ │                                                                                                                                                                                                    │ 
+  23 more rows the same as the one above
+ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 5 / 9 ──╯ 
+          Rescan            Update all 5                                                                                                                  Untrack               Update          
+  SHORTCUTS                                                                                                                                                 esc Cancel  enter Choose  y Update  q Quit
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
+ 6  │ │   Tracked 9  All installed 17     ✕ 2 selected                                                   ! The pnpm check failed. Fixture miss: pnpm list -g --json. Add a fixture or adjust the call. │ │ 
+26  │                                                                             ╭─ Update ────────────────────── ⟨✕⟩ ─╮                                                                                │ 
+59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
+60   SHORTCUTS                                                                                                                                                  esc Cancel  enter Choose  y Update  q Quit 
+"
+`;
+
+exports[`the gallery draws update window, two queued at 80x24 1`] = `
+"  MACUP  9 PLUGINS  ALL     Shortcuts    R    D   S   ?   A   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
+ ╭─ Updating 2 packages ────────────────────────────────────────────────  ✕  ─╮ 
+ │   ◐ git         brew  2.40.0 → 2.43.0                                      │ 
+ │   ○ typescript  npm   5.3.3 → 5.4.0                                        │ 
+ │                                                                            │ 
+ │  ── Checking for open apps… ─────────────────────────────────────────────  │ 
+ │                                                                            │ 
+ │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ───────────────── brew formula ──  │ 
+ │                                                                            │ 
+  9 more rows the same as the one above
+ │  ◐ 1 / 2 ────────────────── Update git                                     │ 
+ │                                                                            │ 
+ ╰─────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯ 
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
+ 4  ╭─ Updating 2 packages ──────────────────────────────────────────────── ⟨✕⟩ ─╮ 
+24   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close 
+"
+`;
+
+exports[`the gallery draws update window, two queued at 120x40 1`] = `
+"  MACUP  9 PLUGINS  ALL                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
+ ╭──╯ ╭─ Updating 2 packages ──────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
+ │ ╭─ │   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──╮ │ 
+ │ │ │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │  │ │ 
+ │ ╰──│                                                                                                          │──╯ │ 
+ │    │  ── Checking for open apps… ───────────────────────────────────────────────────────────────────────────  │    │ 
+ │ ❯  │                                                                                                          │    │ 
+ │    │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │    │ 
+ │    │                                                                                                          │led │ 
+ │    │                                                                                                          │    │ 
+  23 more rows the same as the one above
+ │    │  ◐ 1 / 2 ──────────────────── Update git                                                                 │    │ 
+ │    │                                                                                                          │    │ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯9 ──╯ 
+          Rescan            Update all 5                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
+ 4  ╭──╯ ╭─ Updating 2 packages ────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
+ 6  │ │  │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │  │ │ 
+39            Rescan              Update all 5                                    Untrack                 Update           
+40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close 
+"
+`;
+
+exports[`the gallery draws update window, two queued at 200x60 1`] = `
+"  MACUP  9 PLUGINS  ALL                                                                                                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+    ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                        ╭───────────╮╭──────╮    
+    │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
+ ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Updating 2 packages ──────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────┴───────────┴┴──────┴──╮ 
+ │ ╭─ Display ────────────────────────────────│   ◐ git         brew  2.40.0 → 2.43.0                                                                    │──────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17           │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │                                          │ │ 
+ │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
+ │     Name                                   │  ── Checking for open apps… ───────────────────────────────────────────────────────────────────────────  │         Latest     Pin     State           │ 
+ │ ❯   git                                    │                                                                                                          │         2.43.0             ◐ Updating…     │ 
+ │     ripgrep                                │  ── 1 / 2   Update git  2.40.0 → 2.43.0 ─────────────────────────────────────────────── brew formula ──  │                            ✔ Current       │ 
+ │     iterm2                                 │                                                                                                          │                            • Not installed │ 
+ │     typescript                             │                                                                                                          │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │                                                                                                          │                            ✖ Failed        │ 
+ │     Xcode                                  │                                                                                                          │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │                                                                                                          │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │                                                                                                          │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
+ │                                            │                                                                                                          │                                            │ 
+  37 more rows the same as the one above
+ │                                            │  ◐ 1 / 2 ──────────────────── Update git                                                                 │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 3 / 3, following ─╯─────────────────────────────────── 1 / 9 ──╯ 
+          Rescan            Update all 5                                                                                                                  Untrack               Update          
+  SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close
+
+mono:
+ 1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
+ 4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Updating 2 packages ────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
+ 6  │ │   Tracked 9  All installed 17            │   ○ typescript  npm   5.3.3 → 5.4.0                                                                      │                                          │ │ 
+59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
+60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close 
+"
+`;
+
 exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
 "  MACUP  9 PLUGINS  ALL     Shortcuts   R   D   S   ?   A   ✕  
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
@@ -1910,14 +2114,14 @@ exports[`the gallery draws doctor window at 80x24 1`] = `
  │                                                                            ┃ 
  │  ── Applist ────────────────────────────────────────────────── 1 check ──  ┃ 
  │                                                                            ┃ 
- │   ✔ applist.yaml  valid (0 pins, 0 skips)                                  ┃ 
+ │   ✔ applist.yaml  valid (0 pins, 0 skips)                                  │ 
  │                                                                            │ 
  │  ── Plugins ────────────────────────────────────────────────── 1 check ──  │ 
  │                                                                            │ 
- │   ✖ pnpm          list probe failed                                        │ 
- │                                                                            │ 
+  1 more row the same as the one above
  │  Ran 5 checks                                                              │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 21 ─╯ 
+ │                                                                            │ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 21 ─╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
@@ -1954,8 +2158,9 @@ exports[`the gallery draws doctor window at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │    │ 
  │    │                                                                                                          │    │ 
-  10 more rows the same as the one above
+  9 more rows the same as the one above
  │    │  Ran 5 checks                                                                                            │    │ 
+ │    │                                                                                                          │    │ 
  ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
@@ -1996,8 +2201,9 @@ exports[`the gallery draws doctor window at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  │                                            │   ✔ Bundles       3 entries, 48.0 KB (/Users/me/.cache/macup/bundles)                                    │                                            │ 
  │                                            │                                                                                                          │                                            │ 
-  30 more rows the same as the one above
+  29 more rows the same as the one above
  │                                            │  Ran 5 checks                                                                                            │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
  ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 21 / 21 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
@@ -3971,10 +4177,10 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │                                                                            │ 
  │   This Dashboard shows the same packages as the command line and runs the  │ 
  │   same installs and updates. Every action here is also a command, such     │ 
- │   as macup brew update or macup doctor.                                    │ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 16 / 87 ─╯ 
+ │                                                                            │ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4001,7 +4207,7 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   package alone. A bundle is a named set of packages you install on a new Mac in one step.               ┃    │ 
  │    │                                                                                                          ┃    │ 
  │    │   This Dashboard shows the same packages as the command line and runs the same installs and updates.     ┃    │ 
- │    │   Every action here is also a command, such as macup brew update or macup doctor.                        ┃    │ 
+ │    │   Every action here is also a command, such as macup brew update or macup doctor.                        │    │ 
  │    │                                                                                                          │    │ 
  │    │  ── Keys ──────────────────────────────────────────────────────────────────────────────────────────────  │    │ 
  │    │                                                                                                          │    │ 
@@ -4019,10 +4225,10 @@ exports[`the gallery draws help window at 120x40 1`] = `
  │    │   tab              Next tab                                                                              │    │ 
  │    │   shift+tab        Previous tab                                                                          │    │ 
  │    │   alt+1-9          Open a tab by its place                                                               │    │ 
- │    │   alt+b            Open the BUNDLES tab                                                                  │    │ 
  │    │                                                                                                          │    │ 
  │    │  macup 1.0.0                                                                                             │    │ 
- ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 31 / 75 ─╯9 ──╯ 
+ │    │                                                                                                          │    │ 
+ ╰────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 30 / 75 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
@@ -4073,8 +4279,8 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   alt+b            Open the BUNDLES tab                                                                  ┃                                            │ 
  │                                            │   ↑↓               Move the cursor                                                                       ┃                                            │ 
  │                                            │   pgup pgdn        Move a page                                                                           ┃                                            │ 
- │                                            │   home             Jump to the top                                                                       ┃                                            │ 
- │                                            │   end              Jump to the bottom                                                                    ┃                                            │ 
+ │                                            │   home             Jump to the top                                                                       │                                            │ 
+ │                                            │   end              Jump to the bottom                                                                    │                                            │ 
  │                                            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │                                            │ 
  │                                            │   enter            Open actions or bundles, track a search result, or run a preview                      │                                            │ 
  │                                            │                                                                                                          │                                            │ 
@@ -4090,10 +4296,10 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │   alt+i            Install                                                                               │                                            │ 
  │                                            │   alt+x            Back out a bundle                                                                     │                                            │ 
  │                                            │   alt+t            Track or untrack                                                                      │                                            │ 
- │                                            │   alt+s            Search and track                                                                      │                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  macup 1.0.0                                                                                             │                                            │ 
- ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 51 / 75 ─╯─────────────────────────────────── 1 / 9 ──╯ 
+ │                                            │                                                                                                          │                                            │ 
+ ╰────────────────────────────────────────────╰────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 50 / 75 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
@@ -4111,7 +4317,6 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP │ 5›  │ + BUNDLES ││ INFO │    
  ╭─ Help ───────────────────────────────────────────────────────────────  ✕  ─╮ 
- │   alt+e            Show the next subtype, or all of them                   │ 
  │   alt+o            Open the run window on the last output                  │ 
  │   alt+c alt+C      Next or previous theme                                  │ 
  │   alt+I            Show or hide what the plugin says about the package,    │ 
@@ -4129,7 +4334,8 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
- ╰─────────────────────────────────────────────────────── Lines 72 → 87 / 87 ─╯ 
+ │                                                                            │ 
+ ╰─────────────────────────────────────────────────────── Lines 73 → 87 / 87 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4144,14 +4350,13 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯ ╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
- │ ╭─ │                                                                                                          │──╮ │ 
- │ │ │   alt+u            Update                                                                                │. │ │ 
- │ ╰──│   alt+U            Update all outdated                                                                   │──╯ │ 
- │    │   alt+i            Install                                                                               │    │ 
- │ ❯  │   alt+x            Back out a bundle                                                                     │    │ 
- │    │   alt+t            Track or untrack                                                                      │    │ 
- │    │   alt+s            Search and track                                                                      │led │ 
- │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │    │ 
+ │ ╭─ │   alt+u            Update                                                                                │──╮ │ 
+ │ │ │   alt+U            Update all outdated                                                                   │. │ │ 
+ │ ╰──│   alt+i            Install                                                                               │──╯ │ 
+ │    │   alt+x            Back out a bundle                                                                     │    │ 
+ │ ❯  │   alt+t            Track or untrack                                                                      │    │ 
+ │    │   alt+s            Search and track                                                                      │    │ 
+ │    │   alt+r            Check again, run the doctor again, or reinstall in the actions                        │led │ 
  │    │   alt+R            Refresh: check for updates, or rescan for new packages                                │    │ 
  │    │   n                Rescan for new packages, in Refresh                                                   │    │ 
  │    │   alt+M            Update macup itself, when a newer version is out                                      │    │ 
@@ -4162,7 +4367,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │    │   alt+a            Tracked or all installed                                                              │    │ 
  │    │   alt+e            Show the next subtype, or all of them                                                 │    │ 
- │    │   alt+o            Open the run window on the last output                                                ┃    │ 
+ │    │   alt+o            Open the run window on the last output                                                │    │ 
  │    │   alt+c alt+C      Next or previous theme                                                                ┃    │ 
  │    │   alt+I            Show or hide what the plugin says about the package, or the bundle card               ┃    │ 
  │    │   esc              Close the window or menu, go back, clear the filter or the marks, or quit             ┃    │ 
@@ -4177,14 +4382,15 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+?            Show this help                                                                        ┃    │ 
  │    │                                                                                                          │    │ 
  │    │  macup 1.0.0                                                                                             │    │ 
- ╰────╰───────────────────────────────────────────────────────────────────────────────────── Lines 45 → 75 / 75 ─╯9 ──╯ 
+ │    │                                                                                                          │    │ 
+ ╰────╰───────────────────────────────────────────────────────────────────────────────────── Lines 46 → 75 / 75 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯ ╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
- 6  │ │  │   alt+u            Update                                                                                │. │ │ 
+ 6  │ │  │   alt+U            Update all outdated                                                                   │. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                       esc Close 
 "
@@ -4195,24 +4401,23 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                                                                        ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ─────────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- │ ╭─ Display ────────────────────────────────│                                                                                                          │──────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17           │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
- │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
- │     Name                                   │   tab              Next tab                                                                              │         Latest     Pin     State           │ 
- │ ❯   git                                    │   shift+tab        Previous tab                                                                          │         2.43.0             ↓ Outdated      │ 
- │     ripgrep                                │   alt+1-9          Open a tab by its place                                                               │                            ✔ Current       │ 
- │     iterm2                                 │   alt+b            Open the BUNDLES tab                                                                  │                            • Not installed │ 
- │     typescript                             │   ↑↓               Move the cursor                                                                       │         5.4.0              ↓ Outdated      │ 
- │     turbo                                  │   pgup pgdn        Move a page                                                                           │                            ✖ Failed        │ 
- │     Xcode                                  │   home             Jump to the top                                                                       │         15.4               ↓ Outdated      │ 
- │     Command Line Tools                     │   end              Jump to the bottom                                                                    │4021235                     ✔ Current       │ 
- │     macOS Sequoia 15.4-24E5228e            │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │                            ↓ Outdated      │ 
- │     Safari17.5-20H30SafariSeed1            │   enter            Open actions or bundles, track a search result, or run a preview                      │                            ↓ Outdated      │ 
- │                                            │                                                                                                          │                                            │ 
+ │ ╭─ Display ────────────────────────────────│  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │──────────────────────────────────────────╮ │ 
+ │ │  Tracked 9  All installed 17           │                                                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ ╰──────────────────────────────────────────│   tab              Next tab                                                                              │──────────────────────────────────────────╯ │ 
+ │     Name                                   │   shift+tab        Previous tab                                                                          │         Latest     Pin     State           │ 
+ │ ❯   git                                    │   alt+1-9          Open a tab by its place                                                               │         2.43.0             ↓ Outdated      │ 
+ │     ripgrep                                │   alt+b            Open the BUNDLES tab                                                                  │                            ✔ Current       │ 
+ │     iterm2                                 │   ↑↓               Move the cursor                                                                       │                            • Not installed │ 
+ │     typescript                             │   pgup pgdn        Move a page                                                                           │         5.4.0              ↓ Outdated      │ 
+ │     turbo                                  │   home             Jump to the top                                                                       │                            ✖ Failed        │ 
+ │     Xcode                                  │   end              Jump to the bottom                                                                    │         15.4               ↓ Outdated      │ 
+ │     Command Line Tools                     │   j k g G          Move a row, or jump to the top or the bottom, in a window, a menu or a preview        │4021235                     ✔ Current       │ 
+ │     macOS Sequoia 15.4-24E5228e            │   enter            Open actions or bundles, track a search result, or run a preview                      │                            ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
  │                                            │  ── Select ────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
  │                                            │                                                                                                          │                                            │ 
- │                                            │   space            Mark the row, or page down in a window                                                ┃                                            │ 
- │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     ┃                                            │ 
+ │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
+ │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  ┃                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -4248,14 +4453,15 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   alt+?            Show this help                                                                        ┃                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  macup 1.0.0                                                                                             │                                            │ 
- ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────── Lines 25 → 75 / 75 ─╯─────────────────────────────────── 1 / 9 ──╯ 
+ │                                            │                                                                                                          │                                            │ 
+ ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────────────── Lines 26 → 75 / 75 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Help ───────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- 6  │ │   Tracked 9  All installed 17            │  ── Navigate ──────────────────────────────────────────────────────────────────────────────────────────  │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 9  All installed 17            │                                                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                                       esc Close 
 "
@@ -4274,13 +4480,13 @@ exports[`the gallery draws update running, window closed at 80x24 1`] = `
  │                                                                            │ 
   11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-       Rescan       Update all 1          Untrack        ◐ Update       
+       Rescan       Update all 1          Untrack         Update…       
   SHORTCUTS   ↑↓ Move  type Filter  alt+c Theme         alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 1  All installed 4                ◐ 1/1 Updating typescript… │ │ 
-23         Rescan         Update all 1            Untrack          ◐ Update        
+23         Rescan         Update all 1            Untrack           Update…        
 24   SHORTCUTS    ↑↓ Move  type Filter  alt+c Theme         alt+? Help  alt+q Quit 
 "
 `;
@@ -4298,13 +4504,13 @@ exports[`the gallery draws update running, window closed at 120x40 1`] = `
  │                                                                                                                    │ 
   27 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-          Rescan            Update all 1                                  Untrack              ◐ Update         
+          Rescan            Update all 1                                  Untrack              Update…          
   SHORTCUTS   tab Plugin  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+I Info             alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                                                        ◐ 1/1 Updating typescript… │ │ 
-39            Rescan              Update all 1                                    Untrack                ◐ Update          
+39            Rescan              Update all 1                                    Untrack                Update…           
 40   SHORTCUTS    tab Plugin  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+I Info             alt+? Help  alt+q Quit 
 "
 `;
@@ -4322,13 +4528,13 @@ exports[`the gallery draws update running, window closed at 200x60 1`] = `
  │                                                                                                                                                                                                    │ 
   47 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 1 ──╯ 
-          Rescan            Update all 1                                                                                                                  Untrack              ◐ Update         
+          Rescan            Update all 1                                                                                                                  Untrack              Update…          
   SHORTCUTS   tab Plugin  shift+tab Back  alt+1-9 Tab  alt+b Bundles  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+o Output  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit
 
 mono:
  1   MACUP   9 PLUGINS   NPM                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 1  All installed 4                                                                                                                                        ◐ 1/1 Updating typescript… │ │ 
-59            Rescan              Update all 1                                                                                                                    Untrack                ◐ Update          
+59            Rescan              Update all 1                                                                                                                    Untrack                Update…           
 60   SHORTCUTS    tab Plugin  shift+tab Back  alt+1-9 Tab  alt+b Bundles  ↑↓ Move  type Filter  alt+c Theme  alt+a View  alt+o Output  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
 "
 `;
@@ -4430,8 +4636,9 @@ exports[`the gallery draws update window, running at 80x24 1`] = `
  ╭─ Updating ───────────────────────────────────────────────────────────  ✕  ─╮ 
  │  ── 1 / 1   Update typescript  5.3.3 → 5.4.0 ───────────────────── npm ──  │ 
  │                                                                            │ 
-  15 more rows the same as the one above
- │  ◐ 1 / 1 Update typescript                                                 │ 
+  14 more rows the same as the one above
+ │  ◐ 1 / 1 ────────────────── Update typescript                              │ 
+ │                                                                            │ 
  ╰─────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow             esc Close
 
@@ -4453,8 +4660,9 @@ exports[`the gallery draws update window, running at 120x40 1`] = `
  │    │                                                                                                          │    │ 
  │ ❯  │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
-  26 more rows the same as the one above
- │    │  ◐ 1 / 1 Update typescript                                                                               │    │ 
+  25 more rows the same as the one above
+ │    │  ◐ 1 / 1 ──────────────────── Update typescript                                                          │    │ 
+ │    │                                                                                                          │    │ 
  ╰────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯1 ──╯ 
           Rescan            Update all 1                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                    esc Close
@@ -4479,8 +4687,9 @@ exports[`the gallery draws update window, running at 200x60 1`] = `
  │     Name                                   │                                                                                                          │stalled  Latest     Pin     State           │ 
  │ ❯   typescript                             │                                                                                                          │3.3 →    5.4.0              ◐ Updating…     │ 
  │                                            │                                                                                                          │                                            │ 
-  46 more rows the same as the one above
- │                                            │  ◐ 1 / 1 Update typescript                                                                               │                                            │ 
+  45 more rows the same as the one above
+ │                                            │  ◐ 1 / 1 ──────────────────── Update typescript                                                          │                                            │ 
+ │                                            │                                                                                                          │                                            │ 
  ╰────────────────────────────────────────────╰───────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1, following ─╯─────────────────────────────────── 1 / 1 ──╯ 
           Rescan            Update all 1                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G Follow  space Page down                                                                                                                    esc Close

@@ -63,6 +63,17 @@ const down = (view: View, times: number) =>
     for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
   });
 
+/**
+ * Mark git and typescript, the two outdated rows of the ALL tab at its top.
+ * Each arrow takes its own frame: arrows pressed in one frame move one row.
+ */
+async function markGitAndTypescript(view: View): Promise<void> {
+  await pressKey(view, ' ');
+  await down(view, 1);
+  await down(view, 1);
+  await pressKey(view, ' ');
+}
+
 /** Open the BUNDLES tab, let its read answer, and move to the bundle named `name`. */
 async function onBundle(view: View, name: string): Promise<void> {
   await openTab(view, TAB.bundles);
@@ -120,6 +131,25 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await view.answer();
       await pressAlt(view, 'U');
+    },
+  },
+  // Update over two marked rows asks first, and its window lists them (#718 follow-up).
+  {
+    name: 'update two marked, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await markGitAndTypescript(view);
+      await pressAlt(view, 'u');
+    },
+  },
+  {
+    name: 'update window, two queued',
+    steps: async (view) => {
+      await view.answer();
+      await markGitAndTypescript(view);
+      await pressAlt(view, 'u');
+      view.hold();
+      await pressKey(view, 'y');
     },
   },
   {

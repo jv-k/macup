@@ -51,6 +51,8 @@ import {
   LABEL_GAP,
   LINE_ROWS,
   LOADING_LIST_CELLS,
+  PAGER_FOOT_ROWS,
+  PAGER_HEAD_GAP,
   PAGER_STATUS_GAP,
   PAGER_STATUS_ROWS,
   PILL_PADDING,
@@ -65,6 +67,7 @@ import {
 } from './layout';
 import { AltCap, type Palette, brightFill } from './pill';
 import { fitWords } from './rows';
+import { progressBar, progressCells } from './run-queue';
 import {
   type Screen,
   WINDOW_FRAME_CELLS,
@@ -222,17 +225,27 @@ export function FloatingWindow({
   );
 }
 
-/** A window's status row: a glyph in a role, then words, cut to the room the row gives it. */
+/**
+ * A window's status row: a glyph in a role, then words, cut to the room the
+ * row gives them. With `progress`, the row reads `lead`, then a progress bar
+ * that far along, then the words, as `◐ 2 / 5  ━━━━━───────  Update git`.
+ */
 export interface PagerStatus {
   readonly glyph?: string;
   readonly glyphColor?: ColorInput | undefined;
   readonly text: string;
+  /** Words before the bar, as the step's place. */
+  readonly lead?: string;
+  /** How far the work has got, from 0 to 1. */
+  readonly progress?: number;
 }
 
 /**
  * A large window that pages `lines` (#446): the lines in view from `top`,
  * or the last ones while it is `following`, its scroll track on its right
- * side, then a status row. An optional button and where the view is in the
+ * side, then a status row and a blank row under it. `head` lines stay at
+ * its top, above the lines it pages, as the Update window's queue. An
+ * optional button and where the view is in the
  * lines sit in its bottom edge (layout H). The wheel scrolls it, and a drag
  * on the thumb moves the view.
  */
@@ -240,6 +253,7 @@ export function PagerWindow({
   box,
   screen,
   title,
+  head = [],
   lines,
   top,
   following,
@@ -253,6 +267,7 @@ export function PagerWindow({
   box: WindowBox;
   screen: Screen;
   title: string;
+  head?: readonly ViewLine[];
   lines: readonly ViewLine[];
   top: number;
   following: boolean;
@@ -265,14 +280,18 @@ export function PagerWindow({
   /** The thumb pressed with the view at `from` was dragged `cells` cells. */
   onDrag: (from: number, cells: number) => void;
 }): ReactNode {
-  const rows = pagerRows(box);
+  const rows = pagerRows(box, head.length);
   const inner = windowInner(box);
   const last = Math.max(0, lines.length - rows);
   const first = following ? last : Math.min(top, last);
   const buttonCells = button === undefined ? 0 : button.cells + CONTROL_GAP;
   const place = placeText(first, rows, lines.length, inner - buttonCells, following);
   const lead = status.glyph === undefined ? '' : `${status.glyph}${spaces(GLYPH_GAP)}`;
-  const words = fitWords(status.text, Math.max(0, inner - visualWidth(lead))).trimEnd();
+  const at = status.lead === undefined ? '' : `${status.lead}${spaces(CONTROL_GAP)}`;
+  const barCells = status.progress === undefined ? 0 : progressCells(inner);
+  const bar = progressBar(status.progress ?? 0, barCells);
+  const before = visualWidth(lead) + visualWidth(at) + (barCells > 0 ? barCells + CONTROL_GAP : 0);
+  const words = fitWords(status.text, Math.max(0, inner - before)).trimEnd();
   return (
     <FloatingWindow
       box={box}
@@ -294,6 +313,14 @@ export function PagerWindow({
       colors={colors}
       onClose={onClose}
     >
+      {head.length === 0 ? null : (
+        <>
+          <box height={head.length} flexDirection="column" flexShrink={0}>
+            <LinesView lines={head} top={0} rows={head.length} colors={colors} />
+          </box>
+          <box height={PAGER_HEAD_GAP} flexShrink={0} />
+        </>
+      )}
       <box height={rows} flexDirection="column" flexShrink={0}>
         <LinesView lines={lines} top={first} rows={rows} colors={colors} />
       </box>
@@ -301,9 +328,18 @@ export function PagerWindow({
       <box height={PAGER_STATUS_ROWS} flexDirection="row" flexShrink={0}>
         <text wrapMode="none">
           <span fg={status.glyphColor}>{lead}</span>
+          <span fg={colors.muted}>{at}</span>
+          {barCells === 0 ? null : (
+            <>
+              <span fg={colors.accent}>{bar.done}</span>
+              <span fg={colors.muted}>{bar.todo}</span>
+              <span>{spaces(CONTROL_GAP)}</span>
+            </>
+          )}
           <span fg={colors.muted}>{words}</span>
         </text>
       </box>
+      <box height={PAGER_FOOT_ROWS} flexShrink={0} />
     </FloatingWindow>
   );
 }

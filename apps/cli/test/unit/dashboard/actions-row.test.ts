@@ -12,7 +12,7 @@ import {
   bundleButtons,
   middleCells,
   packageButtons,
-  spins,
+  showsRun,
 } from '../../../src/dashboard/actions-row';
 import { GLYPHS } from '../../../src/ui/theme';
 
@@ -103,10 +103,10 @@ describe('fills', () => {
 });
 
 describe('actionButtonCells', () => {
-  // Catches a width measured without the spinner, so a spinning label
+  // Catches a width measured without the ellipsis, so a running label
   // overflows its button, and a row of buttons that overflows its room.
   it.each([
-    // The spinner, a space and `↓ Install bundle` (18), the padding (2) and the ends (2).
+    // `↓ Install bundle` (16), room for the ellipsis (2), the padding (2) and the ends (2).
     { room: 200, cells: 22 },
     // Four buttons and three gaps in 75 cells.
     { room: 75, cells: 18 },
@@ -124,20 +124,20 @@ describe('actionButtonCells', () => {
   });
 });
 
-describe('spins', () => {
+describe('showsRun', () => {
   const update = packageButtons(TAB)[3] as ActionButton;
-  // Catches a spinner on a button while its window shows, or on a button
+  // Catches progress on a button while its window shows, or on a button
   // that does not stand for the running verb.
   it.each([
-    { running: 'update', shown: false, spins: true },
-    { running: 'install', shown: false, spins: true },
-    { running: 'update', shown: true, spins: false },
-    { running: 'update-all', shown: false, spins: false },
-    { running: undefined, shown: false, spins: false },
+    { running: 'update', shown: false, shows: true },
+    { running: 'install', shown: false, shows: true },
+    { running: 'update', shown: true, shows: false },
+    { running: 'update-all', shown: false, shows: false },
+    { running: undefined, shown: false, shows: false },
   ] as const)(
-    'spins Update while $running runs, its window shown $shown',
-    ({ running, shown, spins: want }) => {
-      expect(spins(update, running, shown)).toBe(want);
+    'shows the run on Update while $running runs, its window shown $shown',
+    ({ running, shown, shows: want }) => {
+      expect(showsRun(update, running, shown)).toBe(want);
     },
   );
 });

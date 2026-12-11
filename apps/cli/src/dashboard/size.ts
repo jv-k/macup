@@ -36,6 +36,8 @@ import {
   FOLDER_ROWS,
   GLYPH_CELLS,
   HINT_ROWS,
+  PAGER_FOOT_ROWS,
+  PAGER_HEAD_GAP,
   PAGER_STATUS_GAP,
   PAGER_STATUS_ROWS,
   PILL_CAP,
@@ -481,8 +483,16 @@ export const windowTitleCells = (title: string): number =>
 export const innerCells = (width: number): number => Math.max(0, width - WINDOW_FRAME_CELLS);
 
 /** Rows of lines a pager shows in `box`: inside the border, above its gap and its status row. */
-export const pagerRows = (box: WindowBox): number =>
-  Math.max(0, box.height - WINDOW_BORDER - PAGER_STATUS_GAP - PAGER_STATUS_ROWS);
+export const pagerRows = (box: WindowBox, headRows = 0): number =>
+  Math.max(
+    0,
+    box.height -
+      WINDOW_BORDER -
+      PAGER_STATUS_GAP -
+      PAGER_STATUS_ROWS -
+      PAGER_FOOT_ROWS -
+      (headRows > 0 ? headRows + PAGER_HEAD_GAP : 0),
+  );
 
 /**
  * Cells the bundle card takes on BUNDLES (layout H), its border included:

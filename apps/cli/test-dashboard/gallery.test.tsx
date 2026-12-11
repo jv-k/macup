@@ -11,7 +11,8 @@
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
 // refused, the run window with a back-out's output, a verb running with its
-// window closed, and the Actions row's hint while Shortcuts is off
+// window closed, the Actions row's hint while Shortcuts is off over the
+// kitty protocol, and the question a quit asks while a verb runs
 // (layout H). So is each step of the
 // first-run wizard (#673), and its skip question. So are the top bar's
 // Refresh menu and the rescan window it opens (#677). Every scene's top bar
@@ -31,6 +32,7 @@ import { sgrColor } from '../src/dashboard/colors';
 import { INFO_DOCK_MIN_WIDTH } from '../src/dashboard/layout';
 import {
   DEFAULT_THEME,
+  GLYPHS,
   type Role,
   THEME_NAMES,
   type ThemeName,
@@ -362,12 +364,22 @@ const SCENES: readonly Scene[] = [
       await view.pressEscape();
     },
   },
+  // Shortcuts starts off only over the kitty protocol, where a held Alt shows the bar.
   {
     name: 'shortcuts off',
+    options: { kitty: true },
+    steps: (view) => view.answer(),
+  },
+  {
+    name: 'quit while running, confirm',
     steps: async (view) => {
+      await openTab(view, TAB.npm);
       await view.answer();
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
+      view.hold();
+      await pressAlt(view, 'u');
+      await view.pressEscape();
+      const close = locate(view, GLYPHS.close);
+      await gesture(view, (m) => m.click(close.x, close.y));
     },
   },
   {

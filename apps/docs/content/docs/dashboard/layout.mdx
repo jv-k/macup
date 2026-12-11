@@ -1,79 +1,174 @@
 ---
 title: The layout
-description: The parts of the dashboard, and what a panel says when it has nothing to show.
+description: The parts of the dashboard, and what a view says when it has nothing to show.
 ---
 
 # The layout
 
-![The dashboard on the Homebrew tab, with the tab bar at the top, the package table, the Selected card, the activity line and the hint line](/dashboard/overview.png)
+![The dashboard on the Homebrew tab: the breadcrumb top bar, the folder tabs, the package card with its Display row, and the Actions row at the foot](/dashboard/overview.png)
 
-- **The tab bar.** An `ALL` tab, one tab for each available plugin, and a
-  `BUNDLES` tab. Tab and Shift-Tab move between them, and a click opens one.
-  Where the tabs do not fit, `‹2` and `3›` at the ends count the hidden ones,
-  and a click on either opens the nearest. Buttons at the bar's right end open
-  the Refresh menu and the Info, Doctor, System, Help and About windows. They
-  take only the room the tabs leave, and show their keys alone (`R`, `D`, `S`,
-  `?`, `A`, each pressed with `Alt`) where their names do not fit. A mark
-  after a tab's name says how its check went: a spinner while it runs, `↓3`
-  when three packages in its Tracked section have an update, and `✔` when
-  every one is current. Xcode
-  and System track nothing, so their mark counts every update they list, and
-  the `ALL` tab's mark counts what Update all would update. A tab whose check
-  failed or timed out shows no mark, and the activity line names it.
-- **The package table.** One row for each tracked package: its name, the
-  installed version, the latest version when it is outdated, its pin, and its
-  state. The `ALL` tab adds a plugin column. Press `alt+a`, or click
-  `All installed` in the card's header, to show everything the plugin has
-  installed instead, tracked or not. A click on a row moves the cursor to it.
-- **The Selected card.** The package at the cursor, its version change, and
-  where it is tracked.
-- **The activity line.** What macup is doing now. Once the checks answer, it
-  counts the plugins checked and the outdated packages, then names each
-  plugin that failed or timed out, such as
-  `Checked 5 plugins, 5 outdated. 1 failed: pnpm.` While an install runs it
-  opens into a drawer that shows the plugin's own output.
+From the top down, the dashboard has a top bar, the folder tabs, the package
+card and the Actions row. While you hold `Alt`, or while Shortcuts is on, the
+shortcuts bar shows at the foot as well.
 
-A table longer than the terminal scrolls only when the cursor would leave the
-view, and keeps two rows in view above and below the cursor. Its top rule then
-says which rows show, such as `12–30 of 214`.
+## The top bar
 
-The drawer follows the newest output until you scroll it. Press `alt+o` to
-open it, press `alt+o` again to scroll it with the same keys that move the
-cursor, and press `alt+o` a third time to close it. While it is scrolled back, it holds its
-place as output arrives, its last row counts the lines that arrived since, such
-as `↓ 12 new lines`, and `end` returns it to the newest line. It keeps the last 500 lines, and long lines wrap.
+The top bar starts with a breadcrumb that says where you are, such as
+`MACUP › 9 PLUGINS › BREW`, or `MACUP › 4 BUNDLES` on the `BUNDLES` tab. Its
+buttons follow, in this order:
+
+- Update macup, only while a newer macup is out.
+- Shortcuts keeps the shortcuts bar shown. The button is filled while it
+  is on. See [The shortcuts bar](#the-shortcuts-bar).
+- Refresh opens the Refresh menu: check every plugin again, or rescan for
+  new packages.
+- Doctor, System, Help and About open their
+  [windows](/docs/dashboard/windows).
+- `✕` quits. While a verb runs, it asks first, as every key that quits does,
+  and the question opens with Cancel in focus.
+
+A narrow terminal shows the buttons' keys alone, then drops buttons from the
+bar, Shortcuts first, so no button runs off the screen. `✕` always stays.
+
+## The folder tabs
+
+Under the top bar sit the tabs, drawn as folder tabs: an `ALL` tab, then one
+tab for each available plugin. The package card opens under the tab you are
+on. `tab` and `shift+tab` move between the tabs, and a click opens one. Where
+the tabs do not fit, `‹2` and `3›` at the ends count the hidden ones, and a
+click on a count scrolls the tabs.
+
+`+ BUNDLES` sits on its own at the right end, and opens the
+[bundles](/docs/dashboard/bundles) tab. While the package at the cursor has
+something to show and the Info card is not docked, an `INFO` tab follows it.
+
+A mark after a tab's name says how its check went: a spinner while it runs,
+`↓3` when three packages in its Tracked view have an update, and `✔` when every
+one is current. Xcode and System track nothing, so their mark counts every
+update they list, and the `ALL` tab's mark counts what Update all would update.
+A tab whose check failed or timed out shows no mark, and the activity line
+names it. While you hold `Alt`, each tab shows its key instead: `1` to `9`,
+`b` for `BUNDLES` and `I` for `INFO`.
+
+## The package card
+
+The package card holds one row for each package: its name, the installed
+version, the latest version when it is outdated, its pin, and its state. An
+outdated row ends its installed version with a `→`. The `ALL` tab adds a
+plugin column. A click on a row moves the cursor to it. The card's bottom edge
+says where the cursor is, such as `1 / 9`.
+
+The Display row at the top of the card holds, from left to right:
+
+- The Tracked and All installed segments. Tracked shows the packages the applist
+  tracks. All installed shows everything the plugin has installed, tracked or
+  not. A click switches between them, as `alt+a` does.
+- The subtype control, on a plugin with subtypes, such as Homebrew's
+  formulas and casks: `All`, then each subtype with its count. `alt+e` or a
+  click steps to the next, and each tab keeps its own choice.
+- The filter, as `✕ Filter: <text>` while you type one. A click on its `✕`
+  clears it.
+- The marks, as `✕ 2 selected` while rows are marked. A click on its `✕`
+  clears them.
+- The activity line, at the right end. Once the checks answer, it counts
+  the plugins checked and the outdated packages, then names each plugin that
+  failed or timed out, such as `Checked 5 plugins, 5 outdated. 1 failed: pnpm.`
+
+A table longer than the card scrolls only when the cursor would leave the view,
+and keeps two rows in view above and below the cursor. A scroll track on the
+card's right edge shows which rows are in view.
+
+`alt+I` docks the Info card beside the package card. It shows what the plugin
+says about the package at the cursor, under a folder tab `✕ INFO <name>`. A
+click on that `✕`, or `alt+I` again, closes it. Where the terminal is too
+narrow for it, the Info card floats over the list instead.
 
 Your tracked packages show at once, read from the applist. Every plugin is
 then checked in parallel, and each tab shows that it is checking until its
-plugin answers. While the first checks run, a loading card lists each
-plugin with a spinner, then the time its check took, and closes by itself
-once every plugin has answered. Escape closes it sooner.
+plugin answers. While the first checks run, a loading card lists each plugin
+with a spinner, then the time its check took, and closes by itself once every
+plugin has answered. Escape closes it sooner.
 
-The dashboard fits the terminal you give it. As the terminal gets smaller it
-drops table columns first, then the Selected card, then the tab badges. As it
-gets wider, the name and version columns grow to fit their longest entry, so
-a wide terminal shows each name and version whole.
+## The Actions row
 
-## When a panel has nothing to show
+Under the cards, one row of buttons acts on the tab. On a plugin's tab or the
+`ALL` tab, they are Rescan, Update all, Track (or Untrack in the Tracked view)
+and Update. On the `BUNDLES` tab, they are Rescan, Install bundle and Back out.
+Each button's fill says what it does: Update and Install bundle take the
+theme's good colour, Update all its warning colour, and Untrack and Back out
+its bad colour. A button that cannot act now is faint and takes no click, such
+as Track on a package already tracked, or Back out on a bundle the applist
+does not adopt.
 
-A view with nothing in it shows its state in the middle. A plain state is
-its title alone, in capitals. A problem is a small card in the state's colour,
-titled with the state, with the reason inside:
+While the Info card or the bundle card is docked, Rescan and Update all sit
+under the list, and the other buttons sit under the side card. While a verb
+runs with its window closed, its button shows a spinner, and a click on it
+opens the run window again.
 
-- **Checking.** The plugin has not answered yet. Its rows show at once from
-  the applist, and the tab fills in when the check lands.
-- **Nothing tracked.** The applist tracks no package for this plugin yet.
-  Press `alt+a` to see what is installed, or `alt+s` to search for something
-  to track.
-- **Not available.** The plugin's command is not on `PATH`. Install it, or
-  remove the plugin from the applist.
-- **Check failed.** The check ran and failed. The panel says what failed,
-  then the plugin's own message.
-- **Timed out.** The check took longer than its limit: 90 seconds for
-  Homebrew, whose check asks the network about every package, and 30 seconds
-  for every other plugin. A timed-out check is not a failure, and `alt+r`
-  checks it again.
-- **No updates available.** The System tab has nothing pending.
+While the shortcuts bar is hidden in a terminal that speaks the kitty
+keyboard protocol, the middle of the row says `Hint: hold down alt`, or
+`hold alt` where the buttons leave less room. Other terminals never report a
+held `Alt`, so the row asks for none there. On the
+`BUNDLES` tab, the activity line takes that place.
 
-The search, the filter and the output drawer say the same when they have
-nothing to show, such as `No results` or `No output yet`.
+## The shortcuts bar
+
+The shortcuts bar lists the keys that act now, under a `SHORTCUTS` pill. A
+click on a key presses it. It shows in two ways:
+
+- While you hold `Alt`, the bar draws over the bottom row, which is the
+  Actions row where it shows, and the row comes back when you let go. Nothing
+  else on the screen moves. Only a terminal that speaks the kitty keyboard
+  protocol reports a held `Alt`.
+- While Shortcuts is on, the bar keeps a row of its own under the Actions row,
+  and the table gives up one row for it. A click on Shortcuts in the top bar
+  turns it on or off.
+
+Shortcuts is on when the dashboard opens, and turns off once the terminal
+reports the kitty keyboard protocol, so a held `Alt` shows the bar there. In
+any other terminal it stays on. Once you click Shortcuts, the dashboard keeps
+your choice.
+
+See [Keys](/docs/dashboard/keys) for the keys the bar shows, and for the
+setting a Mac terminal needs to report `Alt`.
+
+## How the dashboard fits the terminal
+
+As the terminal gets smaller, the dashboard drops table columns first, then
+the Actions row, then the tab marks. Without the Actions row, Update and
+Update all move to the right end of the Display row, and the other actions
+stay on their keys and in the Actions menu. As the terminal gets wider, the
+name and version columns grow to fit their longest entry, so a wide terminal
+shows each name and version whole.
+
+## When a view has nothing to show
+
+A view with nothing in it shows its state in the middle. A plain state is its
+title alone, in capitals, on a muted pill:
+
+- `CHECKING…`: the plugin has not answered yet. Its rows show at once from the
+  applist, and the tab fills in when the check lands.
+- `NOTHING TRACKED`: the applist tracks no package for this plugin yet. Press
+  `alt+a` to see what is installed, or `alt+s` to search for something to
+  track.
+- `NOTHING INSTALLED`: the plugin has nothing installed, in the All installed
+  view.
+- `NO UPDATES AVAILABLE`: the System tab has nothing pending.
+- `NO MATCH`: the filter matches no row. The search shows `NO RESULTS` when it
+  finds nothing.
+- `NONE`: the `BUNDLES` tab has no bundle, and `NO PACKAGES` marks a bundle
+  with no packages.
+
+A problem is a small card in the state's colour, titled with the state, with
+the reason inside:
+
+- Not available: the plugin's command is not on `PATH`. Install it, or remove
+  the plugin from the applist.
+- Check failed: the check ran and failed. The card says what failed, then the
+  plugin's own message.
+- Timed out: the check took longer than its limit, 90 seconds for Homebrew,
+  whose check asks the network about every package, and 30 seconds for every
+  other plugin. A timed-out check is not a failure, and `alt+r` checks it
+  again.
+- A failed read of the applist, and bundles that fail to load, show their
+  error the same way.

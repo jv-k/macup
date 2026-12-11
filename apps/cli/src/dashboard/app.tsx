@@ -100,6 +100,7 @@ import {
   type KeyEvent,
   type MouseEvent,
   RGBA,
+  type TerminalCapabilities,
   TextAttributes,
 } from '@opentui/core';
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
@@ -110,9 +111,9 @@ import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
 import {
-  ALT_HINT,
   type ActionButton,
   actionButtonCells,
+  altHint,
   bundleButtons,
   middleCells,
   packageButtons,
@@ -138,6 +139,7 @@ import { sgrColor } from './colors';
 import { CrumbBar } from './crumb-bar';
 import {
   ActionsMenu,
+  QuitDialog,
   SelfUpdateDialog,
   SkipSetupDialog,
   UninstallDialog,
@@ -278,6 +280,8 @@ import {
 } from './window-lines';
 import {
   AboutWindow,
+  BAR_Z,
+  BarShown,
   FloatingWindow,
   LoadingCard,
   type LoadingLine,
@@ -779,6 +783,35 @@ function useRunLog(session: DashboardSession): {
   return { said, start, stop };
 }
 
+/**
+ * The Shortcuts toggle (layout H), the press that flips it, and whether Alt
+ * can be held. A held Alt shows the shortcuts bar only over the kitty
+ * keyboard protocol, so Shortcuts starts on, and turns off once the terminal
+ * reports the protocol, which it can do after the first frame. Once the
+ * person presses Shortcuts, their choice stands and no report changes it.
+ */
+function useShortcuts(): {
+  readonly on: boolean;
+  readonly press: () => void;
+  readonly holdsAlt: boolean;
+} {
+  const renderer = useRenderer();
+  const [kitty, setKitty] = useState(() => renderer.capabilities?.kitty_keyboard === true);
+  const [chosen, setChosen] = useState<boolean | undefined>();
+  useEffect(() => {
+    const heard = (capabilities: TerminalCapabilities | null) => {
+      if (capabilities?.kitty_keyboard === true) setKitty(true);
+    };
+    heard(renderer.capabilities);
+    renderer.on('capabilities', heard);
+    return () => {
+      renderer.off('capabilities', heard);
+    };
+  }, [renderer]);
+  const on = chosen ?? !kitty;
+  return { on, press: () => setChosen(!on), holdsAlt: kitty };
+}
+
 /** The whole dashboard surface. */
 export function Dashboard({
   tabs: firstTabs,
@@ -863,7 +896,7 @@ export function Dashboard({
         /** The rows Update updates, or undefined for Update all. */
         readonly rows?: readonly Row[];
       }
-    | { readonly kind: 'confirm-self-update'; readonly focus: 0 | 1 }
+    | { readonly kind: 'confirm-self-update' | 'confirm-quit'; readonly focus: 0 | 1 }
     | { readonly kind: 'confirm-uninstall'; readonly rows: readonly Row[]; readonly focus: 0 | 1 }
     | undefined
   >();
@@ -873,8 +906,11 @@ export function Dashboard({
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
   // The Shortcuts toggle (layout H): while it is on, the shortcuts bar stays
-  // shown. While it is off, the bar shows only while Alt is held.
-  const [shortcutsOn, setShortcutsOn] = useState(true);
+  // shown in a row of its own. While it is off, the bar draws over the bottom
+  // row only while Alt is held. It starts off only where Alt can be held.
+  const shortcuts = useShortcuts();
+  const shortcutsOn = shortcuts.on;
+  const barShown = shortcutsOn || alt;
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -931,7 +967,7 @@ export function Dashboard({
   const wizardTurns =
     openWizard !== undefined &&
     (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
-  const fit = fitView(width, height);
+  const fit = fitView(width, height, shortcutsOn);
   // The rows a view in the table's place has, as the search results and the bundles tab are.
   const place = placeRows(fit);
   // The cards' contents sit inside their border and padding.
@@ -1071,6 +1107,7 @@ export function Dashboard({
     width,
     height,
     search.overlay !== undefined || (onBundles && !fit.actions),
+    shortcutsOn,
   );
   // An Update of two or more packages lists them at the run window's top,
   // each with how it stands (#718 follow-up).
@@ -1278,7 +1315,23 @@ export function Dashboard({
       ? uninstall()
       : dialog?.kind === 'confirm-self-update'
         ? selfUpdate()
-        : updateAll();
+        : dialog?.kind === 'confirm-quit'
+          ? quit()
+          : updateAll();
+  // The one rule for every way to quit, the top bar's close button and each
+  // key the Key map gives the quit action: quit at once while no verb runs.
+  // While a verb runs, ask first, with the focus on Cancel, and quit once the
+  // question is open (layout H). The question takes the menus' place.
+  const quit = () => {
+    if (running === undefined || dialog?.kind === 'confirm-quit') return onQuit();
+    setMenu(undefined);
+    setRefreshMenu(undefined);
+    setDialog({ kind: 'confirm-quit', focus: 1 });
+  };
+  // Once the verb ends, nothing is left to ask about, so its question closes.
+  useEffect(() => {
+    if (running === undefined) setDialog((now) => (now?.kind === 'confirm-quit' ? undefined : now));
+  }, [running]);
 
   // Clear the filter, and put the table's cursor on its first row.
   const clearFilter = () => {
@@ -1334,34 +1387,38 @@ export function Dashboard({
     shownWindow === undefined ? setInfoShown(false) : setShownWindow(undefined);
 
   // What the Dashboard shows that decides what its keys do (`keymap.ts`).
-  // The window on top takes the keys before anything under it.
+  // The window on top takes the keys before anything under it, and the Quit
+  // question takes them before every window, since any of them can be open
+  // while a verb runs.
   const modal: Modal | undefined =
-    openWizard !== undefined
-      ? { kind: 'wizard', wizard: openWizard }
-      : openRescan !== undefined
-        ? { kind: 'rescan', rescan: openRescan }
-        : onTop !== undefined
-          ? {
-              kind: 'window',
-              window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
-            }
-          : search.overlay !== undefined
-            ? { kind: 'overlay', overlay: search.overlay }
-            : previewing !== undefined
-              ? {
-                  kind: 'preview',
-                  verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
-                  shows: previewing.step === 'preview',
-                }
-              : menu !== undefined
-                ? { kind: 'actions' }
-                : refreshMenu !== undefined
-                  ? { kind: 'refresh' }
-                  : dialog !== undefined
-                    ? { kind: dialog.kind }
-                    : confirming !== undefined
-                      ? { kind: 'confirm' }
-                      : undefined;
+    dialog?.kind === 'confirm-quit'
+      ? { kind: dialog.kind }
+      : openWizard !== undefined
+        ? { kind: 'wizard', wizard: openWizard }
+        : openRescan !== undefined
+          ? { kind: 'rescan', rescan: openRescan }
+          : onTop !== undefined
+            ? {
+                kind: 'window',
+                window: { id: onTop, checking: doctorState.step === 'running', done: runDone },
+              }
+            : search.overlay !== undefined
+              ? { kind: 'overlay', overlay: search.overlay }
+              : previewing !== undefined
+                ? {
+                    kind: 'preview',
+                    verb: previewing.step === 'preview' ? previewing.preview.verb : previewing.verb,
+                    shows: previewing.step === 'preview',
+                  }
+                : menu !== undefined
+                  ? { kind: 'actions' }
+                  : refreshMenu !== undefined
+                    ? { kind: 'refresh' }
+                    : dialog !== undefined
+                      ? { kind: dialog.kind }
+                      : confirming !== undefined
+                        ? { kind: 'confirm' }
+                        : undefined;
   const mode: Mode = {
     ...(modal === undefined ? {} : { modal }),
     output: runVerb !== undefined,
@@ -1392,7 +1449,7 @@ export function Dashboard({
   const dispatch = (action: Action, key: KeyEvent) => {
     switch (action.kind) {
       case 'quit':
-        return onQuit();
+        return quit();
       case 'open-window':
         return openWindow(action.window);
       case 'close-window':
@@ -1645,7 +1702,7 @@ export function Dashboard({
   const sideCells = bundleDocked ? bundleCardCells(content) : infoDocked ? infoCells(width) : 0;
   const sideRoom = docked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
-  const tableFit = docked ? fitView(width - sideRoom, height) : fit;
+  const tableFit = docked ? fitView(width - sideRoom, height, shortcutsOn) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
   // cells to the table while the sidebar is open.
   const columns = tableFit.columns.filter(
@@ -1882,7 +1939,8 @@ export function Dashboard({
     pressButton(button.key);
   };
   // The row's middle: the activity line on BUNDLES, which has no Display row,
-  // and elsewhere the hint to hold Alt while the shortcuts bar is hidden.
+  // and elsewhere the hint to hold Alt while the shortcuts bar is hidden, in
+  // a terminal where a held Alt shows it.
   const actionsMiddle = onBundles ? (
     windowSays ? null : (
       <ActivityLine
@@ -1892,9 +1950,9 @@ export function Dashboard({
         colors={theme}
       />
     )
-  ) : shortcutsOn || alt || actionMiddle < visualWidth(ALT_HINT) ? null : (
+  ) : barShown || !shortcuts.holdsAlt || altHint(actionMiddle) === '' ? null : (
     <text wrapMode="none" fg={theme.muted}>
-      {ALT_HINT}
+      {altHint(actionMiddle)}
     </text>
   );
 
@@ -2206,7 +2264,17 @@ export function Dashboard({
     </>
   );
 
-  return (
+  const hintLine = (
+    <HintLine
+      hints={hints}
+      width={inner}
+      roundPills={roundPills}
+      colors={theme}
+      onPress={pressHint}
+    />
+  );
+
+  const dashboard = (
     <box
       width="100%"
       height="100%"
@@ -2251,8 +2319,8 @@ export function Dashboard({
               // is not one outside the search results that closes them.
               if (cap === SHORTCUTS) {
                 event.stopPropagation();
-                setShortcutsOn((on) => !on);
-              } else if (cap === GLYPHS.close) onQuit();
+                shortcuts.press();
+              } else if (cap === GLYPHS.close) quit();
               else pressButton(cap);
             },
           }))}
@@ -2298,18 +2366,26 @@ export function Dashboard({
             colors={theme}
           />
         )}
-        {shortcutsOn || alt ? (
-          <HintLine
-            hints={hints}
-            width={inner}
-            roundPills={roundPills}
-            colors={theme}
-            onPress={pressHint}
-          />
-        ) : (
-          <box height={HINT_ROWS} flexShrink={0} />
-        )}
+        {shortcutsOn ? hintLine : null}
       </box>
+      {barShown && !shortcutsOn ? (
+        // Shortcuts is off, so Alt draws the bar over the bottom row and
+        // nothing under it moves.
+        <box
+          position="absolute"
+          left={0}
+          top={height - HINT_ROWS}
+          width={width}
+          height={HINT_ROWS}
+          zIndex={BAR_Z}
+          paddingLeft={SCREEN_PADDING}
+          paddingRight={SCREEN_PADDING}
+          backgroundColor={theme.screen ?? RGBA.defaultBackground()}
+          shouldFill
+        >
+          {hintLine}
+        </box>
+      ) : null}
       {openWizard !== undefined && firstRun !== undefined ? (
         <>
           <WizardWindow
@@ -2427,6 +2503,16 @@ export function Dashboard({
           onYes={updateAll}
           onNo={() => setDialog(undefined)}
         />
+      ) : dialog?.kind === 'confirm-quit' && running !== undefined ? (
+        <QuitDialog
+          doing={RUNNING[running]}
+          focus={dialog.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={quit}
+          onNo={() => setDialog(undefined)}
+        />
       ) : dialog?.kind === 'confirm-all' ? (
         <UpdateAllDialog
           rows={outdated}
@@ -2444,4 +2530,6 @@ export function Dashboard({
       )}
     </box>
   );
+  // A window with live hints reads whether the bar shows, to leave its row out of the backdrop.
+  return <BarShown.Provider value={barShown}>{dashboard}</BarShown.Provider>;
 }

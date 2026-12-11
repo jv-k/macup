@@ -17,6 +17,7 @@ import {
   pressAlt,
   renderDashboard,
   toBundle,
+  toggleShortcuts,
 } from './harness';
 
 /** The Actions row: the row that holds Rescan. */
@@ -161,13 +162,14 @@ describe('the Actions row (layout H)', () => {
   // while it is hidden, and a BUNDLES row that puts the hint where its
   // activity line goes.
   it('shows the hint to hold Alt while Shortcuts is off, and the activity line there on BUNDLES', async () => {
-    const view = await renderDashboard(120, 40, BUNDLED);
+    // Over the kitty protocol, where a held Alt shows the bar, so Shortcuts starts off.
+    const view = await renderDashboard(120, 40, { ...BUNDLED, kitty: true });
     try {
       await view.answer();
-      expect(actionsRow(view)).not.toContain('Hint: hold down alt');
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
       expect(actionsRow(view)).toContain('Hint: hold down alt');
+      await toggleShortcuts(view);
+      expect(actionsRow(view)).not.toContain('Hint');
+      await toggleShortcuts(view);
       await openTab(view, TAB.bundles);
       await view.answer();
       expect(actionsRow(view)).not.toContain('Hint');

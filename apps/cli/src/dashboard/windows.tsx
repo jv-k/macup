@@ -25,7 +25,7 @@
  */
 
 import { type ColorInput, type MouseEvent, RGBA, TextAttributes } from '@opentui/core';
-import type { ReactNode } from 'react';
+import { type ReactNode, createContext, useContext } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import {
@@ -88,6 +88,26 @@ export const WINDOW_Z = 20;
 /** The layers a window takes from {@link WINDOW_Z} up: its backdrop, its shadow and its card. */
 export const WINDOW_LAYERS = 3;
 
+/**
+ * The layer the Quit question draws from, above the windows, since it can
+ * open over any of them while a verb runs. Its backdrop then dims the window
+ * under it and takes a click on that window as Cancel.
+ */
+export const QUESTION_Z = WINDOW_Z + WINDOW_LAYERS;
+
+/**
+ * The layer the shortcuts bar draws on over the bottom row while Alt is held,
+ * above the windows and the Quit question, so a window that reaches the
+ * bottom row, or its shadow, does not hide the keys it takes.
+ */
+export const BAR_Z = QUESTION_Z + WINDOW_LAYERS;
+
+/**
+ * Whether the shortcuts bar shows. While it is hidden, the bottom row is the
+ * Actions row, so a window with live hints dims that row as well.
+ */
+export const BarShown = createContext(true);
+
 /** How much of the Dashboard's colour the backdrop takes away, from 0 to 1. */
 const BACKDROP_ALPHA = 0.6;
 
@@ -107,8 +127,8 @@ function seeThrough(colors: Palette, alpha: number): RGBA | undefined {
  * closes the window on a click, the shadow, then the window's card, with a
  * `✕` in its top edge near the right end that closes it too (layout H). A
  * `footer` sits in its bottom edge at the same inset, as a pager's button and
- * place do. With `hintsLive`, the backdrop stops above the bottom bar, so a click on a hint
- * runs its key as it does on the Dashboard. A window that `stays` keeps open
+ * place do. With `hintsLive`, the backdrop stops above the shortcuts bar while it shows, so a
+ * click on a hint runs its key as it does on the Dashboard. A window that `stays` keeps open
  * on a click outside it, and closes only through its keys and its `✕`.
  */
 export function FloatingWindow({
@@ -119,6 +139,7 @@ export function FloatingWindow({
   mouse,
   hintsLive = false,
   stays = false,
+  z = WINDOW_Z,
   footer,
   colors,
   onClose,
@@ -135,11 +156,14 @@ export function FloatingWindow({
   hintsLive?: boolean;
   /** Whether a click on the backdrop leaves the window open. */
   stays?: boolean;
+  /** The layer the backdrop draws on, with the shadow and the card above it. */
+  z?: number;
   colors: Palette;
   /** Closes the window, as esc does. */
   onClose: () => void;
   children: ReactNode;
 }): ReactNode {
+  const live = useContext(BarShown) && hintsLive;
   const dim = seeThrough(colors, BACKDROP_ALPHA);
   // A window flush with the Dashboard card covers it to the edge, so it casts no shadow.
   const shadow = box.flush === true ? undefined : seeThrough(colors, SHADOW_ALPHA);
@@ -150,8 +174,8 @@ export function FloatingWindow({
         left={0}
         top={0}
         width={screen.width}
-        height={Math.max(0, screen.height - (hintsLive ? HINT_ROWS : 0))}
-        zIndex={WINDOW_Z}
+        height={Math.max(0, screen.height - (live ? HINT_ROWS : 0))}
+        zIndex={z}
         {...(dim === undefined ? {} : { backgroundColor: dim })}
         onMouseDown={(event: MouseEvent) => {
           event.stopPropagation();
@@ -165,7 +189,7 @@ export function FloatingWindow({
           top={box.top + SHADOW_OFFSET_ROWS}
           width={box.width}
           height={box.height}
-          zIndex={WINDOW_Z + 1}
+          zIndex={z + 1}
           backgroundColor={shadow}
         />
       )}
@@ -175,7 +199,7 @@ export function FloatingWindow({
         top={box.top}
         width={box.width}
         height={box.height}
-        zIndex={WINDOW_Z + WINDOW_LAYERS - 1}
+        zIndex={z + WINDOW_LAYERS - 1}
         backgroundColor={colors.panel ?? RGBA.defaultBackground()}
         shouldFill
         flexDirection="column"

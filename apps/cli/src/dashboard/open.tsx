@@ -37,6 +37,7 @@ import type { LaunchOptions } from '../cli/launch-dashboard';
 import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import { type SelfUpdateOptions, runSelfUpdate, runningCopy } from '../commands/self-update';
+import { NoTerminalExecRunner } from '../exec/no-terminal';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
@@ -67,7 +68,12 @@ function everyPluginDisabled(deps: CliDeps): boolean {
 }
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
-export async function openDashboard(deps: CliDeps, options: LaunchOptions = {}): Promise<void> {
+export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): Promise<void> {
+  // No command the dashboard runs may take the terminal: a sudo inside one
+  // fails at once rather than asking over the screen. sudo itself keeps it,
+  // for the one password check on the normal screen (ADR 0101, #718).
+  const exec = new NoTerminalExecRunner(cli.exec);
+  const deps: CliDeps = { ...cli, exec, pluginContext: { ...cli.pluginContext, exec } };
   // Read before the store loads, which never writes a missing applist.
   const paths = deps.resolvePaths();
   const existing = existsSync(paths.applistPath);

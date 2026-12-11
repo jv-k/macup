@@ -109,10 +109,11 @@ const appstore: Plugin = {
       outdated: true,
       info: true,
     },
-    // `mas uninstall` removes from /Applications, which needs root. The host
-    // runs the verb's commands as `sudo -n` (ADR 0040, ADR 0075), so the
-    // verb runs only `mas uninstall`.
-    elevates: ['uninstall'],
+    // mas 7 needs root to install, update and uninstall an app: each writes
+    // to /Applications. The host asks for the password once, then runs each
+    // verb's commands as `sudo -n` (ADR 0040, ADR 0075, ADR 0101), so mas
+    // never asks for it itself.
+    elevates: ['install', 'update', 'uninstall'],
   },
 
   /** @throws {@link ErrPluginUnavailable} when `mas` is not on PATH. */
@@ -148,7 +149,7 @@ const appstore: Plugin = {
   /**
    * Run `mas uninstall <id>` for each ref, never with the mas dry-run flag:
    * a dry run prints the command and calls nothing (ADR 0040). It never
-   * calls `sudo` itself; the host wraps the verb.
+   * calls `sudo` itself; the host wraps the verb, as it does install and update.
    * @throws ErrMutateFailed naming every ref that failed, a ref with no Adam ID among them.
    */
   async uninstall(

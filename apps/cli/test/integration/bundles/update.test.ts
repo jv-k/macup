@@ -158,7 +158,9 @@ describe('bundle update (#346)', () => {
     await box.bundle('dev', body);
     const machine = new MachineRunner(setup);
 
-    const result = await update(machine);
+    // mas 7 updates an app as root (ADR 0101), so the run holds the
+    // authorization `bundle update` asks for. brew ignores it.
+    const result = await update(machine, {}, { elevation: { granted: true } });
 
     expect(outcomes(result.upgrade)).toEqual(upgraded);
     expect(result.withheld.flatMap((w) => w.pinnedBlocked.map((s) => s.ref.name))).toEqual(held);

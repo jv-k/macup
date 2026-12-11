@@ -1492,7 +1492,7 @@ export function Dashboard({
   // shared. A new pill style draws at once. Where a flag or a variable
   // outranks the value, the window says the change shows once it is gone.
   const changePreference = (key: (typeof PREFERENCE_KEYS)[number], step: 1 | -1) => {
-    const by = outrankedBy(key, preferences.outranked);
+    const by = outrankedBy(key, preferences.outranked)?.by;
     const done = (error: string | undefined) => {
       settingWrite.current = false;
       setPreferenceValues(session.preferences());

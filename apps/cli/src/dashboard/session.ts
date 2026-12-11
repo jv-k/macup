@@ -136,10 +136,10 @@ import type {
   PluginContext,
   SearchResult,
 } from '../plugins/types';
-import { useRoundPills } from '../runtime';
+import { pillsVariable, useRoundPills } from '../runtime';
 import * as log from '../ui/log';
 import { StreamSink } from '../ui/stream-sink';
-import type { PillStyle } from '../ui/theme';
+import { DEFAULT_PILLS, type PillStyle } from '../ui/theme';
 import { type BackendCheck, isProblem, problemText } from './checks';
 import type { RescanOutcome } from './rescan';
 import {
@@ -461,7 +461,7 @@ const SETTING_REPORT: Readonly<Record<PluginSetting, string>> = {
 };
 
 /** A preference change as the exit report says it: the applist key and its new value. */
-const PREFERENCE_REPORT = (change: PreferenceChange): string =>
+const preferenceReport = (change: PreferenceChange): string =>
   change.key === 'pills'
     ? `Set ui.pills to ${change.value}`
     : `Set notify to ${change.value ? 'on' : 'off'}`;
@@ -731,8 +731,7 @@ export class DashboardSession {
 
   /** The pill style `MACUP_PILLS` holds for this run, which outranks the applist's (ADR 0064). */
   pillsVariable(): PillStyle | undefined {
-    const style = this.deps.env?.MACUP_PILLS?.toLowerCase();
-    return style === 'round' || style === 'square' ? style : undefined;
+    return pillsVariable(this.deps.env ?? {});
   }
 
   /**
@@ -744,8 +743,8 @@ export class DashboardSession {
     return this.read(
       writePreference(this.deps.store, change).then((result): PreferenceResult => {
         if (!result.saved) return { saved: false, error: errorMessage(result.error) };
-        if (result.changed) this.settingWrites.push(PREFERENCE_REPORT(change));
-        const pills = this.deps.store.uiPills() ?? 'auto';
+        if (result.changed) this.settingWrites.push(preferenceReport(change));
+        const pills = this.deps.store.uiPills() ?? DEFAULT_PILLS;
         return { saved: true, roundPills: useRoundPills(this.deps.env ?? {}, pills) };
       }),
     );

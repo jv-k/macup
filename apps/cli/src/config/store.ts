@@ -379,6 +379,15 @@ function ensureSeq(doc: Document, key: SeqKey): YAMLSeq {
 }
 
 /**
+ * Give `doc` a map to hold keys where it has none. A new or comments-only
+ * file parses with no contents, and a map made through the document carries
+ * its schema, which `setIn` needs to build a nested block.
+ */
+function asMap(doc: Document): void {
+  if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+}
+
+/**
  * Read/write access to one applist, and the only sanctioned path for mutating
  * it. Three guarantees callers depend on, all of them earned the hard way:
  *
@@ -873,7 +882,7 @@ export class ConfigStore {
    */
   setUiPills(style: PillStyle): void {
     const doc = this.requireDoc();
-    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+    asMap(doc);
     doc.setIn(['ui', 'pills'], style);
   }
 
@@ -889,7 +898,7 @@ export class ConfigStore {
    */
   setNotify(on: boolean): void {
     const doc = this.requireDoc();
-    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+    asMap(doc);
     doc.set('notify', on);
   }
 
@@ -906,9 +915,7 @@ export class ConfigStore {
    */
   disablePlugins(ids: readonly string[]): { changed: string[]; unchanged: string[] } {
     const doc = this.requireDoc();
-    // A new or comments-only file parses with no contents. A map made through
-    // the document carries its schema, which `setIn` needs to build `plugins`.
-    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+    asMap(doc);
     let list = doc.getIn(['plugins', 'disabled']);
     const listed = new Set(this.disabledPlugins());
     const changed: string[] = [];

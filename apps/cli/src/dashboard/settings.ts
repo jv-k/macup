@@ -62,24 +62,34 @@ export type SettingsStatus =
   /** The last change saved, and shows once the flag or the variable that outranks it is gone. */
   | { readonly kind: 'outranked'; readonly by: string };
 
-/** The setting `step` places after `setting` in the window's order, wrapping at the ends. */
-export function stepSetting(setting: PluginSetting, step: 1 | -1): PluginSetting {
-  const at = PLUGIN_SETTINGS.indexOf(setting);
-  const count = PLUGIN_SETTINGS.length;
-  return PLUGIN_SETTINGS[(at + step + count) % count] as PluginSetting;
+/** The value `step` places after `value` in `list`, wrapping at the ends. */
+function stepIn<T>(list: readonly T[], value: T, step: 1 | -1): T {
+  const at = list.indexOf(value);
+  return list[(at + step + list.length) % list.length] as T;
 }
+
+/** The setting `step` places after `setting` in the window's order, wrapping at the ends. */
+export const stepSetting = (setting: PluginSetting, step: 1 | -1): PluginSetting =>
+  stepIn(PLUGIN_SETTINGS, setting, step);
 
 /** The pill style `step` places after `style`, wrapping at the ends. */
-export function stepPills(style: PillStyle, step: 1 | -1): PillStyle {
-  const at = PILL_STYLES.indexOf(style);
-  const count = PILL_STYLES.length;
-  return PILL_STYLES[(at + step + count) % count] as PillStyle;
-}
+export const stepPills = (style: PillStyle, step: 1 | -1): PillStyle =>
+  stepIn(PILL_STYLES, style, step);
 
-/** What outranks preference `key` for this run, as its row names it. */
-export function outrankedBy(key: keyof Preferences, outranked: Outranked): string | undefined {
-  if (key === 'theme' && outranked.theme !== undefined) return '--theme';
-  if (key === 'pills' && outranked.pills !== undefined) return 'MACUP_PILLS';
+/**
+ * What outranks preference `key` for this run, where something does: the
+ * flag or the variable, and the value it holds, as the row's note names it.
+ */
+export function outrankedBy(
+  key: keyof Preferences,
+  outranked: Outranked,
+): { readonly by: string; readonly holds: string } | undefined {
+  if (key === 'theme' && outranked.theme !== undefined) {
+    return { by: '--theme', holds: THEME_LABELS[outranked.theme] };
+  }
+  if (key === 'pills' && outranked.pills !== undefined) {
+    return { by: 'MACUP_PILLS', holds: outranked.pills };
+  }
   return undefined;
 }
 
@@ -132,17 +142,6 @@ function preferenceChoices(key: keyof Preferences, values: PreferenceValues): Li
   }
 }
 
-/** What holds preference `key` for this run, where something outranks the applist. */
-function outrankText(key: keyof Preferences, outranked: Outranked): string | undefined {
-  if (key === 'theme' && outranked.theme !== undefined) {
-    return `--theme sets ${THEME_LABELS[outranked.theme]} for this run`;
-  }
-  if (key === 'pills' && outranked.pills !== undefined) {
-    return `MACUP_PILLS sets ${outranked.pills} for this run`;
-  }
-  return undefined;
-}
-
 /**
  * The window's lines for the plugins' `rows` and the `preferences`, with the
  * cursor on the row at `cursor`, counting the plugins first and then the
@@ -162,7 +161,8 @@ export function settingsLines(
     ...PREFERENCE_KEYS.map((key) => visualWidth(PREFERENCE_LABELS[key])),
   );
   const gap = { text: spaces(LABEL_GAP) };
-  // The cursor's mark and the row's name, padded to the name column.
+  // Every row's name pads to one column, so the plugins' and the
+  // preferences' choices start at the same cell.
   const head = (name: string, here: boolean): LineRun[] => [
     { text: `${here ? GLYPHS.cursor : ' '} `, role: 'accent' },
     {
@@ -182,7 +182,8 @@ export function settingsLines(
     ],
   );
   const preference = (key: keyof Preferences): ViewLine[] => {
-    const note = outrankText(key, preferences.outranked);
+    const outrank = outrankedBy(key, preferences.outranked);
+    const note = outrank && `${outrank.by} sets ${outrank.holds} for this run`;
     return [
       [
         ...head(PREFERENCE_LABELS[key], rows.length + PREFERENCE_KEYS.indexOf(key) === cursor),

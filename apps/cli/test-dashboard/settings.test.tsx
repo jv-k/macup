@@ -6,6 +6,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { act } from 'react';
+import { parse } from 'yaml';
 import { GLYPHS } from '../src/ui/theme';
 import {
   APPLIST,
@@ -183,15 +184,16 @@ const rowOf = (view: View, label: string): string =>
 async function settingsOnPreference(view: View, row: number): Promise<void> {
   await view.answer();
   await pressAlt(view, ',');
-  // Nine plugins come first.
-  for (let i = 0; i < 9 + row; i++) await view.press(() => view.mockInput.pressArrow('down'));
+  // The plugins come first.
+  const plugins = view.session.settings().length;
+  for (let i = 0; i < plugins + row; i++) await view.press(() => view.mockInput.pressArrow('down'));
 }
 
 describe('the Appearance and Notifications sections (#698)', () => {
-  // Catches a pill style or notify that Settings does not write, a write that
-  // drops the applist's comments, and pill ends that wait for a restart.
+  // Catches a pill style or notify that Settings does not write, and pill
+  // ends that wait for a restart.
   it('steps the pill style and notify, writes each, and draws the new pill ends at once', async () => {
-    const view = await renderDashboard(140, 40, { applist: `# my tools\n${APPLIST}` });
+    const view = await renderDashboard(140, 40);
     try {
       await settingsOnPreference(view, 1);
       expect(rowOf(view, 'Pill style')).toMatch(/● auto .*default/);
@@ -200,14 +202,14 @@ describe('the Appearance and Notifications sections (#698)', () => {
       await stepRight(view);
       await stepRight(view);
       expect(rowOf(view, 'Pill style')).toMatch(/● square .*in the applist/);
-      expect(await view.applist()).toMatch(/# my tools\n[\s\S]*ui:\n {2}pills: square\n/);
+      expect(parse(await view.applist())).toMatchObject({ ui: { pills: 'square' } });
       expect(frame(view)).not.toContain(GLYPHS.pillLeft);
 
       await view.press(() => view.mockInput.pressArrow('down'));
       expect(rowOf(view, 'Notify')).toMatch(/● Off .*default/);
       await stepRight(view);
       expect(rowOf(view, 'Notify')).toMatch(/● On .*in the applist/);
-      expect(await view.applist()).toContain('notify: true\n');
+      expect(parse(await view.applist())).toMatchObject({ notify: true });
     } finally {
       await view.dispose();
     }
@@ -277,12 +279,18 @@ describe('the Appearance and Notifications sections (#698)', () => {
   // Catches a failed write that the window shows as done, or a theme left
   // on screen that the applist does not hold.
   it.each([
-    { row: 0, label: 'Theme', before: 'Monokai Modern →  default' },
-    { row: 1, label: 'Pill style', before: '● auto' },
+    { row: 0, label: 'Theme', before: 'Monokai Modern →  default', options: {} },
+    {
+      row: 0,
+      label: 'Theme',
+      before: 'Monokai Modern →  default',
+      options: { themeFromFlag: true },
+    },
+    { row: 1, label: 'Pill style', before: '● auto', options: {} },
   ])(
     'shows why the $label did not save, and leaves it as it was',
-    async ({ row, label, before }) => {
-      const view = await renderDashboard(140, 40);
+    async ({ row, label, before, options }) => {
+      const view = await renderDashboard(140, 40, options);
       try {
         view.store.save = async () => {
           throw new Error('EACCES: permission denied');

@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { type PreferenceChange, writePreference } from '../../../src/plugins/operations';
 import { writeApplistStore } from '../../fixtures/applist-store';
 
@@ -22,10 +23,16 @@ afterEach(async () => {
 describe('writePreference', () => {
   // Catches a write that loses the person's comments, puts the key in the
   // wrong place, or leaves the change staged but unsaved.
-  it.each<[PreferenceChange, RegExp]>([
-    [{ key: 'pills', value: 'square' }, /ui:\n {2}theme: nord # my pick\n {2}pills: square\n/],
-    [{ key: 'notify', value: true }, /\nnotify: true\n/],
-    [{ key: 'notify', value: false }, /\nnotify: false\n/],
+  it.each<[PreferenceChange, unknown]>([
+    [{ key: 'pills', value: 'square' }, { ui: { theme: 'nord', pills: 'square' } }],
+    [
+      { key: 'notify', value: true },
+      { ui: { theme: 'nord' }, notify: true },
+    ],
+    [
+      { key: 'notify', value: false },
+      { ui: { theme: 'nord' }, notify: false },
+    ],
   ])('writes %o and keeps the comments', async (change, written) => {
     const store = await writeApplistStore(
       dir,
@@ -36,6 +43,7 @@ describe('writePreference', () => {
     const text = await readFile(join(dir, 'applist.yaml'), 'utf8');
     expect(text).toContain('# my tools');
     expect(text).toContain('# the compiler');
-    expect(text).toMatch(written);
+    expect(text).toContain('# my pick');
+    expect(parse(text)).toEqual({ version: 1, npm: ['typescript'], ...(written as object) });
   });
 });

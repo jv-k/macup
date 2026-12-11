@@ -24,7 +24,7 @@
 import type { ApplistKey } from '../config/schema';
 import type { ConfigStore, SaveResult } from '../config/store';
 import { ErrAmbiguousPackage, ErrInfoFailed, ErrMutateFailed, type MutateFailure } from '../errors';
-import { DEFAULT_THEME, type PillStyle, type ThemeName } from '../ui/theme';
+import { DEFAULT_PILLS, DEFAULT_THEME, type PillStyle, type ThemeName } from '../ui/theme';
 import { ElevatedExecRunner, type Elevation, declinedMessage, elevates } from './elevation';
 import { boundFailureText, boundedFailureMessage } from './helpers';
 import { type DryRanPlugin, type FailedPlugin, type RanPlugin, dryRan } from './plugin-run';
@@ -1269,7 +1269,7 @@ export function preferences(
   const pills = store.uiPills();
   return {
     theme: { value: theme ?? DEFAULT_THEME, set: theme !== undefined },
-    pills: { value: pills ?? 'auto', set: pills !== undefined },
+    pills: { value: pills ?? DEFAULT_PILLS, set: pills !== undefined },
     notify: { value: store.notify(), set: store.hasNotify() },
   };
 }

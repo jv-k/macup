@@ -660,6 +660,9 @@ export const PILL_STYLES = ['auto', 'round', 'square'] as const;
 /** @see {@link PILL_STYLES} */
 export type PillStyle = (typeof PILL_STYLES)[number];
 
+/** The pill style a run uses when neither `MACUP_PILLS` nor the applist names one. */
+export const DEFAULT_PILLS: PillStyle = 'auto';
+
 // The run's theme, pill style and colour depth: module state like the colour
 // decision, set once at startup from the flag, the applist and the
 // environment, read on every paint.

@@ -5407,9 +5407,9 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │ ❯   macOS Sequoi…  sys╭─ Skip setup ───────  ✕  ─╮         ↓ Outdated      │ 
- │ ╭─ Set up macup 1 / 5 │  Skip setup?             │───────────────  ✕  ─╮   │ 
- │ │                     │                          │                     │   │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮   │ 
+ │ │                     │  Skip setup?             │                     │   │ 
  │ │  Applist  ~/applist.│                          │                     │   │ 
  │ │                     │   Skip setup    Cancel   │                     │   │ 
  │ ╰─────────────────────╰──────────────────────────╯─────────────────────╯   │ 
@@ -5422,8 +5422,7 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 9  │ ❯   macOS Sequoi…  sys╭─ Skip setup ─────── ⟨✕⟩ ─╮         ↓ Outdated      │ 
-10  │ ╭─ Set up macup 1 / 5 │  Skip setup?             │─────────────── ⟨✕⟩ ─╮   │ 
+10  │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS                                              y Skip setup  n Cancel 
 "
@@ -5441,10 +5440,9 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  5 more rows the same as the one above
- │                                           ╭─ Skip setup ───────  ✕  ─╮                                             │ 
- │                     ╭─ Set up macup 1 / 5 │  Skip setup?             │───────────────  ✕  ─╮                       │ 
- │                     │                     │                          │                     │                       │ 
+  6 more rows the same as the one above
+ │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                       │ 
+ │                     │                     │  Skip setup?             │                     │                       │ 
  │                     │  Applist  ~/applist.│                          │                     │                       │ 
  │                     │                     │   Skip setup    Cancel   │                     │                       │ 
  │                     ╰─────────────────────╰──────────────────────────╯─────────────────────╯                       │ 
@@ -5457,8 +5455,7 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-17  │                                           ╭─ Skip setup ─────── ⟨✕⟩ ─╮                                             │ 
-18  │                     ╭─ Set up macup 1 / 5 │  Skip setup?             │─────────────── ⟨✕⟩ ─╮                       │ 
+18  │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS                                                                                      y Skip setup  n Cancel 
 "
@@ -5476,10 +5473,9 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  15 more rows the same as the one above
- │                                                                                   ╭─ Skip setup ───────  ✕  ─╮                                                                                     │ 
- │                                                             ╭─ Set up macup 1 / 5 │  Skip setup?             │───────────────  ✕  ─╮                                                               │ 
- │                                                             │                     │                          │                     │                                                               │ 
+  16 more rows the same as the one above
+ │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                                                               │ 
+ │                                                             │                     │  Skip setup?             │                     │                                                               │ 
  │                                                             │  Applist  ~/applist.│                          │                     │                                                               │ 
  │                                                             │                     │   Skip setup    Cancel   │                     │                                                               │ 
  │                                                             ╰─────────────────────╰──────────────────────────╯─────────────────────╯                                                               │ 
@@ -5492,8 +5488,7 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-27  │                                                                                   ╭─ Skip setup ─────── ⟨✕⟩ ─╮                                                                                     │ 
-28  │                                                             ╭─ Set up macup 1 / 5 │  Skip setup?             │─────────────── ⟨✕⟩ ─╮                                                               │ 
+28  │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                                      y Skip setup  n Cancel 
 "

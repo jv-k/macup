@@ -64,6 +64,17 @@ describe('authorizeOnNormalScreen', () => {
     ]);
   });
 
+  // Catches a line that names the system for an install by the system
+  // plugin, which installs one macOS update and not the system.
+  it.each([
+    ['update', 'To update the system, please enter your password.'],
+    ['install', 'To install with system, please enter your password.'],
+  ] as const)('names what the %s by the system plugin needs root for', async (verb, line) => {
+    const { steps, deps, screen } = recorder(false);
+    await authorizeOnNormalScreen(screen, [systemPlugin], verb, deps);
+    expect(steps).toContain(`print ${line}`);
+  });
+
   it.each([
     ['no backend needs root for the verb', [npmPlugin], false, undefined, []],
     ['sudo already holds credentials', [systemPlugin], true, { granted: true }, ['sudo -n -v']],

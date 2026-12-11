@@ -58,8 +58,10 @@ export async function authorizeOnNormalScreen(
   await screen.suspend();
   try {
     const ids = needs.map((p) => p.manifest.id).join(', ');
-    // The system plugin alone reads as the system, and other plugins by name.
-    const what = ids === 'system' ? 'the system' : `with ${ids}`;
+    // An update by the system plugin alone reads as the system, and the rest
+    // name their plugins, so installing one macOS update does not read as
+    // installing the system.
+    const what = ids === 'system' && verb === 'update' ? 'the system' : `with ${ids}`;
     deps.print(`To ${DOING[verb]} ${what}, please enter your password.`);
     return await run(true);
   } finally {

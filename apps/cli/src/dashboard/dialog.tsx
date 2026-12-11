@@ -58,8 +58,11 @@ import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-
 import { type Screen, altCapCells, contentBox, windowInner, windowTitleCells } from './size';
 import { FloatingWindow } from './windows';
 
-/** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
-const DIALOG_FRAME_ROWS = 4;
+/** Rows the dialog holds besides its list: the question, a blank row and the buttons. */
+const DIALOG_FRAME_ROWS = 3;
+
+/** Rows a list takes past its lines: the blank row between it and the question. */
+const DIALOG_LIST_GAP = 1;
 
 /** What Update all's dialog lists for each package: its name, plugin and versions. */
 const packageCells = (row: Row): readonly string[] => {
@@ -155,7 +158,7 @@ function ConfirmDialog({
     ) + DIALOG_BUTTON_GAP;
   const box = contentBox(
     Math.max(windowTitleCells(title), visualWidth(question), buttons, ...lines.map(visualWidth)),
-    lines.length + DIALOG_FRAME_ROWS,
+    (lines.length === 0 ? 0 : lines.length + DIALOG_LIST_GAP) + DIALOG_FRAME_ROWS,
     screen,
   );
   const inner = windowInner(box);
@@ -171,7 +174,7 @@ function ConfirmDialog({
       <text wrapMode="none" fg={colors.text} attributes={TextAttributes.BOLD}>
         {fitWords(question, inner).trimEnd()}
       </text>
-      <text>{spaces(inner)}</text>
+      {lines.length === 0 ? null : <text>{spaces(inner)}</text>}
       {lines.map((line) => (
         <text key={line} wrapMode="none" fg={colors.muted}>
           {fitWords(line, inner).padEnd(inner)}

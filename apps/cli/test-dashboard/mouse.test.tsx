@@ -183,7 +183,7 @@ describe('the mouse', () => {
       // A click on Untrack asks first, as t does.
       const untrack = locate(view, 'Untrack 1 package');
       await gesture(view, (m) => m.click(untrack.x, untrack.y));
-      expect(view.captureCharFrame()).toContain('Untrack git? Nothing is uninstalled.');
+      expect(view.captureCharFrame()).toContain('Untrack git?');
       await view.pressEscape();
 
       // u inside the menu updates the row.

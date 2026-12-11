@@ -233,7 +233,7 @@ describe('bundles tab', () => {
       // Escape closes the loading card, then BUNDLES is the last tab (#446).
       await view.pressEscape();
       await view.press(() => view.mockInput.pressTab({ shift: true }));
-      expect(view.captureCharFrame()).toContain('Reading bundles');
+      expect(view.captureCharFrame()).toContain('READING BUNDLES…');
 
       await view.answer();
       const rows = listLines(view).filter((l) => /built-in/.test(l));

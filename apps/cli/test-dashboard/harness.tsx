@@ -197,7 +197,7 @@ const hex = (color: RGBA): string => {
  * to bottom. Text that crosses no style change is one run. Throws when the
  * frame does not hold `text`, so a test fails on the text and not on a style.
  */
-function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
+export function styleOf(frame: CapturedFrame, text: string): StyleRun[] {
   for (const line of frame.lines) {
     const start = line.spans
       .map((s) => s.text)

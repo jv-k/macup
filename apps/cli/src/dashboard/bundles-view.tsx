@@ -226,52 +226,30 @@ export function HeadLine<Id extends string>({
 }
 
 /** The tab's state while the read runs. */
-export const reading = (spinner: string): BlankState => ({
-  glyph: spinner,
-  role: 'muted',
-  title: 'Reading bundles',
-  why: 'Reading the bundle definitions, the cache and state.yaml.',
+export const READING: BlankState = { title: `Reading bundles${GLYPHS.ellipsis}` };
+
+/**
+ * The tab's state when the read of the applist, the bundle definitions or
+ * state.yaml did not finish. It can show while a verb runs, when the tab
+ * reads nothing again, so it offers no retry (#479).
+ */
+export const readFailed = (reason: string): BlankState => ({
+  title: 'Could not read bundles',
+  problem: { role: 'bad', reason },
 });
 
 /**
- * The tab's state when the read did not finish. It can show while a verb
- * runs, when the tab reads nothing again, so it offers no retry (#479).
+ * The tab's state when it lists no bundle (#687). It names no bundle source,
+ * so it stays true for a build with no starter bundles.
  */
-export const readFailed = (reason: string): BlankState => ({
-  glyph: GLYPHS.error,
-  role: 'bad',
-  title: 'Could not read bundles',
-  why: reason,
-});
-
-/** The tab's state when no bundle is defined or adopted. */
-export const NO_BUNDLES: BlankState = {
-  glyph: GLYPHS.info,
-  role: 'muted',
-  title: 'No bundles',
-  why: 'No bundle is defined inline, in the bundles directory or in the cache, and the applist adopts none.',
-};
+export const NO_BUNDLES: BlankState = { title: 'None' };
 
 /** The bundle card's package list when its bundle holds no package. */
-export const NO_PACKAGES: BlankState = {
-  glyph: GLYPHS.info,
-  role: 'muted',
-  title: 'No packages',
-  why: 'This bundle resolves to no package.',
-  next: 'Go back to the bundle list.',
-};
+export const NO_PACKAGES: BlankState = { title: 'No packages' };
 
 /** The tab's state while the plan for `verb` on bundle `name` runs. */
-export const planning = (
-  verb: BundlePreview['verb'],
-  name: string,
-  spinner: string,
-): BlankState => ({
-  glyph: spinner,
-  role: 'muted',
-  title: `Planning ${PREVIEW_ACTION[verb].toLowerCase()} ${name}`,
-  why: 'Resolving the bundle and checking each plugin. Nothing runs until you confirm it.',
-  next: 'Cancel to drop the plan.',
+export const planning = (verb: BundlePreview['verb'], name: string): BlankState => ({
+  title: `Planning ${PREVIEW_ACTION[verb].toLowerCase()} ${name}${GLYPHS.ellipsis}`,
 });
 
 /**
@@ -285,7 +263,6 @@ export function BundleTabBody({
   first,
   rows,
   width,
-  spinner,
   colors,
   onPress,
 }: {
@@ -294,14 +271,13 @@ export function BundleTabBody({
   first: number;
   rows: number;
   width: number;
-  spinner: string;
   colors: Palette;
   onPress: (index: number) => void;
 }): ReactNode {
   const blank = (state: BlankState) => (
-    <Blank state={state} rows={rows} width={width} indent={ROW_MARKER} colors={colors} />
+    <Blank state={state} rows={rows} width={width} colors={colors} />
   );
-  if (load.step === 'idle' || load.step === 'loading') return blank(reading(spinner));
+  if (load.step === 'idle' || load.step === 'loading') return blank(READING);
   if (load.step === 'failed') return blank(readFailed(load.reason));
   if (view.rows.length === 0) return blank(NO_BUNDLES);
   const columns = fitColumns(BUNDLE_COLUMNS, BUNDLE_DROP, width);
@@ -402,24 +378,16 @@ export function BundlePreviewBody({
   state,
   rows,
   width,
-  spinner,
   colors,
 }: {
   state: BundleActionState;
   rows: number;
   width: number;
-  spinner: string;
   colors: Palette;
 }): ReactNode {
   if (state.step === 'planning') {
     return (
-      <Blank
-        state={planning(state.verb, state.name, spinner)}
-        rows={rows}
-        width={width}
-        indent={ROW_MARKER}
-        colors={colors}
-      />
+      <Blank state={planning(state.verb, state.name)} rows={rows} width={width} colors={colors} />
     );
   }
   return <LinesView lines={state.lines} top={state.top} rows={rows} colors={colors} />;

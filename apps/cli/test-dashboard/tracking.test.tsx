@@ -73,7 +73,7 @@ describe('tracking from the full list', () => {
 
       expect(filtered).toMatchSnapshot();
       expect(cleared).toBe(table);
-      expect(view.captureCharFrame()).toContain('No package matches "zzz"');
+      expect(view.captureCharFrame()).toContain('NO MATCH');
     } finally {
       await view.dispose();
     }
@@ -115,7 +115,7 @@ describe('tracking from the full list', () => {
       expect(view.captureCharFrame()).toContain('─ Untrack finished ─');
       await view.pressEscape();
 
-      expect(asked).toContain('! Untrack typescript? Nothing is uninstalled.');
+      expect(asked).toContain('! Untrack typescript?');
       expect(cancelled).toBe(before);
       expect(await view.applist()).not.toContain('typescript');
       expect(view.captureCharFrame()).toMatch(/Tracked 0 +All installed/);

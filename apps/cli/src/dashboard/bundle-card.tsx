@@ -176,13 +176,7 @@ export function BundleCard({
           <text> </text>
           <HeadLine columns={columns} heads={PACKAGE_HEADS} colors={colors} />
           {row.packages.length === 0 ? (
-            <Blank
-              state={NO_PACKAGES}
-              rows={page}
-              width={width}
-              indent={ROW_MARKER}
-              colors={colors}
-            />
+            <Blank state={NO_PACKAGES} rows={page} width={width} colors={colors} />
           ) : (
             row.packages
               .slice(first, first + page)

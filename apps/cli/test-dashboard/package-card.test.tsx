@@ -119,7 +119,7 @@ describe('the package card (layout H)', () => {
       await pressAlt(view, 't');
 
       const row = displayRow(view);
-      expect(row).toContain('! Untrack typescript? Nothing is uninstalled.');
+      expect(row).toContain('! Untrack typescript?');
       expect(row).not.toContain('Tracked');
     } finally {
       await view.dispose();

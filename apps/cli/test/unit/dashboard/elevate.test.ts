@@ -58,7 +58,7 @@ describe('authorizeOnNormalScreen', () => {
     expect(steps).toEqual([
       'sudo -n -v',
       'suspend',
-      expect.stringMatching(/^print Updating with system needs root\. Enter your password/),
+      'print To update the system, please enter your password.',
       'sudo -v',
       'resume',
     ]);

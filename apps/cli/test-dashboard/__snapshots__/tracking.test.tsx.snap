@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`tracking from the full list switches a tab to everything installed on alt+a, with a bullet on the tracked rows, and back 1`] = `
-"  MACUP  9 PLUGINS  BREW                     Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  BREW        Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮            ╭───────────╮╭──────╮    
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
@@ -29,7 +29,7 @@ exports[`tracking from the full list switches a tab to everything installed on a
 `;
 
 exports[`tracking from the full list filters the table at once as you type, shows the filter in the header, and Escape clears it 1`] = `
-"  MACUP  9 PLUGINS  ALL                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮     ╭───────────╮╭──────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─────┴───────────┴┴──────┴──╮ 

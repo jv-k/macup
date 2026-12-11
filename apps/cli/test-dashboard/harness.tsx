@@ -72,7 +72,7 @@ import { buildTabs } from '../src/dashboard/tabs';
 import { themeSaver } from '../src/dashboard/theme-cycle';
 import { type FixtureEntry, FixtureExecRunner, loadFixtures } from '../src/exec/fixtures';
 import { StreamingExecRunner } from '../src/exec/streaming';
-import { BUILTIN_PLUGINS, buildRegistry } from '../src/plugins/registry';
+import { BUILTIN_PLUGINS, buildRegistry, splitDisabled } from '../src/plugins/registry';
 import type { ExecResult, ExecRunOptions, ExecRunner, Plugin } from '../src/plugins/types';
 import { DEFAULT_THEME, GLYPHS, THEMES, type ThemeName } from '../src/ui/theme';
 import { writeApplistStore } from '../test/fixtures/applist-store';
@@ -451,7 +451,7 @@ export async function renderDashboard(width: number, height: number, options: Re
     onPath: BUILTIN_PLUGINS.flatMap((p) => p.manifest.requires),
   });
   const runner = new GatedRunner(fixtures, options.hang ?? [], options.missing ?? []);
-  const registry = buildRegistry(BUILTIN_PLUGINS, {
+  const available = buildRegistry(BUILTIN_PLUGINS, {
     platform: 'darwin',
     onPath: (bin) => fixtures.onPath(bin),
   });
@@ -460,6 +460,8 @@ export async function renderDashboard(width: number, height: number, options: Re
     ? new ConfigStore({ applistPath, backupDir: join(dir, 'backups') })
     : await writeApplistStore(dir, options.applist ?? APPLIST);
   if (options.firstRun) await store.load();
+  // As bootstrap splits it: a plugin the applist disables has no tab (ADR 0099).
+  const registry = splitDisabled(available, store.disabledPlugins(), 'darwin').enabled;
   const env = {
     XDG_CONFIG_HOME: join(dir, 'config'),
     XDG_STATE_HOME: join(dir, 'state'),
@@ -549,6 +551,8 @@ export async function renderDashboard(width: number, height: number, options: Re
   };
   const session = new GatedSession({
     plugins: registry,
+    // Every built-in is on the fake PATH, so Settings lists each one Available.
+    supported: available.map((plugin) => ({ plugin, available: true })),
     exec: streaming,
     signal,
     store,
@@ -636,6 +640,8 @@ export async function renderDashboard(width: number, height: number, options: Re
     /** How many times About's Star on GitHub button was pressed. */
     starPresses: () => starPresses,
     session,
+    /** The store the session writes, so a test can make its save fail. */
+    store,
     /** Let every hung command answer from now on. */
     unhang() {
       runner.unhang();

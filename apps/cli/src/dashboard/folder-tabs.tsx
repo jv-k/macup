@@ -7,7 +7,11 @@
  * The plugin tabs sit on the left. Those that do not fit are counted as
  * `‹N` and `N›` at the ends, and a click on a count opens the nearest
  * hidden tab, so the tabs scroll. `+ BUNDLES` sits on its own at the right
- * end, and an INFO tab follows it while Info is available.
+ * end, and an INFO tab follows it while Info is available. While the applist
+ * disables any plugin, a plain note before `+ BUNDLES` counts them, as
+ * `+ 2 disabled`, and a click on it opens Settings (ADR 0099). The note
+ * shows only where every plugin tab fits beside it, so it drops before any
+ * tab does and never hides a count.
  * A tab's marker follows its label (`rows.ts`, `tabMark`), and a tab whose
  * check still runs shows the spinner as its marker. While Alt is held, each
  * tab shows its key before its label: `1` to `9`, `b` for BUNDLES and `I`
@@ -101,9 +105,11 @@ export function FolderTabs({
   title,
   filter,
   info,
+  disabled = 0,
   colors,
   onOpen,
   onInfo,
+  onDisabled,
 }: {
   tabs: readonly Tab[];
   marks: readonly (TabMark | undefined)[];
@@ -120,8 +126,12 @@ export function FolderTabs({
   /** A filter after the title, which takes only the room the tabs leave it. */
   filter?: string | undefined;
   info: boolean;
+  /** How many plugins the applist disables, which the note counts. None when absent. */
+  disabled?: number;
   colors: Palette;
   onOpen: (index: number) => void;
+  /** The press on the note, which opens Settings. */
+  onDisabled?: () => void;
   /** The press on the INFO tab, with the click, which it may keep from the screen behind the tabs. */
   onInfo: (event: MouseEvent) => void;
 }): ReactNode {
@@ -159,6 +169,16 @@ export function FolderTabs({
     GROUP_GAP,
     width - 2 * EDGE_END - visualWidth(before) - tabCells - rightCells,
   );
+  // The note keeps a gap from the tabs and from `+ BUNDLES`, and shows only
+  // where every plugin tab does.
+  const noteText = disabled > 0 ? `+ ${disabled} disabled` : '';
+  const note =
+    noteText !== '' &&
+    fit.start === 0 &&
+    fit.end === left.length &&
+    between >= visualWidth(noteText) + 2 * GROUP_GAP
+      ? noteText
+      : '';
   // The package card is the focused card, so its edge takes the accent colour.
   const edge = borderColor(true, colors);
   const sideColor = (f: Face) => (f.index === selected ? edge : colors.muted);
@@ -238,8 +258,15 @@ export function FolderTabs({
           </text>
         )}
         <text wrapMode="none" flexShrink={0}>
-          {spaces(Math.max(0, between - visualWidth(after)))}
+          {spaces(
+            Math.max(0, between - visualWidth(after) - (note === '' ? 0 : visualWidth(note) + 1)),
+          )}
         </text>
+        {note === '' ? null : (
+          <text wrapMode="none" flexShrink={0} fg={colors.muted} onMouseDown={onDisabled}>
+            {`${note} `}
+          </text>
+        )}
         {right.map(face)}
       </box>
       <text wrapMode="none" fg={edge}>

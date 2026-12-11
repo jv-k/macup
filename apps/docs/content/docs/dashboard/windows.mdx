@@ -1,11 +1,11 @@
 ---
 title: Windows
-description: Doctor, System, Help, About and the run window, the floating windows of the dashboard.
+description: Doctor, System, Settings, Help, About and the run window, the floating windows of the dashboard.
 ---
 
 # Windows
 
-Doctor, System, Help, About and the run window open in floating windows: cards
+Doctor, System, Settings, Help, About and the run window open in floating windows: cards
 centred over the dashboard, with a shadow and the dashboard dimmed behind
 them. `esc`, `q`, the `✕` in a window's top edge or a click outside a window
 closes it, and only the top window takes keys. A window takes no filter text,
@@ -21,6 +21,17 @@ while you hold `Alt` or while Shortcuts is on.
 - System (`alt+S`) lists the machine's facts: macOS, the model and chip,
   memory, free disk, the shell, the macup version, and the version of each
   plugin.
+- Settings (`alt+,`) lists every plugin macOS supports, each with one of
+  three settings: Enabled, Not in all, or Disabled. `↑↓` move between the
+  plugins, and `←→` change the setting at the cursor. Each change writes the
+  applist at once, as `macup plugins disable` and `enable` do. Not in all
+  lists the plugin under `skip.all`, so `macup all` and Update all on the
+  `ALL` tab leave it out, and its tab stays. Disabled lists it under
+  `plugins.disabled`: its tab goes, and nothing checks it. A plugin whose
+  command is not on `PATH` says `not available` beside its setting, and you
+  can still change it. While a verb runs, the settings cannot change, and the
+  window says so. A write that fails shows its error in the window, and the
+  setting stays as it was. `q` closes Settings, as `esc` does.
 - Help (`alt+?`) starts with a few paragraphs about macup and how the keys
   work, then lists every key, grouped as the key map groups them.
 - About (`alt+A`) shows macup's version, its author, its homepage and its

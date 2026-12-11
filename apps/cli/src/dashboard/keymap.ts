@@ -51,6 +51,7 @@
 
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { type ScrollMove, scrollMove } from '../ui/scroll-keys';
+import { GLYPHS } from '../ui/theme';
 import type { ActionId } from './actions';
 import { PREVIEW_ACTION, PREVIEW_CONFIRM } from './bundle-preview';
 import type { CursorStep } from './bundles';
@@ -175,10 +176,18 @@ export type Tab =
 
 /**
  * A floating window (#446). The loading card opens by itself, the run window
- * with a verb or on Alt with o (layout H), and Info on I below the width its
- * sidebar needs (#497).
+ * with a verb or on Alt with o (layout H), Info on I below the width its
+ * sidebar needs (#497), and Settings on Alt with `,` (ADR 0099).
  */
-export type WindowId = 'loading' | 'doctor' | 'system' | 'help' | 'about' | 'run' | 'info';
+export type WindowId =
+  | 'loading'
+  | 'doctor'
+  | 'system'
+  | 'help'
+  | 'about'
+  | 'settings'
+  | 'run'
+  | 'info';
 
 /** The windows a key or a top bar button opens. */
 export type OpenableWindow = Exclude<WindowId, 'loading' | 'run' | 'info'>;
@@ -191,6 +200,11 @@ export interface OpenWindow {
   /** Whether the run has finished, which y needs to copy its output. */
   readonly done?: boolean;
 }
+
+/** The keys of the Settings window (ADR 0099): move between its plugins, and step a plugin's setting. */
+type SettingsAction =
+  | { readonly kind: 'settings-move'; readonly step: 1 | -1 }
+  | { readonly kind: 'settings-step'; readonly step: 1 | -1 };
 
 /** A modal layer: each holds every key it does not take but Ctrl-C. */
 export type Modal =
@@ -244,6 +258,7 @@ export type Action =
   | { readonly kind: 'info' }
   /** y in a finished run window: copy its output to the clipboard. */
   | { readonly kind: 'copy' }
+  | SettingsAction
   /** s in About, or its Star on GitHub button: open macup's GitHub page (#564). */
   | { readonly kind: 'star' }
   /** Alt with o: open the run window on the last verb's output (layout H). */
@@ -431,6 +446,8 @@ const openWindow = (mode: Mode): OpenWindow | undefined =>
 /** Whether the window on top is the run window while its verb still runs. */
 const following = (mode: Mode): boolean =>
   openWindow(mode)?.id === 'run' && openWindow(mode)?.done !== true;
+/** Whether the window on top is Settings (ADR 0099). */
+const settingsOpen = (mode: Mode): boolean => openWindow(mode)?.id === 'settings';
 /** Whether the window on top pages its lines: Doctor, Help and the run window. */
 const pages = (mode: Mode): boolean =>
   ['doctor', 'help', 'run'].includes(openWindow(mode)?.id ?? '');
@@ -463,6 +480,11 @@ const HELP = {
     group: 'Select',
     keys: 'type backspace',
     says: 'Filter the table by name as you type, and take a character off it',
+  },
+  setting: {
+    group: 'Select',
+    keys: `${GLYPHS.left}${GLYPHS.right}`,
+    says: 'Change the setting of the plugin at the cursor, in Settings',
   },
   update: { group: 'Act', keys: altCap('u'), says: 'Update' },
   updateAll: { group: 'Act', keys: altCap('U'), says: 'Update all outdated' },
@@ -515,6 +537,11 @@ const HELP = {
     says: 'Show the version, the author and the homepage',
   },
   star: { group: 'Windows', keys: 's', says: 'Star macup on GitHub, in About' },
+  settings: {
+    group: 'Windows',
+    keys: altCap(','),
+    says: 'Settings: turn a plugin off, or leave it out of all',
+  },
   help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;
 
@@ -602,7 +629,13 @@ export const BUTTON_KEYS = {
  * The keys that open each window with Alt, which its top bar button sends
  * when clicked (#446). Capitals, so a, s and d keep their own keys.
  */
-export const WINDOW_KEYS = { doctor: 'D', system: 'S', help: '?', about: 'A' } as const;
+export const WINDOW_KEYS = {
+  doctor: 'D',
+  system: 'S',
+  help: '?',
+  about: 'A',
+  settings: ',',
+} as const;
 
 /**
  * The key that shows or hides the Info sidebar with Alt, which the INFO tab
@@ -1115,6 +1148,7 @@ const BINDINGS: readonly Binding[] = [
       [WINDOW_KEYS.doctor, 'doctor', HELP.doctor, { word: 'Doctor', drop: 4 }],
       [WINDOW_KEYS.system, 'system', HELP.system, { word: 'System', drop: 3 }],
       [WINDOW_KEYS.about, 'about', HELP.about, undefined],
+      [WINDOW_KEYS.settings, 'settings', HELP.settings, { word: 'Settings', drop: 9 }],
     ] as const
   ).map(
     ([key, window, help, hint]): Binding => ({
@@ -1259,6 +1293,39 @@ const BINDINGS: readonly Binding[] = [
     live: (mode) => openWindow(mode)?.id === 'info',
     action: () => ({ kind: 'close-window' }),
     help: HELP.info,
+  },
+  // Settings (ADR 0099): the arrows move between its plugins, and left and
+  // right step the setting at the cursor. A setting changes only
+  // while no verb runs, and the window says why.
+  {
+    layer: 'window',
+    takes: moves('row-down'),
+    live: settingsOpen,
+    action: () => ({ kind: 'settings-move', step: 1 }),
+    hint: { cap: ARROW_KEYS, word: 'Move', drop: 2 },
+    help: HELP.row,
+  },
+  {
+    layer: 'window',
+    takes: moves('row-up'),
+    live: settingsOpen,
+    action: () => ({ kind: 'settings-move', step: -1 }),
+    help: HELP.row,
+  },
+  {
+    layer: 'window',
+    takes: named('right'),
+    live: (mode) => settingsOpen(mode) && idle(mode),
+    action: () => ({ kind: 'settings-step', step: 1 }),
+    hint: { cap: `${GLYPHS.left}${GLYPHS.right}`, word: 'Change' },
+    help: HELP.setting,
+  },
+  {
+    layer: 'window',
+    takes: named('left'),
+    live: (mode) => settingsOpen(mode) && idle(mode),
+    action: () => ({ kind: 'settings-step', step: -1 }),
+    help: HELP.setting,
   },
   {
     layer: 'window',

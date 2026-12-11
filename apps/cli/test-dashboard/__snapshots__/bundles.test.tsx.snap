@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`bundles tab lists each bundle with its source, counts and status, beside the card for the bundle at the cursor 1`] = `
-"  MACUP  10 BUNDLES                                                                                                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  10 BUNDLES                                                                                              Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
     ╭────────╮╭─────────╮╭─────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                   ╭───────────╮       ╭───────────────╮                                                         
     │ ALL ↓4 ││ BREW ↓1 ││ NPM ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                │ + BUNDLES │       │ ✕ INFO  stack │                                                         
  ╭──┴────────┴┴─────────┴┴─────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Bundles ─────────╯           ╰──╮ ╭──╯               ╰───────────────────────────────────────────────────────╮ 
@@ -30,12 +30,12 @@ exports[`bundles tab lists each bundle with its source, counts and status, besid
  │                                                                                                                       │ │                                                                          │ 
  ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ ╰──────────────────────────────────────────────────────────────────────────╯ 
           Rescan                         ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo.                                               ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+S System       alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  alt+c Theme  ↑↓ Move  enter Open  type Filter  alt+i Install  alt+u Update  alt+x Back out  alt+r Check  alt+I Info  alt+D Doctor  alt+, Settings     alt+? Help  alt+q Quit 
 "
 `;
 
 exports[`bundles tab moves the cursor into the card on Enter, opens the Actions menu with no Info entry on Enter there, and goes back on Escape 1`] = `
-"  MACUP  10 BUNDLES                           Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  10 BUNDLES              Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
     ╭────────╮╭─────────╮╭─────╮                ╭───────────╮       ╭───────────────╮                                   
     │ ALL ↓4 ││ BREW ↓1 ││ NPM │ 7›             │ + BUNDLES │       │ ✕ INFO  stack │                                   
  ╭──┴────────┴┴─────────┴┴─────┴─ Bundles ──────╯           ╰──╮ ╭──╯               ╰─────────────────────────────────╮ 
@@ -64,6 +64,6 @@ exports[`bundles tab moves the cursor into the card on Enter, opens the Actions 
  │                                                             │ │                                                    │ 
  ╰─────────────────────────────────────────────────────────────╯ ╰────────────────────────────────────────────────────╯ 
           Rescan           ! Checked 5 plugins, 4 outdated. 4…          ↓ Install bundle        ↩ Back out        
-  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+i Install          alt+? Help  alt+q Quit 
+  SHORTCUTS   tab Plugin  alt+c Theme  esc Back  ↑↓ Move  enter Actions  alt+, Settings         alt+? Help  alt+q Quit 
 "
 `;

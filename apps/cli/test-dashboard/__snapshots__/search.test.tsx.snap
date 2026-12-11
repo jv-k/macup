@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 1`] = `
-"  MACUP  9 PLUGINS  NPM                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮                  ╭───────────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ─────────┴───────────┴──╮ 
@@ -29,7 +29,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay searches the backend of the open tab and tracks the pick 2`] = `
-"  MACUP  9 PLUGINS  NPM                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮                       ╭───────────╮╭──────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›                    │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ──────────────┴───────────┴┴──────┴──╮ 
@@ -57,7 +57,7 @@ exports[`the search and track overlay searches the backend of the open tab and t
 `;
 
 exports[`the search and track overlay asks for a backend first on the ALL tab, then searches only that one 1`] = `
-"  MACUP  9 PLUGINS  ALL                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
     ╭────────╮╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮             ╭───────────╮    
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›          │ + BUNDLES │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴─ Search ────┴───────────┴──╮ 

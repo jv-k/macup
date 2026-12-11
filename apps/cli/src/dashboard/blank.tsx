@@ -11,7 +11,8 @@
  * told apart by colour alone.
  *
  * No state names a key (#479): a key hint shows only in the hint line and the
- * help.
+ * help. The one exception is the ALL tab with every plugin disabled, which
+ * names the key that opens Settings, the way to turn one on (ADR 0099).
  *
  * @module
  */
@@ -21,6 +22,7 @@ import type { ReactNode } from 'react';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
 import { type BackendCheck, type CheckProblem, isProblem } from './checks';
+import { WINDOW_KEYS, altCap } from './keymap';
 import {
   BLANK_CARD_MARGIN,
   BLANK_CARD_PADDING,
@@ -94,8 +96,7 @@ export function tableBlank(input: TableBlankInput): BlankState {
       title: 'Every plugin is disabled',
       problem: {
         role: 'muted',
-        reason:
-          'The applist turns every plugin off, so nothing is checked. Take a plugin out of plugins.disabled in the applist to turn it on.',
+        reason: `The applist turns every plugin off, so nothing is checked. Press ${altCap(WINDOW_KEYS.settings)} to open Settings and turn a plugin on.`,
       },
     };
   }

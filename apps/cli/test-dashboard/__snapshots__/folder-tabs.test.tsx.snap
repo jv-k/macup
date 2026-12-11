@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
-"  MACUP  9 PLUGINS  ALL                                          Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL                             Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮╭─────────╮╭──────────╮       ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ ││ XCODE ◐ ││ SYSTEM ◐ │       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮────┴───────────┴┴──────┴──╮ 
@@ -35,7 +35,7 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
 `;
 
 exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
-"  MACUP  9 PLUGINS  ALL                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL         Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮╭──────╮╭─────────╮╭─────────────╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ PNPM ◐ ││ PIP ◐ ││ GO ◐ ││ CARGO ◐ ││ APP STORE ◐ │ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴────────┴┴───────┴┴──────┴┴─────────┴┴─────────────┴──────────┴───────────┴┴──────┴──╮ 
@@ -79,7 +79,7 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
 `;
 
 exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
-"  MACUP  9 PLUGINS  ALL     Shortcuts    R    D   S   ?   A   ✕  
+"  MACUP  9 PLUGINS  ALL              R    D   S   ,   ?   A   ✕  
     ╭───────╮╭────────╮╭───────╮╭────────╮╭───────╮    ╭───────────╮╭──────╮    
  ╭─ Checking for updates ────────────────────────────────────────────  ✕  ─╮    
  │                                                                         │──╮ 
@@ -123,7 +123,7 @@ exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
 `;
 
 exports[`folder tabs draws the tabs in a short terminal (120x14) 1`] = `
-"  MACUP  9 PLUGINS  ALL        ╭─ Checking for updates ───────────────────  ✕  ─╮ System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL        ╭─ Checking for updates ───────────────────  ✕  ─╮Settings   Help   About   ✕  
     ╭───────╮╭────────╮╭───────╮╭─│                                                │╮          ╭───────────╮╭──────╮    
     │ ALL ◐ ││ BREW ◐ ││ NPM ◐ ││ │  Checked 0 / 9 plugins                         ││ 2›       │ + BUNDLES ││ INFO │    
  ╭──╯       ╰┴────────┴┴───────┴┴─│                                                │┴──────────┴───────────┴┴──────┴──╮ 

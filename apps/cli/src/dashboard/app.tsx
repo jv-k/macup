@@ -34,9 +34,9 @@
  *
  * Floating windows sit above it all (#446, `windows.tsx`): the loading card
  * while the first checks run, which closes by itself once every plugin has
- * answered, Doctor on D, System on S, About on A, Help on ?, and the run
- * window, which every verb opens with its output. The top bar's buttons open
- * Doctor, System and About too. Only the window on top takes keys, and esc,
+ * answered, Doctor on D, System on S, About on A, Help on ?, Settings on `,`,
+ * and the run window, which every verb opens with its output. The top bar's
+ * buttons open Doctor, System, Settings and About too. Only the window on top takes keys, and esc,
  * q or a click outside it closes it. The Actions menu on enter, and Update
  * all's and Uninstall's confirm dialogs, float on the same layer (#536,
  * `dialog.tsx`), and esc or a click outside closes them too. Inside the menu
@@ -82,6 +82,13 @@
  * them. Typing filters the table, or the bundle table, by a part of the name
  * at once (#331, #558): the filter shows in the card's header, Backspace
  * edits it, and Escape clears it.
+ *
+ * Settings lists every plugin this OS supports with its setting (ADR 0099):
+ * enabled, enabled and out of `all`, or disabled. The arrows step a setting,
+ * which the session writes to the applist at once, and the tabs, the rows
+ * and the badges follow it. A disabled plugin has no tab and no check, and
+ * the folder tabs count the disabled plugins. While a verb runs no setting
+ * changes, and a write that fails says why in the window.
  *
  * What each key does in each mode, and its hint, come from the key map
  * (`keymap.ts`, ADR 0091). The key handler sends each key through its
@@ -248,6 +255,7 @@ import {
   type VerbRequest,
   canRemove,
 } from './session';
+import { settingsLines, stepSetting } from './settings';
 import {
   type ColumnId,
   type ColumnWants,
@@ -287,6 +295,7 @@ import {
   type LoadingLine,
   type PagerStatus,
   PagerWindow,
+  SettingsWindow,
   SystemWindow,
   WindowButton,
   smallWindowWidth,
@@ -299,13 +308,11 @@ import { WizardWindow, useWizard } from './wizard-view';
 export interface DashboardProps {
   /** The tabs, in bar order. */
   readonly tabs: readonly Tab[];
-  /** The backends to check, in registry order: one tab each. */
-  readonly plugins: readonly Plugin[];
   /**
-   * Whether the applist disables every plugin this OS supports (ADR 0099), so
-   * the ALL tab says so rather than that nothing is tracked. False when absent.
+   * The backends to check as the Dashboard opens, in registry order: one tab
+   * each. Settings changes them through the session (ADR 0099).
    */
-  readonly everyDisabled?: boolean;
+  readonly plugins: readonly Plugin[];
   /** What the applist tracks, shown before any backend answers. */
   readonly tracked: readonly TrackedPackage[];
   /** Check one backend. Resolves with the outcome and never rejects. */
@@ -382,6 +389,7 @@ const WINDOW_BUTTONS = [
   ['Refresh', REFRESH_KEY],
   ['Doctor', WINDOW_KEYS.doctor],
   ['System', WINDOW_KEYS.system],
+  ['Settings', WINDOW_KEYS.settings],
   ['Help', WINDOW_KEYS.help],
   ['About', WINDOW_KEYS.about],
   [GLYPHS.close, GLYPHS.close],
@@ -390,8 +398,9 @@ const WINDOW_BUTTONS = [
 /**
  * The order a narrow top bar keeps its buttons in, the one kept longest
  * first: the close button stays, as the way out for a mouse, then Doctor,
- * then Update macup while it shows (ADR 0098). Refresh drops next to last
- * (#497, #677), and Shortcuts first, since Alt shows the shortcuts too.
+ * then Update macup while it shows (ADR 0098). Settings follows Help (ADR
+ * 0099). Refresh drops next to last (#497, #677), and Shortcuts first,
+ * since Alt shows the shortcuts too.
  */
 const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
   GLYPHS.close,
@@ -399,6 +408,7 @@ const WINDOW_BUTTONS_KEPT: readonly (typeof WINDOW_BUTTONS)[number][0][] = [
   SELF_UPDATE_LABEL,
   'System',
   'Help',
+  'Settings',
   'About',
   'Refresh',
   SHORTCUTS,
@@ -708,12 +718,18 @@ function ActivityLine({
   );
 }
 
+/** A checking state for each of `plugins`, by its id. */
+const allChecking = (plugins: readonly Plugin[]) =>
+  new Map(plugins.map((p): [string, BackendCheck] => [p.manifest.id, CHECKING]));
+
 /**
  * Every backend's check, started together, and a function that starts them
  * all again. A check that answers after a newer round started is dropped, so
  * a slow first answer never overwrites a fresh checking state. Each answer's
  * time since its round started, in milliseconds by `clock`, is kept for the
- * loading card.
+ * loading card. A plugin that Settings enables joins the round with a check
+ * of its own, and one it disables leaves it, so the others keep their
+ * answers (ADR 0099).
  */
 function useChecks(
   plugins: readonly Plugin[],
@@ -725,27 +741,46 @@ function useChecks(
   (fresh: ReadonlyMap<string, BackendCheck>) => void,
   ReadonlyMap<string, number>,
 ] {
-  const allChecking = useCallback(
-    () => new Map(plugins.map((p): [string, BackendCheck] => [p.manifest.id, CHECKING])),
-    [plugins],
-  );
-  const [checks, setChecks] = useState(allChecking);
+  const [checks, setChecks] = useState(() => allChecking(plugins));
   const [times, setTimes] = useState<ReadonlyMap<string, number>>(() => new Map());
   const round = useRef(0);
+  const started = useRef(0);
+  // The plugins checked now, which a check again reads.
+  const current = useRef(plugins);
+  const begin = useCallback(
+    (some: readonly Plugin[]) => {
+      const mine = round.current;
+      for (const plugin of some) {
+        void check(plugin).then((outcome) => {
+          // A plugin Settings disabled while its check ran keeps no answer.
+          if (round.current !== mine || !current.current.includes(plugin)) return;
+          setChecks((prev) => new Map(prev).set(plugin.manifest.id, outcome));
+          setTimes((prev) => new Map(prev).set(plugin.manifest.id, clock.now() - started.current));
+        });
+      }
+    },
+    [check, clock],
+  );
   const run = useCallback(() => {
-    const mine = ++round.current;
-    const started = clock.now();
-    setChecks(allChecking());
+    round.current += 1;
+    started.current = clock.now();
+    setChecks(allChecking(current.current));
     setTimes(new Map());
-    for (const plugin of plugins) {
-      void check(plugin).then((outcome) => {
-        if (round.current !== mine) return;
-        setChecks((prev) => new Map(prev).set(plugin.manifest.id, outcome));
-        setTimes((prev) => new Map(prev).set(plugin.manifest.id, clock.now() - started));
-      });
-    }
-  }, [plugins, check, allChecking, clock]);
+    begin(current.current);
+  }, [begin, clock]);
   useEffect(() => run(), [run]);
+  useEffect(() => {
+    const before = new Set(current.current.map((p) => p.manifest.id));
+    const now = new Set(plugins.map((p) => p.manifest.id));
+    current.current = plugins;
+    const joined = plugins.filter((p) => !before.has(p.manifest.id));
+    setChecks((prev) => {
+      const next = new Map([...prev].filter(([id]) => now.has(id)));
+      for (const [id, state] of allChecking(joined)) next.set(id, state);
+      return next;
+    });
+    begin(joined);
+  }, [plugins, begin]);
   // A verb's listing after it ran is the backend's check from then on.
   const mergeChecks = useCallback((fresh: ReadonlyMap<string, BackendCheck>) => {
     if (fresh.size > 0) setChecks((prev) => new Map([...prev, ...fresh]));
@@ -815,8 +850,7 @@ function useShortcuts(): {
 /** The whole dashboard surface. */
 export function Dashboard({
   tabs: firstTabs,
-  plugins,
-  everyDisabled = false,
+  plugins: firstPlugins,
   tracked: firstTracked,
   check,
   doctor: runDoctor,
@@ -836,6 +870,17 @@ export function Dashboard({
   const { width, height } = useTerminalDimensions();
   const { clock } = useRenderer();
   const [tabs, setTabs] = useState(firstTabs);
+  const [plugins, setPlugins] = useState(firstPlugins);
+  // Settings (ADR 0099): each plugin's setting as the applist holds it, the
+  // row at the window's cursor, and why the last change did not save.
+  const [settingRows, setSettingRows] = useState(() => session.settings());
+  const [settingsAt, setSettingsAt] = useState(0);
+  const [settingsError, setSettingsError] = useState<string | undefined>();
+  // Whether a change is still being written. A press meanwhile changes nothing.
+  const settingWrite = useRef(false);
+  // The applist disables every plugin this OS supports, so the ALL tab says so.
+  const everyDisabled =
+    settingRows.length > 0 && settingRows.every((row) => row.setting === 'disabled');
   const [tracked, setTracked] = useState(firstTracked);
   const [selected, setSelected] = useState(0);
   const [cursor, setCursor] = useState(0);
@@ -1350,12 +1395,48 @@ export function Dashboard({
   };
 
   // Open a window on top (#446). Doctor and System read the doctor's checks,
-  // which run the first time either opens.
+  // which run the first time either opens. Settings opens on the first
+  // plugin, with no error from the last time it was open.
   const openWindow = (id: WindowId) => {
     setShownWindow(id);
     setWindowTop(0);
     setFollowing(false);
     if ((id === 'doctor' || id === 'system') && doctorState.step === 'idle') runDoctorAgain();
+    if (id === 'settings') {
+      setSettingsAt(0);
+      setSettingsError(undefined);
+    }
+  };
+
+  // Step the setting at the Settings window's cursor, and write it to the
+  // applist at once (ADR 0099). Nothing changes while a verb runs, or while
+  // the last change is still being written. Once it saves, the tabs, the
+  // rows and the badges follow: a disabled plugin's tab goes, and ALL opens
+  // in its place where it was open. A write that fails says why in the
+  // window, and the setting stays as it was.
+  const changeSetting = (step: 1 | -1) => {
+    const row = settingRows[settingsAt];
+    if (row === undefined || running !== undefined || settingWrite.current) return;
+    settingWrite.current = true;
+    const openId = tabId;
+    void session.setPlugin(row.id, stepSetting(row.setting, step)).then((result) => {
+      settingWrite.current = false;
+      setSettingRows(session.settings());
+      if (!result.saved) return setSettingsError(result.error);
+      setSettingsError(undefined);
+      setPlugins(result.plugins);
+      setTracked(result.applist.tracked);
+      setTabs(result.applist.tabs);
+      const still = result.applist.tabs.findIndex((t) => t.id === openId);
+      if (still >= 0) return setSelected(still);
+      filter.clear();
+      setSelected(
+        Math.max(
+          0,
+          result.applist.tabs.findIndex((t) => t.id === ALL_TAB),
+        ),
+      );
+    });
   };
 
   // Copy the finished run's output, as plain text, and say so on its button.
@@ -1461,6 +1542,10 @@ export function Dashboard({
         return setInfoShown((shown) => !shown);
       case 'copy':
         return copyRun();
+      case 'settings-move':
+        return setSettingsAt((i) => Math.max(0, Math.min(settingRows.length - 1, i + action.step)));
+      case 'settings-step':
+        return changeSetting(action.step);
       case 'star':
         return starRun();
       case 'output':
@@ -1888,6 +1973,22 @@ export function Dashboard({
         colors={theme}
         onClose={closeWindow}
       />
+    ) : shownWindow === 'settings' ? (
+      <SettingsWindow
+        lines={settingsLines(
+          settingRows,
+          settingsAt,
+          running !== undefined
+            ? { kind: 'running' }
+            : settingsError === undefined
+              ? { kind: 'idle' }
+              : { kind: 'failed', error: settingsError },
+          windowInner({ ...bigBox, width: smallWindowWidth(width) }),
+        )}
+        screen={screen}
+        colors={theme}
+        onClose={closeWindow}
+      />
     ) : shownWindow === 'about' ? (
       <AboutWindow
         screen={screen}
@@ -2007,8 +2108,10 @@ export function Dashboard({
         // The INFO tab opens Info where its key opens it. While Info or the
         // bundle card docks, its own tab closes it instead.
         info={infoHere && !docked}
+        disabled={settingRows.filter((row) => row.setting === 'disabled').length}
         colors={theme}
         onOpen={openTab}
+        onDisabled={() => pressButton(WINDOW_KEYS.settings)}
         onInfo={(event) => {
           // Info shows beside the search results, so its click is not one
           // outside them that closes them (#561).

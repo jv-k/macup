@@ -1183,3 +1183,54 @@ export function unskipPackages(
     return { pluginId, subtype, names };
   });
 }
+
+/**
+ * A plugin's setting (ADR 0099): enabled, enabled but out of the Composite
+ * through `skip.all` (ADR 0037), or disabled through `plugins.disabled`.
+ */
+export type PluginSetting = 'enabled' | 'not-in-all' | 'disabled';
+
+/** The settings in the order the Settings window steps through them. */
+export const PLUGIN_SETTINGS: readonly PluginSetting[] = ['enabled', 'not-in-all', 'disabled'];
+
+/** What a plugin's setting reads and writes in the applist. */
+export type PluginSettingStore = ApplistStore &
+  Pick<ConfigStore, 'disabledPlugins' | 'disablePlugins' | 'enablePlugins' | 'selectionFor'>;
+
+/** Plugin `id`'s setting as the applist holds it. Disabled wins over `skip.all`. */
+export function pluginSetting(
+  store: Pick<PluginSettingStore, 'disabledPlugins' | 'selectionFor'>,
+  id: string,
+): PluginSetting {
+  if (store.disabledPlugins().includes(id)) return 'disabled';
+  return store.selectionFor('all').skipped.has(id) ? 'not-in-all' : 'enabled';
+}
+
+/**
+ * Give plugin `id` a setting, with one save, as the Settings window does (ADR
+ * 0099). Disabling and enabling make the edit `macup plugins disable` and
+ * `enable` make, through the store's `disablePlugins` and `enablePlugins`.
+ * Enabled takes the id off `skip.all`, and out of `all` puts it there. A
+ * disable leaves `skip.all` as it is. A refusal or a failed save is a result,
+ * and discards the staged change, so the setting stays as it was.
+ */
+export async function writePluginSetting(
+  store: PluginSettingStore,
+  id: string,
+  setting: PluginSetting,
+): Promise<ApplistWriteResult<PluginSetting>> {
+  try {
+    return await writeApplist(store, setting === 'disabled' ? 'disable' : 'enable', () => {
+      if (setting === 'disabled') store.disablePlugins([id]);
+      else {
+        store.enablePlugins([id]);
+        if (setting === 'not-in-all') store.skip('all', [id]);
+        else store.unskip('all', [id]);
+      }
+      return setting;
+    });
+  } catch (error) {
+    store.discard();
+    return { saved: false, error };
+  }
+}

@@ -38,6 +38,7 @@ import type { CliDeps } from '../cli/types';
 import { buildCheckDeps, runDoctorChecks } from '../commands/doctor';
 import { type SelfUpdateOptions, runSelfUpdate, runningCopy } from '../commands/self-update';
 import { NoTerminalExecRunner } from '../exec/no-terminal';
+import { isOnPath } from '../exec/on-path';
 import { BUILTIN_PLUGINS } from '../plugins/registry';
 import type { ElevatableOperation, Plugin } from '../plugins/types';
 import * as log from '../ui/log';
@@ -51,20 +52,28 @@ import { authorizeOnNormalScreen } from './elevate';
 import { KITTY_KEYBOARD } from './keymap';
 import { trackedPackages } from './rows';
 import { newerMacup } from './self-update';
-import { DashboardSession } from './session';
+import { DashboardSession, type SupportedPlugin } from './session';
 import { openGitHub } from './star';
 import { buildTabs } from './tabs';
 import { themeSaver } from './theme-cycle';
 import { opensWizard } from './wizard';
 
 /**
- * Whether the applist disables every built-in this OS supports (ADR 0099). An
- * empty registry alone is not enough: a plugin off PATH is Unavailable.
+ * Every built-in this OS supports, in registry order, and whether it is
+ * Available, for Settings (ADR 0099). A plugin in the registry is. A disabled
+ * one is when its commands are on PATH, as the registry would have judged it.
  */
-function everyPluginDisabled(deps: CliDeps): boolean {
-  const off = new Set((deps.disabled ?? []).map((p) => p.manifest.id));
-  const here = BUILTIN_PLUGINS.filter((p) => p.manifest.supportedOS.includes(deps.platform));
-  return off.size > 0 && here.every((p) => off.has(p.manifest.id));
+function supportedPlugins(deps: CliDeps): SupportedPlugin[] {
+  const kept = new Set(deps.registry.map((p) => p.manifest.id));
+  return BUILTIN_PLUGINS.filter((p) => p.manifest.supportedOS.includes(deps.platform)).map(
+    (plugin) => ({
+      plugin,
+      available:
+        kept.has(plugin.manifest.id) ||
+        ((deps.disabled ?? []).includes(plugin) &&
+          plugin.manifest.requires.every((bin) => isOnPath(bin, deps.env))),
+    }),
+  );
 }
 
 /** Draw the dashboard full screen until the user quits, then print what the session changed. */
@@ -94,7 +103,10 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
   // bundle verb marks the bundle's packages tracked.
   const check = (plugin: Plugin) => checkBackend(plugin, { exec: deps.exec, signal }, round.view);
   // The doctor tab runs the doctor's own checks, stopped by the same quit.
-  const doctor = () => runDoctorChecks({ ...buildCheckDeps(deps), signal });
+  // Settings can change the disabled plugins while the Dashboard is open, so
+  // each run reads them from the applist (ADR 0099).
+  const doctor = () =>
+    runDoctorChecks({ ...buildCheckDeps(deps), disabled: store.disabledPlugins(), signal });
   // The bundles tab reads the round's adopted set and the other bundles,
   // offline (#350), and its verbs act on them through the bundle operations
   // (#351). Their plugin set is the built-ins, unfiltered by PATH, as the
@@ -137,6 +149,7 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
     });
   const session = new DashboardSession({
     plugins: deps.registry,
+    supported: supportedPlugins(deps),
     exec: deps.exec,
     signal,
     store,
@@ -184,7 +197,6 @@ export async function openDashboard(cli: CliDeps, options: LaunchOptions = {}): 
         <Dashboard
           tabs={tabs}
           plugins={deps.registry}
-          everyDisabled={everyPluginDisabled(deps)}
           tracked={tracked}
           check={check}
           doctor={doctor}

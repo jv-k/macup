@@ -6,4 +6,4 @@ exports[`the key hints fits the hint line to 80 columns, ending with alt+? Help 
 
 exports[`the key hints fits the hint line to 120 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit"`;
 
-exports[`the key hints fits the hint line to 200 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit"`;
+exports[`the key hints fits the hint line to 200 columns, ending with alt+? Help and alt+q Quit 1`] = `" SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View  alt+, Settings    alt+? Help  alt+q Quit"`;

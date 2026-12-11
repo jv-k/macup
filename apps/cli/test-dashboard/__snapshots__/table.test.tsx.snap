@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`package table draws the table checking 1`] = `
-"  MACUP  9 PLUGINS  ALL                      Shortcuts    Refresh    Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  ALL         Shortcuts    Refresh    Doctor   System   Settings   Help   About   ✕  
     ╭───────╮╭─────╭─ Checking for updates ────────────────────────────────────────────────  ✕  ─╮─────────╮╭──────╮    
     │ ALL ◐ ││ BREW│                                                                             │ BUNDLES ││ INFO │    
  ╭──╯       ╰┴─────│  Checked 0 / 9 plugins                                           _.         │─────────┴┴──────┴──╮ 
@@ -29,7 +29,7 @@ exports[`package table draws the table checking 1`] = `
 `;
 
 exports[`package table draws the table loaded 1`] = `
-"  MACUP  9 PLUGINS  BREW                     Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  BREW        Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭─────────╮╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮            ╭───────────╮╭──────╮    
     ‹1 │ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›         │ + BUNDLES ││ INFO │    
  ╭─────╯         ╰┴────────┴┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴────────────┴───────────┴┴──────┴──╮ 
@@ -57,7 +57,7 @@ exports[`package table draws the table loaded 1`] = `
 `;
 
 exports[`package table draws the table failed 1`] = `
-"  MACUP  9 PLUGINS  PNPM                     Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  PNPM        Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭────────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮          ╭───────────╮╭──────╮    
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────┴────────┴╯      ╰┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 

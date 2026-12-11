@@ -482,7 +482,14 @@ const VERB_KEYS = [
 const caps = (mode: Mode): string[] => hints(mode).map((h) => h.key);
 
 /** The keys at the end of every main hint line, from Alt with o on. */
-const TAIL = ['alt+o Output 2', 'alt+D Doctor 4', 'alt+S System 3', 'alt+? Help -', 'alt+q Quit -'];
+const TAIL = [
+  'alt+o Output 2',
+  'alt+D Doctor 4',
+  'alt+S System 3',
+  'alt+, Settings 9',
+  'alt+? Help -',
+  'alt+q Quit -',
+];
 /** The bundles tab's verb keys, under either of its layers. */
 const BUNDLE_VERBS = [
   'alt+i Install 7',
@@ -558,6 +565,16 @@ describe('hints', () => {
     ['a running verb', win({ id: 'run' }), ['esc Close -', ...PAGER('G Follow 3')]],
     ['the loading card', win({ id: 'loading' }), ['esc Close -']],
     ['the about window', win({ id: 'about' }), ['esc Close -', 's Star on GitHub -']],
+    [
+      'the Settings window',
+      win({ id: 'settings' }),
+      ['esc Close -', `${ARROW_KEYS} Move 2`, '←→ Change -'],
+    ],
+    [
+      'the Settings window while a verb runs',
+      { ...win({ id: 'settings' }), running: true },
+      ['esc Close -', `${ARROW_KEYS} Move 2`],
+    ],
     [
       'the bundle table, a filter typed',
       { ...BUNDLES, tab: { kind: 'bundles', open: false, filtered: true } },
@@ -686,6 +703,7 @@ describe('hints', () => {
         'alt+I',
         'alt+D',
         'alt+S',
+        'alt+,',
         'alt+?',
         'alt+q',
       ],
@@ -706,6 +724,7 @@ describe('hints', () => {
         'alt+I',
         'alt+D',
         'alt+S',
+        'alt+,',
         'alt+?',
         'alt+q',
       ],
@@ -759,6 +778,7 @@ describe('helpGroups', () => {
         keys: [
           ['space', 'Mark the row, or page down in a window'],
           ['type backspace', 'Filter the table by name as you type, and take a character off it'],
+          ['←→', 'Change the setting of the plugin at the cursor, in Settings'],
         ],
       },
       {
@@ -797,6 +817,7 @@ describe('helpGroups', () => {
           ['alt+S', 'Show the facts about this Mac'],
           ['alt+A', 'Show the version, the author and the homepage'],
           ['s', 'Star macup on GitHub, in About'],
+          ['alt+,', 'Settings: turn a plugin off, or leave it out of all'],
           ['alt+?', 'Show this help'],
         ],
       },
@@ -863,6 +884,9 @@ const KEYS: readonly { key: Key; cap?: string; help?: string }[] = [
   { key: typing('I'), help: 'alt+I' },
   { key: alt('I'), cap: 'alt+I', help: 'alt+I' },
   { key: alt('A'), help: 'alt+A' },
+  { key: alt(','), cap: 'alt+,', help: 'alt+,' },
+  { key: press('left'), cap: '←→', help: '←→' },
+  { key: press('right'), cap: '←→', help: '←→' },
   { key: typing('s'), cap: 's', help: 's' },
   { key: alt('c'), cap: 'alt+c', help: 'alt+c' },
   { key: alt('C'), help: 'alt+C' },
@@ -907,6 +931,8 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['a finished run window', win({ id: 'run', done: true })],
   ['the loading card', win({ id: 'loading' })],
   ['the about window', win({ id: 'about' })],
+  ['the Settings window', win({ id: 'settings' })],
+  ['the Settings window while a verb runs', { ...win({ id: 'settings' }), running: true }],
   ['the confirm open', on({ modal: { kind: 'confirm' } })],
   ['the Refresh menu', REFRESH],
   ['the Refresh menu while a check runs', { ...REFRESH, checking: true }],

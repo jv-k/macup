@@ -4174,7 +4174,7 @@ exports[`the gallery draws help window at 80x24 1`] = `
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
  │                                                                            │ 
- ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 90 ─╯ 
+ ╰──────────────────────────────────────────────────────── Lines 1 → 15 / 89 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4282,7 +4282,7 @@ exports[`the gallery draws help window at 200x60 1`] = `
  │                                            │                                                                                                          │                                            │ 
  │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
  │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
- │                                            │   ←→               Change the setting of the plugin at the cursor, in Settings                           │                                            │ 
+ │                                            │   ←→               Change the setting at the cursor, in Settings                                         │                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
  │                                            │                                                                                                          │                                            │ 
@@ -4324,12 +4324,12 @@ exports[`the gallery draws help window, paged to the end at 80x24 1`] = `
  │   alt+S            Show the facts about this Mac                           │ 
  │   alt+A            Show the version, the author and the homepage           │ 
  │   s                Star macup on GitHub, in About                          ┃ 
- │   alt+,            Settings: turn a plugin off, or leave it out of all     ┃ 
+ │   alt+,            Settings: the plugins, the theme, pills and notify      ┃ 
  │   alt+?            Show this help                                          ┃ 
  │                                                                            │ 
  │  macup 1.0.0                                                               │ 
  │                                                                            │ 
- ╰─────────────────────────────────────────────────────── Lines 76 → 90 / 90 ─╯ 
+ ╰─────────────────────────────────────────────────────── Lines 75 → 89 / 89 ─╯ 
   SHORTCUTS   ↑↓ Scroll  pgup pgdn Page  g Top  G End                esc Close
 
 mono:
@@ -4372,7 +4372,7 @@ exports[`the gallery draws help window, paged to the end at 120x40 1`] = `
  │    │   alt+S            Show the facts about this Mac                                                         ┃    │ 
  │    │   alt+A            Show the version, the author and the homepage                                         ┃    │ 
  │    │   s                Star macup on GitHub, in About                                                        ┃    │ 
- │    │   alt+,            Settings: turn a plugin off, or leave it out of all                                   ┃    │ 
+ │    │   alt+,            Settings: the plugins, the theme, pills and notify                                    ┃    │ 
  │    │   alt+?            Show this help                                                                        ┃    │ 
  │    │                                                                                                          │    │ 
  │    │  macup 1.0.0                                                                                             │    │ 
@@ -4410,7 +4410,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
  │                                            │   space            Mark the row, or page down in a window                                                │                                            │ 
  │                                            │   type backspace   Filter the table by name as you type, and take a character off it                     │                                            │ 
- │                                            │   ←→               Change the setting of the plugin at the cursor, in Settings                           │                                            │ 
+ │                                            │   ←→               Change the setting at the cursor, in Settings                                         │                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  ── Act ───────────────────────────────────────────────────────────────────────────────────────────────  │                                            │ 
  │                                            │                                                                                                          ┃                                            │ 
@@ -4443,7 +4443,7 @@ exports[`the gallery draws help window, paged to the end at 200x60 1`] = `
  │                                            │   alt+S            Show the facts about this Mac                                                         ┃                                            │ 
  │                                            │   alt+A            Show the version, the author and the homepage                                         ┃                                            │ 
  │                                            │   s                Star macup on GitHub, in About                                                        ┃                                            │ 
- │                                            │   alt+,            Settings: turn a plugin off, or leave it out of all                                   ┃                                            │ 
+ │                                            │   alt+,            Settings: the plugins, the theme, pills and notify                                    ┃                                            │ 
  │                                            │   alt+?            Show this help                                                                        ┃                                            │ 
  │                                            │                                                                                                          │                                            │ 
  │                                            │  macup 1.0.0                                                                                             │                                            │ 

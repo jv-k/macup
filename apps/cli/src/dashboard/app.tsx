@@ -87,8 +87,11 @@
  * enabled, enabled and out of `all`, or disabled. The arrows step a setting,
  * which the session writes to the applist at once, and the tabs, the rows
  * and the badges follow it. A disabled plugin has no tab and no check, and
- * the folder tabs count the disabled plugins. While a verb runs no setting
- * changes, and a write that fails says why in the window.
+ * the folder tabs count the disabled plugins. Under the plugins, Settings
+ * holds the theme, the pill style and `notify` (#698). A theme picked there
+ * takes the same step and save as alt+c, and a new theme or pill style draws
+ * at once. While a verb runs no setting changes, and a write that fails says
+ * why in the window.
  *
  * What each key does in each mode, and its hint, come from the key map
  * (`keymap.ts`, ADR 0091). The key handler sends each key through its
@@ -113,8 +116,9 @@ import {
 import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { DoctorReport } from '../commands/doctor/report';
+import { errorMessage } from '../plugins/probe';
 import type { Plugin } from '../plugins/types';
-import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
+import { GLYPHS, type Role, type ThemeName, stepTheme } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
 import {
@@ -255,7 +259,14 @@ import {
   type VerbRequest,
   canRemove,
 } from './session';
-import { settingsLines, stepSetting } from './settings';
+import {
+  PREFERENCE_KEYS,
+  type SettingsStatus,
+  outrankedBy,
+  settingsLines,
+  stepPills,
+  stepSetting,
+} from './settings';
 import {
   type ColumnId,
   type ColumnWants,
@@ -338,10 +349,15 @@ export interface DashboardProps {
   /** A theme's colour for each role, as SGR parameters from the theme tokens. */
   readonly colorsFor: (theme: ThemeName) => Readonly<Record<Role, string>>;
   /**
-   * Save the theme c or C picked as the applist's `ui.theme` (#535). Absent
-   * when `--theme` chose the run's theme, so a pick lasts for this run only.
+   * Save a theme as the applist's `ui.theme`: the one c or C picked (#535),
+   * or the one Settings picked (#698). Absent, no theme is saved.
    */
   readonly saveTheme?: (theme: ThemeName) => Promise<void>;
+  /**
+   * Whether `--theme` chose the run's theme, so a pick on c or C lasts for
+   * this run only, and Settings saves its pick for a later run (#698).
+   */
+  readonly themeFromFlag?: boolean;
   /** Whether the terminal takes no colour, as under `NO_COLOR`, so every theme draws as mono. */
   readonly plain?: boolean;
   /** Whether pills get rounded powerline caps (`roundPills()`). */
@@ -862,8 +878,9 @@ export function Dashboard({
   theme: firstTheme,
   colorsFor,
   saveTheme,
+  themeFromFlag = false,
   plain = false,
-  roundPills,
+  roundPills: firstRoundPills,
   onQuit,
   wizard: firstRun,
 }: DashboardProps): ReactNode {
@@ -875,7 +892,11 @@ export function Dashboard({
   // row at the window's cursor, and why the last change did not save.
   const [settingRows, setSettingRows] = useState(() => session.settings());
   const [settingsAt, setSettingsAt] = useState(0);
-  const [settingsError, setSettingsError] = useState<string | undefined>();
+  // What the status line says after the last change, where that is not the
+  // usual line: why it did not save, or that a flag or a variable outranks it.
+  const [settingsNote, setSettingsNote] = useState<SettingsStatus | undefined>();
+  // Whether pills get rounded caps, which a new pill style in Settings changes (#698).
+  const [roundPills, setRoundPills] = useState(firstRoundPills);
   // Whether a change is still being written. A press meanwhile changes nothing.
   const settingWrite = useRef(false);
   // The applist disables every plugin this OS supports, so the ALL tab says so.
@@ -964,7 +985,29 @@ export function Dashboard({
   const [infoCache, setInfoCache] = useState<InfoCache>(() => new Map());
   const [infoTop, setInfoTop] = useState(0);
   // The theme c and C step through, and the change flashing on screen (#535).
-  const themes = useThemeCycle(firstTheme, saveTheme, plain, clock, setNotice);
+  const themes = useThemeCycle(
+    firstTheme,
+    themeFromFlag ? undefined : saveTheme,
+    plain,
+    clock,
+    setNotice,
+  );
+  // Settings' theme, pill style and notify as the applist holds them, read
+  // again after each change and after each theme save, so a theme that alt+c
+  // saved shows there too (#698). What outranks the applist for this run:
+  // --theme, and MACUP_PILLS.
+  const [preferenceValues, setPreferenceValues] = useState(() => session.preferences());
+  useEffect(() => {
+    if (themes.saves > 0) setPreferenceValues(session.preferences());
+  }, [themes.saves, session]);
+  const pillsVariable = session.pillsVariable();
+  const preferences = {
+    values: preferenceValues,
+    outranked: {
+      ...(themeFromFlag ? { theme: themes.name } : {}),
+      ...(pillsVariable === undefined ? {} : { pills: pillsVariable }),
+    },
+  };
   // The doctor's checks, for the Doctor and System windows.
   const doctor = useDoctor(runDoctor);
   // The bundles tab's read, and its cursors over the bundles and an open bundle.
@@ -1404,7 +1447,7 @@ export function Dashboard({
     if ((id === 'doctor' || id === 'system') && doctorState.step === 'idle') runDoctorAgain();
     if (id === 'settings') {
       setSettingsAt(0);
-      setSettingsError(undefined);
+      setSettingsNote(undefined);
     }
   };
 
@@ -1415,15 +1458,19 @@ export function Dashboard({
   // in its place where it was open. A write that fails says why in the
   // window, and the setting stays as it was.
   const changeSetting = (step: 1 | -1) => {
+    if (running !== undefined || settingWrite.current) return;
     const row = settingRows[settingsAt];
-    if (row === undefined || running !== undefined || settingWrite.current) return;
+    if (row === undefined) {
+      const key = PREFERENCE_KEYS[settingsAt - settingRows.length];
+      return key === undefined ? undefined : changePreference(key, step);
+    }
     settingWrite.current = true;
     const openId = tabId;
     void session.setPlugin(row.id, stepSetting(row.setting, step)).then((result) => {
       settingWrite.current = false;
       setSettingRows(session.settings());
-      if (!result.saved) return setSettingsError(result.error);
-      setSettingsError(undefined);
+      if (!result.saved) return setSettingsNote({ kind: 'failed', error: result.error });
+      setSettingsNote(undefined);
       setPlugins(result.plugins);
       setTracked(result.applist.tracked);
       setTabs(result.applist.tabs);
@@ -1437,6 +1484,50 @@ export function Dashboard({
         ),
       );
     });
+  };
+
+  // Step the theme, the pill style or notify, and write it to the applist at
+  // once (#698). The theme takes alt+c's own step and save, so the two never
+  // disagree. Under --theme, the theme on show stays, and only the save is
+  // shared. A new pill style draws at once. Where a flag or a variable
+  // outranks the value, the window says the change shows once it is gone.
+  const changePreference = (key: (typeof PREFERENCE_KEYS)[number], step: 1 | -1) => {
+    const by = outrankedBy(key, preferences.outranked)?.by;
+    const done = (error: string | undefined) => {
+      settingWrite.current = false;
+      setPreferenceValues(session.preferences());
+      setSettingsNote(
+        error !== undefined
+          ? { kind: 'failed', error }
+          : by === undefined
+            ? undefined
+            : { kind: 'outranked', by },
+      );
+    };
+    const { values } = preferences;
+    if (key === 'theme') {
+      if (!themeFromFlag) {
+        settingWrite.current = true;
+        return void themes.pick(step).then(done);
+      }
+      if (saveTheme === undefined) return;
+      settingWrite.current = true;
+      return void saveTheme(stepTheme(values.theme.value, step)).then(
+        () => done(undefined),
+        (err: unknown) => done(errorMessage(err)),
+      );
+    }
+    settingWrite.current = true;
+    void session
+      .setPreference(
+        key === 'pills'
+          ? { key, value: stepPills(values.pills.value, step) }
+          : { key, value: !values.notify.value },
+      )
+      .then((result) => {
+        if (result.saved) setRoundPills(result.roundPills);
+        done(result.saved ? undefined : result.error);
+      });
   };
 
   // Copy the finished run's output, as plain text, and say so on its button.
@@ -1543,7 +1634,9 @@ export function Dashboard({
       case 'copy':
         return copyRun();
       case 'settings-move':
-        return setSettingsAt((i) => Math.max(0, Math.min(settingRows.length - 1, i + action.step)));
+        return setSettingsAt((i) =>
+          Math.max(0, Math.min(settingRows.length + PREFERENCE_KEYS.length - 1, i + action.step)),
+        );
       case 'settings-step':
         return changeSetting(action.step);
       case 'star':
@@ -1977,12 +2070,9 @@ export function Dashboard({
       <SettingsWindow
         lines={settingsLines(
           settingRows,
+          preferences,
           settingsAt,
-          running !== undefined
-            ? { kind: 'running' }
-            : settingsError === undefined
-              ? { kind: 'idle' }
-              : { kind: 'failed', error: settingsError },
+          running !== undefined ? { kind: 'running' } : (settingsNote ?? { kind: 'idle' }),
           windowInner({ ...bigBox, width: smallWindowWidth(width) }),
         )}
         screen={screen}

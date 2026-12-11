@@ -17,7 +17,7 @@ import type { BundleBody } from '../bundles/body';
 import { ErrApplistNotFound, ErrInvalidConfig } from '../errors';
 import type { TrackedStore } from '../plugins/operations';
 import type { SelectionPolicy } from '../plugins/selection';
-import type { ThemeName } from '../ui/theme';
+import { PILL_STYLES, type PillStyle, type ThemeName, isThemeName } from '../ui/theme';
 import { backupFileRe, backupPrefixFor, uniqueBackupPath } from './backup';
 import { type PathSource, selectorLabel } from './paths';
 import {
@@ -376,6 +376,15 @@ function ensureSeq(doc: Document, key: SeqKey): YAMLSeq {
     parent.set(leaf, seq);
   }
   return seq as YAMLSeq;
+}
+
+/**
+ * Give `doc` a map to hold keys where it has none. A new or comments-only
+ * file parses with no contents, and a map made through the document carries
+ * its schema, which `setIn` needs to build a nested block.
+ */
+function asMap(doc: Document): void {
+  if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
 }
 
 /**
@@ -853,6 +862,47 @@ export class ConfigStore {
   }
 
   /**
+   * The theme `ui.theme` names, or undefined when the key is absent (ADR 0064). Settings shows it (#698).
+   */
+  uiTheme(): ThemeName | undefined {
+    const name = this.requireDoc().getIn(['ui', 'theme']);
+    return typeof name === 'string' && isThemeName(name) ? name : undefined;
+  }
+
+  /**
+   * The pill style `ui.pills` names, or undefined when the key is absent (ADR 0064). Settings shows it (#698).
+   */
+  uiPills(): PillStyle | undefined {
+    const style = this.requireDoc().getIn(['ui', 'pills']);
+    return PILL_STYLES.find((s) => s === style);
+  }
+
+  /**
+   * Stage the pill style the applist names as `ui.pills` (ADR 0064), as Settings chooses it (#698).
+   */
+  setUiPills(style: PillStyle): void {
+    const doc = this.requireDoc();
+    asMap(doc);
+    doc.setIn(['ui', 'pills'], style);
+  }
+
+  /**
+   * Whether the applist holds a `notify` key, so Settings can say the value is the default (#698).
+   */
+  hasNotify(): boolean {
+    return this.requireDoc().has('notify');
+  }
+
+  /**
+   * Stage `notify` as `on`, as Settings turns it on or off (#88, #698).
+   */
+  setNotify(on: boolean): void {
+    const doc = this.requireDoc();
+    asMap(doc);
+    doc.set('notify', on);
+  }
+
+  /**
    * The plugin ids `plugins.disabled` lists, in file order (ADR 0099). None when the key is absent.
    */
   disabledPlugins(): string[] {
@@ -865,9 +915,7 @@ export class ConfigStore {
    */
   disablePlugins(ids: readonly string[]): { changed: string[]; unchanged: string[] } {
     const doc = this.requireDoc();
-    // A new or comments-only file parses with no contents. A map made through
-    // the document carries its schema, which `setIn` needs to build `plugins`.
-    if (!(doc.contents instanceof YAMLMap)) doc.contents = doc.createNode({}) as YAMLMap;
+    asMap(doc);
     let list = doc.getIn(['plugins', 'disabled']);
     const listed = new Set(this.disabledPlugins());
     const changed: string[] = [];

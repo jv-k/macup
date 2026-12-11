@@ -244,7 +244,7 @@ The floating window that opens over the Dashboard when bare `macup` finds no app
 _Avoid_: onboarding, setup flow
 
 **Settings**:
-(Planned, ADR 0099.) The floating window of the Dashboard where a person changes macup's preferences: which plugins are Disabled, which plugins `skip.all` keeps out of the Composite, the theme, the pill style and notifications. Every setting is a value in the applist, so a hand edit and the command line reach the same result.
+(ADR 0099.) The floating window of the Dashboard where a person changes macup's preferences: which plugins are Disabled, which plugins `skip.all` keeps out of the Composite, the theme, the pill style and notifications. Every setting is a value in the applist, so a hand edit and the command line reach the same result.
 _Avoid_: preferences, options, config (that is the applist), plugin manager
 
 **Key map**:

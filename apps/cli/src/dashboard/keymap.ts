@@ -484,7 +484,7 @@ const HELP = {
   setting: {
     group: 'Select',
     keys: `${GLYPHS.left}${GLYPHS.right}`,
-    says: 'Change the setting of the plugin at the cursor, in Settings',
+    says: 'Change the setting at the cursor, in Settings',
   },
   update: { group: 'Act', keys: altCap('u'), says: 'Update' },
   updateAll: { group: 'Act', keys: altCap('U'), says: 'Update all outdated' },
@@ -540,7 +540,7 @@ const HELP = {
   settings: {
     group: 'Windows',
     keys: altCap(','),
-    says: 'Settings: turn a plugin off, or leave it out of all',
+    says: 'Settings: the plugins, the theme, pills and notify',
   },
   help: { group: 'Windows', keys: altCap('?'), says: 'Show this help' },
 } as const satisfies Record<string, HelpRow>;

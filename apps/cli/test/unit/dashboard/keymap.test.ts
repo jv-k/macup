@@ -778,7 +778,7 @@ describe('helpGroups', () => {
         keys: [
           ['space', 'Mark the row, or page down in a window'],
           ['type backspace', 'Filter the table by name as you type, and take a character off it'],
-          ['←→', 'Change the setting of the plugin at the cursor, in Settings'],
+          ['←→', 'Change the setting at the cursor, in Settings'],
         ],
       },
       {
@@ -817,7 +817,7 @@ describe('helpGroups', () => {
           ['alt+S', 'Show the facts about this Mac'],
           ['alt+A', 'Show the version, the author and the homepage'],
           ['s', 'Star macup on GitHub, in About'],
-          ['alt+,', 'Settings: turn a plugin off, or leave it out of all'],
+          ['alt+,', 'Settings: the plugins, the theme, pills and notify'],
           ['alt+?', 'Show this help'],
         ],
       },

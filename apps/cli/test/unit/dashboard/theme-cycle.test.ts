@@ -29,4 +29,15 @@ describe('themeSaver', () => {
     expect(text).toContain('# the compiler');
     expect(text).toMatch(/ui:\n {2}theme: mono\n/);
   });
+
+  // Catches a failed save that leaves its theme staged, so the next write of
+  // any key saves a theme the person was told did not save.
+  it('drops the staged theme when its save fails', async () => {
+    const store = await writeApplistStore(dir, 'npm: [typescript]\n');
+    store.save = async () => {
+      throw new Error('EACCES: permission denied');
+    };
+    await expect(themeSaver(store)('nord')).rejects.toThrow('EACCES');
+    expect(store.uiTheme()).toBeUndefined();
+  });
 });

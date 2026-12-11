@@ -11,7 +11,7 @@
  * @module
  */
 
-import type { PillStyle } from './ui/theme';
+import { DEFAULT_PILLS, type PillStyle } from './ui/theme';
 
 /** Whether to emit ANSI: honours `NO_COLOR` and a non-TTY stdout, so piped output is plain without a flag. */
 export function useColor(): boolean {
@@ -23,6 +23,12 @@ export function useColor(): boolean {
 // iTerm2 (built-in Powerline glyphs), Ghostty, WezTerm, kitty, and the VS Code
 // terminal (custom glyphs). Apple Terminal is absent on purpose.
 const ROUND_PILL_PROGRAMS = new Set(['iTerm.app', 'ghostty', 'WezTerm', 'kitty', 'vscode']);
+
+/** The pill style `MACUP_PILLS` holds, `round` or `square`, which outranks the applist's `ui.pills`. */
+export function pillsVariable(env: NodeJS.ProcessEnv): 'round' | 'square' | undefined {
+  const style = env.MACUP_PILLS?.toLowerCase();
+  return style === 'round' || style === 'square' ? style : undefined;
+}
 
 /**
  * Whether pill headers get rounded powerline caps (U+E0B6 / U+E0B4) instead of
@@ -39,9 +45,9 @@ const ROUND_PILL_PROGRAMS = new Set(['iTerm.app', 'ghostty', 'WezTerm', 'kitty',
  */
 export function useRoundPills(
   env: NodeJS.ProcessEnv = process.env,
-  configured: PillStyle = 'auto',
+  configured: PillStyle = DEFAULT_PILLS,
 ): boolean {
-  const override = env.MACUP_PILLS?.toLowerCase();
+  const override = pillsVariable(env);
   if (override === 'round') return true;
   if (override === 'square') return false;
   if (configured !== 'auto') return configured === 'round';

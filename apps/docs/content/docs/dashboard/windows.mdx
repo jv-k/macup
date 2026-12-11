@@ -27,16 +27,19 @@ while you hold `Alt` or while Shortcuts is on.
   licence.
 - The run window opens when a verb starts: an update, an install, a track or
   untrack, an uninstall or a bundle's install or back-out. Its title says what
-  runs, such as `Updating`, and then what ended, such as `Update finished`.
-  For an update, each step has a heading with its place in the run, the
-  package, the version change and the plugin, then the plugin's output, then
-  the result. A summary closes the run. The window follows new output until
+  runs, such as `Updating` or `Updating 3 packages`, and then what ended,
+  such as `Update finished`. An update of two or more packages lists them at
+  the top of the window, each with how it stands: waiting, running, or its
+  result. Each step has a heading with its place in the run, the package, the
+  version change and the plugin, then the plugin's output, then the result.
+  While the run goes, the status row shows the step's place, a progress bar
+  and the step. A summary closes the run. The window follows new output until
   you scroll back, and `G` follows it again. When the run ends, `y` or the
   Copy to clipboard button in the bottom edge copies the run as plain text.
 
 Closing the run window leaves its verb running. The verb's button in the
-Actions row then shows a spinner, and a click on it, or `alt+o`, opens the
-window again. Once the verb ends, `alt+o` opens the window on its output.
+Actions row then reads `Update…` and fills as a progress bar, and a click on
+it, or `alt+o`, opens the window again. Once the verb ends, `alt+o` opens the window on its output.
 
 Doctor, Help and the run window page their lines. The bottom edge says which
 lines show, such as `Lines 35 → 47 / 47`. The arrow keys, `j` and `k`, `pgup`

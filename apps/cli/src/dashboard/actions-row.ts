@@ -12,13 +12,15 @@
  * Track is dead on a package the applist tracks already, and Back out on a
  * bundle the applist does not adopt. While a verb runs, every verb button is
  * dead, but the one that stands for the running verb while its window is
- * closed: it shows the spinner, and a click opens the window again.
+ * closed: its label ends in an ellipsis, its fill is a progress bar, and a
+ * click opens the window again.
  *
  * Each button's fill shows what it does, the `risk` scheme the owner chose:
  * the good colour for what adds, the warning colour for what changes many
  * packages, the bad colour for what takes away, and no fill for the rest.
  * All the buttons have one width, measured from the longest label the row can
- * show, the spinner's included, and cut to the room the row gives them.
+ * show, room for a running label's ellipsis included, and cut to the room
+ * the row gives them.
  *
  * Imports nothing from OpenTUI, so it is tested under vitest (ADR 0066).
  *
@@ -53,7 +55,7 @@ export interface ActionButton {
   readonly live: boolean;
   /** Whether it acts on the whole list, so it sits under the list beside a docked side card. */
   readonly list: boolean;
-  /** The verbs it stands for, so it spins while one runs with its window closed. */
+  /** The verbs it stands for, so it shows the run while one runs with its window closed. */
   readonly verbs: readonly VerbRequest['verb'][];
 }
 
@@ -161,15 +163,25 @@ export function bundleButtons(tab: BundlesTab): ActionButton[] {
   ];
 }
 
-/** Whether `button` stands for the verb `running` while its window is closed, so it spins. */
-export const spins = (
+/**
+ * Whether `button` stands for the verb `running` while its window is closed,
+ * so it shows the run's progress.
+ */
+export const showsRun = (
   button: ActionButton,
   running: VerbRequest['verb'] | undefined,
   windowShown: boolean,
 ): boolean => running !== undefined && !windowShown && button.verbs.includes(running);
 
-/** A button's label while it spins: the spinner, then its word. */
-export const spinning = (label: string, spinner: string): string => `${spinner} ${label}`;
+/** A button's label while it shows the run: its word, then an ellipsis. */
+export const working = (label: string): string => `${label}${GLYPHS.ellipsis}`;
+
+/**
+ * Cells each button keeps beside its longest label for a running button's
+ * ellipsis. It is two, the spinner and its space it replaced, so the row's
+ * buttons keep the width layout H gave them.
+ */
+export const RUN_MARK_CELLS = 2;
 
 /** The labels the row can show on either tab, with `outdated` in Update all's. */
 const everyLabel = (outdated: number): readonly string[] => [
@@ -189,7 +201,8 @@ const everyLabel = (outdated: number): readonly string[] => [
 
 /**
  * The cells each button takes: the longest label the row can show on either
- * tab, after the spinner, inside the button's padding and its two ends. Where
+ * tab, with {@link RUN_MARK_CELLS} for a running label's ellipsis, inside the
+ * button's padding and its two ends. Where
  * `groups` of buttons, each `count` buttons in `room` cells, cannot hold that
  * width, every button narrows to the width the tightest group holds, so the
  * buttons keep one width.
@@ -199,7 +212,7 @@ export function actionButtonCells(
   groups: readonly { readonly count: number; readonly room: number }[],
 ): number {
   const longest = Math.max(
-    ...everyLabel(outdated).map((label) => visualWidth(spinning(label, GLYPHS.activity))),
+    ...everyLabel(outdated).map((label) => visualWidth(label) + RUN_MARK_CELLS),
   );
   const wanted = longest + 2 * BUTTON_PADDING + 2 * PILL_CAP;
   const held = groups

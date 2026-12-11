@@ -169,6 +169,14 @@ export interface RunLine {
   readonly text: string;
   /** The step a `step` line starts, when it is one package's. */
   readonly step?: RunStep;
+  /** The row a package's result line is about, so the Update window's queue can show how it went. */
+  readonly key?: string;
+}
+
+/** A run's steps so far, and how many it has, so each step's place is the run's. */
+interface StepCount {
+  done: number;
+  readonly total: number;
 }
 
 /** What a key asked the session to do. */
@@ -703,8 +711,13 @@ export class DashboardSession {
     if (blocks.length > 0) print(blocks.join('\n\n'));
   }
 
-  private say(tone: RunTone, text: string, step?: RunStep): void {
-    const line: RunLine = step === undefined ? { tone, text } : { tone, text, step };
+  private say(tone: RunTone, text: string, step?: RunStep, key?: string): void {
+    const line: RunLine = {
+      tone,
+      text,
+      ...(step === undefined ? {} : { step }),
+      ...(key === undefined ? {} : { key }),
+    };
     for (const listener of this.listeners) listener(line);
   }
 
@@ -1067,6 +1080,9 @@ export class DashboardSession {
     const fresh = new Map<string, BackendCheck>();
     const ended = new Set<string>();
     let begun = false;
+    // Steps count across the run, not per backend, so `3 / 11` is the
+    // run's place and the Update window's progress reads it (#718 follow-up).
+    const count: StepCount = { done: 0, total: plan.count };
     try {
       await applyRun(plan, {
         ctx: () => this.ctx,
@@ -1078,7 +1094,7 @@ export class DashboardSession {
             begun = true;
           },
           onAttempt: (plugin, ref, index, total, attempt) =>
-            this.attempt(plugin, verb, changing)(ref, index, total, attempt),
+            this.attempt(plugin, verb, changing, count)(ref, index, total, attempt),
           onRun: (run) => {
             ended.add(run.pluginId);
             if (run.refs.length > 0) this.record(verb, run);
@@ -1171,13 +1187,18 @@ export class DashboardSession {
   }
 
   // Each package's step of a batch, said in the run window as it starts, and the
-  // row it changes, which the cursor follows.
+  // row it changes, which the cursor follows. With `count`, the step's place
+  // is the run's, else the batch's.
   private attempt(
     plugin: Plugin,
     verb: MutateVerb,
     changing: (key: string) => void,
+    count?: StepCount,
   ): NonNullable<ApplyOptions['onAttempt']> {
-    return async (ref, index, total, run) => {
+    return async (ref, batchIndex, batchTotal, run) => {
+      if (count !== undefined) count.done += 1;
+      const index = count?.done ?? batchIndex;
+      const total = count?.total ?? batchTotal;
       const key = rowKey(plugin.manifest.id, ref.kind, ref.name);
       changing(key);
       this.say(
@@ -1250,6 +1271,8 @@ export class DashboardSession {
       this.say(
         OUTCOME_TONE[entry.outcome],
         `${log.capital(outcomeWord(entry.outcome))}: ${entry.ref.name}`,
+        undefined,
+        rowKey(entry.pluginId, entry.ref.kind, entry.ref.name),
       );
       const detail = entry.detail?.split('\n')[0];
       if (detail !== undefined && detail !== '') this.say('stream', detail);

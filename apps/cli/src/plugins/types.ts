@@ -246,6 +246,13 @@ export interface ExecRunOptions {
   /** How this call's output should be treated. @see {@link ExecRunKind} */
   readonly kind?: ExecRunKind;
   /**
+   * Starts the child in a session of its own, with no controlling terminal,
+   * so nothing it runs can write a prompt on the screen or read the
+   * keyboard: a sudo inside it fails at once rather than asking. The
+   * dashboard sets it on every command but sudo's own (ADR 0101).
+   */
+  readonly noTerminal?: boolean;
+  /**
    * Live-streaming hooks. When set, the runner forwards each stdout/stderr
    * chunk as it arrives, in addition to populating the buffered
    * {@link ExecResult}. Long `brew upgrade` runs would otherwise go silent for

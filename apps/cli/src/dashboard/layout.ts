@@ -93,6 +93,12 @@ export const PAGER_STATUS_GAP = 1;
 /** Rows a pager's status row takes. */
 export const PAGER_STATUS_ROWS = 1;
 
+/** Blank rows under a pager's status row, above its bottom edge. */
+export const PAGER_FOOT_ROWS = 1;
+
+/** Rows between the lines a pager keeps at its top, as the Update queue, and the lines it pages. */
+export const PAGER_HEAD_GAP = 1;
+
 /** Cells a window line starts in from the window's padding: its glyph or its text (#446). */
 export const WINDOW_LINE_INDENT = 1;
 

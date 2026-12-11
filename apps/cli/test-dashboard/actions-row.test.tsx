@@ -1,12 +1,12 @@
 // Layout H: the Actions row drawn. Its buttons on a package tab and on
-// BUNDLES, their fills, their split beside a docked Info card or bundle card, the spinner on
+// BUNDLES, their fills, their split beside a docked Info card or bundle card, the progress on
 // the button of a verb whose window is closed, the middle's hint, and the
 // Display row that holds Update and Update all on a screen too short for the
 // row. Which buttons show and when they are dead is proved under vitest
 // (`test/unit/dashboard/actions-row.test.ts`).
 
 import { describe, expect, it } from 'bun:test';
-import { GLYPHS, SPINNER_FRAMES } from '../src/ui/theme';
+import { GLYPHS } from '../src/ui/theme';
 import {
   BUNDLED,
   TAB,
@@ -126,10 +126,10 @@ describe('the Actions row (layout H)', () => {
     }
   });
 
-  // Catches a button that stays still while its verb runs with the window
-  // closed, a click on it that does nothing, and an alt+o that does not open
-  // the window again.
-  it('spins the button of a verb that runs with its window closed, and opens the window on a click or alt+o', async () => {
+  // Catches a button that does not show its verb running with the window
+  // closed, a bar filled before any step ends, a click on it that does
+  // nothing, and an alt+o that does not open the window again.
+  it('shows the run on the button of a verb whose window is closed, and opens the window on a click or alt+o', async () => {
     const view = await renderDashboard(120, 40);
     try {
       await openTab(view, TAB.npm);
@@ -138,9 +138,10 @@ describe('the Actions row (layout H)', () => {
       await pressAlt(view, 'u');
       expect(view.captureCharFrame()).toContain('─ Updating ─');
       await view.pressEscape();
-      const spinner = `[${SPINNER_FRAMES.join('')}]`;
-      expect(actionsRow(view)).toMatch(new RegExp(`${spinner} Update `));
-      expect(actionsRow(view)).not.toMatch(new RegExp(`${spinner} Update all`));
+      expect(actionsRow(view)).toContain(`Update${GLYPHS.ellipsis}`);
+      expect(actionsRow(view)).not.toContain(`Update all 1${GLYPHS.ellipsis}`);
+      // Its one step is running, so none has ended: the whole bar is still to do.
+      expect(fillOf(view, `Update${GLYPHS.ellipsis}`)).toBe(FILL.cap);
 
       const button = locate(view, 'Untrack');
       const update = actionsRow(view).lastIndexOf('Update');

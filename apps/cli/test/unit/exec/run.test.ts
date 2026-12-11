@@ -41,6 +41,20 @@ describe('ExecaExecRunner.run', () => {
     expect(r.stdout).toBe('hello-env');
   });
 
+  // ADR 0101: with no controlling terminal, nothing the child runs can open
+  // the terminal, so a sudo inside it cannot ask for a password.
+  it('runs the child with no terminal to open under noTerminal', async () => {
+    const r = await runner.run(
+      'node',
+      [
+        '-e',
+        'try { require("node:fs").openSync("/dev/tty", "r"); process.stdout.write("opened"); } catch (e) { process.stdout.write(e.code); }',
+      ],
+      { noTerminal: true },
+    );
+    expect(r.stdout).toBe('ENXIO');
+  });
+
   it('aborts the process when the signal is aborted', async () => {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 10);

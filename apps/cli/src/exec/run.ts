@@ -36,6 +36,9 @@ export class ExecaExecRunner implements ExecRunner {
         cwd: opts.cwd,
         cancelSignal: opts.signal,
         env: opts.env,
+        // A new session (setsid) has no controlling terminal, so /dev/tty
+        // cannot be opened in the child (ADR 0101).
+        detached: opts.noTerminal === true,
         reject: false,
       });
       if (opts.onStdout && subprocess.stdout) {

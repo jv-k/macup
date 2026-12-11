@@ -65,6 +65,17 @@ const down = (view: View, times: number) =>
     for (let i = 0; i < times; i++) view.mockInput.pressArrow('down');
   });
 
+/**
+ * Mark git and typescript, the two outdated rows of the ALL tab at its top.
+ * Each arrow takes its own frame: arrows pressed in one frame move one row.
+ */
+async function markGitAndTypescript(view: View): Promise<void> {
+  await pressKey(view, ' ');
+  await down(view, 1);
+  await down(view, 1);
+  await pressKey(view, ' ');
+}
+
 /** Open the BUNDLES tab, let its read answer, and move to the bundle named `name`. */
 async function onBundle(view: View, name: string): Promise<void> {
   await openTab(view, TAB.bundles);
@@ -122,6 +133,25 @@ const SCENES: readonly Scene[] = [
     steps: async (view) => {
       await view.answer();
       await pressAlt(view, 'U');
+    },
+  },
+  // Update over two marked rows asks first, and its window lists them (#718 follow-up).
+  {
+    name: 'update two marked, confirm',
+    steps: async (view) => {
+      await view.answer();
+      await markGitAndTypescript(view);
+      await pressAlt(view, 'u');
+    },
+  },
+  {
+    name: 'update window, two queued',
+    steps: async (view) => {
+      await view.answer();
+      await markGitAndTypescript(view);
+      await pressAlt(view, 'u');
+      view.hold();
+      await pressKey(view, 'y');
     },
   },
   {
@@ -449,29 +479,41 @@ function rowsThatDiffer(color: string, mono: string): string {
     .join('\n');
 }
 
+/**
+ * How long one gallery case may take. Each case draws its scene once per
+ * theme, so a large size on a CI runner can pass bun's 5-second default. A
+ * case cut off there keeps drawing into the next ones and fails them too,
+ * as `run window, backed out` did on CI.
+ */
+const CASE_TIMEOUT_MS = 30_000;
+
 describe('the gallery', () => {
   const cases = SCENES.flatMap((scene) =>
     SIZES.map(([width, height]) => ({ ...scene, size: `${width}x${height}`, width, height })),
   );
 
-  it.each(cases)('draws $name at $size', async ({ options, steps, width, height }) => {
-    const frames = new Map<ThemeName, string>();
-    for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
-      const view = await renderDashboard(width, height, { ...options, theme });
-      try {
-        await steps(view);
-        frames.set(theme, view.captureCharFrame());
-      } finally {
-        await view.dispose();
+  it.each(cases)(
+    'draws $name at $size',
+    async ({ options, steps, width, height }) => {
+      const frames = new Map<ThemeName, string>();
+      for (const theme of [DEFAULT_THEME, ...THEME_NAMES.filter((t) => t !== DEFAULT_THEME)]) {
+        const view = await renderDashboard(width, height, { ...options, theme });
+        try {
+          await steps(view);
+          frames.set(theme, view.captureCharFrame());
+        } finally {
+          await view.dispose();
+        }
       }
-    }
-    const modern = frames.get(DEFAULT_THEME) ?? '';
-    const mono = frames.get('mono') ?? '';
+      const modern = frames.get(DEFAULT_THEME) ?? '';
+      const mono = frames.get('mono') ?? '';
 
-    for (const [theme, frame] of frames)
-      if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
-    expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
-  });
+      for (const [theme, frame] of frames)
+        if (theme !== 'mono') expect([theme, frame]).toEqual([theme, modern]);
+      expect(`${collapse(modern)}\n\nmono:\n${rowsThatDiffer(modern, mono)}\n`).toMatchSnapshot();
+    },
+    CASE_TIMEOUT_MS,
+  );
 });
 
 /**

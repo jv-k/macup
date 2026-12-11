@@ -128,3 +128,4 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0098](0098-the-dashboard-checks-for-a-newer-macup-as-it-opens-and-offers-it-as-a-button.md) | The Dashboard checks for a newer macup as it opens, and offers it as a button | accepted |
 | [0099](0099-a-person-disables-a-plugin-in-the-applist-and-settings-edits-it.md) | A person disables a plugin in the applist, and the Settings window edits it | accepted |
 | [0100](0100-the-dashboard-takes-layout-h.md) | The Dashboard takes layout H: a breadcrumb, folder tabs and one Actions row | accepted |
+| [0101](0101-mas-7-elevates-install-and-update-and-the-dashboard-runs-commands-with-no-terminal.md) | mas 7 elevates install and update, and the Dashboard runs commands with no terminal | accepted |

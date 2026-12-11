@@ -226,6 +226,22 @@ describe('uninstall: the App Store under elevation', () => {
     }
   });
 
+  // mas 7 needs root to install and update too (#718, ADR 0101), so mas never
+  // asks for the password itself, over the dashboard.
+  it.each([
+    ['install', 'install'],
+    ['update', 'upgrade'],
+  ] as const)('%s runs as sudo -n env MAS_NO_AUTO_INDEX=1 mas %s <id>', async (verb, masVerb) => {
+    const args = ['-n', 'env', 'MAS_NO_AUTO_INDEX=1', 'mas', masVerb, '409201541'];
+    const { ctx, calls } = harness([ok('sudo', args)], ['mas']);
+    const result = await applyRefs(appstorePlugin, ctx, verb, [pages], {
+      elevation: { granted: true },
+    });
+
+    expect(result.failures).toEqual([]);
+    expect(calls()).toEqual([['sudo', ...args].join(' ')]);
+  });
+
   it('prints the command under a dry run and calls nothing, sudo included', async () => {
     const { ctx, calls, logged } = harness([], ['mas']);
     const result = await applyRefs(appstorePlugin, ctx, 'uninstall', [pages], { dryRun: true });
@@ -257,6 +273,9 @@ describe('the elevation surface', () => {
         p.manifest.elevates,
       ]),
     );
-    expect(surface).toEqual({ system: ['install', 'update'], appstore: ['uninstall'] });
+    expect(surface).toEqual({
+      system: ['install', 'update'],
+      appstore: ['install', 'update', 'uninstall'],
+    });
   });
 });

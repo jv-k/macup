@@ -11,7 +11,8 @@
  * backdrop, so a click on a hint such as `y Update` or `enter Run` runs its
  * key as it did before the two floated.
  *
- * Update all's confirm dialog asks before Update all runs. It lists the
+ * Update all's confirm dialog asks before Update all runs, and Update's
+ * asks the same way before it updates two or more marked rows. It lists the
  * first packages it will update, each with its plugin and its installed and
  * latest versions in columns that line up (#447), then how many more, then
  * two buttons. The yes button has
@@ -239,6 +240,29 @@ export function UpdateAllDialog({
       question={`Update ${rows.length} outdated ${noun} ${where}?`}
       lines={listed(rows, packageCells)}
       yes={`Update ${rows.length} ${noun}`}
+      {...dialog}
+    />
+  );
+}
+
+/**
+ * Update's dialog over two or more marked rows (#718 follow-up), a floating
+ * window centred on `screen`, over the cards. It lists the packages as
+ * Update all's does, so a person sees what Update is about to do.
+ */
+export function UpdateSelectedDialog({
+  rows,
+  ...dialog
+}: DialogProps & {
+  /** The outdated packages Update will update. */
+  rows: readonly Row[];
+}): ReactNode {
+  return (
+    <ConfirmDialog
+      title="Update"
+      question={`Update ${rows.length} selected packages?`}
+      lines={listed(rows, packageCells)}
+      yes={`Update ${rows.length} packages`}
       {...dialog}
     />
   );

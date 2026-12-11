@@ -238,6 +238,15 @@ export const OVERLAY_HEAD_ROWS = 1;
 /** Cells either side of the words set into a card's top edge. */
 export const TITLE_GAP = 1;
 
+/** Cells of the muted fill either side of a plain empty state's title (layout H). */
+export const BLANK_PILL_PADDING = 2;
+
+/** Cells between a problem card's side and the reason inside it (layout H). */
+export const BLANK_CARD_PADDING = 2;
+
+/** The fewest cells between a problem card and each side of its view (layout H). */
+export const BLANK_CARD_MARGIN = 2;
+
 /** Cells between a box's side and what it holds, as in the doctor tab's system box. */
 export const BOX_PADDING = 1;
 

@@ -43,8 +43,8 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
  │ │  Tracked 0  All installed 0                                                                                  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │     ◐ Checking╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮                 │ 
- │       Waiting │                                                                                  │                 │ 
+ │               ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮                 │ 
+ │               │                                                                                  │                 │ 
  │               │  Checked 0 / 9 plugins                                               _           │                 │ 
  │               │                                                                   _/=:           │                 │ 
  │               │  ◐ brew       Checking                                          *~e:>            │                 │ 
@@ -75,7 +75,7 @@ exports[`the gallery draws loading card, checking at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 0  All installed 0                                                                                   │ │ 
- 9  │     ◐ Checking╭─ Checking for updates ───────────────────────────────────────────────────── ⟨✕⟩ ─╮                 │ 
+ 9  │               ╭─ Checking for updates ───────────────────────────────────────────────────── ⟨✕⟩ ─╮                 │ 
 39            Rescan              Update all 0                                    Untrack                 Update           
 40   SHORTCUTS                                                                                                   esc Close 
 "
@@ -90,10 +90,8 @@ exports[`the gallery draws loading card, checking at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                                                                                                                  │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │     ◐ Checking                                                                                                                                                                                     │ 
- │       Waiting for the plugins to answer.                                                                                                                                                           │ 
  │                                                                                                                                                                                                    │ 
-  7 more rows the same as the one above
+  9 more rows the same as the one above
  │                                                       ╭─ Checking for updates ─────────────────────────────────────────────────────  ✕  ─╮                                                         │ 
  │                                                       │                                                                                  │                                                         │ 
  │                                                       │  Checked 0 / 9 plugins                                               _           │                                                         │ 
@@ -800,15 +798,15 @@ exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 9  All installed 17     ! Checked 5 plugins, 5 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
- ╭─ Uninstall ────────────────────────────────────────────────────────  ✕  ─╮ │ 
- │  Uninstall 1 package?                                                    │ │ 
- │                                                                          │ │ 
- │  git  brew  2.40.0                                                       │ │ 
- │                                                                          │ │ 
- │  A tracked package stays in the applist, so a later Install puts it…     │ │ 
- │                                                                          │ │ 
- │   Uninstall 1 package    Cancel                                          │ │ 
- ╰──────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   git          ╭─ Uninstall ─────────────────  ✕  ─╮     ↓ Outdated      │ 
+ │     ripgrep      │  Uninstall 1 package?             │     ✔ Current       │ 
+ │     iterm2       │                                   │     • Not installed │ 
+ │     typescript   │  git  brew  2.40.0                │     ↓ Outdated      │ 
+ │     turbo        │                                   │     ✖ Failed        │ 
+ │     Xcode        │   Uninstall 1 package    Cancel   │     ↓ Outdated      │ 
+ │     Command Line…╰───────────────────────────────────╯     ✔ Current       │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  │     Safari17.5-2…  system                                  ↓ Outdated      │ 
  │                                                                            │ 
   3 more rows the same as the one above
@@ -819,7 +817,7 @@ exports[`the gallery draws uninstall, confirm at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 9  All installed 17      ! Checked 5 plugins, 5 outdated. 4… │ │ 
- 8  ╭─ Uninstall ──────────────────────────────────────────────────────── ⟨✕⟩ ─╮ │ 
+ 9  │ ❯   git          ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮     ↓ Outdated      │ 
 23         Rescan         Update all 5            Untrack           Update         
 24   SHORTCUTS                       esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -841,17 +839,16 @@ exports[`the gallery draws uninstall, confirm at 120x40 1`] = `
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
  │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
- │     macOS Sequoia╭─ Uninstall ──────────────────────────────────────────────────────────  ✕  ─╮    ↓ Outdated      │ 
- │     Safari17.5-20│  Uninstall 1 package?                                                      │    ↓ Outdated      │ 
- │                  │                                                                            │                    │ 
- │                  │  git  brew  2.40.0                                                         │                    │ 
- │                  │                                                                            │                    │ 
- │                  │  A tracked package stays in the applist, so a later Install puts it back.  │                    │ 
- │                  │                                                                            │                    │ 
- │                  │   Uninstall 1 package    Cancel                                            │                    │ 
- │                  ╰────────────────────────────────────────────────────────────────────────────╯                    │ 
+ │     macOS Sequoia 15.4-24E5228e                system                                              ↓ Outdated      │ 
+ │     Safari17.5-20H30SafariSeed1      ╭─ Uninstall ─────────────────  ✕  ─╮                         ↓ Outdated      │ 
+ │                                      │  Uninstall 1 package?             │                                         │ 
+ │                                      │                                   │                                         │ 
+ │                                      │  git  brew  2.40.0                │                                         │ 
+ │                                      │                                   │                                         │ 
+ │                                      │   Uninstall 1 package    Cancel   │                                         │ 
+ │                                      ╰───────────────────────────────────╯                                         │ 
  │                                                                                                                    │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS                                                              esc Cancel  enter Choose  y Uninstall  q Quit
@@ -859,7 +856,7 @@ exports[`the gallery draws uninstall, confirm at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
-16  │     macOS Sequoia╭─ Uninstall ────────────────────────────────────────────────────────── ⟨✕⟩ ─╮    ↓ Outdated      │ 
+17  │     Safari17.5-20H30SafariSeed1      ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮                         ↓ Outdated      │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS                                                               esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -884,18 +881,16 @@ exports[`the gallery draws uninstall, confirm at 200x60 1`] = `
  │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  7 more rows the same as the one above
- │                                                          ╭─ Uninstall ──────────────────────────────────────────────────────────  ✕  ─╮                                                            │ 
- │                                                          │  Uninstall 1 package?                                                      │                                                            │ 
- │                                                          │                                                                            │                                                            │ 
- │                                                          │  git  brew  2.40.0                                                         │                                                            │ 
- │                                                          │                                                                            │                                                            │ 
- │                                                          │  A tracked package stays in the applist, so a later Install puts it back.  │                                                            │ 
- │                                                          │                                                                            │                                                            │ 
- │                                                          │   Uninstall 1 package    Cancel                                            │                                                            │ 
- │                                                          ╰────────────────────────────────────────────────────────────────────────────╯                                                            │ 
+  8 more rows the same as the one above
+ │                                                                              ╭─ Uninstall ─────────────────  ✕  ─╮                                                                                 │ 
+ │                                                                              │  Uninstall 1 package?             │                                                                                 │ 
+ │                                                                              │                                   │                                                                                 │ 
+ │                                                                              │  git  brew  2.40.0                │                                                                                 │ 
+ │                                                                              │                                   │                                                                                 │ 
+ │                                                                              │   Uninstall 1 package    Cancel   │                                                                                 │ 
+ │                                                                              ╰───────────────────────────────────╯                                                                                 │ 
  │                                                                                                                                                                                                    │ 
-  22 more rows the same as the one above
+  23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS                                                                                                                                              esc Cancel  enter Choose  y Uninstall  q Quit
@@ -903,7 +898,7 @@ exports[`the gallery draws uninstall, confirm at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
-26  │                                                          ╭─ Uninstall ────────────────────────────────────────────────────────── ⟨✕⟩ ─╮                                                            │ 
+27  │                                                                              ╭─ Uninstall ───────────────── ⟨✕⟩ ─╮                                                                                 │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS                                                                                                                                               esc Cancel  enter Choose  y Uninstall  q Quit 
 "
@@ -1254,10 +1249,14 @@ exports[`the gallery draws PIP, tracked at 80x24 1`] = `
  │ │  Tracked 0  All installed 0      ! Checked 5 plugins, 5 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                         │ 
- │       The pip check failed. Fixture miss: pip3 list --format=json. Add a…  │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  4 more rows the same as the one above
+ │   ╭─────────────────────────── CHECK FAILED ───────────────────────────╮   │ 
+ │   │  The pip check failed. Fixture miss: pip3 list --format=json. Add  │   │ 
+ │   │  a fixture or adjust the call.                                     │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -1279,10 +1278,13 @@ exports[`the gallery draws PIP, tracked at 120x40 1`] = `
  │ │  Tracked 0  All installed 0                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                 │ 
- │       The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.               │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  12 more rows the same as the one above
+ │        ╭────────────────────────────────────────── CHECK FAILED ──────────────────────────────────────────╮        │ 
+ │        │  The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.  │        │ 
+ │        ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯        │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -1304,10 +1306,13 @@ exports[`the gallery draws PIP, tracked at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                                                                                                 │ 
- │       The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.                                                                                               │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  22 more rows the same as the one above
+ │                                                ╭────────────────────────────────────────── CHECK FAILED ──────────────────────────────────────────╮                                                │ 
+ │                                                │  The pip check failed. Fixture miss: pip3 list --format=json. Add a fixture or adjust the call.  │                                                │ 
+ │                                                ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯                                                │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit
@@ -1329,10 +1334,14 @@ exports[`the gallery draws GO, tracked at 80x24 1`] = `
  │ │  Tracked 0  All installed 0      ! Checked 5 plugins, 5 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                         │ 
- │       The go check failed. Fixture miss: go env GOBIN GOPATH. Add a…       │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  4 more rows the same as the one above
+ │    ╭────────────────────────── CHECK FAILED ──────────────────────────╮    │ 
+ │    │  The go check failed. Fixture miss: go env GOBIN GOPATH. Add a   │    │ 
+ │    │  fixture or adjust the call.                                     │    │ 
+ │    ╰──────────────────────────────────────────────────────────────────╯    │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -1354,10 +1363,13 @@ exports[`the gallery draws GO, tracked at 120x40 1`] = `
  │ │  Tracked 0  All installed 0                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                 │ 
- │       The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.                    │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  12 more rows the same as the one above
+ │           ╭─────────────────────────────────────── CHECK FAILED ────────────────────────────────────────╮          │ 
+ │           │  The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.  │          │ 
+ │           ╰─────────────────────────────────────────────────────────────────────────────────────────────╯          │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -1379,10 +1391,13 @@ exports[`the gallery draws GO, tracked at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                                                                                                 │ 
- │       The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.                                                                                                    │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  22 more rows the same as the one above
+ │                                                   ╭─────────────────────────────────────── CHECK FAILED ────────────────────────────────────────╮                                                  │ 
+ │                                                   │  The go check failed. Fixture miss: go env GOBIN GOPATH. Add a fixture or adjust the call.  │                                                  │ 
+ │                                                   ╰─────────────────────────────────────────────────────────────────────────────────────────────╯                                                  │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit
@@ -1404,10 +1419,14 @@ exports[`the gallery draws CARGO, tracked at 80x24 1`] = `
  │ │  Tracked 0  All installed 0      ! Checked 5 plugins, 5 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                         │ 
- │       The cargo check failed. Fixture miss: cargo install --list. Add a…   │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  4 more rows the same as the one above
+ │   ╭─────────────────────────── CHECK FAILED ───────────────────────────╮   │ 
+ │   │  The cargo check failed. Fixture miss: cargo install --list. Add   │   │ 
+ │   │  a fixture or adjust the call.                                     │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -1429,10 +1448,13 @@ exports[`the gallery draws CARGO, tracked at 120x40 1`] = `
  │ │  Tracked 0  All installed 0                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                 │ 
- │       The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.                │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  12 more rows the same as the one above
+ │         ╭───────────────────────────────────────── CHECK FAILED ──────────────────────────────────────────╮        │ 
+ │         │  The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.  │        │ 
+ │         ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯        │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -1454,10 +1476,13 @@ exports[`the gallery draws CARGO, tracked at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ✖ Check failed                                                                                                                                                                                 │ 
- │       The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  22 more rows the same as the one above
+ │                                                 ╭───────────────────────────────────────── CHECK FAILED ──────────────────────────────────────────╮                                                │ 
+ │                                                 │  The cargo check failed. Fixture miss: cargo install --list. Add a fixture or adjust the call.  │                                                │ 
+ │                                                 ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯                                                │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit
@@ -1479,11 +1504,11 @@ exports[`the gallery draws APPSTORE, tracked at 80x24 1`] = `
  │ │  Tracked 0  All installed 2      ! Checked 5 plugins, 5 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                      │ 
- │       The applist tracks no appstore package yet.                          │ 
- │       Switch to All installed to see every package.                        │ 
  │                                                                            │ 
-  9 more rows the same as the one above
+  5 more rows the same as the one above
+ │                               NOTHING TRACKED                              │ 
+ │                                                                            │ 
+  5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -1505,11 +1530,11 @@ exports[`the gallery draws APPSTORE, tracked at 120x40 1`] = `
  │ │  Tracked 0  All installed 2                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                                                              │ 
- │       The applist tracks no appstore package yet.                                                                  │ 
- │       Switch to All installed to see every package.                                                                │ 
  │                                                                                                                    │ 
-  25 more rows the same as the one above
+  13 more rows the same as the one above
+ │                                                   NOTHING TRACKED                                                  │ 
+ │                                                                                                                    │ 
+  13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -1531,11 +1556,11 @@ exports[`the gallery draws APPSTORE, tracked at 200x60 1`] = `
  │ │  Tracked 0  All installed 2                                                                                                 ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                                                                                                                                              │ 
- │       The applist tracks no appstore package yet.                                                                                                                                                  │ 
- │       Switch to All installed to see every package.                                                                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  45 more rows the same as the one above
+  23 more rows the same as the one above
+ │                                                                                           NOTHING TRACKED                                                                                          │ 
+ │                                                                                                                                                                                                    │ 
+  23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+a View  alt+I Info           alt+? Help  alt+q Quit
@@ -1993,10 +2018,9 @@ exports[`the gallery draws doctor window, failed at 80x24 1`] = `
  ╭─ Doctor ─────────────────────────────────────────────────────────────  ✕  ─╮ 
  │   ✖ The checks did not finish. The config check could not read the         │ 
  │     applist.                                                               │ 
- │     ↳ Run the checks again.                                                │ 
  │                                                                            │ 
-  14 more rows the same as the one above
- ╰────────────────────────────────────────────────────────── Lines 1 → 3 / 3 ─╯ 
+  15 more rows the same as the one above
+ ╰────────────────────────────────────────────────────────── Lines 1 → 2 / 2 ─╯ 
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End   esc Close
 
 mono:
@@ -2012,7 +2036,7 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 │ 1›  │ + BUNDLES ││ INFO │    
  ╭──╯ ╭─ Doctor ───────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 
  │ ╭─ │   ✖ The checks did not finish. The config check could not read the applist.                              │──╮ │ 
- │ │ │     ↳ Run the checks again.                                                                              │. │ │ 
+ │ │ │                                                                                                          │. │ │ 
  │ ╰──│                                                                                                          │──╯ │ 
  │    │                                                                                                          │    │ 
  │ ❯  │                                                                                                          │    │ 
@@ -2020,14 +2044,14 @@ exports[`the gallery draws doctor window, failed at 120x40 1`] = `
  │    │                                                                                                          │led │ 
  │    │                                                                                                          │    │ 
   25 more rows the same as the one above
- ╰────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 2 / 2 ─╯9 ──╯ 
+ ╰────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯ ╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─┴──╮ 
- 6  │ │  │     ↳ Run the checks again.                                                                              │. │ │ 
+ 6  │ │  │                                                                                                          │. │ │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                          esc Close 
 "
@@ -2039,7 +2063,7 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Doctor ───────────────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ────────────────────────────────│   ✖ The checks did not finish. The config check could not read the applist.                              │──────────────────────────────────────────╮ │ 
- │ │  Tracked 9  All installed 17           │     ↳ Run the checks again.                                                                              │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ │ │  Tracked 9  All installed 17           │                                                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰──────────────────────────────────────────│                                                                                                          │──────────────────────────────────────────╯ │ 
  │     Name                                   │                                                                                                          │         Latest     Pin     State           │ 
  │ ❯   git                                    │                                                                                                          │         2.43.0             ↓ Outdated      │ 
@@ -2053,14 +2077,14 @@ exports[`the gallery draws doctor window, failed at 200x60 1`] = `
  │     Safari17.5-20H30SafariSeed1            │                                                                                                          │                            ↓ Outdated      │ 
  │                                            │                                                                                                          │                                            │ 
   39 more rows the same as the one above
- ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 2 / 2 ─╯─────────────────────────────────── 1 / 9 ──╯ 
+ ╰────────────────────────────────────────────╰──────────────────────────────────────────────────────────────────────────────────────── Lines 1 → 1 / 1 ─╯─────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close
 
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  4  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴──╭─ Doctor ─────────────────────────────────────────────────────────────────────────────────────────── ⟨✕⟩ ─╮─────────────────────┴───────────┴┴──────┴──╮ 
- 6  │ │   Tracked 9  All installed 17            │     ↳ Run the checks again.                                                                              │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
+ 6  │ │   Tracked 9  All installed 17            │                                                                                                          │outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    r Run again  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                                                                                                          esc Close 
 "
@@ -3076,11 +3100,11 @@ exports[`the gallery draws nothing tracked at 80x24 1`] = `
  │ │  Tracked 0  All installed 4      ! Checked 5 plugins, 4 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                      │ 
- │       The applist tracks no npm package yet.                               │ 
- │       Switch to All installed to see every package.                        │ 
  │                                                                            │ 
-  9 more rows the same as the one above
+  5 more rows the same as the one above
+ │                               NOTHING TRACKED                              │ 
+ │                                                                            │ 
+  5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -3102,11 +3126,11 @@ exports[`the gallery draws nothing tracked at 120x40 1`] = `
  │ │  Tracked 0  All installed 4                 ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                                                              │ 
- │       The applist tracks no npm package yet.                                                                       │ 
- │       Switch to All installed to see every package.                                                                │ 
  │                                                                                                                    │ 
-  25 more rows the same as the one above
+  13 more rows the same as the one above
+ │                                                   NOTHING TRACKED                                                  │ 
+ │                                                                                                                    │ 
+  13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -3128,11 +3152,11 @@ exports[`the gallery draws nothing tracked at 200x60 1`] = `
  │ │  Tracked 0  All installed 4                                                                                                 ! Checked 5 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ℹ Nothing tracked                                                                                                                                                                              │ 
- │       The applist tracks no npm package yet.                                                                                                                                                       │ 
- │       Switch to All installed to see every package.                                                                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  45 more rows the same as the one above
+  23 more rows the same as the one above
+ │                                                                                           NOTHING TRACKED                                                                                          │ 
+ │                                                                                                                                                                                                    │ 
+  23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
@@ -3154,10 +3178,14 @@ exports[`the gallery draws not available at 80x24 1`] = `
  │ │  Tracked 0  All installed 0      ! Checked 4 plugins, 4 outdated, 1… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ! Not available                                                        │ 
- │       The npm command is not installed. Install it, or remove npm from…    │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  4 more rows the same as the one above
+ │   ╭────────────────────────── NOT AVAILABLE ───────────────────────────╮   │ 
+ │   │  The npm command is not installed. Install it, or remove npm from  │   │ 
+ │   │  the applist.                                                      │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  3 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -3179,10 +3207,13 @@ exports[`the gallery draws not available at 120x40 1`] = `
  │ │  Tracked 0  All installed 0  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ! Not available                                                                                                │ 
- │       The npm command is not installed. Install it, or remove npm from the applist.                                │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  12 more rows the same as the one above
+ │                 ╭───────────────────────────────── NOT AVAILABLE ─────────────────────────────────╮                │ 
+ │                 │  The npm command is not installed. Install it, or remove npm from the applist.  │                │ 
+ │                 ╰─────────────────────────────────────────────────────────────────────────────────╯                │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -3204,10 +3235,13 @@ exports[`the gallery draws not available at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                                  ! Checked 4 plugins, 4 outdated, 1 unavailable. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ! Not available                                                                                                                                                                                │ 
- │       The npm command is not installed. Install it, or remove npm from the applist.                                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  22 more rows the same as the one above
+ │                                                         ╭───────────────────────────────── NOT AVAILABLE ─────────────────────────────────╮                                                        │ 
+ │                                                         │  The npm command is not installed. Install it, or remove npm from the applist.  │                                                        │ 
+ │                                                         ╰─────────────────────────────────────────────────────────────────────────────────╯                                                        │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
@@ -3229,10 +3263,13 @@ exports[`the gallery draws timed out at 80x24 1`] = `
  │ │  Tracked 0  All installed 0      ! Checked 4 plugins, 4 outdated. 4… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ◷ Timed out                                                            │ 
- │       The npm check took longer than 1 second.                             │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  4 more rows the same as the one above
+ │               ╭──────────────── TIMED OUT ─────────────────╮               │ 
+ │               │  The npm check took longer than 1 second.  │               │ 
+ │               ╰────────────────────────────────────────────╯               │ 
+ │                                                                            │ 
+  4 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -3254,10 +3291,13 @@ exports[`the gallery draws timed out at 120x40 1`] = `
  │ │  Tracked 0  All installed 0    ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ◷ Timed out                                                                                                    │ 
- │       The npm check took longer than 1 second.                                                                     │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  12 more rows the same as the one above
+ │                                   ╭──────────────── TIMED OUT ─────────────────╮                                   │ 
+ │                                   │  The npm check took longer than 1 second.  │                                   │ 
+ │                                   ╰────────────────────────────────────────────╯                                   │ 
+ │                                                                                                                    │ 
+  12 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Untrack        alt+? Help  alt+q Quit
@@ -3279,10 +3319,13 @@ exports[`the gallery draws timed out at 200x60 1`] = `
  │ │  Tracked 0  All installed 0                                                                               ! Checked 4 plugins, 4 outdated. 4 failed: pnpm, pip, go, cargo. 1 timed out: npm. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ◷ Timed out                                                                                                                                                                                    │ 
- │       The npm check took longer than 1 second.                                                                                                                                                     │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  22 more rows the same as the one above
+ │                                                                           ╭──────────────── TIMED OUT ─────────────────╮                                                                           │ 
+ │                                                                           │  The npm check took longer than 1 second.  │                                                                           │ 
+ │                                                                           ╰────────────────────────────────────────────╯                                                                           │ 
+ │                                                                                                                                                                                                    │ 
+  22 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
@@ -3304,10 +3347,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 80x24 1`] = `
  │ │       ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
- │     ✔ No updates available                                                 │ 
- │       The system plugin has nothing pending.                               │ 
  │                                                                            │ 
-  10 more rows the same as the one above
+  5 more rows the same as the one above
+ │                            NO UPDATES AVAILABLE                            │ 
+ │                                                                            │ 
+  5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 0          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -3328,10 +3372,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 120x40 1`] = `
  │ │                                               ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
- │     ✔ No updates available                                                                                         │ 
- │       The system plugin has nothing pending.                                                                       │ 
  │                                                                                                                    │ 
-  26 more rows the same as the one above
+  13 more rows the same as the one above
+ │                                                NO UPDATES AVAILABLE                                                │ 
+ │                                                                                                                    │ 
+  13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme           alt+? Help  alt+q Quit
@@ -3352,10 +3397,11 @@ exports[`the gallery draws SYSTEM, nothing pending at 200x60 1`] = `
  │ │                                                                                                                               ! Checked 5 plugins, 3 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
- │     ✔ No updates available                                                                                                                                                                         │ 
- │       The system plugin has nothing pending.                                                                                                                                                       │ 
  │                                                                                                                                                                                                    │ 
-  46 more rows the same as the one above
+  23 more rows the same as the one above
+ │                                                                                        NO UPDATES AVAILABLE                                                                                        │ 
+ │                                                                                                                                                                                                    │ 
+  23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 0                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  alt+u Update  alt+U All  alt+i Install  enter Actions  alt+c Theme  alt+r Check  alt+I Info  alt+D Doctor           alt+? Help  alt+q Quit
@@ -3451,11 +3497,11 @@ exports[`the gallery draws filter, no match at 80x24 1`] = `
  │ │  Tracked 9  All installed 17   ✕ Filter: …z   ! Checked 5 plugins… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name           Plugin    Installed  Latest     Pin     State           │ 
- │     ℹ No match                                                             │ 
- │       No package matches "zzz".                                            │ 
- │       Clear the filter to see this view's packages.                        │ 
  │                                                                            │ 
-  9 more rows the same as the one above
+  5 more rows the same as the one above
+ │                                  NO MATCH                                  │ 
+ │                                                                            │ 
+  5 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
        Rescan       Update all 5          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Mark  alt+u Update         alt+? Help  alt+q Quit
@@ -3477,11 +3523,11 @@ exports[`the gallery draws filter, no match at 120x40 1`] = `
  │ │  Tracked 9  All installed 17   ✕ Filter: zzz     ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                   Plugin    Installed  Latest     Pin     State           │ 
- │     ℹ No match                                                                                                     │ 
- │       No package matches "zzz".                                                                                    │ 
- │       Clear the filter to see this view's packages.                                                                │ 
  │                                                                                                                    │ 
-  25 more rows the same as the one above
+  13 more rows the same as the one above
+ │                                                      NO MATCH                                                      │ 
+ │                                                                                                                    │ 
+  13 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit
@@ -3503,11 +3549,11 @@ exports[`the gallery draws filter, no match at 200x60 1`] = `
  │ │  Tracked 9  All installed 17   ✕ Filter: zzz                                                                              ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo. │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                   Plugin    Installed  Latest     Pin     State           │ 
- │     ℹ No match                                                                                                                                                                                     │ 
- │       No package matches "zzz".                                                                                                                                                                    │ 
- │       Clear the filter to see this view's packages.                                                                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  45 more rows the same as the one above
+  23 more rows the same as the one above
+ │                                                                                              NO MATCH                                                                                              │ 
+ │                                                                                                                                                                                                    │ 
+  23 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   tab Plugin  ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+i Install  enter Actions  alt+c Theme  alt+t Untrack  alt+s Search  alt+a View         alt+? Help  alt+q Quit
@@ -3706,10 +3752,11 @@ exports[`the gallery draws search, no results at 80x24 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO │ 3›             │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴─ Search ───────┴───────────┴──╮ 
  │      SEARCH NPM  nothing                                                 │ 
- │     ℹ No results                                                           │ 
- │       No npm package matches "nothing".                                    │ 
  │                                                                            │ 
-  13 more rows the same as the one above
+  6 more rows the same as the one above
+ │                                 NO RESULTS                                 │ 
+ │                                                                            │ 
+  7 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS                                                          esc Close
@@ -3726,10 +3773,11 @@ exports[`the gallery draws search, no results at 120x40 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ─────────┴───────────┴──╮ 
  │      SEARCH NPM  nothing                                                                                         │ 
- │     ℹ No results                                                                                                   │ 
- │       No npm package matches "nothing".                                                                            │ 
  │                                                                                                                    │ 
-  29 more rows the same as the one above
+  14 more rows the same as the one above
+ │                                                     NO RESULTS                                                     │ 
+ │                                                                                                                    │ 
+  15 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS                                                                                                  esc Close
@@ -3746,10 +3794,11 @@ exports[`the gallery draws search, no results at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ───────────────────────────────────────────────────────────────────────┴───────────┴──╮ 
  │      SEARCH NPM  nothing                                                                                                                                                                         │ 
- │     ℹ No results                                                                                                                                                                                   │ 
- │       No npm package matches "nothing".                                                                                                                                                            │ 
  │                                                                                                                                                                                                    │ 
-  49 more rows the same as the one above
+  24 more rows the same as the one above
+ │                                                                                             NO RESULTS                                                                                             │ 
+ │                                                                                                                                                                                                    │ 
+  25 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
   SHORTCUTS                                                                                                                                                                                  esc Close
@@ -3766,10 +3815,14 @@ exports[`the gallery draws search, failed at 80x24 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO │ 3›             │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴─ Search ───────┴───────────┴──╮ 
  │      SEARCH NPM  zzz                                                     │ 
- │     ✖ Search failed                                                        │ 
- │       The npm search failed. Fixture miss: npm search --json zzz. Add a…   │ 
  │                                                                            │ 
-  13 more rows the same as the one above
+  4 more rows the same as the one above
+ │   ╭────────────────────────── SEARCH FAILED ───────────────────────────╮   │ 
+ │   │  The npm search failed. Fixture miss: npm search --json zzz. Add   │   │ 
+ │   │  a fixture or adjust the call.                                     │   │ 
+ │   ╰────────────────────────────────────────────────────────────────────╯   │ 
+ │                                                                            │ 
+  6 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.               
   SHORTCUTS                                                          esc Close
@@ -3786,10 +3839,13 @@ exports[`the gallery draws search, failed at 120x40 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                  │ + BUNDLES │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ─────────┴───────────┴──╮ 
  │      SEARCH NPM  zzz                                                                                             │ 
- │     ✖ Search failed                                                                                                │ 
- │       The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.                │ 
  │                                                                                                                    │ 
-  29 more rows the same as the one above
+  13 more rows the same as the one above
+ │         ╭───────────────────────────────────────── SEARCH FAILED ─────────────────────────────────────────╮        │ 
+ │         │  The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.  │        │ 
+ │         ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯        │ 
+ │                                                                                                                    │ 
+  14 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                       
   SHORTCUTS                                                                                                  esc Close
@@ -3806,10 +3862,13 @@ exports[`the gallery draws search, failed at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                                │ + BUNDLES │    
  ╭──┴────────┴┴─────────┴╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴─ Search ───────────────────────────────────────────────────────────────────────┴───────────┴──╮ 
  │      SEARCH NPM  zzz                                                                                                                                                                             │ 
- │     ✖ Search failed                                                                                                                                                                                │ 
- │       The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.                                                                                                │ 
  │                                                                                                                                                                                                    │ 
-  49 more rows the same as the one above
+  23 more rows the same as the one above
+ │                                                 ╭───────────────────────────────────────── SEARCH FAILED ─────────────────────────────────────────╮                                                │ 
+ │                                                 │  The npm search failed. Fixture miss: npm search --json zzz. Add a fixture or adjust the call.  │                                                │ 
+ │                                                 ╰─────────────────────────────────────────────────────────────────────────────────────────────────╯                                                │ 
+ │                                                                                                                                                                                                    │ 
+  24 more rows the same as the one above
  ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ 
  ! Checked 5 plugins, 5 outdated. 4 failed: pnpm, pip, go, cargo.                                                                                                                                       
   SHORTCUTS                                                                                                                                                                                  esc Close
@@ -4525,7 +4584,7 @@ exports[`the gallery draws untrack, confirm at 80x24 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO │ 3›     │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ │                          ! Untrack typescript? Nothing is uninstalled. │ │ 
+ │ │                                                  ! Untrack typescript? │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                     Installed  Latest     Pin     State           │ 
  │ ❯   typescript               5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4548,7 +4607,7 @@ exports[`the gallery draws untrack, confirm at 120x40 1`] = `
     ‹2 │ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │          │ + BUNDLES ││ INFO │    
  ╭─────╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴──────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │                                                                  ! Untrack typescript? Nothing is uninstalled. │ │ 
+ │ │                                                                                          ! Untrack typescript? │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                             Installed  Latest     Pin     State           │ 
  │ ❯   typescript                                                       5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4571,7 +4630,7 @@ exports[`the gallery draws untrack, confirm at 200x60 1`] = `
     │ ALL ↓5 ││ BREW ↓1 ││ NPM ↓1 ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │                                                                        │ + BUNDLES ││ INFO │    
  ╭──┴────────┴┴─────────┴╯        ╰┴──────┴┴─────┴┴────┴┴───────┴┴───────────┴┴──────────┴┴───────────┴────────────────────────────────────────────────────────────────────────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮ │ 
- │ │                                                                                                                                                  ! Untrack typescript? Nothing is uninstalled. │ │ 
+ │ │                                                                                                                                                                          ! Untrack typescript? │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯ │ 
  │     Name                                                                                                                                             Installed  Latest     Pin     State           │ 
  │ ❯   typescript                                                                                                                                       5.3.3 →    5.4.0              ↓ Outdated      │ 
@@ -4596,17 +4655,15 @@ exports[`the gallery draws wizard, welcome at 80x24 1`] = `
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
  │ ╭─ Set up macup 1 / 5  Welcome ──────────────────────────────────  ✕  ─╮   │ 
  │ │                                                                      │   │ 
- │ │  macup keeps every package on this Mac up to date from one place.    │   │ 
- │ │  This setup scans the plugins you choose for what is installed,      │   │ 
- │ │  tracks what it finds, and can install starter bundles.              │   │ 
- │ │                                                                      │   │ 
- │ │  It writes your applist at ~/applist.yaml.                           │   │ 
+ │ │  Applist  ~/applist.yaml                                             │   │ 
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  4 more rows the same as the one above
+  6 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   q Skip setup                                         enter Start
@@ -4614,7 +4671,7 @@ exports[`the gallery draws wizard, welcome at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 8  │ ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮   │ 
+10  │ ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    q Skip setup                                         enter Start 
 "
@@ -4632,18 +4689,14 @@ exports[`the gallery draws wizard, welcome at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  4 more rows the same as the one above
+  6 more rows the same as the one above
  │                     ╭─ Set up macup 1 / 5  Welcome ──────────────────────────────────  ✕  ─╮                       │ 
  │                     │                                                                      │                       │ 
- │                     │  macup keeps every package on this Mac up to date from one place.    │                       │ 
- │                     │  This setup scans the plugins you choose for what is installed,      │                       │ 
- │                     │  tracks what it finds, and can install starter bundles.              │                       │ 
- │                     │                                                                      │                       │ 
- │                     │  It writes your applist at ~/applist.yaml.                           │                       │ 
+ │                     │  Applist  ~/applist.yaml                                             │                       │ 
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  12 more rows the same as the one above
+  14 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   q Skip setup                                                                                 enter Start
@@ -4651,7 +4704,7 @@ exports[`the gallery draws wizard, welcome at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-16  │                     ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+18  │                     ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    q Skip setup                                                                                 enter Start 
 "
@@ -4669,18 +4722,14 @@ exports[`the gallery draws wizard, welcome at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  14 more rows the same as the one above
+  16 more rows the same as the one above
  │                                                             ╭─ Set up macup 1 / 5  Welcome ──────────────────────────────────  ✕  ─╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  macup keeps every package on this Mac up to date from one place.    │                                                               │ 
- │                                                             │  This setup scans the plugins you choose for what is installed,      │                                                               │ 
- │                                                             │  tracks what it finds, and can install starter bundles.              │                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  It writes your applist at ~/applist.yaml.                           │                                                               │ 
+ │                                                             │  Applist  ~/applist.yaml                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  22 more rows the same as the one above
+  24 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   q Skip setup                                                                                                                                                                 enter Start
@@ -4688,7 +4737,7 @@ exports[`the gallery draws wizard, welcome at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-26  │                                                             ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+28  │                                                             ╭─ Set up macup 1 / 5  Welcome ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    q Skip setup                                                                                                                                                                 enter Start 
 "
@@ -4700,9 +4749,8 @@ exports[`the gallery draws wizard, plugins at 80x24 1`] = `
     │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮ │ │ 
- │ │                                                                      │─╯ │ 
- │ │  Choose the plugins to scan for installed packages.                  │   │ 
+ │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ │ ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮─╯ │ 
  │ │                                                                      │   │ 
  │ │  ❯ ● brew             Homebrew                                       │   │ 
  │ │    ● npm              npm (global)                                   │   │ 
@@ -4714,14 +4762,15 @@ exports[`the gallery draws wizard, plugins at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  2 more rows the same as the one above
+  3 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
- 6  │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮ │ │ 
+ 6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ 7  │ ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Scan 
 "
@@ -4739,10 +4788,8 @@ exports[`the gallery draws wizard, plugins at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  2 more rows the same as the one above
+  3 more rows the same as the one above
  │                     ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                       │ 
- │                     │                                                                      │                       │ 
- │                     │  Choose the plugins to scan for installed packages.                  │                       │ 
  │                     │                                                                      │                       │ 
  │                     │  ❯ ● brew             Homebrew                                       │                       │ 
  │                     │    ● npm              npm (global)                                   │                       │ 
@@ -4754,7 +4801,7 @@ exports[`the gallery draws wizard, plugins at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  10 more rows the same as the one above
+  11 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan
@@ -4762,7 +4809,7 @@ exports[`the gallery draws wizard, plugins at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-14  │                     ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+15  │                     ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Scan 
 "
@@ -4780,10 +4827,8 @@ exports[`the gallery draws wizard, plugins at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  │                                                             ╭─ Set up macup 2 / 5  Plugins ──────────────────────────────────  ✕  ─╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  Choose the plugins to scan for installed packages.                  │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ❯ ● brew             Homebrew                                       │                                                               │ 
  │                                                             │    ● npm              npm (global)                                   │                                                               │ 
@@ -4795,7 +4840,7 @@ exports[`the gallery draws wizard, plugins at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  20 more rows the same as the one above
+  21 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan
@@ -4803,7 +4848,7 @@ exports[`the gallery draws wizard, plugins at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-24  │                                                             ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+25  │                                                             ╭─ Set up macup 2 / 5  Plugins ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Scan 
 "
@@ -4816,9 +4861,8 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
- │ ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮─╯ │ 
- │ │                                                                      │   │ 
- │ │  Accept or reject what each plugin found, as a whole list.           │   │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │ ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮   │ 
  │ │                                                                      │   │ 
  │ │  ❯ ● brew             2 packages in brew.formulas                    │   │ 
  │ │                       2 packages in brew.casks                       │   │ 
@@ -4827,7 +4871,7 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  4 more rows the same as the one above
+  5 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   space Accept or reject  esc Back  q Skip setup        enter Next
@@ -4835,7 +4879,7 @@ exports[`the gallery draws wizard, scan at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 7  │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
+ 8  │ ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    space Accept or reject  esc Back  q Skip setup        enter Next 
 "
@@ -4853,10 +4897,8 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  3 more rows the same as the one above
+  4 more rows the same as the one above
  │                     ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                       │ 
- │                     │                                                                      │                       │ 
- │                     │  Accept or reject what each plugin found, as a whole list.           │                       │ 
  │                     │                                                                      │                       │ 
  │                     │  ❯ ● brew             2 packages in brew.formulas                    │                       │ 
  │                     │                       2 packages in brew.casks                       │                       │ 
@@ -4865,7 +4907,7 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next
@@ -4873,7 +4915,7 @@ exports[`the gallery draws wizard, scan at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-15  │                     ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+16  │                     ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                       enter Next 
 "
@@ -4891,10 +4933,8 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  13 more rows the same as the one above
+  14 more rows the same as the one above
  │                                                             ╭─ Set up macup 3 / 5  Scan ─────────────────────────────────────  ✕  ─╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  Accept or reject what each plugin found, as a whole list.           │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ❯ ● brew             2 packages in brew.formulas                    │                                                               │ 
  │                                                             │                       2 packages in brew.casks                       │                                                               │ 
@@ -4903,7 +4943,7 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  22 more rows the same as the one above
+  23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next
@@ -4911,7 +4951,7 @@ exports[`the gallery draws wizard, scan at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-25  │                                                             ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+26  │                                                             ╭─ Set up macup 3 / 5  Scan ───────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Move  space Accept or reject  esc Back  q Skip setup                                                                                                                       enter Next 
 "
@@ -4924,9 +4964,8 @@ exports[`the gallery draws wizard, bundles at 80x24 1`] = `
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
- │ ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮─╯ │ 
- │ │                                                                      │   │ 
- │ │  Tick the starter bundles to install.                                │   │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │ ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮   │ 
  │ │                                                                      │   │ 
  │ │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │   │ 
  │ │    ○ design           3 packages   Design apps and a colour picker   │   │ 
@@ -4936,7 +4975,7 @@ exports[`the gallery draws wizard, bundles at 80x24 1`] = `
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
-  3 more rows the same as the one above
+  4 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next
@@ -4944,7 +4983,7 @@ exports[`the gallery draws wizard, bundles at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 7  │ ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
+ 8  │ ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup           enter Next 
 "
@@ -4962,10 +5001,8 @@ exports[`the gallery draws wizard, bundles at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  3 more rows the same as the one above
+  4 more rows the same as the one above
  │                     ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮                       │ 
- │                     │                                                                      │                       │ 
- │                     │  Tick the starter bundles to install.                                │                       │ 
  │                     │                                                                      │                       │ 
  │                     │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │                       │ 
  │                     │    ○ design           3 packages   Design apps and a colour picker   │                       │ 
@@ -4975,7 +5012,7 @@ exports[`the gallery draws wizard, bundles at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  11 more rows the same as the one above
+  12 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Next
@@ -4983,7 +5020,7 @@ exports[`the gallery draws wizard, bundles at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-15  │                     ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+16  │                     ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                   enter Next 
 "
@@ -5001,10 +5038,8 @@ exports[`the gallery draws wizard, bundles at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  13 more rows the same as the one above
+  14 more rows the same as the one above
  │                                                             ╭─ Set up macup 4 / 5  Bundles ──────────────────────────────────  ✕  ─╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  Tick the starter bundles to install.                                │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ❯ ○ cli-essentials   10 packages  Command-line essentials for any…  │                                                               │ 
  │                                                             │    ○ design           3 packages   Design apps and a colour picker   │                                                               │ 
@@ -5014,7 +5049,7 @@ exports[`the gallery draws wizard, bundles at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  21 more rows the same as the one above
+  22 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Next
@@ -5022,7 +5057,7 @@ exports[`the gallery draws wizard, bundles at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-25  │                                                             ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+26  │                                                             ╭─ Set up macup 4 / 5  Bundles ────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Move  space Tick  esc Back  q Skip setup                                                                                                                                   enter Next 
 "
@@ -5034,16 +5069,16 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
     │ ALL ↓2 ││ BREW ││ NPM ││ PNPM ││ PIP ││ GO │ 4›  │ + BUNDLES ││ INFO │    
  ╭──╯        ╰┴──────┴┴─────┴┴──────┴┴─────┴┴────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
- │ ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮ │ │ 
- │ │                                                                      │─╯ │ 
- │ │  Writes ~/applist.yaml, merged with anything already in it:          │   │ 
+ │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ │ ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮─╯ │ 
+ │ │                                                                      │   │ 
+ │ │  Applist  ~/applist.yaml                                             │   │ 
  │ │                                                                      │   │ 
  │ │    brew.formulas      2  git, ripgrep                                │   │ 
  │ │    brew.casks         2  firefox, visual-studio-code                 │   │ 
  │ │    npm                4  bun, eslint, nodemon, typescript            │   │ 
  │ │                                                                      │   │ 
- │ │  Installs cli-essentials in the Update window,                       │   │ 
- │ │    listed under bundles: in the applist.                             │   │ 
+ │ │  Bundles  cli-essentials                                             │   │ 
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
  │                                                                            │ 
@@ -5054,7 +5089,8 @@ exports[`the gallery draws wizard, review at 80x24 1`] = `
 
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
- 6  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮ │ │ 
+ 6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
+ 7  │ ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS    esc Back  q Skip setup                   enter Write and install 
 "
@@ -5072,17 +5108,16 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  2 more rows the same as the one above
+  3 more rows the same as the one above
  │                     ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                       │ 
  │                     │                                                                      │                       │ 
- │                     │  Writes ~/applist.yaml, merged with anything already in it:          │                       │ 
+ │                     │  Applist  ~/applist.yaml                                             │                       │ 
  │                     │                                                                      │                       │ 
  │                     │    brew.formulas      2  git, ripgrep                                │                       │ 
  │                     │    brew.casks         2  firefox, visual-studio-code                 │                       │ 
  │                     │    npm                4  bun, eslint, nodemon, typescript            │                       │ 
  │                     │                                                                      │                       │ 
- │                     │  Installs cli-essentials in the Update window,                       │                       │ 
- │                     │    listed under bundles: in the applist.                             │                       │ 
+ │                     │  Bundles  cli-essentials                                             │                       │ 
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
@@ -5094,7 +5129,7 @@ exports[`the gallery draws wizard, review at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-14  │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                       │ 
+15  │                     ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS    esc Back  q Skip setup                                                           enter Write and install 
 "
@@ -5112,17 +5147,16 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  │                                                             ╭─ Set up macup 5 / 5  Review ───────────────────────────────────  ✕  ─╮                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  Writes ~/applist.yaml, merged with anything already in it:          │                                                               │ 
+ │                                                             │  Applist  ~/applist.yaml                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │    brew.formulas      2  git, ripgrep                                │                                                               │ 
  │                                                             │    brew.casks         2  firefox, visual-studio-code                 │                                                               │ 
  │                                                             │    npm                4  bun, eslint, nodemon, typescript            │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
- │                                                             │  Installs cli-essentials in the Update window,                       │                                                               │ 
- │                                                             │    listed under bundles: in the applist.                             │                                                               │ 
+ │                                                             │  Bundles  cli-essentials                                             │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
@@ -5134,7 +5168,7 @@ exports[`the gallery draws wizard, review at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-24  │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+25  │                                                             ╭─ Set up macup 5 / 5  Review ─────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    esc Back  q Skip setup                                                                                                                                           enter Write and install 
 "
@@ -5256,16 +5290,16 @@ exports[`the gallery draws rescan window at 80x24 1`] = `
  ╭──╯        ╰┴─────────┴┴────────┴┴──────┴┴─────┴─────┴───────────┴┴──────┴──╮ 
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 9  All installed 17     ! Checked 5 plugins, 5 outdated, 3… │ │ 
- │ ╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮─╯ │ 
+ │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
+ │ ╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮   │ 
  │ │                                                                      │   │ 
- │ │  Accept or reject what each plugin found that is new.                │   │ 
- │ │                                                                      │   │ 
- │ │  ❯ ● brew             2 packages in brew.casks                       │ed │ 
- │ │    ● npm              3 packages in npm                              │   │ 
+ │ │  ❯ ● brew             2 packages in brew.casks                       │   │ 
+ │ │    ● npm              3 packages in npm                              │ed │ 
  │ │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │   │ 
  │ │    ● appstore         2 packages in appstore                         │   │ 
  │ │                                                                      │   │ 
  │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │     macOS Sequoi…  system                                  ↓ Outdated      │ 
  │     Safari17.5-2…  system                                  ↓ Outdated      │ 
  │                                                                            │ 
   3 more rows the same as the one above
@@ -5276,7 +5310,7 @@ exports[`the gallery draws rescan window at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 9  All installed 17      ! Checked 5 plugins, 5 outdated, 3… │ │ 
- 7  │ ╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮─╯ │ 
+ 8  │ ╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 5            Untrack           Update         
 24   SHORTCUTS    ↑↓ Move  space Accept or reject           enter Track  esc Close 
 "
@@ -5297,10 +5331,9 @@ exports[`the gallery draws rescan window at 120x40 1`] = `
  │     typescript                                 npm       5.3.3 →                5.4.0              ↓ Outdated      │ 
  │     turbo                                      pnpm                                                ✖ Failed        │ 
  │     Xcode                                      xcode     15.2 →                 15.4               ↓ Outdated      │ 
- │     Command Line Too╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮       ✔ Current       │ 
- │     macOS Sequoia 15│                                                                      │       ↓ Outdated      │ 
- │     Safari17.5-20H30│  Accept or reject what each plugin found that is new.                │       ↓ Outdated      │ 
- │                     │                                                                      │                       │ 
+ │     Command Line Tools                         xcode     15.0.0.0.1.1694021235                     ✔ Current       │ 
+ │     macOS Sequoia 15╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮       ↓ Outdated      │ 
+ │     Safari17.5-20H30│                                                                      │       ↓ Outdated      │ 
  │                     │  ❯ ● brew             2 packages in brew.casks                       │                       │ 
  │                     │    ● npm              3 packages in npm                              │                       │ 
  │                     │      pnpm             ✖ Fixture miss: pnpm list -g --json. Add a f…  │                       │ 
@@ -5308,7 +5341,7 @@ exports[`the gallery draws rescan window at 120x40 1`] = `
  │                     │                                                                      │                       │ 
  │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
  │                                                                                                                    │ 
-  12 more rows the same as the one above
+  13 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject                                                   enter Track  esc Close
@@ -5316,7 +5349,7 @@ exports[`the gallery draws rescan window at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                  ! Checked 5 plugins, 5 outdated, 3 unavailable. 1 failed: pnpm. │ │ 
-15  │     Command Line Too╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮       ✔ Current       │ 
+16  │     macOS Sequoia 15╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮       ↓ Outdated      │ 
 39            Rescan              Update all 5                                    Untrack                 Update           
 40   SHORTCUTS    ↑↓ Move  space Accept or reject                                                   enter Track  esc Close 
 "
@@ -5341,10 +5374,8 @@ exports[`the gallery draws rescan window at 200x60 1`] = `
  │     macOS Sequoia 15.4-24E5228e                                                                                                system                                              ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                system                                              ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  6 more rows the same as the one above
+  7 more rows the same as the one above
  │                                                             ╭─ Rescan for new packages ──────────────────────────────────────  ✕  ─╮                                                               │ 
- │                                                             │                                                                      │                                                               │ 
- │                                                             │  Accept or reject what each plugin found that is new.                │                                                               │ 
  │                                                             │                                                                      │                                                               │ 
  │                                                             │  ❯ ● brew             2 packages in brew.casks                       │                                                               │ 
  │                                                             │    ● npm              3 packages in npm                              │                                                               │ 
@@ -5353,7 +5384,7 @@ exports[`the gallery draws rescan window at 200x60 1`] = `
  │                                                             │                                                                      │                                                               │ 
  │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  22 more rows the same as the one above
+  23 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 9 ──╯ 
           Rescan            Update all 5                                                                                                                  Untrack               Update          
   SHORTCUTS   ↑↓ Move  space Accept or reject                                                                                                                                   enter Track  esc Close
@@ -5361,7 +5392,7 @@ exports[`the gallery draws rescan window at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 9  All installed 17                                                                                                  ! Checked 5 plugins, 5 outdated, 3 unavailable. 1 failed: pnpm. │ │ 
-25  │                                                             ╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
+26  │                                                             ╭─ Rescan for new packages ────────────────────────────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 5                                                                                                                    Untrack                 Update           
 60   SHORTCUTS    ↑↓ Move  space Accept or reject                                                                                                                                   enter Track  esc Close 
 "
@@ -5375,17 +5406,15 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
  │ ╭─ Display ──────────────────────────────────────────────────────────────╮ │ 
  │ │  Tracked 2  All installed 12     ! Checked 3 plugins, 2 outdated, 5… │ │ 
  │ ╰────────────────────────────────────────────────────────────────────────╯ │ 
- │ ╭─ Set up╭─ Skip setup ─────────────────────────────────  ✕  ─╮──  ✕  ─╮   │ 
- │ │        │  Skip setup?                                       │        │   │ 
- │ │  macup │                                                    │ace.    │   │ 
- │ │  This s│                                                    │d,      │   │ 
- │ │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │   │ 
- │ │        │                                                    │        │   │ 
- │ │  It wri│   Skip setup    Cancel                             │        │   │ 
- │ │        ╰────────────────────────────────────────────────────╯        │   │ 
- │ ╰──────────────────────────────────────────────────────────────────────╯   │ 
+ │     Name           Plugin    Installed  Latest     Pin     State           │ 
+ │ ❯   macOS Sequoi…  system                                  ↓ Outdated      │ 
+ │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮   │ 
+ │ │                     │  Skip setup?             │                     │   │ 
+ │ │  Applist  ~/applist.│                          │                     │   │ 
+ │ │                     │   Skip setup    Cancel   │                     │   │ 
+ │ ╰─────────────────────╰──────────────────────────╯─────────────────────╯   │ 
  │                                                                            │ 
-  4 more rows the same as the one above
+  6 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
        Rescan       Update all 2          Untrack         Update        
   SHORTCUTS                                             y Skip setup  n Cancel
@@ -5393,7 +5422,7 @@ exports[`the gallery draws wizard, skip question at 80x24 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL       Shortcuts     R     D     S     ?     A     ✕   
  6  │ │   Tracked 2  All installed 12      ! Checked 3 plugins, 2 outdated, 5… │ │ 
- 8  │ ╭─ Set up╭─ Skip setup ───────────────────────────────── ⟨✕⟩ ─╮── ⟨✕⟩ ─╮   │ 
+10  │ ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮   │ 
 23         Rescan         Update all 2            Untrack           Update         
 24   SHORTCUTS                                              y Skip setup  n Cancel 
 "
@@ -5411,18 +5440,14 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                            system                                  ↓ Outdated      │ 
  │                                                                                                                    │ 
-  4 more rows the same as the one above
- │                     ╭─ Set up╭─ Skip setup ─────────────────────────────────  ✕  ─╮──  ✕  ─╮                       │ 
- │                     │        │  Skip setup?                                       │        │                       │ 
- │                     │  macup │                                                    │ace.    │                       │ 
- │                     │  This s│                                                    │d,      │                       │ 
- │                     │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │                       │ 
- │                     │        │                                                    │        │                       │ 
- │                     │  It wri│   Skip setup    Cancel                             │        │                       │ 
- │                     │        ╰────────────────────────────────────────────────────╯        │                       │ 
- │                     ╰──────────────────────────────────────────────────────────────────────╯                       │ 
+  6 more rows the same as the one above
+ │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                       │ 
+ │                     │                     │  Skip setup?             │                     │                       │ 
+ │                     │  Applist  ~/applist.│                          │                     │                       │ 
+ │                     │                     │   Skip setup    Cancel   │                     │                       │ 
+ │                     ╰─────────────────────╰──────────────────────────╯─────────────────────╯                       │ 
  │                                                                                                                    │ 
-  12 more rows the same as the one above
+  14 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                  Untrack               Update          
   SHORTCUTS                                                                                     y Skip setup  n Cancel
@@ -5430,7 +5455,7 @@ exports[`the gallery draws wizard, skip question at 120x40 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-16  │                     ╭─ Set up╭─ Skip setup ───────────────────────────────── ⟨✕⟩ ─╮── ⟨✕⟩ ─╮                       │ 
+18  │                     ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                       │ 
 39            Rescan              Update all 2                                    Untrack                 Update           
 40   SHORTCUTS                                                                                      y Skip setup  n Cancel 
 "
@@ -5448,18 +5473,14 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
  │ ❯   macOS Sequoia 15.4-24E5228e                                                                                                            system                                  ↓ Outdated      │ 
  │     Safari17.5-20H30SafariSeed1                                                                                                            system                                  ↓ Outdated      │ 
  │                                                                                                                                                                                                    │ 
-  14 more rows the same as the one above
- │                                                             ╭─ Set up╭─ Skip setup ─────────────────────────────────  ✕  ─╮──  ✕  ─╮                                                               │ 
- │                                                             │        │  Skip setup?                                       │        │                                                               │ 
- │                                                             │  macup │                                                    │ace.    │                                                               │ 
- │                                                             │  This s│                                                    │d,      │                                                               │ 
- │                                                             │  tracks│  macup writes an empty applist at ~/applist.yaml.  │        │                                                               │ 
- │                                                             │        │                                                    │        │                                                               │ 
- │                                                             │  It wri│   Skip setup    Cancel                             │        │                                                               │ 
- │                                                             │        ╰────────────────────────────────────────────────────╯        │                                                               │ 
- │                                                             ╰──────────────────────────────────────────────────────────────────────╯                                                               │ 
+  16 more rows the same as the one above
+ │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ───────  ✕  ─╮───────────────  ✕  ─╮                                                               │ 
+ │                                                             │                     │  Skip setup?             │                     │                                                               │ 
+ │                                                             │  Applist  ~/applist.│                          │                     │                                                               │ 
+ │                                                             │                     │   Skip setup    Cancel   │                     │                                                               │ 
+ │                                                             ╰─────────────────────╰──────────────────────────╯─────────────────────╯                                                               │ 
  │                                                                                                                                                                                                    │ 
-  22 more rows the same as the one above
+  24 more rows the same as the one above
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
           Rescan            Update all 2                                                                                                                  Untrack               Update          
   SHORTCUTS                                                                                                                                                                     y Skip setup  n Cancel
@@ -5467,7 +5488,7 @@ exports[`the gallery draws wizard, skip question at 200x60 1`] = `
 mono:
  1   MACUP   9 PLUGINS   ALL                                                                                                        Shortcuts     Refresh     Doctor     System     Help     About     ✕   
  6  │ │   Tracked 2  All installed 12                                                                                                  ! Checked 3 plugins, 2 outdated, 5 unavailable. 1 failed: pnpm. │ │ 
-26  │                                                             ╭─ Set up╭─ Skip setup ───────────────────────────────── ⟨✕⟩ ─╮── ⟨✕⟩ ─╮                                                               │ 
+28  │                                                             ╭─ Set up macup 1 / 5 ╭─ Skip setup ─────── ⟨✕⟩ ─╮─────────────── ⟨✕⟩ ─╮                                                               │ 
 59            Rescan              Update all 2                                                                                                                    Untrack                 Update           
 60   SHORTCUTS                                                                                                                                                                      y Skip setup  n Cancel 
 "

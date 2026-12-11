@@ -27,7 +27,7 @@ describe('the first-run wizard (#673)', () => {
     const view = await renderDashboard(100, 30, FIRST_RUN);
     try {
       await wizardSteps(view, 0);
-      expect(view.captureCharFrame()).toContain('It writes your applist at ~/applist.yaml.');
+      expect(rowOf(view, 'Applist')).toContain('Applist  ~/applist.yaml');
 
       // Plugins: the available ones ticked, an unavailable one greyed with its reason.
       await wizardSteps(view, 1);
@@ -52,7 +52,7 @@ describe('the first-run wizard (#673)', () => {
       // Review: what will be written, by key, and the bundle.
       await view.press(() => view.mockInput.pressEnter());
       expect(rowOf(view, 'brew.formulas')).toContain('git, ripgrep');
-      expect(view.captureCharFrame()).toContain('Installs cli-essentials in the Update window,');
+      expect(view.captureCharFrame()).toContain('Bundles  cli-essentials');
 
       await wizardSteps(view, 1);
       // The summary counts each tracked and each installed package.
@@ -100,7 +100,7 @@ describe('the first-run wizard (#673)', () => {
         const y = view.captureCharFrame().split('\n').indexOf(close);
         await gesture(view, (m) => m.click(close.indexOf(GLYPHS.close), y));
       }
-      expect(view.captureCharFrame()).toContain('macup writes an empty applist at ~/applist.yaml.');
+      expect(view.captureCharFrame()).toContain('Skip setup?');
       await pressKey(view, answer);
       await view.answer();
       expect(view.captureCharFrame()).toContain(shows);
@@ -111,17 +111,15 @@ describe('the first-run wizard (#673)', () => {
     }
   });
 
-  // #674. Catches a `macup setup` whose copy says it writes an empty applist
-  // over the one on disk, or whose skip writes over it.
+  // #674. Catches a `macup setup` whose skip writes over the applist on disk.
   it('opens over the applist on disk for macup setup, and a skip leaves it as it is', async () => {
     const view = await renderDashboard(100, 30, SETUP);
     try {
       const before = await view.applist();
       await wizardSteps(view, 0);
       expect(view.captureCharFrame()).toContain('Set up macup 1 / 5  Welcome');
-      expect(view.captureCharFrame()).toContain('removes nothing');
       await pressKey(view, 'q');
-      expect(view.captureCharFrame()).toContain('Your applist at ~/applist.yaml stays as it is.');
+      expect(view.captureCharFrame()).toContain('Skip setup?');
       await pressKey(view, 'y');
       await view.answer();
       expect(view.captureCharFrame()).not.toContain('Skip setup?');

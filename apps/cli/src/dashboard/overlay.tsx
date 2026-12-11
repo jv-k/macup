@@ -14,7 +14,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import type { Plugin } from '../plugins/types';
 import { GLYPHS } from '../ui/theme';
 import { clipToWidth, visualWidth } from '../ui/width';
-import { Blank, noResults, searchFailed } from './blank';
+import { Blank, NO_RESULTS, searchFailed } from './blank';
 import { HEAD_GAP, NOTE_GAP, OVERLAY_HEAD_ROWS, spaces } from './layout';
 import { type Palette, Pill } from './pill';
 import type { TrackedPackage } from './rows';
@@ -283,14 +283,9 @@ export function SearchOverlayView({
       <>
         {head}
         <Blank
-          state={
-            outcome.kind === 'failed'
-              ? searchFailed(outcome.reason)
-              : noResults(overlay.target.label, query)
-          }
+          state={outcome.kind === 'failed' ? searchFailed(outcome.reason) : NO_RESULTS}
           rows={shown}
           width={width}
-          indent={ROW_MARKER}
           colors={colors}
         />
       </>

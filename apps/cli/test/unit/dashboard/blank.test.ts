@@ -1,21 +1,21 @@
-// No blank panel names a key (#479, the owner's rule in #445): a key hint
-// shows only in the hint line and the help, so a blank state says what to do
-// next in words and carries no key list.
+// No empty state names a key (#479, the owner's rule in #445): a key hint
+// shows only in the hint line and the help, so an empty state carries no key
+// list. How each state draws is in test-dashboard/empty-states.test.tsx.
 
 import { describe, expect, it } from 'vitest';
 import {
   type BlankState,
+  NO_RESULTS,
   type TableBlankInput,
-  noResults,
   searchFailed,
   tableBlank,
 } from '../../../src/dashboard/blank';
 import {
   NO_BUNDLES,
   NO_PACKAGES,
+  READING,
   planning,
   readFailed,
-  reading,
 } from '../../../src/dashboard/bundles-view';
 import { type BackendCheck, CHECKING, type CheckProblem } from '../../../src/dashboard/checks';
 
@@ -28,8 +28,6 @@ const TABLE: TableBlankInput = {
   tracks: true,
   view: 'tracked',
   filter: undefined,
-  trackable: true,
-  spinner: '⠋',
 };
 
 /** The npm tab with its check in `check`, as `checkBackend` words each one. */
@@ -73,35 +71,41 @@ describe('the blank states', () => {
     ['a backend tab while it checks', npmCheck(CHECKING)],
     ['a backend that tracks nothing', tableBlank({ ...TABLE, tab: 'xcode', tracks: false })],
     ['nothing installed', tableBlank({ ...TABLE, view: 'installed' })],
-    [
-      'nothing installed, with no view to switch to',
-      tableBlank({ ...TABLE, view: 'installed', trackable: false }),
-    ],
     ['nothing tracked', tableBlank(TABLE)],
-    ['nothing tracked, with no view to switch to', tableBlank({ ...TABLE, trackable: false })],
-    ['no search results', noResults('npm', 'zzz')],
+    ['no search results', NO_RESULTS],
     ['a search that failed', searchFailed('The npm search failed. Fixture miss')],
-    ['the bundles being read', reading('⠋')],
+    ['the bundles being read', READING],
     ['the bundles not read', readFailed('state.yaml is not valid YAML')],
     ['no bundles', NO_BUNDLES],
     ['an open bundle with no package', NO_PACKAGES],
-    ['a bundle plan running', planning('bundle-install', 'web', '⠋')],
+    ['a bundle plan running', planning('bundle-install', 'web')],
   ])('%s names no key and carries no key list', (_, state) => {
     expect('keys' in state).toBe(false);
-    for (const text of [state.title, state.why, state.next ?? ''])
+    for (const text of [state.title, state.problem?.reason ?? ''])
       for (const key of KEYS) expect(text).not.toMatch(key);
   });
 
-  // checks.ts owns each problem's sentence (#518), so the panel says the
+  // checks.ts owns each problem's sentence (#518), so the card says the
   // check's reason as it is and words none of its own.
   it.each([UNAVAILABLE, TIMED_OUT, FAILED])('says the $state check in its own words', (check) => {
-    expect(npmCheck(check).why).toBe(check.reason);
+    expect(npmCheck(check).problem?.reason).toBe(check.reason);
   });
 
-  // The bundles tab reads again on r only while no verb runs, and its failed
-  // read can show while one does, so its words offer nothing to do.
-  it('offers no action when the bundles were not read', () => {
-    expect(readFailed('state.yaml is not valid YAML').next).toBeUndefined();
+  // Catches a subtype with no rows drawn as the whole plugin's empty state,
+  // which says the plugin tracks nothing while its other subtype has rows,
+  // and a subtype's state that hides a check still running or one that failed.
+  it.each<[string, BackendCheck, string]>([
+    ['checked', LOADED, 'No Casks'],
+    ['checking', CHECKING, 'Checking…'],
+    ['failed', FAILED, 'Check failed'],
+  ])('draws an empty subtype under a %s check as its own state', (_, check, title) => {
+    const state = tableBlank({
+      ...TABLE,
+      tab: 'npm',
+      checks: new Map([['npm', check]]),
+      subtype: 'Casks',
+    });
+    expect(state.title).toBe(title);
   });
 });
 
@@ -109,6 +113,6 @@ describe('the ALL tab with every plugin disabled (ADR 0099)', () => {
   it('says every plugin is off and how to turn one on, not that nothing is tracked', () => {
     const state = tableBlank({ ...TABLE, tab: 'all', checks: new Map(), everyDisabled: true });
     expect(state).toMatchObject({ title: 'Every plugin is disabled' });
-    expect(state.next).toContain('plugins.disabled');
+    expect(state.problem?.reason).toContain('plugins.disabled');
   });
 });

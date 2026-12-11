@@ -34,6 +34,7 @@ import type { PackageOutcomeEntry } from '../plugins/mutation-report';
 import { ARROW_KEYS, type KeyHint } from '../ui/hints';
 import { GLYPHS, type Role } from '../ui/theme';
 import { clipToWidth, visualWidth, wrapAnsiToWidth } from '../ui/width';
+import { LABEL_GAP, spaces } from './layout';
 import { scrollKey } from './scroll';
 // A type import, erased at run time, so OpenTUI stays out of this module.
 import type { LineRun, ViewLine } from './window-lines';
@@ -618,7 +619,7 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
           ],
         );
   return [
-    [{ text: `Writes ${input.applistPath}, merged with anything already in it:`, role: 'text' }],
+    applistLine(input.applistPath),
     [],
     ...writes,
     [],
@@ -626,18 +627,18 @@ function reviewLines(w: Wizard, input: WizardLineInput): ViewLine[] {
       ? [[{ text: 'Installs no bundles.', role: 'muted' }] as ViewLine]
       : [
           [
-            { text: 'Installs ', role: 'text' },
+            { text: `Bundles${spaces(LABEL_GAP)}`, role: 'muted' },
             { text: bundles.join(', '), role: 'text', bold: true },
-            { text: ' in the Update window,', role: 'text' },
-          ] as ViewLine,
-          [
-            { text: `  ${bundles.length === 1 ? 'listed' : 'each listed'} under `, role: 'text' },
-            { text: 'bundles:', role: 'text', bold: true },
-            { text: ' in the applist.', role: 'text' },
           ] as ViewLine,
         ]),
   ];
 }
+
+/** Where the applist is, as a fact: its label, then its path. */
+const applistLine = (path: string): ViewLine => [
+  { text: `Applist${spaces(LABEL_GAP)}`, role: 'muted' },
+  { text: path, role: 'info' },
+];
 
 /** The lines the window draws for the wizard's step, each cut to the width it has. */
 export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
@@ -645,33 +646,16 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
   const body: ViewLine[] = (() => {
     switch (w.step) {
       case 'welcome':
-        return [
-          ...para(
-            'macup keeps every package on this Mac up to date from one place. This setup scans the plugins you choose for what is installed, tracks what it finds, and can install starter bundles.',
-            width,
-          ),
-          [],
-          ...para(
-            input.existing === true
-              ? `It adds what it finds to your applist at ${input.applistPath}, and removes nothing.`
-              : `It writes your applist at ${input.applistPath}.`,
-            width,
-            'info',
-          ),
-        ];
+        return [applistLine(input.applistPath)];
       case 'backends': {
         const notice = disabledNotice(w.disabled ?? []);
         return [
-          [{ text: 'Choose the plugins to scan for installed packages.', role: 'text' }],
-          [],
           ...backendLines(w, input),
           ...(notice === undefined ? [] : [[], ...para(notice, width, 'muted')]),
         ];
       }
       case 'scan':
         return [
-          [{ text: 'Accept or reject what each plugin found, as a whole list.', role: 'text' }],
-          [],
           ...(w.scans.size === 0
             ? [
                 [
@@ -681,28 +665,10 @@ export function wizardLines(w: Wizard, input: WizardLineInput): ViewLine[] {
             : scanLines(w, input)),
         ];
       case 'bundles':
-        return [
-          [{ text: 'Tick the starter bundles to install.', role: 'text' }],
-          [],
-          ...bundleLines(w, input),
-        ];
+        return bundleLines(w, input);
       case 'review':
         return reviewLines(w, input);
     }
   })();
   return body.map((line) => fitLine(line, width));
 }
-
-/**
- * The skip question, and what it writes, naming the applist, as the dialog
- * splits them. A skip over an applist on disk writes nothing (#674).
- */
-export const skipQuestion = (
-  applistPath: string,
-  existing = false,
-): { question: string; says: string } => ({
-  question: 'Skip setup?',
-  says: existing
-    ? `Your applist at ${applistPath} stays as it is.`
-    : `macup writes an empty applist at ${applistPath}.`,
-});

@@ -14,11 +14,11 @@
 import { type Elevation, authorizeRun, elevating } from '../plugins/elevation';
 import type { ElevatableOperation, ExecRunner, Plugin } from '../plugins/types';
 
-/** What each operation is doing, as the line above sudo's prompt says it. */
+/** Each operation's verb, as the line above sudo's prompt says it. */
 const DOING: Readonly<Record<ElevatableOperation, string>> = {
-  install: 'Installing',
-  update: 'Updating',
-  uninstall: 'Removing',
+  install: 'install',
+  update: 'update',
+  uninstall: 'remove',
 };
 
 /** What the dashboard draws on: the OpenTUI renderer, which can leave the terminal and come back. */
@@ -58,9 +58,16 @@ export async function authorizeOnNormalScreen(
   await screen.suspend();
   try {
     const ids = needs.map((p) => p.manifest.id).join(', ');
-    deps.print(
-      `${DOING[verb]} with ${ids} needs root. Enter your password when sudo asks, and the dashboard comes back.`,
-    );
+    // An update by the system plugin alone reads as the system. Its other
+    // verbs name the plugin, so installing one macOS update does not read as
+    // installing the system, and the rest name their plugins.
+    const what =
+      ids === 'system'
+        ? verb === 'update'
+          ? 'the system'
+          : 'with the system plugin'
+        : `with ${ids}`;
+    deps.print(`To ${DOING[verb]} ${what}, please enter your password.`);
     return await run(true);
   } finally {
     await screen.resume();

@@ -1,8 +1,10 @@
-// The dashboard's blank, loading and error states (#332): every panel with
-// nothing to show draws a short title, one line that says why, and where it
-// helps what to do next, in words that name no key (#479). A backend's check
-// has a time limit, past which its tab is timed out, apart from failed, until
-// r checks it again. The Doctor window's own states are in windows.test.tsx.
+// The dashboard's blank, loading and error states (#332, layout H): a plain
+// state is its title alone in capitals, and an error or problem state is a
+// card titled with the state with the reason inside, in words that name no
+// key (#479). How each form draws is in empty-states.test.tsx. A backend's
+// check has a time limit, past which its tab is timed out, apart from failed,
+// until r checks it again. The Doctor window's own states are in
+// windows.test.tsx.
 
 import { describe, expect, it } from 'bun:test';
 import { SPINNER_FRAMES } from '../src/ui/theme';
@@ -46,11 +48,18 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.npm);
       },
-      says: [
-        'Nothing tracked',
-        'The applist tracks no npm package yet.',
-        'Switch to All installed to see every package.',
-      ],
+      says: ['NOTHING TRACKED'],
+    },
+    {
+      state: 'a subtype with no rows while the plugin has others',
+      options: { applist: BREW_ONLY },
+      steps: async (view) => {
+        await view.answer();
+        await tabTo(view, TAB.brew);
+        await pressAlt(view, 'e');
+        await pressAlt(view, 'e');
+      },
+      says: ['NO CASKS'],
     },
     {
       state: 'a backend that is not installed',
@@ -60,7 +69,7 @@ describe('the blank, loading and error states', () => {
         await tabTo(view, TAB.npm);
       },
       says: [
-        'Not available',
+        'NOT AVAILABLE',
         'The npm command is not installed. Install it, or remove npm from the applist.',
       ],
     },
@@ -72,7 +81,7 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.pnpm);
       },
-      says: ['Check failed', 'The pnpm check failed. Fixture miss: pnpm'],
+      says: ['CHECK FAILED', 'The pnpm check failed. Fixture miss: pnpm'],
     },
     {
       state: 'a backend that timed out',
@@ -81,7 +90,7 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.npm);
       },
-      says: ['Timed out', 'The npm check took longer than 1 second.'],
+      says: ['TIMED OUT', 'The npm check took longer than 1 second.'],
     },
     {
       state: 'System with nothing pending',
@@ -90,14 +99,14 @@ describe('the blank, loading and error states', () => {
         await view.answer();
         await tabTo(view, TAB.system);
       },
-      says: ['No updates available', 'The system plugin has nothing pending.'],
+      says: ['NO UPDATES AVAILABLE'],
     },
     {
       state: 'the ALL tab while backends are checking',
       options: { applist: '' },
       // Escape closes the loading card over it (#446).
       steps: (view) => view.pressEscape(),
-      says: ['Checking', 'Waiting for the plugins to answer.'],
+      says: ['CHECKING…'],
     },
     {
       state: 'search on a tab with no searchable target',
@@ -113,14 +122,14 @@ describe('the blank, loading and error states', () => {
       state: 'search with no results',
       options: {},
       steps: (view) => searchNpm(view, 'nothing'),
-      says: ['No results', 'No npm package matches "nothing".'],
+      says: ['NO RESULTS'],
     },
     {
       state: 'a search that failed',
       // No recording answers this query, so the search fails.
       options: {},
       steps: (view) => searchNpm(view, 'zzz'),
-      says: ['Search failed', 'The npm search failed. Fixture miss'],
+      says: ['SEARCH FAILED', 'The npm search failed. Fixture miss'],
     },
   ])('draws $state', async ({ options, steps, says }) => {
     const view = await renderDashboard(120, 24, options);

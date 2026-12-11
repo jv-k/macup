@@ -278,7 +278,7 @@ import {
   smallWindowWidth,
   windowButtonCells,
 } from './windows';
-import { type WizardKey, scanning, skipQuestion, wizardBusy } from './wizard';
+import { type WizardKey, scanning, wizardBusy } from './wizard';
 import { WizardWindow, useWizard } from './wizard-view';
 
 /** What the dashboard draws. */
@@ -645,7 +645,7 @@ const other = (focus: 0 | 1): 0 | 1 => (focus === 0 ? 1 : 0);
 function confirmText(rows: readonly Row[]): string {
   const [only] = rows;
   const what = rows.length === 1 && only !== undefined ? only.name : `${rows.length} packages`;
-  return `Untrack ${what}? Nothing is uninstalled.`;
+  return `Untrack ${what}?`;
 }
 
 const ACTIVITY: Readonly<Record<Activity['tone'], readonly [glyph: string, role: Role]>> = {
@@ -962,6 +962,10 @@ export function Dashboard({
     subtypes.findIndex((c) => c.id !== undefined && c.id === subtypeBy[tabId]),
   );
   const viewRows = ofSubtype(everyViewRow, subtypes[subtypeAt]?.id);
+  // The chosen subtype's name when it has no rows and the plugin has others,
+  // so the table names the subtype and not the whole plugin as empty.
+  const subtypeEmpty =
+    viewRows.length === 0 && everyViewRow.length > 0 ? subtypes[subtypeAt]?.label : undefined;
   const needle = filter.value.toLowerCase();
   const rows =
     needle === '' ? viewRows : viewRows.filter((r) => r.name.toLowerCase().includes(needle));
@@ -1947,7 +1951,6 @@ export function Dashboard({
             state={previewing}
             rows={bundleArea}
             width={tableContent}
-            spinner={spinner}
             colors={theme}
           />
         ) : onBundles ? (
@@ -1957,7 +1960,6 @@ export function Dashboard({
             first={bundleFirst}
             rows={bundleArea}
             width={tableContent}
-            spinner={spinner}
             colors={theme}
             onPress={bundleTab.place}
           />
@@ -2027,13 +2029,11 @@ export function Dashboard({
                   tracks: tabId !== ALL_TAB && tracks(tabId),
                   view,
                   filter: viewRows.length > 0 ? filter.value : undefined,
-                  trackable,
-                  spinner,
+                  subtype: subtypeEmpty,
                   everyDisabled,
                 })}
                 rows={fit.rows}
                 width={tableContent}
-                indent={ROW_MARKER}
                 colors={theme}
               />
             ) : (
@@ -2272,7 +2272,6 @@ export function Dashboard({
           />
           {openWizard.asking === undefined ? null : (
             <SkipSetupDialog
-              {...skipQuestion(firstRun.applistPath, firstRun.existing === true)}
               focus={openWizard.asking.focus}
               alt={alt}
               screen={screen}

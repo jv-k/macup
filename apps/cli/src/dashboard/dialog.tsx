@@ -19,9 +19,8 @@
  * keys are the key map's `confirm-all` layer.
  *
  * Uninstall's confirm dialog (#534) asks before Uninstall removes anything.
- * It lists the packages with their installed versions, says that a tracked
- * package stays in the applist, so a later Install puts it back, and opens
- * with Cancel focused. Its yes button is drawn in the theme's bad colour.
+ * It lists the packages with their installed versions, and opens with
+ * Cancel focused. Its yes button is drawn in the theme's bad colour.
  * Its keys are the key map's `confirm-uninstall` layer, the same keys.
  *
  * The dialog that asks before macup updates itself (ADR 0098) names the two
@@ -59,8 +58,11 @@ import { type MacupUpdate, SELF_UPDATE_LABEL, selfUpdateQuestion } from './self-
 import { type Screen, altCapCells, contentBox, windowInner, windowTitleCells } from './size';
 import { FloatingWindow } from './windows';
 
-/** Rows the dialog holds besides its list: the question, two blank rows and the buttons. */
-const DIALOG_FRAME_ROWS = 4;
+/** Rows the dialog holds besides its list: the question, a blank row and the buttons. */
+const DIALOG_FRAME_ROWS = 3;
+
+/** Rows a list takes past its lines: the blank row between it and the question. */
+const DIALOG_LIST_GAP = 1;
 
 /** What Update all's dialog lists for each package: its name, plugin and versions. */
 const packageCells = (row: Row): readonly string[] => {
@@ -77,9 +79,6 @@ const installedCells = (row: Row): readonly string[] => [
   row.backend,
   row.installed ?? '',
 ];
-
-/** What Uninstall's dialog says when a package it removes is tracked. */
-export const KEPT_NOTE = 'A tracked package stays in the applist, so a later Install puts it back.';
 
 /** One of the dialog's buttons, filled when it has the focus, after its Alt key cap while Alt is held. */
 function Button({
@@ -123,12 +122,11 @@ interface DialogProps {
   onNo: () => void;
 }
 
-/** A confirm dialog: its question, its list and any note under it, then yes and Cancel. */
+/** A confirm dialog: its question and its list, then yes and Cancel. */
 function ConfirmDialog({
   title,
   question,
   lines,
-  note,
   yes,
   bad = false,
   focus,
@@ -141,13 +139,11 @@ function ConfirmDialog({
   title: string;
   question: string;
   lines: readonly string[];
-  note?: string | undefined;
   /** The yes button's label. */
   yes: string;
   /** Whether the yes button is drawn in the bad colour. */
   bad?: boolean;
 }): ReactNode {
-  const notes = note === undefined ? [] : [note];
   const caps = alt ? DIALOG_KEYS : { yes: undefined, no: undefined };
   const buttons =
     (
@@ -161,13 +157,8 @@ function ConfirmDialog({
       0,
     ) + DIALOG_BUTTON_GAP;
   const box = contentBox(
-    Math.max(
-      windowTitleCells(title),
-      visualWidth(question),
-      buttons,
-      ...[...lines, ...notes].map(visualWidth),
-    ),
-    lines.length + notes.length * 2 + DIALOG_FRAME_ROWS,
+    Math.max(windowTitleCells(title), visualWidth(question), buttons, ...lines.map(visualWidth)),
+    (lines.length === 0 ? 0 : lines.length + DIALOG_LIST_GAP) + DIALOG_FRAME_ROWS,
     screen,
   );
   const inner = windowInner(box);
@@ -183,18 +174,12 @@ function ConfirmDialog({
       <text wrapMode="none" fg={colors.text} attributes={TextAttributes.BOLD}>
         {fitWords(question, inner).trimEnd()}
       </text>
-      <text>{spaces(inner)}</text>
+      {lines.length === 0 ? null : <text>{spaces(inner)}</text>}
       {lines.map((line) => (
         <text key={line} wrapMode="none" fg={colors.muted}>
           {fitWords(line, inner).padEnd(inner)}
         </text>
       ))}
-      {notes.flatMap((line) => [
-        <text key={`${line} gap`}>{spaces(inner)}</text>,
-        <text key={line} wrapMode="none" fg={colors.text}>
-          {fitWords(line, inner).padEnd(inner)}
-        </text>,
-      ])}
       <text>{spaces(inner)}</text>
       <box flexDirection="row" height={DIALOG_BUTTON_ROWS}>
         <Button
@@ -296,7 +281,6 @@ export function UninstallDialog({
       title="Uninstall"
       question={`Uninstall ${rows.length} ${noun}?`}
       lines={listed(rows, installedCells)}
-      note={rows.some((r) => r.tracked) ? KEPT_NOTE : undefined}
       yes={`Uninstall ${rows.length} ${noun}`}
       bad
       {...dialog}
@@ -305,24 +289,16 @@ export function UninstallDialog({
 }
 
 /**
- * The first-run wizard's skip question (#673), over the wizard: yes writes an
- * empty applist, and Cancel keeps the wizard open. `says` is what the
- * question says it writes, under it (`skipQuestion`).
+ * The first-run wizard's skip question (#673), over the wizard. It stands
+ * alone: yes writes an empty applist, or nothing over an applist on disk
+ * (#674), and Cancel keeps the wizard open.
  */
-export function SkipSetupDialog({
-  question,
-  says,
-  ...dialog
-}: DialogProps & {
-  question: string;
-  says: string;
-}): ReactNode {
+export function SkipSetupDialog(dialog: DialogProps): ReactNode {
   return (
     <ConfirmDialog
       title="Skip setup"
-      question={question}
+      question="Skip setup?"
       lines={[]}
-      note={says}
       yes="Skip setup"
       {...dialog}
     />

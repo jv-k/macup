@@ -124,13 +124,12 @@ const sentence = (text: string): string => (/[.!?]$/.test(text) ? text : `${text
  * report under a heading rule that counts its checks, each check with its
  * glyph, its name and its message, its detail lines under the message, and
  * the fix under one that has a hint.
- * A run that did not finish says why, with the fix under it.
+ * A run that did not finish says why.
  */
 export function doctorWindowLines(state: DoctorState): WindowLine[] {
   if (state.step === 'failed')
     return [
       { kind: 'result', tone: 'bad', text: `The checks did not finish. ${sentence(state.reason)}` },
-      { kind: 'fix', text: 'Run the checks again.' },
     ];
   if (state.step !== 'done') return [{ kind: 'result', tone: 'running', text: 'Checking' }];
   const { report } = state;

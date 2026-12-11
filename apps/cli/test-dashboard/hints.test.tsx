@@ -50,7 +50,7 @@ describe('the key hints', () => {
   // Catches an Info hint that drops before the Doctor and System hints to its
   // right, so a bar wide enough for them never shows it (#555).
   it('keeps alt+I Info left of alt+D Doctor and alt+S System where the line has room for them', async () => {
-    const view = await holdingAlt(250, 24);
+    const view = await holdingAlt(280, 24);
     try {
       expect(hintLine(view.captureCharFrame())).toContain('alt+I Info  alt+D Doctor  alt+S System');
     } finally {

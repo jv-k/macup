@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`verbs opens the Update window with the output of the update it runs 1`] = `
-"  MACUP  9 PLUGINS  NPM                      Shortcuts   Refresh   Doctor   System   Help   About   ✕  
+"  MACUP  9 PLUGINS  NPM         Shortcuts   Refresh   Doctor   System   Settings   Help   About   ✕  
        ╭───────╮╭──────╮╭─────╮╭────╮╭───────╮╭───────────╮╭──────────╮╭───────────╮           ╭───────────╮╭──────╮    
     ‹2 │ NPM ✔ ││ PNPM ││ PIP ││ GO ││ CARGO ││ APP STORE ││ XCODE ↓1 ││ SYSTEM ↓2 │           │ + BUNDLES ││ INFO │    
  ╭────╭─ Update finished ──────────────────────────────────────────────────────────────────────────────────  ✕  ─╮─┴──╮ 

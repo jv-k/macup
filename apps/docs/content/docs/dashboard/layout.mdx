@@ -22,7 +22,7 @@ buttons follow, in this order:
   is on. See [The shortcuts bar](#the-shortcuts-bar).
 - Refresh opens the Refresh menu: check every plugin again, or rescan for
   new packages.
-- Doctor, System, Help and About open their
+- Doctor, System, Settings, Help and About open their
   [windows](/docs/dashboard/windows).
 - `✕` quits. While a verb runs, it asks first, as every key that quits does,
   and the question opens with Cancel in focus.
@@ -41,6 +41,12 @@ click on a count scrolls the tabs.
 `+ BUNDLES` sits on its own at the right end, and opens the
 [bundles](/docs/dashboard/bundles) tab. While the package at the cursor has
 something to show and the Info card is not docked, an `INFO` tab follows it.
+
+A plugin you disable in [Settings](/docs/dashboard/windows) has no tab. While
+any plugin is disabled, a note such as `+ 2 disabled` sits before
+`+ BUNDLES`, and a click on it opens Settings. The note is plain text, not a
+tab. Where the row has no room for it beside every tab, it drops before any
+tab does.
 
 A mark after a tab's name says how its check went: a spinner while it runs,
 `↓3` when three packages in its Tracked view have an update, and `✔` when every
@@ -173,3 +179,5 @@ the reason inside:
   again.
 - A failed read of the applist, and bundles that fail to load, show their
   error the same way.
+- Every plugin is disabled: the `ALL` tab says so in a muted card, and names
+  `alt+,`, which opens Settings to turn a plugin on.

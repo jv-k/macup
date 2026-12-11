@@ -10,7 +10,8 @@
  * Doctor, Help and the run window are large windows that page their lines
  * (`window-lines.ts`): a status row under the lines says how the work goes,
  * and the window's bottom edge holds its button and where the view is
- * (layout H). System is a card of the machine's facts, About the wordmark,
+ * (layout H). System is a card of the machine's facts, Settings each
+ * plugin's setting (ADR 0099), About the wordmark,
  * the package's facts and a Star on GitHub button (#564), and the loading
  * card lists each plugin's check while the first checks run, beside the
  * Apple logo with the wordmark under it. Both draw the version as a plain
@@ -402,6 +403,39 @@ export const windowButtonCells = (label: string, cap?: string): number =>
   altCapCells(cap) + visualWidth(label) + 2 * PILL_PADDING;
 
 /**
+ * A small window of drawn lines, as wide as its longest line up to the small
+ * windows' width, with a gap above and below them: System and Settings.
+ */
+function LinesWindow({
+  title,
+  lines,
+  screen,
+  colors,
+  onClose,
+}: {
+  title: string;
+  lines: readonly ViewLine[];
+  screen: Screen;
+  colors: Palette;
+  onClose: () => void;
+}): ReactNode {
+  const widest = Math.max(
+    ...lines.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
+  );
+  const box = contentBox(
+    Math.min(innerCells(smallWindowWidth(screen.width)), widest),
+    lines.length + 2 * WINDOW_BLOCK_GAP,
+    screen,
+  );
+  return (
+    <FloatingWindow box={box} screen={screen} title={title} colors={colors} onClose={onClose}>
+      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
+      <LinesView lines={lines} top={0} rows={lines.length} colors={colors} />
+    </FloatingWindow>
+  );
+}
+
+/**
  * The System window (#446): the machine's facts as a card of two columns,
  * the labels muted and the values after them, as wide as the facts. While
  * the doctor's checks gather them, it says so.
@@ -423,20 +457,29 @@ export function SystemWindow({
 }): ReactNode {
   const shown: readonly ViewLine[] =
     lines.length > 0 ? lines : [[{ text: waiting, role: 'muted' }]];
-  // As wide as its longest line, up to the small windows' width.
-  const widest = Math.max(
-    ...shown.map((line) => line.reduce((sum, run) => sum + visualWidth(run.text), 0)),
-  );
-  const box = contentBox(
-    Math.min(innerCells(smallWindowWidth(screen.width)), widest),
-    shown.length + 2 * WINDOW_BLOCK_GAP,
-    screen,
-  );
   return (
-    <FloatingWindow box={box} screen={screen} title="System" colors={colors} onClose={onClose}>
-      <box height={WINDOW_BLOCK_GAP} flexShrink={0} />
-      <LinesView lines={shown} top={0} rows={shown.length} colors={colors} />
-    </FloatingWindow>
+    <LinesWindow title="System" lines={shown} screen={screen} colors={colors} onClose={onClose} />
+  );
+}
+
+/**
+ * The Settings window (ADR 0099): each plugin with its setting, laid out by
+ * `settingsLines` in `settings.ts`. Its keys are in the key map.
+ */
+export function SettingsWindow({
+  lines,
+  screen,
+  colors,
+  onClose,
+}: {
+  /** The lines, laid out at the inner width of {@link smallWindowWidth}. */
+  lines: readonly ViewLine[];
+  screen: Screen;
+  colors: Palette;
+  onClose: () => void;
+}): ReactNode {
+  return (
+    <LinesWindow title="Settings" lines={lines} screen={screen} colors={colors} onClose={onClose} />
   );
 }
 

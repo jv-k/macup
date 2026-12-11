@@ -113,6 +113,6 @@ describe('the ALL tab with every plugin disabled (ADR 0099)', () => {
   it('says every plugin is off and how to turn one on, not that nothing is tracked', () => {
     const state = tableBlank({ ...TABLE, tab: 'all', checks: new Map(), everyDisabled: true });
     expect(state).toMatchObject({ title: 'Every plugin is disabled' });
-    expect(state.problem?.reason).toContain('plugins.disabled');
+    expect(state.problem?.reason).toContain('Press alt+, to open Settings');
   });
 });

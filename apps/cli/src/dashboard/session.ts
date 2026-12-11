@@ -90,22 +90,25 @@ import {
 import {
   type AfterLister,
   type ApplistGroup,
-  type ApplistStore,
   type ApplistWriteResult,
   type ApplyOptions,
   type BatchResult,
   MUTATE_VERBS,
   type MutateVerb,
+  type PluginSetting,
+  type PluginSettingStore,
   type PolicyStore,
   type TrackChange,
   explicitRef,
   infoCommandLine,
   planInstall,
+  pluginSetting,
   resolveInfoCommand,
   runBatch,
   runInfoCommand,
   trackGroups,
   untrackGroups,
+  writePluginSetting,
 } from '../plugins/operations';
 import type { DeferredPackage, PluginRun } from '../plugins/plugin-run';
 import { errorMessage } from '../plugins/probe';
@@ -298,7 +301,7 @@ export interface VerbResult {
 }
 
 /** The applist a session reads and writes. */
-export type SessionStore = TableStore & PolicyStore & ApplistStore;
+export type SessionStore = TableStore & PolicyStore & PluginSettingStore;
 
 /** The rounds a session reads the adopted set in (ADR 0093). */
 export interface SessionRounds {
@@ -308,10 +311,45 @@ export interface SessionRounds {
   readonly next: () => Promise<TrackedRound>;
 }
 
+/** A plugin this OS supports, and whether its commands are on PATH (ADR 0099). */
+export interface SupportedPlugin {
+  readonly plugin: Plugin;
+  readonly available: boolean;
+}
+
+/**
+ * One plugin as the Settings window lists it (ADR 0099): its setting in the
+ * applist, and whether it is Available, which the window shows beside it.
+ */
+export interface SettingsRow {
+  readonly id: string;
+  readonly setting: PluginSetting;
+  readonly available: boolean;
+}
+
+/** What a change of setting left for the Dashboard to draw. */
+export type SettingResult =
+  | {
+      readonly saved: true;
+      /** The plugins the Dashboard shows now, one tab each, in registry order. */
+      readonly plugins: readonly Plugin[];
+      readonly applist: NonNullable<VerbResult['applist']>;
+    }
+  | { readonly saved: false; readonly error: string };
+
 /** What a session runs its verbs with. */
 export interface SessionDeps {
-  /** The backends, in registry order. */
+  /**
+   * The backends, in registry order. Without {@link supported}, also every
+   * plugin Settings lists, each Available.
+   */
   readonly plugins: readonly Plugin[];
+  /**
+   * Every plugin this OS supports, in registry order, whether on PATH or not,
+   * and disabled or not: the plugins Settings lists (ADR 0099). The session's
+   * backends are the Available ones the applist does not disable.
+   */
+  readonly supported?: readonly SupportedPlugin[];
   /** The runner whose stream sink is {@link DashboardSession.sink}. */
   readonly exec: ExecRunner;
   readonly signal: AbortSignal;
@@ -419,7 +457,7 @@ export class DashboardSession {
   /** What each self-update that changed macup said, for the exit report. */
   private readonly selfUpdates: string[] = [];
   private inFlight: Promise<unknown> = Promise.resolve();
-  /** The info commands in flight, which run beside a verb rather than after it. */
+  /** The info commands and the settings writes in flight, which run beside a verb rather than after it. */
   private readonly reading = new Set<Promise<unknown>>();
   private readonly ctx: PluginContext;
   /** The round open now. */
@@ -604,7 +642,7 @@ export class DashboardSession {
    * disabled plugin is left out (ADR 0099).
    */
   wizardPlugins(): readonly Plugin[] {
-    const off = new Set(this.deps.bundles.disabled ?? []);
+    const off = new Set(this.disabledPlugins());
     return pluginsOf(this.deps.bundles).filter(
       (p) => tracksPackages(p.manifest) && !off.has(p.manifest.id),
     );
@@ -612,7 +650,47 @@ export class DashboardSession {
 
   /** The ids of the plugins the applist disables, which the wizard names (ADR 0099). */
   disabledPlugins(): readonly string[] {
-    return this.deps.bundles.disabled ?? [];
+    return this.deps.store.disabledPlugins();
+  }
+
+  /**
+   * The backends the Dashboard shows, one tab each, in registry order: the
+   * Available plugins the applist does not disable, as Settings leaves them.
+   */
+  plugins(): readonly Plugin[] {
+    const off = new Set(this.disabledPlugins());
+    return this.supported()
+      .filter(({ plugin, available }) => available && !off.has(plugin.manifest.id))
+      .map(({ plugin }) => plugin);
+  }
+
+  /** Every plugin Settings lists, in registry order, each with its setting (ADR 0099). */
+  settings(): readonly SettingsRow[] {
+    return this.supported().map(({ plugin, available }) => ({
+      id: plugin.manifest.id,
+      setting: pluginSetting(this.deps.store, plugin.manifest.id),
+      available,
+    }));
+  }
+
+  /**
+   * Give plugin `id` a setting, written to the applist at once (ADR 0099).
+   * The Dashboard asks only while no verb runs. A write that fails leaves the
+   * setting as it was, and says why. {@link settled} waits for the write.
+   */
+  setPlugin(id: string, setting: PluginSetting): Promise<SettingResult> {
+    return this.read(
+      writePluginSetting(this.deps.store, id, setting).then(
+        (result): SettingResult =>
+          result.saved
+            ? { saved: true, plugins: this.plugins(), applist: this.applistNow() }
+            : { saved: false, error: errorMessage(result.error) },
+      ),
+    );
+  }
+
+  private supported(): readonly SupportedPlugin[] {
+    return this.deps.supported ?? this.deps.plugins.map((plugin) => ({ plugin, available: true }));
   }
 
   private wizardPlugin(id: string): Plugin | undefined {
@@ -669,7 +747,8 @@ export class DashboardSession {
 
   /**
    * Resolves once the verb or search in flight, if any, and every info
-   * command have finished, a command run after its resolution among them.
+   * command and settings write have finished, a command run after its
+   * resolution among them.
    */
   async settled(): Promise<void> {
     // A command's run starts as its resolution lands, so wait again until none is left.
@@ -722,7 +801,7 @@ export class DashboardSession {
   }
 
   private plugin(id: string): Plugin | undefined {
-    return this.deps.plugins.find((p) => p.manifest.id === id);
+    return this.plugins().find((p) => p.manifest.id === id);
   }
 
   // What the table and the plans read: the applist with the round's adopted bundles over it.
@@ -733,7 +812,7 @@ export class DashboardSession {
   // The backends these ids name, in registry order.
   private backends(ids: Iterable<string>): Plugin[] {
     const wanted = new Set(ids);
-    return this.deps.plugins.filter((p) => wanted.has(p.manifest.id));
+    return this.plugins().filter((p) => wanted.has(p.manifest.id));
   }
 
   // The rows of each backend and subtype, in table order.
@@ -762,7 +841,7 @@ export class DashboardSession {
         // The marked rows' own refs, from the listing that drew them.
         const keys = new Set(request.rows.filter((r) => r.state === 'outdated').map((r) => r.key));
         const refs = new Map<string, PackageRef[]>();
-        for (const { manifest } of this.deps.plugins) {
+        for (const { manifest } of this.plugins()) {
           const id = manifest.id;
           const marked = listing(id)
             .filter((s) => keys.has(rowKey(id, s.ref.kind, s.ref.name)))
@@ -856,7 +935,7 @@ export class DashboardSession {
   ): Promise<VerbResult> {
     // The wizard scans its plugins and the rescan the Dashboard's (#677), so
     // a group's plugin is looked up in both.
-    const plugins = [...this.wizardPlugins(), ...this.deps.plugins];
+    const plugins = [...this.wizardPlugins(), ...this.plugins()];
     const groups = found.flatMap((g): ApplistGroup[] => {
       const plugin = plugins.find((p) => p.manifest.id === g.pluginId);
       return plugin === undefined ? [] : [{ plugin, subtype: g.subtype, names: g.names }];
@@ -915,7 +994,7 @@ export class DashboardSession {
   // The bundle operations' deps, with the session's context, so a plugin's
   // lines go to the run window.
   private bundleDeps(): BundleDeps {
-    return { ...this.deps.bundles, ctx: this.ctx };
+    return { ...this.deps.bundles, disabled: this.disabledPlugins(), ctx: this.ctx };
   }
 
   // Install a previewed plan's absent packages under the one authorization
@@ -1022,7 +1101,7 @@ export class DashboardSession {
 
   // The tabs and the tracked rows, from the round open now.
   private applistNow(): NonNullable<VerbResult['applist']> {
-    const { plugins } = this.deps;
+    const plugins = this.plugins();
     const store = this.tracked;
     return { tabs: buildTabs(plugins, store), tracked: trackedPackages(plugins, store) };
   }
@@ -1126,7 +1205,7 @@ export class DashboardSession {
     changing: (key: string) => void,
   ): Promise<VerbResult> {
     const keys = new Set(rows.map((r) => r.key));
-    const targets = this.deps.plugins.flatMap((plugin) => {
+    const targets = this.plugins().flatMap((plugin) => {
       const id = plugin.manifest.id;
       if (!canRemove(plugin)) return [];
       const refs = listing(id)

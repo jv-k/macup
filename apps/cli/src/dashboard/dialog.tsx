@@ -19,9 +19,8 @@
  * keys are the key map's `confirm-all` layer.
  *
  * Uninstall's confirm dialog (#534) asks before Uninstall removes anything.
- * It lists the packages with their installed versions, says that a tracked
- * package stays in the applist, so a later Install puts it back, and opens
- * with Cancel focused. Its yes button is drawn in the theme's bad colour.
+ * It lists the packages with their installed versions, and opens with
+ * Cancel focused. Its yes button is drawn in the theme's bad colour.
  * Its keys are the key map's `confirm-uninstall` layer, the same keys.
  *
  * The dialog that asks before macup updates itself (ADR 0098) names the two

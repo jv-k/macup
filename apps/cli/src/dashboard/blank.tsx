@@ -88,8 +88,6 @@ function problem(check: CheckProblem): BlankState {
 export function tableBlank(input: TableBlankInput): BlankState {
   const { tab, checks, view, filter, subtype } = input;
   if (filter !== undefined) return { title: 'No match' };
-  // The plugin has rows, only none of the chosen subtype.
-  if (subtype !== undefined) return { title: `No ${subtype}` };
   const all = tab === ALL_TAB;
   if (all && input.everyDisabled === true) {
     return {
@@ -105,6 +103,8 @@ export function tableBlank(input: TableBlankInput): BlankState {
   const check = checks.get(tab);
   if (all ? checking : check?.state === 'checking') return { title: `Checking${GLYPHS.ellipsis}` };
   if (!all && check !== undefined && isProblem(check)) return problem(check);
+  // The plugin has rows, only none of the chosen subtype.
+  if (subtype !== undefined) return { title: `No ${subtype}` };
   // Xcode and System track nothing: an empty table there means nothing to update.
   if (!all && !input.tracks) return { title: 'No updates available' };
   return { title: view === 'installed' ? 'Nothing installed' : 'Nothing tracked' };
@@ -118,6 +118,17 @@ export const searchFailed = (reason: string): BlankState => ({
   title: 'Search failed',
   problem: { role: 'bad', reason },
 });
+
+/** The first `count` of `lines`, the last ending in an ellipsis when some are cut, in `cells` cells. */
+function fitLines(lines: readonly string[], count: number, cells: number): string[] {
+  if (lines.length <= count) return [...lines];
+  const kept = lines.slice(0, count);
+  const last = kept.length - 1;
+  const line = kept[last] ?? '';
+  // A line with room takes the ellipsis after it, and a full one is cut to make room.
+  kept[last] = visualWidth(line) < cells ? `${line}${GLYPHS.ellipsis}` : clipToWidth(line, cells);
+  return kept;
+}
 
 /** What a {@link Blank} takes: the view it fills, `rows` rows by `width` cells. */
 interface BlankProps {
@@ -174,7 +185,7 @@ function ProblemCard({
   if (rows <= CARD_BORDER_ROWS || room < 1)
     return <TitlePill title={title} rows={rows} width={width} colors={colors} />;
   const caps = title.toUpperCase();
-  const lines = wrap(reason, room).slice(0, rows - CARD_BORDER_ROWS);
+  const lines = fitLines(wrap(reason, room), rows - CARD_BORDER_ROWS, room);
   // The title sits in the top edge between its gaps, with a corner and a cell
   // of edge each side, and the card grows to hold it while the view allows.
   const edge = 2 * (2 * CARD_BORDER + TITLE_GAP);

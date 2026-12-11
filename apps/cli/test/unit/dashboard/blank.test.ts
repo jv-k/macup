@@ -92,11 +92,20 @@ describe('the blank states', () => {
   });
 
   // Catches a subtype with no rows drawn as the whole plugin's empty state,
-  // which says the plugin tracks nothing while its other subtype has rows.
-  it('names the chosen subtype when it alone has no rows', () => {
-    expect(tableBlank({ ...TABLE, tab: 'brew', subtype: 'Casks' })).toEqual({
-      title: 'No Casks',
+  // which says the plugin tracks nothing while its other subtype has rows,
+  // and a subtype's state that hides a check still running or one that failed.
+  it.each<[string, BackendCheck, string]>([
+    ['checked', LOADED, 'No Casks'],
+    ['checking', CHECKING, 'Checking…'],
+    ['failed', FAILED, 'Check failed'],
+  ])('draws an empty subtype under a %s check as its own state', (_, check, title) => {
+    const state = tableBlank({
+      ...TABLE,
+      tab: 'npm',
+      checks: new Map([['npm', check]]),
+      subtype: 'Casks',
     });
+    expect(state.title).toBe(title);
   });
 });
 

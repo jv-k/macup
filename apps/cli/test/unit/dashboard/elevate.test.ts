@@ -68,7 +68,7 @@ describe('authorizeOnNormalScreen', () => {
   // plugin, which installs one macOS update and not the system.
   it.each([
     ['update', 'To update the system, please enter your password.'],
-    ['install', 'To install with system, please enter your password.'],
+    ['install', 'To install with the system plugin, please enter your password.'],
   ] as const)('names what the %s by the system plugin needs root for', async (verb, line) => {
     const { steps, deps, screen } = recorder(false);
     await authorizeOnNormalScreen(screen, [systemPlugin], verb, deps);

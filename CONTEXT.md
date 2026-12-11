@@ -18,7 +18,7 @@ A plugin's self-declaration: id, display name, category, subtypes, supported OS,
 _Avoid_: spec, plugin config
 
 **Capability**:
-A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no verb on the command line is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, and `rollback` (ADR 0039, ADR 0051, ADR 0078).
+A user-facing verb a plugin declares it supports in its manifest: `list`, `install`, `update`, `track`, `untrack`, `outdated`, and `info` where the plugin has a command that describes one package (ADR 0094). The set exists to be rendered: help, completions, and the actions the dashboard offers all read it. An operation with no verb on the command line is signalled by method presence instead of a flag: `search`, `uninstall`, `healthCheck`, `leaves`, `rollback`, `autoremove` and `cleanCache` (ADR 0039, ADR 0051, ADR 0078, ADR 0103, ADR 0104). The `prune` verb has no flag either: the host offers it wherever a plugin declares `track` and has `uninstall` (ADR 0102).
 _Avoid_: feature, permission
 
 **Elevation**:
@@ -75,6 +75,14 @@ _Avoid_: present
 An installed package a person chose, as against one pulled in as a dependency of another. Only a plugin with a dependency closure can tell the two apart (Homebrew formulas). Where there is no closure, every installed package is a leaf. Bare `init` tracks leaves, because a dependency is a consequence of intent rather than the intent itself (ADR 0051).
 _Avoid_: top-level, explicit install, on-request, root package
 
+**Unneeded dependency**:
+An installed package that was pulled in only as a dependency, and that no installed package needs now. It appears after a removal. Only a plugin with a dependency closure can find one. macup offers to remove unneeded dependencies after each removal that it makes.
+_Avoid_: orphan (Surplus is the bundle term), stray, leftover
+
+**App remnant**:
+A file in `~/Library` that matches the bundle id of an app that is no longer installed. It is a guess, not a fact, because a helper or a command-line tool can share the id. An app remnant is a file, not a package: no plugin tracks it and no applist lists it.
+_Avoid_: leftovers (Residue avoids it), orphan, junk, residue
+
 **Drift**:
 The difference between the applist and the machine, in two directions: a package installed but not tracked, and a package tracked but not installed. "Tracked" counts an adopted bundle's packages as well as the applist's own lists. "Installed" on the first side is what bare `init` would track (leaves, for a plugin that has them), and the second side tests against everything the plugin lists, so a tracked dependency is not drift. Names compare by the package they denote. `macup diff` reports it and changes nothing, and `init` reads the same comparison to decide what to add and, under `--prune`, what to untrack. Drift is not always a fault: a tracked package that is not installed may be intent for another machine.
 _Avoid_: mismatch, out of sync, stale (for drift as a whole)
@@ -112,6 +120,14 @@ _Avoid_: upgrade (for update)
 **Uninstall / Reinstall**:
 Dashboard verbs that act on one package, only where its plugin can uninstall. Uninstall takes the package off the machine and leaves the applist as it is, so a tracked package stays tracked. Reinstall removes a package and installs it again, and is offered only for a package that is current. Neither is a Back-out: neither reads nor writes Provenance (ADR 0039).
 _Avoid_: remove (that is the deprecated alias of untrack), back-out (that removes a bundle)
+
+**Uninstall and untrack**:
+A Dashboard verb that takes a package off the machine and out of the applist in one action. It acts only on a package the applist lists itself, never on one that only a bundle claims. The applist edit happens even when the uninstall fails, because the applist records intent, and the failure is reported.
+_Avoid_: remove, delete
+
+**Prune**:
+To remove what a reference does not list, on the other side of the comparison. The reference decides the direction. `init --prune` takes the machine as the reference, so it untracks a tracked package that is not installed. `<plugin> prune` takes the applist as the reference, so it uninstalls the installed-but-not-tracked side of Drift. `bundle update --prune` takes the bundle definition as the reference, so it uninstalls Surplus. Prune never removes a dependency and never touches a package that a bundle claims.
+_Avoid_: cleanup (that deletes backup files), sync, reconcile
 
 **Install run / Update run**:
 One install or update across one or more plugins, taken as a whole: the plan, the hold-back of open apps, the one Elevation, the Run record, and a Backend batch for each plugin. `macup <plugin>`, `macup all`, the Dashboard, the install phase of `bundle install` and `bundle update`, and the upgrade phase of `bundle update` all start the same run, so a rule about installing or updating holds on every surface. A bundle back-out removes packages, so it runs its own Backend batch (ADR 0087).

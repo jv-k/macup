@@ -129,3 +129,7 @@ ADR-NNNN". Do not rewrite the old record. The trail is the point.
 | [0099](0099-a-person-disables-a-plugin-in-the-applist-and-settings-edits-it.md) | A person disables a plugin in the applist, and the Settings window edits it | accepted |
 | [0100](0100-the-dashboard-takes-layout-h.md) | The Dashboard takes layout H: a breadcrumb, folder tabs and one Actions row | accepted |
 | [0101](0101-mas-7-elevates-install-and-update-and-the-dashboard-runs-commands-with-no-terminal.md) | mas 7 elevates install and update, and the Dashboard runs commands with no terminal | accepted |
+| [0102](0102-prune-is-a-plugin-verb-the-host-derives-from-track-and-uninstall.md) | Prune is a plugin verb the host derives from track and uninstall | accepted |
+| [0103](0103-macup-asks-before-it-removes-unneeded-dependencies.md) | macup asks before it removes unneeded dependencies | accepted |
+| [0104](0104-a-plugin-may-clean-its-caches-after-an-update-behind-one-setting.md) | A plugin may clean its caches after an update, behind one setting | accepted |
+| [0105](0105-macup-remnants-moves-app-remnants-to-the-trash.md) | `macup remnants` moves app remnants to the Trash | accepted |

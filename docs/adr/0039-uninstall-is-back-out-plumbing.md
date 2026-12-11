@@ -192,3 +192,20 @@ The rules that bound the dashboard's use:
   first command, and only where a backend declares `uninstall` in `elevates` (ADR 0040).
 - Neither reads nor writes `state.yaml`. A package a bundle installed and the dashboard then
   removed reads as gone at the next back-out, which handles that case already.
+
+## Amendment: prune, and Uninstall and untrack (2026-12-11)
+
+Two more callers use `uninstall`.
+
+- `macup <plugin> prune` and `macup all prune` uninstall the installed-but-not-tracked side of
+  Drift. ADR 0102 records the verb. It is the first user-facing removal on the command line. It is
+  not the passthrough this ADR rejected, because only macup knows the applist that sets its scope.
+  There is still no `macup <plugin> uninstall`.
+- The Dashboard's Uninstall and untrack removes a package and takes it out of the applist in one
+  action. It acts only on a package that the applist lists itself. For a package that only a
+  bundle claims, the entry is faint, because untracking cannot remove a claim. The applist edit
+  happens even when the uninstall fails, for the reason this ADR gives for the back-out: the
+  applist records intent. The report names the failure, and a later prune finds the package.
+
+Both list each package and default to no, as the back-out does. After each removal, macup offers
+to remove the Unneeded dependencies it freed (ADR 0103).

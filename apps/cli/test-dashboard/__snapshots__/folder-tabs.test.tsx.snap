@@ -28,9 +28,9 @@ exports[`folder tabs draws the tabs in a wide terminal (140x30) 1`] = `
  │                         │                                                                                  │                           │ 
  │                         ╰───────────────────────────────────────────────────────────────────────  v1.0.0  ─╯                           │ 
  │                                                                                                                                        │ 
- │                                                                                                                                        │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0                 Hint: hold down alt                  Untrack               Update          
+          Rescan            Update all 0                                                      Untrack               Update          
+  SHORTCUTS                                                                                                                      esc Close 
 "
 `;
 
@@ -72,9 +72,9 @@ exports[`folder tabs draws the tabs in a large terminal (120x40) 1`] = `
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
- │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0       Hint: hold down alt        Untrack               Update          
+          Rescan            Update all 0                                  Untrack               Update          
+  SHORTCUTS                                                                                                  esc Close 
 "
 `;
 
@@ -100,9 +100,9 @@ exports[`folder tabs draws the tabs in a standard terminal (80x24) 1`] = `
  │                                                                         │  │ 
  ╰──────────────────────────────────────────────────────────────  v1.0.0  ─╯  │ 
  │                                                                            │ 
- │                                                                            │ 
  ╰─────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
        Rescan       Update all 0          Untrack         Update        
+  SHORTCUTS                                                          esc Close 
 "
 `;
 
@@ -116,9 +116,9 @@ exports[`folder tabs draws the tabs in a narrow terminal (22x12) 1`] = `
  │  ◐ go          │ │ 
  │  ◐ app store   │ │ 
  │  ◐ system      │ ┃ 
- ╰─────  v1.0.0  ─╯ ┃ 
- │     iterm2       │ 
+ ╰─────  v1.0.0  ─╯ │ 
  ╰───────── 1 / 5 ──╯ 
+            esc Close 
 "
 `;
 
@@ -133,9 +133,9 @@ exports[`folder tabs draws the tabs in a short terminal (120x14) 1`] = `
  │     Name                       │  ◐ go         Checking                         │atest     Pin     State           │ 
  │ ❯   git                        │  ◐ cargo      Checking                         │                  ◐ Checking      ┃ 
  │     ripgrep                    │  ◐ xcode      Checking                         │                  ◐ Checking      ┃ 
- │     iterm2                     │  ◐ system     Checking                         │                  ◐ Checking      ┃ 
- │     typescript                 ╰─────────────────────────────────────  v1.0.0  ─╯                  ◐ Checking      │ 
- ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 5 ──╯ 
-          Rescan            Update all 0       Hint: hold down alt        Untrack               Update          
+ │     iterm2                     │  ◐ system     Checking                         │                  ◐ Checking      │ 
+ ╰────────────────────────────────╰─────────────────────────────────────  v1.0.0  ─╯───────────────────────── 1 / 5 ──╯ 
+          Rescan            Update all 0                                  Untrack               Update          
+  SHORTCUTS                                                                                                  esc Close 
 "
 `;

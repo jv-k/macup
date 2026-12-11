@@ -22,8 +22,8 @@ exports[`verbs opens the Update window with the output of the update it runs 1`]
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
  │    │                                                                                                          │    │ 
- │    │                                                                                                          │    │ 
  ╰────╰────────────────────────────────────────────────────────────────────  Copy to clipboard  Lines 1 → 8 / 8 ─╯1 ──╯ 
-          Rescan            Update all 0       Hint: hold down alt        Untrack               Update          
+          Rescan            Update all 0                                  Untrack               Update          
+  SHORTCUTS   y Copy  ↑↓ Scroll  pgup pgdn Page  g Top  G End  space Page down                               esc Close 
 "
 `;

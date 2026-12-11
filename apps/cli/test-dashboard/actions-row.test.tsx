@@ -161,7 +161,8 @@ describe('the Actions row (layout H)', () => {
   // while it is hidden, and a BUNDLES row that puts the hint where its
   // activity line goes.
   it('shows the hint to hold Alt while Shortcuts is off, and the activity line there on BUNDLES', async () => {
-    const view = await renderDashboard(120, 40, BUNDLED);
+    // Over the kitty protocol, where a held Alt shows the bar, so Shortcuts starts off.
+    const view = await renderDashboard(120, 40, { ...BUNDLED, kitty: true });
     try {
       await view.answer();
       expect(actionsRow(view)).toContain('Hint: hold down alt');
@@ -180,7 +181,7 @@ describe('the Actions row (layout H)', () => {
   // Catches a short screen that loses Update and Update all with the row, and
   // the standard terminal that gives the Actions row the table's rows.
   it.each([
-    { size: '120x12', width: 120, height: 12, row: false },
+    { size: '120x13', width: 120, height: 13, row: false },
     { size: '80x24', width: 80, height: 24, row: true },
   ])('fits $size', async ({ width, height, row }) => {
     const view = await renderDashboard(width, height);

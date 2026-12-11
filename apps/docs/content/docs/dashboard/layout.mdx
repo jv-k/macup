@@ -24,8 +24,8 @@ buttons follow, in this order:
   new packages.
 - Doctor, System, Help and About open their
   [windows](/docs/dashboard/windows).
-- `✕` quits. While a verb runs, it asks first, and the question opens with
-  Cancel in focus.
+- `✕` quits. While a verb runs, it asks first, as every key that quits does,
+  and the question opens with Cancel in focus.
 
 A narrow terminal shows the buttons' keys alone, then drops buttons from the
 bar, Shortcuts first, so no button runs off the screen. `✕` always stays.
@@ -105,8 +105,10 @@ under the list, and the other buttons sit under the side card. While a verb
 runs with its window closed, its button shows a spinner, and a click on it
 opens the run window again.
 
-While the shortcuts bar is hidden, the middle of the row says
-`Hint: hold down alt`, or `hold alt` where the buttons leave less room. On the
+While the shortcuts bar is hidden in a terminal that speaks the kitty
+keyboard protocol, the middle of the row says `Hint: hold down alt`, or
+`hold alt` where the buttons leave less room. Other terminals never report a
+held `Alt`, so the row asks for none there. On the
 `BUNDLES` tab, the activity line takes that place.
 
 ## The shortcuts bar
@@ -116,10 +118,16 @@ click on a key presses it. It shows in two ways:
 
 - While you hold `Alt`, the bar draws over the bottom row, which is the
   Actions row where it shows, and the row comes back when you let go. Nothing
-  else on the screen moves.
+  else on the screen moves. Only a terminal that speaks the kitty keyboard
+  protocol reports a held `Alt`.
 - While Shortcuts is on, the bar keeps a row of its own under the Actions row,
   and the table gives up one row for it. A click on Shortcuts in the top bar
-  turns it on or off. Shortcuts is off when the dashboard opens.
+  turns it on or off.
+
+Shortcuts is on when the dashboard opens, and turns off once the terminal
+reports the kitty keyboard protocol, so a held `Alt` shows the bar there. In
+any other terminal it stays on. Once you click Shortcuts, the dashboard keeps
+your choice.
 
 See [Keys](/docs/dashboard/keys) for the keys the bar shows, and for the
 setting a Mac terminal needs to report `Alt`.

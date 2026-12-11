@@ -40,14 +40,19 @@
 //
 // A dashboard can take its keys over the kitty keyboard protocol, as the
 // Dashboard asks a terminal for it, so a test can hold Alt down and let it go
-// (#535). A theme that c or C picks is saved through the same store, unless
+// (#535). Such a terminal reports the protocol after the first frame, as a
+// real one answers the renderer's query. A theme that c or C picks is saved through the same store, unless
 // the test says --theme chose the run's theme.
 
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { CapturedFrame, RGBA } from '@opentui/core';
-import { ManualClock } from '@opentui/core/testing';
+import {
+  ManualClock,
+  type TerminalCapabilitiesOverrides,
+  setRendererCapabilities,
+} from '@opentui/core/testing';
 import { testRender } from '@opentui/react/test-utils';
 import { act } from 'react';
 import { openAdoptedSet } from '../src/bundles/adopted';
@@ -375,7 +380,7 @@ export interface RenderOptions {
   readonly bundles?: Readonly<Record<string, string>>;
   /** The text of `state.yaml`. No state file when absent. */
   readonly state?: string;
-  /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own. */
+  /** Whether the keys come over the kitty keyboard protocol, so Alt arrives on its own, and the terminal reports it. */
   readonly kitty?: boolean;
   /** Whether `--theme` chose the run's theme, so c and C save nothing. */
   readonly themeFromFlag?: boolean;
@@ -607,13 +612,25 @@ export async function renderDashboard(width: number, height: number, options: Re
       width,
       height,
       clock,
+      // As `open.tsx` does: Ctrl-C reaches the Dashboard's Key map rather than closing the renderer.
+      exitOnCtrlC: false,
       ...(options.kitty ? { kittyKeyboard: true, useKittyKeyboard: KITTY_KEYBOARD } : {}),
     },
   );
+  // The terminal's answer to the renderer's query, which comes after the first frame.
+  const report = async (overrides: TerminalCapabilitiesOverrides) => {
+    await act(async () => {
+      setup.renderer.emit('capabilities', setRendererCapabilities(setup.renderer, overrides));
+    });
+    await setup.renderOnce();
+  };
   await setup.renderOnce();
+  if (options.kitty) await report({ kitty_keyboard: true });
   return {
     ...setup,
     quits,
+    /** Report the terminal's capabilities, as a terminal answers the renderer's query, then draw the frame. */
+    report,
     /** What Copy to clipboard copied, each copy in turn. */
     copies,
     /** How many times About's Star on GitHub button was pressed. */

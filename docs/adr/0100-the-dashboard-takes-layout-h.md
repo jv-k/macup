@@ -25,14 +25,19 @@ screen. `✕` is kept longest. Button ends are round where the theme's pills are
 (`roundPills`), and square elsewhere. The breadcrumb never uses the Apple logo glyph (U+F8FF),
 because only an Apple font draws it.
 
-**Shortcuts is a toggle, off at the start.** While it is on, the shortcuts bar stays shown in a row
-of its own under the Actions row, and the button is filled. While it is off, the layout keeps no
-row for the bar. Holding Alt draws the bar over the bottom row, so nothing under it moves (the
-owner, 2026-12-11).
+**Shortcuts is a toggle, and its start follows the terminal.** While it is on, the shortcuts bar
+stays shown in a row of its own under the Actions row, and the button is filled. While it is off,
+the layout keeps no row for the bar. Holding Alt draws the bar over the bottom row, so nothing
+under it moves (the owner, 2026-12-11). A held Alt reaches the Dashboard only over the kitty
+keyboard protocol, so Shortcuts starts on, and turns off once the terminal reports the protocol,
+which the renderer can learn after the first frame. Elsewhere the bar always shows, and the
+Actions row never asks for a held Alt. Once the person presses Shortcuts, their choice stands, and
+no later report changes it (the owner, 2026-12-11).
 
-**`✕` in the top bar quits.** It quits at once when no verb runs. While a verb runs, it asks first
-in a Quit dialog, with the focus on Cancel. `q`, `esc` and `ctrl+c` still quit at once, so no
-earlier question existed for `✕` to share.
+**`✕` in the top bar quits, and so does each quitting key, under one rule.** `✕`, `q`, `alt+q`,
+`esc` with nothing left to close and `ctrl+c` quit at once when no verb runs. While a verb runs,
+each asks first in a Quit dialog, with the focus on Cancel, and quits once that question is open.
+The question takes the keys before any window on top (the owner, 2026-12-11).
 
 **The tabs are folder tabs.** They are three rows of box-drawing characters, and the package
 card's top edge opens under the selected tab. The plugin tabs sit on the left, and the tabs that

@@ -208,7 +208,7 @@ export type Modal =
   | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' }
   /** The dialog that asks before macup updates itself (ADR 0098). */
   | { readonly kind: 'confirm-self-update' }
-  /** The dialog that asks before the top bar's close button quits while a verb runs (layout H). */
+  /** The dialog that asks before the close button or a quitting key quits while a verb runs (layout H). */
   | { readonly kind: 'confirm-quit' }
   /** The Refresh button's menu (#677). */
   | { readonly kind: 'refresh' };
@@ -1230,7 +1230,7 @@ const BINDINGS: readonly Binding[] = [
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),
   // The dialog that asks before macup updates itself (ADR 0098).
   ...dialog('confirm-self-update', 'Update', { kind: 'confirm-self-update' }),
-  // The dialog that asks before the close button quits while a verb runs (layout H).
+  // The dialog that asks before the close button or a quitting key quits while a verb runs (layout H).
   ...dialog('confirm-quit', 'Quit', { kind: 'quit' }),
   // The window on top holds every other key (#446). esc and q close it, ?
   // closes the help too, a pager's scroll keys and space move through its

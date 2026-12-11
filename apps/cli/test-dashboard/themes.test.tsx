@@ -7,9 +7,9 @@
 import { describe, expect, it } from 'bun:test';
 import { parse } from 'yaml';
 import { THEME_FLASH_MS } from '../src/dashboard/layout';
-import { APPLIST, type View, pressAlt, renderDashboard, toggleShortcuts } from './harness';
+import { APPLIST, type View, pressAlt, renderDashboard } from './harness';
 
-/** The colour the shortcuts bar draws q's key in, which follows the theme. */
+/** The colour the hint line draws q's key in, which follows the theme. */
 const keyInk = (view: View): string | undefined => view.styleOf('q Quit')[0]?.fg;
 
 /** What the applist says once every save has landed: its `ui.theme`, or the text untouched. */
@@ -51,7 +51,6 @@ describe('theme cycling', () => {
     const view = await renderDashboard(120, 40, options);
     try {
       await view.answer();
-      await toggleShortcuts(view);
       await pressAlt(view, 'C');
       const mono = view.captureCharFrame();
       expect(mono).toContain('Mono');

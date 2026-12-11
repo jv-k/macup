@@ -306,7 +306,7 @@ export function SkipSetupDialog(dialog: DialogProps): ReactNode {
 }
 
 /**
- * The question the top bar's close button asks while a verb runs (layout H),
+ * The question the close button and each quitting key ask while a verb runs (layout H),
  * `doing` the verb's word, as `Updating`. Quit stops the run, and Cancel
  * keeps the Dashboard open.
  */

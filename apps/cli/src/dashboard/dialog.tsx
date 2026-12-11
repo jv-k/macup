@@ -306,6 +306,23 @@ export function SkipSetupDialog(dialog: DialogProps): ReactNode {
 }
 
 /**
+ * The question the top bar's close button asks while a verb runs (layout H),
+ * `doing` the verb's word, as `Updating`. Quit stops the run, and Cancel
+ * keeps the Dashboard open.
+ */
+export function QuitDialog({ doing, ...dialog }: DialogProps & { doing: string }): ReactNode {
+  return (
+    <ConfirmDialog
+      title="Quit"
+      question={`Quit while ${doing.toLowerCase()}?`}
+      lines={['Quitting stops the run. What it finished stays done.']}
+      yes="Quit"
+      {...dialog}
+    />
+  );
+}
+
+/**
  * The Actions menu (#445), a floating window centred on `screen`, over the
  * cards, as Update all's dialog is. Its title names the row, or how many
  * rows are marked, and it lists only its entries, the one at its cursor

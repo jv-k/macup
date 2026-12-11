@@ -22,9 +22,9 @@ exports[`tracking from the full list switches a tab to everything installed on a
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 6 ──╯ 
-          Rescan            Update all 1                                   Track                Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  alt+u Update  alt+c Theme  alt+t Track          alt+? Help  alt+q Quit 
+          Rescan            Update all 1       Hint: hold down alt         Track                Update          
 "
 `;
 
@@ -50,8 +50,8 @@ exports[`tracking from the full list filters the table at once as you type, show
  │                                                                                                                    │ 
  │                                                                                                                    │ 
  │                                                                                                                    │ 
+ │                                                                                                                    │ 
  ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────── 1 / 2 ──╯ 
-          Rescan            Update all 5                                  Untrack               Update          
-  SHORTCUTS   ↑↓ Move  space Mark  type Filter  esc Clear  alt+u Update  alt+c Theme            alt+? Help  alt+q Quit 
+          Rescan            Update all 5       Hint: hold down alt        Untrack               Update          
 "
 `;

@@ -860,6 +860,16 @@ export function locate(view: View, text: string): { x: number; y: number } {
   return { x: (lines[y] as string).indexOf(text), y };
 }
 
+/**
+ * Click the Shortcuts button in the top bar, which turns Shortcuts on, so the
+ * shortcuts bar keeps a row of its own under the Actions row, or off again
+ * (layout H).
+ */
+export async function toggleShortcuts(view: View): Promise<void> {
+  const button = locate(view, 'Shortcuts');
+  await gesture(view, (m) => m.click(button.x, button.y));
+}
+
 /** The line the cursor is on. */
 export const cursorLine = (view: View): string | undefined =>
   view

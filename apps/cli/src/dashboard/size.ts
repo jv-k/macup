@@ -108,11 +108,10 @@ export const ROW_MARKER = 4;
 /**
  * Rows the view spends around the table body: the top bar, the folder tabs,
  * whose last row is the package card's top edge, the card's bottom edge, the
- * Display card, whose row holds the activity line, the column heads and the
- * bottom bar (layout H).
+ * Display card, whose row holds the activity line, and the column heads
+ * (layout H). The shortcuts bar adds its row only while Shortcuts is on.
  */
-const ROWS_AROUND_TABLE =
-  TAB_BAR_ROWS + FOLDER_ROWS + CARD_BORDER + DISPLAY_ROWS + TABLE_HEAD_ROWS + HINT_ROWS;
+const ROWS_AROUND_TABLE = TAB_BAR_ROWS + FOLDER_ROWS + CARD_BORDER + DISPLAY_ROWS + TABLE_HEAD_ROWS;
 
 /** Package rows the table keeps before the Actions row gives up its row. */
 const TABLE_FLOOR = 3;
@@ -143,8 +142,12 @@ const rowWidth = (columns: readonly ColumnId[], shortState = false): number =>
     ROW_MARKER,
   );
 
-/** What the dashboard shows in a terminal `width` columns wide and `height` rows tall. */
-export function fitView(width: number, height: number): Fit {
+/**
+ * What the dashboard shows in a terminal `width` columns wide and `height`
+ * rows tall. With `bar`, Shortcuts is on and the shortcuts bar takes a row
+ * of its own. Without it, the bar draws over the bottom row while Alt is held.
+ */
+export function fitView(width: number, height: number, bar = false): Fit {
   const inner = cardInner(width);
   let columns = DISPLAY_ORDER;
   let shortState = false;
@@ -155,10 +158,10 @@ export function fitView(width: number, height: number): Fit {
   }
   // Once the table is down to its last columns and still too wide, the
   // Actions row goes next. Its buttons would be narrower than their words.
+  const around = ROWS_AROUND_TABLE + (bar ? HINT_ROWS : 0);
   const actions =
-    rowWidth(columns, shortState) <= inner &&
-    height >= ROWS_AROUND_TABLE + TABLE_FLOOR + ACTIONS_ROWS;
-  const rows = Math.max(0, height - ROWS_AROUND_TABLE - (actions ? ACTIONS_ROWS : 0));
+    rowWidth(columns, shortState) <= inner && height >= around + TABLE_FLOOR + ACTIONS_ROWS;
+  const rows = Math.max(0, height - around - (actions ? ACTIONS_ROWS : 0));
   // The tabs sit on the screen's padding, over the package card.
   const badges = screenInner(width) >= BADGE_MIN_WIDTH;
   return { columns, shortState, actions, badges, rows };
@@ -391,19 +394,26 @@ export interface WindowBox {
 /**
  * The box of a large window, Update, Doctor or Help, on a screen `width` by
  * `height`: as wide as fits up to its most, from the package card's top edge,
- * under the folder tabs' labels, down to a row above the bottom bar, or
+ * under the folder tabs' labels, down to a row above the bottom row, or
  * above the activity line where it shows under the cards, `activityBelow`,
- * which its shadow takes, so the activity line and the bottom bar stay in sight. Where that would leave its
+ * which its shadow takes, so the activity line and the bottom row stay in
+ * sight. With `bar`, the shortcuts bar has a row of its own under the bottom
+ * row, and the window keeps above it too. Where that would leave its
  * side less than {@link WINDOW_MARGIN} cells inside the Dashboard card's, so
  * two borders would stand side by side, it takes the card's own sides and
  * bottom row instead, and casts no shadow.
  */
-export function bigWindowBox(width: number, height: number, activityBelow = true): WindowBox {
+export function bigWindowBox(
+  width: number,
+  height: number,
+  activityBelow = true,
+  bar = false,
+): WindowBox {
   const boxWidth = Math.max(0, Math.min(BIG_WINDOW_MAX_WIDTH, width - 2 * WINDOW_MARGIN));
   const top = TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER;
   const left = Math.max(0, Math.floor((width - boxWidth) / 2));
   const cardRight = width - SCREEN_PADDING;
-  const room = HINT_ROWS + (activityBelow ? ACTIVITY_ROWS : 0);
+  const room = (bar ? HINT_ROWS : 0) + (activityBelow ? ACTIVITY_ROWS : 0);
   if (left - SCREEN_PADDING <= WINDOW_MARGIN || cardRight - (left + boxWidth) <= WINDOW_MARGIN)
     return {
       left: SCREEN_PADDING,

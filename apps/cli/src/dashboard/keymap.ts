@@ -208,6 +208,8 @@ export type Modal =
   | { readonly kind: 'confirm' | 'confirm-all' | 'confirm-uninstall' | 'actions' }
   /** The dialog that asks before macup updates itself (ADR 0098). */
   | { readonly kind: 'confirm-self-update' }
+  /** The dialog that asks before the top bar's close button quits while a verb runs (layout H). */
+  | { readonly kind: 'confirm-quit' }
   /** The Refresh button's menu (#677). */
   | { readonly kind: 'refresh' };
 
@@ -739,7 +741,10 @@ const bundleVerb = (
  * button, y answers yes, and an arrow or tab moves the focus.
  */
 const dialog = (
-  layer: Extract<LayerId, 'confirm-all' | 'confirm-uninstall' | 'confirm-self-update'>,
+  layer: Extract<
+    LayerId,
+    'confirm-all' | 'confirm-uninstall' | 'confirm-self-update' | 'confirm-quit'
+  >,
   word: string,
   yes: Action,
 ): Binding[] => [
@@ -1225,6 +1230,8 @@ const BINDINGS: readonly Binding[] = [
   ...dialog('confirm-uninstall', 'Uninstall', { kind: 'uninstall' }),
   // The dialog that asks before macup updates itself (ADR 0098).
   ...dialog('confirm-self-update', 'Update', { kind: 'confirm-self-update' }),
+  // The dialog that asks before the close button quits while a verb runs (layout H).
+  ...dialog('confirm-quit', 'Quit', { kind: 'quit' }),
   // The window on top holds every other key (#446). esc and q close it, ?
   // closes the help too, a pager's scroll keys and space move through its
   // lines, r runs the doctor again, y copies a finished update, and s in

@@ -16,6 +16,7 @@ import {
   openTab,
   pressAlt,
   renderDashboard,
+  toggleShortcuts,
 } from './harness';
 
 type View = Awaited<ReturnType<typeof renderDashboard>>;
@@ -68,6 +69,7 @@ describe('the mouse', () => {
   it("runs a hint's key on a click, and closes the help on a click outside it", async () => {
     const view = await onBrew();
     try {
+      await toggleShortcuts(view);
       const help = locate(view, '? Help');
       await gesture(view, (m) => m.click(help.x, help.y));
       // The help takes the package card, and its title says so.
@@ -114,8 +116,8 @@ describe('the mouse', () => {
   // bundles outgrow it, or a wheel that moves the view and leaves the cursor
   // out of it.
   it('draws a scroll track on the bundles card, and scrolls it with the wheel', async () => {
-    // At 120 by 12 the card shows 4 of the 10 bundles, the three starters counted.
-    const view = await renderDashboard(120, 12, BUNDLED);
+    // At 120 by 11 the card shows 4 of the 10 bundles, the three starters counted.
+    const view = await renderDashboard(120, 11, BUNDLED);
     try {
       await openTab(view, TAB.bundles);
       await view.answer();
@@ -142,6 +144,7 @@ describe('the mouse', () => {
     const view = await renderDashboard(120, 40);
     try {
       await view.answer();
+      await toggleShortcuts(view);
       const button = locate(view, 'Update all 5');
       await gesture(view, (m) => m.click(button.x, button.y));
       const asked = view.captureCharFrame();

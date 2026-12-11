@@ -11,7 +11,8 @@
 // review found missing (#447): marked rows, the Actions menu, the Update all
 // and Uninstall dialogs, a bundle's install and back-out previews, a back-out
 // refused, the run window with a back-out's output, a verb running with its
-// window closed, and the Actions row's hint while Shortcuts is off
+// window closed, the shortcuts bar in a row of its own while Shortcuts is on,
+// and the question the top bar's close button asks while a verb runs
 // (layout H). So is each step of the
 // first-run wizard (#673), and its skip question. So are the top bar's
 // Refresh menu and the rescan window it opens (#677). Every scene's top bar
@@ -31,6 +32,7 @@ import { sgrColor } from '../src/dashboard/colors';
 import { INFO_DOCK_MIN_WIDTH } from '../src/dashboard/layout';
 import {
   DEFAULT_THEME,
+  GLYPHS,
   type Role,
   THEME_NAMES,
   type ThemeName,
@@ -53,6 +55,7 @@ import {
   renderDashboard,
   searchNpm,
   toBundle,
+  toggleShortcuts,
   typeText,
   wizardSteps,
 } from './harness';
@@ -333,11 +336,22 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
-    name: 'shortcuts off',
+    name: 'shortcuts on',
     steps: async (view) => {
       await view.answer();
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
+      await toggleShortcuts(view);
+    },
+  },
+  {
+    name: 'quit while running, confirm',
+    steps: async (view) => {
+      await openTab(view, TAB.npm);
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'u');
+      await view.pressEscape();
+      const close = locate(view, GLYPHS.close);
+      await gesture(view, (m) => m.click(close.x, close.y));
     },
   },
   {

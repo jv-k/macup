@@ -1,6 +1,7 @@
 # vhs tape — takes the docs site's Dashboard stills: the Homebrew tab, the
-# Actions menu, the Help window, the BUNDLES tab, a colour theme change and a
-# finished update. They land in apps/docs/public/dashboard/.
+# Actions menu, the Help window, the BUNDLES tab with its bundle card, a colour
+# theme change and a finished update in the run window. They land in
+# apps/docs/public/dashboard/.
 # Run with: pnpm screenshots:docs
 #
 # It runs as dev/dashboard.tape runs: the Dashboard under Bun, inside tmux, in
@@ -52,7 +53,8 @@ Show
 Type "macup"
 Enter
 
-Wait+Screen@120s /BREW packages/
+# The Homebrew tab's card has no title (layout H), so wait for its breadcrumb.
+Wait+Screen@120s /PLUGINS\W+BREW/
 Sleep 1s
 Screenshot apps/docs/public/dashboard/overview.png
 
@@ -72,6 +74,7 @@ Wait+Screen@30s /Saved as your theme/
 Sleep 300ms
 Screenshot apps/docs/public/dashboard/theme.png
 
+# The run window's title once the update ends (layout H).
 Wait+Screen@120s /Update finished/
 Sleep 1s
 Screenshot apps/docs/public/dashboard/update.png

@@ -17,6 +17,7 @@ import {
   pressAlt,
   renderDashboard,
   toBundle,
+  toggleShortcuts,
 } from './harness';
 
 /** The Actions row: the row that holds Rescan. */
@@ -163,10 +164,10 @@ describe('the Actions row (layout H)', () => {
     const view = await renderDashboard(120, 40, BUNDLED);
     try {
       await view.answer();
-      expect(actionsRow(view)).not.toContain('Hint: hold down alt');
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
       expect(actionsRow(view)).toContain('Hint: hold down alt');
+      await toggleShortcuts(view);
+      expect(actionsRow(view)).not.toContain('Hint');
+      await toggleShortcuts(view);
       await openTab(view, TAB.bundles);
       await view.answer();
       expect(actionsRow(view)).not.toContain('Hint');
@@ -179,7 +180,7 @@ describe('the Actions row (layout H)', () => {
   // Catches a short screen that loses Update and Update all with the row, and
   // the standard terminal that gives the Actions row the table's rows.
   it.each([
-    { size: '120x13', width: 120, height: 13, row: false },
+    { size: '120x12', width: 120, height: 12, row: false },
     { size: '80x24', width: 80, height: 24, row: true },
   ])('fits $size', async ({ width, height, row }) => {
     const view = await renderDashboard(width, height);

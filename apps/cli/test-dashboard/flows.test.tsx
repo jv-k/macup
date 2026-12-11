@@ -2,7 +2,9 @@
 // and update it, track a package from the full list, untrack one, open a
 // bundle and back it out, and run the doctor. Each step is a click on text
 // the frame shows, a row, a tab, a button or a key hint, so a flow passes
-// only when the screen alone says what to do next, without the help. Each
+// only when the screen alone says what to do next, without the help. The
+// key hints sit in the shortcuts bar, so a flow that clicks one turns
+// Shortcuts on in the top bar first. Each
 // flow ends on the frame, and the applist where it changes, that shows it
 // worked.
 
@@ -24,19 +26,19 @@ interface Flow {
 const FLOWS: readonly Flow[] = [
   {
     name: 'finds an outdated package and updates it',
-    clicks: ['typescript', 'alt+u Update'],
+    clicks: ['Shortcuts', 'typescript', 'alt+u Update'],
     shows: /✔ Updated: typescript/,
   },
   {
     name: 'tracks a package from the full list',
-    clicks: ['All installed', 'jq', 'alt+t Track'],
+    clicks: ['Shortcuts', 'All installed', 'jq', 'alt+t Track'],
     // The run window says what the track did (layout H).
     shows: /✔ Tracked in brew\.formulas: jq/,
     applist: 'formulas: [ git, ripgrep, jq ]',
   },
   {
     name: 'untracks one',
-    clicks: ['ripgrep', 'alt+t Untrack', 'y Untrack'],
+    clicks: ['Shortcuts', 'ripgrep', 'alt+t Untrack', 'y Untrack'],
     shows: /─ Untrack finished ─/,
     applist: 'formulas: [ git ]',
   },
@@ -48,7 +50,14 @@ const FLOWS: readonly Flow[] = [
   {
     name: 'opens a bundle and backs it out',
     options: BUNDLED,
-    clicks: ['+ BUNDLES', 'team', 'enter Open', `${GLYPHS.undo} Back out`, 'y Back out'],
+    clicks: [
+      'Shortcuts',
+      '+ BUNDLES',
+      'team',
+      'enter Open',
+      `${GLYPHS.undo} Back out`,
+      'y Back out',
+    ],
     shows: /✔ Removed: fd/,
     applist: 'bundles: [ stack, editors ]',
   },

@@ -19,6 +19,7 @@ import {
   openTab,
   pressAlt,
   renderDashboard,
+  toggleShortcuts,
   typeText,
 } from './harness';
 
@@ -69,6 +70,7 @@ describe('the package card (layout H)', () => {
     const view = await renderDashboard(200, 30);
     try {
       await openTab(view, TAB.brew);
+      await toggleShortcuts(view);
       await typeText(view, 'i');
       await view.press(() => view.mockInput.pressArrow('down'));
       expect(view.captureCharFrame()).toContain('alt+e Subtype');

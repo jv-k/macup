@@ -5,7 +5,17 @@
 
 import { describe, expect, it } from 'bun:test';
 import { GLYPHS } from '../src/ui/theme';
-import { type View, gesture, locate, pressAlt, renderDashboard } from './harness';
+import {
+  TAB,
+  type View,
+  gesture,
+  locate,
+  openTab,
+  pressAlt,
+  pressKey,
+  renderDashboard,
+  toggleShortcuts,
+} from './harness';
 
 /** The top bar's row. */
 const bar = (view: View): string => view.captureCharFrame().split('\n')[0] as string;
@@ -89,21 +99,42 @@ describe('top bar', () => {
     expect(square.indexOf('Doctor')).toBe(round.indexOf('Doctor'));
   });
 
-  // Catches a Shortcuts button that keeps the bar shown when off, or hides
-  // it while Alt is held.
-  it('hides the shortcuts bar while Shortcuts is off, except while Alt is held', async () => {
+  // Catches a bar that keeps a row of its own while Shortcuts is off, that
+  // shows without Alt, or that moves a row of the screen when it shows.
+  it('draws the shortcuts bar over the Actions row while Alt is held, and moves no other row', async () => {
     const view = await renderDashboard(140, 30, { kitty: true });
     try {
       await view.answer();
-      expect(bottom(view)).toContain('SHORTCUTS');
-      const shortcuts = locate(view, 'Shortcuts');
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
+      const up = view.captureCharFrame().split('\n');
+      expect(bottom(view)).toContain('Rescan');
       expect(bottom(view)).not.toContain('SHORTCUTS');
       await view.alt(true);
+      const held = view.captureCharFrame().split('\n');
       expect(bottom(view)).toContain('SHORTCUTS');
+      // Alt puts keys in the tabs and the Display row, but every border from
+      // the package card's top edge to the bottom row stays where it was.
+      const borders = (lines: readonly string[]) =>
+        lines.slice(4, -2).map((line) => line.replace(/[^│─╭╮╰╯]/gu, ' '));
+      expect(borders(held)).toEqual(borders(up));
       await view.alt(false);
-      await gesture(view, (m) => m.click(shortcuts.x, shortcuts.y));
-      expect(bottom(view)).toContain('SHORTCUTS');
+      expect(view.captureCharFrame().split('\n')).toEqual(up);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a Shortcuts button that does not keep the bar shown, or one that
+  // draws the bar over the Actions row instead of in a row under it.
+  it('gives the shortcuts bar its own row under the Actions row while Shortcuts is on', async () => {
+    const view = await renderDashboard(140, 30);
+    try {
+      await view.answer();
+      await toggleShortcuts(view);
+      const lines = view.captureCharFrame().split('\n');
+      expect(lines.at(-2)).toContain('SHORTCUTS');
+      expect(lines.at(-3)).toContain('Rescan');
+      await toggleShortcuts(view);
+      expect(bottom(view)).toContain('Rescan');
     } finally {
       await view.dispose();
     }
@@ -116,6 +147,27 @@ describe('top bar', () => {
       await view.answer();
       const close = locate(view, GLYPHS.close);
       await gesture(view, (m) => m.click(close.x, close.y));
+      expect(view.quits).toEqual([1]);
+    } finally {
+      await view.dispose();
+    }
+  });
+
+  // Catches a close button that quits in the middle of a verb without asking,
+  // and a dialog whose yes does not quit.
+  it('asks before it quits on a click on the close button while a verb runs', async () => {
+    const view = await renderDashboard(140, 30);
+    try {
+      await openTab(view, TAB.npm);
+      await view.answer();
+      view.hold();
+      await pressAlt(view, 'u');
+      await view.pressEscape();
+      const close = locate(view, GLYPHS.close);
+      await gesture(view, (m) => m.click(close.x, close.y));
+      expect(view.quits).toEqual([]);
+      expect(view.captureCharFrame()).toContain('Quit while updating?');
+      await pressKey(view, 'y');
       expect(view.quits).toEqual([1]);
     } finally {
       await view.dispose();

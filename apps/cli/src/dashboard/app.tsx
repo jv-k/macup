@@ -110,9 +110,9 @@ import { GLYPHS, type Role, type ThemeName } from '../ui/theme';
 import { visualWidth } from '../ui/width';
 import { actionsFor, primaryAction } from './actions';
 import {
-  ALT_HINT,
   type ActionButton,
   actionButtonCells,
+  altHint,
   bundleButtons,
   middleCells,
   packageButtons,
@@ -138,6 +138,7 @@ import { sgrColor } from './colors';
 import { CrumbBar } from './crumb-bar';
 import {
   ActionsMenu,
+  QuitDialog,
   SelfUpdateDialog,
   SkipSetupDialog,
   UninstallDialog,
@@ -268,6 +269,8 @@ import {
 } from './window-lines';
 import {
   AboutWindow,
+  BAR_Z,
+  BarShown,
   FloatingWindow,
   LoadingCard,
   type LoadingLine,
@@ -843,7 +846,10 @@ export function Dashboard({
   // (#534) holds the rows it removes and opens on Cancel. Untrack asks on the
   // activity line instead, through `confirming` above.
   const [dialog, setDialog] = useState<
-    | { readonly kind: 'confirm-all' | 'confirm-self-update'; readonly focus: 0 | 1 }
+    | {
+        readonly kind: 'confirm-all' | 'confirm-self-update' | 'confirm-quit';
+        readonly focus: 0 | 1;
+      }
     | { readonly kind: 'confirm-uninstall'; readonly rows: readonly Row[]; readonly focus: 0 | 1 }
     | undefined
   >();
@@ -852,9 +858,11 @@ export function Dashboard({
   const [changing, setChanging] = useState<string | undefined>();
   // Whether Alt is held, so each button, tab and menu entry shows its key (#535).
   const [alt, setAlt] = useState(false);
-  // The Shortcuts toggle (layout H): while it is on, the shortcuts bar stays
-  // shown. While it is off, the bar shows only while Alt is held.
-  const [shortcutsOn, setShortcutsOn] = useState(true);
+  // The Shortcuts toggle (layout H), off at the start: while it is on, the
+  // shortcuts bar stays shown in a row of its own. While it is off, the bar
+  // draws over the bottom row only while Alt is held.
+  const [shortcutsOn, setShortcutsOn] = useState(false);
+  const barShown = shortcutsOn || alt;
   // Whether I has shown the Info sidebar, what each row's info command came
   // to this session, and the sidebar's first line in view (#497).
   const [infoShown, setInfoShown] = useState(false);
@@ -911,7 +919,7 @@ export function Dashboard({
   const wizardTurns =
     openWizard !== undefined &&
     (wizardBusy(openWizard) || [...wizardHook.glances.values()].some((g) => g.kind === 'planning'));
-  const fit = fitView(width, height);
+  const fit = fitView(width, height, shortcutsOn);
   // The rows a view in the table's place has, as the search results and the bundles tab are.
   const place = placeRows(fit);
   // The cards' contents sit inside their border and padding.
@@ -1051,6 +1059,7 @@ export function Dashboard({
     width,
     height,
     search.overlay !== undefined || (onBundles && !fit.actions),
+    shortcutsOn,
   );
   const pageRows = pagerRows(bigBox);
   const pluginNames = plugins.map(
@@ -1235,7 +1244,17 @@ export function Dashboard({
       ? uninstall()
       : dialog?.kind === 'confirm-self-update'
         ? selfUpdate()
-        : updateAll();
+        : dialog?.kind === 'confirm-quit'
+          ? onQuit()
+          : updateAll();
+  // The top bar's close button quits at once, and asks first while a verb
+  // runs, with the focus on Cancel (layout H).
+  const closePressed = () =>
+    running === undefined ? onQuit() : setDialog({ kind: 'confirm-quit', focus: 1 });
+  // Once the verb ends, nothing is left to ask about, so its question closes.
+  useEffect(() => {
+    if (running === undefined) setDialog((now) => (now?.kind === 'confirm-quit' ? undefined : now));
+  }, [running]);
 
   // Clear the filter, and put the table's cursor on its first row.
   const clearFilter = () => {
@@ -1602,7 +1621,7 @@ export function Dashboard({
   const sideCells = bundleDocked ? bundleCardCells(content) : infoDocked ? infoCells(width) : 0;
   const sideRoom = docked ? sideCells + INFO_GAP : 0;
   const tableContent = content - sideRoom;
-  const tableFit = docked ? fitView(width - sideRoom, height) : fit;
+  const tableFit = docked ? fitView(width - sideRoom, height, shortcutsOn) : fit;
   // The plugin column only tells rows apart on the ALL tab, and gives its
   // cells to the table while the sidebar is open.
   const columns = tableFit.columns.filter(
@@ -1839,9 +1858,9 @@ export function Dashboard({
         colors={theme}
       />
     )
-  ) : shortcutsOn || alt || actionMiddle < visualWidth(ALT_HINT) ? null : (
+  ) : barShown || altHint(actionMiddle) === '' ? null : (
     <text wrapMode="none" fg={theme.muted}>
-      {ALT_HINT}
+      {altHint(actionMiddle)}
     </text>
   );
 
@@ -2153,7 +2172,17 @@ export function Dashboard({
     </>
   );
 
-  return (
+  const hintLine = (
+    <HintLine
+      hints={hints}
+      width={inner}
+      roundPills={roundPills}
+      colors={theme}
+      onPress={pressHint}
+    />
+  );
+
+  const dashboard = (
     <box
       width="100%"
       height="100%"
@@ -2199,7 +2228,7 @@ export function Dashboard({
               if (cap === SHORTCUTS) {
                 event.stopPropagation();
                 setShortcutsOn((on) => !on);
-              } else if (cap === GLYPHS.close) onQuit();
+              } else if (cap === GLYPHS.close) closePressed();
               else pressButton(cap);
             },
           }))}
@@ -2245,18 +2274,26 @@ export function Dashboard({
             colors={theme}
           />
         )}
-        {shortcutsOn || alt ? (
-          <HintLine
-            hints={hints}
-            width={inner}
-            roundPills={roundPills}
-            colors={theme}
-            onPress={pressHint}
-          />
-        ) : (
-          <box height={HINT_ROWS} flexShrink={0} />
-        )}
+        {shortcutsOn ? hintLine : null}
       </box>
+      {barShown && !shortcutsOn ? (
+        // Shortcuts is off, so Alt draws the bar over the bottom row and
+        // nothing under it moves.
+        <box
+          position="absolute"
+          left={0}
+          top={height - HINT_ROWS}
+          width={width}
+          height={HINT_ROWS}
+          zIndex={BAR_Z}
+          paddingLeft={SCREEN_PADDING}
+          paddingRight={SCREEN_PADDING}
+          backgroundColor={theme.screen ?? RGBA.defaultBackground()}
+          shouldFill
+        >
+          {hintLine}
+        </box>
+      ) : null}
       {openWizard !== undefined && firstRun !== undefined ? (
         <>
           <WizardWindow
@@ -2364,6 +2401,16 @@ export function Dashboard({
           onYes={selfUpdate}
           onNo={() => setDialog(undefined)}
         />
+      ) : dialog?.kind === 'confirm-quit' && running !== undefined ? (
+        <QuitDialog
+          doing={RUNNING[running]}
+          focus={dialog.focus}
+          alt={alt}
+          screen={screen}
+          colors={theme}
+          onYes={onQuit}
+          onNo={() => setDialog(undefined)}
+        />
       ) : dialog?.kind === 'confirm-all' ? (
         <UpdateAllDialog
           rows={outdated}
@@ -2381,4 +2428,6 @@ export function Dashboard({
       )}
     </box>
   );
+  // A window with live hints reads whether the bar shows, to leave its row out of the backdrop.
+  return <BarShown.Provider value={barShown}>{dashboard}</BarShown.Provider>;
 }

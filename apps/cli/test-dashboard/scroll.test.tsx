@@ -11,7 +11,7 @@ const names = (count: number): string[] =>
 
 describe('scrolling', () => {
   it('shows where the cursor is in 300 rows on the card, and End jumps to the last', async () => {
-    // At 120 by 24 the table holds 13 rows, under the Display card.
+    // At 120 by 24 the table holds 14 rows, under the Display card.
     const view = await renderDashboard(120, 24, { applist: `npm: [${names(300).join(', ')}]\n` });
     try {
       // Escape closes the loading card, which holds the keys while it shows (#446).
@@ -21,8 +21,8 @@ describe('scrolling', () => {
       await view.press(() => view.mockInput.pressKey('END'));
       const frame = view.captureCharFrame();
       expect(frame).toContain('300 / 300');
-      expect(frame).toContain('pkg-288');
-      expect(frame).not.toContain('pkg-287');
+      expect(frame).toContain('pkg-287');
+      expect(frame).not.toContain('pkg-286');
     } finally {
       await view.dispose();
     }

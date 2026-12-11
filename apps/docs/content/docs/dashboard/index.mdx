@@ -11,7 +11,7 @@ filters the table at once, so every shortcut is `Alt` with a key, such as
 `alt+u` to update. See [Keys](/docs/dashboard/keys) for the one setting Terminal.app and
 iTerm2 need.
 
-![The dashboard on the Homebrew tab: four tracked formulas, two of them outdated, with the Selected card and the hint line below the table](/dashboard/overview.png)
+![The dashboard on the Homebrew tab: the breadcrumb top bar, the folder tabs, the tracked formulas in the package card, and the Actions row at the foot](/dashboard/overview.png)
 
 ```bash
 # Open the dashboard
@@ -37,12 +37,14 @@ macup plugins
 
 ## In this section
 
-- [The layout](/docs/dashboard/layout): the tab bar, the package table, the
-  Selected card and the activity line, and what an empty panel says.
+- [The layout](/docs/dashboard/layout): the top bar, the folder tabs, the
+  package card and its Display row, the Actions row, the shortcuts bar, and
+  what an empty view says.
 - [Packages](/docs/dashboard/packages): the Actions menu, updates, tracking
   what you already have, the filter and the search.
 - [Bundles](/docs/dashboard/bundles): the `BUNDLES` tab.
-- [Windows](/docs/dashboard/windows): Doctor, System, Help, About and Update.
+- [Windows](/docs/dashboard/windows): Doctor, System, Help, About and the run
+  window.
 - [Keys](/docs/dashboard/keys): every key, and the `Alt` setting a Mac
   terminal needs.
 - [Colour themes](/docs/dashboard/themes): the themes and how to change one.
@@ -68,7 +70,9 @@ never reads the password.
 
 ## When you quit
 
-When you quit, the dashboard prints a report of what the session changed to
+`alt+q`, `ctrl+c`, `esc` with nothing left to close or clear, and the `✕` at
+the right end of the top bar quit. While a verb runs, `✕` asks first. When you quit, the dashboard
+prints a report of what the session changed to
 your scrollback, in the same form as the command line's report. A session that
 changed nothing prints nothing.
 

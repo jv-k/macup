@@ -64,10 +64,10 @@ key Escape
 key 'M-?'
 hold_on 10 "About macup" || exit 1
 
-# bundles.png: the BUNDLES tab, the tab before ALL.
+# bundles.png: the BUNDLES tab, which alt+b opens, with the bundle card
+# beside the list (layout H).
 key Escape
-key BTab
-key BTab
+key M-b
 hold_on 10 "cli-essentials" || exit 1
 
 # theme.png: the next colour theme, while its name shows.
@@ -75,7 +75,7 @@ key M-c
 hold_on 10 "Saved as your theme" || exit 1
 
 # update.png: back on the Homebrew tab in the first theme, the marked rows
-# updated in the Update window.
+# updated in the run window. The tabs wrap from BUNDLES to ALL, then BREW.
 key M-C
 sleep 3
 key Tab

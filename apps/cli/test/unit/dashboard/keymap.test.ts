@@ -166,12 +166,13 @@ describe('route', () => {
           action,
         ] as const,
     ),
-    // Update all's dialog, Uninstall's (#534) and macup's own update's (ADR 0098) take the same keys, each for its own verb, and cancel alike (#632).
+    // Update all's dialog, Uninstall's (#534), macup's own update's (ADR 0098) and the close button's Quit dialog take the same keys, each for its own verb, and cancel alike (#632).
     ...(
       [
         ['confirm-all', { kind: 'confirm-all' }],
         ['confirm-uninstall', { kind: 'uninstall' }],
         ['confirm-self-update', { kind: 'confirm-self-update' }],
+        ['confirm-quit', { kind: 'quit' }],
       ] as const
     ).flatMap(([kind, yes]) =>
       (
@@ -880,6 +881,7 @@ const MODES: readonly (readonly [string, Mode])[] = [
   ['the Actions menu', on({ modal: { kind: 'actions' } })],
   ["Uninstall's dialog", on({ modal: { kind: 'confirm-uninstall' } })],
   ["macup's own update's dialog", on({ modal: { kind: 'confirm-self-update' } })],
+  ["the close button's Quit dialog", on({ modal: { kind: 'confirm-quit' } })],
   ['a newer macup out', on({ selfUpdate: true })],
   ['everything installed', on({}, { view: 'installed' })],
   ['a tab that cannot track or search', on({}, { trackable: false, searchable: false })],

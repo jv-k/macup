@@ -17,6 +17,7 @@ import {
   pressAlt,
   pressKey,
   renderDashboard,
+  toggleShortcuts,
 } from './harness';
 
 /** Run a mouse gesture, then draw the frame. */
@@ -134,6 +135,9 @@ describe('the floating windows', () => {
   it('groups the doctor checks under a rule that counts them, and r runs them again', async () => {
     const view = await renderDashboard(120, 40);
     try {
+      // The shortcuts bar shows the window's own keys, r among them.
+      await view.answer();
+      await toggleShortcuts(view);
       await openDoctor(view);
       const report = view.captureCharFrame();
       for (const text of [

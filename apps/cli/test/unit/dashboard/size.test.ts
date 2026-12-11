@@ -40,7 +40,7 @@ describe('fitView', () => {
       shortState: false,
       actions: true,
       badges: true,
-      rows: 29,
+      rows: 30,
     },
     // The standard terminal keeps more than ten package rows under the Actions row (layout H).
     {
@@ -51,7 +51,7 @@ describe('fitView', () => {
       shortState: false,
       actions: true,
       badges: true,
-      rows: 13,
+      rows: 14,
     },
     // Pin goes first, then the Plugin column.
     {
@@ -62,7 +62,7 @@ describe('fitView', () => {
       shortState: false,
       actions: true,
       badges: true,
-      rows: 29,
+      rows: 30,
     },
     // Then State keeps only its glyph, before Latest goes.
     {
@@ -73,7 +73,7 @@ describe('fitView', () => {
       shortState: true,
       actions: true,
       badges: true,
-      rows: 29,
+      rows: 30,
     },
     {
       size: '42x40',
@@ -83,7 +83,7 @@ describe('fitView', () => {
       shortState: true,
       actions: true,
       badges: true,
-      rows: 29,
+      rows: 30,
     },
     // Without the Actions row the table takes its row.
     {
@@ -94,7 +94,7 @@ describe('fitView', () => {
       shortState: true,
       actions: false,
       badges: true,
-      rows: 30,
+      rows: 31,
     },
     {
       size: '20x40',
@@ -104,13 +104,13 @@ describe('fitView', () => {
       shortState: true,
       actions: false,
       badges: false,
-      rows: 30,
+      rows: 31,
     },
     // Short of height, the Actions row goes before the table drops under its floor.
     {
-      size: '120x13',
+      size: '120x12',
       width: 120,
-      height: 13,
+      height: 12,
       columns: 6,
       shortState: false,
       actions: false,
@@ -118,17 +118,29 @@ describe('fitView', () => {
       rows: 3,
     },
     {
-      size: '120x14',
+      size: '120x13',
       width: 120,
-      height: 14,
+      height: 13,
       columns: 6,
       shortState: false,
       actions: true,
       badges: true,
       rows: 3,
     },
-  ])('fits the view at $size', ({ size: _size, width, height, columns, ...want }) => {
-    const { columns: kept, ...fit } = fitView(width, height);
+    // While Shortcuts is on, the shortcuts bar takes a row of its own from the table.
+    {
+      size: '120x40, Shortcuts on',
+      width: 120,
+      height: 40,
+      bar: true,
+      columns: 6,
+      shortState: false,
+      actions: true,
+      badges: true,
+      rows: 29,
+    },
+  ])('fits the view at $size', ({ size: _size, width, height, bar, columns, ...want }) => {
+    const { columns: kept, ...fit } = fitView(width, height, bar);
     expect({ columns: kept.length, ...fit }).toEqual({ columns, ...want });
     // The name, installed and state columns are never dropped.
     expect(kept).toEqual(expect.arrayContaining(['name', 'installed', 'state']));
@@ -303,17 +315,20 @@ describe('bigWindowBox', () => {
   // gallery does not draw, and one whose top sits on the folder tabs' labels
   // rather than on the package card's top edge.
   // Under a package tab the activity line sits in the Display row, so the
-  // card's bottom row is the one over the bottom bar (layout H).
+  // card's bottom row is the one over the bottom row, and over the shortcuts
+  // bar's own row while Shortcuts is on (layout H).
   it.each(
-    [80, 100, 110, 111, 113, 115, 116, 120, 200].flatMap((width) => [
-      { width, activityBelow: true },
-      { width, activityBelow: false },
-    ]),
+    [80, 100, 110, 111, 113, 115, 116, 120, 200].flatMap((width) =>
+      [true, false].flatMap((bar) => [
+        { width, activityBelow: true, bar },
+        { width, activityBelow: false, bar },
+      ]),
+    ),
   )(
-    'draws one border at $width columns, the activity line below: $activityBelow',
-    ({ width, activityBelow }) => {
+    'draws one border at $width columns, the activity line below: $activityBelow, the bar on: $bar',
+    ({ width, activityBelow, bar }) => {
       const height = 40;
-      const box = bigWindowBox(width, height, activityBelow);
+      const box = bigWindowBox(width, height, activityBelow, bar);
       expect(box.top).toBe(TAB_BAR_ROWS + FOLDER_ROWS - CARD_BORDER);
       const right = box.left + box.width - 1;
       const cardRight = width - SCREEN_PADDING - 1;
@@ -321,7 +336,8 @@ describe('bigWindowBox', () => {
       const onCard =
         box.left === SCREEN_PADDING &&
         right === cardRight &&
-        box.top + box.height === height - (activityBelow ? ACTIVITY_ROWS : 0) - HINT_ROWS;
+        box.top + box.height ===
+          height - (activityBelow ? ACTIVITY_ROWS : 0) - (bar ? HINT_ROWS : 0);
       const clear = box.left - SCREEN_PADDING > WINDOW_MARGIN && cardRight - right > WINDOW_MARGIN;
       expect(onCard || clear, JSON.stringify(box)).toBe(true);
     },
@@ -358,12 +374,12 @@ describe('contentBox', () => {
 // #399 part 4, layout H: the search results and the bundles tab take the
 // table's place, and get every row inside the package card's border past its
 // header and column heads: the terminal less the top bar, the folder tabs over
-// the card's top edge (3), its bottom edge, the activity line and the bottom
-// bar. The Actions row's row is theirs too, where it would show.
+// the card's top edge (3), its bottom edge and the activity line. The Actions
+// row's row is theirs too, where it would show.
 describe('placeRows', () => {
   it.each([
-    { size: '120x40, the Actions row shown', width: 120, height: 40, actions: true, rows: 31 },
-    { size: '120x12, the Actions row dropped', width: 120, height: 12, actions: false, rows: 3 },
+    { size: '120x40, the Actions row shown', width: 120, height: 40, actions: true, rows: 32 },
+    { size: '120x12, the Actions row dropped', width: 120, height: 12, actions: false, rows: 4 },
   ])('fills the body at $size', ({ width, height, actions, rows }) => {
     const fit = fitView(width, height);
     expect(fit.actions).toBe(actions);

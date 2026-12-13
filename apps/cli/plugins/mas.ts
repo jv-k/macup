@@ -71,13 +71,26 @@ export function parseMasList(stdout: string): MasEntry[] {
  */
 export const parseMasSearch = parseMasList;
 
-// "Keynote 14.2 [Free]": the name, its version, then the price in brackets.
+// mas 7 prints one field a line, its label padded with ▁ to the value:
+// "App ▁▁▁▁▁▁▁▁ Things 3".
+const INFO_APP_RE = /^App[\s\u2581]+(.*\S)\s*$/;
+
+// mas 6 and earlier head the page with "Keynote 14.2 [Free]": the name, its
+// version, then the price in brackets.
 const INFO_HEAD_RE = /^(.*\S)\s+\S+\s+\[[^\]]*\]\s*$/;
 
-/** The app's name from `mas info <id>` output, or undefined when its first line is not the name, version and price. */
+/**
+ * The app's name from `mas info <id>` output: mas 7's `App` line, or the head
+ * line of an earlier mas. Undefined when the output has neither.
+ */
 export function parseMasInfoName(stdout: string): string | undefined {
-  const head = stdout.split('\n').find((line) => line.trim() !== '');
-  return head === undefined ? undefined : INFO_HEAD_RE.exec(head.trim())?.[1];
+  const lines = stdout.split('\n').map((line) => line.trim());
+  for (const line of lines) {
+    const app = INFO_APP_RE.exec(line)?.[1];
+    if (app !== undefined) return app;
+  }
+  const head = lines.find((line) => line !== '');
+  return head === undefined ? undefined : INFO_HEAD_RE.exec(head)?.[1];
 }
 
 /** Parse `mas outdated` output. A line that does not match is skipped. */

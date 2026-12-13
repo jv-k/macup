@@ -239,7 +239,8 @@ describe('appstore track writes the App Store id', () => {
     mas(['search', 'Notez'], '1474276998  Notezilla  (5.0)\n'),
     mas(
       ['info', '409183694'],
-      'Keynote 14.2 [Free]\nBy: Apple\nFrom: https://apps.apple.com/app/id409183694\n',
+      // mas 7's output, as `mas info 409183694` prints it.
+      'App ▁▁▁▁▁▁▁▁ Keynote\nVersion ▁▁▁▁ 14.2\nPrice ▁▁▁▁▁▁ Free\nBy ▁▁▁▁▁▁▁▁▁ Apple\n',
     ),
   ];
 

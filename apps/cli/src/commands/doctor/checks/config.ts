@@ -91,12 +91,13 @@ function missingIds(deps: Pick<CheckDeps, 'plugins'>, tracked: readonly Tracked[
       .filter((t) => configKeys.includes(t.key) && t.id === undefined)
       .map((t) => t.name);
     if (names.length === 0) return [];
-    const apps = `${names.length} ${names.length === 1 ? 'app has' : 'apps have'} no ID`;
+    const one = names.length === 1;
+    const apps = `${names.length} ${one ? 'app has' : 'apps have'} no ID`;
     return [
       {
         level: 'warn',
         label: `${displayName} IDs`,
-        detail: `${apps}, so a new Mac cannot install them: ${names.join(', ')}`,
+        detail: `${apps}, so a new Mac cannot install ${one ? 'it' : 'them'}: ${names.join(', ')}`,
         hint: `run: ${trackByIdCommand(id, names)}`,
         fix: { plugin: id, names },
       },

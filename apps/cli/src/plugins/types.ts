@@ -396,7 +396,9 @@ export interface PackageChanges {
 
 /** One package a backend can name by id: its name and the id it installs by (#730). */
 export interface IdentifiedPackage {
+  /** The name the backend shows, as `mas list` prints it. */
   readonly name: string;
+  /** The id the backend installs by: an App Store app's numeric id. */
   readonly id: string;
 }
 
